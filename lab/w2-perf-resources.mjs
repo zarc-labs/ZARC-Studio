@@ -188,17 +188,23 @@ export function createGpuUsageProbe({gl=null,engine=null}={}){
    beginFrame(){if(active)return;try{
     const query=gl.createQuery?.();
     if(!query)return;
-    gl.beginQuery?.(timerQuery==='EXT_disjoint_timer_query_webgl2'?0x8376:0x8376,query);
+    // TIME_ELAPSED (0x8376) is the beginQuery/endQuery target for both timer-query extensions.
+    gl.beginQuery?.(0x8376 /* TIME_ELAPSED */,query);
     active=query;}catch{active=null;}},
-   endFrame(){if(!active)return;try{gl.endQuery?.(timerQuery==='EXT_disjoint_timer_query_webgl2'?0x8376:0x8376);}catch{}},
+   endFrame(){if(!active)return;try{gl.endQuery?.(0x8376 /* TIME_ELAPSED */);}catch{}},
    poll(){if(!active)return Object.freeze({available:true,mode:timerQuery,pending:true,samples:[]});
-    try{const available=gl.getQueryParameter?.(active,0x8376 /* QUERY_RESULT_AVAILABLE */);
+    // EXT_disjoint_timer_query[_webgl2] spec constants: QUERY_RESULT_AVAILABLE=0x8767,
+    // QUERY_RESULT=0x8766. (0x8376 is TIME_ELAPSED, not a result enum.)
+    try{const available=gl.getQueryParameter?.(active,0x8767 /* QUERY_RESULT_AVAILABLE */);
      if(!available)return Object.freeze({available:true,mode:timerQuery,pending:true,samples:[]});
-     const elapsed=gl.getQueryParameter?.(active,0x8377 /* QUERY_RESULT */);
+     const elapsed=gl.getQueryParameter?.(active,0x8766 /* QUERY_RESULT */);
      gl.deleteQuery?.(active);active=null;
      if(Number.isFinite(elapsed)){results=[...results,elapsed].slice(-64);
       return Object.freeze({available:true,mode:timerQuery,pending:false,sampleNs:elapsed,samples:[...results]});}
-    }catch{}
+    }catch{
+     // A failed result query (e.g. INVALID_ENUM) must not strand the query: drop it so
+     // beginFrame can arm a fresh one instead of permanently no-opping and leaking.
+     try{gl.deleteQuery?.(active);}catch{}active=null;}
     return Object.freeze({available:true,mode:timerQuery,pending:true,samples:[...results]});},
    summary(){return Object.freeze({available:true,mode:timerQuery,sampleCount:results.length,
     meanNs:results.length?results.reduce((a,b)=>a+b,0)/results.length:null,

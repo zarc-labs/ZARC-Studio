@@ -460,10 +460,23 @@
       "path": "lab/comm-compatibility.mjs",
       "exports": [
         "BASIS",
+        "COMPAT_PROTOCOLS",
         "FORMAT_REGISTRY",
+        "INGEST_LIMITS",
         "ISOLATION",
         "SUPPORT_LEVELS",
+        "checkCanFamilyMixing",
+        "checkDoIpActivationVersion",
+        "checkProtocolVersionCompatibility",
+        "checkSomeIpInterfaceVersion",
+        "checkUdsSessionVersion",
         "formatCompatibilitySummary",
+        "parseCsvText",
+        "parseJsonText",
+        "parseMeasurementsCHeader",
+        "parseXmlText",
+        "parseYamlText",
+        "protocolVersionRuleSummary",
         "roundTripValidation",
         "validateFormatSupport"
       ]
@@ -1762,9 +1775,13 @@
     {
       "path": "lab/w3-perf-stream.mjs",
       "exports": [
+        "MAX_BUDGET_BYTES",
         "STREAM_LIMITS",
         "createLoadCoordinator",
+        "createMemoryBudget",
+        "createMemoryLedger",
         "createStreamWindow",
+        "createStreamingPipeline",
         "createTaskQueue"
       ]
     },
@@ -2169,11 +2186,11 @@
     },
     {
       "path": "diagnostics/dtc.mjs",
-      "sha256": "9b630232df5688b6c90ef7f560495070f9a54203b481a9313f18eabc50921b89"
+      "sha256": "b2d54889b78e06ec059e372cc768adc6e3bbb8e6320acdfdbedb170a8c9b4421"
     },
     {
       "path": "diagnostics/injection.mjs",
-      "sha256": "dd7ec49f4a5776084c7496209ccb3a835f644c6bc7085fbf139a4c26ac4c2099"
+      "sha256": "a3fe193c0bb6175260f3ede9aa90a61368dfafceeeafe8f9c5fbdc31d1493005"
     },
     {
       "path": "diagnostics/session.mjs",
@@ -2245,7 +2262,7 @@
     },
     {
       "path": "lab/comm-compatibility.mjs",
-      "sha256": "1985f6ddff1919829ce7d949940082de61733fdb1bb40f1d279e51d11d7a8e28"
+      "sha256": "3404975ce363ffed132a9ca2fa455c900099635602d8fe8e497bb42e8bc3bb35"
     },
     {
       "path": "lab/comm-doip.mjs",
@@ -2253,7 +2270,7 @@
     },
     {
       "path": "lab/comm-exporters.mjs",
-      "sha256": "6a39dda3c3d2f24b96d536d794ce805250ec0c56f81c1c086af6959b62b551f0"
+      "sha256": "ccd94644fb17c19e3561c5c623c39417aa30e745f9cc310b63641747c77c1a8d"
     },
     {
       "path": "lab/comm-faults.mjs",
@@ -2629,7 +2646,7 @@
     },
     {
       "path": "lab/w3-perf-stream.mjs",
-      "sha256": "5d1557c2887a55142c6569e00277573a095554947e03616372510a388b8d6062"
+      "sha256": "31ac2d22aedf84faffbb80b593307e39bd026d7bc174681bce87a924bbe0d528"
     },
     {
       "path": "lab/w3-plugin-host.mjs",

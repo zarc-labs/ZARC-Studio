@@ -24,23 +24,31 @@ const virtualTime = value => {
 };
 
 /* Bounded priority task queue. Deterministic order: higher priority first,
-   then identifier; no hidden scheduler, no unbounded backlog. */
+   then identifier; no hidden scheduler, no unbounded backlog. A scheduled
+   task is tracked as running until the caller reports completion, so the
+   "completed" counter only ever counts real, reported completions. */
 export function createTaskQueue({ limit = 64 } = {}) {
  if (!Number.isSafeInteger(limit) || limit < 1 || limit > STREAM_LIMITS.maxQueue) fail('invalid queue limit');
- const pending = new Map();
+ const pending = new Map(), running = new Map();
  let completed = 0, cancelled = 0;
  function add({ id, priority = 0 }) {
   const name = ident(id);
   if (!Number.isSafeInteger(priority) || priority < 0 || priority > 9) fail('invalid priority');
-  if (pending.has(name)) fail('duplicate task ' + name);
+  if (pending.has(name) || running.has(name)) fail('duplicate task ' + name);
   if (pending.size >= limit) fail('queue budget exhausted');
   pending.set(name, { id: name, priority });
  }
  function schedule() {
   const ordered = [...pending.values()].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : 1));
   const next = ordered.shift() ?? null;
-  if (next) pending.delete(next.id);
+  if (next) { pending.delete(next.id); running.set(next.id, next); }
   return next;
+ }
+ function complete(id) {
+  const name = ident(id);
+  if (!running.has(name)) fail('task not running ' + name);
+  running.delete(name);
+  completed++;
  }
  function cancel(id) {
   const name = ident(id);
@@ -49,8 +57,8 @@ export function createTaskQueue({ limit = 64 } = {}) {
   cancelled++;
  }
  return Object.freeze({
-  add, schedule, cancel,
-  snapshot: () => ({ pending: [...pending.keys()].sort(), completed, cancelled }),
+  add, schedule, complete, cancel,
+  snapshot: () => ({ pending: [...pending.keys()].sort(), running: [...running.keys()].sort(), completed, cancelled }),
  });
 }
 
@@ -238,7 +246,7 @@ export function createLoadCoordinator({ concurrency = 2 } = {}) {
  return Object.freeze({ enqueue, cancel, pump, snapshot });
 }
 
-/* Bounded byte-accounted memory ledger (mission S46-04, STU-PERF Â§46).
+/* Bounded byte-accounted memory ledger (mission S46-04, STU-PERF §46).
    Honest scope: structural byte accounting over caller-declared record sizes.
    JavaScript exposes no allocator-level control; this ledger is the bounded-
    structure discipline the platform honestly allows. It refuses (never

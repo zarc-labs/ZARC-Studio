@@ -25,7 +25,9 @@ export function ggxDistribution(nh,roughness){
  return (a*a)/(Math.PI*d*d);
 }
 
-// Smith height-correlated masking-shadowing (height-correlated height function).
+// Smith masking-shadowing (height-UNCORRELATED height function: lambda = a / (2*n)).
+// The height-correlated Smith form needs per-direction sigma alpha ratios; this bounded
+// kernel uses the uncorrelated approximation and says so.
 export function smithVisibility(nh,nv,nl,roughness){
  finite('GGX roughness',roughness,.02,1);
  const a=roughness*roughness;
@@ -105,7 +107,6 @@ export function configureMultiLobePaint(B,material,{enabled=true,flipRoughness=.
  material.clearCoat.roughness=clearCoatRoughness;
  material.anisotropy.isEnabled=Boolean(enabled);
  if(enabled)material.anisotropy.intensity=anisotropyIntensity;
- if(material.subSurface)material.subSurface.isTranslucencyEnabled=material.subSurface.isTranslucencyEnabled??false;
  return Object.freeze({enabled:Boolean(enabled),baseRoughness,flipRoughness,anisotropyIntensity,
   clearCoatIntensity,clearCoatRoughness,
   multiLobeRendered:false,

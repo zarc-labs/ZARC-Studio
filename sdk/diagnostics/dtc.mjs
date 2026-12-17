@@ -51,6 +51,9 @@ export function createDtcMemory({informationClass='SIMULATED'}={}){
   if(label!==null)entry.label=label;
   entry.statusMask|=statusMask|1; // testFailed is always set on a raise
   entry.occurrences.testFailedCounter++;
+  // Every raise is a test failure since the last clear; clear() resets this
+  // counter, so it never stays vacuously at zero.
+  entry.occurrences.testFailedSinceClearCounter++;
   entry.lastSeenTimeMs=timeMs;
   if(entry.firstSeenTimeMs===null)entry.firstSeenTimeMs=timeMs;
   if(freezeFrame!==null&&entry.freezeFrame===null){

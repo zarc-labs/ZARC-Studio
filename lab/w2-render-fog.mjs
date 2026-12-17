@@ -1,10 +1,13 @@
 // W2-CLOSURE (S05-16): bounded from-scratch volumetric fog for the admitted Babylon.js 7.54.3
 // build. This module is distinct from light scattering (S05-15 / createVolumetricScattering,
-// which is a god-ray post-process): it is atmospheric fog — height-falled exponential density
-// with an authored noise modulation. The GLSL post-process source is exported so tests can pin
-// the height-integration terms; actual pixel output requires a verified browser runtime and is
-// never claimed headlessly. When the depth-aware post-process cannot be constructed (probe
-// failure, e.g. NullEngine), the rig degrades honestly to an exponential scene-fog approximation
+// which is a god-ray post-process): it is atmospheric fog — exponential density scaled by a
+// per-frame camera-altitude height factor with an authored noise modulation. The GLSL
+// post-process source is exported so tests can pin the density and height-factor terms; the
+// height factor is a uniform derived from the camera height, NOT a per-fragment altitude
+// integration along the view ray (the engine wiring here exposes no per-fragment world
+// altitude). Actual pixel output requires a verified browser runtime and is never claimed
+// headlessly. When the depth-aware post-process cannot be constructed (probe failure, e.g.
+// NullEngine), the rig degrades honestly to an exponential scene-fog approximation
 // configured from the same validated plan and says so.
 
 const finite=(name,value,min,max)=>{
@@ -14,10 +17,10 @@ const hexColor=(name,value)=>{
  if(typeof value!=='string'||!/^#[0-9a-fA-F]{6}$/.test(value))throw Error('Invalid '+name);
  return value;};
 
-// Height-fog post-process shader: exponential density falloff with altitude plus a bounded
-// hash-noise modulation. Depth is sampled from the engine depth renderer when available; the
-// fallback path reconstructs distance from the depth buffer linearly. Authored approximation,
-// never a measured atmospheric model.
+// Height-fog post-process shader: exponential density scaled by a per-frame camera-altitude
+// factor plus a bounded hash-noise modulation. Depth is sampled from the engine depth renderer
+// when available; the fallback path reconstructs distance from the depth buffer linearly.
+// Authored approximation, never a measured atmospheric model.
 export const FOG_SHADERS=Object.freeze({
  fragment:`precision highp float;
 uniform sampler2D textureSampler;
@@ -41,7 +44,9 @@ void main(void){
  // Linear depth reconstruction placeholder: the browser wiring binds the engine depth
  // renderer's depth map; 0..1 encodes near..far for the bounded camera range.
  float distance=mix(0.0,maxDistance,depth);
- // Height-fog integral: density falls off exponentially with altitude above baseHeight.
+ // Height factor, per frame: density falls off exponentially with the camera altitude above
+ // baseHeight. This is a uniform-derived scalar, not a per-fragment altitude integration —
+ // see the module header for the honest scope of this approximation.
  float heightFactor=exp(-max(cameraHeight-baseHeight,0.0)*heightFallOff);
  float opticalDepth=extinctionPerM*distance*heightFactor;
  // Noise modulation keeps the fog from reading as a flat veil (bounded, deterministic).

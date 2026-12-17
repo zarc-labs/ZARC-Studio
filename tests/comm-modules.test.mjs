@@ -45,7 +45,7 @@ import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
 import { exportNetworkXml, exportSignalsYaml, exportMeasurementsCHeader,
  exportMeasurementsCsv, exportTraceJson } from '../lab/comm-exporters.mjs';
 import { formatCompatibilitySummary, validateFormatSupport,
- roundTripValidation, FORMAT_REGISTRY } from '../lab/comm-compatibility.mjs';
+ roundTripValidation, FORMAT_REGISTRY, SUPPORT_LEVELS, parseCsvText } from '../lab/comm-compatibility.mjs';
 
 // ============================================================================
 // Bus primitives
@@ -543,6 +543,27 @@ test('exporters: CSV export',()=>{
  const result=exportMeasurementsCsv({measurements});
  assert.ok(result.content.includes('timestamp'));
  assert.ok(result.content.includes('1000'));
+ assert.equal(result.content,'timestamp,EngineSpeed,VehicleSpeed\n0,1000,50\n0.1,1100,55');
+});
+
+test('exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns',()=>{
+ const measurements=[
+  {name:'a,b',note:'say "hi"',flag:true},
+  {name:'line1\nline2',extra:5}
+ ];
+ const result=exportMeasurementsCsv({measurements});
+ // Comma, double-quote and LF fields are quoted; embedded quotes are doubled;
+ // the column set is the union of row keys so no field is silently lost.
+ assert.equal(result.content,
+  'name,note,flag,extra\n"a,b","say ""hi""",true,\n"line1\nline2",,,5');
+ // The companion bounded parser ingests the exported document unchanged.
+ const parsed=parseCsvText(result.content);
+ assert.deepEqual([...parsed.columns],['name','note','flag','extra']);
+ assert.equal(parsed.records[0][0],'a,b');
+ assert.equal(parsed.records[0][1],'say "hi"');
+ assert.equal(parsed.records[1][0],'line1\nline2');
+ assert.equal(parsed.records[1][3],'5');
+ assert.equal(parsed.rowCount,2);
 });
 
 test('exporters: JSON trace export',()=>{
@@ -574,6 +595,33 @@ test('compatibility: round-trip validation',()=>{
 test('compatibility: not-supported format',()=>{
  const result=validateFormatSupport({formatName:'FIBEX',operation:'parse'});
  assert.equal(result.supported,false);
+});
+
+test('compatibility: feasibility-pending is never counted as supported',()=>{
+ // FEASIBILITY_PENDING means verification is outstanding; the summary keeps a
+ // separate pending population and the validation/round-trip rules treat it as
+ // non-supported. No registry entry uses the status today, so the pending
+ // population is pinned empty here until a producer emits it.
+ const summary=formatCompatibilitySummary();
+ const pendingNames=FORMAT_REGISTRY
+  .filter(f=>f.parse===SUPPORT_LEVELS.FEASIBILITY_PENDING||f.write===SUPPORT_LEVELS.FEASIBILITY_PENDING)
+  .map(f=>f.name);
+ assert.deepEqual([...summary.feasibilityPending],[...pendingNames]);
+ assert.equal(summary.feasibilityPendingCount,pendingNames.length);
+ // Every format the summary calls supported must hold at least one admitted
+ // (non-not-supported, non-pending) level for the requested capability.
+ for(const name of summary.supported){
+  const format=FORMAT_REGISTRY.find(f=>f.name===name);
+  const admitted=level=>level!==SUPPORT_LEVELS.NOT_SUPPORTED&&level!==SUPPORT_LEVELS.FEASIBILITY_PENDING;
+  assert.ok(admitted(format.parse)||admitted(format.write),name+' is listed supported without an admitted level');
+ }
+ // And a format with no admitted level is never listed supported.
+ for(const name of summary.notSupported){
+  assert.equal(summary.supported.includes(name),false);
+ }
+ const unknown=validateFormatSupport({formatName:'NO-SUCH-FORMAT',operation:'parse'});
+ assert.equal(unknown.supported,false);
+ assert.equal(roundTripValidation({formatName:'NO-SUCH-FORMAT'}).valid,false);
 });
 
 // ============================================================================

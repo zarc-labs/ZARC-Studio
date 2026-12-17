@@ -24,23 +24,31 @@ const virtualTime = value => {
 };
 
 /* Bounded priority task queue. Deterministic order: higher priority first,
-   then identifier; no hidden scheduler, no unbounded backlog. */
+   then identifier; no hidden scheduler, no unbounded backlog. A scheduled
+   task is tracked as running until the caller reports completion, so the
+   "completed" counter only ever counts real, reported completions. */
 export function createTaskQueue({ limit = 64 } = {}) {
  if (!Number.isSafeInteger(limit) || limit < 1 || limit > STREAM_LIMITS.maxQueue) fail('invalid queue limit');
- const pending = new Map();
+ const pending = new Map(), running = new Map();
  let completed = 0, cancelled = 0;
  function add({ id, priority = 0 }) {
   const name = ident(id);
   if (!Number.isSafeInteger(priority) || priority < 0 || priority > 9) fail('invalid priority');
-  if (pending.has(name)) fail('duplicate task ' + name);
+  if (pending.has(name) || running.has(name)) fail('duplicate task ' + name);
   if (pending.size >= limit) fail('queue budget exhausted');
   pending.set(name, { id: name, priority });
  }
  function schedule() {
   const ordered = [...pending.values()].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : 1));
   const next = ordered.shift() ?? null;
-  if (next) pending.delete(next.id);
+  if (next) { pending.delete(next.id); running.set(next.id, next); }
   return next;
+ }
+ function complete(id) {
+  const name = ident(id);
+  if (!running.has(name)) fail('task not running ' + name);
+  running.delete(name);
+  completed++;
  }
  function cancel(id) {
   const name = ident(id);
@@ -49,8 +57,8 @@ export function createTaskQueue({ limit = 64 } = {}) {
   cancelled++;
  }
  return Object.freeze({
-  add, schedule, cancel,
-  snapshot: () => ({ pending: [...pending.keys()].sort(), completed, cancelled }),
+  add, schedule, complete, cancel,
+  snapshot: () => ({ pending: [...pending.keys()].sort(), running: [...running.keys()].sort(), completed, cancelled }),
  });
 }
 
@@ -86,6 +94,79 @@ export function createStreamWindow({ capacity, load }) {
  return Object.freeze({
   touch,
   stats: () => ({ capacity, resident: resident.size, hits, misses, evictions }),
+ });
+}
+
+/* End-to-end data streaming pipeline: producer -> bounded FIFO buffer ->
+   bounded LRU stream window (load on miss) -> consumer. Pure state machine:
+   the producer pushes named chunks, drain() delivers them in FIFO order
+   through the window, and the declared consumer receives each loaded value
+   with its hit/miss outcome and the producer payload. Buffer overflow and
+   duplicate buffered keys are refused, never silently dropped. */
+export function createStreamingPipeline({ capacity, load, consume, bufferLimit = 64 } = {}) {
+ if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > STREAM_LIMITS.maxCapacity) fail('invalid capacity');
+ if (typeof load !== 'function') fail('invalid loader');
+ if (typeof consume !== 'function') fail('invalid consumer');
+ if (!Number.isSafeInteger(bufferLimit) || bufferLimit < 1 || bufferLimit > STREAM_LIMITS.maxQueue) fail('invalid buffer limit');
+ const window = createStreamWindow({ capacity, load });
+ const buffer = [];
+ let produced = 0, delivered = 0;
+ function push(chunk) {
+  if (!plain(chunk)) fail('chunk must be an object');
+  const name = ident(chunk.key);
+  if (buffer.some(entry => entry.key === name)) fail('duplicate buffered chunk ' + name);
+  if (buffer.length >= bufferLimit) fail('pipeline buffer exhausted');
+  buffer.push({ key: name, payload: chunk.payload });
+  produced++;
+ }
+ function drain() {
+  let moved = 0;
+  while (buffer.length) {
+   const entry = buffer.shift();
+   const outcome = window.touch(entry.key);
+   consume(entry.key, outcome.value, { hit: outcome.hit, payload: entry.payload });
+   delivered++;
+   moved++;
+  }
+  return moved;
+ }
+ return Object.freeze({
+  push, drain,
+  snapshot: () => ({ ...window.stats(), produced, delivered, buffered: buffer.length }),
+ });
+}
+
+/* Bounded memory-budget manager (virtual model): named reservations against a
+   hard byte ceiling. Reservations that would exceed the ceiling are refused,
+   never silently oversized; peak usage is tracked for reporting. Pure state
+   machine — no host allocation happens here, so every number is modelled. */
+export const MAX_BUDGET_BYTES = 1 << 30;
+export function createMemoryBudget({ maxBytes, limit = 64 } = {}) {
+ if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_BUDGET_BYTES) fail('invalid memory budget');
+ if (!Number.isSafeInteger(limit) || limit < 1 || limit > STREAM_LIMITS.maxQueue) fail('invalid reservation limit');
+ const reservations = new Map();
+ let used = 0, peak = 0, refused = 0;
+ function reserve(rawKey, bytes) {
+  const name = ident(rawKey);
+  if (!Number.isSafeInteger(bytes) || bytes < 1) fail('invalid reservation size');
+  if (reservations.has(name)) fail('duplicate reservation ' + name);
+  if (reservations.size >= limit) fail('reservation budget exhausted');
+  if (used + bytes > maxBytes) { refused++; fail('memory budget exceeded: ' + (used + bytes) + ' > ' + maxBytes); }
+  reservations.set(name, bytes);
+  used += bytes;
+  if (used > peak) peak = used;
+  return { key: name, bytes, used };
+ }
+ function release(rawKey) {
+  const name = ident(rawKey);
+  if (!reservations.has(name)) fail('unknown reservation ' + name);
+  used -= reservations.get(name);
+  reservations.delete(name);
+  return { key: name, used };
+ }
+ return Object.freeze({
+  reserve, release,
+  snapshot: () => ({ maxBytes, used, peak, refused, resident: reservations.size, keys: [...reservations.keys()].sort() }),
  });
 }
 
@@ -163,4 +244,42 @@ export function createLoadCoordinator({ concurrency = 2 } = {}) {
   };
  }
  return Object.freeze({ enqueue, cancel, pump, snapshot });
+}
+
+/* Bounded byte-accounted memory ledger (mission S46-04, STU-PERF §46).
+   Honest scope: structural byte accounting over caller-declared record sizes.
+   JavaScript exposes no allocator-level control; this ledger is the bounded-
+   structure discipline the platform honestly allows. It refuses (never
+   silently sheds) when the declared byte budget would be exceeded, and it
+   measures nothing: every figure is a recorded declaration, not host
+   introspection. Heap-level observation lives in the tooling-layer harnesses. */
+export function createMemoryLedger({ maxBytes, maxKeys = 64 } = {}) {
+ if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 1_073_741_824) fail('invalid byte budget');
+ if (!Number.isSafeInteger(maxKeys) || maxKeys < 1 || maxKeys > STREAM_LIMITS.maxCapacity) fail('invalid key budget');
+ const charged = new Map();
+ let totalBytes = 0, refused = 0, released = 0;
+ function record(rawKey, byteLength) {
+  const name = ident(rawKey);
+  if (!Number.isSafeInteger(byteLength) || byteLength < 0 || byteLength > maxBytes) fail('invalid byte length');
+  const existing = charged.get(name) ?? 0;
+  if (!charged.has(name) && charged.size >= maxKeys) { fail('ledger key budget exhausted'); }
+  if (totalBytes - existing + byteLength > maxBytes) { refused++; throw Object.assign(new Error('memory ledger budget exceeded for ' + name), { refused: true }); }
+  charged.set(name, byteLength);
+  totalBytes += byteLength - existing;
+  return { key: name, bytes: byteLength, totalBytes };
+ }
+ function release(rawKey) {
+  const name = ident(rawKey);
+  if (!charged.has(name)) fail('uncharged key ' + name);
+  totalBytes -= charged.get(name);
+  charged.delete(name);
+  released++;
+  return { key: name, totalBytes };
+ }
+ return Object.freeze({
+  record, release,
+  snapshot: () => ({ maxBytes, totalBytes, keys: charged.size, refused, released,
+   entries: [...charged.entries()].map(([key, bytes]) => ({ key, bytes })).sort((a, b) => (a.key < b.key ? -1 : 1)),
+   basis: 'recorded-declarations', measuredHere: false }),
+ });
 }

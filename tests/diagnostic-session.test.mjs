@@ -79,6 +79,8 @@ test('DTC memory raises, captures one freeze frame and interprets status',()=>{
  assert.equal(first.statusInterpretation.bits.testFailed,true);
  const second=memory.raise({codeValue:'P01A0',statusMask:0b00000110,timeMs:200,freezeFrame:[{name:'coolant',value:98,unit:'C'}]});
  assert.equal(second.occurrences.testFailedCounter,2);
+ // The since-clear failure counter tracks every raise and is not vacuous.
+ assert.equal(second.occurrences.testFailedSinceClearCounter,2);
  // The freeze frame is captured once, on the first occurrence.
  assert.equal(second.freezeFrame[0].value,97.5);
  memory.completeOperationCycle();
@@ -87,6 +89,10 @@ test('DTC memory raises, captures one freeze frame and interprets status',()=>{
  assert.equal(confirmed.statusInterpretation.bits.pendingDTC,false);
  const cleared=memory.clear();
  assert.equal(cleared.length,1);
+ // The cleared snapshot carries the counter as it stood at clear time; the
+ // live entry is reset, so the since-clear count starts over after a clear.
+ assert.equal(cleared[0].occurrences.testFailedSinceClearCounter,2);
+ assert.equal(memory.get('P01A0').occurrences.testFailedSinceClearCounter,0);
  assert.equal(memory.get('P01A0').statusInterpretation.bits.confirmedDTC,false);
  assert.throws(()=>memory.raise({codeValue:'ZZ01A0',timeMs:300}),/code/i);
  assert.throws(()=>memory.raise({codeValue:'P01A0',timeMs:100}),/backwards/i);

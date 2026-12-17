@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 375,
- "testCount": 2475,
+ "testCount": 2480,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -558,8 +558,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 21911,
-   "sha256": "b3ce8c496e50078253bc25260b20c791bd0483a35f6bf0081eb20541d961b396",
+   "bytes": 24560,
+   "sha256": "d9b4773cc77fda278d519bb77b599f1f2a2b0e12baada18bee4bd2d4cf04b232",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -605,11 +605,13 @@
     "exporters: YAML export",
     "exporters: C header export",
     "exporters: CSV export",
+    "exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns",
     "exporters: JSON trace export",
     "compatibility: summary includes all formats",
     "compatibility: validate format support",
     "compatibility: round-trip validation",
     "compatibility: not-supported format",
+    "compatibility: feasibility-pending is never counted as supported",
     "all modules export BASIS and ISOLATION"
    ]
   },
@@ -1083,8 +1085,8 @@
   },
   {
    "file": "tests/de-perf-resources.test.mjs",
-   "bytes": 6738,
-   "sha256": "b8e882b88d5c8dea2e096ac969eba2169bf554e9fcf8079644aaa961f28fce7a",
+   "bytes": 7684,
+   "sha256": "10fa86888c64976618a5deb1e4a9f6b67491bf8618ad69c6c8f4639df7e960ed",
    "titles": [
     "the GPU budget estimator is arithmetic over declared inputs and never qualifies hardware",
     "the release policy is deterministic and refuses unknown resource kinds",
@@ -1662,8 +1664,8 @@
   },
   {
    "file": "tests/desktop-host-cause.test.mjs",
-   "bytes": 10127,
-   "sha256": "188b9c0e38eeb71f1de0d830130f982b60b76b6db2e5130975810d8b9d01f470",
+   "bytes": 12152,
+   "sha256": "8eafde796c56fb69ed242b69eddc8e3f2e60c7ad1676bdc1dda098c82ed64b6f",
    "titles": [
     "host cause classification derives from the underlying error, not the call site",
     "runtime discovery failure reaches provider refusal and log: ",
@@ -1671,7 +1673,9 @@
     "http host refusal carries cause category in response and log: ",
     "refusal response carries no underlying detail; the log keeps it",
     "workspace storage refusal reports the store cause through http",
-    "deterministic guard refusals keep their existing fixed bodies and statuses"
+    "deterministic guard refusals keep their existing fixed bodies and statuses",
+    "a corrupt workspace store degrades the build binding loudly, not silently",
+    "close refuses after a bounded drain deadline instead of hanging forever"
    ]
   },
   {
@@ -1710,8 +1714,8 @@
   },
   {
    "file": "tests/diagnostic-injection-recovery.test.mjs",
-   "bytes": 8536,
-   "sha256": "b6850996c073039026c205bbd240644fb215106cc4c0e80daa7a555b3b5bae70",
+   "bytes": 9219,
+   "sha256": "63bb50185ebeeff8bbceeb78efd85ccef558a050c6cf8b27214cc3244b63d24c",
    "titles": [
     "fault kinds are parameterized and hard-isolated to the virtual environment",
     "steps produce deterministic observations per fault kind",
@@ -1754,8 +1758,8 @@
   },
   {
    "file": "tests/diagnostic-session.test.mjs",
-   "bytes": 5590,
-   "sha256": "3161ddb7c22247afe3d20fb3ed39906ca569acc8085b4c85a9ab9278fa5d2a92",
+   "bytes": 6030,
+   "sha256": "d51ce4d566e818bb6f7dfdc18447e160eb276719ff315b1c9a0f022f208eb00c",
    "titles": [
     "session kinds and states are the virtual equivalents only",
     "virtual service requests follow the session sequence rules",
@@ -4008,8 +4012,8 @@
   },
   {
    "file": "tests/w2-render-fog.test.mjs",
-   "bytes": 3658,
-   "sha256": "5684b75655c90a4a69226222a6b4f80204d2925da979b0e6142065f1a841d851",
+   "bytes": 3675,
+   "sha256": "1e6e693b5b782847baf52cc86b665538e1b54fed54bb3172671bad657b1dd61a",
    "titles": [
     "fog plan validation refuses out-of-range coefficients",
     "height-fog GLSL carries the density integral, height falloff and bounded noise",
@@ -4519,10 +4523,11 @@
   },
   {
    "file": "tests/w3-perf-stream.test.mjs",
-   "bytes": 8720,
-   "sha256": "fb6dda955116df2710d09aa681c1b2a23ffcd07623dfddc23452c925758a0b24",
+   "bytes": 9538,
+   "sha256": "afd1f3701697a65745b61c6c310c59b13afd429702e581757a59c145e93018fa",
    "titles": [
     "task queue schedules by priority then identifier, bounded and cancellable",
+    "task queue completion is explicit: only scheduled-then-completed tasks count",
     "task queue refuses invalid input and overflow",
     "stream window loads on miss only and evicts beyond capacity",
     "load coordinator honours concurrency, priorities and deadlines",
