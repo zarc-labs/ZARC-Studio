@@ -313,7 +313,8 @@
         "cli/project-autosave.mjs",
         "cli/project-git-status.mjs",
         "cli/project-paths.mjs",
-        "cli/project-artifacts.mjs"
+        "cli/project-artifacts.mjs",
+        "cli/cli-i18n.mjs"
       ],
       "may_import": [
         "core",
@@ -617,6 +618,16 @@
     }
   ],
   "admitted_edges": [
+    {
+      "from": "cli/cli-i18n.mjs",
+      "to": "studio/i18n.mjs",
+      "reason": "The CLI catalog loader reuses the pure browser i18n module (Intl lookup plus catalog only, no storage and no navigator) instead of reimplementing translation; the named pair keeps the studio layer closed to the rest of the cli."
+    },
+    {
+      "from": "ui/native-workspace-client.mjs",
+      "to": "studio/i18n.mjs",
+      "reason": "The native workspace client renders localized control labels through the shared pure i18n catalog lookup; the named pair admits only that presentation module, not the studio application surface."
+    },
     {
       "from": "tools/wp08-collaboration-browser.mjs",
       "to": "services/storage.mjs",

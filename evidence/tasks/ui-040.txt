@@ -1,0 +1,39 @@
+UI-040 -- Implement UI end-to-end testing
+Internal executed evidence, not acceptance or physical qualification.
+Source revision: 023870b682ff86aac643420deb23951db187f95c
+
+Executed: 2026-12-17 on a Windows host at revision 25ece540e1466cd95cb30e5fda4eedf112ede724,
+Python 3.14.10, playwright (Python package) 1.58.0, Chromium headless shell 145.0.7632.6
+(playwright build 1208). Command: python -B tests/nested-docking-browser-test.py
+Result: exit 0 -- "PASS: real Chromium fixture: nested docking, drag/drop, keyboard resize,
+restoration, collapse and retained draft DOM". Two further consecutive runs reproduced the
+same PASS, so the fixture is deterministic rather than order-dependent.
+
+What the fixture actually observes in a real Chromium document: nested dock group creation,
+tab drag/drop, keyboard-driven resize, dock restoration, group collapse to zero vertical
+groups, and retention of an unsaved draft input value across navigation. It loads
+core/desktop-layout.mjs and studio/nested-docking.mjs as in-memory module blobs with only the
+relative specifier rebound, and studio/nested-docking.css as a style tag, so it performs no
+network navigation and loads no external asset. Any pageerror fails it.
+
+Gate efficacy was proven, not assumed: renaming the group element class emitted by
+studio/nested-docking.mjs from "nested-group" to "nested-groupMUT" made the fixture exit 1 on
+"assert page.locator('.nested-group').count() == 2". The file was then restored byte-identical
+(md5 a0f676e49c4c85bed33b0905dfa17cdc before and after).
+
+History of this record: the fixture existed in the tree and was the registered test for UI-040
+in requirements/tasks.json, but no workflow job executed it and this evidence file was absent,
+so the IMPLEMENTED status had no reproducible run behind it. docs/governance/prog-c/C01 recorded
+the fixture as "NOT RUN: playwright Python module not installed and no chromium binary found"
+and handed it to "an integrator with a browser toolchain". This run discharges that handoff.
+The same test has now been wired into the Standalone Python regressions job
+(.github/workflows/standalone-python-regressions.yml) so the coverage is continuous rather than
+a one-off local observation; the first runner-executed result lands with the next main push,
+and ZARC-Studio workflows are push-triggered, so no Actions run exists for this branch.
+
+Not established by this record: the second Chromium fixture
+tests/assistant-browser-fixture.py (WP07) was executed in the same session and FAILED
+(playwright TimeoutError waiting for get_by_label("Provider", exact=True)); it is deliberately
+not wired and is not claimed as coverage here. See docs/wp07-engineering-ai-security-review.md,
+which already states browser acceptance is NOT ESTABLISHED for it and that it must not be
+reported as passed.

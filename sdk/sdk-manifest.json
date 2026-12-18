@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": "zarc-studio-sdk",
-  "version": "0.3.0-draft",
-  "revision": "ec371eccaec8ac23ec13a488c0db5b1d3711bca9",
-  "generated": "2026-12-17",
+  "version": "0.3.0-rc.1",
+  "revision": "e37d517871bda7f19b375e6f2d9c2a39d7081346",
+  "generated": "2026-12-18",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2808,22 +2808,29 @@
     }
   ],
   "internalFiles": [
+    "cli/cli-i18n.mjs",
     "cli/delivery-preview.mjs",
     "diagnostics/dtc.mjs",
     "diagnostics/injection.mjs",
     "diagnostics/session.mjs",
     "runtime/bridge.mjs",
     "services/runtime-loopback-transport.mjs",
-    "services/runtime-session-manager.mjs"
+    "services/runtime-session-manager.mjs",
+    "studio/i18n-catalogs.mjs",
+    "studio/i18n.mjs"
   ],
   "fileDigests": [
     {
+      "path": "cli/cli-i18n.mjs",
+      "sha256": "306a2b5af552c1831f3e2bbeab3c8735870a6c35a5451e664d132e7733aae1e9"
+    },
+    {
       "path": "cli/delivery-preview.mjs",
-      "sha256": "d5542006f3cd1063da4a4896c09df84d4ba7c5e5d69227858ec877fa6b103a4b"
+      "sha256": "4ff1286bf0c3e4a40c1c11526b33027e5726d4b655ed2612529ec5cc3360b423"
     },
     {
       "path": "cli/main.mjs",
-      "sha256": "169800b1d0d438b7e9c858add9c9b247ace6c20d63f19995cc977edb34a909db"
+      "sha256": "3ea4a5dd49bc301954c36f092a1ffb9d3f8eaa2bf1bbaebcc5e8c960525c7061"
     },
     {
       "path": "contracts/contract-package.mjs",
@@ -3680,6 +3687,14 @@
     {
       "path": "services/runtime-session-manager.mjs",
       "sha256": "94481ab3359c0425e8175906d360516fa16c01579c8dcd0934945cb811621c21"
+    },
+    {
+      "path": "studio/i18n-catalogs.mjs",
+      "sha256": "8a36841318b5e65572bd7d9cfa2bdf46710dd186b3e64ebcea554d3cbd03a517"
+    },
+    {
+      "path": "studio/i18n.mjs",
+      "sha256": "70a0363a5190d02d7f7f156324f8a498df23d45165d74558376ba71806555c5e"
     }
   ],
   "bareSpecifiers": [

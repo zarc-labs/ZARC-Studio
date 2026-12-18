@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 447,
- "testCount": 2872,
+ "suiteCount": 450,
+ "testCount": 2886,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1433,14 +1433,15 @@
   },
   {
    "file": "tests/de-sdk-surface.test.mjs",
-   "bytes": 8040,
-   "sha256": "21b7b4f348d9766a2f8c5c52367d9b7282d894041df385774f5e0ad0e3d56a55",
+   "bytes": 9543,
+   "sha256": "b74d834b7e06212d1abeb445c3e79f44ee99f19f9767fc40534920381747f2aa",
    "titles": [
     "fresh SDK build packages every public module with a matching export surface",
     "packaged public modules import standalone and export the manifest symbols",
     "committed sdk/ manifest digests match the tracked files",
     "committed sdk/ lists every file it holds in fileDigests (no stale mirror)",
     "committed sdk/ is byte-identical to a fresh build of the current sources",
+    "committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package",
     "committed sdk manifest revision is an ancestor of HEAD"
    ]
   },
@@ -2461,9 +2462,27 @@
    ]
   },
   {
+   "file": "tests/i18n-lint.test.mjs",
+   "bytes": 6828,
+   "sha256": "b966b242059768e99f3c903c3128f9666b425b563ae8a4186bb7e46eff829158",
+   "titles": [
+    "externalized cli + workspace files carry no bare user-facing prose",
+    "deferred studio prose stays within its ratchet ceiling",
+    "ratchet entries still correspond to real files"
+   ]
+  },
+  {
+   "file": "tests/i18n-usage.test.mjs",
+   "bytes": 1340,
+   "sha256": "d44066226b61a7b49168e0e8be71083190b2eaf244081311e030a4b0857412d7",
+   "titles": [
+    "every literal t(key) call site resolves in the English catalog"
+   ]
+  },
+  {
    "file": "tests/i18n.test.mjs",
-   "bytes": 12094,
-   "sha256": "71bfbd9cc50b4e5b7eecadf219fbd7370c2fbf7a2e5d595dfb546e0fa1492163",
+   "bytes": 12374,
+   "sha256": "828e0f55da6e71a4dfff28f78082125fc691a7fe7e8d4d95b087a4e770644621",
    "titles": [
     "13 complete provisional catalogs: exact keys and placeholder parity",
     "locale detection, script distinction and fallback",
@@ -3093,6 +3112,20 @@
     "an explicit environment override is never replaced by discovery",
     "with nothing to find the reason names the expected sibling layout",
     "automatic discovery refuses named impostors and ambiguous verified checkouts"
+   ]
+  },
+  {
+   "file": "tests/observation-handoff.test.mjs",
+   "bytes": 5940,
+   "sha256": "9a087d3b4d8a34d4d21e946dccfd79083af5bad32a29ed397e42ba3b63314c9e",
+   "titles": [
+    "the real repository input records exact revisions and digests",
+    "the record is deterministic: the same repository state reproduces the same bytes",
+    "the CLI fails closed on a non-repository root and records nothing",
+    "the CLI fails closed on a malformed pinned native-host revision",
+    "the CLI refuses to run without an explicit output path",
+    "the CLI writes the record for the real repository input",
+    "the CLI resolves its own repository root by default (no --repo-root needed)"
    ]
   },
   {
@@ -3857,8 +3890,8 @@
   },
   {
    "file": "tests/runtime-session-manager.test.mjs",
-   "bytes": 12536,
-   "sha256": "9265ba1c38e7681f8004d9702945b217a25edd3d11f7033d0f602c2cac361728",
+   "bytes": 14707,
+   "sha256": "b3b76853f69c5aedcd1493b0dafc415bf3be1622c2061b679135a1d8562c1ee1",
    "titles": [
     "the full discover-configure-deploy-start-observe-stop lifecycle runs over the fixture transport",
     "discovery registers only advertised providers and refuses interactive capabilities",
@@ -3870,17 +3903,19 @@
     "a resumed file ledger continues the retained hash chain and fails closed on a corrupt tail",
     "a FAILED or CANCELLED session never claims real interop even on a transport that declares it",
     "the deployment digest is the manager-computed configuration hash and cannot be overwritten by the transport",
-    "cancellation interrupts a running loopback execute between frames"
+    "cancellation interrupts a running loopback execute between frames",
+    "retained event ordinals stay absolute and unique once the bounded ring wraps"
    ]
   },
   {
    "file": "tests/runtime-typed-communication.test.mjs",
-   "bytes": 7810,
-   "sha256": "156c3b1ff7ed12a2a1386998d0ec35578cd50afbf50cf15c52e09847d6b7eb9a",
+   "bytes": 9655,
+   "sha256": "45213c6006ac3e3ad2d5064a6c5a0a7620cf733037dc0408624daf3d72dbece1",
    "titles": [
     "service registration, activation and discovery with explicit refusals",
     "publication and subscription deliver typed payloads only",
     "event delivery reaches declared event subscribers",
+    "reported delivery counters agree with the deliveries that actually happened",
     "request and response complete with correlation and explicit refusals",
     "deadline refusal surfaces as an explicit result",
     "the deadline timer is cleared once the request settles",
@@ -4326,8 +4361,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 8499,
-   "sha256": "a99b0945fab149b59dd963e72aaace9c6eb1eb229daad8b953fbc1534c55b68e",
+   "bytes": 10312,
+   "sha256": "b58e9450f863cc1f26d8b190dc28242460f99363df1f949969d1a8f58a8cdb3c",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"

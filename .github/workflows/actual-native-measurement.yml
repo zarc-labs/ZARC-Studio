@@ -13,13 +13,13 @@ jobs:
       # CI execution revision, not a change to the historical requirements baseline.
       ZARC_COMMIT: 1498b75786f6834c1991d1c1da3c4d3c37f52b72
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Provision exact upstream source outside Studio checkout
@@ -38,7 +38,7 @@ jobs:
           ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/native-measurement" node --test --test-reporter=tap tests/runtime-native-measurement.test.mjs | tee "$RUNNER_TEMP/native-measurement.tap"
           grep -Eq '^ok [0-9]+ - actual native queue measurement preserves logical timestamp and evidence identity$' "$RUNNER_TEMP/native-measurement.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/native-measurement.tap"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: native-measurement-evidence

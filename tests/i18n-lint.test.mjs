@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+// Lint-style guard: user-facing prose must not reappear as bare string literals in
+// studio/*.mjs and cli/*.mjs. Files externalized by the i18n-coverage work are held to
+// zero; the deferred backlog is ratcheted (a per-file ceiling that blocks new prose but
+// allows cleanup). Heuristic + tokenizer are deliberately pragmatic: a comment-aware
+// scanner extracts string literals, then a prose shape + common-word filter flags only
+// human-facing sentences. Machine-readable data tags, CLI command grammar and URLs are
+// whitelisted.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+// --- comment-aware string-literal extractor -------------------------------------------
+// Walks the source tracking code / line-comment / block-comment / string states so an
+// apostrophe inside a comment (e.g. "Studio's") can never mis-pair a later literal.
+function extractStringLiterals(src) {
+  const out = []; let i = 0; const n = src.length; let state = 'code'; let buf = '';
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (state === 'code') {
+      if (c === '/' && d === '/') { state = 'line'; i += 2; continue; }
+      if (c === '/' && d === '*') { state = 'block'; i += 2; continue; }
+      if (c === "'") { state = 'sq'; buf = ''; i++; continue; }
+      if (c === '"') { state = 'dq'; buf = ''; i++; continue; }
+      if (c === '`') { state = 'tpl'; buf = ''; i++; continue; }
+      i++; continue;
+    }
+    if (state === 'line') { if (c === '\n') state = 'code'; i++; continue; }
+    if (state === 'block') { if (c === '*' && d === '/') { state = 'code'; i += 2; continue; } i++; continue; }
+    if (state === 'sq' || state === 'dq') {
+      const q = state === 'sq' ? "'" : '"';
+      if (c === '\\') { buf += c + (src[i + 1] ?? ''); i += 2; continue; }
+      if (c === q) { out.push(buf); state = 'code'; i++; continue; }
+      buf += c; i++; continue;
+    }
+    if (state === 'tpl') {
+      if (c === '\\') { buf += c + (src[i + 1] ?? ''); i += 2; continue; }
+      if (c === '`') { out.push(buf); state = 'code'; i++; continue; }
+      buf += c; i++; continue;
+    }
+  }
+  return out;
+}
+
+// --- prose heuristic -------------------------------------------------------------------
+const COMMON = /\b(the|and|you|your|enter|connect|error|not|please|use|must|cannot|invalid|missing|select|review|approv|project|request|context|session|host|model|token)\b/i;
+const PROSE = /^[A-Za-z][A-Za-z0-9 ,.:;!'’()\/-]* [A-Za-z]/;
+// all-caps technical markers / data enums are machine output, not prose
+const DATA_MARKER = /^(NOT VERIFIED|NOT RECONCILED|NOT RUN|MATCHES LEDGER HEAD|HISTORICAL|SYNTHETIC STRUCTURAL PREVIEW ONLY|LOCAL CONFIGURATION ONLY|DECLARED_CONFIGURATION_ONLY|ANCHORED|ACCEPTANCE NOT RUN\.?|build NOT RUN\.?)$/;
+// explicit exemptions: machine-readable classification tag + CLI command grammar tokens
+const ALLOWLIST = new Set([
+  'assistant audit, not verification evidence',
+  'project create', 'project validate', 'project validate FILE',
+  'service list PROJECT', 'package list PROJECT', 'config normalize PROJECT',
+]);
+
+function flaggedLiterals(src) {
+  const out = [];
+  for (const s of extractStringLiterals(src)) {
+    if (ALLOWLIST.has(s)) continue;
+    if (s.length < 8 || s.length > 200) continue;
+    if (!PROSE.test(s)) continue;
+    if (!COMMON.test(s)) continue;
+    if (/^(https?:|\/api|data:|#)/.test(s)) continue;
+    if (DATA_MARKER.test(s.trim())) continue;
+    out.push(s);
+  }
+  return out;
+}
+
+// --- policy ----------------------------------------------------------------------------
+// i18n infrastructure is out of scope (it is the translation system itself).
+const INFRA = new Set(['i18n.mjs', 'i18n-catalogs.mjs', 'cli-i18n.mjs']);
+// Files externalized by this work: must stay at zero bare prose.
+const ZERO_TOLERANCE = new Set([
+  'studio/assistant-workspace.mjs',
+  'studio/project-services.mjs',
+  // every cli/*.mjs is externalized via cli-i18n.mjs
+]);
+// Deferred backlog: per-file ceiling. Blocks new prose, allows cleanup (count may drop).
+const RATCHET = {
+  'studio/analysis.mjs': 45,
+  'studio/app.mjs': 235,
+  'studio/collaboration-launch.mjs': 4,
+  'studio/demo-cockpit-views.mjs': 5,
+  'studio/demo-shell.mjs': 2,
+  'studio/development.mjs': 10,
+  'studio/digital-twin.mjs': 36,
+  'studio/engineering.mjs': 9,
+  'studio/layout-recovery.mjs': 7,
+  'studio/measurement-tools.mjs': 10,
+  'studio/nested-docking.mjs': 6,
+  'studio/oaif-consumer.mjs': 10,
+  'studio/oaif-review-panel.mjs': 9,
+  'studio/requirements.mjs': 32,
+  'studio/runtime-observation.mjs': 117,
+  'studio/runtime.mjs': 55,
+  'studio/scenario-editor.mjs': 2,
+  'studio/scenario-regression.mjs': 19,
+  'studio/scenario-worker.mjs': 1,
+  'studio/scene-editor.mjs': 5,
+  'studio/scratch-recovery.mjs': 6,
+  'studio/service-allocation.mjs': 2,
+  'studio/virtual-window.mjs': 5,
+  'studio/w2-ux-completion.mjs': 42,
+  'studio/w3-ux-cockpit.mjs': 1,
+  'studio/w4-render-surfaces.mjs': 14,
+};
+
+function scanFiles() {
+  const files = [];
+  for (const dir of ['studio', 'cli']) {
+    for (const f of readdirSync(new URL('../' + dir + '/', import.meta.url))) {
+      if (!f.endsWith('.mjs') || INFRA.has(f)) continue;
+      files.push(dir + '/' + f);
+    }
+  }
+  return files;
+}
+
+test('externalized cli + workspace files carry no bare user-facing prose', () => {
+  const violations = [];
+  for (const rel of scanFiles()) {
+    const isZero = ZERO_TOLERANCE.has(rel) || rel.startsWith('cli/');
+    if (!isZero) continue;
+    const src = readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
+    const flagged = flaggedLiterals(src);
+    if (flagged.length) violations.push(`${rel}: ${flagged.length} bare prose literal(s), e.g. ${JSON.stringify(flagged[0].slice(0, 70))}`);
+  }
+  assert.deepEqual(violations, [], 'externalized files must route prose through the catalog:\n' + violations.join('\n'));
+});
+
+test('deferred studio prose stays within its ratchet ceiling', () => {
+  const over = [];
+  for (const rel of scanFiles()) {
+    if (ZERO_TOLERANCE.has(rel) || rel.startsWith('cli/')) continue;
+    const src = readFileSync(new URL('../' + rel, import.meta.url), 'utf8');
+    const count = flaggedLiterals(src).length;
+    const ceiling = RATCHET[rel] ?? 0;
+    if (count > ceiling) over.push(`${rel}: ${count} > ratchet ${ceiling}`);
+  }
+  assert.deepEqual(over, [], 'new bare prose detected; externalize it or update the ratchet:\n' + over.join('\n'));
+});
+
+test('ratchet entries still correspond to real files', () => {
+  const present = new Set(scanFiles());
+  const stale = Object.keys(RATCHET).filter(rel => !present.has(rel));
+  assert.deepEqual(stale, [], 'ratchet references removed files:\n' + stale.join('\n'));
+});

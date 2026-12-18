@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 0.3.0-draft](https://img.shields.io/badge/version-0.3.0--draft-orange)
+![Version: 0.3.0-rc.1](https://img.shields.io/badge/version-0.3.0--rc.1-orange)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -28,7 +28,9 @@ npm start                 # loopback host for the browser workspace
 Open `http://127.0.0.1:8760/` for the workspace. The browser loads its 3D
 engine at runtime from `node_modules/babylonjs/babylon.js`, so the install
 step is required before `npm start`. The trusted local host additionally
-provides admitted runtime and native storage operations:
+provides admitted runtime and native storage operations (the runtime engine
+is never vendored, and the dependency step above is
+`npm ci --ignore-scripts`):
 `npm run start:workspace`. Usage boundaries and server-safety qualifications
 are collected in [status and claims](docs/status-and-claims.md).
 

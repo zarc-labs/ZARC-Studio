@@ -1,6 +1,6 @@
 {
   "schema": "studio.evidence/1",
-  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here. On 2026-12-13 the stale V-STU-SAFE-002 record was withdrawn from active evidence, not repinned. Historical record preserved in Git at 184c3ea80a84d20923a3d6cddf1e1cd0f7b0061d (evidence blob 3c0ec6b85a212c455c83e3dc5837736c3051245b). The current trust document denies certification and a scoped review of the public-facing text found no contrary claim, but the complete criterion review and exact-revision integrated validation were not established. STU-SAFE-002 is DRAFT / NOT RUN pending that review; all other records are unchanged. On 2026-12-16, four records (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-recorded after PR #621 aligned the published extension signal limit with the existing runtime admission boundary and refreshed stale evidence; prior evidence state preserved at commit 6b7e343dee52a278549810241466e249181be9f5. On 2026-12-16 V-STU-DOC-003 was re-recorded after docs/feature-status.md was extended with prototype rows for the feature-completion increment; the prior record is preserved in Git history at 9b12f58258661a17ac6923e56a5c4dba8068c063. On 2026-12-16 the four records pinning lab/domain.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-recorded after the W1-SCENE scene-editor increment extended lab/domain.mjs with the project-embedded scene document and scene transactions; their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed, plus the full repository suite) and the prior records are preserved in Git history. On 2026-12-16 the four records pinning tests/evidence.test.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-pinned during the consolidation merge: the W2-COMMS flattening changed tests/evidence.test.mjs after the earlier W1-SCENE re-recording, and the consolidation merge had kept the stale pin. Their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed) and the prior records are preserved in Git history. On 2026-12-16 the four records pinning tests/evidence.test.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-pinned after the WS2 comms workstream added the loopback-only WebSocket client guard exception to that test file; their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed) and the prior records are preserved in Git history. 2026-12-17: V-STU-GOV-002 and V-STU-TEST-002 were re-pinned after tools/register.py received its P3 fixes (explicit --check handling with unknown-flag rejection; malformed evidence records are reported by record index instead of raising KeyError). The criteria were re-executed against the exact current source bytes (python tests/test_register_provenance.py -v 5/5 OK, --self-test 10 negative cases rejected, --provenance-self-test passed) and the prior records are preserved in Git history.",
+  "note": "One record per executed verification; source pins bind the actual reviewed inputs. Thirteen criteria were re-recorded from scoped execution on 12 December 2026. The eleven records whose pinned sources changed after that batch were re-derived the same day by re-executing each criterion against the current tree: the full test suite passed, the register self-test rejected all ten negative cases, and the upstream separation, vendor refusal, manifest mutation, snapshot round trip, ECU removal, catalog legend and documentation claim checks were confirmed individually. Two unaffected records retain their original provenance. Prior records preserved in Git history at e8808f58b609571485ce950d4d10b738f009b242. No owner acceptance is claimed. Two records that pinned the pre-provenance validator (V-STU-GOV-002 and V-STU-TEST-002) were subsequently re-recorded from five actually executed isolated synthetic unit tests against the exact replacement validator on 12 December 2026; no current full-suite pass is claimed by this increment. Their prior records remain at dbb81f3c15604e97b1cecbd5badca63b71408a53. On 2026-12-13 the fifteen internal test records pinning changed tests/lab.test.mjs were re-executed against exact source bytes in an isolated ECMAScript harness, with the imported renderer and glTF dependencies pinned. Historical records retained at adabfe6852738d55d449f8fe56a1a416387ffe0c. The separate SAFE-002 documentation review is not refreshed here. On 2026-12-13 the stale V-STU-SAFE-002 record was withdrawn from active evidence, not repinned. Historical record preserved in Git at 184c3ea80a84d20923a3d6cddf1e1cd0f7b0061d (evidence blob 3c0ec6b85a212c455c83e3dc5837736c3051245b). The current trust document denies certification and a scoped review of the public-facing text found no contrary claim, but the complete criterion review and exact-revision integrated validation were not established. STU-SAFE-002 is DRAFT / NOT RUN pending that review; all other records are unchanged. On 2026-12-16, four records (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-recorded after PR #621 aligned the published extension signal limit with the existing runtime admission boundary and refreshed stale evidence; prior evidence state preserved at commit 6b7e343dee52a278549810241466e249181be9f5. On 2026-12-16 V-STU-DOC-003 was re-recorded after docs/feature-status.md was extended with prototype rows for the feature-completion increment; the prior record is preserved in Git history at 9b12f58258661a17ac6923e56a5c4dba8068c063. On 2026-12-16 the four records pinning lab/domain.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-recorded after the W1-SCENE scene-editor increment extended lab/domain.mjs with the project-embedded scene document and scene transactions; their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed, plus the full repository suite) and the prior records are preserved in Git history. On 2026-12-16 the four records pinning tests/evidence.test.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-pinned during the consolidation merge: the W2-COMMS flattening changed tests/evidence.test.mjs after the earlier W1-SCENE re-recording, and the consolidation merge had kept the stale pin. Their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed) and the prior records are preserved in Git history. On 2026-12-16 the four records pinning tests/evidence.test.mjs (V-STU-EXT-002, V-STU-EXT-004, V-STU-DATA-001, V-STU-SDV-003) were re-pinned after the WS2 comms workstream added the loopback-only WebSocket client guard exception to that test file; their criteria were re-executed against the exact current source bytes (tests/evidence.test.mjs, 16/16 passed) and the prior records are preserved in Git history. 2026-12-17: V-STU-GOV-002 and V-STU-TEST-002 were re-pinned after tools/register.py received its P3 fixes (explicit --check handling with unknown-flag rejection; malformed evidence records are reported by record index instead of raising KeyError). The criteria were re-executed against the exact current source bytes (python tests/test_register_provenance.py -v 5/5 OK, --self-test 10 negative cases rejected, --provenance-self-test passed) and the prior records are preserved in Git history. On 2026-12-17 the seven internal test records whose pinned sources were changed by the repository-wide SPDX identifier unification and LF normalisation (V-STU-DATA-001, V-STU-EXT-002, V-STU-EXT-004, V-STU-GOV-002, V-STU-SDV-003, V-STU-SIG-005, V-STU-TEST-002) were re-executed against the exact current source bytes at revision 92771160 (register provenance unittest 5/5 OK plus --self-test and --provenance-self-test, tests/vendor.test.mjs 2/2, tests/evidence.test.mjs 16/16) and their source pins and tree digests refreshed. No criterion content, state, expected result or reviewer changed, and no owner acceptance is claimed. Prior records preserved in Git history.",
   "records": [
     {
       "verification_id": "V-STU-GOV-001",
@@ -26,18 +26,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/register.py": "c0f909359ebd8a362904d80af5b0ef36d5666a952cbdf9ace1dcb93645a1bdb7",
-          "tests/test_register_provenance.py": "113336170524ca52517ec4cc889e9ea9978ff6e7d2cacdce665858bb3ea5ceda"
+          "tools/register.py": "d835dba6ed425e646c319c1b7be21d1e2d57b7c7578b9efe5045499cde0996fa",
+          "tests/test_register_provenance.py": "cc3c06a1a8b30bd85f6320a0a093680ac58857744a8bb529e5bcf5a4c1d826e7"
         },
-        "tree": "e7583d9e99421f1ae551a7b4d8b40fa2b7e0379d01ab168ecba4b17fbb727a59"
+        "tree": "40db1a7f7ffb010bc22617cd37df52d9b3f9e7595e594f2a9aaf80345da8b656"
       },
-      "environment": "Python 3.14.10 on Windows 11 local worktree re-execution; the original 2026-12-12 record was executed on Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures",
+      "environment": "Python 3.14.10 on Windows 11 local worktree re-execution; the original 2026-12-12 record was executed on Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "python tests/test_register_provenance.py -v; exact candidate validator and test blobs; missing requirement ID, duplicate requirement/verification IDs, dangling trace and evidence identifiers",
       "expected": "Validator detects missing, duplicate and dangling IDs; valid v1 and v2 synthetic TESTED records remain valid",
-      "actual": "All five unittest methods passed. The targeted missing, duplicate and dangling ID cases raised the expected RegisterError messages; both synthetic TESTED schemas validated. Re-executed 2026-12-17 after the P3 fix (register.py now rejects unknown flags and reports malformed evidence records by index instead of raising KeyError): python tests/test_register_provenance.py -v 5/5 OK; --self-test 10 negative cases rejected; --provenance-self-test passed; --check fails stale pins as designed",
+      "actual": "All five unittest methods passed. The targeted missing, duplicate and dangling ID cases raised the expected RegisterError messages; both synthetic TESTED schemas validated. Re-executed 2026-12-17 after the P3 fix (register.py now rejects unknown flags and reports malformed evidence records by index instead of raising KeyError): python tests/test_register_provenance.py -v 5/5 OK; --self-test 10 negative cases rejected; --provenance-self-test passed; --check fails stale pins as designed.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed tests/test_register_provenance.py, tools/register.py: python tests/test_register_provenance.py -v -> Ran 5 tests OK; tools/register.py --self-test -> \"10 negative cases rejected; ladder enforced\"; --provenance-self-test -> passed",
       "limitations": "Synthetic fixture-level execution of the criterion (2026-12-17 Windows re-execution), not a complete checkout, full live-register validation, CI run or independent review. Previous record remains in Git history.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-17T02:32:09Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-TEST-002",
@@ -45,18 +45,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "tools/register.py": "c0f909359ebd8a362904d80af5b0ef36d5666a952cbdf9ace1dcb93645a1bdb7",
-          "tests/test_register_provenance.py": "113336170524ca52517ec4cc889e9ea9978ff6e7d2cacdce665858bb3ea5ceda"
+          "tools/register.py": "d835dba6ed425e646c319c1b7be21d1e2d57b7c7578b9efe5045499cde0996fa",
+          "tests/test_register_provenance.py": "cc3c06a1a8b30bd85f6320a0a093680ac58857744a8bb529e5bcf5a4c1d826e7"
         },
-        "tree": "e7583d9e99421f1ae551a7b4d8b40fa2b7e0379d01ab168ecba4b17fbb727a59"
+        "tree": "40db1a7f7ffb010bc22617cd37df52d9b3f9e7595e594f2a9aaf80345da8b656"
       },
-      "environment": "Python 3.14.10 on Windows 11 local worktree re-execution; the original 2026-12-12 record was executed on Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures",
+      "environment": "Python 3.14.10 on Windows 11 local worktree re-execution; the original 2026-12-12 record was executed on Python 3.13.5, Debian GNU/Linux 13 (trixie), isolated exact-blob synthetic fixtures; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Review of exact tools/register.py evidence kinds and approval checks; python tests/test_register_provenance.py -v (classification, legacy refusal, missing and changed approval scope cases)",
       "expected": "Candidate internal evidence is separated from owner acceptance; unsupported evidence classification and missing or mismatched approval are refused",
-      "actual": "All five unittest methods passed. A DRAFT with evidence and unsupported physical evidence kind were refused. Legacy ACCEPTED, absent owner approval and changed approval scope were rejected; a synthetic exact v2 scope was validated. Only internal test, internal review and browser smoke are admitted evidence kinds. Re-reviewed 2026-12-17 after the P3 fix: flag admission and malformed-record diagnostics do not alter evidence-kind separation or owner-acceptance refusal; 5/5 unittest OK",
+      "actual": "All five unittest methods passed. A DRAFT with evidence and unsupported physical evidence kind were refused. Legacy ACCEPTED, absent owner approval and changed approval scope were rejected; a synthetic exact v2 scope was validated. Only internal test, internal review and browser smoke are admitted evidence kinds. Re-reviewed 2026-12-17 after the P3 fix: flag admission and malformed-record diagnostics do not alter evidence-kind separation or owner-acceptance refusal; 5/5 unittest OK.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed tests/test_register_provenance.py, tools/register.py: python tests/test_register_provenance.py -v -> Ran 5 tests OK; tools/register.py --self-test -> \"10 negative cases rejected; ladder enforced\"; --provenance-self-test -> passed",
       "limitations": "Synthetic validation and internal source review only. Actual independent/physical evidence classes are not admitted and remain unqualified; no owner signature, full repository validation or product acceptance established. Previous record remains in Git history.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-17T02:32:09Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-SIG-005",
@@ -64,18 +64,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
-          "tests/vendor.test.mjs": "a0b9e3a83519692f99e5cea694cd28d66d0dd2d03b51646359b7b25fa5f4004d"
+          "lab/vendor.mjs": "1531b6020e477bd319a2a91179481f8fd29f094adf7fdbfd485a069e6d6cb555",
+          "tests/vendor.test.mjs": "c673dc74523935c4b149881c2955be43499c1d51f4bfc7adf4f126bd9865c769"
         },
-        "tree": "2ba9a4d05d9a3f47a25ed09f54d84e0be442a43c1d96c46db639e443908282c8"
+        "tree": "6b14e0597d62cf3f0259e59c658ffc30bdb590fe991dce5b0c9822df3d346f6e"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Import a vendor capture containing an undeclared signal name and a capture whose package version does not match the installed definition",
       "expected": "Only authorized definitions may decode data; undeclared or incompatible input is rejected rather than inferred",
-      "actual": "The undeclared signal throws \"Unknown vendor signal; no inferred decoding\" and the version mismatch throws \"Install the exact authorized vendor definition first\"; frames are emitted only for declared signals with declared units and schema versions",
+      "actual": "The undeclared signal throws \"Unknown vendor signal; no inferred decoding\" and the version mismatch throws \"Install the exact authorized vendor definition first\"; frames are emitted only for declared signals with declared units and schema versions.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed lab/vendor.mjs, tests/vendor.test.mjs: node --test tests/vendor.test.mjs -> 2 pass / 0 fail",
       "limitations": "There is no raw-only presentation path: unauthorized input is rejected outright. This is not a DBC/ARXML/ODX decoder and makes no ASAM conformance claim.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-12T15:26:54Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-EXT-002",
@@ -83,19 +83,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
+          "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
           "schemas/extension.schema.json": "1c993f1cb7daf5e6c8f47147e930db5f20eff12742dbce92ac4a0b87cf58dc4d",
-          "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
+          "tests/evidence.test.mjs": "80ece28d0ef336c12a125329230b666040e97ce8a1655fe09bbd19846a28b927"
         },
-        "tree": "01596f3ca7e707ea3382cbff66d896da8f00d5d632852374b1e50af1f3e90911"
+        "tree": "f288310ca5c4727f2bb35740d72e6af9abcbc383bfddad1ca9eb1676867d79fe"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Mutate a valid manifest eleven ways: remove dependencies or capabilities, declare a dependency, a non-admitted or empty capability, a permission, an upper-case or dotless id, a non-semver version and an unknown field. Additionally verify the published signal limit matches the runtime admission boundary at 128/129 signals and that rejection leaves project state unchanged.",
       "expected": "Malformed, conflicting and incompatible manifests are rejected; the published schema signal limit matches the runtime limit; rejected installs do not mutate previously valid project state.",
-      "actual": "All eleven mutations are rejected. The published schema now limits signals to 128, matching lab/domain.mjs. A new regression test installs exactly 128 signals, rejects 129 signals with \"Invalid declarative package\" and confirms the project snapshot is unchanged after rejection. The schema and runtime validator agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata.",
+      "actual": "All eleven mutations are rejected. The published schema now limits signals to 128, matching lab/domain.mjs. A new regression test installs exactly 128 signals, rejects 129 signals with \"Invalid declarative package\" and confirms the project snapshot is unchanged after rejection. The schema and runtime validator agree on reverse-DNS ids, semver, empty permissions and dependencies, the single signal-definitions capability, and the optional protocol, license and ecuTypes metadata.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed lab/domain.mjs, tests/evidence.test.mjs: node --test tests/evidence.test.mjs -> 16 pass / 0 fail",
       "limitations": "The schema is checked by inspection and by the runtime validator, not by a JSON Schema engine against the fixtures; API range compatibility is limited to apiVersion 1. Remaining schema/runtime differences not reconciled in this increment: the published schema signal-id pattern (^[[a-zA-Z0-9_-]+$]) is less restrictive than the runtime pattern (^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$), the schema caps signal unit length at 32 while the runtime allows up to 100, and the schema forbids unknown signal properties while the runtime does not enforce additionalProperties on signal items. These differences require a controlled migration review before the runtime is tightened or the schema is relaxed.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-17T08:14:14Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-EXT-004",
@@ -103,19 +103,19 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
-          "lab/vendor.mjs": "5a18dfafd8436314d0c467423bbadc8ca1d68e7270911cb98d3792b4c50d5211",
-          "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
+          "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
+          "lab/vendor.mjs": "1531b6020e477bd319a2a91179481f8fd29f094adf7fdbfd485a069e6d6cb555",
+          "tests/evidence.test.mjs": "80ece28d0ef336c12a125329230b666040e97ce8a1655fe09bbd19846a28b927"
         },
-        "tree": "8d67c1dfb4f9dbb6eabc088e46ee286e4eaa6e31983198c3ee10281372bd7a3e"
+        "tree": "1eeaba2f714fc41ca13da091fc192d45d992620ce1bb239eb6c4ca215145d488"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Scan every lab module for eval, new Function, dynamic import and network APIs, and attempt to install packages with permissions or non-admitted capabilities",
       "expected": "Third-party execution is denied by default and no executable path is reachable",
-      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run The source scan was refined on 2026-12-16 (W2-COMMS): quoted protocol-name data labels such as the feasibility-registry entry for the WebSocket protocol are not code paths; the scan now matches executable forms (constructor calls, global references, bare aliasing, fetch calls, eval, new Function and dynamic imports), and the full suite was re-run green (16/16) after the refinement. The WS2 comms workstream (2026-12-16) added a narrow documented exception to the scan: lab/demo-comms-ws.mjs alone may reference the WebSocket API because connectDemoWsClient hard-refuses every URL that is not ws://127.0.0.1: (loopback-only, asserted by the test); every other lab module keeps the full executable-form refusal, and tests/evidence.test.mjs was re-run green (16/16) after the change.",
+      "actual": "No lab module contains eval, new Function, a dynamic import with a specifier or a network API; permissions must be empty and capabilities must be exactly signal-definitions, so an executable plugin cannot be declared or run The source scan was refined on 2026-12-16 (W2-COMMS): quoted protocol-name data labels such as the feasibility-registry entry for the WebSocket protocol are not code paths; the scan now matches executable forms (constructor calls, global references, bare aliasing, fetch calls, eval, new Function and dynamic imports), and the full suite was re-run green (16/16) after the refinement. The WS2 comms workstream (2026-12-16) added a narrow documented exception to the scan: lab/demo-comms-ws.mjs alone may reference the WebSocket API because connectDemoWsClient hard-refuses every URL that is not ws://127.0.0.1: (loopback-only, asserted by the test); every other lab module keeps the full executable-form refusal, and tests/evidence.test.mjs was re-run green (16/16) after the change.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed lab/domain.mjs, lab/vendor.mjs, tests/evidence.test.mjs: node --test tests/evidence.test.mjs -> 16 pass / 0 fail; scan assertions unchanged",
       "limitations": "This is a static source scan plus schema denial, not a runtime sandbox or capability monitor; no executable plugin path exists to isolate, so isolation itself is untested.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-16T20:15:52Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-DATA-001",
@@ -123,18 +123,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
-          "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
+          "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
+          "tests/evidence.test.mjs": "80ece28d0ef336c12a125329230b666040e97ce8a1655fe09bbd19846a28b927"
         },
-        "tree": "c5a9f515173ecb02ffde8480daa0c373f029dbb4608d31016f4750fcedcd274e"
+        "tree": "70827db2c20e134470ebbda77cda69d527be237666b06f88b7fcb19491fbec4e"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Serialise a project with an installed package and a reassigned service to JSON and reload it, then submit version 2, a missing parameters block, an empty ECU list and an unknown vehicle kind",
       "expected": "A save/load round trip preserves the project and unsupported documents are rejected",
-      "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts",
+      "actual": "The reloaded snapshot deep-equals the saved one; version 2, missing parameters, an empty ECU list and kind Truck are all rejected; the lab UI writes the same document as zarc-project.json, which the browser smoke asserts.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed lab/domain.mjs, tests/evidence.test.mjs: node --test tests/evidence.test.mjs -> 16 pass / 0 fail",
       "limitations": "There is no migration path: unsupported versions are rejected rather than upgraded. Saving is a browser download and the on-disk format has no version beyond 1.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-16T20:15:52Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     },
     {
       "verification_id": "V-STU-DOC-003",
@@ -160,18 +160,18 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/domain.mjs": "e5b9f532b7078b21a5132183ea9bc2d49b84ccca88de1e10ee5b27ddff09b18a",
-          "tests/evidence.test.mjs": "d8ef98e5737f7e1d453a4b199c50003d3cb2773ae5583ad621961062622b4bb8"
+          "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
+          "tests/evidence.test.mjs": "80ece28d0ef336c12a125329230b666040e97ce8a1655fe09bbd19846a28b927"
         },
-        "tree": "c5a9f515173ecb02ffde8480daa0c373f029dbb4608d31016f4750fcedcd274e"
+        "tree": "70827db2c20e134470ebbda77cda69d527be237666b06f88b7fcb19491fbec4e"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; re-execution host: Python 3.14.10 / Node v26 Windows worktree at 92771160",
       "input": "Preview then remove the ECU hosting steer and brake in the default fixture and inspect placement, availability, samples and the rendering path",
       "expected": "Removal exposes the affected placement and the unavailable functions, and undo restores the state",
-      "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot",
+      "actual": "preview('ecu-2') reports exactly the services brake and steer; after removal steer and brake are unavailable while drive stays available; the services still name ecu-2 as their host and the steering sample reports unavailable; the lab inspector and the browser smoke both report the removed state; undo restores the prior snapshot.; re-pinned 2026-12-17T22:52:08Z at 92771160 after the SPDX/EOL waves changed lab/domain.mjs, tests/evidence.test.mjs: node --test tests/evidence.test.mjs -> 16 pass / 0 fail",
       "limitations": "Visualization is the inspector list and the availability markers in the lab page; there is no topology diagram of service placement.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
-      "timestamp": "2026-12-16T20:15:52Z"
+      "timestamp": "2026-12-17T22:52:08Z"
     }
   ]
 }
