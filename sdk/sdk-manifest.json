@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "0.3.0-rc.1",
-  "revision": "a3276642c1085a7caebb9fd5e82ee69b5304986c",
+  "revision": "0f4880943f7354637f6c1afcdb7d9626d6777d48",
   "generated": "2026-12-18",
   "runtime": "node >=20",
   "publicModules": [
@@ -3686,7 +3686,7 @@
     },
     {
       "path": "services/runtime-session-manager.mjs",
-      "sha256": "3cd71b93fc38e8f3fd0ce8988e42661ef1d999bbf316a04a599c2df5e8225fca"
+      "sha256": "78a452d7a7150eae0da555064f5ae97267ffad5f1a8d05d0478a13a08139ee89"
     },
     {
       "path": "studio/i18n-catalogs.mjs",

@@ -169,7 +169,7 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  const bundleSha256=createHash('sha256').update(bundleText,'utf8').digest('hex');
  stage('build',['S53-05'],'Build the application',{
   status:'PASS',evidence_class:'STUDIO_MODEL',
-  detail:'Deterministic session bundle assembled and hashed on this host. Native upstream compilation is Linux/CI-only and was NOT RUN here.',
+  detail:'Deterministic model bundle assembled and hashed on this host; not compiled or deployed to the native provider. Native provider execution, when requested, is a separate fixed-profile run.',
   linux_only:{command:NATIVE_BUILD_COMMAND,reason:'runtime/bridge.py requires Linux process-group supervision and a local toolchain'},
   evidence:{bundle_sha256:bundleSha256,bundle_bytes:bundleText.length},
  });
@@ -188,9 +188,9 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  manager.configure({providerId:provider.id,profile:provider.id});
  await manager.deploy();
  stage('deploy',['S53-07'],'Deploy to the supported ZARC runtime',{
-  status:'PASS',evidence_class:transport.evidence_class,real_interop:transport.real_interop===true,
+  status:'PASS',evidence_class:transport.real_interop===true?'STUDIO_MODEL':transport.evidence_class,real_interop:false,
   detail:transport.real_interop===true
-   ?'Deployed through the real bridge transport (pinned upstream execution path).'
+   ?'Prepared the pinned upstream RuntimeSession configuration; native build and execution occur at start. The generated model bundle is not deployed to the provider.'
    :'Deployed through the documented loopback FIXTURE transport. Per mission §25 this is a development test, NOT evidence of real runtime integration.',
   evidence:{deployment:manager.inspect().deployment,protocol:manager.inspect().discovery.protocol},
  });
@@ -200,7 +200,17 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  const started=await manager.start({onEvent:event=>{
   if(event.kind==='communication'&&(event.topic==='zarc.runtime.observed-frame'||event.topic==='zarc.runtime.guest-lifecycle'))frames.push(event.payload);
  }});
- require(started.result.state==='COMPLETED','fixture session did not complete: '+JSON.stringify(started.result));
+ require(started.result.state==='COMPLETED','runtime session did not complete: '+JSON.stringify(started.result));
+ const runtime=Object.freeze({state:started.result.state,origin:started.result.origin,
+  evidence_class:started.result.evidence_class,real_interop:started.result.real_interop===true,
+  source_revision:started.result.source_revision,provider_sha256:started.result.provider_sha256});
+ stage('service-start',['S53-08'],'Start the supported runtime service',{
+  status:'PASS',evidence_class:runtime.evidence_class,real_interop:runtime.real_interop,
+  detail:runtime.real_interop
+   ?'Executed the pinned upstream native-service profile and verified its retained provider evidence; this is not execution of the generated model application.'
+   :'Session completed without native execution attestation; fixture replay is development evidence only.',
+  evidence:{...runtime,frames},
+ });
  // Drive the sample application per admitted frame and observe the typed
  // communication between the services.
  const bodyReceived=[];
@@ -225,9 +235,9 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  require(discoveryAvailable.status==='AVAILABLE','discovery of a registered service failed');
  const discoveryUnknown=communication.discover({service:'vehicle.missing-service'});
  require(discoveryUnknown.status==='UNKNOWN_SERVICE','unknown-service discovery refusal failed');
- stage('service-start-and-communication',['S53-08','S53-09'],'Start the service and observe communication',{
-  status:'PASS',evidence_class:transport.evidence_class,real_interop:transport.real_interop===true,
-  detail:frames.length+' admitted session frames observed; '+publications.length+' typed publications delivered; '+application.alerts+' alert events delivered; 1 request/response round trip completed; discovery refusals exercised.',
+ stage('service-start-and-communication',['S53-09'],'Observe model communication',{
+  status:'PASS',evidence_class:'STUDIO_MODEL',real_interop:false,
+  detail:frames.length+' admitted session frames drive an in-process model: '+publications.length+' typed publications delivered; '+application.alerts+' alert events delivered; 1 request/response round trip completed; discovery refusals exercised. These are not native-provider messages.',
   evidence:{frames,publications:publications.length,body_received:bodyReceived.length,response,discovery:discoveryAvailable.status,discovery_refusal:discoveryUnknown.status,alerts:application.alerts},
  });
 
@@ -240,8 +250,8 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  const unknownMethod=await communication.request({from:'vehicle.hpc-service',to:'vehicle.speed-service',method:'no-such-method',payload:0,type:'integer'});
  require(unknownMethod.status==='UNKNOWN_METHOD','unknown-method refusal failed');
  stage('debug',['S53-10'],'Debug the application',{
-  status:'PASS',evidence_class:transport.evidence_class,real_interop:transport.real_interop===true,
-  detail:'Structured error propagation exercised: unavailable-service and unknown-method requests are refused results, and failures surface as session error events. Debugging against a live upstream runtime is Linux-only via the bridge.',
+  status:'PASS',evidence_class:'STUDIO_MODEL',real_interop:false,
+  detail:'In-process model requests exercise unavailable-service and unknown-method refusals. No native-provider debugger is attached.',
   linux_only:{command:NATIVE_BUILD_COMMAND,reason:'live-runtime debug sessions require the admitted bridge execution path'},
   evidence:{unavailable:unavailableRequest.status,unknown_method:unknownMethod.status,error_events:manager.inspect().metrics.error_events},
  });
@@ -251,9 +261,9 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  const sessionInspection=manager.inspect();
  const communicationInspection=communication.inspect();
  stage('measure-runtime-behavior',['S53-11'],'Measure runtime behavior',{
-  status:'PASS',evidence_class:transport.evidence_class==='REAL-UPSTREAM'?'REAL-UPSTREAM':'SIMULATED',
+  status:'PASS',evidence_class:'STUDIO_MODEL',
   real_interop:false,
-  detail:'Session and communication counters observed from the session contract. These are simulated/fixture counters on a fixture transport, not measured physical runtime behavior.',
+  detail:'Session event counts and in-process model communication counters only; not native timing and not measured physical runtime behavior.',
   evidence:{session_metrics:sessionInspection.metrics,communication_metrics:communicationInspection.metrics,ledger_digest:sessionInspection.ledger_digest},
  });
 
@@ -268,8 +278,8 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  ];
  require(integrationTests.every(test=>test.pass),'integration test failed: '+integrationTests.filter(t=>!t.pass).map(t=>t.name).join(', '));
  stage('integration-tests',['S53-12'],'Execute integration tests',{
-  status:'PASS',evidence_class:transport.evidence_class,
-  detail:integrationTests.length+' deterministic integration assertions executed over the captured campaign evidence.',
+  status:'PASS',evidence_class:'STUDIO_MODEL',real_interop:false,
+  detail:integrationTests.length+' deterministic integration assertions executed over the captured campaign evidence; model assertions are not native-provider tests.',
   evidence:{tests:integrationTests},
  });
 
@@ -291,10 +301,11 @@ export async function runDemoCCampaign({transport,ledger=createMemoryLedger(),se
  return Object.freeze({
   schema:CAMPAIGN_SCHEMA,
   campaign:'Reference demonstration C — SDV development lifecycle (mission §53)',
-  evidence_class:transport.evidence_class,
-  real_interop:transport.real_interop===true,
+  evidence_class:runtime.evidence_class,
+  real_interop:runtime.real_interop,
   acceptance:'NOT RUN',
-  native_upstream_execution:transport.real_interop===true?'EXECUTED VIA BRIDGE':'NOT RUN — Linux/CI only; command: '+NATIVE_BUILD_COMMAND,
+  native_upstream_execution:runtime.real_interop?'EXECUTED VIA BRIDGE':'NOT RUN — Linux/CI only; command: '+NATIVE_BUILD_COMMAND,
+  runtime,
   bundle_sha256:bundleSha256,
   stages,trace,
   session:{state:sessionInspection.state,metrics:sessionInspection.metrics,ledger_digest:sessionInspection.ledger_digest,ledger_entries:sessionInspection.ledger_entries},

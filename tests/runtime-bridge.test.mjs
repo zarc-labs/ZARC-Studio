@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {discoverRuntime,RuntimeSession,verifyCompleted} from '../runtime/bridge.mjs';
+import {runDemoCLive} from '../tools/demo-c-live.mjs';
 
 test('runtime supervisor negative and real process tests',{skip:process.platform!=='linux'},()=>{
  execFileSync('python3',['-B','tests/test_runtime_bridge.py'],{stdio:'inherit',timeout:30000});
@@ -67,6 +68,32 @@ test('revision discovery and actual native runtime session',{skip:!enabled,timeo
   await assert.rejects(session.start(),/single-use/);
   const mismatch=new RuntimeSession({...config,commit:'0'.repeat(40),profile:'native-service',output:join(parent,'bad')});
   assert.equal((await mismatch.start()).state,'FAILED');
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+test('Demo C live runner executes pinned native-service',{skip:!enabled,timeout:300000},async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'zarc-demo-c-native-'));
+ try{
+  const output=join(parent,'native');
+  const report=await runDemoCLive({transport:'bridge',runtimeOutput:output,interop:false,oaifEnv:{}});
+  assert.equal(report.overall,'PASS');
+  assert.equal(report.real_interop,true);
+  assert.equal(report.bridge.execution,'EXECUTED');
+  assert.equal(report.runtime.source_revision,config.commit);
+  const raw=await readFile(join(output,'provider.json'));
+  assert.equal(createHash('sha256').update(raw).digest('hex'),report.runtime.provider_sha256);
+  const start=report.legs.find(leg=>leg.leg==='S53-08');
+  assert.equal(start.evidence_class,'REAL-UPSTREAM');
+  assert.equal(start.real_interop,true);
+  assert.deepEqual(start.evidence.frames.map(frame=>frame.guest_epoch),[1,2,2]);
+  for(const id of ['S53-05','S53-07','S53-09','S53-10','S53-11','S53-12']){
+   const leg=report.legs.find(entry=>entry.leg===id);
+   assert.equal(leg.evidence_class,'STUDIO_MODEL',id);
+   assert.equal(leg.real_interop,false,id);
+  }
+  assert.equal(report.acceptance,'NOT RUN');
+  assert.equal(report.ledger.chain.valid,true);
+  await retain(output,'demo-c-native-service',['native-service']);
+  if(evidenceRoot)await writeFile(join(evidenceRoot,'demo-c-live.json'),JSON.stringify(report,null,2)+'\n');
  }finally{await rm(parent,{recursive:true,force:true});}
 });
 for(const profile of ['host-vehicle','host-socket','host-guest-pair','host-guests','native-core']){
