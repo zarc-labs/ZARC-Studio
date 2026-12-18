@@ -34,6 +34,23 @@ jobs:
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
       - name: Provision the pinned optional MDF reader packages (issue #696)
         run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
+      - name: Projection preflight spawn diagnostic (issue #696)
+        # Temporary, non-gating: reproduces the exact spawn runMdfReaderCheck uses
+        # and prints the raw stderr the evidence record deliberately digests, so the
+        # runner can say why the Studio projection preflight exits non-zero.
+        run: |
+          cat > "$RUNNER_TEMP/projection-diagnostic.mjs" <<'DIAG'
+          import {spawnSync} from 'node:child_process';
+          import {resolve} from 'node:path';
+          const root=resolve('.');
+          const script=resolve('tools/measurement_mdf.py');
+          const fixture=resolve('examples/measurement-mdf-fixture.json');
+          const r=spawnSync('python',[script,'check',fixture],{cwd:root,env:{...process.env,PYTHONPATH:''},timeout:60000,encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true});
+          console.log('diagnostic only — status='+r.status+' error='+(r.error?r.error.message:'none'));
+          console.log('--- stdout head ---\n'+(r.stdout||'').slice(0,200));
+          console.log('--- raw stderr ---\n'+(r.stderr||''));
+          DIAG
+          node "$RUNNER_TEMP/projection-diagnostic.mjs" || true
       - name: Execute ZARC peer interop report — mailbox + pinned MDF reader (issue #696)
         run: |
           set -eu

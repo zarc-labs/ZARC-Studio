@@ -175,8 +175,17 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
  let discovered=false;
  let discovery=null,configuration=null,deployment=null,result=null;
  const events=[];
+ // Retained ordinals are absolute and monotonic for the whole session. The
+ // in-memory view is a bounded ring (EVENT_LIMIT), so its ARRAY POSITION
+ // saturates once the ring wraps: deriving the ordinal from events.length
+ // persisted the same ordinal (EVENT_LIMIT) into the retained evidence ledger
+ // for every later event. verifyLedgerChain cannot catch that, because it only
+ // checks the ledger's own append ordinal, so the corruption was invisible to
+ // re-verification. The monotonic counter below is what gets retained.
+ let emitted=0;
  const emit=(kind,event)=>{
-  const entry={kind,ordinal:events.length,...JSON.parse(JSON.stringify(event))};
+  const entry={kind,ordinal:emitted,...JSON.parse(JSON.stringify(event))};
+  emitted+=1;
   events.push(entry);
   if(events.length>EVENT_LIMIT)events.splice(0,events.length-EVENT_LIMIT);
   ledger.append({session:sessionId,kind,ordinal:entry.ordinal,payload:entry});
@@ -273,7 +282,11 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
   // Structured inspection of the whole session: state, registrations,
   // deployment, retained events, metrics and error surface.
   inspect(){
-   const metrics={events:events.length,log_events:events.filter(e=>e.kind==='log').length,metric_events:events.filter(e=>e.kind==='metric').length,communication_events:events.filter(e=>e.kind==='communication').length,error_events:events.filter(e=>e.kind==='error').length};
+   // `events` and the per-kind counters describe the bounded retained VIEW and
+   // therefore saturate at EVENT_LIMIT. `emitted_events` is the absolute count
+   // for the session, so a wrapped ring is visible instead of silently looking
+   // like a session that emitted exactly EVENT_LIMIT events.
+   const metrics={events:events.length,emitted_events:emitted,log_events:events.filter(e=>e.kind==='log').length,metric_events:events.filter(e=>e.kind==='metric').length,communication_events:events.filter(e=>e.kind==='communication').length,error_events:events.filter(e=>e.kind==='error').length};
    return Object.freeze({
     schema:SESSION_SCHEMA,session_id:sessionId,state,evidence_class:transport.evidence_class,real_interop:transport.real_interop,
     acceptance:'NOT RUN',

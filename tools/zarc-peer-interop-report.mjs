@@ -90,7 +90,7 @@ print(json.dumps({"status": "OK", "rows": sealed["rows"], "sha256": manifest["sh
 // Provision the ZARC-side export folder through the pinned estate's own
 // record()/export_mdf() path. Fail-closed: any error is captured verbatim.
 export function provisionMdfExport({zarcRoot,python='python',rows=12,timeoutMs=120000}={}){
- const base={status:'NOT-RUN',export_folder:null,driver:null};
+ const base={status:'NOT-RUN',export_folder:null,recording:null,directory:null,driver:null};
  if(typeof zarcRoot!=='string'||!zarcRoot||!existsSync(resolve(zarcRoot))){
   return Object.freeze({...base,reason:'ZARC checkout root absent; the export folder is not faked'});
  }
@@ -122,18 +122,17 @@ export function provisionMdfExport({zarcRoot,python='python',rows=12,timeoutMs=1
   if(payload.status!=='OK'||typeof payload.sha256!=='string'){
    return Object.freeze({...base,reason:'export driver did not confirm a sealed export'});
   }
-  return Object.freeze({...base,status:'PASS',export_folder:exportFolder,
+  return Object.freeze({...base,status:'PASS',export_folder:exportFolder,recording,directory,
    detail:'Sealed through the pinned ZARC studio_recording record()/export_mdf() path from '+payload.rows+' deterministic synthetic UART_REPLAY fixture rows; writer '+payload.writer+'; manifest schema '+payload.schema+'; acceptance NOT RUN; no physical claim.',
    driver:{rows:payload.rows,sha256:payload.sha256,schema:payload.schema,writer:payload.writer,
     acceptance:payload.acceptance,conformance:payload.conformance,source:EXPORT_SOURCE,domain:EXPORT_DOMAIN,
     revision_state:'PLACEHOLDER (all-zero revision)'}});
  }finally{
-  // The export folder must survive until the reader check consumed it; the
-  // recording and driver are removed, the folder is left for the caller.
+  // The sealed recording and the export folder must both survive until the
+  // independent reader has verified them against each other; only the driver
+  // script is removed here. The caller removes the whole temporary directory.
   if(directory){
-   for(const leftover of ['zarc_mdf_export_driver.py','ci-interop-recording.jsonl']){
-    rmSync(join(directory,leftover),{force:true});
-   }
+   rmSync(join(directory,'zarc_mdf_export_driver.py'),{force:true});
   }
  }
 }
@@ -162,8 +161,10 @@ export function runInteropReport({zarcRoot=null,python='python',rows=12,env=proc
  const provision=provisionMdfExport({zarcRoot:resolved,python,rows});
  const mdf=runMdfReaderCheck({
   studioRoot:REPO_ROOT,fixturePath:resolve(REPO_ROOT,MDF_FIXTURE),
-  zarcRoot:resolved,exportFolder:provision.status==='PASS'?provision.export_folder:null,python,
+  zarcRoot:resolved,exportFolder:provision.status==='PASS'?provision.export_folder:null,
+  recordingPath:provision.status==='PASS'?provision.recording:null,python,
  });
+ if(provision.directory){rmSync(provision.directory,{recursive:true,force:true});}
  return composeInteropReport({mailbox,mdf,exportProvision:provision,host:{platform:process.platform},python});
 }
 

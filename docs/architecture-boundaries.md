@@ -1010,6 +1010,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-test-harness.mjs` imports `services/runtime-session-manager.mjs`: The mission §41 W5 test harness builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence.
 - `tools/w3-test-harness.mjs` imports `services/runtime-loopback-transport.mjs`: The mission §41 W5 test harness drives the documented loopback FIXTURE transport for deterministic runs; every execution is tagged as a fixture and never claims real interop.
 - `tools/w3-test-harness.mjs` imports `diagnostics/injection.mjs`: The mission §41 W5 test harness uses the virtual diagnostic fault environment to drive bounded fault-injection test cases entirely inside the simulated boundary.
+- `tools/zarc-peer-interop-report.mjs` imports `lab/demo-runtime-interop.mjs`: The issue-#696 runtime-bridge evidence tool reuses the reviewed peer runners (shared-memory mailbox and pinned MDF reader check) so the CI leg records genuine exchange or fail-closed NOT-RUN with the exact captured reason, never a fake or a silent skip; the export provisioning drives the pinned ZARC estate's own record()/export_mdf() path from deterministic synthetic fixture rows.
 
 ## Rules enforced here
 
