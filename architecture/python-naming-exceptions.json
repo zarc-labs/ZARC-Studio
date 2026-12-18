@@ -7,7 +7,7 @@
   "convention": {
     "python_importable_module": "snake_case, importable with `import`/`from` per PEP 8",
     "python_script_entrypoint": "hyphenated names are permitted only when the file is executed by path and never imported, because a hyphen cannot appear in a Python module name",
-    "javascript": "ES modules in this repository use kebab-case filenames and camelCase bindings; that convention is outside this register",
+    "javascript": "kebab-case filenames (measured: no tracked .mjs basename contains an underscore); not adjudicated by this register",
     "css_html_native": "outside this register"
   },
   "decision_rule": "Adding a hyphenated Python file requires a new entry here with a __main__ guard, at least one live reference that invokes or cites it by path, and a stated rename cost. Deleting or renaming such a file requires removing or updating its entry in the same change; tests/python-naming-exceptions.test.mjs fails on an unregistered file, a stale entry, or a reference that no longer names the path.",
@@ -148,7 +148,7 @@
       "justification": "Real-Chromium nested-docking fixture with a __main__ entry point, executed by path for the same reason. requirements/tasks.json names this path in UI-040's tests list, so a rename edits a controlled register row in the same change."
     }
   ],
-  "measurement_method": "Every tracked *.py file was listed with git ls-files (78 files) and split on hyphen presence; for each hyphenated file, every live in-repo file containing its basename was collected by scanning tracked text files under .github, docs, lab, requirements, tests, tools and public-site, excluding evidence/, docs/qa/, docs/governance/ and sdk/ as dated or generated records. Each entry's main_guard was read from the file source.",
+  "measurement_method": "All 78 tracked *.py paths were listed with git ls-files and split on hyphen presence in the basename. For each hyphenated path, every tracked file ending in .mjs, .json, .yml, .md, .py, .sh, .txt or .html and smaller than 3 MB was read and tested for the literal basename, excluding evidence/, docs/qa/, docs/governance/ and sdk/ as dated or generated records. Each entry's main_guard was read from that file's own source, and basis_revision records the commit the scan ran against. tests/python-naming-exceptions.test.mjs re-derives the same sets from the working tree on every run, so a stale list fails rather than persisting.",
   "enforced_by": "tests/python-naming-exceptions.test.mjs, reached through npm test (tools/run-tests.mjs discovery) in the node_test_suite gate of Foundation checks and Consolidated main verification.",
   "non_claims": [
     "This register certifies naming dispositions only; it makes no claim that any listed script passes, and no CI outcome is asserted by it.",
