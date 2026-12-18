@@ -6,7 +6,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,readdirSync,rmSync,existsSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,relative,isAbsolute} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -119,6 +119,30 @@ test('committed sdk/ is byte-identical to a fresh build of the current sources',
   }
   t.diagnostic(`rebuild diff clean over ${compared} packaged files (${built.length} including the manifest)`);
  }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+// The packaged developer guide is copied from docs/developer-guide.md, whose
+// links are sibling-relative and valid there. The copy lands at the package
+// root and the package ships no docs/ tree, so a generator that rewrites those
+// links onto ../docs/ emits links that leave the package: 11 ../docs/*.md
+// targets plus ../CONTRIBUTING.md, none of which a downloader can resolve.
+// This gate closes that mode for every relative link, not just the ones a
+// particular rewrite produced.
+test('committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package',()=>{
+ const guide=readFileSync(join(ROOT,'sdk','DEVELOPER-GUIDE.md'),'utf8');
+ const broken=[];
+ for(const m of guide.matchAll(/\[[^\]\n]*\]\(([^)\s]+)\)/g)){
+  const target=m[1];
+  if(/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(target))continue; // absolute URL or mailto:
+  const path=target.split('#')[0];
+  if(!path)continue;
+  // Containment, not mere existence: ../docs/x.md resolves to a real file in a
+  // working tree but to nothing at all in a downloaded package, because the
+  // path leaves sdk/. Only links that stay inside the package are shippable.
+  const resolved=relative(join(ROOT,'sdk'),join(ROOT,'sdk',path));
+  if(resolved.startsWith('..')||isAbsolute(resolved))broken.push(target);
+ }
+ assert.deepEqual(broken,[],`sdk/DEVELOPER-GUIDE.md links to ${broken.length} path(s) outside the shipped package: ${broken.join(', ')}. Regenerate with: node tools/de-sdk-package.mjs --out sdk`);
 });
 
 test('committed sdk manifest revision is an ancestor of HEAD',()=>{

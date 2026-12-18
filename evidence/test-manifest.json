@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 449,
- "testCount": 2875,
+ "testCount": 2876,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1433,14 +1433,15 @@
   },
   {
    "file": "tests/de-sdk-surface.test.mjs",
-   "bytes": 8040,
-   "sha256": "21b7b4f348d9766a2f8c5c52367d9b7282d894041df385774f5e0ad0e3d56a55",
+   "bytes": 9543,
+   "sha256": "b74d834b7e06212d1abeb445c3e79f44ee99f19f9767fc40534920381747f2aa",
    "titles": [
     "fresh SDK build packages every public module with a matching export surface",
     "packaged public modules import standalone and export the manifest symbols",
     "committed sdk/ manifest digests match the tracked files",
     "committed sdk/ lists every file it holds in fileDigests (no stale mirror)",
     "committed sdk/ is byte-identical to a fresh build of the current sources",
+    "committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package",
     "committed sdk manifest revision is an ancestor of HEAD"
    ]
   },
