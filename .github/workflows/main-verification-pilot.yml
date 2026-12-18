@@ -9,7 +9,11 @@ permissions:
   contents: read
 concurrency:
   group: studio-main-verification-${{ github.ref }}
-  cancel-in-progress: true
+  # Never discard a verdict for the commit that produced it. Measured on the last
+  # 40 consolidated runs, 12 ended "cancelled": consecutive promotions to main
+  # cancelled the earlier run, so a commit could reach main with no completed
+  # verification at all. Runs still serialise per ref; they just finish.
+  cancel-in-progress: false
 # All existing verification jobs remain reusable and manually runnable.
 # The foundation workflow (verify.yml) calls standalone-python-regressions, so
 # the python gate is reached exactly once through that call; a direct call here
