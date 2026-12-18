@@ -108,6 +108,18 @@ jobs:
           import json
           import os
           results = json.loads(os.environ["CALL_RESULTS"])
+          lines = ["## Verification evidence scope", "", "| Call | Workflow result | Evidence interpretation |",
+                   "| --- | --- | --- |"]
+          for name, result in sorted(results.items()):
+              state = result.get("result", "missing")
+              if name == "linked-unit-campaign":
+                  scope = "STRUCTURAL_PASS; upstream selectors NOT_RUN (execute:false)" if state == "success" else "INCOMPLETE; upstream selectors NOT_RUN"
+              else:
+                  scope = "WORKFLOW_SUCCESS; execution scope/counts are in the child artifacts" if state == "success" else "INCOMPLETE; no execution PASS inferred"
+              lines.append(f"| {name} | {state} | {scope} |")
+          lines.extend(["", "Workflow success does not approve imported requirements, normative interface admission or product acceptance. Product acceptance: NOT RUN."])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
           if len(results) != 21:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()

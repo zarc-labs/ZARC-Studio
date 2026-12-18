@@ -90,7 +90,7 @@ async function runLiveTransports(evidence) {
   const ws = await runDemoWsExchange({payloads: {text: new TextDecoder().decode(sensorBytes), binary: sensorBytes}});
   const canxl = runCanXlSensorLeg(sensorBytes);
   const serial = await runSerialFixtureExchange({payload: sensorBytes});
-  const ipc = await runIpcExchange({messages: [sensorBytes], endpointName: 'zarc-demo-ws2-live'});
+  const ipc = await runIpcExchange({messages: [sensorBytes]});
   const mqtt = await runMqttTcpExchange({payload: sensorBytes});
   const ptpRaw = await runPtpExchange({rounds: 4});
   // Host-clock estimates vary per run: strip them from committed evidence.
