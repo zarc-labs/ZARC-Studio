@@ -7,6 +7,7 @@
 // local host only; loopback semantics; simulated payloads; no cross-host or
 // physical claims.
 import {createServer, connect} from 'node:net';
+import {randomUUID} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {unlinkSync, existsSync} from 'node:fs';
@@ -63,9 +64,6 @@ const withTimeout = (promise, ms, label) => Promise.race([
  */
 export function createIpcServer({endpoint}) {
   expect(endpoint && typeof endpoint.path === 'string', CODES.INVALID_INPUT, 'Invalid IPC endpoint');
-  if (endpoint.kind === 'unix-domain-socket' && existsSync(endpoint.path)) {
-    try { unlinkSync(endpoint.path); } catch { /* stale socket; connect will fail loudly */ }
-  }
   const events = [];
   let sequence = 0;
   const server = createServer(socket => {
@@ -134,15 +132,16 @@ export function connectIpcClient({endpoint, timeoutMs = 5000} = {}) {
  * message round-trips through the OS IPC object (named pipe on Windows, unix
  * domain socket elsewhere) and is verified byte-identical.
  */
-export async function runIpcExchange({messages, endpointName = 'zarc-demo-ws2', timeoutMs = 5000} = {}) {
+export async function runIpcExchange({messages, endpointName = 'zarc-demo-ws2-' + randomUUID(), timeoutMs = 5000} = {}) {
   expect(Array.isArray(messages) && messages.length >= 1 && messages.length <= 16, CODES.INVALID_INPUT, 'Invalid IPC message batch');
   for (const message of messages) expect(message instanceof Uint8Array, CODES.INVALID_INPUT, 'IPC messages must be byte batches');
   const endpoint = ipcEndpointPath({name: endpointName});
   const server = createIpcServer({endpoint});
   await server.listen();
+  let clientA, clientB;
   try {
-    const clientA = connectIpcClient({endpoint, timeoutMs});
-    const clientB = connectIpcClient({endpoint, timeoutMs});
+    clientA = connectIpcClient({endpoint, timeoutMs});
+    clientB = connectIpcClient({endpoint, timeoutMs});
     const results = [];
     for (let i = 0; i < messages.length; i++) {
       await clientA.send(messages[i]);
@@ -158,8 +157,6 @@ export async function runIpcExchange({messages, endpointName = 'zarc-demo-ws2', 
       }
       results.push({index: i, client: 'A', bytes: messages[i].length, identical: true});
     }
-    await clientA.close();
-    await clientB.close();
     const serverLog = server.log();
     return Object.freeze({
       schema: SCHEMA,
@@ -175,6 +172,8 @@ export async function runIpcExchange({messages, endpointName = 'zarc-demo-ws2', 
       note: 'Real OS-level IPC object on the local host (named pipe / unix domain socket); loopback semantics; simulated payloads.'
     });
   } finally {
+    await clientA?.close();
+    await clientB?.close();
     await server.close();
   }
 }
