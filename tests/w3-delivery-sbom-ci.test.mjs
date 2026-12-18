@@ -87,6 +87,11 @@ test('CI retains the regenerated SBOM as a release artifact',()=>{
   'the artifact must state its retention like the neighbouring evidence steps');
  assert.match(step,/if-no-files-found: error/,
   'a missing SBOM artifact must fail the job rather than warn');
+ // After a failed drift check the tree holds the regenerated document, not the
+ // shipped one, so retaining the artifact unconditionally would archive the
+ // wrong bytes under the shipped name.
+ assert.doesNotMatch(step,/if:\s*always\(\)/,
+  'the SBOM artifact must be retained only when the drift gate passed');
 });
 
 test('the SBOM workflow keeps one upload-artifact revision',()=>{

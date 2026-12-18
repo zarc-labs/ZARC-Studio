@@ -48,8 +48,10 @@ jobs:
           set -euo pipefail
           npm run sbom -- --out docs/software-bill-of-materials.json
           git --no-pager diff --no-color --exit-code -- docs/software-bill-of-materials.json
+      # Deliberately no `if: always()`: after a failed drift check the working tree
+      # holds the regenerated document, not the shipped one, so an unconditional
+      # upload would retain the wrong bytes under the shipped artifact name.
       - name: Retain the reproducible dependency inventory
-        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: studio-dependency-sbom

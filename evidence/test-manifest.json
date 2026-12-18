@@ -5300,8 +5300,8 @@
   },
   {
    "file": "tests/w3-delivery-sbom-ci.test.mjs",
-   "bytes": 6020,
-   "sha256": "73323c02bb2b1d14427b8997ed64eb512c9100daa91eed5b114a4ff2403ea292",
+   "bytes": 6336,
+   "sha256": "ca814e3eff7cb3d64d60f7778b51afb9e76d900e744557614a05fe67259142c8",
    "titles": [
     "the sbom npm script is the generator the CI step invokes",
     "CI regenerates the shipped SBOM from the lockfile",
