@@ -8,13 +8,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {readFileSync,mkdtempSync,rmSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
-import {buildMdfExportDriver,provisionMdfExport,composeInteropReport,runInteropReport,
- PLACEHOLDER_REVISION,EXPORT_SOURCE,EXPORT_DOMAIN,PINNED_MDF_PACKAGES,REPORT_SCHEMA} from '../tools/zarc-peer-interop-report.mjs';
+import {buildMdfExportDriver,provisionMdfExport,composeInteropReport,runInteropReport,stderrTail,
+ PLACEHOLDER_REVISION,PLACEHOLDER_REVISION_STATE,EXPORT_SOURCE,EXPORT_DOMAIN,PINNED_MDF_PACKAGES,REPORT_SCHEMA} from '../tools/zarc-peer-interop-report.mjs';
 
 const TOOL=resolve(fileURLToPath(new URL('../tools/zarc-peer-interop-report.mjs',import.meta.url)));
 
@@ -57,6 +57,103 @@ test('the export driver declares the pinned packages, the placeholder revision a
  assert.match(buildMdfExportDriver(-3),/range\(12\)/);
  assert.equal(PINNED_MDF_PACKAGES.asammdf,'8.8.35');
  assert.equal(PINNED_MDF_PACKAGES.mdfreader,'4.8.1');
+});
+
+// ZARC 5bff8f80 made record() take a required keyword-only `revision_state` and
+// validate it as a pair with the revision (PLACEHOLDER mandates the all-zero
+// revision, MEASURED forbids it). A driver that omits it raises TypeError before
+// a single row is sealed, so the export provisioning reports NOT-RUN and the
+// --require-real gate fails closed. That is exactly what turned the runtime-bridge
+// leg red once the native-host pin moved to ZARC 38927068 (Studio dd7053c9); the
+// authoritative PASS proof stays the Linux leg, this pins the call shape.
+test('the export driver declares the revision state paired with the placeholder revision',()=>{
+ const driver=buildMdfExportDriver(12);
+ assert.equal(PLACEHOLDER_REVISION_STATE,'PLACEHOLDER');
+ assert.match(driver,/REVISION_STATE = "PLACEHOLDER"/);
+ assert.match(driver,/rec\.record\(RECORDING, \[iter\(rows\)\], REVISION, revision_state=REVISION_STATE\)/);
+ assert.match(driver,/"revision_state": sealed\["source_revision_state"\]/);
+ assert.ok(!/datetime|time\.|wall/i.test(driver),'the driver must stay deterministic — no clock content');
+});
+
+test('a failed export driver stays attributable: bounded, temp-normalized stderr tail',()=>{
+ const directory=join(tmpdir(),'zarc-interop-export-TESTDIR');
+ const trace=Array.from({length:20},(_,i)=>'noise '+i).concat(
+  ['Traceback (most recent call last):',
+   '  File "'+join(directory,'zarc_mdf_export_driver.py')+', line 22, in <module>',
+   '    sealed = rec.record(RECORDING, [iter(rows)], REVISION)',
+   "TypeError: record() missing 1 required keyword-only argument: 'revision_state'"]);
+ const tail=stderrTail(trace.join('\n'),directory);
+ assert.ok(tail.includes("missing 1 required keyword-only argument"),tail);
+ assert.ok(tail.includes('<TEMP>'),'the random temporary path must not leak into the record');
+ assert.ok(!tail.includes(directory),'the raw host directory is replaced, not appended to');
+ assert.equal(tail.split('\n').length,8,'the tail is bounded to the last eight lines');
+ assert.ok(tail.length<=1600);
+ assert.equal(stderrTail('',directory),'');
+ assert.equal(stderrTail(undefined,directory),'');
+});
+
+// The tail is produced by the real spawn path, not only by the helper: a stub
+// estate whose record() keeps the pre-5bff8f80 signature must surface the exact
+// TypeError through provisionMdfExport.reason_tail.
+test('provisioning against a stub estate reports the captured failure tail, not a bare digest',()=>{
+ if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+ withTempDir(directory=>{
+  const pkg=join(directory,'src','engineering','local_exchange');
+  for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
+  writeFileSync(join(pkg,'__init__.py'),'','utf8');
+  // A stub frozen at the pre-5bff8f80 signature: the driver's revision_state is
+  // rejected, and the record must show which call line raised, not only a digest.
+  writeFileSync(join(pkg,'studio_recording.py'),
+   'def record(path, sources, revision):\n    return {"rows": 0}\n','utf8');
+  const result=provisionMdfExport({zarcRoot:directory,python:'python'});
+  assert.equal(result.status,'NOT-RUN');
+  assert.match(result.reason,/ZARC export driver exited 1; raw stderr sha256 [0-9a-f]{64}/);
+  assert.match(result.reason_tail,/TypeError: record\(\) got an unexpected keyword argument/);
+  assert.match(result.reason_tail,/revision_state/);
+  assert.ok(result.reason_tail.includes('<TEMP>'),'the temporary driver path is normalized');
+  assert.ok(!result.reason_tail.includes(directory),'the raw host path never reaches the record');
+  assert.equal(result.export_folder,null);
+ });
+});
+
+// Positive control against a stub that re-implements the pinned ZARC contract
+// (record() keyword-only revision_state, validated as a pair with the revision).
+// This proves the driver satisfies the documented signature and that the sealed
+// state reaches the report; the real estate proof stays the Linux --require-real
+// leg in runtime-bridge.yml, which this suite can never substitute for.
+test('the driver call satisfies the pinned revision-state contract end to end',()=>{
+ if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+ withTempDir(directory=>{
+  for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
+  const pkg=join(directory,'src','engineering','local_exchange');
+  writeFileSync(join(pkg,'__init__.py'),'','utf8');
+  writeFileSync(join(pkg,'studio_recording.py'),[
+   'def record(path, sources, revision, *, revision_state):',
+   '    if revision_state == "MEASURED" and revision == "0" * 40:',
+   '        raise ValueError("Placeholder revision cannot be declared MEASURED")',
+   '    if revision_state != "MEASURED":',
+   '        if revision_state != "PLACEHOLDER": raise ValueError("Invalid source revision state")',
+   '        if revision != "0" * 40: raise ValueError("PLACEHOLDER state requires the all-zero revision")',
+   '    return {"rows": sum(1 for _ in list(sources[0])),',
+   '            "source_revision_state": revision_state, "schema": "zarc.studio-recording/2"}',
+   '',
+   'def export_mdf(path, destination, source, domain):',
+   '    return {"sha256": "0" * 64, "schema": "zarc.studio-mdf-candidate/2",',
+   '            "writer": "asammdf==stub", "acceptance": "NOT RUN", "conformance": "NOT ASSERTED"}',
+   '',
+  ].join('\n'),'utf8');
+  const result=provisionMdfExport({zarcRoot:directory,python:'python',rows:12});
+  try{
+   assert.equal(result.status,'PASS',result.reason_tail||result.reason);
+   assert.equal(result.driver.revision_state,'PLACEHOLDER',
+    'the sealed header state, not a hardcoded label, must reach the report');
+   assert.equal(result.driver.rows,12);
+   assert.equal(result.driver.schema,'zarc.studio-mdf-candidate/2');
+   assert.equal(result.driver.acceptance,'NOT RUN','a passing export never becomes acceptance');
+  }finally{
+   if(result.directory)rmSync(result.directory,{recursive:true,force:true});
+  }
+ });
 });
 
 test('provisioning an export against an absent or incomplete checkout fails closed with the exact reason',()=>{
