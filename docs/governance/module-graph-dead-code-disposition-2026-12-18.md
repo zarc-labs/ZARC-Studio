@@ -22,9 +22,13 @@ Basis: `git ls-files` at `9944724da405417140c670660f76036323dab529` (origin/pre-
 
 Every candidate was then classified against real reference corpora: `package.json` scripts, `.github/workflows/*.yml`, `*.html` pages, non-test source files (spawn/exec/import-string references), `architecture/reuse-catalog.json`, and `sdk/sdk-manifest.json` `publicModules`. Candidates that survive with no consumer, no shipped surface and no recorded catalog decision are marked `OWNER-DECISION-REQUIRED`; none was deleted.
 
+**Correction notice (same day):** the corpus above was incomplete — it omitted `requirements/tasks.json`, the governed task register whose `tests` fields name the exact commands a task's acceptance requires. The classification below has been re-run with the complete corpus; 10 modules moved out of `OWNER-DECISION-REQUIRED` into a new `RETAIN-GOVERNED-TASK-REGISTER` disposition. See "Correction — corpus completeness" below for the full evidence trail. The graph facts (428 production modules, 179 candidates, 48+126+5, 0 cycles) were not affected and are unchanged.
+
 ## Dispositions
 
-Summary: **57 RETAIN-LIVE**, **51 RETAIN-SHIPPED-SDK**, **13 RETAIN-CATALOG-RECORDED**, **4 RETAIN-TOOLING-EVIDENCED**, **54 OWNER-DECISION-REQUIRED**. Total 179 of 179 candidates.
+Summary (post-correction): **57 RETAIN-LIVE**, **51 RETAIN-SHIPPED-SDK**, **13 RETAIN-CATALOG-RECORDED**, **4 RETAIN-TOOLING-EVIDENCED**, **10 RETAIN-GOVERNED-TASK-REGISTER**, **44 OWNER-DECISION-REQUIRED**. Total 57+51+13+4+10+44 = **179** of 179 candidates.
+
+Summary (as originally published, before the corpus correction): 57 RETAIN-LIVE, 51 RETAIN-SHIPPED-SDK, 13 RETAIN-CATALOG-RECORDED, 4 RETAIN-TOOLING-EVIDENCED, 54 OWNER-DECISION-REQUIRED. Total 57+51+13+4+54 = 179. The correction moved 10 modules from OWNER-DECISION-REQUIRED (54 → 44) into the new RETAIN-GOVERNED-TASK-REGISTER category (0 → 10); no other disposition changed. Both summaries sum to 179 because the candidate set is unchanged — only the classification of 10 members was corrected.
 
 ### RETAIN-LIVE — invoked by package.json, CI, an HTML page or non-test code
 
@@ -170,12 +174,31 @@ The reuse catalog records an explicit reuse/adapter decision for each of these m
 |---|---|
 | `tools/de-issue-register.mjs` | Generated `docs/governance/audit-snapshots/issue-register-2026-12-16.json` is retained in-repo. |
 | `tools/de-repo-register.mjs` | Generated `docs/governance/audit-snapshots/repo-register-2026-12-16.json` is retained in-repo. |
-| `tools/de-sdk-package.mjs` | Regenerates the shipped `sdk/` mirror; `sdk/sdk-manifest.json` is the shipped artifact it builds (SDK regen chain evidence at main `9944724d`). |
+| `tools/de-sdk-package.mjs` | Regenerates the shipped `sdk/` mirror; `sdk/sdk-manifest.json` is the shipped artifact it builds (SDK regen chain evidence at main `9944724d`). Test-side consumer: `tests/de-sdk-surface.test.mjs:25` invokes it via `spawnSync(process.execPath, [..., 'tools', 'de-sdk-package.mjs', '--out', dir])` (citation added by the corpus correction; disposition unchanged). |
 | `tools/de-source-census.mjs` | Generated `docs/governance/audit-snapshots/source-census-2026-12-16.json` is retained in-repo. |
+
+### RETAIN-GOVERNED-TASK-REGISTER — named as required verification commands in `requirements/tasks.json`
+
+Added by the corpus correction. These modules are named in the `tests` field of governed tasks in `requirements/tasks.json` (the register that `tools/tasks.py` renders into `docs/studio-progress.md`). All ten backing tasks carry `"status": "IMPLEMENTED"`. These are not dead-code candidates: retiring any of them would break a recorded, governed acceptance obligation, and each also has a retained run-evidence artifact under `evidence/tasks/`.
+
+| Module | Governing task(s) | Task status | Required command(s) (abridged) | Task requirements / features | Run evidence | Importing test suite |
+|---|---|---|---|---|---|---|
+| `tools/container-distribution.mjs` | PKG-019 | IMPLEMENTED | `node tools/container-distribution.mjs build` | STU-PERF-003 / STU-FEAT-009 | `evidence/tasks/pkg-019.txt` | `tests/pkg-019-container-distribution.test.mjs` |
+| `tools/deadlock-experiment.mjs` | PER-026 | IMPLEMENTED | `node tools/deadlock-experiment.mjs` | STU-PERF-002 | `evidence/tasks/per-026.txt` | `tests/deadlock-experiment.test.mjs` |
+| `tools/distribution-obligations.mjs` | LIC-016 | IMPLEMENTED | `node tools/distribution-obligations.mjs --write` / `--check` | STU-PERF-003 / STU-FEAT-009 | `evidence/tasks/lic-016.txt` | `tests/distribution-obligations.test.mjs` |
+| `tools/large-dataset-benchmark.mjs` | DAT-020 | IMPLEMENTED | `node tools/large-dataset-benchmark.mjs --signals 48 --samples 40000 --seed 1 --rate-hz 100` | STU-PERF-001 | `evidence/tasks/dat-020.txt` | `tests/large-dataset.test.mjs` |
+| `tools/licence-compatibility.mjs` | LIC-003 | IMPLEMENTED | `node tools/licence-compatibility.mjs --write` / `--check` | STU-PERF-003 / STU-FEAT-009 | `evidence/tasks/lic-003.txt` | `tests/licence-compatibility.test.mjs` |
+| `tools/licence-review.mjs` | QA-008 | IMPLEMENTED | `node tools/licence-review.mjs --write` / `--check` | — | `evidence/tasks/qa-008.txt` | `tests/licence-review.test.mjs` |
+| `tools/release-sign-gate.mjs` | CI-026 | IMPLEMENTED | `node tools/release-sign-gate.mjs --self-check` | STU-GOV-005 / STU-FEAT-029 | `evidence/tasks/ci-026.txt` | `tests/ci-026-release-sign-gate.test.mjs` (imports it at line 16) |
+| `tools/scenario-tool.mjs` | SIM-023, SIM-036 | IMPLEMENTED | `node tools/scenario-tool.mjs sweep ...` / `batch+compare ...` | — | `evidence/tasks/sim-023.txt`, `evidence/tasks/sim-036.txt` (+4 more) | none by import; invoked as a CLI by the recorded commands |
+| `tools/self-host-deploy.mjs` | PKG-020 | IMPLEMENTED | `node tools/self-host-deploy.mjs deploy` / `verify` | — | `evidence/tasks/pkg-020.txt` | `tests/pkg-020-self-host-deploy.test.mjs` |
+| `tools/startup-budgets.mjs` | PER-003 | IMPLEMENTED | `node tools/startup-budgets.mjs` | STU-PERF-001 | `evidence/tasks/per-003.txt` | `tests/startup-budgets.test.mjs` |
+
+Two further `requirements/tasks.json` hits — `tools/browser-smoke.mjs` (PRJ-001/002/004) and `tools/internal-assessment.mjs` (QA-033) — were already `RETAIN-LIVE`; the register corroborates their existing disposition and changed nothing.
 
 ### OWNER-DECISION-REQUIRED
 
-These modules have no consumer, no shipped surface and no recorded catalog decision. Each is referenced only by test suite(s) and/or documentation. Whether to retire, wire into CI, or retain as manual tooling is an owner decision; this audit does not decide it and deletes nothing.
+These 44 modules (post-correction; originally listed as 54) have no consumer, no shipped surface, no recorded catalog decision and no governed-register command. Each is referenced only by test suite(s), documentation and/or historical run-evidence artifacts. Whether to retire, wire into CI, or retain as manual tooling is an owner decision; this audit does not decide it and deletes nothing. The 10 modules moved out to `RETAIN-GOVERNED-TASK-REGISTER` are listed in the table above and are **not** owner-decision items.
 
 | Module | Current references | Question for the owner |
 |---|---|---|
@@ -183,23 +206,17 @@ These modules have no consumer, no shipped surface and no recorded catalog decis
 | `tools/assessment-ledger.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/build-log-navigation.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/comm-reference-run.mjs` | 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/container-distribution.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/de-leak-detect.mjs` | 1 test suite(s), 6 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/de-scenario-budget-benchmark.mjs` | 1 test suite(s), 6 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/de-soak-benchmark.mjs` | 7 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/de-trace-source-links.mjs` | 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/deadlock-experiment.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/demo-b-headless.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/demo-environment.mjs` | 1 test suite(s), 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/distribution-obligations.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/e05-architecture-campaign.mjs` | 1 test suite(s), 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/environment-campaign.mjs` | 1 test suite(s), 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/evidence-package-sign.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/evidence-package-verify.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/inspect-oaif-review.mjs` | 7 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/large-dataset-benchmark.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/licence-compatibility.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/licence-review.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/make-twin-examples.mjs` | 5 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/oaif-conformance-hook.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/oaif-consume.mjs` | 1 test suite(s), 8 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
@@ -208,13 +225,9 @@ These modules have no consumer, no shipped surface and no recorded catalog decis
 | `tools/project-sharing-package.mjs` | 2 test suite(s), 11 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/qa-release-gate.mjs` | 1 test suite(s), 24 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/r3b-demo-browser-verification.mjs` | 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/release-sign-gate.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/safety-approval.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/safety-review-record.mjs` | 1 test suite(s), 10 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/safety-validation-plan.mjs` | 1 test suite(s), 10 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/scenario-tool.mjs` | 9 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/self-host-deploy.mjs` | 1 test suite(s), 4 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
-| `tools/startup-budgets.mjs` | 1 test suite(s), 3 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/twin-campaign.mjs` | 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/update-management.mjs` | 7 test suite(s), 8 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
 | `tools/w3-assets-pipeline.mjs` | 1 test suite(s), 2 doc mention(s) | Retire, wire into a CI/evidence workflow, or retain as documented manual tooling? |
@@ -241,6 +254,40 @@ These modules have no consumer, no shipped surface and no recorded catalog decis
 - `lab/` holds 208 tracked files: 203 `.mjs` modules plus 5 non-module files (`lab/README.md`, `lab/assets/README.md`, `lab/assets/studio_small_03.manifest.json`, `lab/assets/studio_small_03_1k.hdr`, `lab/simulation/README.md`). The SDK mirrors modules only; it ships none of the 5 non-module files.
 - `sdk/lab/` holds 185 `.mjs`. The 18-module difference is exactly the `lab/` modules that belong to the `view` (7: `architecture-viewport`, `asset-worker`, `asset-worker-client`, `demo-diagnostics-view`, `electronic-assembly`, `instruments`, `renderer`), `tooling` (9: the 7 `demo-comms-*`, `w3-interop-fmi`, `w3-sim-batch`) and `services` (2: `package-discovery`, `demo-runtime-interop`) layers of `architecture/boundaries.json`.
 - `tools/de-sdk-package.mjs` seeds the SDK from the `core`, `contracts` and `domain` layers plus `cli/main.mjs`, then adds the transitive relative-import closure. View-layer browser modules, tooling demo servers and service-layer modules are not seeds and are not pulled in by the closure, so their absence from `sdk/lab/` is the designed content of a curated shipped mirror. Every `domain`-layer `lab/` module is present in `sdk/lab/` (verified: none of the 18 missing files is domain-layer).
+
+## Correction — corpus completeness (2026-12-18)
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`. This section records a correction to the dispositions above, made the same day the record was published. Nothing here rewrites the original findings silently: the original summary is preserved in the "Dispositions" section, and every change is itemized below.
+
+### The defect
+
+The original classification corpus omitted `requirements/tasks.json` — the governed task register (1207 tasks) whose `tests` fields name the exact commands a task's acceptance requires and which `tools/tasks.py` renders into `docs/studio-progress.md`. Because that corpus was incomplete, the `OWNER-DECISION-REQUIRED` classification over-reached: **10 of the 54** listed modules are named as required verification commands of `"status": "IMPLEMENTED"` governed tasks. Retiring any of them would break a recorded, governed acceptance obligation, so they are not dead-code candidates.
+
+### What was added to the corpus, and what else was checked
+
+- **Added:** `requirements/tasks.json`, scanned across all string fields (`tests`, `evidence`, `acceptance`, `expected_evidence`, `description`, `blocker`) with exact module-path matching against all 179 candidates. Result: 10 disposition changes (table below) plus 2 corroborations of existing `RETAIN-LIVE` dispositions (`tools/browser-smoke.mjs`, `tools/internal-assessment.mjs`).
+- **Other `requirements/*.json` registers** (register, features, evidence, benchmark, trace, upstream-*, authority, standards-applicability): no disposition changes. `requirements/mission-inventory.json` (a controlled copy of the mission directive) mentions 21 of the remaining 44 owner-decision modules, but only as descriptive evidence text — it records no required verification commands, so those mentions stay at documentation level. `features.json`, `trace.json` and `standards-applicability.json` name only modules already classified RETAIN-LIVE / RETAIN-SHIPPED-SDK / RETAIN-CATALOG-RECORDED.
+- **`evidence/tasks/*.txt`:** retained run artifacts. Every one of the 10 re-classified modules has one, corroborating that it was actually executed under its governing task. Evidence is a historical record, not an invocation path — recorded as corroboration, never counted as a consumer.
+- **`contracts/zarc-interfaces/coverage-manifest.json`:** names only `tools/reference-performance.mjs`, already RETAIN-LIVE.
+- **`architecture/boundaries.json`:** claims a layer for all 428 production modules — scope assignment, not consumption; not counted as a reference.
+- **`manifest.json`:** a `HISTORICAL_SNAPSHOT` bound to `source_commit a37c20c57446fa177de152713be2302915f6259a`; its path references are historical. Not counted, not regenerated.
+- **`docs/maturity-ladder.json`:** digest-pins `sdk/sdk-manifest.json` and the requirements registers; it names no candidate module.
+- **Prior-campaign hazards checked and found inapplicable in this repo:** there is no `.github/scripts` discovery directory; there is no `CMakeLists.txt` or CMake `foreach` rule anywhere; `tools/run-tests.mjs` discovers suites by directory scan of `*.test.mjs` and contains no tool-module references, so there is no `-m` entry-point indirection to resolve; and no `--collect-only`-style "listed but not run" conflation exists in the invocation chain. No further executable-path corpus gap was found beyond `requirements/tasks.json`.
+- **Original-corpus re-verification:** re-running the original six corpus sources against all 179 candidates found no other misclassification — apart from self-references, no remaining owner-decision module is referenced by the original corpus, and none of the 44 appears in `sdk/sdk-manifest.json` `publicModules` or in `architecture/reuse-catalog.json` `paths`.
+
+### Modules whose disposition changed (10)
+
+Moved from `OWNER-DECISION-REQUIRED` to `RETAIN-GOVERNED-TASK-REGISTER`: `tools/container-distribution.mjs` (PKG-019), `tools/deadlock-experiment.mjs` (PER-026), `tools/distribution-obligations.mjs` (LIC-016), `tools/large-dataset-benchmark.mjs` (DAT-020), `tools/licence-compatibility.mjs` (LIC-003), `tools/licence-review.mjs` (QA-008), `tools/release-sign-gate.mjs` (CI-026), `tools/scenario-tool.mjs` (SIM-023, SIM-036), `tools/self-host-deploy.mjs` (PKG-020), `tools/startup-budgets.mjs` (PER-003). Evidence per module: the governing-task table in the RETAIN-GOVERNED-TASK-REGISTER section.
+
+**Worked example — `tools/release-sign-gate.mjs`.** Before: `OWNER-DECISION-REQUIRED` ("Retire, wire into a CI/evidence workflow, or retain as documented manual tooling?"). After: `RETAIN-GOVERNED-TASK-REGISTER`. Consumer proof: task CI-026 (`"status": "IMPLEMENTED"`, requirement STU-GOV-005, feature STU-FEAT-029) lists `node tools/release-sign-gate.mjs --self-check` in its `tests`; `tests/ci-026-release-sign-gate.test.mjs:16` imports `runSigningGate`/`selfCheck` from it; `evidence/tasks/ci-026.txt` retains the recorded run. Equivalent for `tools/licence-review.mjs` under QA-008 (`--write` / `--check`, plus `node --test tests/licence-review.test.mjs`).
+
+### Parse clarification — the "54 vs 56" and `tools/de-sdk-package.mjs`
+
+A naive grep of the `OWNER-DECISION-REQUIRED` section counts **56** module paths, because two — `cli/main.mjs` and `tools/de-sdk-package.mjs` — appear in the explanatory body of the `sdk/lab/` 185-vs-208 subsection that follows that heading, not in its table. The table itself has always had **54** rows, and the original summary arithmetic (57+51+13+4+54 = 179) was internally consistent. In particular, `tools/de-sdk-package.mjs` was never an owner-decision item: it has been `RETAIN-TOOLING-EVIDENCED` since publication (it is the SDK generator), and its `RETAIN-TOOLING-EVIDENCED` row now additionally cites its test-side consumer `tests/de-sdk-surface.test.mjs:25` (`spawnSync`) so the entry cannot be misread as a dead-code candidate.
+
+### What did not change
+
+The graph facts and counts (428 production modules; 179 candidates; 48+126+5; 0 cycles); the 57 RETAIN-LIVE, 51 RETAIN-SHIPPED-SDK, 13 RETAIN-CATALOG-RECORDED and 4 RETAIN-TOOLING-EVIDENCED dispositions; the `sdk/lab/` 185-vs-208 measured answer; and the rule that nothing is deleted. No module was retired, no file removed, `sdk/` untouched, and the historical `manifest.json` untouched. Reviewer / approver / review_date: NOT RUN — unchanged.
 
 ## Boundaries of this record
 
