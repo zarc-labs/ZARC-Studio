@@ -174,14 +174,24 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
   const binding=bindings&&bindings[path];
   return Boolean(binding)&&item.value.baseSha===binding.parent&&item.value.headSha===binding.commit;
  };
+ const unused=[];
  for(const record of usable){
-  const bindsChange=sensitive.some(path=>recordCovers(record.value,record.value.paths,path)&&matchesChange(record,path));
+  const addressesSensitive=sensitive.some(path=>recordCovers(record.value,record.value.paths,path));
+  const bindsChange=addressesSensitive&&
+   sensitive.some(path=>recordCovers(record.value,record.value.paths,path)&&matchesChange(record,path));
   record.boundMismatch=!matchesRange(record)&&!bindsChange;
-  if(record.boundMismatch)
+  /* Only a record the run would actually rely on can be refused for going stale. Measured
+     reason: with the finding unconditional, every approval ever committed made every later
+     run exit 1 — on a range carrying zero sensitive changes — because no historical record
+     can bind a range that did not exist when it was written. Refusing unused history does
+     not protect a change; it makes the records directory self-poisoning. The guarantee is
+     unchanged for a record that does address a sensitive path: it still cannot authorize. */
+  if(record.boundMismatch&&addressesSensitive)
    findings.push({code:'APPROVAL_REVISION_MISMATCH',file:record.file,
     message:'Record binds '+record.value.baseSha+'..'+record.value.headSha+
      ', which is neither the evaluated '+baseSha+'..'+headSha+' nor the commit that made a covered'+
      ' sensitive change. A stale record does not authorize this change.'});
+  if(record.boundMismatch&&!addressesSensitive)unused.push(record.file);
  }
  const ownerRecords=usable.filter(item=>item.authority==='OWNER');
  const agentRecords=usable.filter(item=>item.authority==='DELEGATED_AGENT');
@@ -210,6 +220,7 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
    problems:item.problems??[],paths:item.value?.paths??[],
    satisfiesGate:item.valid&&item.authority==='OWNER'})),
   ownerCoverage:sensitive.map(path=>({path,...ownerCoverage(codeownersText,path)})),
+  unusedStaleRecords:unused,
   findings
  };
 }
@@ -229,6 +240,10 @@ export function formatReport(result,{directory,directoryMissing,json=false,limit
  for(const coverage of result.ownerCoverage)lines.push('  CODEOWNERS '+(coverage.covered?'match '+coverage.patterns.join(' '):'NO ENTRY')+' for '+coverage.path);
  for(const record of result.records)lines.push('  record   '+(record.file??'')+' authority='+
   (record.authority??'-')+' valid='+record.valid+' satisfiesGate='+record.satisfiesGate);
+ /* Printed rather than dropped: an unused stale record is not an error, but silence about it
+    would let a reader mistake "did not fail" for "authorized this run". */
+ for(const file of result.unusedStaleRecords??[])lines.push('  unused   '+file+
+  ' (binds a revision range outside this run; authorizes nothing here)');
  for(const finding of result.findings){
   lines.push((result.verdict==='PASS'?'  note ':'  GATE_FAIL ')+finding.code+
    (finding.path?' ('+finding.path+')':'')+': '+(finding.message??(finding.problems??[]).join('; ')));
