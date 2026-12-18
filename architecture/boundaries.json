@@ -749,6 +749,11 @@
       "reason": "The Demo C live runner records the honest ZARC peer interop status (genuine exchange or fail-closed NOT-RUN with reason) instead of faking real interop."
     },
     {
+      "from": "tools/zarc-peer-interop-report.mjs",
+      "to": "lab/demo-runtime-interop.mjs",
+      "reason": "The issue-#696 runtime-bridge evidence tool reuses the reviewed peer runners (shared-memory mailbox and pinned MDF reader check) so the CI leg records genuine exchange or fail-closed NOT-RUN with the exact captured reason, never a fake or a silent skip; the export provisioning drives the pinned ZARC estate's own record()/export_mdf() path from deterministic synthetic fixture rows."
+    },
+    {
       "from": "tools/demo-d-live.mjs",
       "to": "diagnostics/export.mjs",
       "reason": "The Demo D live runner re-validates the generated result bundle through the admitted export module, enforcing the class-equality rule rather than relabelling classes."

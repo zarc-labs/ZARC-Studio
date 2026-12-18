@@ -1,7 +1,7 @@
 {
   "name": "zarc-studio",
   "private": true,
-  "version": "0.3.0-draft",
+  "version": "0.3.0-rc.1",
   "type": "module",
   "scripts": {
     "test": "node tools/run-tests.mjs",
@@ -16,7 +16,7 @@
     "platform-support": "node tools/w3-delivery-platform-support.mjs"
   },
   "dependencies": {
-    "babylonjs": "7.54.3"
+    "babylonjs": "9.40.0"
   },
   "main": "desktop/native-shell.mjs",
   "mainStatus": "candidate-only",
