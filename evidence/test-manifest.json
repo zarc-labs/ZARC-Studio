@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 456,
- "testCount": 2935,
+ "suiteCount": 458,
+ "testCount": 2967,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3719,6 +3719,24 @@
    ]
   },
   {
+   "file": "tests/reqif-interchange.test.mjs",
+   "bytes": 9200,
+   "sha256": "70d552e743895cbf4cc13dc04706f5e4e1280c41c9b3446f324b2d302deb7c06",
+   "titles": [
+    "ReqIF round-trip executes under plain Node with no DOMParser present",
+    "ReqIF round-trip preserves the characters that break naive XML writers",
+    "ReqIF round-trip is not vacuous: unmappable metadata is refused, not absorbed",
+    "ReqIF accepts a genuine content edit because the profile is lossless for its fields",
+    "ReqIF refuses a foreign REQ-IF-TOOL-ID with a plainly stated Studio-to-Studio reason",
+    "ReqIF error text stays bounded against a hostile tool identifier",
+    "ReqIF refuses native relations and vendor extensions instead of discarding them",
+    "KNOWN LIMITATION: a plausibly foreign ReqIF file fails on XML shape before profile",
+    "ReqIF refuses an empty draft, then round-trips it as an empty record set",
+    "ReqIF profile limits are enforced on export",
+    "ReqIF round-trip survives a deep but in-profile hierarchy"
+   ]
+  },
+  {
    "file": "tests/requirement-evidence-chain.test.mjs",
    "bytes": 6730,
    "sha256": "8d9d2ef4a08f0f64c2eba19d40ea91f5f2ff1d5ed62747446ce7d910dbbd52bf",
@@ -3760,8 +3778,8 @@
   },
   {
    "file": "tests/requirements-exchange.test.mjs",
-   "bytes": 2402,
-   "sha256": "5eb9a293fd9201dd424936942d9c268988c7bffa0962edf222a618054ee856e2",
+   "bytes": 2615,
+   "sha256": "523028362e12e49eabaf4a1316ac7704e1ec54e1ccbc71c01634d299b3eb4d0d",
    "titles": [
     "empty record CSV and scoped ReqIF serialization",
     "exact-byte RSA-PSS verifies and tampering is refused without claiming trust",
@@ -4153,6 +4171,34 @@
     "missing final fields and empty expectations never imply pass",
     "assertion admission rejects duplicate, malformed and unbounded definitions",
     "completed worker retention and SI model identity are checked before evaluation"
+   ]
+  },
+  {
+   "file": "tests/scenario-formats.test.mjs",
+   "bytes": 19334,
+   "sha256": "5c78d5f91dd3b0f9f46bab0128fcbe97028fab739000628a79bd49125dfb9ce6",
+   "titles": [
+    "fixture files are present, non-trivial and well-formed to the module reader",
+    "scenario-xml reader refuses hostile input instead of resolving it",
+    "OpenDRIVE fixture parses to two roads with full compatibility accounting",
+    "OpenDRIVE planView line+arc geometry is resampled to [s,x,y] points",
+    "OpenDRIVE lanes, km/h speed conversion and signals are projected without invention",
+    "OpenDRIVE rejects a wrong root element with a stated error",
+    "OpenDRIVE records an empty road set as rejected rather than yielding an empty world",
+    "OpenDRIVE rejects out-of-subset roads per road, with the documented reasons",
+    "OpenDRIVE keeps a road that only ignores optional content, and reports the ignored unit",
+    "OpenDRIVE regression: degenerate geometry is recorded, not crashed on (Set.push defect)",
+    "OpenDRIVE lane width polynomial variation along s is reported, width still taken at s=0",
+    "OpenDRIVE module declares its own non-compliance and unsupported scope",
+    "OpenSCENARIO fixture parses to a validated ZARC scenario document",
+    "OpenSCENARIO entities, init spawns and waypoint trajectories are projected",
+    "OpenSCENARIO start conditions become observational triggers with no actuation",
+    "OpenSCENARIO records out-of-subset content as ignored instead of silently accepting it",
+    "OpenSCENARIO refuses a foreign root, an absent version and a 2.x file with stated errors",
+    "OpenSCENARIO records malformed trajectories instead of importing partial motion",
+    "OpenSCENARIO refuses declared speeds outside the representable range",
+    "OpenSCENARIO assumption record states the kind inference and time parameterisation",
+    "KNOWN LIMITATION: a dotted sourceName yields an id the schema refuses"
    ]
   },
   {

@@ -29,5 +29,8 @@ test('ReqIF keeps object order independent of hierarchy order',()=>{
  const xml=exportReqIF(d);
  assert.ok(xml.indexOf('IDENTIFIER="OBJ-PRQ-B"')<xml.indexOf('IDENTIFIER="OBJ-PRQ-C"'));
  assert.ok(xml.indexOf('IDENTIFIER="H-PRQ-C"')<xml.indexOf('IDENTIFIER="H-PRQ-B"'));
- if(globalThis.DOMParser)assert.deepEqual(importReqIF(xml).records,d.records);
+ // importReqIF carries its own DOM-free canonical reader, so the round-trip
+ // assertion must run under plain Node. The previous `if(globalThis.DOMParser)`
+ // gate silently compiled it out in CI; see tests/reqif-interchange.test.mjs.
+ assert.deepEqual(importReqIF(xml).records,d.records);
 });
