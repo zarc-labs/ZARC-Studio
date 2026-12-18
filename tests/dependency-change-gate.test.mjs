@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2026 ZARC Labs
+/* Dependency/contract change gate tests. Synthetic records only, in memory.
+   The point of these tests is the authority boundary: a delegated agent cannot
+   unblock its own dependency or contract change, and an OWNER assertion without
+   owner fields is not accepted either. No real credential, key or secret value
+   appears here, and passing these tests is not a compliance claim.
+   Basis: docs/dependency-change-gate.md */
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {
+ isSensitivePath,validateRecord,evaluateChange,formatReport,recordCovers,ownerCoverage,
+ APPROVAL_SCHEMA,LIMITATIONS,SENSITIVE_EXACT,SENSITIVE_PREFIXES
+} from '../tools/dependency-change-gate.mjs';
+
+const BASE='a'.repeat(40),HEAD='b'.repeat(40);
+const codes=result=>result.findings.map(finding=>finding.code);
+const record=overrides=>({schema:APPROVAL_SCHEMA,authority:'OWNER',decision:'APPROVED',
+ changeId:'DEP-1',paths:['package.json'],baseSha:BASE,headSha:HEAD,
+ scopeNote:'Synthetic fixture scope note long enough to qualify.',
+ ownerHandle:'@synthetic-owner',decidedAt:'2026-01-01T00:00:00.000Z',evidenceRef:'evidence://synthetic',
+ ...overrides});
+const evaluate=(changes,records)=>evaluateChange({changes,records:records.map((body,index)=>
+ ({file:'record-'+index+'.json',value:body})),baseSha:BASE,headSha:HEAD,
+ codeownersText:'# owner\n/services/ @zarc-labs/maintainers\n'});
+
+test('the sensitive surface set is exactly the measured supply-path files',()=>{
+ assert.deepEqual([...SENSITIVE_EXACT],['package.json','package-lock.json','architecture/boundaries.json']);
+ assert.deepEqual([...SENSITIVE_PREFIXES],['contracts/','schemas/']);
+ for(const path of ['package.json','package-lock.json','architecture/boundaries.json',
+  'contracts/integrity.json','schemas/extension.schema.json'])
+  assert.equal(isSensitivePath(path),true,path);
+ for(const path of ['package-legacy.json','contracts-extra/x.json','services/x.mjs','tests/x.mjs','','./package.json'])
+  assert.equal(isSensitivePath(path),false,path);
+});
+
+test('a sensitive change with no record fails with a named finding',()=>{
+ const result=evaluate(['package.json','README.md'],[]);
+ assert.equal(result.verdict,'FAIL');
+ assert.deepEqual(result.sensitivePaths,['package.json']);
+ assert.equal(result.changedPathCount,2);
+ assert.ok(codes(result).includes('APPROVAL_RECORD_MISSING'));
+ assert.ok(codes(result).includes('NO_APPROVAL_RECORDS'));
+ assert.match(formatReport(result,{directory:'x',directoryMissing:true}),/GATE_FAIL APPROVAL_RECORD_MISSING/);
+});
+
+test('a change outside the sensitive surface passes without any record',()=>{
+ const result=evaluate(['services/x.mjs','tests/y.test.mjs'],[]);
+ assert.equal(result.verdict,'PASS');
+ assert.deepEqual(result.sensitivePaths,[]);
+});
+
+test('a DELEGATED_AGENT record is recognised but never satisfies the gate',()=>{
+ const agent=record({authority:'DELEGATED_AGENT',ownerHandle:undefined,decidedAt:undefined,
+  evidenceRef:undefined,provenanceToken:'DELEGATED_AGENT_FIX_2026-12-18',humanReview:false});
+ assert.equal(validateRecord(agent).valid,true,'the fixture record itself is well-formed');
+ const result=evaluate(['package.json'],[agent]);
+ assert.equal(result.verdict,'FAIL');
+ assert.equal(result.records[0].satisfiesGate,false);
+ assert.deepEqual(codes(result),['OWNER_APPROVAL_OUTSTANDING']);
+ assert.match(result.findings[0].message,/cannot self-approve/);
+ assert.match(result.findings[0].message,/owner approval is outstanding/);
+});
+
+test('an agent record may not launder itself by claiming human review',()=>{
+ for(const body of [
+  record({authority:'DELEGATED_AGENT',ownerHandle:undefined,decidedAt:undefined,evidenceRef:undefined,
+   provenanceToken:'DELEGATED_AGENT_FIX_2026-12-18',humanReview:true}),
+  record({authority:'DELEGATED_AGENT',ownerHandle:undefined,decidedAt:undefined,evidenceRef:undefined,
+   humanReview:false})
+ ]){
+  const checked=validateRecord(body);
+  assert.equal(checked.valid,false);
+  assert.ok(checked.problems.some(problem=>/humanReview|provenanceToken/.test(problem)),
+   JSON.stringify(checked.problems));
+ }
+});
+
+test('an OWNER assertion missing owner fields is rejected rather than trusted',()=>{
+ const checked=validateRecord(record({ownerHandle:'',decidedAt:undefined,evidenceRef:undefined,
+  humanReview:false}));
+ assert.equal(checked.valid,false);
+ for(const field of ['ownerHandle','decidedAt','evidenceRef'])
+  assert.ok(checked.problems.some(problem=>problem.includes(field)),field+': '+JSON.stringify(checked.problems));
+ assert.ok(checked.problems.some(problem=>/cannot assert humanReview/.test(problem)));
+ const incomplete=evaluate(['package.json'],[record({evidenceRef:undefined,authority:'OWNER'})]);
+ assert.equal(incomplete.verdict,'FAIL');
+ assert.ok(codes(incomplete).includes('APPROVAL_RECORD_INVALID'));
+});
+
+test('a complete OWNER record covering every changed path is the only passing shape',()=>{
+ const result=evaluate(['package.json','package-lock.json'],
+  [record({paths:['package.json','package-lock.json']})]);
+ assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
+ assert.deepEqual(codes(result),[]);
+ assert.match(formatReport(result,{directory:'x',directoryMissing:false}),
+  /No independent review, licence verdict or security assessment is implied/);
+ // Partial coverage still fails for the uncovered path.
+ const partial=evaluate(['package.json','schemas/x.json'],[record({paths:['package.json']})]);
+ assert.equal(partial.verdict,'FAIL');
+ assert.deepEqual(partial.findings.map(f=>f.path),['schemas/x.json']);
+ // ** covers everything, but only when a valid OWNER record says so.
+ assert.equal(evaluate(['contracts/x.json'],[record({paths:['**']})]).verdict,'PASS');
+});
+
+test('a stale record bound to other revisions does not authorize the change',()=>{
+ const result=evaluate(['package.json'],[record({headSha:'c'.repeat(40)})]);
+ assert.equal(result.verdict,'FAIL');
+ assert.ok(codes(result).includes('APPROVAL_REVISION_MISMATCH'));
+ assert.match(result.findings[0].message,/stale record does not authorize/);
+});
+
+test('record hygiene rejects unknown authority, non-approving decisions and off-scope paths',()=>{
+ assert.ok(validateRecord(record({authority:'BOT'})).problems.some(p=>/Unknown authority/.test(p)));
+ assert.ok(validateRecord(record({decision:'REJECTED'})).problems.some(p=>/does not authorize/.test(p)));
+ assert.ok(validateRecord(record({schema:'other/0'})).problems.some(p=>/Unsupported schema/.test(p)));
+ assert.ok(validateRecord(record({paths:['services/x.mjs']})).problems.some(p=>/only name sensitive/.test(p)));
+ assert.ok(validateRecord(record({scopeNote:'short'})).problems.some(p=>/scopeNote/.test(p)));
+ assert.ok(validateRecord(record({baseSha:'nope'})).problems.some(p=>/baseSha/.test(p)));
+ assert.equal(validateRecord(record({paths:['contracts/']})).valid,true);
+ assert.equal(validateRecord(null).valid,false);
+ assert.equal(validateRecord({}).valid,false);
+});
+
+test('coverage matching is literal and reports the measured CODEOWNERS gaps',()=>{
+ assert.equal(recordCovers(null,['contracts/'],'contracts/a.json'),true);
+ assert.equal(recordCovers(null,['contracts'],'contracts/a.json'),true);
+ assert.equal(recordCovers(null,['package.json'],'package-lock.json'),false);
+ const codeowners=readFileSync(fileURLToPath(new URL('../CODEOWNERS',import.meta.url)),'utf8');
+ // Measured at this revision: CODEOWNERS has no entry for these sensitive surfaces.
+ for(const path of ['package.json','package-lock.json','contracts/integrity.json',
+  'schemas/extension.schema.json'])
+  assert.equal(ownerCoverage(codeowners,path).covered,false,path+' must be reported as uncovered');
+ // The ones that are covered prove the matcher is not simply saying "no".
+ assert.equal(ownerCoverage(codeowners,'architecture/boundaries.json').covered,true);
+ assert.equal(ownerCoverage(codeowners,'services/x.mjs').covered,true);
+ assert.equal(ownerCoverage(null,'package.json').covered,false);
+});
+
+test('the gate states its own limits instead of implying verification',()=>{
+ assert.match(LIMITATIONS,/No cryptographic verification/);
+ assert.match(LIMITATIONS,/not a dependency vulnerability scan/);
+ assert.doesNotMatch(LIMITATIONS,/(?:is|was) certified|compliant/i);
+ const result=evaluate(['package.json'],[]);
+ const report=formatReport(result,{directory:'evidence/dependency-approvals',directoryMissing:true});
+ assert.match(report,/Scope: Record-presence gate only/);
+ assert.match(report,/recordsDirectory|evidence\/dependency-approvals/);
+ const json=JSON.parse(formatReport(result,{directory:'d',directoryMissing:true,json:true}));
+ assert.equal(json.verdict,'FAIL');
+ assert.equal(json.recordsDirectory,'d');
+});

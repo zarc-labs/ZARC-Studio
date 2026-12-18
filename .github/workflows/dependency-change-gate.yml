@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+# Standalone record-presence gate for the sensitive supply-path surfaces.
+# This repository has no pull_request CI by design, so the gate runs on push to the
+# integration branches and on demand. It reports the enforced outcome only: a passing
+# run means a valid OWNER approval record was present in the repository, not that any
+# dependency, licence or security review happened. See docs/dependency-change-gate.md.
+name: Dependency and contract change gate
+on:
+  push:
+    branches: [pre-main, main]
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base ref to compare against
+        required: false
+        default: origin/main
+      head:
+        description: Head ref to evaluate
+        required: false
+        default: HEAD
+permissions:
+  contents: read
+concurrency:
+  group: dependency-change-gate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Resolve the comparison base ref
+        id: refs
+        timeout-minutes: 1
+        env:
+          INPUT_BASE: ${{ github.event.inputs.base }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          HEAD_REF: ${{ github.event.inputs.head || github.sha }}
+          ZERO_SHA: 0000000000000000000000000000000000000000
+        run: |
+          set -eu
+          base="$INPUT_BASE"
+          if [ -z "$base" ]; then base="$PUSH_BEFORE"; fi
+          if [ -z "$base" ] || [ "$base" = "$ZERO_SHA" ]; then
+            if git rev-parse --verify --quiet origin/main >/dev/null; then
+              base=origin/main
+            else
+              base=HEAD~1
+            fi
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$HEAD_REF" >> "$GITHUB_OUTPUT"
+      - name: Gate sensitive dependency and contract changes on an owner record
+        timeout-minutes: 5
+        env:
+          BASE_REF: ${{ steps.refs.outputs.base }}
+          HEAD_REF: ${{ steps.refs.outputs.head }}
+        run: |
+          set -euo pipefail
+          status=0
+          node tools/dependency-change-gate.mjs --base "$BASE_REF" --head "$HEAD_REF" \
+            | tee "$RUNNER_TEMP/dependency-change-gate.txt" || status=$?
+          {
+            echo "base=$BASE_REF"
+            echo "head=$HEAD_REF"
+            echo "exit=$status"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 2 ]; then
+            echo "The gate did not evaluate: refs were not resolvable in this checkout." >&2
+          fi
+          exit "$status"
+      - name: Upload the gate report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-change-gate-${{ github.run_id }}
+          path: ${{ runner.temp }}/dependency-change-gate.txt
+          if-no-files-found: warn
+          retention-days: 14
