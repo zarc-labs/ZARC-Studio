@@ -13,20 +13,33 @@ The package version is `1.0.0` (`package.json`). Tags: `pre-1.0.0` (pre-1.0.0 pl
 product release; signed with a locally generated key, trust LOCAL ENVIRONMENT
 ONLY; product acceptance NOT RUN; see
 `docs/governance/release-publication-prep-2026-12-17.md`). Measured at the `1.0.0`
-base commit `05cb1132`, `git ls-remote --tags origin` returns nothing: the tags
-named above are the historical record of the `77bfac4e` candidate, none is
-present in the repository now, and this change creates no tag and no GitHub
-Release — `v1.0.0` publication is a separately approved later step.
+base commit `05cb1132`, `git ls-remote --tags origin` returned nothing: none of the
+tags named above was present in the repository at that revision. Re-measured on
+2026-12-18 at `39f0387c`, the remote carries **23** tags, every one of them under
+`archive/2026-12-18/…` rescue refs from the workspace recovery of that date, and
+**no** release tag: `pre-1.0.0`, `v0.3.0-candidate`, `v0.1.0` and `v0.3.0-rc.1` are
+all absent, and `gh api repos/zarc-labs/ZARC-Studio/releases` returns an empty
+collection. `v1.0.0` is cut at the `main` tip carrying this commit and is an
+**unsigned candidate**: no signing key is enrolled, signing is `NOT RUN`, and
+neither the tag nor any GitHub Release attached to it asserts a signature, an
+attestation or a trust chain. Any assets on that release are the ones produced by
+a `release-distribution.yml` dispatch with `execute: true` at the tag; their run
+identities are recorded in the tag's annotated message rather than here, because a
+queued or in-flight run is not verification.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.0.0] - 2026-12-18
 
-The first product release of ZARC Studio: the frozen engineering baseline at
-`05cb1132` — the revision on which `package.json` was cut, and at which `main`
-and `pre-main` were equal — versioned from `0.3.0-rc.1` to `1.0.0` in that one
-authority. This release makes the baseline identifiable; it does not add a
-feature, a dependency or a qualification. The branch equality is a statement
+The first product release of ZARC Studio: the frozen engineering baseline
+versioned from `0.3.0-rc.1` to `1.0.0` in one authority, the `package.json`
+`version` field. That version was cut at `05cb1132` — the revision at which `main`
+and `pre-main` were equal — but the `v1.0.0` tag names the release tip that carries
+this commit, not `05cb1132`; the commits between them are the verification repairs
+that made the tip green, and the gap is resolvable with
+`git rev-list --count 05cb1132..v1.0.0` rather than restated as a fixed number that
+would rot on the next landing. This release makes the baseline identifiable; it does
+not add a feature, a dependency or a qualification. The branch equality is a statement
 about `05cb1132`, not about the present: read current branch tips with
 `gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .commit.sha`.
 
@@ -41,9 +54,12 @@ about `05cb1132`, not about the present: read current branch tips with
 - Product acceptance: NOT RUN. Platform, native-runtime and Electron admission
   dispositions are unchanged by this version bump, including the pending
   Electron runtime binary admission and the `candidate-only` native shell.
-- No tag, GitHub Release, signature or publication artifact is created by this
-  release; the recorded evidence for the earlier `v0.3.0-candidate` remains
-  untouched.
+- No signature, attestation or trust chain is created by this release: signing is
+  `NOT RUN`, no signing key is enrolled, and the published tag and GitHub Release
+  are an unsigned candidate. `v1.0.0` is published as a tag and a release at the
+  `main` tip carrying this commit; the recorded evidence for the earlier
+  `v0.3.0-candidate` remains untouched as a historical record of the `77bfac4e`
+  build, and that tag is itself no longer present on the remote (measured above).
 
 ### Added
 

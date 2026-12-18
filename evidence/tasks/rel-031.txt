@@ -29,3 +29,16 @@ Honest limitations
 - This is an engineering release candidate for the repository's own governance workflow, executed under delegated owner approval; it is not product acceptance and grants no requirement-level verdict.
 - Platform signing is NOT_SIGNED; ubuntu-latest remains the only declared platform support target.
 - Reproduction from the exact tag is proven separately in evidence/tasks/rel-034.txt.
+Dated addendum — 2026-12-18 (DELEGATED_AGENT_EXECUTED_2026-12-18)
+The "Published artifact" section above was true when executed on 2026-12-17 and is
+left verbatim; it is no longer the state of the remote. Measured 2026-12-18 at
+main 39f0387c: `git ls-remote --tags origin` returns 23 refs, all under
+`archive/2026-12-18/…`, and `refs/tags/v0.3.0-candidate` is absent; `gh api
+repos/zarc-labs/ZARC-Studio/releases` returns an empty collection. Deleting a tag
+deletes its GitHub Release, which is why the assets listed above are no longer
+reachable from a release page. The tag objects recorded here (51a4e8f97bb3987334b201c6659fe663574f4f96
+pointing at 77bfac4ee7658e85426a9f62a9c225fc1ad2ef37) and the recorded digests remain
+the evidence of what was built and signed at that time; the digest of the archive is
+reproducible from 77bfac4e, which is still reachable from main. No signature is
+claimed by this addendum: platformSigning stays NOT_SIGNED, acceptance stays NOT RUN,
+and the 1.0.0 publication is an unsigned candidate with signing NOT RUN.
