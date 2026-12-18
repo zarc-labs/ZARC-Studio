@@ -132,6 +132,9 @@ Base...head sensitive changes: none
 
 ## 6. No approval record was added
 
+> Superseded in fact on 2026-12-18 by §11. The paragraph below is left as written and was true of the
+> revision it describes: at that revision the directory did not exist.
+
 `evidence/dependency-approvals/` does not exist in this repository and no record file was created
 in it. Supplying an `OWNER` record requires a human owner; no human owner supplied one, and an
 agent-authored record cannot satisfy the gate by design. Any future record must state its own
@@ -294,3 +297,34 @@ Provenance: `DELEGATED_AGENT_FIX_2026-12-18`, agent-authored under the owner's s
 This correction repairs a control that could not pass; it does not approve, review or assess any
 dependency, contract or record. No reviewer, approver or review date is recorded here; none was
 supplied.
+
+## 11. First OWNER record in the directory — 2026-12-18 (`DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-18`)
+
+§6 was accurate for its revision. It no longer is: `evidence/dependency-approvals/` now exists and
+holds one record, `2026-12-18-scenario-schema.json`, covering `schemas/scenario.schema.json` as changed
+by `ef81fd2c5fbb353a4b03cf1f698f0331efa0382c` (PR #792) and bound to that commit plus its parent, which
+is what §10 makes possible. The owner directed it in-channel and chose `ownerHandle: "@unlisted"` from
+the options presented; the rationale, the non-claims and the conflict with the `agents.md` instruction
+"do not write an owner record on an owner's behalf" are recorded in
+[governance/dependency-approval-2026-12-18.md](governance/dependency-approval-2026-12-18.md).
+
+Measured, on the real repository rather than a scratch tree:
+
+```
+$ node tools/dependency-change-gate.mjs --base origin/main --head origin/pre-main
+Dependency/contract change gate: FAIL      # before the record existed, exit 1
+  changed  schemas/scenario.schema.json
+  author   schemas/scenario.schema.json <- commit ef81fd2c… (parent 08536350…)
+  GATE_FAIL APPROVAL_RECORD_MISSING (schemas/scenario.schema.json): No approval record covers schemas/scenario.schema.json
+  GATE_FAIL NO_APPROVAL_RECORDS: No approval records found in the records directory
+Dependency/contract change gate: PASS      # after, exit 0
+  record   2026-12-18-scenario-schema.json authority=OWNER valid=true satisfiesGate=true
+  Owner records cover every sensitive change. No independent review, licence verdict or security assessment is implied.
+```
+
+That is the fail-then-pass sequence this gate exists to produce. What it still does not mean: the pass
+is presence of an owner-shaped record, not a dependency, licence or security review, not proof that a
+human read the diff, and not product acceptance. If a later commit touches the covered path the record
+refuses itself by design, so the promotion-time check goes red again until a fresh record is authored —
+and a `contracts/` delta from the contracts package will need its own record, because `paths` cannot
+cover a file whose authoring commit is not the one bound.

@@ -1,0 +1,21 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-18-SCENARIO-SCHEMA-792",
+  "paths": [
+    "schemas/scenario.schema.json"
+  ],
+  "baseSha": "085363508351e380232c311051d3ea35401feb47",
+  "headSha": "ef81fd2c5fbb353a4b03cf1f698f0331efa0382c",
+  "scopeNote": "PR #792 restates schemas/scenario.schema.json so it agrees in both directions with the authoritative validator lab/scenario-document.mjs, and adds tests/scenario-schema-parity.test.mjs as its consumer. Documentation schema only: no runtime in this repository loads this file. No dependency added, no runtime behaviour changed, no contract relaxation.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-18",
+  "evidenceRef": "docs/governance/dependency-approval-2026-12-18.md",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-18",
+  "approvalBasis": "In-channel owner instruction of 2026-12-18, quoted in the evidenceRef document: approving all and unblocking everything for the 1.0.0 release, with this record to be authored using the @unlisted handle.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value; this record must not be read as naming a person who acted.",
+  "reviewAssertion": "None. This record transcribes an authorisation to proceed. It is not a code review, a dependency or licence assessment, a security assessment, a certification, an accreditation or a product acceptance.",
+  "staleness": "Bound to the commit that last modified the covered path. A later change to schemas/scenario.schema.json makes this record refuse itself (APPROVAL_REVISION_MISMATCH); re-measure with node tools/dependency-change-gate.mjs --base origin/main --head origin/pre-main and author a new record."
+}
