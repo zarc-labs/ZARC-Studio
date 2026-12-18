@@ -205,3 +205,4 @@ jobs:
           name: studio-native-firmware-evidence
           path: ${{ runner.temp }}/runtime-evidence/
           if-no-files-found: warn
+          retention-days: 14
