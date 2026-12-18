@@ -52,6 +52,23 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         assert.equal(gitBlob(original),a.blob);
         assert.equal(stripSpdxHeaderLines(original.toString('utf8').replace('on: [pull_request, workflow_call, workflow_dispatch]','on: [workflow_call, workflow_dispatch]')),stripSpdxHeaderLines(b.toString('utf8')));
         sameUpToSpdxHeader(b.toString('utf8'),'7463bacc6fe64b83cc788b8b85f6e15ffd44a1a6',row.requirement_id+' '+a.path);
+      }else if(a.path==='.github/workflows/verify.yml'&&a.blob==='f023ffc6a35a6e105e98b2b617e0c09e4f6cf2ed'){
+        // Dependabot GitHub Actions bumps (PRs #726-#729) moved only the pinned
+        // action revisions of the verification workflow: actions/checkout
+        // 5.1.0 -> 7.0.1, actions/setup-node 5.0.0 -> 7.2.0, actions/setup-python
+        // 6.3.0 -> 7.1.0 and actions/upload-artifact 6.0.0 -> 7.0.2 (twice).
+        // Job names, ci-gate invocations and every linked source claim are
+        // untouched. Preserve the historical pin; reproduce the original blob,
+        // admit only this exact revision-line-only successor, then the successor.
+        const original=execFileSync('git',['cat-file','blob',a.blob]);
+        assert.equal(gitBlob(original),a.blob);
+        const revisionSuccessor=original.toString('utf8')
+          .replace('actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0','actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1')
+          .replace('actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0','actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0')
+          .replace('actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0','actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0')
+          .split('actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0').join('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2');
+        assert.equal(stripSpdxHeaderLines(revisionSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision lines');
+        sameUpToSpdxHeader(b.toString('utf8'),'abc58ee622099980b013664978b5b44f6c89657c',row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
         // Retain the historical pin; admit the blank-name validation successor,
         // then the W1-SCENE scene-persistence successor (scene document rides
