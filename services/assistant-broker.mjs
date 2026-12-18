@@ -34,12 +34,39 @@ const TASK_GUIDANCE=Object.freeze({
  'log-summary':'Summarize only selected recorded diagnostic lines, distinguish reported messages from inferred causes and identify missing context.',
  'evidence-search':'Find selected trace/evidence references or indexed excerpts; distinguish recorded references from independently verified evidence, never create a verdict.'
 });
+/* Operator audit file isolation. Measured at this file's guard (previously
+   line 41): `(process.platform!=='win32' && (info.mode & 0o077)!==0)` skips the
+   owner-only mode assertion on Windows, so the 0o600 requested at open time is
+   never verified there and an inherited permissive ACL passes. No ACL control is
+   implemented (no new dependency, no external ACL tool assumed present); the
+   module reports the state instead. Same schema string as
+   services/collaboration-credentials.mjs; docs/credential-file-mode-platform-limitation.md. */
+const AUDIT_ISOLATION_SCHEMA='zarc-studio.credential-isolation/1';
+const AUDIT_MODE_EXEMPT_PLATFORMS=Object.freeze(['win32']);
+export function assistantAuditIsolationStatus(platform=process.platform){
+ const exempt=AUDIT_MODE_EXEMPT_PLATFORMS.includes(platform);
+ return Object.freeze({schema:AUDIT_ISOLATION_SCHEMA,platform:typeof platform==='string'?platform:String(platform),
+  enforced:!exempt,mechanism:exempt?'none':'posix-mode-bits',
+  target:'assistant audit file (session metadata, not credential values)',
+  skippedChecks:exempt?Object.freeze(['owner-only-mode-bits']):Object.freeze([]),
+  failClosedWhen:Object.freeze(exempt?['not-regular-file','multiple-hard-links','mode-check-unavailable']
+   :['not-regular-file','multiple-hard-links','mode-bits-unreadable','mode-bits-not-owner-only']),
+  aclEnforcementImplemented:false,
+  doesNotClaim:Object.freeze(['audit isolation on the exempt platform','filesystem ACLs applied or verified','protection against the same-user account'])});
+}
+function auditModeAdmitted(info){
+ if(AUDIT_MODE_EXEMPT_PLATFORMS.includes(process.platform))return true;
+ const bits=typeof info.mode==='bigint'?info.mode:typeof info.mode==='number'?BigInt(info.mode):null;
+ if(bits===null)return false;
+ return (bits&0o077n)===0n;
+}
 export function openAssistantAudit(path){
  if(typeof path!=='string'||!isAbsolute(path)||path.length>4096)fail();
  const flags=constants.O_WRONLY|constants.O_APPEND|constants.O_CREAT|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0);
  const fd=openSync(path,flags,0o600);let closed=false;
- try{const info=fstatSync(fd);if(!info.isFile()||info.nlink!==1||(process.platform!=='win32'&&(info.mode&0o077)!==0))fail();}catch(e){closeSync(fd);throw e;}
- return Object.freeze({append(record){if(closed)fail();appendFileSync(fd,JSON.stringify(record)+'\n','utf8');fsyncSync(fd);},close(){if(!closed){closed=true;closeSync(fd);}}});
+ try{const info=fstatSync(fd);if(!info.isFile()||info.nlink!==1||!auditModeAdmitted(info))fail();}catch(e){closeSync(fd);throw e;}
+ const isolation=assistantAuditIsolationStatus();
+ return Object.freeze({isolation,append(record){if(closed)fail();appendFileSync(fd,JSON.stringify(record)+'\n','utf8');fsyncSync(fd);},close(){if(!closed){closed=true;closeSync(fd);}}});
 }
 export function createAssistantBroker({mode,endpoint,model,credential=null,profile=null,maxRequests=20,maxOutputTokens=1024,maxInputBytes=128000,timeoutMs=30000,auditSink=null,budgetMicros=null,reservationMicros=null,currency=null,fetcher=globalThis.fetch,now=Date.now}={}){
  const url=new URL(endpoint);
