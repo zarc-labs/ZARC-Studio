@@ -92,6 +92,15 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify nested docking end to end in real Chromium (UI-040)
         run: python -B tests/nested-docking-browser-test.py
+      # The WP07 assistant fixture has the same shape as UI-040's: a __main__ script
+      # driving a real Chromium over an in-memory DOM, so unittest discovery cannot
+      # reach it (a hyphenated module name is not importable) and it was recorded in
+      # docs/test-command-mapping.md as "discovered but not run". Executing it here
+      # turns that declared gap into a gate outcome instead of a prose note. It reuses
+      # the toolchain step above, so no second browser install is added to the job; a
+      # missing or failing Chromium fails the job rather than skipping the fixture.
+      - name: Verify the isolated assistant Chromium fixture (WP07)
+        run: python -B tests/assistant-browser-fixture.py
 
       - name: Record fixture verification scope and exact revision
         if: always()
@@ -103,8 +112,8 @@ jobs:
             echo "Node: $(node --version)"
             echo "Packaging tool: $(dpkg-deb --version | head -n 1)"
             echo "Job status: ${{ job.status }}"
-            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory, the check-mode/register/safety/tool-confidence gates, the eight BLD build-suite regressions and the UI-040 nested-docking Chromium fixture."
+            echo "Scope: offline diagnostic metadata, unsigned native packaging fixtures, candidate hardware inventory, the check-mode/register/safety/tool-confidence gates, the eight BLD build-suite regressions, and the UI-040 nested-docking and WP07 assistant Chromium fixtures."
             echo "Chromium fixture toolchain: $(python -c 'import importlib.metadata as m; print(m.version("playwright"))' 2>/dev/null || echo 'not installed')."
-            echo "Assistant (WP07) Chromium fixture: NOT WIRED — browser acceptance is not established for it; see docs/wp07-engineering-ai-security-review.md."
+            echo "Assistant (WP07) Chromium fixture: executed as the step 'Verify the isolated assistant Chromium fixture (WP07)' in this job; its outcome is that step's status, and this summary records the run rather than asserting a pass. Browser acceptance for the assistant surface is established by that step alone; see docs/wp07-engineering-ai-security-review.md for what it does not cover."
             echo "Product installation, signing and independent qualification: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"

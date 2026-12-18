@@ -74,7 +74,7 @@ Sixteen suites additionally have dedicated invocations in specialized workflows 
 ## Browser fixtures and harnesses (not `node:test` suites, not unittest suites)
 
 - `tests/nested-docking-browser-test.py` — `python -B tests/nested-docking-browser-test.py` in `standalone-python-regressions.yml` (`regressions`, UI-040). It is invoked by path on purpose: the hyphenated module name would collect nothing through discovery, as the workflow comment states. Requires the Chromium/Playwright fixture toolchain the workflow installs.
-- `tests/assistant-browser-fixture.py` — **discovered but not run**: no workflow invokes it. The regressions step summary explicitly records "Assistant (WP07) Chromium fixture: NOT WIRED"; see `docs/wp07-engineering-ai-security-review.md`.
+- `tests/assistant-browser-fixture.py` — `python -B tests/assistant-browser-fixture.py` in `standalone-python-regressions.yml` (`regressions`, WP07). Previously recorded here as "discovered but not run / NOT WIRED"; it is now invoked by path for the same reason as the row above, and it reuses the Chromium/Playwright toolchain step already present in that job, so no new install is added. Wiring changes the *declaration*, not the fixture: whether the assistant surface actually passes in Chromium is established only by that step's outcome on a run, and `docs/wp07-engineering-ai-security-review.md` keeps its narrower claims.
 - `tools/browser-smoke.mjs` — `npm run smoke` only (package.json script); no workflow invokes it directly.
 - `tools/accessibility-browser.mjs` — `node tools/accessibility-browser.mjs` in `wp06-accessibility.yml` (job `accessibility`).
 - `tools/replay-browser-smoke.mjs` — `node tools/replay-browser-smoke.mjs` in `replay-browser.yml` (job `replay-browser`).
