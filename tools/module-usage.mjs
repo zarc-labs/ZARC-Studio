@@ -5,9 +5,11 @@
 //
 // Scans every *.mjs module under lab/, services/ and cli/ and reports, for each
 // module, which other modules import it by a static relative specifier, plus
-// non-import references from package.json and .github/workflows/*.yml. Test
-// importers are counted separately: a module imported only from tests/ is
-// flagged, not silently treated as consumed.
+// non-import references from package.json and .github/workflows/*.yml. The
+// importer corpus is every source directory outside tests/ and the generated
+// sdk/ mirror — not a fixed list — so an import from studio/, core/ or any other
+// layer counts. Test importers are counted separately: a module imported only
+// from tests/ is flagged, not silently treated as consumed.
 //
 // Report-only by rule: this tool deletes nothing and recommends nothing for
 // deletion. Modules with zero non-test importers are inventory candidates for
@@ -29,6 +31,10 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const SCAN_DIRS = ['lab', 'services', 'cli'];
 const EXCLUDED_SCAN_PREFIXES = ['node_modules/', 'sdk/', '.git/'];
+// Tests are the referencing side, never a consumer that makes a module live; sdk/
+// is the generated mirror of production modules, so counting it would let the
+// mirror vouch for itself.
+const NON_IMPORTER_DIRS = new Set(['tests', 'sdk', 'node_modules']);
 
 const IMPORT_FROM_RE = /\bfrom\s*['"]([^'"]+)['"]/g;
 const IMPORT_CALL_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -52,6 +58,15 @@ function listMjsFiles(rootDir, dir) {
     }
   }
   return out.sort();
+}
+
+function sourceDirs(root) {
+  // Every top-level source directory, so a layer added later is counted as a
+  // consumer without anyone remembering to extend a list.
+  return readdirSorted(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !NON_IMPORTER_DIRS.has(e.name))
+    .map((e) => e.name)
+    .sort();
 }
 
 function readdirSorted(dir, options) {
@@ -114,11 +129,13 @@ export function scanModuleUsage({ repoRoot = REPO_ROOT } = {}) {
     .concat(listMjsFiles(root, SCAN_DIRS[1]), listMjsFiles(root, SCAN_DIRS[2]))
     .sort();
 
-  // Candidate importer corpus: every .mjs outside the excluded prefixes.
-  const importerFiles = ['lab', 'services', 'cli', 'desktop', 'tools', 'lib', 'runtime']
-    .flatMap((d) => listMjsFiles(root, d))
-    .concat(existsSync(resolve(root, 'services')) ? [] : [])
-    .sort();
+  // Candidate importer corpus: every .mjs the repository ships as source, except
+  // the test side and the generated sdk/ mirror — the corpus the issue #467 audit
+  // used. Deriving it from the tree rather than a hard-coded directory list is the
+  // point: the previous list omitted studio/, core/, diagnostics/, ui/, contracts/
+  // and collaboration/, so a module imported only from studio/ was reported as
+  // having no non-test importer at all.
+  const importerFiles = sourceDirs(root).flatMap((d) => listMjsFiles(root, d));
   const topLevelMjs = readdirSorted(root, { withFileTypes: false })
     .filter((name) => name.endsWith('.mjs'))
     .map((name) => name);
