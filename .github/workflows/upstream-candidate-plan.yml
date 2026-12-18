@@ -28,3 +28,4 @@ jobs:
           name: upstream-candidate-verification-plan
           path: ${{ runner.temp }}/candidate-plan.json
           if-no-files-found: error
+          retention-days: 14

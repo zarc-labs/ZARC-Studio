@@ -68,3 +68,4 @@ jobs:
           name: zarc-browser-cutover-native
           path: ${{ runner.temp }}/cutover-native/
           if-no-files-found: warn
+          retention-days: 14

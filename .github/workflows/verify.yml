@@ -40,6 +40,7 @@ jobs:
           name: studio-reference-performance
           path: ${{ runner.temp }}/studio-reference-performance
           if-no-files-found: warn
+          retention-days: 14
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -55,6 +56,7 @@ jobs:
           name: studio-offline-install-evidence
           path: ${{ runner.temp }}/studio-offline-install-evidence
           if-no-files-found: warn
+          retention-days: 14
       - run: bash tools/ci-gate.sh offline_install_tests python -B tests/test_offline_install.py -v
       - run: bash tools/ci-gate.sh licence_check node tools/licence.mjs --check
       # STUDIO-REV-000008: the 3D engine is fetched from node_modules at runtime, which is not

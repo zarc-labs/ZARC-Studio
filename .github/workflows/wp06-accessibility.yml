@@ -33,3 +33,4 @@ jobs:
           name: wp06-accessibility-evidence
           path: build/browser/accessibility-*
           if-no-files-found: warn
+          retention-days: 14
