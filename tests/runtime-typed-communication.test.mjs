@@ -62,6 +62,30 @@ test('event delivery reaches declared event subscribers',()=>{
  assert.throws(()=>communication.deliver({from:'vehicle.speed-service',topic:'zarc.test.speed',payload:1,type:'number'}),/does not declare the event topic/);
 });
 
+// Reported state must agree with what actually happened. `metrics.deliveries`
+// was declared and exposed but never incremented, so it reported 0 for any
+// number of real deliveries, and `metrics.events` was advanced twice per
+// delivery (once here, once by the ledger record) while every other surface
+// advanced it once.
+test('reported delivery counters agree with the deliveries that actually happened',()=>{
+ const {communication,ledger}=surface();
+ communication.subscribe({service:'vehicle.body-service',topic:'zarc.test.alert',handler:()=>{}});
+ const before=communication.inspect().metrics;
+ assert.equal(before.deliveries,0,'no delivery has happened yet');
+ for(let index=0;index<3;index+=1)communication.deliver({from:'vehicle.speed-service',topic:'zarc.test.alert',payload:true,type:'boolean'});
+ const after=communication.inspect().metrics;
+ assert.equal(after.deliveries,3,'every delivered event message is counted');
+ assert.equal(after.publications,before.publications,'a delivery is not a publication');
+ // metrics.events tracks retained ledger events: one per record(), so the
+ // three deliveries add exactly three ledger events and nothing more.
+ assert.equal(after.events-before.events,3,'one retained ledger event per delivery, never two');
+ assert.equal(after.events,ledger.entries().length,'metrics.events equals the retained ledger event count');
+ // A refused delivery moves no counter: the emitter does not declare the topic.
+ assert.throws(()=>communication.deliver({from:'vehicle.speed-service',topic:'zarc.test.speed',payload:1,type:'number'}),/does not declare the event topic/);
+ assert.equal(communication.inspect().metrics.deliveries,3,'a refused delivery is not counted as a delivery');
+ assert.equal(communication.inspect().metrics.events,ledger.entries().length,'a refusal writes no ledger event');
+});
+
 test('request and response complete with correlation and explicit refusals',async()=>{
  const {communication}=surface();
  const response=await communication.request({from:'vehicle.body-service',to:'vehicle.speed-service',method:'get-speed',payload:0,type:'integer'});

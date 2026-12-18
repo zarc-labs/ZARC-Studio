@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createRuntimeSessionManager,createMemoryLedger,createFileLedger,verifyLedgerChain,SESSION_STATES,SESSION_TRANSITIONS,INTERACTIVE_REFUSAL} from '../services/runtime-session-manager.mjs';
+import {createRuntimeSessionManager,createMemoryLedger,createFileLedger,verifyLedgerChain,SESSION_STATES,SESSION_TRANSITIONS,INTERACTIVE_REFUSAL,EVENT_LIMIT} from '../services/runtime-session-manager.mjs';
 import {createLoopbackTransport,LOOPBACK_ORIGIN} from '../services/runtime-loopback-transport.mjs';
 
 const oracleFrames=[{sequence:1,guest_epoch:1,service_available:true,logical_ms:1000},{sequence:2,guest_epoch:2,service_available:false,logical_ms:2000},{sequence:3,guest_epoch:2,service_available:true,logical_ms:3000}];
@@ -229,4 +229,38 @@ test('cancellation interrupts a running loopback execute between frames',async()
  const {result}=await running;
  assert.equal(result.state,'CANCELLED');
  assert.ok(result.observations.frames.length<3,'a cancelled fixture replay stops at the cancellation point');
+});
+
+// The retained evidence ledger and the in-memory event view are different
+// objects: the view is a bounded ring (EVENT_LIMIT) and the ledger keeps
+// everything. The ordinal written into the ledger must therefore be the
+// absolute session ordinal, not the ring's array position, or every event
+// after the ring wraps is retained under a repeated ordinal.
+test('retained event ordinals stay absolute and unique once the bounded ring wraps',async()=>{
+ const emitted=EVENT_LIMIT+60;
+ const streaming={
+  ...createLoopbackTransport(),
+  async execute(deployment,{onEvent=null}={}){
+   for(let index=0;index<emitted;index+=1)if(onEvent)onEvent({kind:'metric',index,reading:index});
+   return {state:'COMPLETED',real_interop:false,observations:{frames:oracleFrames}};
+  },
+ };
+ const manager=createRuntimeSessionManager({transport:streaming,sessionId:'saturating-session'});
+ await manager.discover();
+ manager.configure({providerId:'native-service',profile:'native-service'});
+ await manager.deploy();
+ const {result}=await manager.start();
+ assert.equal(result.state,'COMPLETED');
+ const entries=manager.ledger.entries();
+ const retained=entries.map(entry=>entry.event.ordinal);
+ assert.equal(new Set(retained).size,retained.length,'no two retained ledger events share an ordinal');
+ for(let index=1;index<retained.length;index+=1)assert.ok(retained[index]>retained[index-1],'retained ordinals are strictly increasing');
+ assert.ok(retained[retained.length-1]>EVENT_LIMIT,'the retained ordinals run past the ring bound');
+ assert.equal(verifyLedgerChain(entries).valid,true,'the retained chain still verifies');
+ const metrics=manager.inspect().metrics;
+ assert.ok(metrics.emitted_events>=emitted,'emitted_events counts the whole session, not the bounded view');
+ assert.equal(metrics.emitted_events,entries.length,'every emitted event is retained exactly once');
+ assert.equal(metrics.events,EVENT_LIMIT,'the in-memory view stays bounded at EVENT_LIMIT');
+ assert.ok(metrics.metric_events<emitted,'the per-kind counters describe the bounded retained view, not the session total');
+ assert.equal(verifyLedgerChain(manager.ledger.entries()).valid,true);
 });
