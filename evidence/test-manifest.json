@@ -6029,17 +6029,17 @@
   },
   {
    "file": "tests/zarc-peer-interop-report.test.mjs",
-   "bytes": 6481,
-   "sha256": "5b9305452b08e514133d16a51c356f9afd03f0946d1c7afdfd8a47d7fe15ad0d",
+   "bytes": 7067,
+   "sha256": "6d50d212e1b4ef199e867689e3e4063f2388897b129ac6a6130177988f7ab813",
    "titles": [
     "the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows",
     "provisioning an export against an absent or incomplete checkout fails closed with the exact reason",
     "the composed report keeps every honesty block and never claims physical data",
     "the composed report is deterministic: identical inputs produce identical bytes",
-    "the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records NOT-RUN",
+    "the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records every unrun leg",
     "the CLI without --require-real records an honest NOT-RUN report and exits 0",
     "the CLI refuses to run without an explicit output path",
-    "the in-process report against an absent checkout records both peers NOT-RUN, never silently skipped"
+    "the in-process report against an absent checkout records the ZARC legs NOT-RUN, never silently skipped"
    ]
   }
  ],

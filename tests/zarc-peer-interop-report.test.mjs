@@ -79,17 +79,24 @@ test('the composed report is deterministic: identical inputs produce identical b
  assert.equal(a,b);
 });
 
-test('the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records NOT-RUN',()=>withTempDir(directory=>{
+test('the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records every unrun leg',()=>withTempDir(directory=>{
  const out=join(directory,'interop.json');
  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',join(directory,'no-such-zarc'),
   '--require-real'],{encoding:'utf8',timeout:120000});
- assert.equal(run.status,1,'the gate must fail when neither peer actually executed');
+ assert.equal(run.status,1,'the gate must fail while any ZARC-side peer leg never executed');
  assert.ok(existsSync(out),'the honest NOT-RUN report is still written');
  const report=JSON.parse(readFileSync(out,'utf8'));
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
  assert.match(report.peers.shared_memory_mailbox.reason,/not faked|absent/);
+ // Studio's projection preflight is host-independent and actually executes, so
+ // the MDF peer is PARTIAL: an executed leg must never be recorded as unrun.
+ const mdf=report.peers.mdf_4_10_reader;
+ assert.equal(mdf.studio_projection_preflight.status,'PASS');
+ assert.equal(mdf.zarc_independent_reader.status,'NOT-RUN');
+ assert.match(mdf.zarc_independent_reader.reason,/not faked|absent/);
+ assert.equal(mdf.status,'PARTIAL');
+ assert.equal(report.mdf_export_provision.status,'NOT-RUN');
  assert.equal(report.honesty.acceptance,'NOT RUN');
  assert.match(run.stderr,/require-real/);
 }));
@@ -111,11 +118,14 @@ test('the CLI refuses to run without an explicit output path',()=>{
  assert.match(run.stderr,/usage/);
 });
 
-test('the in-process report against an absent checkout records both peers NOT-RUN, never silently skipped',()=>{
+test('the in-process report against an absent checkout records the ZARC legs NOT-RUN, never silently skipped',()=>{
  const report=runInteropReport({zarcRoot:join(tmpdir(),'definitely-absent-zarc-root'),python:'python'});
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
+ const mdf=report.peers.mdf_4_10_reader;
+ assert.equal(mdf.studio_projection_preflight.status,'PASS');
+ assert.equal(mdf.zarc_independent_reader.status,'NOT-RUN');
+ assert.equal(mdf.status,'PARTIAL');
  assert.equal(report.mdf_export_provision.status,'NOT-RUN');
  assert.equal(report.honesty.acceptance,'NOT RUN');
 });
