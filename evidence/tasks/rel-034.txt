@@ -19,3 +19,12 @@ Reproduction proof: the archive SHA-256 produced from the fresh tag clone is BYT
 Honest limitations
 - The reproduction verifies source-distribution determinism and tag fidelity only. It is not platform signing (NOT_SIGNED), not product acceptance (NOT RUN), and not a qualified build on any target hardware.
 - The reproduction directory was a temporary fresh clone outside the repository; no reproduction artifacts were committed.
+Dated addendum — 2026-12-18 (DELEGATED_AGENT_EXECUTED_2026-12-18)
+The reproduction above was executed against the published tag and stands as recorded.
+That tag is no longer on the remote (measured 2026-12-18 at main 39f0387c: 23 archive
+tags only, `v0.3.0-candidate` absent, zero GitHub Releases), so `git clone
+--branch v0.3.0-candidate` no longer reproduces. The commit it pointed at,
+77bfac4ee7658e85426a9f62a9c225fc1ad2ef37, is still reachable from main, so the
+determinism result is re-derivable from that revision rather than from the tag. This
+addendum records remote state only; it adds no verification, and product acceptance
+remains NOT RUN with platform signing NOT_SIGNED.
