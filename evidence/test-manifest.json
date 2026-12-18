@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 462,
- "testCount": 3020,
+ "testCount": 3021,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -512,12 +512,13 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 7219,
-   "sha256": "1ff392b029a8ea4a1469b6a702daa8278543e9fb87a64dbe4e151c1571a07e83",
+   "bytes": 11390,
+   "sha256": "600b85edcb22e26dfd5d08fb96235bca3cf8aa14a33f428b6d5ed5538f7875e9",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
-    "every checkout step in every workflow drops the job credential"
+    "every checkout step in every workflow drops the job credential",
+    "the consolidated verdict admits the designed release skip and refuses every other gap"
    ]
   },
   {

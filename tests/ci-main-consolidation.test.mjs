@@ -2,7 +2,9 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdirSync,readFileSync} from 'node:fs';
+import {readdirSync,readFileSync,mkdtempSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -118,4 +120,71 @@ test('every checkout step in every workflow drops the job credential',()=>{
  // A floor, not an equality: the scan must keep seeing steps. A zero-count census is a measurement
  // failure, never a clean verdict.
  assert.ok(steps>=27,'expected the measured 27+ checkout steps, scanned '+steps);
+});
+// Executed, not regex-pinned: run 50368970494 at main b0d2590b failed the verdict with
+// 'Consolidated verification incomplete: {"release-distribution": "skipped"}' while all 22 other
+// admitted calls succeeded, because a called workflow whose only job is gated on inputs.execute
+// reports "skipped" and can never report "success". The guard below runs the verdict program itself
+// so that a future edit cannot turn the one admitted skip into a blanket admission of skips.
+test('the consolidated verdict admits the designed release skip and refuses every other gap',()=>{
+ const caller=readFileSync(join(workflowDir,main),'utf8');
+ const lines=caller.split(/\r?\n/);
+ const verdict=lines.findIndex(line=>line.includes('- name: Require every admitted verification call to succeed'));
+ assert.ok(verdict>=0,'the verdict step must exist');
+ assert.equal(lines[verdict+1].trim(),'run: |','the verdict logic must stay a literal block scalar');
+ const block=[];
+ for(const line of lines.slice(verdict+2)){
+  if(line.trim()==='')continue;
+  if(!line.startsWith('          '))break;
+  block.push(line.slice(10));
+ }
+ assert.ok(block[0].startsWith('python3 - <<'),'the verdict must feed python a heredoc');
+ assert.equal(block[block.length-1],'PY','the heredoc must stay terminated');
+ const code=block.slice(1,block.length-1).join('\n');
+ const needs=lines.lastIndexOf('    needs:',verdict);
+ assert.ok(needs>=0,'the verdict job must declare its admitted calls');
+ const admitted=[];
+ for(let index=needs+1;index<lines.length;index+=1){
+  const match=/^      - (.+)$/.exec(lines[index]);
+  if(!match)break;
+  admitted.push(match[1]);
+ }
+ assert.equal(admitted.length,23,'the verdict job and its inventory check must agree');
+ assert.ok(admitted.includes('release-distribution'),'the release leg must stay admitted');
+ const python=process.platform==='win32'?'python':'python3';
+ const summary=join(mkdtempSync(join(tmpdir(),'studio-verdict-')),'summary.md');
+ const run=(overrides={},omit=[])=>{
+  const results={};
+  for(const name of admitted){
+   if(omit.includes(name))continue;
+   results[name]={result:'success'};
+  }
+  Object.assign(results,overrides);
+  const child=spawnSync(python,['-c',code],{encoding:'utf8',timeout:30000,maxBuffer:4194304,
+   env:{...process.env,CALL_RESULTS:JSON.stringify(results),GITHUB_STEP_SUMMARY:summary}});
+  return {status:child.status,text:(child.stdout??'')+(child.stderr??'')};
+ };
+ const table=()=>readFileSync(summary,'utf8');
+ const green=run();
+ assert.equal(green.status,0,'a run where every call succeeds must pass: '+green.text);
+ const inert=run({'release-distribution':{result:'skipped'}});
+ assert.equal(inert.status,0,'the measured push configuration must pass: '+inert.text);
+ assert.match(table(),/STRUCTURAL_PASS; distribution build NOT_RUN/);
+ assert.match(table(),/Admitted non-success states \(machine-readable\): \{"release-distribution": \["success", "skipped"\]\}/);
+ assert.equal(run({'release-distribution':{result:'success'}}).status,0,
+  'a release leg that actually executes inside verification must still pass');
+ for(const state of ['failure','cancelled','timed_out','action_required','neutral','missing']){
+  const refused=run({'release-distribution':{result:state}});
+  assert.notEqual(refused.status,0,'release-distribution reporting '+state+' must fail the verdict');
+  assert.match(refused.text,new RegExp('"release-distribution": "'+state+'"'));
+ }
+ const otherSkip=run({'verify':{result:'skipped'}});
+ assert.notEqual(otherSkip.status,0,'a skip on any other admitted call must fail the verdict');
+ assert.match(otherSkip.text,/"verify": "skipped"/);
+ const both=run({'verify':{result:'skipped'},'release-distribution':{result:'failure'}});
+ assert.notEqual(both.status,0);
+ assert.match(both.text,/Consolidated verification incomplete: \{"release-distribution": "failure", "verify": "skipped"\}/);
+ const short=run({},['verify']);
+ assert.notEqual(short.status,0,'a missing admitted call is a measurement failure, not a pass');
+ assert.match(short.text,/Incomplete consolidated verification inventory/);
 });
