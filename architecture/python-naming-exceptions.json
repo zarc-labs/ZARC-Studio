@@ -1,0 +1,159 @@
+{
+  "schema": "studio.python-naming-exceptions/1",
+  "title": "Studio Python naming convention and justified hyphen exceptions",
+  "issue": "zarc-labs/ZARC-Studio#463",
+  "measured_at_utc": "2026-12-18",
+  "basis_revision": "15c89bce05deaf09a1d51c13cde76efb02dc8b6e",
+  "convention": {
+    "python_importable_module": "snake_case, importable with `import`/`from` per PEP 8",
+    "python_script_entrypoint": "hyphenated names are permitted only when the file is executed by path and never imported, because a hyphen cannot appear in a Python module name",
+    "javascript": "ES modules in this repository use kebab-case filenames and camelCase bindings; that convention is outside this register",
+    "css_html_native": "outside this register"
+  },
+  "decision_rule": "Adding a hyphenated Python file requires a new entry here with a __main__ guard, at least one live reference that invokes or cites it by path, and a stated rename cost. Deleting or renaming such a file requires removing or updating its entry in the same change; tests/python-naming-exceptions.test.mjs fails on an unregistered file, a stale entry, or a reference that no longer names the path.",
+  "exceptions": [
+    {
+      "path": "tools/completion-dashboard.py",
+      "kind": "generator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "tests/completion-dashboard.test.mjs",
+        "requirements/dashboard-domains.json",
+        "requirements/mission-inventory.json",
+        "docs/completion-dashboard.md",
+        "tools/make-mission-inventory.py"
+      ],
+      "disposition": "KEEP",
+      "justification": "Regenerates the completion dashboard publication and evidence. tests/completion-dashboard.test.mjs executes it twice by path (python tools/completion-dashboard.py --dry-run and --check) to prove determinism and reject stale committed output, and its own generated output records this path as the generating tool."
+    },
+    {
+      "path": "tools/make-mission-inventory.py",
+      "kind": "generator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "requirements/mission-inventory.json",
+        "tools/completion-dashboard.py"
+      ],
+      "disposition": "KEEP",
+      "justification": "Produces the controlled mission-inventory copy. requirements/mission-inventory.json records this exact path in its controlled_copy.tool provenance block, and tools/completion-dashboard.py refuses an inventory copy whose provenance is absent with the message 'run tools/make-mission-inventory.py'. No automated CI invocation exists; the tool runs by operator procedure."
+    },
+    {
+      "path": "tools/measurement-csv-verify.py",
+      "kind": "validator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "tests/measurement-review.test.mjs",
+        "tests/measurement-virtual-experiment.test.mjs",
+        "requirements/mission-inventory.json",
+        "docs/agent04-offline-analysis.md",
+        "docs/repository-audit.md",
+        "docs/task-progress-reconciliation-2026-12-11.md"
+      ],
+      "disposition": "KEEP",
+      "justification": "Validates a measurement CSV against a reference JSON. Two Node suites spawn it by path (spawnSync/execFileSync with the literal 'tools/measurement-csv-verify.py' argument) as the verifier for their measurement evidence."
+    },
+    {
+      "path": "tools/package-native.py",
+      "kind": "builder",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "tests/test_native_package.py",
+        "tests/distribution-public-site.test.mjs",
+        "public-site/index.html",
+        "requirements/mission-inventory.json",
+        "docs/wp03-native-desktop-candidate.md",
+        "docs/wp03-native-release-verification.md"
+      ],
+      "disposition": "KEEP",
+      "justification": "Generates unsigned native package fixtures. tests/test_native_package.py loads it with importlib.util.spec_from_file_location('package_native', 'tools/package-native.py'), which is exactly how a non-importable hyphenated file is exercised; tests/distribution-public-site.test.mjs and the published site assert the documented command string that names it."
+    },
+    {
+      "path": "tools/platform-stack.py",
+      "kind": "validator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "tests/architecture.test.mjs",
+        "architecture/platform-stack.json",
+        "requirements/mission-inventory.json",
+        "docs/platform-stack.md",
+        "docs/repository-audit.md"
+      ],
+      "disposition": "KEEP",
+      "justification": "Assesses the platform stack against architecture/platform-stack.json. tests/architecture.test.mjs spawns it by path (spawnSync python tools/platform-stack.py) for its acceptance and self-test cases, and docs/platform-stack.md gives operators the same by-path command."
+    },
+    {
+      "path": "tools/standards-xml.py",
+      "kind": "validator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        "tests/agent06-xml-metadata.test.mjs",
+        "tests/fibex-profile.test.mjs",
+        "requirements/standards-applicability.json",
+        "docs/agent06-standards.md",
+        "docs/standards-applicability-matrix-phase-l.md",
+        "docs/repository-audit.md",
+        "docs/task-progress-reconciliation-2026-12-11.md",
+        "docs/task-progress-reconciliation-followup-2026-12-12.md",
+        "lab/fibex-profile.mjs"
+      ],
+      "disposition": "KEEP",
+      "justification": "Extracts identity metadata from standards XML fixtures. tests/agent06-xml-metadata.test.mjs resolves the script by path and runs it, and requirements/standards-applicability.json cites this path as the evidence producer for several standards obligations."
+    },
+    {
+      "path": "tools/task-queue.py",
+      "kind": "cli",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        ".github/workflows/task-queue.yml",
+        "docs/test-command-mapping.md",
+        "requirements/mission-inventory.json",
+        "requirements/tasks.json",
+        "docs/repository-audit.md",
+        "docs/task-source-status-integration-607-609-2026-12-15.json"
+      ],
+      "disposition": "KEEP",
+      "justification": "Task-queue command line interface. .github/workflows/task-queue.yml invokes it by path seven times (python tools/task-queue.py --self-test plus --state/--requirement queries) and writes workflow outputs from them."
+    },
+    {
+      "path": "tests/assistant-browser-fixture.py",
+      "kind": "browser-fixture",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        ".github/workflows/standalone-python-regressions.yml",
+        "docs/test-command-mapping.md",
+        "docs/wp07-engineering-ai-security-review.md"
+      ],
+      "disposition": "KEEP",
+      "justification": "Real-Chromium WP07 assistant fixture with a __main__ entry point. unittest discovery cannot reach a hyphenated module name, so .github/workflows/standalone-python-regressions.yml executes it by path. Renaming it would break that step and orphan the path cited in the WP07 security review."
+    },
+    {
+      "path": "tests/nested-docking-browser-test.py",
+      "kind": "browser-fixture",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        ".github/workflows/standalone-python-regressions.yml",
+        "requirements/tasks.json",
+        "docs/test-command-mapping.md",
+        "docs/wp03-nested-docking.md"
+      ],
+      "disposition": "KEEP",
+      "justification": "Real-Chromium nested-docking fixture with a __main__ entry point, executed by path for the same reason. requirements/tasks.json names this path in UI-040's tests list, so a rename edits a controlled register row in the same change."
+    }
+  ],
+  "measurement_method": "Every tracked *.py file was listed with git ls-files (78 files) and split on hyphen presence; for each hyphenated file, every live in-repo file containing its basename was collected by scanning tracked text files under .github, docs, lab, requirements, tests, tools and public-site, excluding evidence/, docs/qa/, docs/governance/ and sdk/ as dated or generated records. Each entry's main_guard was read from the file source.",
+  "enforced_by": "tests/python-naming-exceptions.test.mjs, reached through npm test (tools/run-tests.mjs discovery) in the node_test_suite gate of Foundation checks and Consolidated main verification.",
+  "non_claims": [
+    "This register certifies naming dispositions only; it makes no claim that any listed script passes, and no CI outcome is asserted by it.",
+    "It is not a full-tree naming audit closure: issue #463 also covers JavaScript, CSS, HTML and native identifiers, which are not adjudicated here.",
+    "It does not authorise future hyphenated additions; an entry is justified by the measured live references it carries, which the gate re-checks on every run."
+  ]
+}
