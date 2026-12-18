@@ -6,7 +6,11 @@ permissions:
   contents: read
 concurrency:
   group: runtime-bridge-${{ github.ref }}
-  cancel-in-progress: true
+  # The native-firmware leg is the slowest job in the estate and uploads the
+  # studio-native-firmware-evidence artifact that later replays cite by id, so an
+  # in-flight run is evidence rather than expendable work. It now queues behind
+  # its predecessor instead of cancelling it.
+  cancel-in-progress: false
 jobs:
   native-host:
     runs-on: ubuntu-24.04
