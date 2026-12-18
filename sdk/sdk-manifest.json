@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "cdf6bd26373f5b8d7a1fcdc222a858b99413acea",
+  "revision": "d1166670420c4e42ed72b888b45d4c92cd640917",
   "generated": "2026-12-18",
-  "generatedFrom": "commit date of revision cdf6bd26373f5b8d7a1fcdc222a858b99413acea; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision d1166670420c4e42ed72b888b45d4c92cd640917; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3691,7 +3691,7 @@
     },
     {
       "path": "studio/i18n-catalogs.mjs",
-      "sha256": "8a36841318b5e65572bd7d9cfa2bdf46710dd186b3e64ebcea554d3cbd03a517"
+      "sha256": "8ae04e90f23c3bd4ce641859c7a2531cc9226bf1f1c893f497570a3877e53ace"
     },
     {
       "path": "studio/i18n.mjs",
