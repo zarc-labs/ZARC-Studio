@@ -7,6 +7,11 @@
 // fail-closed reasons on non-Linux hosts. No test is skipped or weakened.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {DEMO_C_LIVE_SCHEMA,COMM_SURFACE_EXPORT_SCHEMA,probeBridgeTransport,buildCommSurfaceExport,runDemoCLive} from '../tools/demo-c-live.mjs';
 import {runDemoCCampaign,NATIVE_BUILD_COMMAND} from '../services/demo-c-campaign.mjs';
 import {createLoopbackTransport} from '../services/runtime-loopback-transport.mjs';
@@ -98,6 +103,43 @@ test('bridge and ZARC-peer sections carry honest host status, never fake interop
   assert.ok(consumption.totals.artifacts>0);
  }
  assert.equal(report.oaif_comm_surface.export.schema,COMM_SURFACE_EXPORT_SCHEMA);
+});
+
+test('a requested bridge run refuses missing prerequisites instead of falling back to a fixture',async()=>{
+ await assert.rejects(runDemoCLive({transport:'bridge',runtimeOutput:'unused',bridgeEnv:{},interop:false}),/bridge transport unavailable.*ZARC_SOURCE.*ZARC_COMMIT/);
+});
+
+test('the live runner refuses an unknown transport',async()=>{
+ await assert.rejects(runDemoCLive({transport:'typo',interop:false}),/unknown Demo C transport/);
+});
+
+test('a fixture live run records native execution as not requested',async()=>{
+ const report=await runDemoCLive({interop:false});
+ assert.equal(report.bridge.execution,'NOT-RUN');
+ assert.equal(report.bridge.real_interop,false);
+ assert.equal(report.runtime.real_interop,false);
+});
+
+test('the live CLI writes fixture evidence and refuses unavailable or unknown transports',async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'studio-demo-c-cli-'));
+ const cli=fileURLToPath(new URL('../tools/demo-c-live.mjs',import.meta.url));
+ try{
+  const output=join(parent,'fixture.json');
+  const fixture=spawnSync(process.execPath,[cli,'--out',output],{encoding:'utf8'});
+  assert.equal(fixture.status,0,fixture.stderr);
+  const report=JSON.parse(await readFile(output,'utf8'));
+  assert.equal(report.real_interop,false);
+  assert.equal(report.legs.length,13);
+  assert.equal(report.ledger.chain.valid,true);
+  for(const transport of ['bridge','typo']){
+   const refused=join(parent,transport+'.json');
+   const result=spawnSync(process.execPath,[cli,'--out',refused,'--transport',transport,'--runtime-out',join(parent,'native')],
+    {encoding:'utf8',env:{...process.env,ZARC_SOURCE:'',ZARC_COMMIT:''}});
+   assert.equal(result.status,1,result.stderr);
+   assert.match(result.stderr,transport==='bridge'?/bridge transport unavailable/:/unknown Demo C transport/);
+   await assert.rejects(readFile(refused),{code:'ENOENT'});
+  }
+ }finally{await rm(parent,{recursive:true,force:true});}
 });
 
 test('repeated live runs are byte-identical (deterministic evidence)',async()=>{

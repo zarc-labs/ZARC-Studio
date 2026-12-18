@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 453,
- "testCount": 2905,
+ "testCount": 2912,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1608,26 +1608,32 @@
   },
   {
    "file": "tests/demo-c-campaign.test.mjs",
-   "bytes": 4164,
-   "sha256": "d22a0cac9d69ac23e9167753cbb3fdba6e6afa56b1bf0ec23dbec1a793579f99",
+   "bytes": 6056,
+   "sha256": "85d18ad0a3c6dcb981f2807de535dbaa481a579c7c845feee1633e51469f3d10",
    "titles": [
     "the full SDV development lifecycle campaign runs headless on the fixture transport",
     "every §53 inventory item is traced and fixture evidence stays tagged",
     "the campaign evidence includes admitted frames, deliveries and refusals",
+    "a synthetic transport double cannot promote local model stages to native evidence",
+    "an explicit non-native terminal result overrides the transport capability declaration",
     "the campaign refuses a transport that is not a session transport",
     "the reference architecture is a closed, validated model"
    ]
   },
   {
    "file": "tests/demo-c-live.test.mjs",
-   "bytes": 5444,
-   "sha256": "aca3e7ec8e02a62424183322bb87cfed4f61711387b227e5e4c08f6e4352e770",
+   "bytes": 7576,
+   "sha256": "2d6fd5e5cd571562153d06599970256df0bed080bcb9df502ff5f55ded70ed3d",
    "titles": [
     "the bridge probe records exact fail-closed reasons off Linux",
     "the comm-surface export record is deterministic and REVIEW_ONLY honest",
     "the thirteen-leg live run traces every §53 item over the fixture transport",
     "the session ledger is hash-chained, re-verified and digested as evidence",
     "bridge and ZARC-peer sections carry honest host status, never fake interop",
+    "a requested bridge run refuses missing prerequisites instead of falling back to a fixture",
+    "the live runner refuses an unknown transport",
+    "a fixture live run records native execution as not requested",
+    "the live CLI writes fixture evidence and refuses unavailable or unknown transports",
     "repeated live runs are byte-identical (deterministic evidence)"
    ]
   },
@@ -3816,11 +3822,12 @@
   },
   {
    "file": "tests/runtime-bridge.test.mjs",
-   "bytes": 22203,
-   "sha256": "2650b8ae5c6aa7dddb897801485f80ecb7113b7e3ba58a1dc507fd20c42d1da1",
+   "bytes": 23715,
+   "sha256": "9876f16448610f56eee6a7c4dcc5afb8d94c5d97cf9c9b579bfa05668a3c4cf8",
    "titles": [
     "runtime supervisor negative and real process tests",
     "revision discovery and actual native runtime session",
+    "Demo C live runner executes pinned native-service",
     "actual upstream ",
     "recorded Renode capture import and tamper rejection (generated parser fixture, not native evidence)",
     "actual QEMU ARM and RV32 target vector execution",

@@ -377,7 +377,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/demo-environment-core.mjs, lab/physics-vehicle.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
-- `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/oaif-consumer-source.mjs
+- `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/oaif-consumer-source.mjs
 - `tools/demo-d-live.mjs` imports: diagnostics/export.mjs, lab/demo-diagnostics-view.mjs, tools/demo-d.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
 - `tools/demo-e-live.mjs` imports: lab/demo-render-coverage.mjs, lab/demo-render-daynight.mjs, lab/render-features.mjs, lab/sensor-models.mjs, tools/w3-demo-e.mjs
@@ -782,7 +782,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/rtos-task-awareness.test.mjs` imports: diagnostics/view.mjs, lab/measurement.mjs, lab/rtos-observation.mjs
 - `tests/runtime-bridge-admission.test.mjs` imports: lab/virtual-hardware.mjs, runtime/bridge.mjs
 - `tests/runtime-bridge-transport.test.mjs` imports: services/runtime-bridge-transport.mjs, services/runtime-session-manager.mjs
-- `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs
+- `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs, tools/demo-c-live.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-observation.test.mjs` imports: core/contracts.mjs, studio/runtime-observation.mjs
@@ -1001,8 +1001,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-environment-core.mjs` imports `services/runtime-session-manager.mjs`: The WS1 demo-environment orchestrator deploys the generated executable-app skeleton through the existing runtime session manager (S51-10) rather than reimplementing session lifecycle; the session stays FIXTURE-class with real_interop:false.
 - `lab/demo-environment-core.mjs` imports `services/runtime-loopback-transport.mjs`: The WS1 demo-environment orchestrator uses the documented loopback FIXTURE transport for its runtime session leg; it is never evidence of real ZARC interop (mission §25) and is labelled as such in the report.
 - `tools/demo-environment.mjs` imports `contracts/contract-package.mjs`: The WS1 demo-environment CLI loads the vendored ZARC contract package for the S51-08 integrity record, mirroring the admitted edge of tools/w3-demo-a.mjs; the contracts layer remains independent and holds no host authority.
-- `tools/demo-c-live.mjs` imports `services/demo-c-campaign.mjs`: The Demo C live runner reuses the reviewed campaign to trace all thirteen §53 legs over the admitted loopback fixture transport rather than reimplementing the protocol.
-- `tools/demo-c-live.mjs` imports `services/runtime-loopback-transport.mjs`: The Demo C live runner drives the deterministic loopback FIXTURE transport; every leg is tagged real_interop:false and never claims real ZARC interop.
+- `tools/demo-c-live.mjs` imports `services/runtime-bridge-transport.mjs`: The live runner selects the existing admitted fixed-profile bridge for an explicit native run; provider execution remains separate from the in-process model application.
+- `tools/demo-c-live.mjs` imports `services/demo-c-campaign.mjs`: The Demo C live runner reuses the campaign to trace all thirteen §53 legs through the selected session transport rather than reimplementing the protocol.
+- `tools/demo-c-live.mjs` imports `services/runtime-loopback-transport.mjs`: The live runner defaults to the deterministic loopback FIXTURE transport; fixture execution never claims real ZARC interop.
 - `tools/demo-c-live.mjs` imports `services/runtime-session-manager.mjs`: The Demo C live runner builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence.
 - `tools/demo-c-live.mjs` imports `lab/demo-runtime-interop.mjs`: The Demo C live runner records the honest ZARC peer interop status (genuine exchange or fail-closed NOT-RUN with reason) instead of faking real interop.
 - `tools/zarc-peer-interop-report.mjs` imports `lab/demo-runtime-interop.mjs`: The issue-#696 runtime-bridge evidence tool reuses the reviewed peer runners (shared-memory mailbox and pinned MDF reader check) so the CI leg records genuine exchange or fail-closed NOT-RUN with the exact captured reason, never a fake or a silent skip; the export provisioning drives the pinned ZARC estate's own record()/export_mdf() path from deterministic synthetic fixture rows.
