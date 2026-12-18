@@ -11,14 +11,14 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
 ### Reporting Bugs
 
 1. Check [existing issues](https://github.com/zarc-labs/ZARC-Studio/issues) to avoid duplicates.
-2. Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) when filing a new issue.
+2. Use the [bug report template](.github/ISSUE_TEMPLATE/bug-report.md) when filing a new issue.
 3. Include your environment details: OS, Node.js version, Python version, and browser if applicable.
 4. Provide minimal reproduction steps and expected vs. actual behavior.
 
 ### Suggesting Features
 
 1. Check existing issues and the [roadmap](docs/roadmap.md) for related proposals.
-2. Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
+2. Use the [feature request template](.github/ISSUE_TEMPLATE/feature-request.md).
 3. Describe the problem the feature solves, not just the solution.
 
 ### Submitting Pull Requests

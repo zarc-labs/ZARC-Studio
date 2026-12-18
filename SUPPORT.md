@@ -13,7 +13,7 @@ Start with the project documentation:
 
 ### Community Support
 
-- **GitHub Issues**: Report bugs or request features using the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](.github/ISSUE_TEMPLATE/feature_request.md) templates.
+- **GitHub Issues**: Report bugs or request features using the [bug report](.github/ISSUE_TEMPLATE/bug-report.md) or [feature request](.github/ISSUE_TEMPLATE/feature-request.md) templates.
 
 ### Reporting Issues
 
