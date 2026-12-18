@@ -9,8 +9,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      ZARC_COMMIT: dc72d0c32bedb972975c16be4702c3d9dc3fc605
-      ZARC_BASE: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
+      # Retargeted 2026-12-18 from the original ZARC #982 candidate. The pre-1.0.0 tag
+      # namespace was retired estate-wide that day, and every ZARC revision older than
+      # zarc-labs/ZARC#1472 resolves those tag names in docs/verify_requirements_5.py,
+      # so an older pin cannot build the publication any more (git rev-parse exits 128).
+      # See docs/zarc-browser-cutover-verification.md for the measured history.
+      ZARC_COMMIT: 77aa0ca2f41243135ca4e7127ebae7b8a11fcf60
+      ZARC_BASE: d17fce3d5d81123957d68b63d05fc99b0854ee1d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
