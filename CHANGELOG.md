@@ -34,6 +34,41 @@ because the tag is cut before that run exists and a run that does not yet exist 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Merged to `pre-main` after the `v1.0.0` tag commit, therefore **not present in the published
+`v1.0.0` artifact**. The tag names a commit that is an ancestor of the current branch tips; the
+gap is measured with `git rev-list --count "v1.0.0^{commit}..main"` rather than restated here as a
+number, which would rot on the next landing.
+
+### Added
+
+- The shared zero-cost advisory quality review caller,
+  `.github/workflows/shared-free-quality-review.yml` (blob
+  `83e1acfc4090cc937a9aee4be9be56b4acffce06`, 264 bytes), delegating to
+  `zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19`.
+  It declares `workflow_dispatch` only, asks for `permissions: contents: read`, is named in no
+  `uses:` in this repository, and the job it delegates to writes a step summary and counts findings
+  without failing them - so it can neither pass nor fail consolidated verification. PR #787.
+
+### Changed
+
+- The pilot's reachability invariant now excludes that caller **by name** instead of leaving it
+  undeclared, and in exchange asserts its ceiling: the exempted file must exist, must not be
+  `workflow_call`-callable, must stay dispatch-only, must keep `permissions:` exactly
+  `contents: read`, must delegate exactly once, must pin that delegation to a full 40-hex revision
+  of the org's own `.github/workflows/` path, and must mention no `secrets.`, `id-token:`, write
+  permission, `deploy` or `release`. Admitting the caller into the fan-out was rejected: the
+  pilot's admitted-leg inventory is pinned at 23, and a surface that records no approval must not
+  become a leg that can turn the verdict red. Measured basis, the run that showed the red, and the
+  residual risk are in §13 of `docs/dependency-change-gate.md`. The matching assertions on the
+  other side of the identical adoption are in the ZARC repository's
+  `tests/test_workflow_actions.py`, merged with its PR #1507.
+
+Neither entry records a review, an approval, a qualification or an acceptance. The organisation
+profile repository is maintained under the same identity as this one, so the delegation is
+first-party trust and not independent assessment.
+
 ## [1.0.0] - 2026-12-18
 
 The first product release of ZARC Studio: the frozen engineering baseline
