@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 458,
- "testCount": 2967,
+ "suiteCount": 460,
+ "testCount": 2985,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -887,6 +887,20 @@
     "DBG-027 a declared cause that disagrees with the rules is visible, never overridden",
     "DBG-027 the report projection is bounded, virtual-only and does not overclaim",
     "DBG-027 incomplete or malformed crash contexts are refused fail-closed"
+   ]
+  },
+  {
+   "file": "tests/credential-isolation-status.test.mjs",
+   "bytes": 7625,
+   "sha256": "79654056275e503b4eb7d2991d1e348c1fc2a8e6f9182c32f35d7f9199a093d3",
+   "titles": [
+    "the enforcing platform reports that the owner-only mode control runs",
+    "the exempt platform states plainly that credential isolation is NOT enforced",
+    "the mode admission is per platform branch and fails closed when it cannot run",
+    "the live registry read carries an enforcement status matching the running platform",
+    "the file authenticator exposes isolation instead of implying it checked",
+    "the assistant audit sink reports its own isolation state on a synthetic file",
+    "the launcher isolation report is machine-visible and makes no compliance claim"
    ]
   },
   {
@@ -1862,6 +1876,24 @@
     "mountDemoShell builds a deterministic scene graph on the real NullEngine",
     "the shell server admits exactly the documented paths and nothing else",
     "the server defaults to port 8761 and exposes the frozen allowlist"
+   ]
+  },
+  {
+   "file": "tests/dependency-change-gate.test.mjs",
+   "bytes": 8838,
+   "sha256": "4c0934d0f3d8dfaa608306bbba3a557d0fd92c0851d65f69b539a02a25b7edc7",
+   "titles": [
+    "the sensitive surface set is exactly the measured supply-path files",
+    "a sensitive change with no record fails with a named finding",
+    "a change outside the sensitive surface passes without any record",
+    "a DELEGATED_AGENT record is recognised but never satisfies the gate",
+    "an agent record may not launder itself by claiming human review",
+    "an OWNER assertion missing owner fields is rejected rather than trusted",
+    "a complete OWNER record covering every changed path is the only passing shape",
+    "a stale record bound to other revisions does not authorize the change",
+    "record hygiene rejects unknown authority, non-approving decisions and off-scope paths",
+    "coverage matching is literal and reports the measured CODEOWNERS gaps",
+    "the gate states its own limits instead of implying verification"
    ]
   },
   {

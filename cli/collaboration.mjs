@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import {openProjectStore,openCollaborationMetadataStore} from '../services/storage.mjs';
 import {createCollaborationService} from '../services/collaboration.mjs';
 import {createConfiguredAuthenticator,createCollaborationHttpServer} from '../services/collaboration-http.mjs';
-import {readCredentialRegistry,createFileAuthenticator} from '../services/collaboration-credentials.mjs';
+import {readCredentialRegistry,createFileAuthenticator,credentialIsolationStatus,credentialModeAdmission} from '../services/collaboration-credentials.mjs';
 import {newCollaborationMetadata,serializeCollaborationMetadata,parseCollaborationMetadata,collaborationState,anchorCollaborationMetadata,assertCollaborationRevision} from '../services/collaboration-metadata.mjs';
 import {t} from './cli-i18n.mjs';
 
@@ -19,11 +19,37 @@ const HEX=/^[a-f0-9]{64}$/;
 const digest=text=>createHash('sha256').update(text,'utf8').digest('hex');
 const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
 const requireAbsolute=path=>{if(typeof path!=='string'||!isAbsolute(path))throw Error(t('cliCollabAbsolutePath'));return path;};
+/* Secret-file isolation. Measured at this file's guard (previously line 26):
+   `secret && process.platform!=='win32' && (info.mode & 0o077)!==0` skips the
+   owner-only mode assertion entirely on Windows, and skips it for any file the
+   caller declares non-secret (the TLS certificate, which is public material).
+   No Windows ACL control is implemented here; the skip is recorded and exposed
+   so the operator sees that isolation was NOT enforced. See
+   docs/credential-file-mode-platform-limitation.md. */
+const secretIsolation={readsWithoutModeEnforcement:0,lastReason:null};
+export function collaborationIsolationReport(platform=process.platform) {
+ return Object.freeze({status:credentialIsolationStatus(platform),
+  secretReadsWithoutModeEnforcement:secretIsolation.readsWithoutModeEnforcement,
+  lastSkipReason:secretIsolation.lastReason,
+  note:'Structural checks (regular file, one link, bounded size) still ran on every read.'});
+}
+function announceIsolation() {
+ const report=collaborationIsolationReport();
+ if(report.status.enforced)return;
+ console.error('WARNING: credential isolation NOT ENFORCED on '+report.status.platform+
+  ': operator secret files were accepted without an owner-only permission check'+
+  ' ('+report.secretReadsWithoutModeEnforcement+' read(s) this process).'+
+  ' Same-user processes may be able to read them. See docs/credential-file-mode-platform-limitation.md');
+}
 async function privateFile(path,limit,secret=true) {
  requireAbsolute(path);
  const info=await lstat(path);
  if(!info.isFile()||info.nlink!==1||info.size>limit)throw Error(t('cliCollabFileBounded'));
- if(secret&&process.platform!=='win32'&&(info.mode&0o077)!==0)throw Error(t('cliCollabFilePrivate'));
+ if(secret) {
+  const admission=credentialModeAdmission({mode:info.mode});
+  if(!admission.admitted)throw Error(t('cliCollabFilePrivate'));
+  if(!admission.enforced){secretIsolation.readsWithoutModeEnforcement++;secretIsolation.lastReason=admission.reason;}
+ }
  const bytes=await readFile(path);
  if(bytes.length>limit)throw Error(t('cliCollabFileLimit'));
  return bytes;
@@ -171,9 +197,11 @@ async function main() {
  const action=positionals[0];
  if(action==='recover-new'){
   await recoverCollaborationIntoNewDirectory({directory:values.directory,backup:values.backup,confirmCredentialRotation:values['acknowledge-credential-rotation']});
+  announceIsolation();
   console.log(t('cliCollabRecovered'));return;
  }
  const config=await readCollaborationConfig(values.config);
+ announceIsolation();
  if(action==='serve'){
   const host=await startConfiguredCollaboration(config);
   console.log(t('cliCollabServing',{origin:host.origin}));
