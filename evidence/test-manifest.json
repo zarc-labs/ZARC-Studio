@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 455,
- "testCount": 2927,
+ "suiteCount": 456,
+ "testCount": 2935,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5296,6 +5296,21 @@
     "without any evidence every target stays pending",
     "CI evidence must name a real workflow hash and claim",
     "the declaration never claims qualification and is deterministic"
+   ]
+  },
+  {
+   "file": "tests/w3-delivery-sbom-ci.test.mjs",
+   "bytes": 6336,
+   "sha256": "ca814e3eff7cb3d64d60f7778b51afb9e76d900e744557614a05fe67259142c8",
+   "titles": [
+    "the sbom npm script is the generator the CI step invokes",
+    "CI regenerates the shipped SBOM from the lockfile",
+    "CI rejects any drift between the regenerated SBOM and the committed bytes",
+    "CI retains the regenerated SBOM as a release artifact",
+    "the SBOM workflow keeps one upload-artifact revision",
+    "the reproducibility proof runs before the browser toolchain install",
+    "the chosen workflow is reached by the consolidated verification run",
+    "the committed SBOM is byte-identical to the generator output for this lockfile"
    ]
   },
   {

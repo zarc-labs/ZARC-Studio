@@ -29,6 +29,35 @@ jobs:
       # a browser run could pass while the digital twin silently degrades to the fallback panel.
       - run: node tools/graphics-dependency.mjs --check
       - run: node tools/licence.mjs --check
+      # W3-DELIVERY: prove the shipped dependency inventory is reproducible, not just
+      # fresh. docs/software-bill-of-materials.json is a committed projection of the
+      # pinned lockfile; tests/product-version-authority.test.mjs shows its recorded
+      # lockfileSha256 matches package-lock.json, which proves the document is not
+      # stale but not that it can be regenerated -- a hand-edited file carrying the
+      # right digest passes that gate. Regenerating here and rejecting any drift makes
+      # the committed bytes the generator's own output for this lockfile. It runs with
+      # the other dependency-provenance gates above (npm ci from the lockfile,
+      # tools/licence.mjs, tools/graphics-dependency.mjs) and before the Chromium
+      # toolchain install, so a stale inventory fails cheaply.
+      # verify.yml would be the other natural home for this gate, but it is
+      # byte-locked by tests/source-trace.test.mjs to admitted blob
+      # abc58ee622099980b013664978b5b44f6c89657c, which admits action-revision-line
+      # edits only, so no step can be added there.
+      - name: Regenerate the shipped SBOM and reject drift
+        run: |
+          set -euo pipefail
+          npm run sbom -- --out docs/software-bill-of-materials.json
+          git --no-pager diff --no-color --exit-code -- docs/software-bill-of-materials.json
+      # Deliberately no `if: always()`: after a failed drift check the working tree
+      # holds the regenerated document, not the shipped one, so an unconditional
+      # upload would retain the wrong bytes under the shipped artifact name.
+      - name: Retain the reproducible dependency inventory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studio-dependency-sbom
+          path: docs/software-bill-of-materials.json
+          if-no-files-found: error
+          retention-days: 14
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node tools/qa-control-snapshot-fixture.mjs
