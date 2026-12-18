@@ -24,7 +24,7 @@ changed, and no test asserted owner coverage:
 | Path | Role |
 |---|---|
 | `tools/dependency-change-gate.mjs` | The gate. Read-only git diff plus record evaluation. |
-| `.github/workflows/dependency-change-gate.yml` | Standalone runner: `push` to `pre-main`/`main` plus `workflow_call` and `workflow_dispatch`. No `pull_request` trigger exists in this repository by design. |
+| `.github/workflows/dependency-change-gate.yml` | Runner: `workflow_call` (executed by `main-verification-pilot.yml`) plus `workflow_dispatch`. No `pull_request` trigger exists in this repository by design, and `tests/ci-main-consolidation.test.mjs` forbids a second automatically triggered workflow. |
 | `tests/dependency-change-gate.test.mjs` | 11 tests over the pure decision logic and the measured CODEOWNERS gaps. |
 
 Run it locally against any two refs:
@@ -141,6 +141,8 @@ a record was signed by a particular owner is a separate, unimplemented piece of 
 
 ## 8. Open item requiring an owner decision
 
+> Resolved 2026-12-18 by §9. The disclosure below is left intact as it was written.
+
 `tests/ci-main-consolidation.test.mjs` asserts, for every file in `.github/workflows/`:
 
 - it is reachable from `main-verification-pilot.yml` through `uses:` calls
@@ -164,3 +166,31 @@ Resolving it needs a change this package is not permitted to make — either wir
 `tests/ci-main-consolidation.test.mjs`, or move the gate off `push` and run it only on demand. An
 agent should not silently relax a CI-consolidation invariant, so the conflict is disclosed here for
 the owner to decide instead of being worked around.
+
+## 9. Resolution — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
+
+The owner delegated this campaign's integration decisions in full, so the conflict was settled
+without relaxing the invariant. Two of the three disclosed options were combined:
+
+- the `push: [pre-main, main]` trigger was removed, so
+  `tests/ci-main-consolidation.test.mjs` still sees exactly one automatically triggered workflow;
+- the leg is called by `main-verification-pilot.yml` with `execute: true`. The pilot now
+  aggregates 23 calls (21 before, plus this leg and the inert `release-distribution` leg), and the
+  pinned inventory count in its verdict step moved to 23 with the test's assertion;
+- on a push the called leg inherits `github.event.before`, the previous `main` tip, so the gate
+  evaluates the range that was actually promoted instead of an empty self-comparison.
+
+What this does not restore: `pre-main` pushes are no longer gated automatically, because this
+repository has no non-pilot automatic trigger and no `pull_request` CI. A sensitive-surface change
+therefore reaches `main` with the owner-record check running *at* promotion, not before it; a
+change without an owner record is disclosed by the consolidated verdict rather than prevented from
+landing. Evaluate a `pre-main` range on demand before promoting:
+
+```sh
+gh workflow run dependency-change-gate.yml -R zarc-labs/ZARC-Studio \
+  -f base=<sha> -f head=<sha> -f execute=true
+```
+
+Provenance: agent-authored under the owner's standing delegation for this campaign. Not an
+independent human review, and a passing gate is not a dependency, licence or security review.
+No reviewer, approver or review date is recorded here; none was supplied.

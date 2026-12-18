@@ -95,3 +95,25 @@ re-pin, no refreshed digest.
 - No remote tags, no GitHub releases, no pushes were performed in this wave.
 - `requirements/authority.json` and register verdicts are unchanged; product acceptance stays NOT RUN.
 - No new npm runtime dependencies were added.
+---
+
+## Correction and status — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
+
+Steps 2 and 5 of this procedure (build the distribution, then rebuild it from the published tag and
+compare) had no CI home: no workflow invoked `npm run package`, so the only way to produce the
+artifacts was the local sequence written above. That contradicts the estate model, where
+verification and packaging evidence comes from a runner at a revision, not from a workstation.
+
+`.github/workflows/release-distribution.yml` now owns those steps: `npm ci` from the pinned
+lockfile, `npm run package`, `npm run package:verify`, the SBOM regeneration plus drift gate, the
+artifact digests, and a reproduction pass that rebuilds from a supplied tag inside the same run and
+requires byte-identical `dist/*` digests. It is reachable from `main-verification-pilot.yml` with
+`execute: false`, so a verification run never builds or publishes a release; the leg is dispatched
+with `execute: true` (and, for REL-034, `tag: <published-tag>`) at release time.
+
+    gh workflow run release-distribution.yml -R zarc-labs/ZARC-Studio -f execute=true -f tag=v1.0.0
+
+The local commands in steps 1-5 remain valid for reproducing the build by hand, but they are no
+longer the evidence route. Signatures: NOT RUN. No signing key is enrolled, no artifact is signed,
+and product acceptance stays NOT RUN. No reviewer, approver or review date is recorded here; none
+was supplied.
