@@ -391,3 +391,104 @@ One correction to the file header while I am here: it says "Generated from
 (`grep -n "writeFileSync" tools/dependency-change-gate.mjs` is empty; its only references to this
 path are comment and limitations strings at lines 21, 30 and 273), and no test reads it either.
 The header's determinism claim applies to the tool's output, not to this prose.
+
+## 13. A dispatch-only advisory is not a verification leg — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
+
+§8 disclosed the shape of this conflict for `dependency-change-gate.yml` and §9 resolved it by
+wiring that leg into the pilot. PR #787 reproduced the conflict with a workflow for which §9's
+resolution is wrong, so the third option §8 lists — "grant an explicit exemption in
+`tests/ci-main-consolidation.test.mjs`" — is what was taken here, and this section records the
+measurement instead of leaving the relaxation silent.
+
+Adopted file, verbatim trigger and body (`.github/workflows/shared-free-quality-review.yml`):
+
+```yaml
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19
+```
+
+Dispatch `50381958449` ("Consolidated main verification", event `workflow_dispatch`, branch
+`verify/main-candidate-2026-12-18` at head `599264d1`) concluded **failure** with three non-green
+jobs: `verify / verify` (job 155436883501), `lab-browser / browser` (job 155436883922) and the
+derived `Required consolidated verification verdict` (job 155447356523). Both test-carrying jobs
+report the same single line, so this is one cause reaching two legs, not two defects:
+
+```
+not ok 239 - exactly one automatic main workflow reaches every existing standalone verification workflow
+  location: '…/tests/ci-main-consolidation.test.mjs:23:1'
+  + actual - expected
+  -   'shared-free-quality-review.yml',
+```
+
+The file broke the invariant twice over: it is unreachable from `main-verification-pilot.yml` (the
+`assert.deepEqual([...seen].sort(),files)` at :37) and it declares no `workflow_call` (the
+`assert.match(events,/\bworkflow_call\b/)` at :48).
+
+Wiring it in — the §9 answer — was rejected on measured grounds rather than taste. The pilot
+aggregates exactly 23 admitted calls, and that count is pinned in two places:
+`if len(results) != 23` in the verdict step and `assert.equal(admitted.length,23,…)` at :152. The
+23rd is `release-distribution`, an inert leg whose only purpose is to be *structurally* reachable.
+Making the advisory the 24th would convert an organisation-owned review that records no approval
+into a state the verdict requires to succeed, so an upstream edit to `zarc-labs/.github`, a
+free-quota refusal or a runner-image change could turn consolidated verification red on a surface
+that gates nothing. ZARC adopted the same workflow as dispatch-only with an enumerated
+isolated-set marker (`tests/test_workflow_actions.py`), which is the estate precedent for excluding
+an advisory from the gating fan-out.
+
+What the test now enforces, in place of the two dropped assertions, is **more** than before:
+
+- `shared-free-quality-review.yml` is named in an enumerated `advisoryOnly` set, and the set is
+  asserted against the directory, so deleting the workflow without editing the test fails. Nothing
+  matches by glob; a second advisory cannot join silently.
+- the reachability comparison now runs against `files.filter(name=>!advisoryOnly.has(name))`, so a
+  *new* unreached workflow still fails exactly as it did before;
+- an advisory member must **not** declare `workflow_call` (it must stay uncallable by the pilot),
+  must declare `workflow_dispatch`, must not declare any automatic trigger;
+- its `permissions:` block must be exactly `contents: read`;
+- it must contain exactly one `uses:`, and that call must be a cross-repository reusable workflow
+  pinned to a full 40-hex revision — an unpinned or `./`-local advisory fails;
+- the file must not mention `secrets.`, `id-token:`, `contents: write`, `pull-requests: write`,
+  `deploy` or `release`.
+
+The pin was re-measured on the remote rather than inferred from a local clone: at
+`zarc-labs/.github` the revision `c274b6b43efcc26043f8bc4026ad30e547c53c19` resolves, its
+`.github/workflows/shared-free-quality-review.yml` blob is `3c0094d9d590e6c8cb2e30a5226bbe1e4ccbebe8`,
+and `compare/main…c274b6b4` returns status `behind` (`behind_by: 1`) against `main` at
+`01c4d647926e58850015604d4ac96a7f6fc44f86` — so the pinned object is an ancestor of `main` and
+survives any branch prune.
+
+Measured controls (`node --test tests/ci-main-consolidation.test.mjs`, run then reverted):
+
+| perturbation | result |
+| --- | --- |
+| tree as landed | 4 pass / 0 fail |
+| advisory given `workflow_call` | the first test fails |
+| a second dispatch-only workflow added, unlisted | fails on the deep-equal with `- 'another-advisory.yml'` |
+| advisory `contents: read` changed to `contents: write` | fails: `shared-free-quality-review.yml must stay read-only` |
+
+Regenerated in the same change: `evidence/test-manifest.json` via `node tools/de-test-manifest.mjs`
+— recorded bytes/sha256 of `tests/ci-main-consolidation.test.mjs` moved 11390 → 13271 and
+`600b85edcb22e26d…` → `d2382cd3c4ac73cd…`; `suiteCount` 462 and `testCount` 3021 are unchanged
+because no suite was added, renamed or retitled. The writer was re-run after a later prose edit to
+that same test file: the digest first recorded in this section was already stale as written, and
+`tests/de-test-manifest.test.mjs:32` failed deterministically on it, which is the proof that the
+assertion is live and not decorative. It passes 5/5 at the committed state,
+which is the gate asserting the committed manifest equals live discovery. Re-run against the other
+workflow-reading gates: `ci-zarc-checkout-shared` 3/3, `source-hygiene` 4/4, `source-trace` 2/2,
+`w3-delivery-sbom-ci` 8/8, `w3-delivery-platform-support` 5/5. No record in
+`requirements/evidence.json` pins any file touched here; the nine records pin
+`requirements/authority.json`, `tools/register.py`, `tests/test_register_provenance.py`,
+`lab/domain.mjs`, `lab/vendor.mjs`, `tests/evidence.test.mjs`, `tests/vendor.test.mjs` and
+`docs/feature-status.md`.
+
+Residual risk, stated rather than assumed away: **nothing verifies that the advisory works.** A
+broken organisation-side workflow is invisible to this repository's verdict, by design, because the
+advisory grants no approval and its findings are not evidence of review. The mitigation is the
+pin revision plus the `contents: read` and single-`uses:` assertions above, which bound what that
+file can do, not whether it succeeds. Nothing here records a reviewer, approver or review date;
+none was supplied. An agent-authored decision is not an independent human review.

@@ -99,3 +99,17 @@ Sixteen suites additionally have dedicated invocations in specialized workflows 
 - `npm test` (449 suites): after `npm ci --ignore-scripts --no-audit --no-fund`, exit 0. Two batch summaries: 2850 tests (2815 pass, 0 fail, 35 skipped) and 53 tests (43 pass, 0 fail, 10 skipped) — 2903 tests total, 0 failures, 45 honest skips. (A first run without `npm ci` produced 31 `MODULE_NOT_FOUND` failures for `babylonjs`/`playwright`; that was the missing-dependency host state, not a repository defect, and the run above is the authoritative one.)
 
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`.
+
+## Addendum — 2026-12-18: one workflow is deliberately outside the fan-out
+
+The sentence in "How tests are invoked" ("calls every workflow below exactly once") stays true of its
+own list, but it is not the invariant `tests/ci-main-consolidation.test.mjs` enforces, and after
+PR #787 the two are no longer interchangeable. `.github/workflows/shared-free-quality-review.yml` is
+a `workflow_dispatch`-only caller of an organisation-pinned reusable workflow; it runs no test of
+this repository, appears in no command table here, and is not called by
+`main-verification-pilot.yml`. The test now names it in an enumerated advisory set and asserts that
+it stays uncallable, read-only, single-`uses:` and pinned to a full revision. Measured basis, the
+rejected alternative and the residual risk: `docs/dependency-change-gate.md` §13. Nothing here
+changes a command, a suite count or an execution result recorded above;
+`evidence/test-manifest.json` was regenerated in that same change (462 suites / 3021 tests,
+unchanged) because `tests/ci-main-consolidation.test.mjs` was edited.

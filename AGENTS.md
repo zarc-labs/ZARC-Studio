@@ -40,6 +40,11 @@ versions.
   non-pilot workflow must declare `workflow_call` + `workflow_dispatch` and must not declare
   `push`, `pull_request`, `schedule`, `workflow_run` or `repository_dispatch`. Adding a standalone
   workflow requires wiring it into the pilot or an explicit owner decision to relax that test.
+  One exemption exists and is enumerated by name, not by pattern: `shared-free-quality-review.yml`
+  is an advisory `workflow_dispatch`-only caller of an organisation-pinned reusable workflow, and
+  the test requires an exempt file to stay uncallable (`no workflow_call`), read-only in
+  `permissions:`, single-`uses:` and 40-hex-pinned. `docs/dependency-change-gate.md` §13 records the
+  measurement and the reason it was not wired into the pilot's 23 admitted legs.
 - Keep verification consolidated; do not remove required checks before their replacement paths and
   branch rules are reviewed — `CONTRIBUTING.md:49`.
 
