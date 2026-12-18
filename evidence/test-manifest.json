@@ -512,8 +512,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 3842,
-   "sha256": "c7ce22c93e2a80716bfc120e86c6814be000168355a847d0bdd4d76077e111a3",
+   "bytes": 5400,
+   "sha256": "42c7c6abc731627fd037d332dc92203fa15db5949c6fcb1ebd49160bd49f6cc0",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main"
