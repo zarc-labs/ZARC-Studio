@@ -1,18 +1,46 @@
 # Changelog
 
 All deterministic, versioned artifacts of this repository are documented here.
-**No product has been released.** Nothing below is a release, a qualification
-or an owner acceptance; entries record what was actually built and committed,
-with the evidence that produced it. The package version is `0.3.0-rc.1`
-(`package.json`). Tags: `pre-1.0.0` (pre-1.0.0 placeholder) and
+`1.0.0` (2026-12-18) is the first product release of the frozen engineering
+baseline recorded in this repository; nothing below is a qualification, a
+certification or an owner acceptance unless the entry states one, and each
+entry records what was actually built and committed with the evidence that
+produced it. The product version authority is the single top-level `version`
+field of `package.json`; every other product-version site either derives from
+it or is validated against it by `tests/product-version-authority.test.mjs`.
+The package version is `1.0.0` (`package.json`). Tags: `pre-1.0.0` (pre-1.0.0 placeholder) and
 `v0.3.0-candidate` (engineering candidate at `77bfac4e`, 2026-12-17 — not a
 product release; signed with a locally generated key, trust LOCAL ENVIRONMENT
 ONLY; product acceptance NOT RUN; see
-`docs/governance/release-publication-prep-2026-12-17.md`).
+`docs/governance/release-publication-prep-2026-12-17.md`). Measured at the `1.0.0`
+base commit `05cb1132`, `git ls-remote --tags origin` returns nothing: the tags
+named above are the historical record of the `77bfac4e` candidate, none is
+present in the repository now, and this change creates no tag and no GitHub
+Release — `v1.0.0` publication is a separately approved later step.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-18
+
+The first product release of ZARC Studio: the frozen engineering baseline at
+`05cb1132` (`pre-main` = `main`), versioned from `0.3.0-rc.1` to `1.0.0` in the
+single authority `package.json`. This release makes the baseline identifiable;
+it does not add a feature, a dependency or a qualification.
+
+### Not claimed by 1.0.0
+
+- Independent review of this release: NOT RUN. No reviewer name and no review
+  date is recorded here or anywhere else in this repository for it.
+- No ZARC conformity, certification or standards-compliance claim is made.
+- Hardware and target qualification: NOT_QUALIFIED. No physical target, board,
+  controller or vehicle is qualified by this version, and no live hardware
+  connection is supported.
+- Product acceptance: NOT RUN. Platform, native-runtime and Electron admission
+  dispositions are unchanged by this version bump, including the pending
+  Electron runtime binary admission and the `candidate-only` native shell.
+- No tag, GitHub Release, signature or publication artifact is created by this
+  release; the recorded evidence for the earlier `v0.3.0-candidate` remains
+  untouched.
 
 ### Added
 
@@ -25,6 +53,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   second; PR #716).
 - Full two-line SPDX headers on the ~463 first-party source files that
   previously carried none (PR #716).
+- `tests/product-version-authority.test.mjs`: the product-version consistency
+  gate. It fails closed when `package.json`, the two `package-lock.json`
+  `version` fields, `sdk/sdk-manifest.json`, the README badge or the latest
+  CHANGELOG heading disagree, when the authority carries an `-rc`,
+  `-candidate` or `-draft` suffix, or when the historical strings
+  `0.3.0-candidate` and `0.3.0-draft` stop appearing in `evidence/` unchanged.
 
 ### Changed
 
@@ -54,6 +88,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `README.md` restructured to a standard skeleton; all caveat and
   qualification prose moved verbatim to `docs/status-and-claims.md`.
 - `.github/dependabot.yml` added (npm and github-actions ecosystems, weekly).
+- `package.json` version moved from `0.3.0-rc.1` to `1.0.0`, with the matching
+  `package-lock.json` root fields; `sdk/sdk-manifest.json` was regenerated from
+  it with `node tools/de-sdk-package.mjs --out sdk`, the maturity publications
+  refreshed with `python tools/maturity.py --generate`, and
+  `docs/software-bill-of-materials.json` regenerated with
+  `node tools/w3-delivery-sbom.mjs --out docs/software-bill-of-materials.json`.
+  Requirement/task identifiers, cross-repository baselines, dependency pins and
+  every recorded evidence file are unchanged by this release.
+- `package.json` version moved from `0.3.0-rc.1` to `1.0.0`, with the matching
+  `package-lock.json` root fields; `sdk/sdk-manifest.json` was regenerated from
+  it with `node tools/de-sdk-package.mjs --out sdk`, the maturity publications
+  refreshed with `python tools/maturity.py --generate`, and
+  `docs/software-bill-of-materials.json` regenerated with
+  `node tools/w3-delivery-sbom.mjs --out docs/software-bill-of-materials.json`.
+  Requirement/task identifiers, cross-repository baselines, dependency pins and
+  every recorded evidence file are unchanged by this release.
 
 ## [0.3.0-draft] - 2026-12-17
 
