@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 462,
- "testCount": 3011,
+ "testCount": 3015,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -6238,10 +6238,14 @@
   },
   {
    "file": "tests/zarc-peer-interop-report.test.mjs",
-   "bytes": 7699,
-   "sha256": "cbec29b9b446d2b62270b97966b7d194996ac7fab86748ead40497a7c8836458",
+   "bytes": 13837,
+   "sha256": "1df1ded1988ded62c79c153fe64ffa2f39ff3f92ce2eec57409ff71afe3d1504",
    "titles": [
     "the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows",
+    "the export driver declares the revision state paired with the placeholder revision",
+    "a failed export driver stays attributable: bounded, temp-normalized stderr tail",
+    "provisioning against a stub estate reports the captured failure tail, not a bare digest",
+    "the driver call satisfies the pinned revision-state contract end to end",
     "provisioning an export against an absent or incomplete checkout fails closed with the exact reason",
     "the composed report keeps every honesty block and never claims physical data",
     "the composed report is deterministic: identical inputs produce identical bytes",

@@ -14,14 +14,15 @@
 //
 // HONESTY BOUNDARY (binding, inherited from lab/demo-runtime-interop.mjs):
 //  - A peer that cannot execute is recorded NOT-RUN with the exact captured
-//    reason and a sha256 digest of its raw stderr — never faked, never
-//    silently skipped. Only an actually executed exchange carries
-//    real_interop:true.
+//    reason, a sha256 digest of its raw stderr and a bounded tail of it —
+//    never faked, never silently skipped. Only an actually executed exchange
+//    carries real_interop:true.
 //  - The MDF export is generated from deterministic SYNTHETIC UART_REPLAY
 //    fixture rows declared in this file. No physical measurement exists or
 //    is claimed: the recording header keeps acceptance "NOT RUN" and
-//    source_authentication "NOT VERIFIED", the source revision is the
-//    all-zero placeholder, and the exported manifest keeps
+//    source_authentication "NOT VERIFIED", and its source revision is the
+//    all-zero placeholder declared under the PLACEHOLDER revision state (the
+//    pinned record() requires that pair), and the exported manifest keeps
 //    acceptance "NOT RUN" / conformance "NOT ASSERTED". The leg proves the
 //    pinned reader/writer exchange mechanism, not vehicle data.
 //  - --require-real turns the report into a CI gate: the process exits 1
@@ -40,10 +41,14 @@ export const REPORT_SCHEMA=INTEROP_SCHEMA;
 export const REPO_ROOT=resolve(join(fileURLToPath(new URL('.',import.meta.url)),'..'));
 export const MDF_FIXTURE='examples/measurement-mdf-fixture.json';
 export const PINNED_MDF_PACKAGES=Object.freeze({asammdf:'8.8.35',mdfreader:'4.8.1'});
-// All-zero placeholder revision: the newer ZARC estate explicitly maps the
-// all-zero revision to the PLACEHOLDER state, so a placeholder can never
-// travel under a measured label. The pinned record() admits any 40-hex.
+// All-zero placeholder revision, declared together with the PLACEHOLDER state.
+// The pinned estate's record() takes `revision_state` as a required keyword and
+// validates the pair (src/engineering/local_exchange/studio_recording.py
+// revision_identity, from ZARC 5bff8f80): PLACEHOLDER mandates the all-zero
+// revision and MEASURED forbids it, so a placeholder can never travel under a
+// measured label. Omitting the keyword is a TypeError, not a soft failure.
 export const PLACEHOLDER_REVISION='0'.repeat(40);
+export const PLACEHOLDER_REVISION_STATE='PLACEHOLDER';
 export const EXPORT_SOURCE='ci-interop';
 export const EXPORT_DOMAIN='ci.device-uptime';
 
@@ -60,7 +65,8 @@ export function buildMdfExportDriver(rows){
 # fixture rows sealed through the pinned ZARC recording path and exported
 # with the pinned asammdf writer. No physical measurement; the recording
 # header keeps acceptance NOT RUN / source_authentication NOT VERIFIED and
-# the all-zero placeholder revision.
+# the all-zero placeholder revision declared as the PLACEHOLDER state, which
+# is the pair the pinned record() requires.
 import json
 import sys
 from engineering.local_exchange import studio_recording as rec
@@ -70,6 +76,7 @@ DOMAIN = ${JSON.stringify(EXPORT_DOMAIN)}
 SIGNAL = "speed"
 UNIT = "m/s"
 REVISION = ${JSON.stringify(PLACEHOLDER_REVISION)}
+REVISION_STATE = ${JSON.stringify(PLACEHOLDER_REVISION_STATE)}
 RECORDING, EXPORT = sys.argv[1], sys.argv[2]
 
 rows = [
@@ -78,13 +85,24 @@ rows = [
      "value": i, "quality": "UNVERIFIED_OBSERVATION"}
     for i in range(${n})
 ]
-sealed = rec.record(RECORDING, [iter(rows)], REVISION)
+sealed = rec.record(RECORDING, [iter(rows)], REVISION, revision_state=REVISION_STATE)
 manifest = rec.export_mdf(RECORDING, EXPORT, SOURCE, DOMAIN)
 print(json.dumps({"status": "OK", "rows": sealed["rows"], "sha256": manifest["sha256"],
                   "schema": manifest["schema"], "writer": manifest["writer"],
+                  "revision_state": sealed["source_revision_state"],
                   "acceptance": manifest["acceptance"], "conformance": manifest["conformance"]},
                  sort_keys=True))
 `;
+}
+
+// A digest-only failure reason left the CI leg unattributable: reproducing it
+// cost a full consolidated run. Keep a bounded tail of the captured stderr with
+// the random temporary directory folded to a marker, so the record of a failure
+// says which exception was raised without retaining the whole raw stream.
+export function stderrTail(stderr,directory){
+ const text=String(stderr??'').split(String(directory??'\u0000')).join('<TEMP>');
+ const lines=text.split('\n').map(line=>line.replace(/\s+$/,'')).filter(Boolean);
+ return lines.slice(-8).join('\n').slice(0,1600);
 }
 
 // Provision the ZARC-side export folder through the pinned estate's own
@@ -113,7 +131,7 @@ export function provisionMdfExport({zarcRoot,python='python',rows=12,timeoutMs=1
   if(run.status!==0){
    const stderr=run.stderr||'';
    return Object.freeze({...base,reason:'ZARC export driver exited '+run.status+'; raw stderr sha256 '+sha256(stderr),
-    reason_digest:sha256(stderr),raw_stderr_retained:false});
+    reason_digest:sha256(stderr),raw_stderr_retained:false,reason_tail:stderrTail(stderr,directory)});
   }
   let payload;
   try{payload=JSON.parse(run.stdout);}catch{
@@ -126,7 +144,7 @@ export function provisionMdfExport({zarcRoot,python='python',rows=12,timeoutMs=1
    detail:'Sealed through the pinned ZARC studio_recording record()/export_mdf() path from '+payload.rows+' deterministic synthetic UART_REPLAY fixture rows; writer '+payload.writer+'; manifest schema '+payload.schema+'; acceptance NOT RUN; no physical claim.',
    driver:{rows:payload.rows,sha256:payload.sha256,schema:payload.schema,writer:payload.writer,
     acceptance:payload.acceptance,conformance:payload.conformance,source:EXPORT_SOURCE,domain:EXPORT_DOMAIN,
-    revision_state:'PLACEHOLDER (all-zero revision)'}});
+    revision_state:payload.revision_state??'NOT REPORTED BY THE SEALED HEADER'}});
  }finally{
   // The sealed recording and the export folder must both survive until the
   // independent reader has verified them against each other; only the driver
