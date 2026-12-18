@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 453,
- "testCount": 2912,
+ "testCount": 2914,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3811,11 +3811,13 @@
   },
   {
    "file": "tests/runtime-bridge-transport.test.mjs",
-   "bytes": 4891,
-   "sha256": "0c910b0fa203a276f4dd7901a58a11cec678ab8803be1d7706ae8a2c8e387af1",
+   "bytes": 9113,
+   "sha256": "9172be51bb7c8e35509995de5514b8424bc8732ca01cb353aa189931ae5ca825",
    "titles": [
     "the bridge transport refuses untrusted source, commit and output pins",
     "deploy states the RuntimeSession configuration truthfully and launches nothing",
+    "bridge discovery projects the advertisement into the registration array",
+    "the session manager accepts projected bridge discovery and still refuses the raw payload",
     "manager+bridge discover-configure-deploy-start lifecycle on the trusted Linux host",
     "without a trusted pinned checkout the manager fails closed on bridge discovery"
    ]
