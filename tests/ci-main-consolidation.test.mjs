@@ -79,8 +79,43 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(dist,/Product acceptance: NOT RUN/);
  assert.match(dist,/uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7\.0\.2/);
  assert.match(dist,/if-no-files-found: error/);
+ // Hardening measured on 2026-12-18: the release leg was the one checkout in the estate that kept
+ // the job credential, and a workflow_dispatch input must reach the shell through the environment
+ // rather than through interpolation into the script text.
+ assert.match(dist,/persist-credentials: false/);
+ assert.equal((dist.match(/\$\{\{ inputs\.tag \}\}/g)??[]).length,2,
+  'inputs.tag may appear in env: blocks only');
+ assert.match(dist,/TAG: \$\{\{ inputs\.tag \}\}/);
+ assert.doesNotMatch(dist,/--branch "\$\{\{ inputs\.tag \}\}/);
+ assert.match(dist,/set -euo pipefail/);
  assert.match(site,/if: github\.ref == 'refs\/heads\/main' && needs\.validate\.outputs\.publish == 'true'/);
  assert.match(site,/git diff --quiet "\$BEFORE" "\$AFTER" -- public-site \.github\/workflows\/public-information-site\.yml/);
  assert.match(caller,/actual-renode-measurement:\n[\s\S]*?actions: read/);
  assert.match(caller,/public-information-site:\n[\s\S]*?pages: write\n      id-token: write/);
+});
+// Estate-wide, not per-file: a checkout that keeps the job token leaves write-scoped credentials in
+// .git/config for the rest of the job, which is what the workflow's own `permissions:` cannot undo.
+test('every checkout step in every workflow drops the job credential',()=>{
+ const files=readdirSync(workflowDir).filter(name=>/\.ya?ml$/.test(name)).sort();
+ let steps=0;
+ for(const name of files){
+  const lines=readFileSync(join(workflowDir,name),'utf8').split(/\r?\n/);
+  for(let index=0;index<lines.length;index+=1){
+   const match=/^(\s*)- uses: actions\/checkout@/.exec(lines[index]);
+   if(!match)continue;
+   steps+=1;
+   const indent=match[1].length;
+   let found=false;
+   for(let next=index+1;next<lines.length;next+=1){
+    const line=lines[next];
+    if(line.trim()==='')continue;
+    if(/^\s*/.exec(line)[0].length<=indent)break;
+    if(/persist-credentials:\s*false/.test(line)){found=true;break;}
+   }
+   assert.ok(found,name+':'+(index+1)+' checkout must set persist-credentials: false');
+  }
+ }
+ // A floor, not an equality: the scan must keep seeing steps. A zero-count census is a measurement
+ // failure, never a clean verdict.
+ assert.ok(steps>=27,'expected the measured 27+ checkout steps, scanned '+steps);
 });
