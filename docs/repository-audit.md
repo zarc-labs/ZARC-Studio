@@ -8,6 +8,7 @@
 > **Reproducibility note:** The ZARC upstream commit `2684aa2a` was verified by cloning `zarc-labs/ZARC` read-only at `build/upstream` and running `git rev-parse HEAD`. The recorded SHA can be reproduced at any time by re-cloning and checking the `main` branch at the pinned date.
 
 **Previous audit:** `be0415a` (2026-12-11). This update supersedes it.
+**Last reviewed / re-measured:** 2026-12-18 at `599264d11df3e123765bd04f1389bffc6e9d90c5` (`origin/pre-main`). This stamp records a later review only; the **Audit date** above is the revision this document measured and is deliberately not restated. §12 carries the dated corrections to the release-related rows that the publication of `v1.0.0` superseded.
 
 ---
 
@@ -718,7 +719,7 @@ The ZARC repo's TODO/FIXME matches are all legitimate: HTML placeholder attribut
 | React/TypeScript workspace decision unresolved (ADR-STU-002 proposed) | Medium | Open | No change |
 | Frozen 0.1 demonstration still served at the repository root beside the 0.3 candidate | Medium | Intended, documented | No change |
 | Legacy portal retained after migration | Medium | Historical | **New** — portal migrated to lab/ but legacy/portal/ still tracked |
-| No packaging, versioning or release pipeline; no tags | Medium | Open | No change |
+| No packaging, versioning or release pipeline; no tags | Medium | **Superseded 2026-12-18** — `v1.0.0` is tagged and published (tag object `cd41a66e…` at `ff791807…`, GitHub Release `488400521`, 8 assets); see §12 | Corrected 2026-12-18; the statement held as measured at `9789b98` |
 | No format adapters (DBC, ARXML, MDF, ODX, ReqIF, FMI) as running code | Medium | Partial — parsers exist in lab/ but no full adapters | Updated |
 | No plugin installation or sandbox; vendor code cannot execute | Medium | Backlog | No change |
 | No audit logging, roles or credential storage | Medium | Backlog | No change |
@@ -743,7 +744,7 @@ The ZARC repo's TODO/FIXME matches are all legitimate: HTML placeholder attribut
 
 ### 9.3 Medium risks
 
-6. **No release pipeline** — No tags, no versioning, no packaging.
+6. **No release pipeline** — No tags, no versioning, no packaging. *(Measured 2026-12-12 at `9789b98` and correct there; superseded 2026-12-18 — `v1.0.0` is tagged and published with eight assets, so the release-absence risk no longer stands. Independent review, product acceptance and signing remain NOT RUN and the release is an unsigned source-only candidate; see §12.)*
 7. **Browser smoke only** — No GPU qualification, no accessibility testing.
 8. **Legacy code retained** — Frozen 0.1 demo and legacy portal add maintenance surface.
 
@@ -764,7 +765,7 @@ The ZARC repo's TODO/FIXME matches are all legitimate: HTML placeholder attribut
 | WP-4 | Add independent reviewer and signing key | High | External |
 | WP-5 | Clarify boundaries.json: mark planned vs present modules | Medium | None |
 | WP-6 | Remove or archive legacy portal | Medium | WP-5 |
-| WP-7 | Establish release pipeline (tags, versioning) | Medium | WP-1 |
+| WP-7 | Establish release pipeline (tags, versioning) — **partly discharged 2026-12-18**: versioning and the tag now exist (`package.json` `1.0.0`; tag object `cd41a66e…` resolving to `ff791807…`) and the packaging step produced the published assets; no signed artifact, installer, package registry entry or update channel exists. See §12 | Medium | WP-1 |
 | WP-8 | Add format adapter integration tests | Medium | None |
 | WP-9 | GPU browser qualification evidence | Low | Hardware |
 
@@ -775,3 +776,103 @@ The ZARC repo's TODO/FIXME matches are all legitimate: HTML placeholder attribut
 All REP-001 through REP-030 remain TESTED at the current revision. Counts have been updated to reflect the current state (17 workflows vs 2 previously, 59 test files vs 8 previously). The previous audit's findings remain valid; this update adds the ZARC repository classification and corrects the requirement verdict count.
 
 Control records satisfied: CTL-003, CTL-007, CTL-013, CTL-015, CTL-016, CTL-019, CTL-020.
+
+---
+
+## 12. Dated correction — release posture, measured 2026-12-18
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`. No reviewer, approver or review date is recorded
+here; none was supplied.
+
+The three rows this section supersedes (§8 "No packaging, versioning or release pipeline; no tags",
+§9.3 risk 6, §10 WP-7) were correct when measured at `9789b98` on 2026-12-12 and their finding text is
+left verbatim above; only the disposition cells were marked. Nothing here rewrites the original
+findings silently. This document stays a revision-scoped snapshot — `docs/status-and-claims.md`
+lists it as a "revision-pinned Phase 1 snapshot, not current project status" — which is why a dated
+correction was added instead of moving the **Audit date**.
+
+### 12.1 Measured identities
+
+Re-measured on 2026-12-18 at `origin/pre-main` = `599264d11df3e123765bd04f1389bffc6e9d90c5`
+(`origin/main` = `3fc62ae64a888f375f90f2b88ee8274245aff862`) with
+`git ls-remote --tags https://github.com/zarc-labs/ZARC-Studio.git 'v*'`,
+`gh api repos/zarc-labs/ZARC-Studio/git/ref/tags/v1.0.0` and
+`gh api repos/zarc-labs/ZARC-Studio/releases`:
+
+| Field | Measured value |
+|---|---|
+| Tag name | `v1.0.0` |
+| Annotated tag object | `cd41a66e719867bf0ab287bfec2d82cb34292615` (`git cat-file -t` → `tag`) |
+| Peeled commit | `ff791807d560bf997780f740a1fa5927b6fa16d4` |
+| Ancestry | `ff791807…` is an ancestor of `origin/pre-main` at `599264d1…` (`git merge-base --is-ancestor`) |
+| GitHub Release id | `488400521` |
+| Release url | https://github.com/zarc-labs/ZARC-Studio/releases/tag/v1.0.0 |
+| Release title | ZARC Studio 1.0.0 — unsigned engineering candidate |
+| `draft` | `false` |
+| `prerelease` | `false` — diverges from the earlier record, see §12.2 |
+| `published_at` | `2026-12-18T19:50:15Z` |
+| Assets | 8 |
+| Releases in repository | 1 (this one) |
+
+The eight asset names, from the same response: `BUILD_SHA`, `VERSION`, `dependency-sbom.json`,
+`distribution-SHA256SUMS.txt`, `platform-support-declaration.json`,
+`zarc-studio-1.0.0-ff791807d560-source.manifest.json`,
+`zarc-studio-1.0.0-ff791807d560-source.SHA256SUMS.txt`,
+`zarc-studio-1.0.0-ff791807d560-source.zip`. Every one is source or metadata: the packaging that now
+exists (`npm run package` → `tools/w3-delivery-package.mjs`) produces a deterministic **source**
+distribution, not an installer, native package, signed artifact or registry entry.
+
+### 12.2 One measured value diverges from the earlier record of the same date
+
+`evidence/tasks/rel-031.txt` carries a dated addendum of 2026-12-18 (merged in PR #805) recording the
+release as `prerelease=true`. Measured on 2026-12-18 for release id `488400521`, the API returns
+`prerelease=false`; three independent reads agree (`/releases`, `/releases/tags/v1.0.0`, and the
+list projection of both fields). That addendum is left verbatim because it records what the API
+returned when it was written. The flag change is not reconciled further here: the platform exposes no
+author or timestamp for it, so no cause is attributed that was not measured. No other divergence from
+that record was found.
+
+### 12.3 What the publication does not claim
+
+The non-claims below are copied from the published record — the annotated `v1.0.0` tag message
+(`git for-each-ref refs/tags/v1.0.0 --format='%(contents)'`) and `CHANGELOG.md` "Not claimed by
+1.0.0" — not authored here:
+
+- The tag is an "engineering / configuration-management identity: it gives the frozen baseline a
+  referenceable name. It is not an approval, not an acceptance, and not a qualification."
+- "Signing: NOT RUN. The tag object, this release and every attached asset are unsigned." No signing
+  key is enrolled as a trust anchor, and no attestation or trust chain is created by the act.
+- "Independent review of this release: NOT RUN. No reviewer name, approver name or review date is
+  recorded anywhere in this repository for it."
+- "Product acceptance: NOT RUN."
+- "Hardware and target qualification: NOT_QUALIFIED."
+- "No ZARC conformity, certification or standards-compliance claim is made."
+- "An agent-authored release record is not an independent human review and does not become one by
+  being tagged, published or repeated."
+
+Conformance and qualification status elsewhere in this audit is unchanged by the publication: the
+requirement verdict state in §7 and §8 (26 TESTED, 45 DRAFT, 0 ACCEPTED, no `verdict` field), the
+upstream baseline approval PENDING with no signer, and the absence of independent review in §9.2 all
+stand. Only the release-absence statements superseded above were affected.
+
+### 12.4 Digest holders inspected; none re-pinned
+
+The pre-edit blob of this file was `3d426ab170dbe0dc878a540f4062037d428c4827`, sha256
+`0fa60d9a69ea4b6af94d5fed06e7fb6e49f7ff6fbf6efca461a0b46f8c88a786`. Two files carry that identity and
+both were left untouched as dated point-in-time records:
+
+- `docs/qa/2026-12-16-exact-main-review-register.json` — entry `files[264]` of a recursive inventory
+  bound to its own `source_commit` `306e9d80415202ffe21dcb856a9ed6950d768491` and `date` `2026-12-16`,
+  scope `REVIEW_INPUT_NOT_ACCEPTANCE`. It describes the file at that commit, so a working-tree edit
+  cannot make it false.
+- `evidence/reports/run-log.jsonl` — the append-only run log written by `tools/report_generation.py`;
+  the line for `runId` `57e2a16f94149eac653fd946386d5a26` records this file as an input digest
+  measured during that past run. New runs append; prior lines are not revalidated.
+
+No test, workflow or gate recomputes a live digest of `docs/repository-audit.md`. Searching `tests/`,
+`.github/workflows/` and `tools/` for `repository-audit` yields only `tools/baseline.py:554` and
+`tools/report_generation.py:290,294`, which cite or consume the document without asserting its
+digest; `docs/repository-audit.md` appears in no `requirements/trace.json` source-trace pin. The
+repository's stale-publication gates cover other generated files (`docs/architecture-boundaries.md`,
+the baseline and benchmark reports) and do not reach this one. Accordingly no pin was edited and no
+register was regenerated for this change.
