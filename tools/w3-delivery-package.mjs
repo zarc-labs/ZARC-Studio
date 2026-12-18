@@ -15,12 +15,31 @@
 // manifest and sums with each artifact); it is NOT a signed release and makes
 // no installation or platform-qualification claim.
 //
+// WHAT THE SOURCE ZIP IS AND IS NOT. `collectTrackedFiles` skips node_modules,
+// so the archive is a SOURCE distribution: after unzipping, the app requires
+// `npm ci` (network access to the pinned lockfile) before `studio/app.mjs` can
+// load its one declared runtime dependency, babylonjs. It is deliberately NOT
+// an offline-installable bundle — vendoring node_modules into a distributed
+// artifact would ship third-party binaries outside the dependency admission
+// review. The manifest states this in its `installRequirement` field so the
+// claim travels with the artifact instead of only living in prose.
+//
 // Usage:
 //   node tools/w3-delivery-package.mjs                 package the tracked tree into dist/
 //   node tools/w3-delivery-package.mjs --out DIR       choose the output directory
-//   node tools/w3-delivery-package.mjs --verify        re-verify the newest dist/ artifacts
+//   node tools/w3-delivery-package.mjs --verify        re-verify the dist/ artifact for HEAD
+//   node tools/w3-delivery-package.mjs --verify --rev REV [--version V]
+//        select an explicit revision/version instead of the checked-out ones
+//
+// Selection is exact, never "newest". --verify resolves ONE artifact by its
+// full source revision and version and cross-checks the manifest it reads; a
+// directory with zero or several matching candidates is an error, not a tie to
+// break. (Sorting the file names and taking the last one made the choice depend
+// on version-string ordering and on unrelated files sitting next to the
+// artifact, so a directory holding two revisions silently verified the wrong
+// one.)
 import {createHash} from 'node:crypto';
-import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -225,7 +244,13 @@ export function buildDistribution({files,version,revision,product=PRODUCT}){
   archiveSha256,
   signing:'NOT_SIGNED',
   qualification:'NOT_RUN',
-  note:'Deterministic source distribution of the tracked tree. Reproducible for the same revision; not a signed release and not a platform qualification.',
+  offlineInstallable:false,
+  installRequirement:'SOURCE DISTRIBUTION ONLY: the archive excludes node_modules, so the '
+   +'packaged app cannot run straight from this zip. `npm ci` against the pinned lockfile '
+   +'(network access to the registry) is required first, because studio/app.mjs loads '
+   +'../node_modules/babylonjs/babylon.js. This artifact is not an offline-installable bundle '
+   +'and makes no installation claim.',
+  note:'Deterministic source distribution of the tracked tree. Reproducible for the same revision; not a signed release, not an offline-installable bundle and not a platform qualification.',
   files:records,
  };
  const manifestText=JSON.stringify(manifest,null,2)+'\n';
@@ -283,28 +308,99 @@ export function packageRepository(root=ROOT,outDir=join(root,'dist')){
  return {built,paths:writeArtifacts(outDir,built)};
 }
 
-export function verifyLatest(outDir=join(ROOT,'dist')){
- const archives=readdirSync(outDir).filter(name=>name.endsWith('-source.zip')).sort();
- if(!archives.length)throw Error('No source distribution found in dist/');
- const base=archives.at(-1).slice(0,-'.zip'.length);
- const zip=readFileSync(join(outDir,`${base}.zip`));
- const manifestText=readFileSync(join(outDir,`${base}.manifest.json`),'utf8');
+// Every source distribution in a directory, named by the identity its file name
+// asserts. The product name is matched literally (escaped) so a caller-supplied
+// product cannot widen the pattern. Sorted by base so the reported candidate set
+// is stable across hosts.
+export function listDistributions(outDir,{product=PRODUCT}={}){
+ let names;
+ try{names=readdirSync(outDir,{encoding:'utf8'})}
+ catch(error){throw Error(`Cannot read the distribution directory ${outDir}: ${error.message}`)}
+ const pattern=new RegExp(`^${product.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}-(.+)-([0-9a-f]{12})-source\\.zip$`);
+ const found=[];
+ for(const name of names){
+  const match=pattern.exec(name);
+  if(!match)continue;
+  found.push({base:name.slice(0,-'.zip'.length),version:match[1],revision12:match[2]});
+ }
+ return found.sort((a,b)=>a.base<b.base?-1:a.base>b.base?1:0);
+}
+
+export function verifyArtifact(outDir=join(ROOT,'dist'),{revision,version,product=PRODUCT,root=ROOT}={}){
+ // Resolve the identity to verify. The default is the checked-out revision and
+ // the declared version, both read from the repository rather than from the
+ // directory contents: the artifact set is evidence to match, never the source
+ // of the selection.
+ if(!revision){
+  const head=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'});
+  if(head.status!==0)throw Error('Cannot read git HEAD; pass --rev explicitly instead of guessing an artifact');
+  revision=head.stdout.trim();
+ }
+ if(!/^[a-f0-9]{7,40}$/.test(revision))throw Error(`--rev must be a full or abbreviated git hash, got ${JSON.stringify(revision)}`);
+ const revision12=revision.slice(0,12);
+ const candidates=listDistributions(outDir,{product});
+ const byRevision=candidates.filter(candidate=>candidate.revision12===revision12);
+ if(!byRevision.length)throw Error(`No ${product} source distribution for revision ${revision12} in ${outDir}. `
+  +(candidates.length?`Present candidates: ${candidates.map(candidate=>candidate.base).join(', ')}.`:'The directory holds no source distribution.')
+  +' Build it with: node tools/w3-delivery-package.mjs --out <dir>');
+ let chosen;
+ if(version!==undefined){
+  // An explicitly requested version must select exactly one artifact.
+  const exact=byRevision.filter(candidate=>candidate.version===version);
+  if(exact.length!==1)throw Error(`Expected exactly one ${product} distribution for revision ${revision12} at version ${JSON.stringify(version)} in ${outDir}, found ${exact.length}: `
+   +`${byRevision.map(candidate=>candidate.base).join(', ')}.`);
+  chosen=exact[0];
+ }else{
+  // Without an explicit version the revision must identify one artifact on its
+  // own. Several is ambiguity, and the repository's own version string is not
+  // allowed to break that tie: that is name-order guessing wearing a costume.
+  if(byRevision.length>1)throw Error(`Ambiguous source distribution: ${byRevision.length} artifacts in ${outDir} claim revision ${revision12} `
+   +`(${byRevision.map(candidate=>candidate.base).join(', ')}). Pass --version to select one; refusing to choose by name order.`);
+  chosen=byRevision[0];
+  const declared=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version;
+  if(chosen.version!==declared)throw Error(`The only distribution for revision ${revision12} declares version ${JSON.stringify(chosen.version)} `
+   +`while the repository declares ${JSON.stringify(declared)}: ${chosen.base}. Pass --version to verify it deliberately.`);
+ }
+ const zipPath=join(outDir,`${chosen.base}.zip`);
+ const manifestPath=join(outDir,`${chosen.base}.manifest.json`);
+ const sumsPath=join(outDir,`${chosen.base}.SHA256SUMS.txt`);
+ for(const [kind,path]of [['archive',zipPath],['manifest',manifestPath],['sums',sumsPath]]){
+  if(!existsSync(path))throw Error(`Distribution ${kind} is missing for ${chosen.base}: expected ${path}`);
+ }
+ const zip=readFileSync(zipPath);
+ const manifestText=readFileSync(manifestPath,'utf8');
+ // The file name is only a label. The manifest must carry the same identity, and
+ // the archive digest the sums record must be the archive actually on disk.
+ const pinned=JSON.parse(manifestText);
+ if(pinned.product!==product)throw Error(`Manifest product ${JSON.stringify(pinned.product)} is not ${product} for ${chosen.base}`);
+ if(pinned.version!==chosen.version)throw Error(`Manifest version ${JSON.stringify(pinned.version)} does not match the selected version ${JSON.stringify(chosen.version)} for ${chosen.base}`);
+ if(!pinned.revision||!pinned.revision.startsWith(revision12))
+  throw Error(`Manifest revision ${JSON.stringify(pinned.revision)} does not match the selected revision ${revision} for ${chosen.base}`);
+ if(revision.length===40&&pinned.revision!==revision)
+  throw Error(`Manifest revision ${pinned.revision} is not the selected revision ${revision}`);
  const result=verifyDistribution({zip,manifestText});
- const sums=readFileSync(join(outDir,`${base}.SHA256SUMS.txt`),'utf8');
- const expected=`${result.archiveSha256}  ${base}.zip`;
+ const sums=readFileSync(sumsPath,'utf8');
+ const expected=`${result.archiveSha256}  ${chosen.base}.zip`;
  if(!sums.split('\n').includes(expected))throw Error('SHA256SUMS does not cover this archive');
- return {base,...result};
+ // The verification output restates the artifact's own install declaration, so a
+ // green verify can never be read as "this zip runs offline".
+ return {base:chosen.base,revision:pinned.revision,version:pinned.version,
+  offlineInstallable:pinned.offlineInstallable,installRequirement:pinned.installRequirement,
+  ...result};
 }
 
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- const {values:options}=parseArgs({options:{out:{type:'string'},verify:{type:'boolean'}},strict:true});
+ const {values:options}=parseArgs({options:{out:{type:'string'},verify:{type:'boolean'},rev:{type:'string'},version:{type:'string'}},strict:true});
  try{
   if(options.verify){
-   console.log(JSON.stringify(verifyLatest(options.out?resolve(options.out):undefined),null,2));
+   console.log(JSON.stringify(verifyArtifact(options.out?resolve(options.out):undefined,
+    {revision:options.rev,version:options.version}),null,2));
   }else{
+   if(options.rev||options.version)throw Error('--rev and --version apply to --verify only');
    const {built,paths}=packageRepository(ROOT,options.out?resolve(options.out):undefined);
    console.log(JSON.stringify({archive:paths.zip,manifest:paths.manifest,sums:paths.sums,
     files:built.manifest.fileCount,totalBytes:built.manifest.totalBytes,
+    offlineInstallable:built.manifest.offlineInstallable,
     archiveSha256:built.archiveSha256,treeSha256:built.manifest.treeSha256},null,2));
   }
  }catch(error){

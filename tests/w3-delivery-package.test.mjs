@@ -3,17 +3,20 @@
 // W3-DELIVERY: deterministic packaging, checksum and path-portability regressions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {
  normalizeEntryPath,crc32,buildZip,readZip,buildDistribution,verifyDistribution,
+ listDistributions,verifyArtifact,
 } from '../tools/w3-delivery-package.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const REV='d2e62032a65d893a10f2d5e3d04d0a9f773b13c6';
+const PKG_VERSION=JSON.parse(readFileSync(join(ROOT,'package.json'),'utf8')).version;
+const HEAD_REV=spawnSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).stdout.trim();
 
 const sampleFiles=()=>({
  'README.md':Buffer.from('# studio\n'),
@@ -87,7 +90,7 @@ test('verifyDistribution accepts a clean build and rejects tampering',()=>{
  assert.throws(()=>verifyDistribution({zip:tampered,manifestText:built.manifestText}),/CRC|digest/i);
 });
 
-test('packaging the real tracked tree verifies end to end and is deterministic across processes',()=>{
+test('packaging the real tracked tree verifies end to end, is deterministic across processes and states its install requirement',()=>{
  const script=join(ROOT,'tools','w3-delivery-package.mjs');
  const outputs=[];
  const summaries=[];
@@ -99,8 +102,14 @@ test('packaging the real tracked tree verifies end to end and is deterministic a
    assert.equal(result.status,0,result.stderr);
    const summary=JSON.parse(result.stdout);
    assert.ok(summary.files>500);
+   // L7 honesty: the source-zip build must say it is not offline-installable.
+   assert.equal(summary.offlineInstallable,false,'the source zip must not claim offline installability');
    const zip=readFileSync(summary.archive);
    const manifestText=readFileSync(summary.manifest,'utf8');
+   assert.match(manifestText,/"offlineInstallable": false/);
+   assert.match(manifestText,/installRequirement/,'the manifest must carry the install requirement with the artifact');
+   assert.match(manifestText,/node_modules/,'the manifest must name the node_modules exclusion');
+   assert.match(manifestText,/npm ci/,'the manifest must state the npm ci prerequisite for studio/app.mjs');
    const verified=verifyDistribution({zip,manifestText});
    assert.equal(verified.files,summary.files);
    const sums=readFileSync(summary.sums,'utf8');
@@ -109,6 +118,10 @@ test('packaging the real tracked tree verifies end to end and is deterministic a
    assert.equal(check.status,0,check.stderr);
    const verifiedCli=JSON.parse(check.stdout);
    assert.equal(verifiedCli.archiveSha256,summary.archiveSha256);
+   // A green --verify must restate the limitation, so it can never be read as
+   // "this zip runs offline".
+   assert.equal(verifiedCli.offlineInstallable,false);
+   assert.match(verifiedCli.installRequirement,/npm ci/);
    summaries.push(summary);
   }
   assert.equal(summaries[1].archiveSha256,summaries[0].archiveSha256);
@@ -116,4 +129,91 @@ test('packaging the real tracked tree verifies end to end and is deterministic a
  }finally{
   for(const out of outputs)rmSync(out,{recursive:true,force:true});
  }
+});
+
+/* ---------------- L7: --verify selects exactly, never by name order ---------------- */
+// Place a synthetic distribution in a directory under its canonical artifact
+// names, mirroring writeArtifacts: identity is asserted through the file names,
+// the manifest and the sums record.
+function placeDistribution(outDir,{version,revision}){
+ const built=buildDistribution({files:sampleFiles(),version,revision});
+ const base=`zarc-studio-${version}-${revision.slice(0,12)}-source`;
+ mkdirSync(outDir,{recursive:true});
+ writeFileSync(join(outDir,`${base}.zip`),built.zip);
+ writeFileSync(join(outDir,`${base}.manifest.json`),built.manifestText);
+ writeFileSync(join(outDir,`${base}.SHA256SUMS.txt`),built.sums);
+ return base;
+}
+
+test('listDistributions names every artifact by the version and revision its file name asserts',()=>{
+ const out=mkdtempSync(join(tmpdir(),'w3-list-'));
+ try{
+  const base=placeDistribution(out,{version:'0.3.0-draft',revision:REV});
+  const found=listDistributions(out);
+  assert.deepEqual(found,[{base,version:'0.3.0-draft',revision12:REV.slice(0,12)}]);
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+test('verify resolves the artifact bound to HEAD even when another name sorts later',()=>{
+ // The bug this pins: taking the lexically last *-source.zip verified whatever
+ // unrelated artifact happened to sort after the real one. The decoy below is
+ // such an artifact: a different revision whose version sorts higher.
+ const out=mkdtempSync(join(tmpdir(),'w3-lex-'));
+ try{
+  const real=placeDistribution(out,{version:PKG_VERSION,revision:HEAD_REV});
+  const decoy=placeDistribution(out,{version:'999.0.0-decoy',revision:REV});
+  assert.ok(decoy>real,'the decoy must sort after the HEAD artifact; otherwise this test pins nothing');
+  const result=verifyArtifact(out);
+  assert.equal(result.base,real,'--verify must resolve the HEAD-bound artifact, not the last name');
+  assert.equal(result.revision,HEAD_REV);
+  assert.equal(result.version,PKG_VERSION);
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+test('verify can be bound to an explicit revision and version pair',()=>{
+ const out=mkdtempSync(join(tmpdir(),'w3-bind-'));
+ try{
+  placeDistribution(out,{version:PKG_VERSION,revision:HEAD_REV});
+  const other=placeDistribution(out,{version:'0.3.0-draft',revision:REV});
+  const result=verifyArtifact(out,{revision:REV,version:'0.3.0-draft'});
+  assert.equal(result.base,other);
+  assert.equal(result.revision,REV);
+  assert.match(result.installRequirement,/npm ci/,'explicit selection must still restate the install requirement');
+  assert.throws(()=>verifyArtifact(out,{revision:'0'.repeat(40)}),/No zarc-studio source distribution/);
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+test('verify refuses to break an ambiguity by name order and demands an explicit version',()=>{
+ const out=mkdtempSync(join(tmpdir(),'w3-amb-'));
+ try{
+  placeDistribution(out,{version:PKG_VERSION,revision:HEAD_REV});
+  const second=placeDistribution(out,{version:'999.0.0-sibling',revision:HEAD_REV});
+  assert.throws(()=>verifyArtifact(out),/Ambiguous source distribution/);
+  assert.equal(verifyArtifact(out,{version:'999.0.0-sibling'}).base,second);
+  // A version outside this revision must not be guessed around either.
+  assert.throws(()=>verifyArtifact(out,{version:'4.5.6-absent'}),/found 0/);
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+test('verify rejects tampering and a file name that lies about its manifest',()=>{
+ const out=mkdtempSync(join(tmpdir(),'w3-tamper-'));
+ try{
+  const base=placeDistribution(out,{version:PKG_VERSION,revision:HEAD_REV});
+  const zipPath=join(out,`${base}.zip`);
+  const zip=readFileSync(zipPath);
+  zip[30]^=0xff;
+  writeFileSync(zipPath,zip);
+  assert.throws(()=>verifyArtifact(out),/Archive digest does not match the manifest/);
+ }finally{rmSync(out,{recursive:true,force:true})}
+ // A zip named for HEAD whose manifest pins another revision is a mismatch, not
+ // a candidate: the file name is a label, the manifest is the identity.
+ const liar=mkdtempSync(join(tmpdir(),'w3-liar-'));
+ try{
+  const built=buildDistribution({files:sampleFiles(),version:PKG_VERSION,revision:REV});
+  const base=`zarc-studio-${PKG_VERSION}-${HEAD_REV.slice(0,12)}-source`;
+  writeFileSync(join(liar,`${base}.zip`),built.zip);
+  writeFileSync(join(liar,`${base}.manifest.json`),built.manifestText);
+  writeFileSync(join(liar,`${base}.SHA256SUMS.txt`),built.sums);
+  assert.throws(()=>verifyArtifact(liar),/does not match the selected revision/);
+ }finally{rmSync(liar,{recursive:true,force:true})}
 });
