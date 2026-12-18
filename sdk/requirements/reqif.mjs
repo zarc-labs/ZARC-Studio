@@ -134,7 +134,8 @@ export function importReqIF(text,Parser=globalThis.DOMParser){
  const textOf=(node,name)=>one(node,name).textContent;
  if(root.namespaceURI!==NS||root.localName!=='REQ-IF')throw Error('Not ReqIF');
  const header=one(one(root,'THE-HEADER'),'REQ-IF-HEADER');
- if(textOf(header,'REQ-IF-TOOL-ID')!==PROFILE)throw Error('Unsupported ReqIF profile; external vendor files require a mapped importer');
+ const toolId=textOf(header,'REQ-IF-TOOL-ID');
+ if(toolId!==PROFILE)throw Error('Unsupported ReqIF profile: REQ-IF-TOOL-ID is "'+toolId.replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,80)+'", not "'+PROFILE+'". This is Studio-to-Studio requirement exchange, not an interoperable vendor ReqIF import; a foreign STR/REQ-IF file needs a mapped importer. See docs/requirements-interchange.md.');
  const core=one(one(root,'CORE-CONTENT'),'REQ-IF-CONTENT');
  const objectNodes=one(core,'SPEC-OBJECTS'),specs=one(core,'SPECIFICATIONS');
  if(one(core,'SPEC-RELATIONS').children.length||one(core,'SPEC-RELATION-GROUPS').children.length)throw Error('Unsupported native relations');
@@ -171,6 +172,6 @@ export function importReqIF(text,Parser=globalThis.DOMParser){
  const draft={...newDraft(),records:[...byId.values()]};validateDraft(draft);
  // This deliberately narrow profile accepts only the exact canonical output of its own exporter.
  // Refuse unknown metadata or vendor extensions rather than silently discarding them.
- if(exportReqIF(draft).trim()!==text.trim())throw Error('Non-canonical or extended ReqIF profile; no silent import loss');
+ if(exportReqIF(draft).trim()!==text.trim())throw Error('Non-canonical or extended ReqIF profile; no silent import loss. Studio-to-Studio exchange only: the accepted document must re-serialize byte-for-byte to the ZARC Studio canonical profile, so any header, attribute, datatype or vendor extension difference is refused rather than partially imported.');
  return draft;
 }
