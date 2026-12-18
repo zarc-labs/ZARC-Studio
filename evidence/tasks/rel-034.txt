@@ -28,3 +28,16 @@ tags only, `v0.3.0-candidate` absent, zero GitHub Releases), so `git clone
 determinism result is re-derivable from that revision rather than from the tag. This
 addendum records remote state only; it adds no verification, and product acceptance
 remains NOT RUN with platform signing NOT_SIGNED.
+Dated addendum — 2026-12-18, 1.0.0 tag reproduction (DELEGATED_AGENT_RELEASE_2026-12-18)
+The `--branch v0.3.0-candidate` limitation above stands unchanged for that historical
+candidate. For 1.0.0 the reproduction is executed by CI rather than by hand, so the
+limitation no longer applies to the current release: "Release distribution build and
+reproduction" run 50375187471 (workflow_dispatch, ref v1.0.0, execute=true, tag=v1.0.0,
+conclusion success) cloned https://github.com/zarc-labs/ZARC-Studio at the published tag
+in a clean runner, asserted the tag resolves to ff791807d560bf997780f740a1fa5927b6fa16d4
+(the revision it had just built), ran `npm ci`, `npm run package` and `npm run package:verify`
+there, and compared the rebuilt digests to the recorded ones with paths normalised to
+basenames. Byte-identical; the step fails the job on any mismatch and is never repaired by
+re-pinning a digest. Tag object cd41a66e719867bf0ab287bfec2d82cb34292615. This addendum records
+what was executed; it adds no acceptance and no signature. Product acceptance remains NOT RUN,
+platform signing NOT_SIGNED, and the release is published as an unsigned candidate.
