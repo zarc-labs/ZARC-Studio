@@ -23,6 +23,24 @@ function withTempDir(run){
  try{return run(directory);}finally{rmSync(directory,{recursive:true,force:true});}
 }
 
+// The MDF 4.10 peer has two independent halves. Against an absent ZARC checkout
+// the ZARC-dependent half must fail closed, while Studio's own dependency-free
+// projection preflight genuinely runs on this host. The peer overall therefore
+// tracks exactly which halves executed: PARTIAL once the report root resolves
+// the Studio tool (issue #745), NOT-RUN while it cannot. Asserting one fixed
+// value would have pinned the pre-#745 root bug as expected behaviour, so the
+// derivation is asserted instead and PASS is refused in every case.
+function assertPeerSplitAgainstAbsentCheckout(peer){
+ assert.equal(peer.zarc_independent_reader.status,'NOT-RUN',
+  'the independent ZARC reader must fail closed when the checkout is absent');
+ assert.match(peer.zarc_independent_reader.reason,/not faked|absent|supplied/);
+ assert.notEqual(peer.status,'PASS','an absent ZARC checkout can never yield a PASS peer');
+ const projection=peer.studio_projection_preflight;
+ assert.ok(projection,'the Studio projection half must be recorded, never silently skipped');
+ assert.equal(projection.status==='PASS'?'PARTIAL':'NOT-RUN',peer.status,
+  'the peer overall must equal which halves actually ran');
+}
+
 test('the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows',()=>{
  const driver=buildMdfExportDriver(7);
  assert.match(driver,/studio_recording as rec/);
@@ -79,7 +97,7 @@ test('the composed report is deterministic: identical inputs produce identical b
  assert.equal(a,b);
 });
 
-test('the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records NOT-RUN',()=>withTempDir(directory=>{
+test('the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records the honest split',()=>withTempDir(directory=>{
  const out=join(directory,'interop.json');
  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',join(directory,'no-such-zarc'),
   '--require-real'],{encoding:'utf8',timeout:120000});
@@ -88,7 +106,7 @@ test('the CLI gate fails on broken input: --require-real with an absent ZARC che
  const report=JSON.parse(readFileSync(out,'utf8'));
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
+ assertPeerSplitAgainstAbsentCheckout(report.peers.mdf_4_10_reader);
  assert.match(report.peers.shared_memory_mailbox.reason,/not faked|absent/);
  assert.equal(report.honesty.acceptance,'NOT RUN');
  assert.match(run.stderr,/require-real/);
@@ -111,11 +129,11 @@ test('the CLI refuses to run without an explicit output path',()=>{
  assert.match(run.stderr,/usage/);
 });
 
-test('the in-process report against an absent checkout records both peers NOT-RUN, never silently skipped',()=>{
+test('the in-process report against an absent checkout records both peers honestly, never silently skipped',()=>{
  const report=runInteropReport({zarcRoot:join(tmpdir(),'definitely-absent-zarc-root'),python:'python'});
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
+ assertPeerSplitAgainstAbsentCheckout(report.peers.mdf_4_10_reader);
  assert.equal(report.mdf_export_provision.status,'NOT-RUN');
  assert.equal(report.honesty.acceptance,'NOT RUN');
 });
