@@ -23,9 +23,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.0.0] - 2026-12-18
 
 The first product release of ZARC Studio: the frozen engineering baseline at
-`05cb1132` (`pre-main` = `main`), versioned from `0.3.0-rc.1` to `1.0.0` in the
-single authority `package.json`. This release makes the baseline identifiable;
-it does not add a feature, a dependency or a qualification.
+`05cb1132` — the revision on which `package.json` was cut, and at which `main`
+and `pre-main` were equal — versioned from `0.3.0-rc.1` to `1.0.0` in that one
+authority. This release makes the baseline identifiable; it does not add a
+feature, a dependency or a qualification. The branch equality is a statement
+about `05cb1132`, not about the present: read current branch tips with
+`gh api repos/zarc-labs/ZARC-Studio/branches/main --jq .commit.sha`.
 
 ### Not claimed by 1.0.0
 
