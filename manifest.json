@@ -1,5 +1,6 @@
 {
   "scope": "HISTORICAL_SNAPSHOT",
+  "note": "Historical draft manifest, not an inventory of this repository. The version token 0.1.0-draft describes the foundation snapshot named by source_commit; it is not the current product version, which package.json holds. Three pinned paths (src/app.mjs, src/domain.mjs, src/style.css) are absent from the working tree because commit 122205d0 retired that frontend after the snapshot was taken, which is a fact about HEAD and not a defect in these pins. Validate: python tools/manifest_pins.py",
   "source_commit": "a37c20c57446fa177de152713be2302915f6259a",
   "source_manifest_blob": "0ae569f61e466af0dc06d3c2501b91705438c5b3",
   "status": "DRAFT_UNSIGNED",
