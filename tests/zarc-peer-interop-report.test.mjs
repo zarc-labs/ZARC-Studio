@@ -5,6 +5,13 @@
 // fail-closed one (absent checkout), which is exactly the behaviour the
 // CI leg must never fake. The real PASS path is exercised by the
 // runtime-bridge.yml native-host job on Linux, not by this suite.
+//
+// The MDF peer is NOT wholly fail-closed on this path: its Studio projection
+// preflight is dependency-free and host-independent (it needs no ZARC
+// checkout, no sealed export and no recording), so it genuinely runs against
+// examples/measurement-mdf-fixture.json and passes. The honest aggregate for
+// one executed leg and one refused leg is PARTIAL, not NOT-RUN — see
+// lab/demo-runtime-interop.mjs runMdfReaderCheck.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -88,7 +95,17 @@ test('the CLI gate fails on broken input: --require-real with an absent ZARC che
  const report=JSON.parse(readFileSync(out,'utf8'));
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
+ // PARTIAL is the honest status here, and 'NOT-RUN' previously passed only
+ // because PR #745's double ascent (resolve(dirname(...),'..')) made REPO_ROOT
+ // resolve one level ABOVE the checkout, so fixturePath was unresolvable and
+ // the dependency-free Studio projection preflight failed too — this test was
+ // passing on that bug. With REPO_ROOT correct the preflight genuinely runs and
+ // passes, while the ZARC independent reader leg stays fail-closed, so the
+ // aggregate at lab/demo-runtime-interop.mjs:256 is PARTIAL. The reader leg is
+ // still asserted NOT-RUN: nothing about the ZARC exchange is faked, and
+ // PARTIAL with a NOT-RUN reader leg can only mean the Studio leg passed.
+ assert.equal(report.peers.mdf_4_10_reader.status,'PARTIAL');
+ assert.equal(report.peers.mdf_4_10_reader.zarc_independent_reader.status,'NOT-RUN');
  assert.match(report.peers.shared_memory_mailbox.reason,/not faked|absent/);
  assert.equal(report.honesty.acceptance,'NOT RUN');
  assert.match(run.stderr,/require-real/);
@@ -111,11 +128,17 @@ test('the CLI refuses to run without an explicit output path',()=>{
  assert.match(run.stderr,/usage/);
 });
 
-test('the in-process report against an absent checkout records both peers NOT-RUN, never silently skipped',()=>{
+test('the in-process report against an absent checkout records the mailbox and the ZARC reader leg NOT-RUN, never silently skipped',()=>{
  const report=runInteropReport({zarcRoot:join(tmpdir(),'definitely-absent-zarc-root'),python:'python'});
  assert.equal(report.schema,REPORT_SCHEMA);
  assert.equal(report.peers.shared_memory_mailbox.status,'NOT-RUN');
- assert.equal(report.peers.mdf_4_10_reader.status,'NOT-RUN');
+ // Same honest aggregate as the CLI gate above: the Studio projection
+ // preflight is dependency-free and really executes on this host, so the MDF
+ // peer is PARTIAL, while the ZARC independent reader leg the tool is named
+ // for stays fail-closed. 'NOT-RUN' here previously held only because PR #745's
+ // double ascent made the fixture path unresolvable, masking the preflight.
+ assert.equal(report.peers.mdf_4_10_reader.status,'PARTIAL');
+ assert.equal(report.peers.mdf_4_10_reader.zarc_independent_reader.status,'NOT-RUN');
  assert.equal(report.mdf_export_provision.status,'NOT-RUN');
  assert.equal(report.honesty.acceptance,'NOT RUN');
 });
