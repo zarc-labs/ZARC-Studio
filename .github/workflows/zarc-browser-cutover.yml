@@ -12,7 +12,7 @@ jobs:
       ZARC_COMMIT: dc72d0c32bedb972975c16be4702c3d9dc3fc605
       ZARC_BASE: 84f405c1ca2e8b6b9e4a416296f83c0d38682282
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
