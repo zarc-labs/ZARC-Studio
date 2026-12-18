@@ -1145,9 +1145,9 @@
       "verified_proxy": 9
     },
     "Scene editing": {
-      "completion_percent": 78.2,
-      "implemented": 61,
-      "integrated_proxy": 60,
+      "completion_percent": 79.5,
+      "implemented": 62,
+      "integrated_proxy": 61,
       "item_ids": [
         "S06-01",
         "S06-02",
@@ -1228,12 +1228,12 @@
         "S40-25",
         "S40-26"
       ],
-      "remaining": 17,
+      "remaining": 16,
       "required_features": 78,
       "status_breakdown": {
-        "DEFERRED": 15,
+        "DEFERRED": 14,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 61,
+        "IMPLEMENTED": 62,
         "MISSING": 0,
         "MOCK": 0,
         "PARTIAL": 2,
@@ -1246,9 +1246,9 @@
       "verified_proxy": 45
     },
     "Sensors": {
-      "completion_percent": 94.4,
-      "implemented": 67,
-      "integrated_proxy": 67,
+      "completion_percent": 95.8,
+      "implemented": 68,
+      "integrated_proxy": 68,
       "item_ids": [
         "S07-01",
         "S07-02",
@@ -1322,12 +1322,12 @@
         "S21-16",
         "S21-17"
       ],
-      "remaining": 4,
+      "remaining": 3,
       "required_features": 71,
       "status_breakdown": {
-        "DEFERRED": 4,
+        "DEFERRED": 3,
         "DOC_ONLY": 0,
-        "IMPLEMENTED": 67,
+        "IMPLEMENTED": 68,
         "MISSING": 0,
         "MOCK": 0,
         "PARTIAL": 0,
@@ -1658,19 +1658,19 @@
     ],
     "total_excluded": 72
   },
-  "generated_at": "2026-12-17T21:10:42+00:00",
-  "generated_by_commit": "41e472837b1c8a1ef99c171ccc27e155fd959c28",
+  "generated_at": "2026-12-18T14:29:56+00:00",
+  "generated_by_commit": "d48251453e1562b3ce1554f05a39bc44f81d0f02",
   "generator": "tools/completion-dashboard.py",
   "generator_version": "1.0",
   "inventory": {
-    "controlled_copy_sha256": "91833d77ea740a56c8d5dc9d9ab914c7c5dddffbbdc9b114b9852d12765700dd",
+    "controlled_copy_sha256": "57da4924e0a43336dd8f6dea0b3a6ac4267ef4ffbe26694b1894d44f175f686b",
     "path": "requirements/mission-inventory.json",
     "source_path": "C:\\workspace\\studio-program\\mission-inventory.json",
     "source_sha256": "bb667e4cb3df2bef58b0a0aed0afce8a1d126e2e64a70f90ea3d29bd6d1a3719",
     "status_totals": {
-      "DEFERRED": 126,
+      "DEFERRED": 125,
       "DOC_ONLY": 0,
-      "IMPLEMENTED": 1084,
+      "IMPLEMENTED": 1085,
       "MISSING": 0,
       "MOCK": 0,
       "PARTIAL": 17,
