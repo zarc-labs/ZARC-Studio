@@ -36,3 +36,10 @@ jobs:
             exit 1
           fi
           git diff --exit-code
+      - name: Prove the known-limitations register is current and its task-status claims are honest
+        run: |
+          set -eu
+          python tools/known_limitations.py --generate
+          git --no-pager diff --no-color --exit-code -- docs/governance/known-limitations-register.md
+          python tools/known_limitations.py --verify
+          python3 -B tests/test_known_limitations.py

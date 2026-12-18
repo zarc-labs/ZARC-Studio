@@ -78,9 +78,59 @@ work, not blocked work.
 
 ## 4. Follow-up owned elsewhere
 
+> Applied the same day by §5. The text below is left as written for the revision it describes.
+
 Applying a `DEFERRED FROM BASELINE 1.0.0` marker inside each `BLOCKED` task's `blocker` text would make
 the deferral machine-readable at the row level and would then propagate into both generated
 publications. It is deliberately **not** applied here: `requirements/tasks.json` is being edited by the
 register-integrity package in this campaign, and the generated publications must be re-rendered by
 `python tools/tasks.py --generate` in the same change (`check_publication` fails on drift,
 `tools/tasks.py:631-638`). It is scheduled for the integration commit instead.
+
+## 5. Marker applied — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
+
+The follow-up in §4 is now applied, because the register-integrity package never landed: the wave of
+implementation agents that was to carry it produced no commits on any of its twelve branches, so the
+deferral existed only in this document.
+
+- Each of the 9 `BLOCKED` rows in `requirements/tasks.json` now begins its `blocker` with
+  `DEFERRED FROM BASELINE 1.0.0 — ` followed by the unchanged reason. The statuses stay `BLOCKED`,
+  as §2 decided; `disposition` is untouched because `tools/tasks.py:325` rejects a disposition on a
+  task that links a requirement, and all 9 do.
+- The marker propagated into the three generated publications by re-running their writers in the same
+  commit: `python tools/tasks.py --generate` (`docs/internal/master-todo.md`, `docs/studio-progress.md`)
+  and `python tools/known_limitations.py --generate`
+  (`docs/governance/known-limitations-register.md`, whose pinned-input digest for
+  `requirements/tasks.json` moved from `0ebab5d1…` to `97a4161b…` as a result). No publication was
+  hand-edited. The table in §1 therefore keeps the **pre-marker** blocker text; the register is now
+  the authority for the current text.
+- `tests/test_known_limitations.py` pins the properties: exactly 9 `BLOCKED` rows, every one marked,
+  no marker on any non-`BLOCKED` row, the marker reaching the generated register 9 times, and
+  deterministic rendering. Run it with `python3 -B tests/test_known_limitations.py`.
+
+### 5.1 A false status claim found in the same register
+
+While wiring `tools/known_limitations.py --verify` into `.github/workflows/task-queue.yml` (it had no
+gate at all: `grep -rn known_limitations .github/ tests/` was empty before this change), three gap
+statements were measured against the register and found to assert a status that the register does not
+record. `GAP-UNSIGNED` said "CI-026, REL-019, ACC-023, ACC-024, PKG-011 remain BLOCKED", `GAP-LEGAL`
+said "LIC-003, LIC-016, QA-008 remain BLOCKED" and `GAP-ASAM` said "SIM-030, SIM-031 remain BLOCKED".
+All ten are recorded `IMPLEMENTED` with `blocker: null`; the only 9 `BLOCKED` tasks are the ones in §1.
+The gap substance stands — no artifact is signed, no legal authority has reviewed, OSI/XIL are not
+admitted — so the sentences were reworded to state that without inventing a task status.
+
+The class is now gated rather than fixed by hand: each gap may declare `status_claims` pairs, and
+`check_status_claims` refuses (i) a declared claim that the register contradicts or that the prose no
+longer makes, and (ii) any "… remain/stay `<STATUS>`" sentence whose identifiers are not declared.
+Measured negative control: restoring the original `GAP-UNSIGNED` sentence produced 11 findings plus a
+stale-register complaint and exit 1, and the test file failed 2; restoring the file returned exit 0 and
+"register verified — 9 BLOCKED tasks, 13 hardware exclusions and 11 documented gaps all present".
+Deliberately narrow: a bare "none is TESTED" is not read as a claim (pinned by test), because matching
+`is/are <STATUS>` would invent claims from ordinary prose.
+
+### 5.2 What this does not change
+
+No task status, requirement verdict, `approval` or `disposition` moved. Product acceptance remains
+`NOT RUN`, signing remains `NOT RUN`, and no hardware, platform or physical-support claim follows from
+the marker: it records that the owner excluded these 9 from this baseline, not that they passed.
+
