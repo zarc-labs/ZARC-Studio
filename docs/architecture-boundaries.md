@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 123 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 455 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 456 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -750,6 +750,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/pkg-update-fixture.mjs` imports: tools/release-candidate-signing.mjs, tools/update-management.mjs
 - `tests/postmortem-checkpoint.test.mjs` imports: diagnostics/lifecycle.mjs, lab/debug-checkpoints.mjs
 - `tests/pre-region-focus.test.mjs` imports: none
+- `tests/product-version-authority.test.mjs` imports: none
 - `tests/project-artifacts.test.mjs` imports: cli/project-artifacts.mjs, services/collaboration-metadata.mjs
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
