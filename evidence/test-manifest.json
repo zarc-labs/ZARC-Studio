@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 454,
- "testCount": 2924,
+ "suiteCount": 455,
+ "testCount": 2927,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -517,6 +517,16 @@
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main"
+   ]
+  },
+  {
+   "file": "tests/ci-zarc-checkout-shared.test.mjs",
+   "bytes": 2833,
+   "sha256": "62ad294d333ec638f95be8a542f71b28e090c92151473868ee80594a49ca3b40",
+   "titles": [
+    "the shared checkout script proves the revision it was given",
+    "every workflow that pins a revision routes through the script",
+    "only the documented clone-only workflows hand-roll a clone"
    ]
   },
   {

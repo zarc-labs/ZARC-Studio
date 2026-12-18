@@ -25,9 +25,7 @@ jobs:
       - name: Provision exact upstream source outside Studio checkout
         run: |
           set -euo pipefail
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/measurement-source"
-          git -C "$RUNNER_TEMP/measurement-source" checkout --detach "$ZARC_COMMIT"
-          test "$(git -C "$RUNNER_TEMP/measurement-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/measurement-source" "$ZARC_COMMIT"
           # Fail with the actual prerequisite before attempting browser/provider execution.
           git -C "$RUNNER_TEMP/measurement-source" show "$ZARC_COMMIT:interfaces/schemas/studio-bridge/provider-protocol.json" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["schema"]=="zarc.studio-provider-bridge-protocol/1" and p["protocol_version"]=="1.0.0" and p["protocol_supported"]["minimum"]=="1.0.0" and p["protocol_supported"]["maximum"]=="1.0.0", "CI fixture requires provider bridge protocol 1.0.0"; print("Native candidate advertises",p["protocol_version"])'
           printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/measurement-source" >> "$GITHUB_ENV"

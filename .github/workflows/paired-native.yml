@@ -36,10 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           ZARC_COMMIT=${ZARC_COMMIT:-$(cat runtime/native-host-revision.txt)}
-          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/paired-source"
-          git -C "$RUNNER_TEMP/paired-source" checkout --detach "$ZARC_COMMIT"
-          test "$(git -C "$RUNNER_TEMP/paired-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/paired-source" "$ZARC_COMMIT"
           # Synthetic loopback only; derive raw file pins for this test.
           source="$RUNNER_TEMP/paired-source"
           preview="$source/build/paired-delivery-preview"
