@@ -16,7 +16,7 @@
     "platform-support": "node tools/w3-delivery-platform-support.mjs"
   },
   "dependencies": {
-    "babylonjs": "9.40.0"
+    "babylonjs": "7.54.3"
   },
   "main": "desktop/native-shell.mjs",
   "mainStatus": "candidate-only",
