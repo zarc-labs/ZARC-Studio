@@ -172,7 +172,13 @@ export function createTypedCommunication({sessionId='runtime-session',ledger=nul
    for(const entry of subscriptions.get(topic)??[]){
     try{entry.handler(value,message);delivered.push(entry.service);}catch{metrics.errors++;}
    }
-   metrics.events=(metrics.events??0)+1;
+   // `metrics.events` counts retained ledger events and record() below already
+   // advances it once per event; advancing it here as well double-counted every
+   // delivery relative to every other surface. `metrics.deliveries` counts
+   // delivered event messages, mirroring how `metrics.publications` counts
+   // publications; it was declared and exposed but never incremented, so it
+   // reported 0 for any number of real deliveries.
+   metrics.deliveries+=1;
    record({status:'EVENT_DELIVERED',from,topic,type,delivered:delivered.length});
    return {status:'OK',correlation_id:message.correlation_id,delivered};
   },
