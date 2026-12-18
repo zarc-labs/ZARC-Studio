@@ -24,6 +24,16 @@ test('exactly one automatic main workflow reaches every existing standalone veri
  const files=readdirSync(workflowDir).filter(name=>/\.ya?ml$/.test(name)).sort();
  const contents=new Map(files.map(name=>[name,readFileSync(join(workflowDir,name),'utf8')]));
  assert.ok(contents.has(main));
+ // An advisory caller is deliberately NOT reachable from the pilot: wiring it in would make the
+ // organisation-owned review an admitted leg of the verdict, so an upstream edit or a free-quota
+ // refusal could turn consolidated verification red for a surface that records no approval. It is
+ // enumerated by name, not matched by pattern, so a second workflow cannot join it silently, and the
+ // reachability assertion below drops exactly these names. Measured basis and residual risk:
+ // docs/dependency-change-gate.md §13.
+ const advisoryOnly=new Set(['shared-free-quality-review.yml']);
+ assert.ok([...advisoryOnly].every(name=>contents.has(name)),
+  'advisory exemption names a workflow that no longer exists: '+
+  [...advisoryOnly].filter(name=>!contents.has(name)).join(', '));
  const seen=new Set(),active=new Set();
  function visit(name){
   assert.ok(contents.has(name),'Missing called workflow: '+name);
@@ -34,7 +44,7 @@ test('exactly one automatic main workflow reaches every existing standalone veri
   active.delete(name);
  }
  visit(main);
- assert.deepEqual([...seen].sort(),files);
+ assert.deepEqual([...seen].sort(),files.filter(name=>!advisoryOnly.has(name)));
  assert.match(triggerBlock(contents.get(main)),/^on:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\s*$/);
  // PR #630 (commit 27382aa) deliberately added pull_request triggers so
  // Foundation and browser verification report on pull requests, matching the
@@ -45,12 +55,27 @@ test('exactly one automatic main workflow reaches every existing standalone veri
  const prTriggered=new Set(['verify.yml','lab-browser.yml']);
  for(const name of files.filter(name=>name!==main)){
   const events=triggerBlock(contents.get(name));
-  assert.match(events,/\bworkflow_call\b/,name);
-  assert.match(events,/\bworkflow_dispatch\b/,name);
   const forbidden=prTriggered.has(name)
    ?/\b(?:push|pull_request_target|schedule|workflow_run|repository_dispatch)\b/
    :/\b(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/;
   assert.doesNotMatch(events,forbidden,name);
+  if(advisoryOnly.has(name)){
+   // The traded guarantee, asserted rather than assumed: an advisory caller must stay inert to the
+   // verdict (no workflow_call, so the pilot cannot admit it) and must carry no capability beyond
+   // reading this repository while delegating to one organisation workflow pinned to a full revision.
+   assert.doesNotMatch(events,/\bworkflow_call\b/,name+' must not be callable by the pilot');
+   assert.match(events,/\bworkflow_dispatch\b/,name);
+   const source=contents.get(name);
+   assert.match(source,/^permissions:\n {2}contents: read\s*$/m,name+' must stay read-only');
+   assert.equal((source.match(/^\s+uses:/gm)??[]).length,1,name+' must delegate exactly once');
+   assert.match(source,/^ {4}uses: [^\s./][^\s]*\.ya?ml@[0-9a-f]{40}\s*$/m,
+    name+' must delegate to one pinned reusable workflow, not a local or floating call');
+   assert.doesNotMatch(source,/\b(secrets\.|id-token:|contents: write|pull-requests: write|deploy|release)\b/,
+    name+' must grant nothing and publish nothing');
+   continue;
+  }
+  assert.match(events,/\bworkflow_call\b/,name);
+  assert.match(events,/\bworkflow_dispatch\b/,name);
  }
 });
 test('consolidation retains manual linked execution and scopes deployment to main',()=>{
