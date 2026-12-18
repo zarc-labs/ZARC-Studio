@@ -11,9 +11,9 @@ The catalog covers production ES modules admitted by the current architecture ma
 Repeatable check:
 
 ```sh
-python tools/reuse-catalog.py
-python tools/reuse-catalog.py
-python tools/reuse-catalog.py --self-test
+python tools/reuse_catalog.py
+python tools/reuse_catalog.py
+python tools/reuse_catalog.py --self-test
 node --test tests/architecture.test.mjs
 ```
 
