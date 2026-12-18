@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 453,
- "testCount": 2915,
+ "suiteCount": 454,
+ "testCount": 2924,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3430,6 +3430,22 @@
     "region roles never collide with an empty or duplicate label",
     "the stylesheet still makes pre output scrollable",
     "imported compiler diagnostics are not labelled as execution"
+   ]
+  },
+  {
+   "file": "tests/product-version-authority.test.mjs",
+   "bytes": 9733,
+   "sha256": "8c827dfb95937e6d21a1d801733d6cb31b43025f93eb7afbcb8751dab0c6d0dd",
+   "titles": [
+    "the authority is a plain release version, not a candidate suffix",
+    "package-lock.json root version fields equal the authority",
+    "the generated SDK mirror carries the authority version",
+    "the README badge states the authority and nothing older",
+    "the latest CHANGELOG release heading equals the authority",
+    "the derived SBOM projection matches the authority and the lockfile bytes",
+    "no live product-version site still declares the superseded version",
+    "the superseded candidate and draft identities remain recorded in evidence/",
+    "the historical CHANGELOG and governance records stay verbatim"
    ]
   },
   {

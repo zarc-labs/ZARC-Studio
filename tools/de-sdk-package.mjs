@@ -145,7 +145,7 @@ export async function buildSdk({root=ROOT,out}={}){
    'Internal imports resolve inside the package; no repository file outside the listed paths is required.',
    'The API surface is the exported-symbol set per module; renames or removals are surface changes.',
   ],
-  honestNote:'Not a released or signed product. No product has been released; this packages the current development base at the recorded revision.',
+  honestNote:`Packaged SDK of ZARC Studio ${pkg.version}. This package is not signed, not independently reviewed and not qualified; it makes no conformity or certification claim, and it packages the tracked source base at the recorded revision.`,
  };
  writeFileSync(join(packageDir,'sdk-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
  return {out,version:manifest.version,revision:rev,publicModules:publicModules.length,internalFiles:manifest.internalFiles.length,bareSpecifiers:manifest.bareSpecifiers};

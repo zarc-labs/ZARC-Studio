@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 0.3.0-rc.1](https://img.shields.io/badge/version-0.3.0--rc.1-orange)
+![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-green)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -66,9 +66,11 @@ are collected in [status and claims](docs/status-and-claims.md).
 
 ## Status, scope and claims
 
-ZARC Studio is a development candidate; there is no approved baseline or
-ZARC conformance claim. All status, qualification and claim-limiting
-statements are collected verbatim in
+ZARC Studio 1.0.0 is the first product release of the frozen engineering
+baseline recorded in this repository. It is not an independently reviewed release
+(independent review NOT RUN), carries no ZARC conformance or certification claim,
+and no hardware target or platform qualification is claimed by it. All status,
+qualification and claim-limiting statements are collected verbatim in
 [docs/status-and-claims.md](docs/status-and-claims.md).
 
 Reopening a project restores validated configurations, not session work:
