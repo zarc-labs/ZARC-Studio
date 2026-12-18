@@ -25,7 +25,7 @@ changed, and no test asserted owner coverage:
 |---|---|
 | `tools/dependency-change-gate.mjs` | The gate. Read-only git diff plus record evaluation. |
 | `.github/workflows/dependency-change-gate.yml` | Runner: `workflow_call` (executed by `main-verification-pilot.yml`) plus `workflow_dispatch`. No `pull_request` trigger exists in this repository by design, and `tests/ci-main-consolidation.test.mjs` forbids a second automatically triggered workflow. |
-| `tests/dependency-change-gate.test.mjs` | 11 tests over the pure decision logic and the measured CODEOWNERS gaps. |
+| `tests/dependency-change-gate.test.mjs` | 16 tests over the pure decision logic, the change-commit binding of §10 and the measured CODEOWNERS gaps. |
 
 Run it locally against any two refs:
 
@@ -34,8 +34,8 @@ node tools/dependency-change-gate.mjs --base origin/pre-main --head HEAD
 node tools/dependency-change-gate.mjs --base <sha> --head <sha> --records <dir> [--json]
 ```
 
-Exit codes: `0` pass, `1` gate failure, `2` the gate could not evaluate (unresolvable ref or bad
-argument). Code `2` is deliberately not a pass.
+Exit codes: `0` pass, `1` gate failure, `2` the gate could not evaluate (unresolvable ref, bad
+argument, or a base that resolves to the same commit as head). Code `2` is deliberately not a pass.
 
 ## 3. Enforced versus policy-intent
 
@@ -44,8 +44,10 @@ argument). Code `2` is deliberately not a pass.
 - A change to a sensitive path must be covered by a record file (`*.json`) in the records
   directory, default `evidence/dependency-approvals/`, that validates against
   `zarc-studio.dependency-approval/1`.
-- The record must bind the evaluated `baseSha` (merge-base) and `headSha`. A record written for a
-  different revision is rejected as `APPROVAL_REVISION_MISMATCH`.
+- The record must bind the revision it approves, exactly. Two bindings are accepted, and §10
+  explains why one is not enough: the evaluated range (`merge-base`..`head`), or the commit that
+  last modified the covered path within the range plus that commit's first parent. A record matching
+  neither is rejected as `APPROVAL_REVISION_MISMATCH`.
 - `authority` must be exactly `OWNER` or `DELEGATED_AGENT`. `OWNER` requires `ownerHandle`,
   `decidedAt` and `evidenceRef`, and must not carry `humanReview:false`.
 - `DELEGATED_AGENT` records **never satisfy the gate** (see section 4).
@@ -77,6 +79,10 @@ committed* the record, because it cannot authenticate that, so it refuses the en
 `DELEGATED_AGENT` class instead of pretending to check authorship.
 
 ## 5. Proof of behaviour: two real runs
+
+> Runs recorded at the pre-§10 revision. The finding codes and exit codes still hold; the report now
+> additionally prints an `author …` line per sensitive path (§10.1), so the transcript below is not
+> the current byte-for-byte output.
 
 Both runs below are real invocations of `tools/dependency-change-gate.mjs` against a synthetic
 scratch repository (created in a temp directory and deleted afterwards) containing a
@@ -169,6 +175,10 @@ the owner to decide instead of being worked around.
 
 ## 9. Resolution — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
 
+> Partly superseded the same day by §10: the `execute: true` wiring decided here is kept, but the
+> revision binding in force at this revision made that leg impossible to pass on a promotion. The
+> decision text below is left intact as it was written.
+
 The owner delegated this campaign's integration decisions in full, so the conflict was settled
 without relaxing the invariant. Two of the three disclosed options were combined:
 
@@ -194,3 +204,93 @@ gh workflow run dependency-change-gate.yml -R zarc-labs/ZARC-Studio \
 Provenance: agent-authored under the owner's standing delegation for this campaign. Not an
 independent human review, and a passing gate is not a dependency, licence or security review.
 No reviewer, approver or review date is recorded here; none was supplied.
+
+## 10. Correction — the §9 wiring was unsatisfiable as written (`DELEGATED_AGENT_FIX_2026-12-18`)
+
+§9 runs the leg with `execute: true` so the promoted range is owner-record-checked at promotion. At
+that revision the binding rule made the leg **impossible to pass** whenever the promoted range
+contained a sensitive change. It therefore did not enforce owner approval; it guaranteed a red
+consolidated verdict for any such promotion. §8 and §9 are left as written; this section records the
+measurement and the repair.
+
+The reason is structural: a record has to live in `head`'s tree, because `loadRecords` reads the
+checked-out working tree, and the rule demanded `headSha` equal the evaluated head. On a push, head
+*is* the commit being pushed, and a commit SHA cannot be written into a file inside that commit.
+
+Measured in a scratch repository (`git init` in a temp directory, deleted afterwards; path elided
+where it names a local user). Commits: `BASE` → `A` (adds `schemas/x.json`) → `B` (adds an `OWNER`
+record) → `C` (modifies `schemas/x.json` again). Tool at `e08dbf15`, i.e. before this correction:
+
+| Evaluated range | Record binds | Result |
+| --- | --- | --- |
+| `BASE..A` | `BASE..BASE` (record written inside the change commit) | exit 1 — `APPROVAL_REVISION_MISMATCH` + `APPROVAL_RECORD_MISSING` |
+| `BASE..B` | `BASE..A` (record written correctly, in the next commit) | exit 1 — same two findings. **This is the promotion shape; it could never pass.** |
+| `BASE..A` | `BASE..A` | exit 0 — reachable only when the caller pins `--head` to the recorded commit |
+
+The middle row is what a promotion push does: `dependency-change-gate.yml` defaults
+`HEAD_REF` to `github.sha` and the pilot passes no `base`/`head` inputs, so every sensitive promotion
+landed in the unsatisfiable case.
+
+Also measured, and disclosed rather than used: before this correction, dispatching
+`main-verification-pilot.yml` at the tip `main` already sat on made the leg pass **vacuously**. With
+no `github.event.before` on a dispatch, `base` falls back to `origin/main`, which equals `head`, the
+range is empty, and "no sensitive changes" reports `PASS` at the same commit whose push run had just
+failed. That is a route around the leg, not a verification. §10.2 closes it.
+
+### 10.1 The repair
+
+A record may now bind the **change** as well as the evaluated range: `headSha` = the commit that
+last modified the covered path inside the range (`git log -1 --format=%H%n%P` over
+`merge-base..head`), `baseSha` = that commit's first parent. `run()` computes the bindings for every
+sensitive path and passes them to `evaluateChange`; a plumbing failure degrades to the stricter
+range-only behaviour rather than to a pass. The report prints an
+`author   <path> <- commit <sha> (parent <sha>)` line per sensitive path so an approver binds real
+SHAs instead of guessing them, and `--json` exposes them as `changeBindings`.
+
+This is not a relaxation of what may be approved: the authority classes, the field validation, the
+`paths` restriction and the refusal of `DELEGATED_AGENT` are untouched, and each binding is still
+compared exactly.
+
+### 10.2 What still fails, and the new refusals
+
+- `DELEGATED_AGENT` authority still never satisfies the gate. Measured end-to-end after the repair:
+  the same well-formed, correctly change-bound record with only `authority` swapped returns
+  exit 1 with `OWNER_APPROVAL_OUTSTANDING`, and the pure test pins that it yields that finding
+  **alone** — the binding change does not smuggle an agent record through.
+- A record bound to a **superseded** change commit still fails (measured exit 1): once a later commit
+  touches the path, the recorded delta no longer describes it, so an approval cannot survive an
+  unauthorised follow-up edit.
+- A degenerate range is now refused instead of passed: when base and head resolve to the same commit
+  the tool prints `Dependency/contract change gate: NOT EVALUATED` and exits `2` (measured), closing
+  the vacuous-dispatch route above.
+- Partial path coverage still fails per path, and a record covering one sensitive path cannot cover
+  another (both pinned by tests).
+
+### 10.3 Measured after the repair
+
+Same scratch construction, same four invocations, tool as corrected here:
+
+| Case | Result |
+| --- | --- |
+| promotion shape: record in the child commit binding the change commit, evaluated at the new tip | exit 0 `PASS`, with the `author` line naming the change commit |
+| same record, path re-modified by a later commit | exit 1 `APPROVAL_REVISION_MISMATCH` + `APPROVAL_RECORD_MISSING` |
+| same record, `authority` = `DELEGATED_AGENT` | exit 1 `OWNER_APPROVAL_OUTSTANDING` |
+| no record at all | exit 1 `APPROVAL_RECORD_MISSING` + `NO_APPROVAL_RECORDS` |
+
+`node --test tests/dependency-change-gate.test.mjs`: 16 pass, 0 fail.
+
+### 10.4 Limits this leaves
+
+- A change spread across several commits is bound to the last one that touched the path. Earlier
+  commits in the range are represented only by that final delta; per-commit provenance still means
+  reading `git log -- <path>`.
+- Nothing authenticates who wrote a record (§7 unchanged). Binding makes a record *specific*; it does
+  not make it *attributable*.
+- The leg still runs at promotion rather than before it — §9's residual stands. Evaluating a
+  `pre-main` range on demand is still the pre-promotion route, and it works against a record bound to
+  the change commit.
+
+Provenance: `DELEGATED_AGENT_FIX_2026-12-18`, agent-authored under the owner's standing delegation.
+This correction repairs a control that could not pass; it does not approve, review or assess any
+dependency, contract or record. No reviewer, approver or review date is recorded here; none was
+supplied.

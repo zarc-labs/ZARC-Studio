@@ -18,7 +18,16 @@
  * Out of scope by design and stated in the output: no cryptographic verification of
  * any record (no signature scheme exists in this gate), no check that an OWNER
  * record was written by the person it names, no dependency vulnerability or licence
- * verdict, and no product acceptance. See docs/dependency-change-gate.md. */
+ * verdict, and no product acceptance. See docs/dependency-change-gate.md.
+ *
+ * Revision binding has two accepted shapes, both exact: (1) the evaluated range
+ * (merge-base..head), and (2) the commit that last modified a covered path inside the
+ * range plus that commit's first parent. Shape (2) is not a relaxation: a record
+ * cannot contain the SHA of the commit that carries it, so on a push-triggered run the
+ * head is the very tip holding the record and an approval written after the change
+ * could never bind shape (1). Shape (2) binds the change itself and still goes stale
+ * the moment a later commit touches the path again. Measured proof of both the
+ * unsatisfiability and the repair: docs/dependency-change-gate.md section 10. */
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -50,6 +59,25 @@ export function changedPaths({base,head,cwd=process.cwd()}){
 }
 export function mergeBase({base,head,cwd=process.cwd()}){
  return git(['merge-base',base,head],cwd);
+}
+/* The commit that last modified one path inside base..head, plus its first parent,
+   as {commit,parent}. null when the path has no in-range authoring commit with a
+   parent (a root commit) or when nothing changed. --format=%H%n%P keeps it one call.
+   History simplification is deliberate: for a path changed on a topic branch and
+   merged, git reports the commit that introduced the change, not the merge. */
+export function changeBinding({base,head,path,cwd=process.cwd()}){
+ const mb=mergeBase({base,head,cwd});
+ const out=git(['log','-1','--format=%H%n%P',mb+'..'+head,'--',path],cwd);
+ if(!out)return null;
+ const [commit,parents='']=out.split('\n');
+ const parent=parents.trim().split(/\s+/)[0]??'';
+ return commit&&parent?{commit,parent}:null;
+}
+/* Bindings for every sensitive path in the range, in one pass over the paths. */
+export function changeBindings({base,head,paths,cwd=process.cwd()}){
+ const bindings={};
+ for(const path of paths){const binding=changeBinding({base,head,path,cwd});if(binding)bindings[path]=binding;}
+ return bindings;
 }
 /* Every *.json file in the records directory, parsed leniently: a malformed record
    is a finding, never a crash that hides the rest. */
@@ -129,7 +157,7 @@ export function ownerCoverage(codeownersText,path){
  }
  return {covered:patterns.length>0,patterns,entries:lines.length};
 }
-export function evaluateChange({changes,records,codeownersText=null,baseSha=null,headSha=null}){
+export function evaluateChange({changes,records,codeownersText=null,baseSha=null,headSha=null,bindings=null}){
  const sensitive=[...new Set(changes.filter(isSensitivePath))].sort();
  const findings=[];
  const parsed=(records??[]).map(entry=>entry.error
@@ -138,19 +166,29 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
  for(const record of parsed.filter(item=>!item.valid))
   findings.push({code:'APPROVAL_RECORD_INVALID',file:record.file,problems:record.problems});
  const usable=parsed.filter(item=>item.valid);
- if(baseSha&&headSha)for(const record of usable){
-  record.boundMismatch=record.value.baseSha!==baseSha||record.value.headSha!==headSha;
+ /* Two bindings are accepted, and both are still exact (see the header note above). */
+ const rangeBindable=Boolean(baseSha&&headSha);
+ const matchesRange=item=>!rangeBindable||
+  (item.value.baseSha===baseSha&&item.value.headSha===headSha);
+ const matchesChange=(item,path)=>{
+  const binding=bindings&&bindings[path];
+  return Boolean(binding)&&item.value.baseSha===binding.parent&&item.value.headSha===binding.commit;
+ };
+ for(const record of usable){
+  const bindsChange=sensitive.some(path=>recordCovers(record.value,record.value.paths,path)&&matchesChange(record,path));
+  record.boundMismatch=!matchesRange(record)&&!bindsChange;
   if(record.boundMismatch)
    findings.push({code:'APPROVAL_REVISION_MISMATCH',file:record.file,
     message:'Record binds '+record.value.baseSha+'..'+record.value.headSha+
-     ', not the evaluated '+baseSha+'..'+headSha+'. A stale record does not authorize this change.'});
- } else for(const record of usable)record.boundMismatch=false;
+     ', which is neither the evaluated '+baseSha+'..'+headSha+' nor the commit that made a covered'+
+     ' sensitive change. A stale record does not authorize this change.'});
+ }
  const ownerRecords=usable.filter(item=>item.authority==='OWNER');
  const agentRecords=usable.filter(item=>item.authority==='DELEGATED_AGENT');
- const bound=record=>!record.boundMismatch;
  const covered=[],uncovered=[];
  for(const path of sensitive){
-  const satisfied=ownerRecords.some(item=>bound(item)&&recordCovers(item.value,item.value.paths,path));
+  const satisfied=ownerRecords.some(item=>
+   (matchesRange(item)||matchesChange(item,path))&&recordCovers(item.value,item.value.paths,path));
   (satisfied?covered:uncovered).push(path);
   if(!satisfied){
    const agentOnly=agentRecords.some(item=>recordCovers(item.value,item.value.paths,path));
@@ -166,6 +204,8 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
   verdict:findings.length===0?'PASS':'FAIL',
   sensitivePaths:sensitive,
   changedPathCount:changes.length,
+  changeBindings:Object.fromEntries(sensitive
+   .filter(path=>bindings&&bindings[path]).map(path=>[path,bindings[path]])),
   records:parsed.map(item=>({file:item.file,valid:item.valid,authority:item.authority,
    problems:item.problems??[],paths:item.value?.paths??[],
    satisfiesGate:item.valid&&item.authority==='OWNER'})),
@@ -180,7 +220,12 @@ export function formatReport(result,{directory,directoryMissing,json=false,limit
  lines.push('Dependency/contract change gate: '+result.verdict);
  lines.push('Approval records directory: '+directory+(directoryMissing?' (absent)':''));
  lines.push('Base...head sensitive changes: '+(result.sensitivePaths.length||'none'));
- for(const path of result.sensitivePaths)lines.push('  changed  '+path);
+ for(const path of result.sensitivePaths){
+  lines.push('  changed  '+path);
+  const binding=result.changeBindings?.[path];
+  /* Printed so an approver can bind a record to the change without guessing SHAs. */
+  if(binding)lines.push('  author   '+path+' <- commit '+binding.commit+' (parent '+binding.parent+')');
+ }
  for(const coverage of result.ownerCoverage)lines.push('  CODEOWNERS '+(coverage.covered?'match '+coverage.patterns.join(' '):'NO ENTRY')+' for '+coverage.path);
  for(const record of result.records)lines.push('  record   '+(record.file??'')+' authority='+
   (record.authority??'-')+' valid='+record.valid+' satisfiesGate='+record.satisfiesGate);
@@ -223,13 +268,29 @@ export function run(argv=process.argv.slice(2),{cwd=process.cwd()}={}){
   return 2;
  }
  const changes=changedPaths({base:options.base,head:options.head,cwd:root});
+ const sensitive=[...new Set(changes.filter(isSensitivePath))];
+ /* Bindings are read-only git plumbing; if they cannot be computed the range binding
+    alone still applies, so a plumbing failure degrades to the stricter behaviour. */
+ let bindings=null;
+ if(sensitive.length){
+  try{bindings=changeBindings({base:options.base,head:options.head,paths:sensitive,cwd:root});}
+  catch{bindings=null;}
+ }
  const directory=options.records?resolve(root,options.records):join(root,RECORDS_DIR);
  const loaded=loadRecords(directory);
  let codeownersText=null;
  try{codeownersText=readFileSync(join(root,'CODEOWNERS'),'utf8');}catch{codeownersText=null;}
  let baseSha=null,headSha=null;
  try{baseSha=mergeBase({base:options.base,head:options.head,cwd:root});headSha=git(['rev-parse',options.head],cwd=root);}catch{baseSha=null;headSha=null;}
- const result=evaluateChange({changes,records:loaded.records,codeownersText,baseSha,headSha});
+ /* A degenerate range evaluates nothing and would report a vacuous PASS: dispatching the pilot at
+    the tip it already sits on makes base resolve to head. Refuse it as code 2, like an
+    unresolvable ref, so an empty comparison can never stand in for an approved promotion. */
+ if(baseSha&&baseSha===headSha){
+  console.log('Dependency/contract change gate: NOT EVALUATED\nBase and head resolve to the same commit ('+
+   baseSha+'), so no change was compared. An empty range is not a pass.\n  Scope: '+LIMITATIONS);
+  return 2;
+ }
+ const result=evaluateChange({changes,records:loaded.records,codeownersText,baseSha,headSha,bindings});
  console.log(formatReport(result,{directory,
   directoryMissing:loaded.missing,limitations:LIMITATIONS,json:options.json}));
  return result.verdict==='PASS'?0:1;

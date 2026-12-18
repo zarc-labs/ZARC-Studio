@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 461,
- "testCount": 2990,
+ "testCount": 2995,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1880,8 +1880,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 8838,
-   "sha256": "4c0934d0f3d8dfaa608306bbba3a557d0fd92c0851d65f69b539a02a25b7edc7",
+   "bytes": 12651,
+   "sha256": "7cb717bb6e46887a4875b4b3348b4714a248d86b18ed177a2a31710f2b9fae55",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -1891,6 +1891,11 @@
     "an OWNER assertion missing owner fields is rejected rather than trusted",
     "a complete OWNER record covering every changed path is the only passing shape",
     "a stale record bound to other revisions does not authorize the change",
+    "a record bound to the commit that made the change satisfies the gate",
+    "a record bound to a superseded change commit is refused, not reused",
+    "change binding does not let one record cover a different sensitive path",
+    "a DELEGATED_AGENT record bound to the change commit still cannot pass",
+    "run passes the computed change bindings into the evaluation",
     "record hygiene rejects unknown authority, non-approving decisions and off-scope paths",
     "coverage matching is literal and reports the measured CODEOWNERS gaps",
     "the gate states its own limits instead of implying verification"
