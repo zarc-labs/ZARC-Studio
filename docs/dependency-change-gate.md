@@ -46,8 +46,19 @@ argument, or a base that resolves to the same commit as head). Code `2` is delib
   `zarc-studio.dependency-approval/1`.
 - The record must bind the revision it approves, exactly. Two bindings are accepted, and §10
   explains why one is not enough: the evaluated range (`merge-base`..`head`), or the commit that
-  last modified the covered path within the range plus that commit's first parent. A record matching
-  neither is rejected as `APPROVAL_REVISION_MISMATCH`.
+  last modified the covered path within the range plus that commit's first parent. A record that
+  addresses a sensitive path in this run and matches neither is rejected as
+  `APPROVAL_REVISION_MISMATCH`. A record that addresses **no** sensitive path in this run cannot be
+  relied upon by it, so it is reported on its own line as unused and does not fail the gate.
+  Measured reason for that scope: a record cannot bind a range that did not exist when it was
+  written, so refusing unused history made every approval ever committed fail every later run — on
+  2026-12-18 the gate exited 1 on a range carrying zero sensitive changes, once per committed
+  record. The refusal is untouched where it protects something: `a stale record that DOES address
+  the changed sensitive path still refuses to authorize` and
+  `an unrelated stale record does not mask the missing record for a sensitive change` in
+  `tests/dependency-change-gate.test.mjs`, and §12 records the measured commands and outputs
+  for the failing range, the still-passing authorized range, and the same range against an
+  empty records directory.
 - `authority` must be exactly `OWNER` or `DELEGATED_AGENT`. `OWNER` requires `ownerHandle`,
   `decidedAt` and `evidenceRef`, and must not carry `humanReview:false`.
 - `DELEGATED_AGENT` records **never satisfy the gate** (see section 4).
@@ -328,3 +339,55 @@ human read the diff, and not product acceptance. If a later commit touches the c
 refuses itself by design, so the promotion-time check goes red again until a fresh record is authored —
 and a `contracts/` delta from the contracts package will need its own record, because `paths` cannot
 cover a file whose authoring commit is not the one bound.
+
+## 12. The directory poisoned itself — 2026-12-18 (`DELEGATED_AGENT_EXECUTED_2026-12-18`)
+
+Consolidated run 50364975777 at main `39f0387c` finished **failure with exactly one non-green
+job**, `dependency-change-gate / gate`, plus the derived
+`Required consolidated verification verdict`. The uploaded artifact
+`dependency-change-gate-50364975777.txt` (artifact id 17258385345) is unambiguous:
+
+```
+Dependency/contract change gate: FAIL
+Base...head sensitive changes: none
+  GATE_FAIL APPROVAL_REVISION_MISMATCH: Record binds 81cfe2b5..23a8cea1, which is neither
+    the evaluated 952cc24d..39f0387c nor the commit that made a covered sensitive change.
+  GATE_FAIL APPROVAL_REVISION_MISMATCH: Record binds 08536350..ef81fd2c, ...
+```
+
+The range carried **zero** sensitive changes, and both cited records are the two §11 owner
+records, which were valid and `satisfiesGate=true` on their own line. Cause:
+`evaluateChange` pushed `APPROVAL_REVISION_MISMATCH` for every usable record whose bound range
+was not the evaluated range, unconditionally, and `verdict` is `findings.length === 0 ? 'PASS' :
+'FAIL'`. A record cannot bind a range that did not exist when it was written, so each approval
+committed to `evidence/dependency-approvals/` made **every later run fail**, with no sensitive
+change involved. The gate was not too strict; it was self-poisoning, and the only way to keep it
+green would have been to delete evidence — which §"Evidence and records" in `AGENTS.md` forbids.
+
+Reproduced and repaired. Measured, in this order:
+
+| check | result |
+| --- | --- |
+| `node tools/dependency-change-gate.mjs --base 952cc24d --head 39f0387c` on the pre-fix tool | `FAIL`, **exit 1**, both `APPROVAL_REVISION_MISMATCH` messages byte-equal to the CI artifact |
+| same command on the fixed tool | `PASS`, **exit 0**, each record printed as `unused …(binds a revision range outside this run; authorizes nothing here)` |
+| `--base 81cfe2b5 --head 23a8cea1` (the range the first owner record was written for) | `PASS` with three real `changed contracts/…` paths covered — the authorized case still works |
+| same authorized range with `--records <empty dir>` | `FAIL`, **exit 1**, per-path `APPROVAL_RECORD_MISSING` + `NO_APPROVAL_RECORDS` — the refusal is intact |
+| `node --test tests/dependency-change-gate.test.mjs` with the pre-fix tool | **16 pass / 4 fail** |
+| same suite with the fixed tool | **20 pass / 0 fail**, including the pre-existing `a stale record bound to other revisions does not authorize the change` |
+
+`evidence/test-manifest.json` was regenerated in the same commit
+(`node tools/de-test-manifest.mjs`): `testCount` 3016 → 3020 and the recorded bytes/sha256 of
+`tests/dependency-change-gate.test.mjs` moved. `node --test tests/de-test-manifest.test.mjs`
+passes 5/5, which is the gate that asserts the committed manifest equals live discovery.
+
+Two things this does not do. It adds no approval record and changes no `authority`, so no
+dependency, contract or schema change gains authorization from it — the two §11 records still
+cover exactly the ranges they were written for and nothing else. And it does not weaken the
+binding rule: a record that addresses a sensitive path in the run still must match the range or
+the change commit, and §5, §10 and §11 above are left as written.
+
+One correction to the file header while I am here: it says "Generated from
+`tools/dependency-change-gate.mjs` … do not hand-edit", but the tool never writes this file
+(`grep -n "writeFileSync" tools/dependency-change-gate.mjs` is empty; its only references to this
+path are comment and limitations strings at lines 21, 30 and 273), and no test reads it either.
+The header's determinism claim applies to the tool's output, not to this prose.

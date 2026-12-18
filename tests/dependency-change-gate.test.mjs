@@ -211,3 +211,49 @@ test('the gate states its own limits instead of implying verification',()=>{
  assert.equal(json.verdict,'FAIL');
  assert.equal(json.recordsDirectory,'d');
 });
+
+/* Scope of the stale-record refusal. Measured basis: on the 2026-12-18 push to main the
+   evaluated range carried zero sensitive changes, yet the gate exited 1 twice, once per
+   record already committed under evidence/dependency-approvals — a record cannot bind a
+   range that did not exist when it was written, so every approval on disk poisoned every
+   later run. These tests pin the correction and, deliberately, the parts that must stay
+   refusing: an unused stale record is reported, a relied-upon stale record still fails. */
+const STALE_BASE='c'.repeat(40),STALE_HEAD='d'.repeat(40);
+
+test('a stale record that addresses no sensitive change in this run is unused, not a finding',()=>{
+ const result=evaluate(['services/x.mjs','tests/y.test.mjs'],
+  [record({paths:['package.json'],baseSha:STALE_BASE,headSha:STALE_HEAD})]);
+ assert.deepEqual(result.sensitivePaths,[],'the run carries no sensitive change');
+ assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
+ assert.deepEqual(codes(result),[]);
+ assert.deepEqual(result.unusedStaleRecords,['record-0.json']);
+ assert.match(formatReport(result,{directory:'d',directoryMissing:false}),
+  /unused   record-0\.json \(binds a revision range outside this run; authorizes nothing here\)/);
+});
+
+test('an unrelated stale record does not mask the missing record for a sensitive change',()=>{
+ // The finding must name the real problem, not the incidental one.
+ const result=evaluate(['package.json'],
+  [record({paths:['contracts/x.json'],baseSha:STALE_BASE,headSha:STALE_HEAD})]);
+ assert.equal(result.verdict,'FAIL');
+ assert.deepEqual(codes(result),['APPROVAL_RECORD_MISSING'],JSON.stringify(result.findings));
+ assert.deepEqual(result.unusedStaleRecords,['record-0.json']);
+});
+
+test('a stale record that DOES address the changed sensitive path still refuses to authorize',()=>{
+ const result=evaluate(['schemas/x.json'],
+  [record({paths:['**'],baseSha:STALE_BASE,headSha:STALE_HEAD})]);
+ assert.equal(result.verdict,'FAIL');
+ assert.ok(codes(result).includes('APPROVAL_REVISION_MISMATCH'),JSON.stringify(result.findings));
+ assert.ok(codes(result).includes('APPROVAL_RECORD_MISSING'),JSON.stringify(result.findings));
+ assert.deepEqual(result.unusedStaleRecords,[],'a relied-upon record is not unused');
+});
+
+test('a current owner record passes while an unrelated stale record is reported',()=>{
+ const result=evaluate(['package.json'],[
+  record({paths:['package.json']}),
+  record({paths:['contracts/x.json'],baseSha:STALE_BASE,headSha:STALE_HEAD})]);
+ assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
+ assert.deepEqual(codes(result),[]);
+ assert.deepEqual(result.unusedStaleRecords,['record-1.json']);
+});

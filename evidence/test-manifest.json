@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 462,
- "testCount": 3016,
+ "testCount": 3020,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1882,8 +1882,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 12651,
-   "sha256": "7cb717bb6e46887a4875b4b3348b4714a248d86b18ed177a2a31710f2b9fae55",
+   "bytes": 15362,
+   "sha256": "b745ffb45ab7b7cafbcd1318ffbe62056000ee5710b6a81acdca61cf3e0dc459",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -1900,7 +1900,11 @@
     "run passes the computed change bindings into the evaluation",
     "record hygiene rejects unknown authority, non-approving decisions and off-scope paths",
     "coverage matching is literal and reports the measured CODEOWNERS gaps",
-    "the gate states its own limits instead of implying verification"
+    "the gate states its own limits instead of implying verification",
+    "a stale record that addresses no sensitive change in this run is unused, not a finding",
+    "an unrelated stale record does not mask the missing record for a sensitive change",
+    "a stale record that DOES address the changed sensitive path still refuses to authorize",
+    "a current owner record passes while an unrelated stale record is reported"
    ]
   },
   {
