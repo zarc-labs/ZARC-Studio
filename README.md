@@ -36,7 +36,7 @@ are collected in [status and claims](docs/status-and-claims.md).
 
 ## Features
 
-- Ten integrated engineering perspectives with shared project/ECU selection:
+- Eleven integrated engineering perspectives with shared project/ECU selection:
   authored fictional vehicle geometry, bounded local glTF/GLB import,
   synthetic simulation, recording and replay inspection, project storage and
   builds, requirements and verification — see
