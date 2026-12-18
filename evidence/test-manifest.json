@@ -154,7 +154,7 @@
   {
    "file": "tests/architecture.test.mjs",
    "bytes": 10096,
-   "sha256": "ffa2cf71840c2f1ba4051095ac1598df0d9020e04832dd98a82574166e5af89c",
+   "sha256": "4ee7d2236c61a5947a9ce4e9034581502b1f849214f279c7e98310694f8f54fe",
    "titles": [
     "self-test rejects every mutation class",
     "the manifest, the import graph and the publication agree with this repository",
