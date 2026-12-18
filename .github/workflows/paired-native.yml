@@ -17,7 +17,7 @@ permissions:
 jobs:
   paired-native:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 10
     env:
       ZARC_COMMIT: ${{ inputs.zarc_commit }}
     steps:
