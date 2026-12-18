@@ -27,6 +27,55 @@ concurrency:
   group: studio-release-distribution-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  # Measured in run 50368970494 (push to main at b0d2590b): the only failing job was
+  # "Required consolidated verification verdict", reporting
+  #   Consolidated verification incomplete: {"release-distribution": "skipped"}
+  # with `release-distribution / build` = skipped. `build` was this workflow's only job and it is
+  # gated on inputs.execute, which main-verification-pilot.yml passes as false so that a
+  # verification run can never build or upload a release artifact. A reusable-workflow call whose
+  # every job is skipped reports "skipped" to its caller, and the verdict requires every admitted
+  # call to be a success, so the leg could never pass and the pilot's own STRUCTURAL_PASS branch
+  # for it was unreachable. The leg was added already red: runs 50360722331 and later each failed
+  # the same way, and the last green pilot (50320609770 at 80f76037) predates it.
+  # This job makes that branch reachable. It uploads nothing, writes nothing outside the runner,
+  # and proves the packaging entry points exist, parse and would collect a non-empty tracked tree
+  # at the revision under verification. Building the artifact and reproducing it from a tag stays
+  # the on-demand dispatch with execute:true.
+  reachability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Prove the packaging contract without producing an artifact
+        run: |
+          set -euo pipefail
+          node --check tools/w3-delivery-package.mjs
+          node --check tools/w3-delivery-sbom.mjs
+          node --check tools/w3-delivery-platform-support.mjs
+          node --input-type=module - <<'JS'
+          import {readFileSync,existsSync} from 'node:fs';
+          import {collectTrackedFiles} from './tools/w3-delivery-package.mjs';
+          const pkg=JSON.parse(readFileSync('package.json','utf8'));
+          for(const name of ['package','package:verify','sbom','platform-support']){
+            const cmd=pkg.scripts?.[name];
+            if(typeof cmd!=='string'||!cmd.length)throw Error(`package.json has no scripts.${name}`);
+            const target=/([\w./-]+\.mjs)/.exec(cmd)?.[1];
+            if(!target||!existsSync(target))throw Error(`scripts.${name} points at a missing file: ${cmd}`);
+          }
+          const files=collectTrackedFiles();
+          const required=['package.json','package-lock.json','LICENSE','index.html','studio/app.mjs'];
+          const missing=required.filter(path=>!files.includes(path));
+          if(files.length<100||missing.length)
+            throw Error(`packaging contract incomplete: ${files.length} tracked files, missing ${missing.join(',')||'nothing'}`);
+          if(files.some(path=>path.startsWith('node_modules/')))
+            throw Error('collectTrackedFiles returned node_modules, so the source-distribution claim would be false');
+          console.log(`packaging contract holds: ${files.length} tracked files, version ${pkg.version}`);
+          JS
   build:
     if: inputs.execute
     runs-on: ubuntu-24.04
