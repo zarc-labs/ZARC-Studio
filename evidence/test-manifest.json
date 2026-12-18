@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 462,
- "testCount": 3015,
+ "testCount": 3016,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -6238,8 +6238,8 @@
   },
   {
    "file": "tests/zarc-peer-interop-report.test.mjs",
-   "bytes": 13837,
-   "sha256": "1df1ded1988ded62c79c153fe64ffa2f39ff3f92ce2eec57409ff71afe3d1504",
+   "bytes": 15278,
+   "sha256": "250b2ef0e5df1e0beee8876cdd9588157d1c65c3bc56f2983ef136d5556f9515",
    "titles": [
     "the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows",
     "the export driver declares the revision state paired with the placeholder revision",
@@ -6249,6 +6249,7 @@
     "provisioning an export against an absent or incomplete checkout fails closed with the exact reason",
     "the composed report keeps every honesty block and never claims physical data",
     "the composed report is deterministic: identical inputs produce identical bytes",
+    "the published report carries the driver failure tail, so a red leg names its cause",
     "the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records the honest split",
     "the CLI without --require-real records an honest NOT-RUN report and exits 0",
     "the CLI refuses to run without an explicit output path",

@@ -194,6 +194,29 @@ test('the composed report is deterministic: identical inputs produce identical b
  assert.equal(a,b);
 });
 
+// The whole point of reason_tail is that the PUBLISHED report is attributable,
+// not only the in-process return value, so it is asserted through the CLI.
+test('the published report carries the driver failure tail, so a red leg names its cause',()=>{
+ if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+ withTempDir(directory=>{
+  for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
+  const pkg=join(directory,'src','engineering','local_exchange');
+  writeFileSync(join(pkg,'__init__.py'),'','utf8');
+  writeFileSync(join(pkg,'studio_recording.py'),
+   'def record(path, sources, revision):\n    return {"rows": 0}\n','utf8');
+  const out=join(directory,'interop.json');
+  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',directory,'--require-real'],
+   {encoding:'utf8',timeout:120000});
+  assert.equal(run.status,1,'a stub estate that rejects the call must fail the gate');
+  const report=JSON.parse(readFileSync(out,'utf8'));
+  assert.equal(report.mdf_export_provision.status,'NOT-RUN');
+  assert.match(report.mdf_export_provision.reason,/raw stderr sha256 [0-9a-f]{64}/);
+  assert.match(report.mdf_export_provision.reason_tail,/TypeError: record\(\) got an unexpected keyword argument/,
+   'the report must say which exception the pinned estate raised');
+  assert.equal(report.honesty.acceptance,'NOT RUN');
+ });
+});
+
 test('the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records the honest split',()=>withTempDir(directory=>{
  const out=join(directory,'interop.json');
  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',join(directory,'no-such-zarc'),
