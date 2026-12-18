@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 460,
- "testCount": 2985,
+ "suiteCount": 461,
+ "testCount": 2990,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4635,6 +4635,18 @@
     "STU-3D-007: the interior cockpit eye position follows the vehicle kind",
     "STU-3D-007: XR is optional, explicitly declared and never claimed as qualified",
     "STU-3D-007: cockpit widgets bind declaratively and never invent values"
+   ]
+  },
+  {
+   "file": "tests/surface-honesty.test.mjs",
+   "bytes": 8020,
+   "sha256": "304c6955c657ecb9ebe02cb80f348a29044a8a8687d757cfb59341b0e8085c5c",
+   "titles": [
+    "the frozen HUD marker and the HUD speed read the same presentation latch",
+    "the execution clock stays live while the display latch is frozen",
+    "README states the measured number of integrated perspectives",
+    "manifest.json declares itself a historical draft record",
+    "studio modules without a production importer record their reachability"
    ]
   },
   {

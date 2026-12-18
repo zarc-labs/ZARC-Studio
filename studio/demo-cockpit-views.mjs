@@ -3,8 +3,16 @@
 // WS4 Demo E (mission §55): the demo-shell cockpit/perspective wiring surface.
 // It composes the admitted W3-UX stacks — the 20 mission workspace perspectives
 // (lab/w3-ux-perspectives.mjs) and the bounded DOM-free cockpit models
-// (lab/w3-ux-cockpit.mjs) — into the presentation surface the demo shell
-// consumes. Like studio/w4-render-surfaces.mjs this is a declarative shell-facing
+// (lab/w3-ux-cockpit.mjs) — into the presentation surface intended for the demo shell.
+// REACHABILITY (measured at 04b27c34): NOT reachable from the shipped product graph. No HTML page
+// or production module imports this file; `grep -rn "demo-cockpit-views" --include=*.mjs --include=*.html`
+// finds exactly one importer, tests/demo-cockpit-views.test.mjs, plus this file, desktop/main.mjs's served
+// path and tests/desktop-static-allowlist.test.mjs's browser-graph entry list. studio/demo-shell.mjs does
+// not import it, so the demo-shell consumption above is an unimplemented claim, not shipped behaviour.
+// Retained as an admitted static surface with a recorded reuse decision: architecture/reuse-catalog.json
+// (id demo-cockpit-views, decision reuse) and RETAIN-CATALOG-RECORDED in
+// docs/governance/module-graph-dead-code-disposition-2026-12-18.md. Do not delete without owner parity.
+// Like studio/w4-render-surfaces.mjs this is a declarative shell-facing
 // module admitted through the desktop static-asset allowlist; it is deliberately
 // NOT injected into studio/app.mjs's DOM lifecycle (no cosmetic controls, no
 // weakening of the existing browser tests).

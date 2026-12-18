@@ -265,6 +265,7 @@ $('scratchReviewAccept').onclick=()=>{try{if(!scratchCandidate||scratchCandidate
 
 let additionalEcus=[],detached=null,detachedLast=0,video=null,assetProvenance=null;let selected=project.snapshot().ecus[0]?.id??null,renderer=null,engine=createReferenceSimulation(project,{vehicleModel:'si-motion/1'}),observation=engine.snapshot(),timer=null,capture=null,capturing=false,lastCapture=null,trend=[],recording=null,trace=null,scenarioReport=null,sourceDirty=false,fileEpoch=0,assetBusy=false,hdriBusy=false;
 let w2ux=null,w2UnitPrefs=readUnitPreferences((()=>{try{return localStorage;}catch{return null;}})());
+// Intended: the latch is authoritative for displayed telemetry (#metrics, #hudSpeed, #livePlot, twin motion); `observation` is authoritative for execution (#simClock, #w2TimelineScrub) and keeps advancing while frozen.
 const referenceDisplay=createPresentationLatch();
 const liveReference=()=>({observation,trend});
 const displayedReference=()=>referenceDisplay.read(liveReference());
