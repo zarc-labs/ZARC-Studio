@@ -22,10 +22,7 @@ jobs:
         run: |
           set -eu
           revision=$(cat runtime/native-host-revision.txt)
-          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
-          git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$revision"
-          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$revision"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" "$revision"
           printf 'ZARC_SOURCE=%s\nZARC_COMMIT=%s\n' "$RUNNER_TEMP/zarc-source" "$revision" >> "$GITHUB_ENV"
       - name: Verify authorized routing through genuine native execution
         run: |

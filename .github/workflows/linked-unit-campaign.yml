@@ -42,9 +42,7 @@ jobs:
       - name: Checkout the exact upstream revision and generate the plan
         run: |
           set -euo pipefail
-          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/linked-zarc"
-          git -C "$RUNNER_TEMP/linked-zarc" checkout --detach "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/linked-zarc" "$ZARC_COMMIT"
           echo "ZARC_SOURCE=$RUNNER_TEMP/linked-zarc" >> "$GITHUB_ENV"
           python3 -B tools/linked_unit_campaign.py --source "$RUNNER_TEMP/linked-zarc" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/unit-plan"
       - name: Provision upstream-declared host tools

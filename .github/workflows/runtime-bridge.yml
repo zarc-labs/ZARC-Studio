@@ -29,10 +29,7 @@ jobs:
         run: |
           set -eu
           ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
-          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
-          git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
-          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" "$ZARC_COMMIT"
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
@@ -83,10 +80,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/runtime-evidence"
           dpkg-query -W clang lld qemu-system-arm qemu-system-misc > "$RUNNER_TEMP/runtime-evidence/packages.txt"
           ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
-          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
-          git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
-          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" "$ZARC_COMMIT"
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_QEMU_VECTORS=1\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
           printf 'ZARC_ARM_SHA256=%s\nZARC_RISCV_SHA256=%s\n' "$(sha256sum "$(readlink -f "$(command -v qemu-system-arm)")" | cut -d' ' -f1)" "$(sha256sum "$(readlink -f "$(command -v qemu-system-riscv32)")" | cut -d' ' -f1)" >> "$GITHUB_ENV"
       - name: Compile and execute all three actual target images
@@ -120,10 +114,7 @@ jobs:
         run: |
           set -euxo pipefail
           ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
-          [[ "$ZARC_COMMIT" =~ ^[a-f0-9]{40}$ ]]
-          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
-          git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
-          test "$(git -C "$RUNNER_TEMP/zarc-source" rev-parse HEAD)" = "$ZARC_COMMIT"
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" "$ZARC_COMMIT"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh"
           sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
