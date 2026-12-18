@@ -109,6 +109,85 @@ test('component failure rolls back started components in reverse order', async (
  assert.equal(supervisor.inspect().instances.find(i => i.instanceId === 'app-instance:planning-app').state, 'FAILED');
 });
 
+test('supervisor refuses overlapping starts before a runner completes', async () => {
+ let release;
+ const pending = new Promise(resolve => { release = resolve; });
+ const started = [];
+ const supervisor = createApplicationSupervisor({instances, runner: {
+  async start({componentId}) { started.push(componentId); await pending; },
+  async stop() {}
+ }});
+ const first = supervisor.start('app-instance:sensing-app');
+ const second = supervisor.start('app-instance:sensing-app');
+ try {
+  assert.deepEqual(started, ['sensor-svc']);
+  await assert.rejects(second, /operation in progress/);
+  assert.equal(supervisor.status('app-instance:sensing-app').state, 'INSTANTIATED');
+ } finally {
+  release();
+  await Promise.allSettled([first, second]);
+ }
+ assert.equal(supervisor.status('app-instance:sensing-app').state, 'STARTED');
+ assert.equal(supervisor.inspect().events.length, 1);
+});
+
+test('supervisor refuses overlapping stops before a runner completes', async () => {
+ let release;
+ const pending = new Promise(resolve => { release = resolve; });
+ const stopped = [];
+ const supervisor = createApplicationSupervisor({instances, runner: {
+  async start() {},
+  async stop({componentId}) { stopped.push(componentId); await pending; }
+ }});
+ await supervisor.start('app-instance:sensing-app');
+ const first = supervisor.stop('app-instance:sensing-app');
+ const second = supervisor.stop('app-instance:sensing-app');
+ try {
+  assert.deepEqual(stopped, ['sensor-svc']);
+  await assert.rejects(second, /operation in progress/);
+  assert.equal(supervisor.status('app-instance:sensing-app').state, 'STARTED');
+ } finally {
+  release();
+  await Promise.allSettled([first, second]);
+ }
+ assert.equal(supervisor.status('app-instance:sensing-app').state, 'STOPPED');
+ assert.equal(supervisor.inspect().events.length, 2);
+});
+
+test('a failed stop releases its operation guard so cleanup can be retried', async () => {
+ let attempts = 0;
+ const supervisor = createApplicationSupervisor({instances, runner: {
+  async start() {},
+  async stop() { if (++attempts === 1) throw new Error('cleanup failed'); }
+ }});
+ await supervisor.start('app-instance:sensing-app');
+ await assert.rejects(() => supervisor.stop('app-instance:sensing-app'), /cleanup failed/);
+ assert.equal(supervisor.status('app-instance:sensing-app').state, 'STARTED');
+ assert.equal((await supervisor.stop('app-instance:sensing-app')).state, 'STOPPED');
+ assert.equal(attempts, 2);
+});
+
+test('an in-flight instance does not block operations on an independent instance', async () => {
+ let release;
+ const pending = new Promise(resolve => { release = resolve; });
+ const independent = {
+  instances: instances.instances.map(instance => ({...instance, requires: []})),
+  startOrder: [...instances.startOrder]
+ };
+ const supervisor = createApplicationSupervisor({instances: independent, runner: {
+  async start({componentId}) { if (componentId === 'sensor-svc') await pending; },
+  async stop() {}
+ }});
+ const first = supervisor.start('app-instance:sensing-app');
+ try {
+  assert.equal((await supervisor.start('app-instance:planning-app')).state, 'STARTED');
+ } finally {
+  release();
+  await first;
+ }
+ assert.ok(supervisor.inspect().instances.every(instance => instance.state === 'STARTED'));
+});
+
 test('supervisor validates its inputs and exposes the closed state vocabulary', () => {
  assert.throws(() => createApplicationSupervisor({instances: null, runner: recordingRunner()}), /application instances record required/);
  assert.throws(() => createApplicationSupervisor({instances, runner: {}}), /runner.start and runner.stop are required/);
