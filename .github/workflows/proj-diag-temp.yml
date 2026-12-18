@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+name: Projection preflight diagnostic (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Provision the pinned optional MDF reader packages
+        run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
+      - name: Checkout the pinned ZARC source
+        run: |
+          set -eu
+          ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/zarc-source"
+          git -C "$RUNNER_TEMP/zarc-source" checkout --detach "$ZARC_COMMIT"
+          printf 'ZARC_SOURCE=%s\n' "$RUNNER_TEMP/zarc-source" >> "$GITHUB_ENV"
+      - name: Report the interpreter and environment the preflight actually sees
+        run: |
+          set -uo pipefail
+          node -v; python -V; command -v python
+          python -c "import importlib.metadata as m;print('asammdf',m.version('asammdf'),'mdfreader',m.version('mdfreader'))"
+      - name: A exact isolated replica of the library spawn
+        run: |
+          set -uo pipefail
+          cat > "$RUNNER_TEMP/a.mjs" <<'DIAG'
+          import {spawnSync} from 'node:child_process';
+          import {resolve,join} from 'node:path';
+          const root=resolve('.');
+          const t0=Date.now();
+          const r=spawnSync('python',[join(root,'tools','measurement_mdf.py'),'check',resolve('examples/measurement-mdf-fixture.json')],
+            {cwd:root,env:{...process.env,PYTHONPATH:''},timeout:60000,encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true});
+          console.log(`A status=${r.status} signal=${r.signal} err=${r.error?r.error.code+'/'+r.error.message:'none'} ms=${Date.now()-t0}`);
+          console.log(`A stdoutBytes=${(r.stdout||'').length} stderrBytes=${(r.stderr||'').length}`);
+          console.log('A stderr >>>\n'+(r.stderr||'').slice(0,3000));
+          DIAG
+          node "$RUNNER_TEMP/a.mjs"
+      - name: B same spawn after the mailbox peer and export provisioning have run
+        run: |
+          set -uo pipefail
+          cat > "$RUNNER_TEMP/b.mjs" <<'DIAG'
+          import {resolve} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          const root=resolve('.');
+          const {runSharedMemoryMailboxPeer,runMdfReaderCheck}=await import(pathToFileURL(root+'/lab/demo-runtime-interop.mjs').href);
+          const {provisionMdfExport}=await import(pathToFileURL(root+'/tools/zarc-peer-interop-report.mjs').href);
+          const zarc=process.env.ZARC_SOURCE;
+          const mb=runSharedMemoryMailboxPeer({zarcRoot:zarc,python:'python'});
+          console.log('B mailbox='+mb.status+' exchanges='+(mb.exchanges?mb.exchanges.length:null));
+          const prov=provisionMdfExport({zarcRoot:zarc,python:'python',rows:12});
+          console.log('B provision='+prov.status);
+          const mdf=runMdfReaderCheck({studioRoot:resolve('.'),fixturePath:resolve('examples/measurement-mdf-fixture.json'),
+            zarcRoot:zarc,exportFolder:prov.export_folder,recordingPath:prov.recording,python:'python'});
+          console.log('B mdf='+mdf.status);
+          console.log('B projection='+JSON.stringify(mdf.studio_projection_preflight).slice(0,400));
+          console.log('B reader='+JSON.stringify(mdf.zarc_independent_reader).slice(0,160));
+          DIAG
+          node "$RUNNER_TEMP/b.mjs"
+      - name: C the real report entry point without the gate flag
+        run: |
+          set -uo pipefail
+          node tools/zarc-peer-interop-report.mjs --out "$RUNNER_TEMP/c.json" --zarc-root "$ZARC_SOURCE"
+          python -c "
+          import json;r=json.load(open('$RUNNER_TEMP/c.json'));m=r['peers']['mdf_4_10_reader']
+          print('C mdf',m['status']);print('C projection',json.dumps(m['studio_projection_preflight'])[:400]);print('C reader',json.dumps(m['zarc_independent_reader'])[:160])"
