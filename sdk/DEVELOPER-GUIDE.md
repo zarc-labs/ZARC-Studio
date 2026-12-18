@@ -30,19 +30,23 @@ Tests are deterministic and use `node:test` with `assert/strict`. Browser checks
 
 ## CLI surface
 
-`node cli/main.mjs` exposes project, architecture, package, config, source, build, trace, service, p01, delivery and batch commands (run `--help` for the exact list). Every command is local and configuration-only; exit codes are 0/1 and diagnostics go to stderr. The collaboration operator CLI is separate: `node cli/collaboration.mjs` (see [WP08](../docs/wp08-engineering-collaboration.md)).
+`node cli/main.mjs` exposes project, architecture, package, config, source, build, trace, service, p01, delivery and batch commands (run `--help` for the exact list). Every command is local and configuration-only; exit codes are 0/1 and diagnostics go to stderr. The collaboration operator CLI is separate: `node cli/collaboration.mjs` (see WP08 (`docs/wp08-engineering-collaboration.md`)).
 
 ## Extension SDK v1
 
-`lab/extension-sdk-v1.mjs` exposes the public declarative extension contract: `parseExtensionManifestV1`, `discoverExtensionsV1`, `installExtensionV1`, `removeExtensionV1`. Manifests are data, never executable code; permissions and dependencies must be empty and capabilities exactly `signal-definitions`. Full contract and limits: [extension SDK v1](../docs/extension-sdk-v1.md). Synthetic examples: `examples/alpha.json`, `examples/beta.json`; discovery via `node cli/main.mjs package discover examples/alpha.json examples/beta.json`.
+`lab/extension-sdk-v1.mjs` exposes the public declarative extension contract: `parseExtensionManifestV1`, `discoverExtensionsV1`, `installExtensionV1`, `removeExtensionV1`. Manifests are data, never executable code; permissions and dependencies must be empty and capabilities exactly `signal-definitions`. Full contract and limits: extension SDK v1 (`docs/extension-sdk-v1.md`). Synthetic examples: `examples/alpha.json`, `examples/beta.json`; discovery via `node cli/main.mjs package discover examples/alpha.json examples/beta.json`.
 
 ## Architecture and contracts
 
-- [Architecture](../docs/architecture.md) and [boundaries](../docs/architecture-boundaries.md) describe the layering.
-- [API contracts](../docs/api-contracts.md) and [component contracts](../docs/component-contracts.md) describe interfaces.
-- [Error propagation](../docs/error-propagation.md) and the ADRs under `docs/adr/` record decisions.
-- [Extension and interoperability](../docs/interoperability.md) describe external formats.
+- Architecture (`docs/architecture.md`) and boundaries (`docs/architecture-boundaries.md`) describe the layering.
+- API contracts (`docs/api-contracts.md`) and component contracts (`docs/component-contracts.md`) describe interfaces.
+- Error propagation (`docs/error-propagation.md`) and the ADRs under `docs/adr/` record decisions.
+- Extension and interoperability (`docs/interoperability.md`) describe external formats.
 
 ## Contribution process
 
-Follow [CONTRIBUTING](../CONTRIBUTING.md), [governance](../docs/governance.md) and [change control](../docs/change-control.md). Requirements status changes go through the controlled register (`requirements/register.json`) and the evidence ladder described in [verification](../docs/verification.md); contributions never self-promote a requirement to TESTED or ACCEPTED.
+Follow CONTRIBUTING (`CONTRIBUTING.md`), governance (`docs/governance.md`) and change control (`docs/change-control.md`). Requirements status changes go through the controlled register (`requirements/register.json`) and the evidence ladder described in verification (`docs/verification.md`); contributions never self-promote a requirement to TESTED or ACCEPTED.
+
+## Repository documents not shipped in this package
+
+This guide is generated from `docs/developer-guide.md` in the ZARC-Studio repository. The 12 document references rewritten above (`docs/wp08-engineering-collaboration.md`, `docs/extension-sdk-v1.md`, `docs/architecture.md`, `docs/architecture-boundaries.md`, `docs/api-contracts.md`, `docs/component-contracts.md`, `docs/error-propagation.md`, `docs/interoperability.md`, `CONTRIBUTING.md`, `docs/governance.md`, `docs/change-control.md`, `docs/verification.md`) are not part of this SDK package. They are named by their path in that repository, which holds the canonical copy.

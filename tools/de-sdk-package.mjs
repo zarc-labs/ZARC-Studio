@@ -8,7 +8,7 @@
    Nothing is published, signed or qualified here: the SDK is the repository's
    development base packaged for reuse, and the manifest says so. */
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,existsSync} from 'node:fs';
-import {join,resolve,dirname,relative} from 'node:path';
+import {join,resolve,dirname,relative,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -97,16 +97,40 @@ export async function buildSdk({root=ROOT,out}={}){
   writeFileSync(dest,text);
   files.push({path:rel,sha256:sha256(text)});
  }
- // The developer guide lives in docs/ and links to its sibling documents;
-   // those links are valid there but break once the guide is copied to the
-   // package root, so rebare them onto ../docs/ for the packaged copy.
+ // The developer guide lives in docs/ and links to its sibling documents. The
+   // packaged copy is written at the package ROOT and the package ships no
+   // docs/ tree, so no relative prefix can make those targets resolve inside
+   // the package: rebasing them onto ../docs/ (as this generator used to) aimed
+   // every one of them outside the shipped SDK, which is 12 dead links in
+   // sdk/DEVELOPER-GUIDE.md (issue #468). Links whose target ships inside the
+   // package are left untouched. Any other link is de-linked and named by its
+   // path in the source repository, and the packaged copy states that those
+   // documents live there. tests/de-sdk-surface.test.mjs rejects any relative
+   // link in the packaged guide that does not resolve inside sdk/.
    const guidePath=join(root,'docs','developer-guide.md');
    let guide=readFileSync(guidePath,'utf8');
-   guide=guide.replace(/\]\((?!https?:\/\/|\.\.\/|mailto:)([^)\s]+?\.md)(?:#[^)]*)?\)/g,(whole,target)=>{
-    if(existsSync(join(packageDir,target)))return whole;
-    if(!existsSync(join(root,'docs',target)))return whole;
-    return `](../docs/${target})`;
+   // A target counts as shipped only when it resolves INSIDE the package.
+   // existsSync alone is not enough: ../CONTRIBUTING.md resolves to a real file
+   // in a working tree and to nothing at all in a downloaded package.
+   const shippedInPackage=target=>{
+    const abs=resolve(packageDir,target);
+    const rel=relative(packageDir,abs);
+    if(rel===''||rel.startsWith('..')||isAbsolute(rel))return false;
+    return existsSync(abs);
+   };
+   const unshipped=[];
+   guide=guide.replace(/\[([^\]\n]*)\]\(([^)\s]+?\.md)(?:#[^)\s]*)?\)/g,(whole,label,target)=>{
+    if(/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(target))return whole; // absolute URL or mailto:
+    if(shippedInPackage(target))return whole; // the target ships in this package
+    const repoPath=relative(root,resolve(dirname(guidePath),target)).replaceAll('\\','/');
+    if(!existsSync(join(root,repoPath)))return whole; // already broken upstream; leave it visible
+    unshipped.push(repoPath);
+    return `${label} (\`${repoPath}\`)`;
    });
+   if(unshipped.length)guide+=`\n\n## Repository documents not shipped in this package\n\n`+
+    `This guide is generated from \`docs/developer-guide.md\` in the ZARC-Studio repository. `+
+    `The ${unshipped.length} document references rewritten above (${unshipped.map(p=>`\`${p}\``).join(', ')}) `+
+    `are not part of this SDK package. They are named by their path in that repository, which holds the canonical copy.\n`;
    writeFileSync(join(packageDir,'DEVELOPER-GUIDE.md'),guide);
  const manifest={
   schema:1,product:'zarc-studio-sdk',version:pkg.version,revision:rev,
