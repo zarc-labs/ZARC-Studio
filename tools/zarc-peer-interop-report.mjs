@@ -37,7 +37,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {INTEROP_SCHEMA,resolveZarcRoot,pythonVersion,runSharedMemoryMailboxPeer,runMdfReaderCheck,ZARC_PYTHONPATH} from '../lab/demo-runtime-interop.mjs';
 
 export const REPORT_SCHEMA=INTEROP_SCHEMA;
-export const REPO_ROOT=resolve(dirname(fileURLToPath(new URL('.',import.meta.url))),'..');
+export const REPO_ROOT=resolve(join(fileURLToPath(new URL('.',import.meta.url)),'..'));
 export const MDF_FIXTURE='examples/measurement-mdf-fixture.json';
 export const PINNED_MDF_PACKAGES=Object.freeze({asammdf:'8.8.35',mdfreader:'4.8.1'});
 // All-zero placeholder revision: the newer ZARC estate explicitly maps the
