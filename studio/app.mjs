@@ -143,7 +143,7 @@ function renderQuickContext(){
  const items=quickHelp[page].map(key=>text('li',t(key)));
  // The assistant workspace routes its guidance through the shared catalog.
  if(page==='assistant'){
-  for(const key of ['assistantQuickDisabled','assistantQuickPreview','assistantQuickReview'])items.push(text('li',t(key)));
+  items.push(text('li',t('assistantQuickDisabled')),text('li',t('assistantQuickPreview')),text('li',t('assistantQuickReview')));
  }
  root.replaceChildren(...items);
 }
