@@ -112,6 +112,66 @@ test('a stale record bound to other revisions does not authorize the change',()=
  assert.match(result.findings[0].message,/stale record does not authorize/);
 });
 
+/* The change-commit binding. Measured reason it must exist (docs section 10): on a push run
+   the evaluated head IS the commit carrying the record, and a record cannot contain its own
+   commit SHA, so an approval written after the change could never bind the range. These
+   fixtures are synthetic 40-hex values, not real revisions. */
+const CHG='d'.repeat(40),CHG_PARENT='e'.repeat(40);
+const BINDINGS={'schemas/x.json':{commit:CHG,parent:CHG_PARENT}};
+const evaluateBound=(records,bindings=BINDINGS)=>evaluateChange({changes:['schemas/x.json'],
+ records:records.map((body,index)=>({file:'record-'+index+'.json',value:body})),
+ baseSha:BASE,headSha:HEAD,bindings,codeownersText:'# owner\n'});
+
+test('a record bound to the commit that made the change satisfies the gate',()=>{
+ const result=evaluateBound([record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG})]);
+ assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
+ assert.deepEqual(codes(result),[]);
+ // The report names the authoring commit so an approver binds a real SHA, not a guess.
+ assert.match(formatReport(result,{directory:'d',directoryMissing:false}),
+  /author   schemas\/x\.json <- commit d{40} \(parent e{40}\)/);
+});
+
+test('a record bound to a superseded change commit is refused, not reused',()=>{
+ // A later commit touched the path, so the recorded delta is no longer the current one.
+ const result=evaluateBound([record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG})],
+  {'schemas/x.json':{commit:'f'.repeat(40),parent:CHG}});
+ assert.equal(result.verdict,'FAIL');
+ assert.ok(codes(result).includes('APPROVAL_REVISION_MISMATCH'),JSON.stringify(result.findings));
+ assert.ok(codes(result).includes('APPROVAL_RECORD_MISSING'),JSON.stringify(result.findings));
+});
+
+test('change binding does not let one record cover a different sensitive path',()=>{
+ const result=evaluateChange({changes:['schemas/x.json','contracts/y.json'],
+  records:[{file:'r.json',value:record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG})}],
+  baseSha:BASE,headSha:HEAD,bindings:BINDINGS,codeownersText:'# owner\n'});
+ assert.equal(result.verdict,'FAIL');
+ assert.deepEqual(result.findings.filter(f=>f.code==='APPROVAL_RECORD_MISSING').map(f=>f.path),
+  ['contracts/y.json']);
+});
+
+test('a DELEGATED_AGENT record bound to the change commit still cannot pass',()=>{
+ const agent=record({authority:'DELEGATED_AGENT',ownerHandle:undefined,decidedAt:undefined,
+  evidenceRef:undefined,provenanceToken:'DELEGATED_AGENT_FIX_2026-12-18',humanReview:false,
+  paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG});
+ const result=evaluateBound([agent]);
+ assert.equal(result.verdict,'FAIL');
+ assert.deepEqual(codes(result),['OWNER_APPROVAL_OUTSTANDING']);
+ assert.equal(result.records[0].satisfiesGate,false);
+});
+
+/* The pure tests above cannot see the call site: if run() stopped passing bindings, every
+   unit test would stay green while the gate went unsatisfiable again. This pins the wiring in
+   the same source-shape style the workflow consolidation tests use. */
+test('run passes the computed change bindings into the evaluation',()=>{
+ const source=readFileSync(fileURLToPath(new URL('../tools/dependency-change-gate.mjs',import.meta.url)),'utf8');
+ assert.match(source,/evaluateChange\(\{changes,records:loaded\.records,codeownersText,baseSha,headSha,bindings\}\)/);
+ assert.match(source,/bindings=changeBindings\(\{base:options\.base,head:options\.head,paths:sensitive,cwd:root\}\)/);
+ // A degenerate range must be refused as "did not evaluate", never reported as a pass.
+ assert.match(source,/if\(baseSha&&baseSha===headSha\)\{[\s\S]{0,400}?return 2;/);
+ assert.match(source,/An empty range is not a pass/);
+ assert.doesNotMatch(source,/if\(baseSha&&baseSha===headSha\)\{[\s\S]{0,400}?return 0;/);
+});
+
 test('record hygiene rejects unknown authority, non-approving decisions and off-scope paths',()=>{
  assert.ok(validateRecord(record({authority:'BOT'})).problems.some(p=>/Unknown authority/.test(p)));
  assert.ok(validateRecord(record({decision:'REJECTED'})).problems.some(p=>/does not authorize/.test(p)));
