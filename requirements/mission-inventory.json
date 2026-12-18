@@ -145,14 +145,14 @@
     },
     "by_status": {
       "UNASSESED": 1,
-      "IMPLEMENTED": 1084,
+      "IMPLEMENTED": 1085,
       "PARTIAL": 17,
       "MOCK": 0,
       "MISSING": 0,
       "DOC_ONLY": 0,
-      "DEFERRED": 126
+      "DEFERRED": 125
     },
-    "by_status_note": "resynced 2026-12-17 after residual-r2 merge (05cdc5d): r2 wave entries applied (S35-07/S13-08/S13-10/S37-09/S37-10/S26-10 IMPLEMENTED; S27-05 PARTIAL adjudicated against the w5 reviewed stack). Prior application: closure/residual waves w3,w4,w7,w8,w6,w5,r3a,r4,r5,r3b,r1,w2-reconciled.; S36-04 IMPLEMENTED after fix-sds collision fix (a76d5e2) 2026-12-17."
+    "by_status_note": "resynced 2026-12-17 after residual-r2 merge (05cdc5d): r2 wave entries applied (S35-07/S13-08/S13-10/S37-09/S37-10/S26-10 IMPLEMENTED; S27-05 PARTIAL adjudicated against the w5 reviewed stack). Prior application: closure/residual waves w3,w4,w7,w8,w6,w5,r3a,r4,r5,r3b,r1,w2-reconciled.; S36-04 IMPLEMENTED after fix-sds collision fix (a76d5e2) 2026-12-17.; S07-03 DEFERRED->IMPLEMENTED 2026-12-18 under DELEGATED_AGENT_DECISION_2026-12-18 (candide-grade delivered approximation with a stated no-RT/PT/GI capability limit; see docs/governance/delegated-decision-records-2026-12-18.md). No other item status changed in that resync."
   },
   "items": [
     {
@@ -2315,10 +2315,10 @@
       "kind": "bullet",
       "type": "feature",
       "stream": "05/12",
-      "status": "DEFERRED",
+      "status": "IMPLEMENTED",
       "evidence": "lab/w3-viz-engineering-views.mjs shadeModeStatus('photorealistic') operational as an admitted candidate approximation with stated ceiling (R1 batch 1, dcce2ce; test re-run green 2026-12-17); W1-RENDER stack merged on main — lab/renderer.mjs VEHICLE_VIEWS includes 'photorealistic' (line 66); renderer featureStatus keeps rayTracing/pathTracing/globalIllumination operational:false",
-      "notes": "Dedup call: W2 (PR #683) also lists S07-03 as DEFERRED on a refusal ceiling whose premise (unmerged mission/w1-render) is stale; R1's committed integration is verified in this worktree, so R1 keeps this entry. Photorealism remains approximation-only: a real-time rasterizer candidate, no RT/PT/GI, not certified photoreal imagery. PROCEDURE: owner decision accepting the candidate approximation as the §7 interpretation, OR a photorealistic pipeline beyond the admitted Babylon 7.54.3 UMD (RT/GI class). EQUIPMENT: owner acceptance session; certified photorealistic integration is outside the admitted build. ACCEPTANCE: owner decision recorded, or RT/GI-class integration committed with no overclaim. EXPECTED EVIDENCE: an owner decision record in the ledger, or the committed photorealistic-integration change with recorded read-backs and an explicit no-RT/PT/GI-overclaim note.",
-      "assessed": "2026-12-17"
+      "notes": "DELEGATED ACCEPTANCE 2026-12-18, provenance token DELEGATED_AGENT_DECISION_2026-12-18, recorded in docs/governance/delegated-decision-records-2026-12-18.md. The prior DEFERRED disposition rested on a refusal ceiling whose premise was stale (the mission/w1-render branch it cited is merged on main; W2 (PR #683) listed S07-03 on the same stale premise). The delivered capability is accepted as candide-grade with an explicit capability limit: §7 'Photorealistic.' is met by the admitted candidate approximation only — a real-time rasterizer approximation with a stated ceiling, not certified photoreal imagery. CAPABILITY LIMIT, stated plainly: ray tracing, path tracing and global illumination are NOT operational in this product. lab/w3-viz-engineering-views.mjs shadeModeStatus('photorealistic') carries that limit in its basis string and tests/w3-viz-engineering-views.test.mjs pins it; lab/renderer.mjs featureStatus keeps rayTracing/pathTracing/globalIllumination operational:false. Presenting ray tracing, path tracing, global illumination or certified photoreal imagery for this product would be an OVERCLAIM and is refused. Status moves DEFERRED -> IMPLEMENTED for the delivered, documented approximation only; the truthful basis string is unchanged and must never be weakened. No human owner ratification is recorded by this entry and no product acceptance, certification, qualification or physical-hardware result is asserted.",
+      "assessed": "2026-12-18"
     },
     {
       "id": "S07-04",

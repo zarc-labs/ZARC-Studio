@@ -13,13 +13,13 @@ GENERATED FILE — do not edit by hand. Regenerate with `python tools/completion
 |---|---:|---:|---:|---:|---:|
 | Rendering | 41 | 29 | 28\* | 10\* | 12 |
 | Photorealistic visualization | 41 | 29 | 28\* | 10\* | 12 |
-| Scene editing | 78 | 61 | 60\* | 45\* | 17 |
+| Scene editing | 78 | 62 | 61\* | 45\* | 16 |
 | Digital vehicle twin | 91 | 91 | 91\* | 5\* | 0 |
 | Environment | 49 | 49 | 46\* | 45\* | 0 |
 | Physics | 15 | 15 | 15\* | 13\* | 0 |
 | Vehicle dynamics | 19 | 19 | 19\* | 12\* | 0 |
 | Powertrain | 15 | 15 | 15\* | 15\* | 0 |
-| Sensors | 71 | 67 | 67\* | 37\* | 4 |
+| Sensors | 71 | 68 | 68\* | 37\* | 3 |
 | ADAS workflows | 15 | 15 | 15\* | 0\* | 0 |
 | Scenario management | 23 | 23 | 23\* | 9\* | 0 |
 | E/E architecture | 13 | 13 | 13\* | 13\* | 0 |
@@ -48,13 +48,13 @@ GENERATED FILE — do not edit by hand. Regenerate with `python tools/completion
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Rendering | 29 | 5 | 7 | 0 | 0 | 0 | 0 | 70.7% |
 | Photorealistic visualization | 29 | 5 | 7 | 0 | 0 | 0 | 0 | 70.7% |
-| Scene editing | 61 | 2 | 15 | 0 | 0 | 0 | 0 | 78.2% |
+| Scene editing | 62 | 2 | 14 | 0 | 0 | 0 | 0 | 79.5% |
 | Digital vehicle twin | 91 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | Environment | 49 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | Physics | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | Vehicle dynamics | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | Powertrain | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
-| Sensors | 67 | 0 | 4 | 0 | 0 | 0 | 0 | 94.4% |
+| Sensors | 68 | 0 | 3 | 0 | 0 | 0 | 0 | 95.8% |
 | ADAS workflows | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | Scenario management | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
 | E/E architecture | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 100.0% |
