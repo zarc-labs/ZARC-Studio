@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+name: Projection preflight diagnostic (temporary)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Provision the pinned optional MDF reader packages
+        run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
+      - name: Show the interpreter and environment the preflight actually sees
+        run: |
+          set -uo pipefail
+          node -v; python -V; command -v python; command -v node
+          echo "--- relevant env keys ---"
+          env | grep -Ei '^(PY|PYTHON|VIRTUAL|CONDA|TMP|TEMP|LC_|LANG|PATH=)' | sed 's/^\(PATH=\).*/\1<elided>/' | sort
+          echo "--- installed packages ---"
+          python -m pip list 2>/dev/null | grep -Ei 'asammdf|mdfreader|numpy|canonical|nuitka' || true
+      - name: Direct shell projection preflight (relative and absolute argv)
+        run: |
+          set -uo pipefail
+          echo "=== relative argv ==="
+          env PYTHONPATH= python tools/measurement_mdf.py check examples/measurement-mdf-fixture.json
+          echo "relative exit=$?"
+          echo "=== absolute argv ==="
+          env PYTHONPATH= python "$GITHUB_WORKSPACE/tools/measurement_mdf.py" check "$GITHUB_WORKSPACE/examples/measurement-mdf-fixture.json"
+          echo "absolute exit=$?"
+      - name: Node-spawned projection preflight exactly as runMdfReaderCheck does
+        run: |
+          set -uo pipefail
+          cat > "$RUNNER_TEMP/proj-diag.mjs" <<'DIAG'
+          import {spawnSync} from 'node:child_process';
+          import {resolve} from 'node:path';
+          const root=resolve('.');
+          const rel=['tools/measurement_mdf.py','check','examples/measurement-mdf-fixture.json'];
+          const abs=[resolve('tools/measurement_mdf.py'),'check',resolve('examples/measurement-mdf-fixture.json')];
+          for(const [label,argv] of [['relative',rel],['absolute',abs]]){
+            const r=spawnSync('python',argv,{cwd:root,env:{...process.env,PYTHONPATH:''},timeout:60000,encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true});
+            console.log(`### ${label}: status=${r.status} signal=${r.signal} error=${r.error?r.error.message:'none'}`);
+            console.log(`stdout head: ${(r.stdout||'').slice(0,300).replace(/\n/g,' | ')}`);
+            console.log(`stderr >>>\n${(r.stderr||'').slice(0,4000)}`);
+          }
+          DIAG
+          node "$RUNNER_TEMP/proj-diag.mjs"
