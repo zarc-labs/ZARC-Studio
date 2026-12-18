@@ -15,7 +15,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 122 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 123 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
 | test | 452 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
@@ -403,6 +403,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-archive.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-inspect.mjs
 - `tools/measurement-inspect.mjs` imports: lab/measurement.mjs
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
+- `tools/module-usage.mjs` imports: none
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
 - `tools/oaif-conformance-hook.mjs` imports: none
 - `tools/oaif-consume.mjs` imports: tools/oaif-consumer-source.mjs

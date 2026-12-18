@@ -296,3 +296,20 @@ The graph facts and counts (428 production modules; 179 candidates; 48+126+5; 0 
 - Reviewer / approver / review_date: NOT RUN. This record carries no review disposition; independent review remains outstanding.
 
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-18`.
+
+## Update — 2026-12-18 (later): the scratch graph tooling is now committed
+
+The Method note above was accurate at its revision: the module graph for this audit was built with
+scratch tooling on `wave3/module-usage-inventory`, which then carried no unique commits and left the
+tool uncommitted. That tooling is now tracked as **`tools/module-usage.mjs`**, so the counts in this
+record are reproducible by executing the same code rather than by re-deriving the method from prose:
+
+```sh
+node tools/module-usage.mjs --out build/module-usage.json
+```
+
+`--repo-root` overrides the checkout for worktree use. The scanner walks tracked `.mjs` modules under
+`lab/`, `services/` and `cli/`, records which modules import each one by a static relative specifier,
+and adds non-import references from `package.json` and `.github/workflows/*.yml` — the same edge model
+described above, including the `sdk/` mirror exclusion. Landing the tool changes no finding,
+classification or disposition in this record.
