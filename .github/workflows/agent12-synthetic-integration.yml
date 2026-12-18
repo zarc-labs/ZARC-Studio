@@ -27,3 +27,4 @@ jobs:
           name: agent12-synthetic-integration-tap
           path: ${{ runner.temp }}/agent12-synthetic-integration.tap
           if-no-files-found: error
+          retention-days: 14

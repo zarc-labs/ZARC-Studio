@@ -49,3 +49,4 @@ jobs:
             ${{ runner.temp }}/native-run.json
             ${{ runner.temp }}/native-artifact.json
           if-no-files-found: warn
+          retention-days: 14

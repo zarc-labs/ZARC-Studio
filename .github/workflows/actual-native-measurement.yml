@@ -46,3 +46,4 @@ jobs:
             ${{ runner.temp }}/native-measurement
             ${{ runner.temp }}/native-measurement.tap
           if-no-files-found: error
+          retention-days: 14
