@@ -33,6 +33,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Measured on 2026-12-18: of the 27 checkout steps in .github/workflows this was the only
+          # one that kept the job credential, and the job needs no write access at all.
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
@@ -68,12 +72,17 @@ jobs:
           cat "$RUNNER_TEMP/release-meta/distribution-SHA256SUMS.txt"
       - name: Reproduce the distribution from the published tag
         if: inputs.tag != ''
+        env:
+          # Never interpolated into the script: a workflow_dispatch input is an untrusted string as
+          # far as the shell is concerned, whatever the access level behind it.
+          TAG: ${{ inputs.tag }}
         run: |
-          git clone --depth 1 --branch "${{ inputs.tag }}" \
+          set -euo pipefail
+          git clone --depth 1 --branch "$TAG" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$RUNNER_TEMP/reproduce"
           TAGGED=$(git -C "$RUNNER_TEMP/reproduce" rev-parse HEAD)
           BUILT=$(cat "$RUNNER_TEMP/release-meta/BUILD_SHA")
-          echo "tag ${{ inputs.tag }} resolves to $TAGGED; distribution built from $BUILT"
+          echo "tag $TAG resolves to $TAGGED; distribution built from $BUILT"
           test "$TAGGED" = "$BUILT"
           (cd "$RUNNER_TEMP/reproduce" && npm ci --no-audit --no-fund && npm run package && npm run package:verify)
           norm() { while read -r sha path; do printf '%s  %s\n' "$sha" "$(basename "$path")"; done; }
@@ -85,7 +94,7 @@ jobs:
             echo "This fails the release reproduction claim. It is never repaired by re-pinning a digest."
             exit 1
           fi
-          echo "byte-identical reproduction from tag ${{ inputs.tag }}"
+          echo "byte-identical reproduction from tag $TAG"
       - name: Upload release distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -101,15 +110,18 @@ jobs:
           retention-days: 90
           if-no-files-found: error
       - name: Summarise the release posture
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
+          set -euo pipefail
           {
             echo "## Release distribution"
             echo
             echo "- Built on GitHub Actions from revision $(cat "$RUNNER_TEMP/release-meta/BUILD_SHA")"
             echo "- Version declared by package.json: $(cat "$RUNNER_TEMP/release-meta/VERSION")"
             echo "- Artifact digests: studio-release-metadata/distribution-SHA256SUMS.txt"
-            if [ -n "${{ inputs.tag }}" ]; then
-              echo "- Reproduction: tag ${{ inputs.tag }} rebuilt in this job and compared byte-for-byte."
+            if [ -n "$TAG" ]; then
+              echo "- Reproduction: tag $TAG rebuilt in this job and compared byte-for-byte."
               echo "- A mismatch fails this job; it is never repaired by re-pinning a digest."
             else
               echo "- Reproduction: NOT RUN. No tag input was supplied."

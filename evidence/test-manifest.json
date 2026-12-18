@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 462,
- "testCount": 3010,
+ "testCount": 3011,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -512,11 +512,12 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 5400,
-   "sha256": "42c7c6abc731627fd037d332dc92203fa15db5949c6fcb1ebd49160bd49f6cc0",
+   "bytes": 7219,
+   "sha256": "1ff392b029a8ea4a1469b6a702daa8278543e9fb87a64dbe4e151c1571a07e83",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
-    "consolidation retains manual linked execution and scopes deployment to main"
+    "consolidation retains manual linked execution and scopes deployment to main",
+    "every checkout step in every workflow drops the job credential"
    ]
   },
   {
