@@ -142,15 +142,15 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "docs/feature-status.md": "139fcd615fe48d61f96758025da76e819529d13a189addf4020ff9041896a2e1"
+          "docs/feature-status.md": "6d15dbcdb07717179c0288c9545c32cf685385101695214b2faf6b27254042b6"
         },
-        "tree": "57a5c5cb434072389095d9921086c33fc506b550d90173b8e73e3fb9715e3efe"
+        "tree": "bc62f1d12c6af58f0c8307e319d314f4f684ef962c2fa2740b5a558bf03beec4"
       },
       "environment": "Node v26.13.0, Python 3.14.10, Windows 26H2",
       "input": "Review of the feature catalog against test evidence after the W1-RECONCILE honesty reconciliation of 2026-12-16, which corrected the internal-evidence count in docs/feature-status.md from a stale 26-of-71 snapshot figure to the 9 requirements (6 INTERNAL TEST, 3 INTERNAL REVIEW; 62 NOT RUN) recorded in requirements/trace.json",
       "expected": "Every catalog entry carries a label distinguishing planned, prototype, verified and released states and maps to a test or an explicit non-claim",
       "actual": "All catalog rows carry one of Planned, Prototype, Verified, Released or Retired; no row claims Verified or Released; the register row now cites the trace.json evidence breakdown verbatim and the physical-adapter row states that SIL/MIL/HIL exist only as read-only declarative descriptors",
-      "limitations": "The review was performed by the same agent that wrote the catalog and the corrected figure; there is no independent reviewer and no usability study of the labels. The corrected figure was recomputed directly from requirements/trace.json, not transcribed. The prior record (file digest 09b702f521541ce6f092b29501ab9c72e5eb5b0ed8de4ab66d3c0ef05d0a8905) is preserved in Git history before the W1-RECONCILE correction commit.",
+      "limitations": "The review was performed by the same agent that wrote the catalog and the corrected figure; there is no independent reviewer and no usability study of the labels. The corrected figure was recomputed directly from requirements/trace.json, not transcribed. The prior record (file digest 09b702f521541ce6f092b29501ab9c72e5eb5b0ed8de4ab66d3c0ef05d0a8905) is preserved in Git history before the W1-RECONCILE correction commit. Dated re-pin 2026-12-18 (DELEGATED_AGENT_RELEASE_2026-12-18): the source digest above was advanced to 6d15dbcdb07717179c0288c9545c32cf685385101695214b2faf6b27254042b6 because publishing v1.0.0 made the release-status rows of that catalog false as written, so the file now describes a source-only unsigned distribution instead of 'no release channel, package or signed artifact'. No review was performed on 2026-12-18 and none is claimed by this re-pin; the 'actual' statement above was re-read against the new bytes and still measures true because the edited rows carry the Prototype label and no row claims Verified or Released. Requirement disposition, method and state are unchanged.",
       "reviewer": "coding agent (internal, advisory; not an independent reviewer)",
       "timestamp": "2026-12-16T15:44:46Z"
     },
