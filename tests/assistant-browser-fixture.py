@@ -22,12 +22,15 @@ def run():
         page.set_content(HTML)
         # No navigation or network access: actual module source is loaded from
         # local in-memory URLs. Only the relative import specifiers are rebound.
-        page.evaluate('''async ({policy, context, engineering, ui}) => {
+        page.evaluate('''async ({policy, context, engineering, i18n, catalogs, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
-            const p=url(policy),e=url(engineering),c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
+            const p=url(policy),e=url(engineering),k=url(catalogs);
+            const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
+            const l=url(i18n.replace("'./i18n-catalogs.mjs'",JSON.stringify(k)));
             const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))
               .replace("'../core/assistant-context.mjs'",JSON.stringify(c))
-              .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e)));
+              .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e))
+              .replace("'./i18n.mjs'",JSON.stringify(l)));
             try{
                 const {mountAssistant}=await import(u);
                 window.fixture={scope:'fixture:1',source:'int value=1;',notes:'review'};
@@ -38,10 +41,11 @@ def run():
                     configuration:{canApply:()=>false,canRollback:()=>false},
                     getContext:kinds=>kinds.flatMap(k=>k==='source'?[item(k,'source:1',fixture.source)]:k==='notes'?[item(k,'notes',fixture.notes)]:[])
                 });
-            }finally{for(const v of [u,c,e,p])URL.revokeObjectURL(v);}
+            }finally{for(const v of [u,l,c,e,p,k])URL.revokeObjectURL(v);}
         }''', {key:(ROOT / path).read_text(encoding='utf-8') for key,path in {
             'policy':'core/assistant-policy.mjs','context':'core/assistant-context.mjs',
-            'engineering':'core/assistant-engineering.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
+            'engineering':'core/assistant-engineering.mjs','i18n':'studio/i18n.mjs',
+            'catalogs':'studio/i18n-catalogs.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
         button = lambda name: page.get_by_role('button', name=name, exact=True)
         label = lambda name: page.get_by_label(name, exact=True)
         prepare, send = button('Preview selected context'), button('Approve preview and run')
