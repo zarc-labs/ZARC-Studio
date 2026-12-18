@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 453,
- "testCount": 2914,
+ "testCount": 2915,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1672,12 +1672,13 @@
   },
   {
    "file": "tests/demo-comms-ipc.test.mjs",
-   "bytes": 2487,
-   "sha256": "3354126b513ff1ab0a82bcbc552e766307f51b6f666bf1b06e0e42256d8a4365",
+   "bytes": 2880,
+   "sha256": "33826dc1cd1b9b59bcfdbdbf73ffba8e007cf5299b8bd29b122c74eb29d74c6b",
    "titles": [
     "endpoint paths follow the host platform",
     "length-prefixed message framing round-trips batches",
-    "two clients relay through the same OS IPC object"
+    "two clients relay through the same OS IPC object",
+    "automatic exchanges do not share endpoints during concurrent runs"
    ]
   },
   {

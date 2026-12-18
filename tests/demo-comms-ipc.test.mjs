@@ -35,7 +35,7 @@ test('length-prefixed message framing round-trips batches', () => {
 
 test('two clients relay through the same OS IPC object', async () => {
   const messages = [new TextEncoder().encode('zarc demo ws2 ipc message one'), new Uint8Array([0xde, 0xad])];
-  const result = await runIpcExchange({messages, endpointName: 'zarc-demo-ws2-test'});
+  const result = await runIpcExchange({messages});
   assert.equal(result.schema, SCHEMA);
   assert.equal(result.label, TRANSPORT_LABEL);
   assert.equal(result.basis, BASIS);
@@ -45,4 +45,14 @@ test('two clients relay through the same OS IPC object', async () => {
   assert.equal(result.results.every(r => r.identical), true);
   assert.equal(result.results.some(r => r.client === 'B'), true, 'second-client relay proof required');
   assert.equal(result.acceptance, 'NOT RUN');
+});
+
+test('automatic exchanges do not share endpoints during concurrent runs', async () => {
+  const messages = [new Uint8Array([1, 2, 3])];
+  const results = await Promise.all(Array.from({length: 4}, () => runIpcExchange({messages})));
+  for (const result of results) {
+    assert.equal(result.messageCount, 1);
+    assert.ok(result.results.every(entry => entry.identical));
+    assert.equal(result.acceptance, 'NOT RUN');
+  }
 });
