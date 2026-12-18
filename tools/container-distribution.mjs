@@ -13,7 +13,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {basename,join,resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
 const check=(ok,message)=>{if(!ok)throw Error(message);};
@@ -93,7 +93,7 @@ export function attemptBuild({definition,root,docker='docker',timeoutMs=300000})
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  try{
   const [command,...rest]=process.argv.slice(2);
-  const repoRoot=resolve(new URL('..',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1'));
+  const repoRoot=resolve(fileURLToPath(new URL('..',import.meta.url)));
   const values=parseArgs({args:rest,allowPositional:false,options:{
    root:{type:'string'},zip:{type:'string'},revision:{type:'string'},definition:{type:'string'},
    out:{type:'string'},docker:{type:'string'}}}).values;
