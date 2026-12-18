@@ -39,7 +39,7 @@ jobs:
           node --test tests/measurement.test.mjs | tee "$RUNNER_TEMP/measurement.tap"
           grep -E '^ok [0-9]+ - actual retained authorized Renode evidence converts without timestamp or signal invention$' "$RUNNER_TEMP/measurement.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/measurement.tap"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: renode-measurement-exchange

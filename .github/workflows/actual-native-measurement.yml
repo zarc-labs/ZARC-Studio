@@ -38,7 +38,7 @@ jobs:
           ZARC_RUNTIME_EVIDENCE="$RUNNER_TEMP/native-measurement" node --test --test-reporter=tap tests/runtime-native-measurement.test.mjs | tee "$RUNNER_TEMP/native-measurement.tap"
           grep -Eq '^ok [0-9]+ - actual native queue measurement preserves logical timestamp and evidence identity$' "$RUNNER_TEMP/native-measurement.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/native-measurement.tap"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: native-measurement-evidence
