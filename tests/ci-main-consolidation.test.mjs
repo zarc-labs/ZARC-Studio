@@ -55,6 +55,10 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  const read=name=>readFileSync(join(workflowDir,name),'utf8');
  const caller=read(main),linked=read('linked-unit-campaign.yml'),site=read('public-information-site.yml');
  assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
+ assert.match(caller,/STRUCTURAL_PASS; upstream selectors NOT_RUN \(execute:false\)/);
+ assert.match(caller,/GITHUB_STEP_SUMMARY/);
+ assert.match(caller,/if len\(results\) != 21/);
+ assert.match(caller,/result\.get\("result"\) != "success"/);
  assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
  assert.match(site,/if: github\.ref == 'refs\/heads\/main' && needs\.validate\.outputs\.publish == 'true'/);
  assert.match(site,/git diff --quiet "\$BEFORE" "\$AFTER" -- public-site \.github\/workflows\/public-information-site\.yml/);
