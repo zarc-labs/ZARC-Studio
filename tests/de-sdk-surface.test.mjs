@@ -159,3 +159,35 @@ test('committed sdk manifest revision is an ancestor of HEAD',()=>{
  const ancestor=spawnSync('git',['-C',ROOT,'merge-base','--is-ancestor',manifest.revision,'HEAD'],{encoding:'utf8'});
  assert.equal(ancestor.status,0,`sdk manifest revision ${manifest.revision.slice(0,12)} is not an ancestor of HEAD — sdk/ was generated from an unrelated revision: ${(ancestor.stderr??'').trim()}`);
 });
+
+// L5: the manifest header calls the package deterministic, and sdk-manifest.json
+// is digest-audited package CONTENT, so it must not carry the run clock. Two
+// builds of the same tree on any day produce identical bytes; the calendar stamp
+// is the commit date of the pinned revision, and the instant of THIS build is
+// reported only on stdout, outside the package.
+test('sdk-manifest.json is byte-reproducible for the same input tree',()=>{
+ const dirA=mkdtempSync(join(tmpdir(),'de-sdk-repro-a-'));
+ const dirB=mkdtempSync(join(tmpdir(),'de-sdk-repro-b-'));
+ try{
+  const summaryA=buildInto(dirA);
+  const summaryB=buildInto(dirB);
+  const manifestA=readFileSync(join(dirA,'sdk-manifest.json'),'utf8');
+  const manifestB=readFileSync(join(dirB,'sdk-manifest.json'),'utf8');
+  assert.equal(manifestA,manifestB,
+   'two SDK builds of the same tree produced different manifests; a run-clock value has entered package content');
+  const manifest=JSON.parse(manifestA);
+  assert.match(manifest.generated,/^\d{4}-\d{2}-\d{2}$/,'manifest.generated must be an ISO calendar date');
+  const commitDate=spawnSync('git',['-C',ROOT,'show','-s','--format=%cI',manifest.revision],{encoding:'utf8'});
+  assert.equal(commitDate.status,0,`git has no commit date for ${manifest.revision}`);
+  assert.equal(manifest.generated,commitDate.stdout.trim().slice(0,10),
+   'manifest.generated must be the commit date of the pinned revision, never the build date');
+  assert.ok(!manifestA.includes('buildInstant'),
+   'the build instant must not enter digest-audited package content; it belongs to the stdout summary');
+  assert.match(summaryA.buildInstant,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/,
+   'the tool must still report this build instant on stdout for the audit trail');
+  assert.equal(summaryA.generated,manifest.generated);
+ }finally{
+  rmSync(dirA,{recursive:true,force:true});
+  rmSync(dirB,{recursive:true,force:true});
+ }
+});

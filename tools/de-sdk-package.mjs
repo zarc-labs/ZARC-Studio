@@ -6,7 +6,18 @@
    relative-import closure it needs, a manifest pinning version, revision,
    per-module exported symbols and per-file digests, and the developer guide.
    Nothing is published, signed or qualified here: the SDK is the repository's
-   development base packaged for reuse, and the manifest says so. */
+   development base packaged for reuse, and the manifest says so.
+
+   DETERMINISM: sdk-manifest.json is package CONTENT and is the file every
+   consumer reads its digests from, so it must be a pure function of the input
+   tree. That excludes any run clock: `generated` is the commit date of the
+   pinned revision (`git show -s --format=%cI <rev>`, the revision's own
+   timezone, never the host's), so the same revision rebuilds byte-for-byte on
+   any day. The build instant is still recorded for the audit trail, but only
+   where it is not digest-pinned: in the JSON summary this tool prints to
+   stdout, which CI captures in its job log and which the commit message of the
+   regeneration PR quotes. tests/de-sdk-surface.test.mjs forbids any extra file
+   inside the package directory, so no sidecar is written into the package. */
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,existsSync} from 'node:fs';
 import {join,resolve,dirname,relative,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -45,6 +56,13 @@ export async function buildSdk({root=ROOT,out}={}){
  const revision=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'});
  if(revision.status!==0)throw new Error('git revision unavailable');
  const rev=revision.stdout.trim();
+ // The manifest date is derived from the pinned revision, never from the clock.
+ // %cI is the commit date in strict ISO 8601 with the COMMITTER's own offset, so
+ // it does not move with the timezone or the wall clock of the build host.
+ const commitDate=spawnSync('git',['-C',root,'show','-s','--format=%cI',rev],{encoding:'utf8'});
+ if(commitDate.status!==0)throw new Error(`git commit date unavailable for ${rev}`);
+ const generated=(commitDate.stdout??'').trim().slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(generated))throw new Error(`git commit date for ${rev} is not an ISO calendar date: ${commitDate.stdout}`);
 
  const publicSeeds=[
   ...layerFiles(boundaries,'core',root),
@@ -134,7 +152,11 @@ export async function buildSdk({root=ROOT,out}={}){
    writeFileSync(join(packageDir,'DEVELOPER-GUIDE.md'),guide);
  const manifest={
   schema:1,product:'zarc-studio-sdk',version:pkg.version,revision:rev,
-  generated:new Date().toISOString().slice(0,10),
+  // `generated` is a property of the pinned revision, not of this run: see the
+  // determinism note in the file header. The build instant is reported on
+  // stdout only, because package content is digest-audited.
+  generated,
+  generatedFrom:`commit date of revision ${rev}; reproducible, not a build timestamp`,
   runtime:`node ${pkg.engines?.node??'>=20'}`,
   publicModules,
   internalFiles:files.filter(f=>!publicModules.some(p=>p.path===f.path)).map(f=>f.path),
@@ -148,7 +170,11 @@ export async function buildSdk({root=ROOT,out}={}){
   honestNote:`Packaged SDK of ZARC Studio ${pkg.version}. This package is not signed, not independently reviewed and not qualified; it makes no conformity or certification claim, and it packages the tracked source base at the recorded revision.`,
  };
  writeFileSync(join(packageDir,'sdk-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
- return {out,version:manifest.version,revision:rev,publicModules:publicModules.length,internalFiles:manifest.internalFiles.length,bareSpecifiers:manifest.bareSpecifiers};
+ return {out,version:manifest.version,revision:rev,generated:manifest.generated,
+  // Audit trail for THIS run, deliberately outside the package bytes: CI keeps
+  // it in the job log and the regeneration commit message quotes it.
+  buildInstant:new Date().toISOString(),
+  publicModules:publicModules.length,internalFiles:manifest.internalFiles.length,bareSpecifiers:manifest.bareSpecifiers};
 }
 
 async function main(){
