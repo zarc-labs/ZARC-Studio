@@ -54,12 +54,31 @@ test('exactly one automatic main workflow reaches every existing standalone veri
 test('consolidation retains manual linked execution and scopes deployment to main',()=>{
  const read=name=>readFileSync(join(workflowDir,name),'utf8');
  const caller=read(main),linked=read('linked-unit-campaign.yml'),site=read('public-information-site.yml');
+ const gate=read('dependency-change-gate.yml'),dist=read('release-distribution.yml');
  assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
  assert.match(caller,/STRUCTURAL_PASS; upstream selectors NOT_RUN \(execute:false\)/);
  assert.match(caller,/GITHUB_STEP_SUMMARY/);
- assert.match(caller,/if len\(results\) != 21/);
+ assert.match(caller,/if len\(results\) != 23/);
  assert.match(caller,/result\.get\("result"\) != "success"/);
  assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
+ // The owner-record gate executes inside the consolidated run so the promoted range is
+ // checked; the release leg stays reachable but inert, because a verification run must not
+ // publish anything. Both keep the manual dispatch route with execute defaulting to true.
+ assert.match(caller,/dependency-change-gate:\n    uses: .*dependency-change-gate\.yml\n    with:\n      execute: true/);
+ assert.match(caller,/OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked/);
+ assert.match(caller,/release-distribution:\n    uses: .*release-distribution\.yml\n    with:\n      execute: false/);
+ assert.match(caller,/STRUCTURAL_PASS; distribution build NOT_RUN \(execute:false\)/);
+ for(const [name,source] of [['dependency-change-gate.yml',gate],['release-distribution.yml',dist]]){
+  assert.match(source,/workflow_call:\n[\s\S]*?execute:\n[\s\S]*?default: false/,name);
+  assert.match(source,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/,name);
+  assert.match(source,/^ {2}(?:gate|build):$/m,name+' must gate its job on inputs.execute');
+  assert.match(source,/if: inputs\.execute/,name);
+ }
+ assert.match(dist,/- name: Reproduce the distribution from the published tag\n {8}if: inputs\.tag != ''/);
+ assert.match(dist,/Signatures: NOT RUN/);
+ assert.match(dist,/Product acceptance: NOT RUN/);
+ assert.match(dist,/uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7\.0\.2/);
+ assert.match(dist,/if-no-files-found: error/);
  assert.match(site,/if: github\.ref == 'refs\/heads\/main' && needs\.validate\.outputs\.publish == 'true'/);
  assert.match(site,/git diff --quiet "\$BEFORE" "\$AFTER" -- public-site \.github\/workflows\/public-information-site\.yml/);
  assert.match(caller,/actual-renode-measurement:\n[\s\S]*?actions: read/);

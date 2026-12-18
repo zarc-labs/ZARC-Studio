@@ -36,6 +36,13 @@ jobs:
     uses: ./.github/workflows/agent12-synthetic-integration.yml
   automotive-visualization:
     uses: ./.github/workflows/automotive-visualization.yml
+  # The promoted range is compared inside the called leg: on a push the inherited
+  # github.event.before is the previous main tip, so the sensitive-surface owner record
+  # check runs against the range that actually landed.
+  dependency-change-gate:
+    uses: ./.github/workflows/dependency-change-gate.yml
+    with:
+      execute: true
   lab-browser:
     uses: ./.github/workflows/lab-browser.yml
   linked-unit-campaign:
@@ -56,6 +63,13 @@ jobs:
       id-token: write
     with:
       publish: ${{ github.event_name == 'push' }}
+  # Reachability only: the distribution is built and reproduced on demand, never as a side
+  # effect of a verification run. Dispatch release-distribution.yml with execute: true, and a
+  # tag input, to build it and compare the rebuild byte-for-byte.
+  release-distribution:
+    uses: ./.github/workflows/release-distribution.yml
+    with:
+      execute: false
   replay-browser:
     uses: ./.github/workflows/replay-browser.yml
   runtime-bridge:
@@ -85,12 +99,14 @@ jobs:
       - actual-renode-measurement
       - agent12-synthetic-integration
       - automotive-visualization
+      - dependency-change-gate
       - lab-browser
       - linked-unit-campaign
       - measurement-mdf
       - native-grant
       - paired-native
       - public-information-site
+      - release-distribution
       - replay-browser
       - runtime-bridge
       - runtime-host-router
@@ -118,13 +134,17 @@ jobs:
               state = result.get("result", "missing")
               if name == "linked-unit-campaign":
                   scope = "STRUCTURAL_PASS; upstream selectors NOT_RUN (execute:false)" if state == "success" else "INCOMPLETE; upstream selectors NOT_RUN"
+              elif name == "release-distribution":
+                  scope = "STRUCTURAL_PASS; distribution build NOT_RUN (execute:false), dispatch release-distribution.yml to build it" if state == "success" else "INCOMPLETE; distribution NOT_RUN"
+              elif name == "dependency-change-gate":
+                  scope = "OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked; not a dependency, licence or security review" if state == "success" else "INCOMPLETE; owner-record presence not established"
               else:
                   scope = "WORKFLOW_SUCCESS; execution scope/counts are in the child artifacts" if state == "success" else "INCOMPLETE; no execution PASS inferred"
               lines.append(f"| {name} | {state} | {scope} |")
           lines.extend(["", "Workflow success does not approve imported requirements, normative interface admission or product acceptance. Product acceptance: NOT RUN."])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
-          if len(results) != 21:
+          if len(results) != 23:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success"}

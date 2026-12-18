@@ -1,15 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 # Standalone record-presence gate for the sensitive supply-path surfaces.
-# This repository has no pull_request CI by design, so the gate runs on push to the
-# integration branches and on demand. It reports the enforced outcome only: a passing
-# run means a valid OWNER approval record was present in the repository, not that any
-# dependency, licence or security review happened. See docs/dependency-change-gate.md.
+# This repository has no pull_request CI by design and tests/ci-main-consolidation.test.mjs
+# forbids a second automatically triggered workflow, so this leg runs inside the consolidated
+# main verification (main-verification-pilot.yml passes the promoted range) and on demand.
+# It reports the enforced outcome only: a passing run means a valid OWNER approval record was
+# present in the repository, not that any dependency, licence or security review happened.
+# See docs/dependency-change-gate.md.
 name: Dependency and contract change gate
 on:
-  push:
-    branches: [pre-main, main]
   workflow_call:
+    inputs:
+      base:
+        type: string
+        required: false
+        default: ''
+      head:
+        type: string
+        required: false
+        default: ''
+      execute:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       base:
@@ -20,6 +32,10 @@ on:
         description: Head ref to evaluate
         required: false
         default: HEAD
+      execute:
+        description: Evaluate the sensitive-surface range
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -27,6 +43,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
+    if: inputs.execute
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -41,9 +58,9 @@ jobs:
         id: refs
         timeout-minutes: 1
         env:
-          INPUT_BASE: ${{ github.event.inputs.base }}
+          INPUT_BASE: ${{ inputs.base }}
           PUSH_BEFORE: ${{ github.event.before }}
-          HEAD_REF: ${{ github.event.inputs.head || github.sha }}
+          HEAD_REF: ${{ inputs.head || github.sha }}
           ZERO_SHA: 0000000000000000000000000000000000000000
         run: |
           set -eu
