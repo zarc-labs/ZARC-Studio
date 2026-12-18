@@ -44,19 +44,38 @@ jobs:
           bwrap --unshare-pid --unshare-net --die-with-parent --bind / / --dev /dev --proc /proc -- /usr/bin/true
       - name: Require actual namespace and detached process cleanup
         run: python3 -B tests/test_runtime_bridge.py
+      - name: Restore the pinned firmware provisioning downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/zephyr-workspace
+            ${{ runner.temp }}/zephyr-sdk-downloads
+            ${{ runner.temp }}/renode.tar.gz
+            ~/.cache/pip
+          # Bound to the two immutable identities this step verifies: the approved Zephyr
+          # commit and the Renode release whose digest is re-checked on every path.
+          key: studio-zephyr-provisioning-v1-${{ runner.os }}-${{ runner.arch }}-zephyr-413b789deb391d3a-renode-1.17.1-ac94177678f0
       - name: Provision exact upstream Zephyr, SDK and Renode
         run: |
           set -euxo pipefail
           pip install west==1.4.0
-          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          # A restored tree is verified, never trusted: the exact-revision check below runs on
+          # every path, so the cache can only save the initial clone and the transfers.
+          if [ ! -d "$RUNNER_TEMP/zephyr-workspace/.west" ]; then
+            west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          fi
           cd "$RUNNER_TEMP/zephyr-workspace"
           bash "$ZARC_SOURCE/.github/scripts/verify-dependency-source.sh" zephyr 413b789deb391d3a37d06b463288a5fe765ee57e
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$ZARC_SOURCE/simulation/renode/install-sdk.sh"
+          # The installer sha256-verifies each tarball whether it is cached or downloaded; the
+          # variable only decides where it looks first.
+          ZARC_SDK_DOWNLOAD_CACHE="$RUNNER_TEMP/zephyr-sdk-downloads" bash "$ZARC_SOURCE/simulation/renode/install-sdk.sh"
           cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          if [ ! -f "$RUNNER_TEMP/renode.tar.gz" ]; then
+            curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          fi
           echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
           mkdir renode
           tar xf renode.tar.gz -C renode --strip-components=1
