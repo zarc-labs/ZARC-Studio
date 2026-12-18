@@ -1,0 +1,23 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-18-CONTRACTS-REVENDOR-23A8CEA1",
+  "paths": [
+    "contracts/integrity.json",
+    "contracts/zarc-interfaces/coverage-manifest.json",
+    "contracts/zarc-interfaces/engineering-exchange/delivery.json"
+  ],
+  "baseSha": "81cfe2b54c378b1ff9cf9738c0bd28f0de51ee63",
+  "headSha": "23a8cea1388480547703a6175e5f9b99bf705e89",
+  "scopeNote": "PR re-vendors the two ZARC shared contract files whose bytes ZARC moved on 2026-12-18 (coverage-manifest.json 34916 -> 41049 bytes, engineering-exchange/delivery.json 6547 -> 11498 bytes) and refreshes their pins plus contracts/integrity.json source_commit. Copies are byte-identical to ZARC 0818501a8aa2f6d12a183753824b22545d8ae3c3, proven by matching git blob SHAs 83d2d61e4bddd38c0507c2ea1118e6704e390a1a and e6876a652e92ff645422fe2dd63818316463c881. No dependency added, no runtime code changed, no validator semantics relaxed; schema_source_commit stays 923972b09ee1bc4521e9ac8781caed6195a28d1b.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-18",
+  "evidenceRef": "docs/governance/dependency-approval-2026-12-18.md",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-18",
+  "approvalBasis": "The same in-channel owner instruction transcribed for the scenario-schema record, quoted in the evidenceRef document: \"Drisya, code owner, is approving everything and continue and do all the needfull to prepare for release 1.0.0\", with OWNER records for this wave's contracts/ and schemas/ deltas to be authored using the @unlisted handle. evidenceRef section \"5. Addendum (2026-12-18): the contracts/ delta record\" names this change.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value; this record must not be read as naming a person who acted.",
+  "reviewAssertion": "None. This record transcribes an authorisation to proceed. It is not a code review, a dependency or licence assessment, a security assessment, a certification, an accreditation or a product acceptance. It does not establish that any human inspected the diff.",
+  "staleness": "Bound to 23a8cea1 and its parent 81cfe2b5, the commit that last modified each covered path in the promotion range. Any later commit touching contracts/integrity.json or either vendored file makes this record refuse itself (APPROVAL_REVISION_MISMATCH plus APPROVAL_RECORD_MISSING); re-measure with node tools/dependency-change-gate.mjs --base origin/main --head origin/pre-main and author a new record."
+}
