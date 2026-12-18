@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 448,
- "testCount": 2874,
+ "suiteCount": 449,
+ "testCount": 2875,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2468,6 +2468,14 @@
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
     "ratchet entries still correspond to real files"
+   ]
+  },
+  {
+   "file": "tests/i18n-usage.test.mjs",
+   "bytes": 1340,
+   "sha256": "d44066226b61a7b49168e0e8be71083190b2eaf244081311e030a4b0857412d7",
+   "titles": [
+    "every literal t(key) call site resolves in the English catalog"
    ]
   },
   {
