@@ -34,28 +34,61 @@ jobs:
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
       - name: Provision the pinned optional MDF reader packages (issue #696)
         run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
-      - name: Projection preflight spawn diagnostic (issue #696)
-        # Temporary, non-gating: reproduces the exact spawn runMdfReaderCheck uses
-        # and prints the raw stderr the evidence record deliberately digests, so the
-        # runner can say why the Studio projection preflight exits non-zero.
+      - name: A isolated replica of the library projection spawn
         run: |
-          cat > "$RUNNER_TEMP/projection-diagnostic.mjs" <<'DIAG'
+          set -uo pipefail
+          cat > "$RUNNER_TEMP/a.mjs" <<'DIAG'
           import {spawnSync} from 'node:child_process';
-          import {resolve} from 'node:path';
+          import {resolve,join} from 'node:path';
           const root=resolve('.');
-          const script=resolve('tools/measurement_mdf.py');
-          const fixture=resolve('examples/measurement-mdf-fixture.json');
-          const r=spawnSync('python',[script,'check',fixture],{cwd:root,env:{...process.env,PYTHONPATH:''},timeout:60000,encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true});
-          console.log('diagnostic only — status='+r.status+' error='+(r.error?r.error.message:'none'));
-          console.log('--- stdout head ---\n'+(r.stdout||'').slice(0,200));
-          console.log('--- raw stderr ---\n'+(r.stderr||''));
+          const t0=Date.now();
+          const r=spawnSync('python',[join(root,'tools','measurement_mdf.py'),'check',resolve('examples/measurement-mdf-fixture.json')],
+            {cwd:root,env:{...process.env,PYTHONPATH:''},timeout:60000,encoding:'utf8',maxBuffer:8*1024*1024,windowsHide:true});
+          console.log(`A status=${r.status} signal=${r.signal} err=${r.error?r.error.code+'/'+r.error.message:'none'} ms=${Date.now()-t0}`);
+          console.log(`A stdoutBytes=${(r.stdout||'').length} stderrBytes=${(r.stderr||'').length}`);
+          console.log('A stderr >>>\n'+(r.stderr||'').slice(0,3000));
           DIAG
-          node "$RUNNER_TEMP/projection-diagnostic.mjs" || true
-      - name: Execute ZARC peer interop report — mailbox + pinned MDF reader (issue #696)
+          node "$RUNNER_TEMP/a.mjs" || true
+      - name: B projection after the mailbox peer and export provisioning have run
         run: |
-          set -eu
+          set -uo pipefail
+          cat > "$RUNNER_TEMP/b.mjs" <<'DIAG'
+          import {resolve} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          const root=resolve('.');
+          const {runSharedMemoryMailboxPeer,runMdfReaderCheck}=await import(pathToFileURL(root+'/lab/demo-runtime-interop.mjs').href);
+          const {provisionMdfExport}=await import(pathToFileURL(root+'/tools/zarc-peer-interop-report.mjs').href);
+          const zarc=process.env.ZARC_SOURCE;
+          const t0=Date.now();
+          const mb=runSharedMemoryMailboxPeer({zarcRoot:zarc,python:'python'});
+          console.log('B mailbox='+mb.status+' exchanges='+(mb.exchanges?mb.exchanges.length:null)+' ms='+(Date.now()-t0));
+          const prov=provisionMdfExport({zarcRoot:zarc,python:'python',rows:12});
+          console.log('B provision='+prov.status+' reason='+(prov.reason||''));
+          const mdf=runMdfReaderCheck({studioRoot:root,fixturePath:resolve('examples/measurement-mdf-fixture.json'),
+            zarcRoot:zarc,exportFolder:prov.export_folder,recordingPath:prov.recording,python:'python'});
+          console.log('B mdf='+mdf.status);
+          console.log('B projection='+JSON.stringify(mdf.studio_projection_preflight).slice(0,400));
+          console.log('B reader='+JSON.stringify(mdf.zarc_independent_reader).slice(0,200));
+          if(prov.directory){const{rmSync}=await import('node:fs');rmSync(prov.directory,{recursive:true,force:true});}
+          DIAG
+          node "$RUNNER_TEMP/b.mjs" || true
+      - name: C the real report entry point plus the unchanged gate
+        run: |
+          set -uo pipefail
           mkdir -p "$ZARC_RUNTIME_EVIDENCE"
-          node tools/zarc-peer-interop-report.mjs --out "$ZARC_RUNTIME_EVIDENCE/zarc-peer-interop-report.json" --require-real
+          node tools/zarc-peer-interop-report.mjs --out "$ZARC_RUNTIME_EVIDENCE/zarc-peer-interop-report.json" --require-real --zarc-root "$ZARC_SOURCE" || true
+          python - <<'EOF' || true
+          import json,os
+          r=json.load(open(os.path.join(os.environ["ZARC_RUNTIME_EVIDENCE"],"zarc-peer-interop-report.json")))
+          m=r["peers"]["mdf_4_10_reader"]
+          print("C mdf",m["status"])
+          print("C projection",json.dumps(m["studio_projection_preflight"])[:400])
+          print("C reader",json.dumps(m["zarc_independent_reader"])[:200])
+          EOF
+      - name: ZARB GATE DISABLED ON THIS THROWAWAY DIAGNOSTIC BRANCH ONLY
+        run: |
+          echo "The --require-real gate is unmodified on fix/724-peer-interop-gate; this branch exists only to read runner logs."
+
       - name: Independently reproduce upstream guest regression if integration failed
         if: failure()
         run: |
