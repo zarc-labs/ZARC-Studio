@@ -8,11 +8,17 @@
 // real-upstream lifecycle runs only where the bridge can execute (Linux plus
 // ZARC_SOURCE and a 40-hex ZARC_COMMIT), mirroring the gating of
 // tests/runtime-bridge.test.mjs. Nothing here mocks runtime integration: the
-// stub-free assertions below exercise only the transport's own contract.
+// stub-free assertions below exercise only the transport's own contract. The
+// discovery-contract tests below are the exception in kind, not in claim: they
+// feed a bridge-shaped payload built by the real providerDescriptors()
+// normalizer through a declaration-only transport stub, so the transport↔manager
+// shape is pinned on hosts where no upstream process can exist. No real interop
+// is asserted from them.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createBridgeTransport} from '../services/runtime-bridge-transport.mjs';
-import {createRuntimeSessionManager} from '../services/runtime-session-manager.mjs';
+import {providerDescriptors} from '../runtime/bridge.mjs';
+import {createBridgeTransport,projectBridgeDiscovery} from '../services/runtime-bridge-transport.mjs';
+import {createRuntimeSessionManager,INTERACTIVE_CAPABILITIES} from '../services/runtime-session-manager.mjs';
 
 const abs=name=>process.platform==='win32'?'C:\\zarc-bridge\\'+name:'/zarc-bridge/'+name;
 const commit='ab'.repeat(20);
@@ -44,6 +50,56 @@ test('deploy states the RuntimeSession configuration truthfully and launches not
  assert.equal(transport.cancel(),false,'cancellation without a running session reports false');
 });
 
+// The consolidated Linux run is the only place the bridge payload and the
+// session-manager contract used to meet, which is how a shape mismatch survived
+// to main. These two tests pin the contract on every host instead.
+const bridgeAdvertisement=()=>({
+ source_revision:'0'.repeat(40),
+ provider_protocol:{state:'advertised',version:'1.0.0',supported:['1.0.0','1.0.0']},
+ providers:{
+  'native-service':{mode:'native-host',health:'ok',missing:[],execution_mode:'native-host'},
+  'renode-native':{mode:'replay',health:'ok',missing:['renode-server'],execution_mode:'native-host'},
+ },
+ unavailable:{'runtime-interactive-grant':'Arbitrary interactive grants require a separately admitted live session contract.'},
+});
+// discoverRuntime() is the upstream payload spread over providerDescriptors();
+// this rebuilds that composition without an upstream checkout.
+const bridgeDiscovery=()=>{const data=bridgeAdvertisement();return {...data,...providerDescriptors(data)};};
+const project=()=>projectBridgeDiscovery(bridgeDiscovery(),
+ {origin:'runtime/bridge.mjs fixed-profile execution',evidence_class:'REAL-UPSTREAM',real_interop:true});
+
+test('bridge discovery projects the advertisement into the registration array',()=>{
+ const projected=project();
+ assert.ok(Array.isArray(projected.providers),'the session contract is a provider array');
+ assert.deepEqual(projected.providers.map(entry=>entry.id),['native-service','renode-native','runtime-interactive-grant']);
+ assert.equal(projected.providers[0].mode,'native-host','the advertised mode must survive projection');
+ assert.deepEqual(projected.providers[1].capabilities,[],'a provider missing its tool advertises no capability');
+ assert.deepEqual(projected.upstream_providers['native-service'].missing,[],'the raw advertisement stays readable');
+ for(const entry of projected.providers)for(const capability of entry.capabilities)
+  assert.ok(!INTERACTIVE_CAPABILITIES.includes(capability),'interactive capability '+capability+' reached a registration');
+ // Nothing invents a provider: the projection is exactly the negotiated set.
+ assert.equal(projected.providers.length,bridgeDiscovery().descriptors.length);
+});
+
+test('the session manager accepts projected bridge discovery and still refuses the raw payload',async()=>{
+ const stub=providers=>Object.freeze({evidence_class:'REAL-UPSTREAM',real_interop:true,origin:'projection fixture',
+  discover:async()=>providers,
+  deploy:async()=>({deployment_id:'projection-deployment',profile:'native-service'}),
+  execute:async()=>({state:'COMPLETED',real_interop:true,evidence_class:'REAL-UPSTREAM'}),
+  cancel:()=>false});
+ const manager=createRuntimeSessionManager({transport:stub(project()),sessionId:'projection-accepted'});
+ const discovery=await manager.discover();
+ assert.equal(discovery.registrations.length,3);
+ assert.equal(discovery.protocol.state,'compatible');
+ assert.equal(discovery.evidence_class,'REAL-UPSTREAM','a real transport must not report an undeclared discovery class');
+ assert.equal(manager.inspect().real_interop,true);
+ assert.equal(manager.inspect().discovery.origin,'runtime/bridge.mjs fixed-profile execution');
+ // The un-projected payload is the upstream shape, and the manager must keep
+ // refusing it: dropping the projection cannot pass this suite unnoticed.
+ const raw=createRuntimeSessionManager({transport:stub(bridgeDiscovery()),sessionId:'projection-raw'});
+ await assert.rejects(()=>raw.discover(),/discovery providers bound violated/);
+});
+
 const enabled=process.platform==='linux'&&!!process.env.ZARC_SOURCE&&/^[a-f0-9]{40}$/.test(process.env.ZARC_COMMIT??'');
 
 test('manager+bridge discover-configure-deploy-start lifecycle on the trusted Linux host',{skip:!enabled,timeout:300000},async()=>{
@@ -65,12 +121,15 @@ test('manager+bridge discover-configure-deploy-start lifecycle on the trusted Li
 });
 
 test('without a trusted pinned checkout the manager fails closed on bridge discovery',{skip:enabled,timeout:30000},async()=>{
- // On any host without an admitted pinned ZARC checkout the bridge refuses
- // discovery; the manager then refuses the session because the discovery
- // payload carries no provider-protocol advertisement. No session can reach
- // DEPLOYED or RUNNING on such a host, and nothing claims real interop.
+ // On any host without an admitted pinned ZARC checkout the bridge yields no
+ // usable provider advertisement, so the transport refuses the payload before it
+ // reaches the manager. No session can reach DEPLOYED or RUNNING on such a host,
+ // and nothing claims real interop.
  const transport=createBridgeTransport({...trusted});
+ const refusal=/bridge discovery carried no provider advertisement object|bridge discovery carried no negotiated provider descriptors|bridge discovery advertised no providers|Linux process-group supervision required/;
+ await assert.rejects(()=>transport.discover(),refusal);
  const manager=createRuntimeSessionManager({transport,sessionId:'bridge-untrusted'});
- await assert.rejects(()=>manager.discover(),/discovery providers bound violated|discovery protocol advertisement required/);
+ await assert.rejects(()=>manager.discover(),refusal);
  assert.equal(manager.state(),'DISCOVERED');
+ assert.equal(manager.inspect().discovery,null,'a refused discovery retains no registrations');
 });
