@@ -1,0 +1,57 @@
+STD-027 CORRECTION (append-only; supersedes the coverage sentence in evidence/tasks/std-027.txt, which is left unedited as a historical record)
+Internal executed evidence, not acceptance or physical qualification.
+Studio revision measured: 04b27c34 (branch pre-main); correction authored on fix/protocol-parser-coverage.
+Companion notice: evidence/tasks/std-026-correction.txt.
+
+WHAT THE ORIGINAL RECORD CLAIMS
+  evidence/tasks/std-027.txt line 4: "OpenSCENARIO XML header version metadata inspection in
+  tools/standards-xml.py. Covered by tests/agent06-xml-metadata.test.mjs fixtures including
+  tests/fixtures/w2/mini-story.xosc. Header inspection only; no scenario content execution claim."
+
+WHY THAT COVERAGE SENTENCE IS NOT SUPPORTED
+  The same file cited for STD-026 does not reference the OpenSCENARIO fixture:
+    grep -c -E "xosc|mini-story|readFile" tests/agent06-xml-metadata.test.mjs -> 0
+  and it never imports lab/scenario-openscenario.mjs. Before this revision no test under tests/
+  imported parseOpenScenario. The header-inspection claim about tools/standards-xml.py is
+  unaffected; only the fixture-coverage sentence is corrected here.
+
+REAL COVERAGE ADDED AT THIS REVISION
+  tests/scenario-formats.test.mjs (new) imports parseOpenScenario from lab/scenario-openscenario.mjs
+  and reads tests/fixtures/w2/mini-story.xosc from disk. Asserted on the parsed structure:
+  2 actors (osc-ego vehicle, osc-pedestrian; kind inferred from entity name and that inference is
+  recorded in compatibility.assumptions); ego trajectory waypoints at tMs 2000/4000/6000 from
+  accumulated timegap with speedMps 0; ego spawn speed 5 from <property name="Speed">; pedestrian
+  standstill spawn at x=20; durationMs 7000 with termination.atMs 7000; 2 observational triggers
+  (rule "standstill" -> speed == 0; ByEntityCondition/Standstill -> speed <= 0) with events carrying
+  empty action lists (no actuation implied); versionDetected "1.0"; the returned document is the
+  output of validateScenarioDocument, so schema defaults are asserted as normalised values.
+  Rejection behaviour asserted: foreign root, absent revMajor, revMajor >= 2 refused with the
+  recorded 2.x rationale and the offending version named, no-actors refusal, malformed-trajectory
+  and too-early-first-waypoint recorded as ignored rather than imported as motion,
+  entityRef-less Private unable to mint an actor, and declared speeds outside 0-33 m/s falling back
+  to the validated default instead of being clamped or passed through.
+  Out-of-subset content in the fixture (CatalogReference, ShortOrLongAction) is verified to land in
+  compatibility.ignoredElements, which is the reason those elements are in the fixture.
+
+DEFECTS REPORTED, NOT SILENTLY CHANGED
+  1. parseOpenScenario(text,{sourceName}) interpolates sourceName into document.id, but the
+     scenario schema only permits [a-z][a-z0-9-]; a sourceName containing a dot (for example
+     "mini-story.xosc") makes the parser throw "scenario.id: must match ...". The shipped call site
+     tools/scenario-tool.mjs strips the extension, so no product path is broken and the failure is
+     loud rather than emitting an invalid document. Left to the module owner because changing
+     identifier derivation changes exported scenario identity. Covered by an explicitly named
+     KNOWN LIMITATION test.
+  2. No .xosc file input exists in the product surface; the importer is reached from
+     tools/scenario-tool.mjs only. Not fixed here, because adding an accept filter without a wired,
+     tested import path would create a false capability.
+
+REPRODUCTION (no build, no network, no hardware, no browser)
+  node --test tests/scenario-formats.test.mjs
+  Result recorded at this revision: 21 tests, 21 pass, 0 fail, 0 skipped, duration ~188 ms.
+  Pure-function unit coverage; no scenario is executed and no DOM is required. Not OpenSCENARIO
+  conformance evidence and not a physical-qualification or acceptance claim.
+
+RESIDUAL NOT RUN
+  Vendor-authored OpenSCENARIO 1.x files; OpenSCENARIO 2.x (rejected by design); catalogs,
+  ManeuverGroup/StandardManeuver actions, EnvironmentActions, controller paths and S/T/L offsets;
+  any product-surface import. See docs/scenario-format-support.md.

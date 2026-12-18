@@ -1,0 +1,53 @@
+STD-026 CORRECTION (append-only; supersedes the coverage sentence in evidence/tasks/std-026.txt, which is left unedited as a historical record)
+Internal executed evidence, not acceptance or physical qualification.
+Studio revision measured: 04b27c34 (branch pre-main); correction authored on fix/protocol-parser-coverage.
+
+WHAT THE ORIGINAL RECORD CLAIMS
+  evidence/tasks/std-026.txt line 4: "OpenDRIVE 1.6/1.7/1.8 straight reference-line content
+  projection in tools/standards-xml.py (--content). Covered by tests/agent06-xml-metadata.test.mjs
+  fixtures including tests/fixtures/w2/urban-intersection.xodr."
+
+WHY THAT COVERAGE SENTENCE IS NOT SUPPORTED
+  tests/agent06-xml-metadata.test.mjs contains no reference to ".xodr", "urban-intersection",
+  "readFile" or the tests/fixtures/w2 directory, and it does not import lab/scenario-opendrive.mjs.
+  It exercises tools/standards-xml.py header metadata inspection. Measured:
+    grep -c -E "xodr|urban-intersection|readFile" tests/agent06-xml-metadata.test.mjs  -> 0
+    grep -rln "scenario-opendrive" tests/ tools/  (at 80f76037) -> tools/scenario-tool.mjs only
+  Therefore no test at the recorded revision read the OpenDRIVE fixture or exercised the
+  .xodr importer. The claim of fixture coverage for STD-026 was incorrect as written.
+  The standards-xml.py header-inspection part of the record is unaffected by this notice.
+
+REAL COVERAGE ADDED AT THIS REVISION
+  tests/scenario-formats.test.mjs (new) imports parseOpenDrive from lab/scenario-opendrive.mjs
+  and reads tests/fixtures/w2/urban-intersection.xodr from disk with readFileSync. OpenDRIVE cases:
+  fixture yields 2 roads (ids "1","2"); road "1" centerline is 27 resampled [s,x,y] points from a
+  50 m line plus a 26-sample arc, first [0,0,0], last [100,97.942554,12.241744]; 2 laneRecords ->
+  lanes lane--1/lane-1 with widthM 3.5 and speedLimitMps 50/3.6 (km/h conversion, not pass-through);
+  1 signal projected as type "unspecified" with schedule null (timing never fabricated);
+  versionDetected "1.0" read from the file; rejectedRoads, ignoredElements and
+  unsupportedEncountered all empty for the fixture. Documented rejections are asserted, including
+  wrong root, no root, out-of-range id/length, no planView, no lane records, non-line/arc geometry,
+  centerline shorter than declared length, unrepresentable speed unit, lane-width polynomial
+  variation, external entity refusal and duplicate-attribute refusal.
+
+DEFECT FOUND AND FIXED WHILE ADDING THE COVERAGE
+  lab/scenario-opendrive.mjs sampleGeometry() called unsupportedEncountered.push(...) on a Set in
+  the two degenerate-geometry paths, raising TypeError instead of the module's documented
+  record-and-reject behaviour. Corrected to .add(). Non-vacuity verified by re-applying the old
+  line in a scratch copy outside the repository: the pre-fix code raises
+  "TypeError: compat.unsupportedEncountered.push is not a function" where the committed code raises
+  "OpenDRIVE import yielded no usable road: 9 (unsupported geometry subset)". No product semantics
+  beyond that crash path were changed.
+
+REPRODUCTION (no build, no network, no hardware, no browser)
+  node --test tests/scenario-formats.test.mjs
+  Result recorded at this revision: 21 tests, 21 pass, 0 fail, 0 skipped, duration ~188 ms.
+  The test file is pure-function unit coverage; it opens no socket, needs no DOM and does not
+  execute a scenario. It is not OpenDRIVE conformance evidence and not a physical-qualification
+  or acceptance claim.
+
+RESIDUAL NOT RUN
+  Vendor-authored and surveyed .xodr files; junctions; elevation; geometry types outside
+  line/arc; any product-surface import (no file input accepts .xodr; the importer is reached from
+  tools/scenario-tool.mjs only). See docs/scenario-format-support.md and
+  docs/protocol-reachability.md.
