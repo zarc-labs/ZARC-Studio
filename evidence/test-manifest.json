@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 452,
- "testCount": 2901,
+ "suiteCount": 453,
+ "testCount": 2905,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4386,6 +4386,17 @@
     "digest-identity diffs report identical, changed and unknown revisions",
     "staleness refusal blocks saving over a moved lineage",
     "invalid revisions, digests, parents, messages and overflow are refused"
+   ]
+  },
+  {
+   "file": "tests/source-hygiene.test.mjs",
+   "bytes": 4738,
+   "sha256": "c3c9332c5cc06aea472ab3e3aeefc6215d844984ecea9ac8a186fc6ce88d52ff",
+   "titles": [
+    "the hygiene register describes itself consistently",
+    "no tracked text file mixes CRLF endings or fails strict UTF-8 decoding",
+    "missing final newlines never grow beyond the recorded debt",
+    "the recorded debt classes stay honest as files move between them"
    ]
   },
   {
