@@ -2,8 +2,9 @@
 
 This check pins an exact ZARC revision rather than a branch, so that the compatibility
 claims below are made about a fixed tree and cannot silently follow ZARC forward. The
-active pins are candidate `77aa0ca2f41243135ca4e7127ebae7b8a11fcf60` with pre-change
-base `d17fce3d5d81123957d68b63d05fc99b0854ee1d`. It independently verifies the product
+active pins are candidate `3892706850379f6778a637a692e417006647ab05` with pre-change
+base `d17fce3d5d81123957d68b63d05fc99b0854ee1d` (the candidate was retargeted twice on
+2026-12-18; see Pin history below). It independently verifies the product
 publication, absence of the retired editor files, unchanged requirements and native
 runtime, the relocated original contract and browser tests, and the seven actual native
 host tests. It deliberately does not mark product acceptance or physical verification
@@ -41,3 +42,27 @@ meaning at a one-step base instead of being widened or dropped. The retired edit
 candidate, and `runtime/native-host-revision.txt` (`353d903663424fcceaa754cdfd54f242d41a
 fa13`) is reachable from it, so the native worktree step still resolves.
 
+
+**Second retarget (2026-12-18).** The candidate moved to
+`3892706850379f6778a637a692e417006647ab05`, the ZARC `main` revision being certified for
+the `1.0.0` baseline, and `runtime/native-host-revision.txt` moved to the same commit so
+that this gate and the native host pairing agree on one tree. The base stays
+`d17fce3d5d81123957d68b63d05fc99b0854ee1d`, and the guard keeps its original meaning at
+that base: measured with `git rev-parse <revision>:<path>`, the tree for
+`docs/requirements/5.0.0` is `28377d144ee8b6de870078616f582d4309b20288` and the tree for
+`src/runtime` is `a2ed89d0c81c1d85705996545b2f37a3bcc28295` at both the base and the new
+candidate, so `git diff --exit-code` over those paths is empty. The five retired editor
+paths are absent at the candidate, `docs/verify_requirements_5.py` and
+`tests/test_studio_portal_link.py` are present, and the candidate resolves the
+historical baselines by pinned commit rather than by tag name.
+
+What the retarget does not do is restate old evidence as new. Between the previous native
+pin `353d903663424fcceaa754cdfd54f242d41afa13` and this one, `src/runtime/core` differs in
+367 files and `src/engineering/simulation` in 160 files, so every native-host result
+recorded under `runtime/evidence/` and `evidence/` stays attributed to the revision at
+which it was produced. The current pairing is established by the legs that build and
+exercise the pinned tree — this workflow plus `native-grant.yml`, `paired-native.yml`,
+`runtime-bridge.yml`, `runtime-host-router.yml` and `runtime-lockstep.yml`, the six
+workflows that read `runtime/native-host-revision.txt` — and a green run of those legs is
+a compatibility result for the pinned revision only. It does not mark product acceptance
+or physical verification complete, and it makes no hardware qualification claim.

@@ -13,8 +13,15 @@ jobs:
       # namespace was retired estate-wide that day, and every ZARC revision older than
       # zarc-labs/ZARC#1472 resolves those tag names in docs/verify_requirements_5.py,
       # so an older pin cannot build the publication any more (git rev-parse exits 128).
-      # See docs/zarc-browser-cutover-verification.md for the measured history.
-      ZARC_COMMIT: 77aa0ca2f41243135ca4e7127ebae7b8a11fcf60
+      # Retargeted again the same day to the ZARC revision certified for 1.0.0, so this
+      # gate and runtime/native-host-revision.txt agree on one tree. Measured before the
+      # change: the guarded trees at the base are byte-identical to those at the new
+      # candidate (docs/requirements/5.0.0 -> 28377d144ee8b6de870078616f582d4309b20288,
+      # src/runtime -> a2ed89d0c81c1d85705996545b2f37a3bcc28295), so the
+      # unchanged-requirements-and-runtime assertion keeps its original meaning, and all
+      # five retired editor paths remain absent. See
+      # docs/zarc-browser-cutover-verification.md for the measured history.
+      ZARC_COMMIT: 3892706850379f6778a637a692e417006647ab05
       ZARC_BASE: d17fce3d5d81123957d68b63d05fc99b0854ee1d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
