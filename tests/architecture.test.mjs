@@ -151,7 +151,7 @@ test('generating the publication from an invalid graph is refused',t=>{
 });
 
 test('ARC-002 reuse catalog classifies all production modules deterministically',()=>{
- const runCatalog=(...args)=>spawnSync(python,[join(repo,'tools/reuse-catalog.py'),...args],{cwd:repo,encoding:'utf8'});
+ const runCatalog=(...args)=>spawnSync(python,[join(repo,'tools/reuse_catalog.py'),...args],{cwd:repo,encoding:'utf8'});
  const first=runCatalog(), second=runCatalog();
  assert.equal(first.status,0,first.stderr);
  assert.equal(second.status,0,second.stderr);
@@ -183,7 +183,7 @@ test('ARC-003 and ARC-004 review is reproducible and does not qualify a native p
 });
 
 test('standards applicability registry covers the directive and refuses unsupported claims',()=>{
- const run=(...args)=>spawnSync(python,[join(repo,'tools/standards-applicability.py'),...args],{cwd:repo,encoding:'utf8'});
+ const run=(...args)=>spawnSync(python,[join(repo,'tools/standards_applicability.py'),...args],{cwd:repo,encoding:'utf8'});
  const a=run(), b=run();
  assert.equal(a.status,0,a.stderr); assert.equal(b.status,0,b.stderr);
  assert.equal(a.stdout,b.stdout);

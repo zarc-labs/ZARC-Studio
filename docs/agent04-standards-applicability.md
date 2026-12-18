@@ -5,9 +5,9 @@ This machine-readable companion to [Agent 06 format profiles](agent06-standards.
 Read-only reporting and rejection tests:
 
 ```sh
-python tools/standards-applicability.py
-python tools/standards-applicability.py --id STD-030
-python tools/standards-applicability.py --self-test
+python tools/standards_applicability.py
+python tools/standards_applicability.py --id STD-030
+python tools/standards_applicability.py --self-test
 node --test tests/architecture.test.mjs
 ```
 
