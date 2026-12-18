@@ -334,6 +334,7 @@ export function createApplicationSupervisor({instances,runner}={}){
  for(const applicationId of instances.startOrder)require(instanceOfApplication.has(applicationId),'start order references an unknown application');
  const state=new Map([...byInstance.keys()].map(id=>[id,'INSTANTIATED']));
  const events=[];
+ const activeOperations=new Set();
  const startedComponents=new Map([...byInstance.keys()].map(id=>[id,[]]));
  const emit=(event)=>{
   const entry={ordinal:events.length,...JSON.parse(JSON.stringify(event))};
@@ -357,6 +358,7 @@ export function createApplicationSupervisor({instances,runner}={}){
   // already-started components back in reverse order and marks FAILED.
   async start(instanceId){
    require(state.has(instanceId),'unknown instance: '+String(instanceId));
+   require(!activeOperations.has(instanceId),'instance '+instanceId+' has an operation in progress');
    const current=state.get(instanceId);
    require(current==='INSTANTIATED','instance '+instanceId+' is '+current+'; only INSTANTIATED instances may start');
    const instance=byInstance.get(instanceId);
@@ -366,6 +368,7 @@ export function createApplicationSupervisor({instances,runner}={}){
     require(state.get(dependencyInstance)==='STARTED','dependency not started: '+dependency);
    }
    const started=[];
+   activeOperations.add(instanceId);
    try{
     for(const componentId of instance.components){
      await runner.start({instanceId,applicationId:instance.applicationId,componentId});
@@ -382,24 +385,28 @@ export function createApplicationSupervisor({instances,runner}={}){
     transition(instanceId,'FAILED',current);
     emit({kind:'instance-failed',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started.length});
     return Object.freeze({state:'FAILED',instanceId,error:String((error&&error.message)??error).slice(0,512),rolledBack:started});
-   }
+   }finally{activeOperations.delete(instanceId);}
   },
   // Stop: components stop in reverse declared order; dependents stop before
   // their dependencies are the caller's concern (start order is reversed).
   async stop(instanceId){
    require(state.has(instanceId),'unknown instance: '+String(instanceId));
+   require(!activeOperations.has(instanceId),'instance '+instanceId+' has an operation in progress');
    const current=state.get(instanceId);
    require(current==='STARTED','instance '+instanceId+' is '+current+'; only STARTED instances may stop');
    const instance=byInstance.get(instanceId);
    const stopped=[];
-   for(const componentId of [...instance.components].reverse()){
-    await runner.stop({instanceId,applicationId:instance.applicationId,componentId});
-    stopped.push(componentId);
-   }
-   startedComponents.set(instanceId,[]);
-   transition(instanceId,'STOPPED',current);
-   emit({kind:'instance-stopped',instanceId,components:stopped});
-   return Object.freeze({state:'STOPPED',instanceId,components:stopped});
+   activeOperations.add(instanceId);
+   try{
+    for(const componentId of [...instance.components].reverse()){
+     await runner.stop({instanceId,applicationId:instance.applicationId,componentId});
+     stopped.push(componentId);
+    }
+    startedComponents.set(instanceId,[]);
+    transition(instanceId,'STOPPED',current);
+    emit({kind:'instance-stopped',instanceId,components:stopped});
+    return Object.freeze({state:'STOPPED',instanceId,components:stopped});
+   }finally{activeOperations.delete(instanceId);}
   },
   inspect(){
    return Object.freeze({

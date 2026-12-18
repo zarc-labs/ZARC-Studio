@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 452,
- "testCount": 2897,
+ "testCount": 2901,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1510,14 +1510,18 @@
   },
   {
    "file": "tests/de-swa-apps.test.mjs",
-   "bytes": 6449,
-   "sha256": "b61e9fc295e970c366e95d66f3839ca14eda1fd0b8016ec245b42608bbf0f4cd",
+   "bytes": 9699,
+   "sha256": "aa47a7b4d5b9f6583ec354eae03b78c909d532910169c9b0f759183a956ff83d",
    "titles": [
     "createApplicationInstances instantiates each application with a dependency-first start order",
     "createApplicationInstances refuses foreign records",
     "supervisor starts instances in dependency order and refuses dependents first",
     "supervisor stops started instances in reverse component order",
     "component failure rolls back started components in reverse order",
+    "supervisor refuses overlapping starts before a runner completes",
+    "supervisor refuses overlapping stops before a runner completes",
+    "a failed stop releases its operation guard so cleanup can be retried",
+    "an in-flight instance does not block operations on an independent instance",
     "supervisor validates its inputs and exposes the closed state vocabulary"
    ]
   },
