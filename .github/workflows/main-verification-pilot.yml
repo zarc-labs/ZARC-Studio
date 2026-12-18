@@ -128,6 +128,19 @@ jobs:
           import json
           import os
           results = json.loads(os.environ["CALL_RESULTS"])
+          # Measured on 2026-12-18: run 50368970494 at main b0d2590b reported every other admitted
+          # call as success and failed with 'Consolidated verification incomplete:
+          # {"release-distribution": "skipped"}'. A called workflow whose only job is gated on
+          # inputs.execute reports "skipped" and can never report "success", so the execute:false
+          # admission added in 06b99290 made the verdict unsatisfiable on every push. The release
+          # leg is admitted to prove the leg stays reachable from the consolidated graph, not to
+          # build anything, so its designed result here is the skip. That intent is now stated once,
+          # as data, instead of being contradicted by the gate below.
+          # Residual risk, deliberately narrow: this exception names one call and the two states that
+          # call can legitimately reach. Any other call reporting non-success, this call reporting a
+          # failure or a cancellation, and the always-present 23-call inventory check all still fail
+          # the verdict; tests/ci-main-consolidation.test.mjs pins both directions.
+          designed = {"release-distribution": ("success", "skipped")}
           lines = ["## Verification evidence scope", "", "| Call | Workflow result | Evidence interpretation |",
                    "| --- | --- | --- |"]
           for name, result in sorted(results.items()):
@@ -135,20 +148,21 @@ jobs:
               if name == "linked-unit-campaign":
                   scope = "STRUCTURAL_PASS; upstream selectors NOT_RUN (execute:false)" if state == "success" else "INCOMPLETE; upstream selectors NOT_RUN"
               elif name == "release-distribution":
-                  scope = "STRUCTURAL_PASS; distribution build NOT_RUN (execute:false), dispatch release-distribution.yml to build it" if state == "success" else "INCOMPLETE; distribution NOT_RUN"
+                  scope = "STRUCTURAL_PASS; distribution build NOT_RUN (execute:false), dispatch release-distribution.yml to build it" if state == "skipped" else "WORKFLOW_SUCCESS; the release leg executed inside this verification run" if state == "success" else "INCOMPLETE; distribution leg neither ran clean nor reported the designed skip"
               elif name == "dependency-change-gate":
                   scope = "OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked; not a dependency, licence or security review" if state == "success" else "INCOMPLETE; owner-record presence not established"
               else:
                   scope = "WORKFLOW_SUCCESS; execution scope/counts are in the child artifacts" if state == "success" else "INCOMPLETE; no execution PASS inferred"
               lines.append(f"| {name} | {state} | {scope} |")
           lines.extend(["", "Workflow success does not approve imported requirements, normative interface admission or product acceptance. Product acceptance: NOT RUN."])
+          lines.extend(["", "Admitted non-success states (machine-readable): " + json.dumps(designed, sort_keys=True)])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
           if len(results) != 23:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
-                        if result.get("result") != "success"}
+                        if result.get("result") != "success" and result.get("result") not in designed.get(name, ())}
           if incomplete:
               raise SystemExit("Consolidated verification incomplete: " + json.dumps(incomplete, sort_keys=True))
-          print("All admitted verification calls succeeded; product acceptance NOT RUN")
+          print("All admitted verification calls reached an admitted state; product acceptance NOT RUN")
           PY

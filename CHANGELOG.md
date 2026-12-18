@@ -115,14 +115,26 @@ about `05cb1132`, not about the present: read current branch tips with
   `node tools/w3-delivery-sbom.mjs --out docs/software-bill-of-materials.json`.
   Requirement/task identifiers, cross-repository baselines, dependency pins and
   every recorded evidence file are unchanged by this release.
-- `package.json` version moved from `0.3.0-rc.1` to `1.0.0`, with the matching
-  `package-lock.json` root fields; `sdk/sdk-manifest.json` was regenerated from
-  it with `node tools/de-sdk-package.mjs --out sdk`, the maturity publications
-  refreshed with `python tools/maturity.py --generate`, and
-  `docs/software-bill-of-materials.json` regenerated with
-  `node tools/w3-delivery-sbom.mjs --out docs/software-bill-of-materials.json`.
-  Requirement/task identifiers, cross-repository baselines, dependency pins and
-  every recorded evidence file are unchanged by this release.
+
+### Fixed
+
+- The consolidated verification verdict could not pass on any push. The release
+  leg admitted in `06b99290` calls `release-distribution.yml` with `execute: false`
+  so a verification run never builds or publishes a distribution, but that child's
+  only job is gated on `inputs.execute`, so the call reports `skipped` and can
+  never report `success`, while the verdict required `success` from all 23 admitted
+  calls. Measured: run `50364975777` at `39f0387c` failed with
+  `{"dependency-change-gate": "failure", "release-distribution": "skipped"}` and,
+  after the gate was repaired, run `50368970494` at `b0d2590b` failed on
+  `{"release-distribution": "skipped"}` alone with all 22 other calls successful.
+  The verdict now names the admitted states for that one call in the step summary in
+  machine-readable form, and `tests/ci-main-consolidation.test.mjs` executes the
+  verdict program itself: it must pass the designed skip, must still refuse a
+  `failure`, `cancelled`, `timed_out`, `action_required`, `neutral` or `missing`
+  release leg, must still refuse a skip on any other admitted call, and must still
+  refuse a short inventory. Nothing was narrowed to make a run green; the release
+  distribution itself is still built and reproduced only by a
+  `release-distribution.yml` dispatch with `execute: true`.
 
 ## [0.3.0-draft] - 2026-12-17
 
