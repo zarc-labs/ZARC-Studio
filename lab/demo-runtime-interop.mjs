@@ -72,14 +72,19 @@ def main():
         exchanges = []
         hello = client.reconnect()
         exchanges.append({'op': 'hello', 'ok': hello.get('ok') is True})
-        client.request('register', service='demo-ws3-speed', major=1, minor=0)
+        register = client.request('register', service='demo-ws3-speed', major=1, minor=0)
+        exchanges.append({'op': 'register', 'ok': register.get('ok') is True})
         discover = client.request('discover')
         exchanges.append({'op': 'discover', 'services': discover.get('services')})
         call = client.request('call', service='demo-ws3-speed', major=1, minor=0, method='echo', value=42)
         exchanges.append({'op': 'call', 'value': call.get('value')})
-        client.request('subscribe', service='demo-ws3-speed', major=1, minor=0, ttl=100)
-        client.request('publish', service='demo-ws3-speed', major=1, minor=0, value=7)
-        poll = client.request('poll', subscription=1)
+        subscribe = client.request('subscribe', service='demo-ws3-speed', major=1, minor=0, ttl=100)
+        exchanges.append({'op': 'subscribe', 'ok': subscribe.get('ok') is True,
+                          'subscription': subscribe.get('subscription')})
+        publish = client.request('publish', service='demo-ws3-speed', major=1, minor=0, value=7)
+        exchanges.append({'op': 'publish', 'ok': publish.get('ok') is True})
+        poll = client.request('poll', subscription=subscribe['subscription']
+                              if subscribe.get('subscription') is not None else 1)
         exchanges.append({'op': 'poll', 'events': len(poll.get('events', []))})
         print(json.dumps({'status': 'OK', 'mailbox': 'shared-memory',
                           'peer': 'engineering.simulation.service_bridge.serve_mailbox',
@@ -184,7 +189,7 @@ export function runSharedMemoryMailboxPeer({zarcRoot,python='python',timeoutMs=6
 // Peer 2: MDF 4.10. Studio's dependency-free projection preflight genuinely
 // runs on any host; the ZARC independent reader check fails closed unless the
 // pinned optional packages are provisioned and a ZARC export folder exists.
-export function runMdfReaderCheck({studioRoot,fixturePath,zarcRoot=null,exportFolder=null,python='python'}={}){
+export function runMdfReaderCheck({studioRoot,fixturePath,zarcRoot=null,exportFolder=null,recordingPath=null,python='python'}={}){
  const base={schema:MDF_SCHEMA,honesty:{acceptance:'NOT RUN',conformance:'NOT ASSERTED',qualificationAsserted:false}};
  if(typeof studioRoot!=='string'||!studioRoot||typeof fixturePath!=='string'||!fixturePath){
   return Object.freeze({...base,status:'NOT-RUN',
@@ -229,8 +234,12 @@ export function runMdfReaderCheck({studioRoot,fixturePath,zarcRoot=null,exportFo
    zarcReader=Object.freeze({status:'NOT-RUN',
     reason:'pinned packages are provisioned but no ZARC local_exchange MDF export folder (zarc.studio-mdf-candidate manifest + measurement.mf4) was supplied on this host',
     probe:packages});
+  }else if(typeof recordingPath!=='string'||!recordingPath){
+   zarcReader=Object.freeze({status:'NOT-RUN',
+    reason:'an MDF export folder was supplied without the sealed ZARC recording it was sealed from; the independent reader verifies that recording-to-MDF correspondence, so no substitute fixture is accepted',
+    probe:packages});
   }else{
-   const run=runPython(python,['-m','engineering.local_exchange.studio_mdf_peer',fixturePath,exportFolder],
+   const run=runPython(python,['-m','engineering.local_exchange.studio_mdf_peer',recordingPath,exportFolder],
     {cwd:resolve(zarcRoot),env:zarcEnv(),timeoutMs:120000});
    if(run.status===0){
     let parsed=null;
