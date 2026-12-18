@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 461,
- "testCount": 2995,
+ "suiteCount": 462,
+ "testCount": 3010,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1457,8 +1457,8 @@
   },
   {
    "file": "tests/de-sdk-surface.test.mjs",
-   "bytes": 9543,
-   "sha256": "b74d834b7e06212d1abeb445c3e79f44ee99f19f9767fc40534920381747f2aa",
+   "bytes": 11464,
+   "sha256": "48fc371f2f19ff133143df33d9773c93ad62af0b01c71991214006b46c24a95b",
    "titles": [
     "fresh SDK build packages every public module with a matching export surface",
     "packaged public modules import standalone and export the manifest symbols",
@@ -1466,7 +1466,8 @@
     "committed sdk/ lists every file it holds in fileDigests (no stale mirror)",
     "committed sdk/ is byte-identical to a fresh build of the current sources",
     "committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package",
-    "committed sdk manifest revision is an ancestor of HEAD"
+    "committed sdk manifest revision is an ancestor of HEAD",
+    "sdk-manifest.json is byte-reproducible for the same input tree"
    ]
   },
   {
@@ -4252,6 +4253,22 @@
    ]
   },
   {
+   "file": "tests/scenario-schema-parity.test.mjs",
+   "bytes": 33176,
+   "sha256": "efcb8d0499af61f1fb831e2a7653729e2d94b018b3f7a830bfd8deff5328e2f2",
+   "titles": [
+    "the published scenario schema restates the validator limit constants",
+    "the published schema declares itself documentation and names the authoritative validator",
+    "the known inexpressible divergences are exactly the disclosed ones",
+    "every committed reference scenario satisfies both the schema and the validator",
+    "the normalized documents the validator returns still satisfy the published schema",
+    "documents the product admits satisfy the published schema",
+    "documents the product refuses are refused by the published schema too",
+    "the schema evaluator covers every keyword the published schema uses",
+    "the evaluator distinguishes admitted from refused on constructed probes"
+   ]
+  },
+  {
    "file": "tests/scene-editor.test.mjs",
    "bytes": 22615,
    "sha256": "fb011e427c853380064884d45e6564a27f107c9bd088c73822dc8907aeb693d7",
@@ -5367,8 +5384,8 @@
   },
   {
    "file": "tests/w3-delivery-package.test.mjs",
-   "bytes": 5608,
-   "sha256": "92cbb76993d21b29af4fc01edcb4651d21f84e6ee2c4c817fdf631b19ca594c7",
+   "bytes": 11269,
+   "sha256": "59a2e34cdbe314cb8d57ed8546d012050351db90833d34d903dc500fd3b811c5",
    "titles": [
     "normalizeEntryPath converts Windows separators and refuses unsafe names",
     "crc32 matches the standard check value",
@@ -5378,7 +5395,12 @@
     "buildDistribution refuses bad version and revision",
     "buildDistribution refuses duplicate entries after separator normalisation",
     "verifyDistribution accepts a clean build and rejects tampering",
-    "packaging the real tracked tree verifies end to end and is deterministic across processes"
+    "packaging the real tracked tree verifies end to end, is deterministic across processes and states its install requirement",
+    "listDistributions names every artifact by the version and revision its file name asserts",
+    "verify resolves the artifact bound to HEAD even when another name sorts later",
+    "verify can be bound to an explicit revision and version pair",
+    "verify refuses to break an ambiguity by name order and demands an explicit version",
+    "verify rejects tampering and a file name that lies about its manifest"
    ]
   },
   {

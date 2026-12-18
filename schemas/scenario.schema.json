@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://zarc-labs.example/schemas/scenario.schema.json",
   "title": "ZARC Studio scenario document (zarc-studio.scenario/1)",
-  "description": "Documentation schema for the W2 scenario model. The authoritative validator is lab/scenario-document.mjs (validateScenarioDocument); this schema describes the same bounded shape for tooling and editors. All limits are deliberate bounds of the deterministic fixture, not open-ended format claims.",
+  "description": "Published shape of the W2 scenario model. READ THIS FIRST: the authoritative validator is lab/scenario-document.mjs (validateScenarioDocument), and NO runtime in this repository loads this file — nothing imports schemas/scenario.schema.json, so it is editor and tooling documentation plus a regression target, not an enforced gate. tests/scenario-schema-parity.test.mjs is what pins it to the product: it evaluates this schema against the same document corpus the validator judges and fails if the two disagree. Scope of the parity claim: the schema describes the AUTHORED input shape (validateScenarioDocument additionally re-admits its own normalized output, whose composition field becomes an array record, and whose reference-integrity checks cannot be expressed here). Rules that are deliberately NOT stated because the product does not enforce them: unknown keys inside a trigger or inside a signal-schedule phase are ignored rather than refused, world.roads may be empty, and an actor's roadId/laneId, a trigger's actorId/signalId/name, an event's triggerId and a criterion's actorId are checked against the document's own declared ids, which JSON Schema cannot express. In the same way, a parameter entry must satisfy min <= default <= max and every sweep value must lie inside that entry's own [min, max]; both are comparisons between sibling fields, so each field is bounded here by the shared +/-1e6 range only and the ordering is enforced by the validator alone. Every bound below is a bound of the deterministic fixture, measured from the validator, not an open-ended format claim.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "version", "id", "durationMs", "actors", "termination", "passFailCriteria"],
@@ -10,46 +10,51 @@
     "schema": { "const": "zarc-studio.scenario/1" },
     "version": { "const": 1 },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
-    "name": { "type": "string", "maxLength": 120 },
-    "description": { "type": "string", "maxLength": 500 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 500 },
     "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
     "stepMs": { "const": 100 },
     "durationMs": { "type": "integer", "minimum": 100, "maximum": 60000, "multipleOf": 100 },
     "parameters": {
       "type": "object",
       "maxProperties": 16,
+      "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_]{0,31}$" },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": ["default", "min", "max"],
         "properties": {
-          "default": { "type": "number" },
-          "min": { "type": "number" },
-          "max": { "type": "number" },
-          "sweep": { "type": "array", "items": { "type": "number" }, "minItems": 1, "maxItems": 32, "uniqueItems": true }
+          "default": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+          "min": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+          "max": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+          "sweep": {
+            "type": "array", "items": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+            "minItems": 1, "maxItems": 32, "uniqueItems": true
+          }
         }
       }
     },
     "randomization": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["speedVarianceRatio"],
       "properties": { "speedVarianceRatio": { "type": "number", "minimum": 0, "maximum": 0.5 } }
     },
     "world": {
-      "type": "object",
+      "type": ["object", "null"],
+      "description": "null is the form the validator itself uses for a document with no world (and it re-admits null on its own normalized output), so it is admitted here too; the roads/compatibility shape below applies only to the object form.",
       "additionalProperties": false,
       "required": ["roads"],
       "properties": {
         "roads": {
           "type": "array",
-          "minItems": 1,
           "maxItems": 16,
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": ["id", "lengthM", "lanes", "geometry"],
             "properties": {
-              "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+              "id": { "$ref": "#/$defs/identifier" },
               "lengthM": { "type": "number", "minimum": 1, "maximum": 5000 },
               "lanes": {
                 "type": "array", "minItems": 1, "maxItems": 8,
@@ -58,7 +63,7 @@
                   "additionalProperties": false,
                   "required": ["id", "index", "direction", "speedLimitMps", "widthM"],
                   "properties": {
-                    "id": { "type": "string" },
+                    "id": { "$ref": "#/$defs/identifier" },
                     "index": { "type": "integer", "minimum": 0, "maximum": 7 },
                     "direction": { "enum": ["positive", "negative", "none"] },
                     "speedLimitMps": { "type": ["number", "null"], "minimum": 0, "maximum": 83.4 },
@@ -73,7 +78,10 @@
                 "properties": {
                   "points": {
                     "type": "array", "minItems": 2, "maxItems": 256,
-                    "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+                    "items": {
+                      "type": "array", "minItems": 3, "maxItems": 3,
+                      "items": { "type": "number", "minimum": -500, "maximum": 500 }
+                    }
                   }
                 }
               },
@@ -84,27 +92,29 @@
                   "additionalProperties": false,
                   "required": ["id", "type", "s"],
                   "properties": {
-                    "id": { "type": "string" },
+                    "id": { "$ref": "#/$defs/identifier" },
                     "type": { "enum": ["traffic-light", "sign", "unspecified"] },
-                    "s": { "type": "number", "minimum": 0 },
+                    "s": { "type": "number", "minimum": 0, "maximum": 5000 },
                     "laneId": { "type": ["string", "null"] },
                     "schedule": {
                       "type": ["array", "null"], "minItems": 1, "maxItems": 16,
                       "items": {
                         "type": "object",
-                        "additionalProperties": false,
                         "required": ["fromMs", "state"],
-                        "properties": { "fromMs": { "type": "integer", "minimum": 0 }, "state": { "enum": ["green", "yellow", "red"] } }
+                        "properties": {
+                          "fromMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+                          "state": { "enum": ["green", "yellow", "red"] }
+                        }
                       }
                     }
                   }
                 }
               },
-              "compatibility": { "type": ["object", "null"] }
+              "compatibility": { "description": "Carried through, never inspected: the validator records road.compatibility without constraining it." }
             }
           }
         },
-        "compatibility": { "type": "object" }
+        "compatibility": { "description": "Accepted and discarded by the validator; the normalized document keeps only roads." }
       }
     },
     "actors": {
@@ -114,7 +124,7 @@
         "additionalProperties": false,
         "required": ["id", "kind", "controller", "spawn"],
         "properties": {
-          "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+          "id": { "$ref": "#/$defs/identifier" },
           "kind": { "enum": ["vehicle", "pedestrian", "cyclist"] },
           "controller": {
             "type": "object",
@@ -126,34 +136,84 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "properties": { "tMs": { "type": ["integer", "null"], "minimum": 0 }, "x": { "type": "number" }, "y": { "type": "number" } },
-                  "required": ["x", "y"]
+                  "required": ["x", "y"],
+                  "properties": {
+                    "tMs": { "type": ["integer", "null"], "minimum": 0, "maximum": 60000 },
+                    "x": { "type": "number", "minimum": -500, "maximum": 500 },
+                    "y": { "type": "number", "minimum": -500, "maximum": 500 }
+                  }
                 }
               },
               "speedMps": { "type": "number", "minimum": 0, "maximum": 33 },
               "loop": { "type": "boolean" },
-              "leadActorId": { "type": "string" },
+              "leadActorId": { "$ref": "#/$defs/identifier" },
               "desiredSpeedMps": { "type": "number", "minimum": 0, "maximum": 33 },
               "minGapM": { "type": "number", "minimum": 0.5, "maximum": 50 },
               "maxAccelMps2": { "type": "number", "minimum": 0.1, "maximum": 8 },
               "maxDecelMps2": { "type": "number", "minimum": 0.5, "maximum": 10 },
-              "target": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "target": { "type": "array", "items": { "type": "number", "minimum": -500, "maximum": 500 }, "minItems": 2, "maxItems": 2 },
               "yieldToSignals": { "type": "boolean" },
-              "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
-              "to": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "from": { "type": "array", "items": { "type": "number", "minimum": -500, "maximum": 500 }, "minItems": 2, "maxItems": 2 },
+              "to": { "type": "array", "items": { "type": "number", "minimum": -500, "maximum": 500 }, "minItems": 2, "maxItems": 2 },
               "pauseMs": { "type": "integer", "minimum": 0, "maximum": 10000 }
-            }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "type": { "const": "trajectory" } }, "required": ["type"] },
+                "then": {
+                  "required": ["type", "waypoints", "speedMps"],
+                  "propertyNames": { "enum": ["type", "waypoints", "speedMps", "loop"] },
+                  "properties": { "speedMps": { "type": "number", "minimum": 0, "maximum": 33 } }
+                }
+              },
+              {
+                "if": { "properties": { "type": { "const": "car-following" } }, "required": ["type"] },
+                "then": {
+                  "required": ["type", "leadActorId", "desiredSpeedMps", "minGapM", "maxAccelMps2", "maxDecelMps2"],
+                  "propertyNames": { "enum": ["type", "leadActorId", "desiredSpeedMps", "minGapM", "maxAccelMps2", "maxDecelMps2"] }
+                }
+              },
+              {
+                "if": { "properties": { "type": { "const": "crossing" } }, "required": ["type"] },
+                "then": {
+                  "required": ["type", "target", "speedMps"],
+                  "propertyNames": { "enum": ["type", "target", "speedMps", "yieldToSignals"] },
+                  "properties": { "speedMps": { "type": "number", "minimum": 0.5, "maximum": 10 } }
+                }
+              },
+              {
+                "if": { "properties": { "type": { "const": "pattern" } }, "required": ["type"] },
+                "then": {
+                  "required": ["type", "from", "to", "speedMps"],
+                  "propertyNames": { "enum": ["type", "from", "to", "speedMps", "pauseMs"] },
+                  "properties": { "speedMps": { "type": "number", "minimum": 0.5, "maximum": 6 } }
+                }
+              },
+              {
+                "if": { "properties": { "type": { "const": "standstill" } }, "required": ["type"] },
+                "then": { "propertyNames": { "enum": ["type"] } }
+              }
+            ]
           },
           "spawn": {
             "type": "object",
             "additionalProperties": false,
             "required": ["x", "y"],
-            "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "heading": { "type": "number" }, "speed": { "type": "number" } }
+            "properties": {
+              "x": { "type": "number", "minimum": -500, "maximum": 500 },
+              "y": { "type": "number", "minimum": -500, "maximum": 500 },
+              "heading": { "type": "number", "minimum": -12.566370614359172, "maximum": 12.566370614359172 },
+              "speed": { "type": "number", "minimum": 0, "maximum": 33 }
+            }
           },
           "dimensions": {
             "type": "object",
             "additionalProperties": false,
-            "properties": { "lengthM": { "type": "number", "minimum": 0.2, "maximum": 20 }, "widthM": { "type": "number", "minimum": 0.2, "maximum": 6 } }
+            "required": ["lengthM", "widthM"],
+            "properties": {
+              "lengthM": { "type": "number", "minimum": 0.2, "maximum": 20 },
+              "widthM": { "type": "number", "minimum": 0.2, "maximum": 6 }
+            }
           },
           "roadId": { "type": ["string", "null"] },
           "laneId": { "type": ["string", "null"] },
@@ -174,13 +234,46 @@
       "type": "array", "maxItems": 32,
       "items": {
         "type": "object",
-        "additionalProperties": false,
+        "description": "The validator reads a trigger's condition either inline on the trigger record or from a nested condition object, and ignores any further key. That tolerance is why additionalProperties is not closed here: closing it would refuse documents the product admits, including all three committed reference scenarios.",
         "required": ["id", "kind"],
         "properties": {
-          "id": { "type": "string" },
+          "id": { "$ref": "#/$defs/identifier" },
           "kind": { "enum": ["time", "actor-speed", "actor-arrived", "signal-state", "parameter"] },
-          "once": { "type": "boolean" }
-        }
+          "once": { "type": "boolean" },
+          "condition": { "$ref": "#/$defs/condition" },
+          "atMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+          "actorId": { "$ref": "#/$defs/identifier" },
+          "operator": { "enum": ["<=", ">=", "=="] },
+          "value": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+          "x": { "type": "number", "minimum": -500, "maximum": 500 },
+          "y": { "type": "number", "minimum": -500, "maximum": 500 },
+          "radiusM": { "type": "number", "minimum": 0.1, "maximum": 50 },
+          "signalId": { "type": "string", "minLength": 1, "maxLength": 129 },
+          "state": { "enum": ["green", "yellow", "red"] },
+          "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_]{0,31}$" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "kind": { "const": "time" } }, "required": ["kind"] },
+            "then": { "anyOf": [{ "required": ["atMs"] }, { "required": ["condition"] }] }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "actor-speed" } }, "required": ["kind"] },
+            "then": { "anyOf": [{ "required": ["actorId", "operator", "value"], "properties": { "value": { "type": "number", "minimum": 0, "maximum": 40 } } }, { "required": ["condition"] }] }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "actor-arrived" } }, "required": ["kind"] },
+            "then": { "anyOf": [{ "required": ["actorId", "x", "y", "radiusM"] }, { "required": ["condition"] }] }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "signal-state" } }, "required": ["kind"] },
+            "then": { "anyOf": [{ "required": ["signalId", "state"] }, { "required": ["condition"] }] }
+          },
+          {
+            "if": { "properties": { "kind": { "const": "parameter" } }, "required": ["kind"] },
+            "then": { "anyOf": [{ "required": ["name", "operator", "value"] }, { "required": ["condition"] }] }
+          }
+        ]
       }
     },
     "events": {
@@ -188,23 +281,33 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id"],
+        "required": ["id", "actions"],
+        "anyOf": [
+          { "required": ["atMs"], "properties": { "atMs": { "type": "integer" } } },
+          { "required": ["triggerId"], "properties": { "triggerId": { "type": "string" } } },
+          { "required": ["if"], "properties": { "if": { "type": "object" } } }
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "atMs": { "type": ["integer", "null"], "minimum": 0 },
+          "id": { "$ref": "#/$defs/identifier" },
+          "atMs": { "type": ["integer", "null"], "minimum": 0, "maximum": 60000 },
           "triggerId": { "type": ["string", "null"] },
-          "if": { "type": ["object", "null"] },
-          "actions": { "type": "array", "maxItems": 8 },
-          "repeatEveryMs": { "type": ["integer", "null"], "minimum": 100 }
+          "if": { "$ref": "#/$defs/condition" },
+          "actions": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/action" } },
+          "repeatEveryMs": { "type": ["integer", "null"], "minimum": 100, "maximum": 60000, "multipleOf": 100 }
         }
       }
     },
     "termination": {
       "type": "object",
       "additionalProperties": false,
-      "minProperties": 1,
+      "description": "At least one of the three must carry a value; the validator treats an explicit null as absent, so anyOf on the typed values states it.",
+      "anyOf": [
+        { "required": ["atMs"], "properties": { "atMs": { "type": "integer" } } },
+        { "required": ["allActorsStopped"], "properties": { "allActorsStopped": { "type": "boolean" } } },
+        { "required": ["allActorsExited"], "properties": { "allActorsExited": { "type": "boolean" } } }
+      ],
       "properties": {
-        "atMs": { "type": ["integer", "null"], "minimum": 100 },
+        "atMs": { "type": ["integer", "null"], "minimum": 100, "maximum": 60000, "multipleOf": 100 },
         "allActorsStopped": { "type": "boolean" },
         "allActorsExited": { "type": "boolean" }
       }
@@ -215,7 +318,11 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "statement"],
-        "properties": { "id": { "type": "string" }, "statement": { "type": "string", "maxLength": 240 }, "criterionId": { "type": ["string", "null"] } }
+        "properties": {
+          "id": { "$ref": "#/$defs/identifier" },
+          "statement": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "criterionId": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" }
+        }
       }
     },
     "passFailCriteria": {
@@ -225,22 +332,88 @@
         "additionalProperties": false,
         "required": ["id", "metric", "operator", "value"],
         "properties": {
-          "id": { "type": "string" },
+          "id": { "$ref": "#/$defs/identifier" },
           "metric": { "enum": ["max-speed", "final-speed", "final-x", "final-y", "distance-travelled", "arrival-time-ms", "min-headway-m", "signal-violations", "speed-limit-violations", "collisions"] },
-          "actorId": { "type": ["string", "null"] },
+          "actorId": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
           "operator": { "enum": ["<=", ">=", "=="] },
-          "value": { "type": "number" },
-          "unit": { "type": ["string", "null"], "maxLength": 24 },
+          "value": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+          "unit": { "type": ["string", "null"], "minLength": 1, "maxLength": 24 },
           "required": { "type": "boolean" }
         }
       }
     },
     "composition": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["includes"],
-      "properties": { "includes": { "type": "array", "maxItems": 4, "items": { "type": "object" } } }
+      "description": "Authored form is an object with an includes array of complete child scenario documents. The validator additionally admits the two forms it emits itself: null when the document declares no composition, and the flat array record of merged children, so that re-validating a normalized document is idempotent.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["includes"],
+          "properties": {
+            "includes": {
+              "type": "array", "maxItems": 4,
+              "items": { "$ref": "#" },
+              "description": "Each include is a full scenario document validated one level deeper; the product bounds that nesting at two levels, which JSON Schema cannot count."
+            }
+          }
+        },
+        { "type": "null" },
+        { "type": "array", "maxItems": 4, "items": { "type": "object" } }
+      ]
     },
     "compatibility": { "type": ["object", "null"] }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+    "condition": {
+      "type": ["object", "null"],
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["time", "actor-speed", "actor-arrived", "signal-state", "parameter"] },
+        "atMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+        "actorId": { "$ref": "#/$defs/identifier" },
+        "operator": { "enum": ["<=", ">=", "=="] },
+        "value": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+        "x": { "type": "number", "minimum": -500, "maximum": 500 },
+        "y": { "type": "number", "minimum": -500, "maximum": 500 },
+        "radiusM": { "type": "number", "minimum": 0.1, "maximum": 50 },
+        "signalId": { "type": "string", "minLength": 1, "maxLength": 129 },
+        "state": { "enum": ["green", "yellow", "red"] },
+        "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_]{0,31}$" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "time" } }, "required": ["kind"] },
+          "then": { "required": ["atMs"] } },
+        { "if": { "properties": { "kind": { "const": "actor-speed" } }, "required": ["kind"] },
+          "then": { "required": ["actorId", "operator", "value"], "properties": { "value": { "type": "number", "minimum": 0, "maximum": 40 } } } },
+        { "if": { "properties": { "kind": { "const": "actor-arrived" } }, "required": ["kind"] },
+          "then": { "required": ["actorId", "x", "y", "radiusM"] } },
+        { "if": { "properties": { "kind": { "const": "signal-state" } }, "required": ["kind"] },
+          "then": { "required": ["signalId", "state"] } },
+        { "if": { "properties": { "kind": { "const": "parameter" } }, "required": ["kind"] },
+          "then": { "required": ["name", "operator", "value"] } }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["set-parameter", "set-actor-speed", "set-signal-state"] },
+        "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_]{0,31}$" },
+        "value": { "type": "number", "minimum": -1e6, "maximum": 1e6 },
+        "actorId": { "$ref": "#/$defs/identifier" },
+        "signalId": { "type": "string", "minLength": 1, "maxLength": 129 },
+        "state": { "enum": ["green", "yellow", "red"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "set-parameter" } }, "required": ["kind"] },
+          "then": { "required": ["name", "value"], "properties": { "value": { "type": "number", "minimum": -1e6, "maximum": 1e6 } } } },
+        { "if": { "properties": { "kind": { "const": "set-actor-speed" } }, "required": ["kind"] },
+          "then": { "required": ["actorId", "value"], "properties": { "value": { "type": "number", "minimum": 0, "maximum": 33 } } } },
+        { "if": { "properties": { "kind": { "const": "set-signal-state" } }, "required": ["kind"] },
+          "then": { "required": ["signalId", "state"] } }
+      ]
+    }
   }
 }

@@ -32,7 +32,7 @@ const GEOMETRY_TYPES=new Set(['line','arc']);
 function sampleGeometry(type,attrs,start,compat){
   // Returns {points:[[s,x,y]...], endS, endHdg, endX, endY} or null when unsupported.
   const length=attrNumber(attrs,'length');
-  if(length===undefined||length<=0){compat.unsupportedEncountered.push('geometry-without-positive-length');return null;}
+  if(length===undefined||length<=0){compat.unsupportedEncountered.add('geometry-without-positive-length');return null;}
   const x=attrNumber(attrs,'x')??0,y=attrNumber(attrs,'y')??0,hdg=attrNumber(attrs,'hdg')??0;
   const s0=attrNumber(attrs,'s')??start;
   if(type==='line'){
@@ -41,7 +41,7 @@ function sampleGeometry(type,attrs,start,compat){
   }
   const curvature=attrNumber(attrs,'curvature');
   if(curvature===undefined||curvature===0){
-    compat.unsupportedEncountered.push('arc-without-curvature');
+    compat.unsupportedEncountered.add('arc-without-curvature');
     return null;
   }
   const samples=Math.max(2,Math.min(64,Math.ceil(length/2)+1));

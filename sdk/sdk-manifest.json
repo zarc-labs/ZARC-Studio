@@ -2,8 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "f31c03b1b0e0a462daae68894abf4f21f7c281c4",
+  "revision": "ef81fd2c5fbb353a4b03cf1f698f0331efa0382c",
   "generated": "2026-12-18",
+  "generatedFrom": "commit date of revision ef81fd2c5fbb353a4b03cf1f698f0331efa0382c; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3334,7 +3335,7 @@
     },
     {
       "path": "lab/scenario-opendrive.mjs",
-      "sha256": "910549c765a2ea3850cb66fde66d6a1ca4dd093c051be3d6171a637301b9e7b8"
+      "sha256": "694066efabc7f40d776848c60d9a4bb286060340ccb241706723a9694fed163a"
     },
     {
       "path": "lab/scenario-openscenario.mjs",
@@ -3666,7 +3667,7 @@
     },
     {
       "path": "requirements/reqif.mjs",
-      "sha256": "49146df39ad2a65492bf7df3b65ca6e81455b266e73b06a9164e88ab6fd32d23"
+      "sha256": "9e2f27fa92f080d72869c23eb39ccff6d4f0bd766fcf9d859a3fa9391e4b0ba3"
     },
     {
       "path": "requirements/trace-model.mjs",
