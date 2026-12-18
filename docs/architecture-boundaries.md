@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 123 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 124 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 459 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 463 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -383,6 +383,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-e-live.mjs` imports: lab/demo-render-coverage.mjs, lab/demo-render-daynight.mjs, lab/render-features.mjs, lab/sensor-models.mjs, tools/w3-demo-e.mjs
 - `tools/demo-environment.mjs` imports: contracts/contract-package.mjs, lab/demo-environment-core.mjs, tools/demo-b-live.mjs, tools/demo-c-live.mjs, tools/demo-d-live.mjs, tools/demo-e-live.mjs
 - `tools/demo-shell-server.mjs` imports: lab/demo-environment-core.mjs, studio/demo-shell.mjs
+- `tools/dependency-change-gate.mjs` imports: none
 - `tools/distribution-obligations.mjs` imports: tools/licence.mjs
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
@@ -548,6 +549,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/core-dump-analysis.test.mjs` imports: lab/core-dump.mjs
 - `tests/core.test.mjs` imports: core/bus.mjs, core/clock.mjs, core/errors.mjs, core/schema.mjs
 - `tests/crash-analysis.test.mjs` imports: lab/crash-analysis.mjs
+- `tests/credential-isolation-status.test.mjs` imports: cli/collaboration.mjs, services/assistant-broker.mjs, services/collaboration-credentials.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/de-arxml-write.test.mjs` imports: lab/dbc-profile.mjs
 - `tests/de-climate.test.mjs` imports: lab/physics-climate.mjs
@@ -629,6 +631,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/demo-render-daynight.test.mjs` imports: lab/demo-render-daynight.mjs, lab/environment-conditions.mjs, lab/render-features.mjs
 - `tests/demo-runtime-interop.test.mjs` imports: lab/demo-runtime-interop.mjs
 - `tests/demo-shell.test.mjs` imports: lab/demo-environment-core.mjs, studio/demo-shell.mjs, tools/demo-shell-server.mjs
+- `tests/dependency-change-gate.test.mjs` imports: tools/dependency-change-gate.mjs
 - `tests/derived-expression.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-static-allowlist.test.mjs` imports: none
@@ -773,6 +776,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/register-provenance.test.mjs` imports: none
 - `tests/rel-019-signed-manifest.test.mjs` imports: tools/release-candidate-signing.mjs
 - `tests/release-record.test.mjs` imports: lab/release-record.mjs
+- `tests/reqif-interchange.test.mjs` imports: requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirement-evidence-chain.test.mjs` imports: requirements/trace-model.mjs, studio/analysis.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
 - `tests/requirements-engineering-completion.test.mjs` imports: requirements/artifact-signature.mjs, requirements/draft-model.mjs, requirements/reqif.mjs
@@ -804,6 +808,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/safety-validation-plan.test.mjs` imports: lab/safety-project.mjs, tools/safety-validation-plan.mjs
 - `tests/saved-project-build.test.mjs` imports: core/saved-project-build.mjs
 - `tests/scenario-assertions.test.mjs` imports: studio/analysis.mjs
+- `tests/scenario-formats.test.mjs` imports: lab/scenario-document.mjs, lab/scenario-opendrive.mjs, lab/scenario-openscenario.mjs, lab/scenario-xml.mjs
 - `tests/scenario-regression.test.mjs` imports: lab/domain.mjs, studio/analysis.mjs, studio/scenario-regression.mjs
 - `tests/scene-editor.test.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/scene-model.mjs
 - `tests/scratch-recovery-consistency.test.mjs` imports: studio/scratch-recovery.mjs
