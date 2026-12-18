@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 121 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 122 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 451 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 452 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -466,6 +466,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/wp09-virtual-browser.mjs` imports: none
 - `tools/wp09-windowed-browser.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs
 - `tools/xrepo-sdk-bindings.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
+- `tools/zarc-peer-interop-report.mjs` imports: lab/demo-runtime-interop.mjs
 
 ### diagnostics
 
@@ -933,6 +934,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/wp09-retained-native.test.mjs` imports: desktop/native-documents.mjs, desktop/native-performance.mjs, studio/analysis.mjs
 - `tests/xrepo-oaif-bindings.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/xrepo-sdk-bindings.mjs
 - `tests/zarc-contract-package.test.mjs` imports: contracts/contract-package.mjs, contracts/schema-subset.mjs, core/contracts.mjs
+- `tests/zarc-peer-interop-report.test.mjs` imports: tools/zarc-peer-interop-report.mjs
 
 ### collaboration
 
@@ -1007,6 +1009,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-test-harness.mjs` imports `services/runtime-session-manager.mjs`: The mission §41 W5 test harness builds the in-memory hash-chained evidence ledger and re-verifies its chain end to end as committed evidence.
 - `tools/w3-test-harness.mjs` imports `services/runtime-loopback-transport.mjs`: The mission §41 W5 test harness drives the documented loopback FIXTURE transport for deterministic runs; every execution is tagged as a fixture and never claims real interop.
 - `tools/w3-test-harness.mjs` imports `diagnostics/injection.mjs`: The mission §41 W5 test harness uses the virtual diagnostic fault environment to drive bounded fault-injection test cases entirely inside the simulated boundary.
+- `tools/zarc-peer-interop-report.mjs` imports `lab/demo-runtime-interop.mjs`: The issue-#696 runtime-bridge evidence tool reuses the reviewed peer runners (shared-memory mailbox and pinned MDF reader check) so the CI leg records genuine exchange or fail-closed NOT-RUN with the exact captured reason, never a fake or a silent skip; the export provisioning drives the pinned ZARC estate's own record()/export_mdf() path from deterministic synthetic fixture rows.
 
 ## Rules enforced here
 
