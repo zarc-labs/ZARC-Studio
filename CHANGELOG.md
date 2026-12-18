@@ -3,7 +3,7 @@
 All deterministic, versioned artifacts of this repository are documented here.
 **No product has been released.** Nothing below is a release, a qualification
 or an owner acceptance; entries record what was actually built and committed,
-with the evidence that produced it. The package version is `0.3.0-draft`
+with the evidence that produced it. The package version is `0.3.0-rc.1`
 (`package.json`). Tags: `pre-1.0.0` (pre-1.0.0 placeholder) and
 `v0.3.0-candidate` (engineering candidate at `77bfac4e`, 2026-12-17 — not a
 product release; signed with a locally generated key, trust LOCAL ENVIRONMENT
@@ -28,6 +28,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `package.json` version moved from `0.3.0-draft` to `0.3.0-rc.1`: a valid
+  SemVer prerelease (`draft` is not a numeric/identifier ordering-stable tag;
+  ASCII prerelease ordering placed it above `candidate`). The `sdk/` mirror
+  and the maturity ladder publications were regenerated in the same commit.
+  The historical `## [0.3.0-draft] - 2026-12-17` section below is unchanged.
 - Every first-party `SPDX-License-Identifier: MIT` unified to
   `Apache-2.0`, matching the repository's uniform Apache-2.0 license; zero
   MIT identifiers remain in tracked source (PR #716).
