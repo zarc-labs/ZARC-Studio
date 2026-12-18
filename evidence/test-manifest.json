@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 450,
- "testCount": 2886,
+ "suiteCount": 451,
+ "testCount": 2892,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3540,6 +3540,19 @@
     "architecture snapshot is a configuration-only deterministic round trip",
     "architecture snapshot rejects invalid inputs and foreign project labels",
     "snapshot review binds exact configuration and active project, restore is reversible"
+   ]
+  },
+  {
+   "file": "tests/python-naming-exceptions.test.mjs",
+   "bytes": 5313,
+   "sha256": "034c589a854ea5450dac61b9a6e7af1c345c573b83611a7d23e467368aca78fe",
+   "titles": [
+    "the register declares the convention it adjudicates against",
+    "every hyphenated Python path in the tree is registered, and no registered path is stale",
+    "each exception is a by-path script, not a module wearing a filename",
+    "every cited reference exists and still cites the registered path",
+    "no Python source imports a hyphenated module name",
+    "the register is deterministic and hand-reviewable"
    ]
   },
   {
