@@ -22,10 +22,15 @@ all absent, and `gh api repos/zarc-labs/ZARC-Studio/releases` returns an empty
 collection. `v1.0.0` is cut at the `main` tip carrying this commit and is an
 **unsigned candidate**: no signing key is enrolled, signing is `NOT RUN`, and
 neither the tag nor any GitHub Release attached to it asserts a signature, an
-attestation or a trust chain. Any assets on that release are the ones produced by
-a `release-distribution.yml` dispatch with `execute: true` at the tag; their run
-identities are recorded in the tag's annotated message rather than here, because a
-queued or in-flight run is not verification.
+attestation or a trust chain. Measured on the remote after publication: tag object
+`cd41a66e719867bf0ab287bfec2d82cb34292615` resolves to commit `ff791807d560bf997780f740a1fa5927b6fa16d4`,
+the `main` tip whose "Consolidated main verification" push run `50373533717` concluded `success`
+(29 jobs, 0 non-green); GitHub Release id `488400521` carries exactly the eight assets produced by
+the "Release distribution build and reproduction" run `50375187471` (a `workflow_dispatch` with
+`execute: true` and `tag: v1.0.0`, concluded `success`, including the first execution of its
+tag-reproduction step). Those identities are recorded here and in the dated addenda to
+`evidence/tasks/rel-031.txt` and `evidence/tasks/rel-034.txt` rather than in the annotated tag,
+because the tag is cut before that run exists and a run that does not yet exist is not evidence.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 

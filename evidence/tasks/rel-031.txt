@@ -42,3 +42,23 @@ the evidence of what was built and signed at that time; the digest of the archiv
 reproducible from 77bfac4e, which is still reachable from main. No signature is
 claimed by this addendum: platformSigning stays NOT_SIGNED, acceptance stays NOT RUN,
 and the 1.0.0 publication is an unsigned candidate with signing NOT RUN.
+Dated addendum — 2026-12-18, publication of 1.0.0 (DELEGATED_AGENT_RELEASE_2026-12-18)
+The release-absence state described in the addendum above is superseded for 1.0.0 only;
+the v0.3.0-candidate record above stays as written. Measured on the remote after
+publication: annotated tag object cd41a66e719867bf0ab287bfec2d82cb34292615 named v1.0.0
+resolves to commit ff791807d560bf997780f740a1fa5927b6fa16d4 (`git ls-remote --tags origin`
+and `gh api repos/zarc-labs/ZARC-Studio/git/ref/tags/v1.0.0`), which was then both `main`
+and `pre-main`. Basis cited in the tag message: "Consolidated main verification" run
+50373533717, event push, conclusion success, 29 jobs, 0 non-green, at that exact revision.
+GitHub Release id 488400521, https://github.com/zarc-labs/ZARC-Studio/releases/tag/v1.0.0,
+prerelease=true, draft=false, with exactly 8 assets, produced by "Release distribution build
+and reproduction" run 50375187471 (workflow_dispatch at ref v1.0.0, execute=true, tag=v1.0.0,
+conclusion success). Source archive SHA-256
+9e97bd53795e43d93f4eeea652a00cca8dad45237204dd813dbd7ed8a41704db; manifest
+68ae7c964a96c1e3e15806f0ccd1e499a0855d2e3186af0012953ac74a40217a; digests file
+d67fa27b08567372eb523edd0a47eac1442919bae270da8275c136de57745778 — each re-computed on the
+downloaded asset and matched. This run is the first execution of the tag-reproduction step:
+the workflow cloned v1.0.0, asserted it resolves to the revision it built from, rebuilt the
+distribution from that clone and compared the digests byte-for-byte; it passed. Signing remains
+NOT RUN and no key is enrolled; product acceptance remains NOT RUN; no reviewer, approver or
+review date is recorded; the tag is never moved.

@@ -1,6 +1,6 @@
 # Feature status
 
-Labels: **Planned** means not implemented. **Prototype** means implemented and supported only by internal evidence. **Verified** means accepted under the evidence ladder, which requires a named owner approval; none exists. **Released** means distributed to a user; no channel exists. A row may also be marked **Retired** when it was superseded before release.
+Labels: **Planned** means not implemented. **Prototype** means implemented and supported only by internal evidence. **Verified** means accepted under the evidence ladder, which requires a named owner approval; none exists. **Released** means distributed to a user; the only artifact distributed as of 2026-12-18 is the unsigned `v1.0.0` source distribution published on the GitHub Release page, so no installer, package registry entry, signed artifact or update channel exists. A row may also be marked **Retired** when it was superseded before release.
 
 | Capability | State |
 |---|---|
@@ -23,6 +23,7 @@ Labels: **Planned** means not implemented. **Prototype** means implemented and s
 | React/TypeScript workspace, XR | Planned: not implemented |
 | Physical telemetry, executable plugins, independent simulator | Planned: not implemented; SIL/MIL/HIL exist only as read-only declarative adapter descriptors |
 | Qualified safety, cybersecurity, performance, conformance | Planned: not assessed |
-| Release to any user | Planned: no release channel, package or signed artifact |
+| Release to any user | Prototype: an unsigned `v1.0.0` source distribution (tag object `cd41a66e719867bf0ab287bfec2d82cb34292615` at commit `ff791807d560bf997780f740a1fa5927b6fa16d4`) with its manifest, digests and build metadata is published on the GitHub Release page; no installer, signed artifact, package registry entry or update channel exists and acceptance is NOT RUN |
 
-No feature is verified or released. See evidence/README.md and docs/premium-3d.md.
+No feature is verified. The published `1.0.0` artifacts are an unsigned candidate, not an accepted
+release, and they distribute source only. See evidence/README.md and docs/premium-3d.md.
