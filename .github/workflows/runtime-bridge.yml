@@ -85,6 +85,32 @@ jobs:
           print("C projection",json.dumps(m["studio_projection_preflight"])[:400])
           print("C reader",json.dumps(m["zarc_independent_reader"])[:200])
           EOF
+      - name: D capture the projection child stderr through a PATH shim
+        run: |
+          set -uo pipefail
+          PYREAL="$(command -v python)"
+          echo "real python: $PYREAL"
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/python" <<'SHIM'
+          #!/bin/bash
+          { printf 'CALL:'; for a in "$@"; do printf ' [%s]' "$a"; done; printf '\n'; } >> "$DIAG_LOG_DIR/py.log"
+          "$DIAG_PYREAL" "$@" 2> >(tee -a "$DIAG_LOG_DIR/py.err" >&2)
+          rc=$?
+          echo "EXIT: $rc" >> "$DIAG_LOG_DIR/py.log"
+          exit $rc
+          SHIM
+          chmod +x "$RUNNER_TEMP/shim/python"
+          rm -f "$RUNNER_TEMP/py.log" "$RUNNER_TEMP/py.err"
+          export DIAG_LOG_DIR="$RUNNER_TEMP" DIAG_PYREAL="$PYREAL"
+          PATH="$RUNNER_TEMP/shim:$PATH" node tools/zarc-peer-interop-report.mjs --out "$RUNNER_TEMP/d.json" --zarc-root "$ZARC_SOURCE" || true
+          echo "=== python calls seen by the report ==="
+          cat "$RUNNER_TEMP/py.log" 2>/dev/null || echo "(no py.log)"
+          echo "=== raw stderr captured from every python child ==="
+          cat "$RUNNER_TEMP/py.err" 2>/dev/null || echo "(no py.err — the projection wrote nothing to stderr)"
+          echo "=== report record ==="
+          python -c "
+          import json;r=json.load(open('$RUNNER_TEMP/d.json'));m=r['peers']['mdf_4_10_reader']
+          print('D mdf',m['status']);print('D projection',json.dumps(m['studio_projection_preflight'])[:420])"
       - name: ZARB GATE DISABLED ON THIS THROWAWAY DIAGNOSTIC BRANCH ONLY
         run: |
           echo "The --require-real gate is unmodified on fix/724-peer-interop-gate; this branch exists only to read runner logs."
