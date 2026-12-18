@@ -36,10 +36,8 @@ export function collaborationIsolationReport(platform=process.platform) {
 function announceIsolation() {
  const report=collaborationIsolationReport();
  if(report.status.enforced)return;
- console.error('WARNING: credential isolation NOT ENFORCED on '+report.status.platform+
-  ': operator secret files were accepted without an owner-only permission check'+
-  ' ('+report.secretReadsWithoutModeEnforcement+' read(s) this process).'+
-  ' Same-user processes may be able to read them. See docs/credential-file-mode-platform-limitation.md');
+ console.error(t('cliCollabIsolationWarning',{platform:report.status.platform,
+  count:report.secretReadsWithoutModeEnforcement}));
 }
 async function privateFile(path,limit,secret=true) {
  requireAbsolute(path);
