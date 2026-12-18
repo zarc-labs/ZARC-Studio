@@ -44,3 +44,4 @@ jobs:
             ${{ runner.temp }}/host-router-evidence
             ${{ runner.temp }}/host-router-tests.tap
           if-no-files-found: error
+          retention-days: 14

@@ -52,6 +52,7 @@ jobs:
           name: studio-native-host-evidence
           path: ${{ runner.temp }}/runtime-evidence/
           if-no-files-found: warn
+          retention-days: 14
   emulator-vectors:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -89,6 +90,7 @@ jobs:
           name: studio-qemu-target-evidence
           path: ${{ runner.temp }}/runtime-evidence/
           if-no-files-found: warn
+          retention-days: 14
   native-firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 75

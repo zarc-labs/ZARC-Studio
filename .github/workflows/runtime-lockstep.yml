@@ -109,6 +109,7 @@ jobs:
           name: studio-lockstep-rv32-provisioning
           path: ${{ runner.temp }}/grant-evidence/rv32-*.log
           if-no-files-found: warn
+          retention-days: 14
       - name: Validate exact emulator inventory and write trusted configuration
         run: |
           set -euxo pipefail
@@ -144,3 +145,4 @@ jobs:
           name: studio-native-synchronized-evidence
           path: ${{ runner.temp }}/grant-evidence/
           if-no-files-found: warn
+          retention-days: 14

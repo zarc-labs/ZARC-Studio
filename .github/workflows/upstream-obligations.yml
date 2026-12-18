@@ -35,3 +35,4 @@ jobs:
             ${{ runner.temp }}/upstream-obligations.json
             ${{ runner.temp }}/upstream-applicability-report.json
           if-no-files-found: error
+          retention-days: 14

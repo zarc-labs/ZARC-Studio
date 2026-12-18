@@ -44,3 +44,4 @@ jobs:
           name: optional-mdf-exchange-evidence
           path: build/mdf-exchange/
           if-no-files-found: warn
+          retention-days: 14
