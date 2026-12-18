@@ -56,7 +56,7 @@ Workflow display names: `standalone-python-regressions.yml` = "Standalone Python
 - `bash tools/ci-gate.sh node_test_suite npm test` — `verify.yml` (job `verify`, "Foundation checks").
 - `ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 npm test` — `lab-browser.yml` (job `browser`, "Studio frontend browser").
 
-**Count drift after the audit basis (2026-12-18).** The 449 figure is the measurement taken at basis `9944724d` and the executed totals in the last section belong to that tree; they are not restated. Discovery at `f00fe2c7` yields 450 `*.test.mjs` suites, and `tests/python-naming-exceptions.test.mjs` (the issue #463 naming gate) makes 451. `evidence/test-manifest.json` is regenerated in that change and reports 451 suites / 2892 statically declared test titles, which is what `tests/de-test-manifest.test.mjs` requires it to equal.
+**Count drift after the audit basis (2026-12-18).** The 449 figure is the measurement taken at basis `9944724d` and the executed totals in the last section belong to that tree; they are not restated. Discovery at `f00fe2c7` yields 450 `*.test.mjs` suites, and `tests/python-naming-exceptions.test.mjs` (the issue #463 naming gate) makes 451. `evidence/test-manifest.json` is regenerated in that change and reports 451 suites / 2892 statically declared test titles, which is what `tests/de-test-manifest.test.mjs` requires it to equal. `tests/module-usage-importer-scope.test.mjs` (the issue #467 scanner reconciliation) makes 452 / 2897 at `2fa61c9e`, regenerated in the same change.
 
 Sixteen suites additionally have dedicated invocations in specialized workflows (verified by reading the workflow YAML; each of these suites also runs in full under `npm test`, so dedicated runs add scoped evidence, not unique coverage):
 

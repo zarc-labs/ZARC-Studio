@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 451,
- "testCount": 2892,
+ "suiteCount": 452,
+ "testCount": 2897,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2828,6 +2828,18 @@
     "statistics and series preserve the same validated snapshot and refuse invalid recordings",
     "circular retention preserves sequence, evicted signal count and latest observations across many wraps",
     "indexed replay matches full prefix across clock domains, seeks and bounded event tails"
+   ]
+  },
+  {
+   "file": "tests/module-usage-importer-scope.test.mjs",
+   "bytes": 4157,
+   "sha256": "8cb76703049f0f3146fa81e4a8f855ff8a01741524f5a20cd07257364ae19838",
+   "titles": [
+    "the scanner reports the layers it declares and no others",
+    "a production importer from a layer outside the scanned dirs marks a module used",
+    "the importer corpus is derived from the tree, not from a list of layers",
+    "every module the scanner flags is adjudicated by the published disposition record",
+    "the report keeps its report-only rule explicit"
    ]
   },
   {
