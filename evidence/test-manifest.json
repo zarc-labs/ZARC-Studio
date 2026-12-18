@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 449,
- "testCount": 2876,
+ "suiteCount": 450,
+ "testCount": 2886,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3890,8 +3890,8 @@
   },
   {
    "file": "tests/runtime-session-manager.test.mjs",
-   "bytes": 12536,
-   "sha256": "9265ba1c38e7681f8004d9702945b217a25edd3d11f7033d0f602c2cac361728",
+   "bytes": 14707,
+   "sha256": "b3b76853f69c5aedcd1493b0dafc415bf3be1622c2061b679135a1d8562c1ee1",
    "titles": [
     "the full discover-configure-deploy-start-observe-stop lifecycle runs over the fixture transport",
     "discovery registers only advertised providers and refuses interactive capabilities",
@@ -3903,17 +3903,19 @@
     "a resumed file ledger continues the retained hash chain and fails closed on a corrupt tail",
     "a FAILED or CANCELLED session never claims real interop even on a transport that declares it",
     "the deployment digest is the manager-computed configuration hash and cannot be overwritten by the transport",
-    "cancellation interrupts a running loopback execute between frames"
+    "cancellation interrupts a running loopback execute between frames",
+    "retained event ordinals stay absolute and unique once the bounded ring wraps"
    ]
   },
   {
    "file": "tests/runtime-typed-communication.test.mjs",
-   "bytes": 7810,
-   "sha256": "156c3b1ff7ed12a2a1386998d0ec35578cd50afbf50cf15c52e09847d6b7eb9a",
+   "bytes": 9655,
+   "sha256": "45213c6006ac3e3ad2d5064a6c5a0a7620cf733037dc0408624daf3d72dbece1",
    "titles": [
     "service registration, activation and discovery with explicit refusals",
     "publication and subscription deliver typed payloads only",
     "event delivery reaches declared event subscribers",
+    "reported delivery counters agree with the deliveries that actually happened",
     "request and response complete with correlation and explicit refusals",
     "deadline refusal surfaces as an explicit result",
     "the deadline timer is cleared once the request settles",
@@ -6023,6 +6025,21 @@
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the pinned OAIF review candidate agrees with the existing delivery schema",
     "published delivery product coverage is explicitly scoped and recorded evidence is not acceptance"
+   ]
+  },
+  {
+   "file": "tests/zarc-peer-interop-report.test.mjs",
+   "bytes": 6481,
+   "sha256": "5b9305452b08e514133d16a51c356f9afd03f0946d1c7afdfd8a47d7fe15ad0d",
+   "titles": [
+    "the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows",
+    "provisioning an export against an absent or incomplete checkout fails closed with the exact reason",
+    "the composed report keeps every honesty block and never claims physical data",
+    "the composed report is deterministic: identical inputs produce identical bytes",
+    "the CLI gate fails on broken input: --require-real with an absent ZARC checkout exits 1 and records NOT-RUN",
+    "the CLI without --require-real records an honest NOT-RUN report and exits 0",
+    "the CLI refuses to run without an explicit output path",
+    "the in-process report against an absent checkout records both peers NOT-RUN, never silently skipped"
    ]
   }
  ],
