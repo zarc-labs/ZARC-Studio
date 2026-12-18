@@ -22,12 +22,15 @@ def run():
         page.set_content(HTML)
         # No navigation or network access: actual module source is loaded from
         # local in-memory URLs. Only the relative import specifiers are rebound.
-        page.evaluate('''async ({policy, context, engineering, ui}) => {
+        page.evaluate('''async ({policy, context, engineering, i18n, catalogs, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
-            const p=url(policy),e=url(engineering),c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
+            const p=url(policy),e=url(engineering),k=url(catalogs);
+            const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
+            const l=url(i18n.replace("'./i18n-catalogs.mjs'",JSON.stringify(k)));
             const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))
               .replace("'../core/assistant-context.mjs'",JSON.stringify(c))
-              .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e)));
+              .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e))
+              .replace("'./i18n.mjs'",JSON.stringify(l)));
             try{
                 const {mountAssistant}=await import(u);
                 window.fixture={scope:'fixture:1',source:'int value=1;',notes:'review'};
@@ -38,21 +41,31 @@ def run():
                     configuration:{canApply:()=>false,canRollback:()=>false},
                     getContext:kinds=>kinds.flatMap(k=>k==='source'?[item(k,'source:1',fixture.source)]:k==='notes'?[item(k,'notes',fixture.notes)]:[])
                 });
-            }finally{for(const v of [u,c,e,p])URL.revokeObjectURL(v);}
+            }finally{for(const v of [u,l,c,e,p,k])URL.revokeObjectURL(v);}
         }''', {key:(ROOT / path).read_text(encoding='utf-8') for key,path in {
             'policy':'core/assistant-policy.mjs','context':'core/assistant-context.mjs',
-            'engineering':'core/assistant-engineering.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
+            'engineering':'core/assistant-engineering.mjs','i18n':'studio/i18n.mjs',
+            'catalogs':'studio/i18n-catalogs.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
         button = lambda name: page.get_by_role('button', name=name, exact=True)
         label = lambda name: page.get_by_label(name, exact=True)
+        # A <select> mounted inside its <label> contributes its option text to the
+        # label text Playwright matches against, so exact matching cannot resolve the
+        # two selects; tests/next-studio.test.mjs uses the same non-exact form for the
+        # engineering-task select. The option values below are asserted exactly.
+        choice = lambda name: page.get_by_label(name)
         prepare, send = button('Preview selected context'), button('Approve preview and run')
         expect(label('Enable optional assistant')).not_to_be_checked()
         expect(prepare).to_be_disabled()
-        label('Provider').select_option('local-engineering')
+        expect(choice('Provider')).to_have_count(1)
+        choice('Provider').select_option('local-engineering')
+        expect(choice('Provider')).to_have_value('local-engineering')
         label('Enable optional assistant').check()
         label('Allow approved edits to scratch source only').check()
         button('Apply session configuration').click()
         label('source').check()
-        label('Engineering task').select_option('source-proposal')
+        expect(choice('Engineering task')).to_have_count(1)
+        choice('Engineering task').select_option('source-proposal')
+        expect(choice('Engineering task')).to_have_value('source-proposal')
         label('Question').fill(json.dumps({'find': 'value=1', 'replace': 'value=2'}))
         prepare.click()
         expect(send).to_be_enabled()
@@ -95,7 +108,9 @@ def run():
             button('Index selected local documents').click()
             expect(page.locator('#assistant-corpus')).to_contain_text('engineering.txt')
             label('document').check()
-            label('Engineering task').select_option('document-search')
+            expect(choice('Engineering task')).to_have_count(1)
+            choice('Engineering task').select_option('document-search')
+            expect(choice('Engineering task')).to_have_value('document-search')
             label('Question').fill('temperature')
             prepare.click()
             expect(page.locator('#assistant-preview')).to_contain_text('sha256:')
