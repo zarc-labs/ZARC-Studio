@@ -17,7 +17,7 @@ test('the full SDV development lifecycle campaign runs headless on the fixture t
  assert.equal(report.acceptance,'NOT RUN');
  assert.match(report.native_upstream_execution,/NOT RUN/);
  assert.match(report.native_upstream_execution,new RegExp(NATIVE_BUILD_COMMAND.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
- assert.equal(report.stages.length,12);
+ assert.equal(report.stages.length,13);
  assert.ok(report.stages.every(stage=>stage.status==='PASS'));
  assert.match(report.bundle_sha256,/^[a-f0-9]{64}$/);
 });
@@ -35,7 +35,7 @@ test('every §53 inventory item is traced and fixture evidence stays tagged',asy
  assert.equal(deploy.evidence_class,'FIXTURE');
  assert.match(deploy.detail,/NOT evidence of real runtime integration/);
  const measure=report.stages.find(stage=>stage.id==='measure-runtime-behavior');
- assert.equal(measure.evidence_class,'SIMULATED');
+ assert.equal(measure.evidence_class,'STUDIO_MODEL');
  assert.match(measure.detail,/not measured physical runtime behavior/);
  const build=report.stages.find(stage=>stage.id==='build');
  assert.equal(build.linux_only.command,NATIVE_BUILD_COMMAND);
@@ -59,6 +59,39 @@ test('the campaign evidence includes admitted frames, deliveries and refusals',a
  assert.ok(tests.length>=6&&tests.every(entry=>entry.pass));
  assert.equal(report.session.state,'STOPPED');
  assert.match(report.session.ledger_digest,/^[a-f0-9]{64}$/);
+});
+
+test('a synthetic transport double cannot promote local model stages to native evidence',async()=>{
+ const fixture=createLoopbackTransport();
+ const sourceRevision='a'.repeat(40),providerSha256='b'.repeat(64);
+ const report=await runDemoCCampaign({transport:{
+  ...fixture,evidence_class:'REAL-UPSTREAM',real_interop:true,
+  async execute(...args){
+   return {...await fixture.execute(...args),evidence_class:'REAL-UPSTREAM',real_interop:true,
+    source_revision:sourceRevision,provider_sha256:providerSha256};
+  },
+ }});
+ const start=report.stages.find(stage=>stage.id==='service-start');
+ assert.ok(start,'native service start must be separate from local model communication');
+ assert.deepEqual(start.mission,['S53-08']);
+ assert.equal(start.real_interop,true);
+ assert.equal(report.runtime.source_revision,sourceRevision);
+ assert.equal(report.runtime.provider_sha256,providerSha256);
+ for(const id of ['build','deploy','service-start-and-communication','debug','measure-runtime-behavior','integration-tests']){
+  const stage=report.stages.find(entry=>entry.id===id);
+  assert.notEqual(stage.evidence_class,'REAL-UPSTREAM',id+' is not native application evidence');
+  assert.notEqual(stage.real_interop,true,id);
+ }
+ assert.match(report.stages.find(stage=>stage.id==='build').detail,/not compiled or deployed/);
+ assert.deepEqual(report.stages.find(stage=>stage.id==='service-start-and-communication').mission,['S53-09']);
+});
+
+test('an explicit non-native terminal result overrides the transport capability declaration',async()=>{
+ const fixture=createLoopbackTransport();
+ const report=await runDemoCCampaign({transport:{...fixture,evidence_class:'REAL-UPSTREAM',real_interop:true}});
+ assert.equal(report.real_interop,false);
+ assert.match(report.native_upstream_execution,/NOT RUN/);
+ assert.notEqual(report.stages.find(stage=>stage.id==='service-start').real_interop,true);
 });
 
 test('the campaign refuses a transport that is not a session transport',async()=>{

@@ -3,16 +3,12 @@
 // Demo C live run (mission §53): the thirteen-leg SDV development lifecycle
 // executed headless over the admitted runtime-session stack.
 //
-//   node tools/demo-c-live.mjs --out <path.json> [--zarc-root <path>] [--oaif-out <path>]
+//   node tools/demo-c-live.mjs --out <path.json> [--zarc-root <path>] [--oaif-out <path>] [--transport loopback|bridge] [--runtime-out <directory>]
 //
 // HONESTY BOUNDARY (absolute, mission §25/§60/§62):
-//  - The default transport is the documented loopback FIXTURE: every leg is
-//    tagged evidence_class:'FIXTURE', real_interop:false and the report is a
-//    development test, never evidence of real runtime integration.
-//  - The bridge transport legs (native build C-05, real deploy C-07) are
-//    Linux/CI-only through runtime/bridge.py; on any other host the exact
-//    NOT-RUN reasons (platform, ZARC_SOURCE, ZARC_COMMIT 40-hex pin) are
-//    recorded — never faked.
+//  - Default loopback execution is fixture evidence, never native interop.
+//  - An explicit bridge run executes only the pinned native-service profile;
+//    the generated bundle and typed communication remain model evidence.
 //  - ZARC Python peers (shared-memory mailbox, MDF 4.10 reader check) run as
 //    subprocesses with PYTHONPATH=src set explicitly; unavailable peers are
 //    recorded NOT RUN with the captured reason.
@@ -26,6 +22,7 @@ import {dirname,resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {runDemoCCampaign,NATIVE_BUILD_COMMAND} from '../services/demo-c-campaign.mjs';
 import {createLoopbackTransport} from '../services/runtime-loopback-transport.mjs';
+import {createBridgeTransport} from '../services/runtime-bridge-transport.mjs';
 import {createMemoryLedger,verifyLedgerChain} from '../services/runtime-session-manager.mjs';
 import {runZarcPeerInterop} from '../lab/demo-runtime-interop.mjs';
 import {consumeSiblingOaif} from './oaif-consumer-source.mjs';
@@ -49,7 +46,7 @@ export function probeBridgeTransport({env=process.env,platform=process.platform}
   status:reasons.length?'NOT-RUN':'AVAILABLE',
   platform,linux:platform==='linux',zarc_source_set:source,zarc_commit_valid:commitValid,
   command:NATIVE_BUILD_COMMAND,
-  reason:reasons.length?reasons.join('; ')+' — native build (C-05) and real-runtime deploy/start (C-07/C-08) recorded NOT RUN; nothing is faked.':null,
+  reason:reasons.length?reasons.join('; ')+' — native provider execution recorded NOT RUN; nothing is faked.':null,
   evidence_class:'REAL-UPSTREAM',real_interop:false,
  });
 }
@@ -70,8 +67,13 @@ export function buildCommSurfaceExport(campaign){
  });
 }
 
-export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oaifEnv=process.env,bridgeEnv=process.env,interop=true}={}){
- const transport=createLoopbackTransport();
+export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oaifEnv=process.env,bridgeEnv=process.env,interop=true,transport:transportName='loopback',runtimeOutput=null}={}){
+ if(!['loopback','bridge'].includes(transportName))throw new TypeError('unknown Demo C transport: '+String(transportName));
+ const probe=probeBridgeTransport({env:bridgeEnv});
+ if(transportName==='bridge'&&probe.status!=='AVAILABLE')throw new TypeError('bridge transport unavailable: '+probe.reason);
+ const transport=transportName==='bridge'
+  ?createBridgeTransport({source:bridgeEnv.ZARC_SOURCE,commit:bridgeEnv.ZARC_COMMIT,output:runtimeOutput})
+  :createLoopbackTransport();
  const campaign=await runDemoCCampaign({transport,ledger});
  const chain=verifyLedgerChain(ledger.entries());
  if(!chain.valid)throw new TypeError('session ledger chain verification failed at entry '+String(chain.broken_at));
@@ -84,10 +86,10 @@ export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oa
  })));
  if(legs.length!==13)throw new TypeError('Demo C live run must trace all thirteen §53 legs');
 
- const bridge=probeBridgeTransport({env:bridgeEnv});
+ const bridge=Object.freeze({...probe,execution:campaign.real_interop?'EXECUTED':'NOT-RUN',real_interop:campaign.real_interop});
  const peerInterop=interop===false
   ?Object.freeze({schema:'zarc-studio.demo-runtime-interop/1',status:'NOT-RUN',
-   reason:'ZARC peer probe not requested for this run (deterministic evidence test); the probe is recorded as NOT RUN, never silently skipped',
+   reason:'ZARC peer probe not requested for this run; the probe is recorded as NOT RUN, never silently skipped',
    honesty:{acceptance:'NOT RUN'}})
   :runZarcPeerInterop({zarcRoot,studioRoot:REPO_ROOT});
  const exportRecord=buildCommSurfaceExport(campaign);
@@ -109,6 +111,7 @@ export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oa
   real_interop:campaign.real_interop===true,
   acceptance:'NOT RUN',
   native_upstream_execution:campaign.native_upstream_execution,
+  runtime:campaign.runtime,
   bundle_sha256:campaign.bundle_sha256,
   legs,
   // Ledger evidence is taken from the verified chain at the END of the run,
@@ -119,7 +122,7 @@ export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oa
   zarc_peer_interop:peerInterop,
   oaif_comm_surface:oaif,
   overall:legs.every(entry=>entry.status==='PASS')?'PASS':'FAIL',
-  interpretation:'Fixture-transport legs are development tests (mission §25); the bridge, ZARC peer and OAIF sections record their honest host status. No acceptance, physical or measured claims.',
+  interpretation:'Only a completed bridge service-start can record native interop. The generated bundle, typed communication, debug drills and counters remain in-process model evidence; the bundle is not compiled or deployed to the native provider. No acceptance or physical claims.',
  });
 }
 
@@ -133,11 +136,11 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  };
  const out=flag('out');
  if(!out){
-  console.error('usage: node tools/demo-c-live.mjs --out <path.json> [--zarc-root <path>] [--oaif-out <path>]\nbridge transport requires Linux + ZARC_SOURCE + ZARC_COMMIT; native command: '+NATIVE_BUILD_COMMAND);
+  console.error('usage: node tools/demo-c-live.mjs --out <path.json> [--zarc-root <path>] [--oaif-out <path>] [--transport loopback|bridge] [--runtime-out <directory>]\nbridge transport requires Linux + ZARC_SOURCE + ZARC_COMMIT; native command: '+NATIVE_BUILD_COMMAND);
   process.exitCode=2;
  }else{
   try{
-   const report=await runDemoCLive({zarcRoot:flag('zarc-root')??null});
+   const report=await runDemoCLive({zarcRoot:flag('zarc-root')??null,transport:flag('transport')??'loopback',runtimeOutput:flag('runtime-out')??null});
    writeFileSync(out,JSON.stringify(report,null,2)+'\n','utf8');
    const oaifOut=flag('oaif-out');
    if(oaifOut)writeFileSync(oaifOut,JSON.stringify(report.oaif_comm_surface.export,null,2)+'\n','utf8');

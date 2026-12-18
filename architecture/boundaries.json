@@ -730,13 +730,18 @@
     },
     {
       "from": "tools/demo-c-live.mjs",
+      "to": "services/runtime-bridge-transport.mjs",
+      "reason": "The live runner selects the existing admitted fixed-profile bridge for an explicit native run; provider execution remains separate from the in-process model application."
+    },
+    {
+      "from": "tools/demo-c-live.mjs",
       "to": "services/demo-c-campaign.mjs",
-      "reason": "The Demo C live runner reuses the reviewed campaign to trace all thirteen §53 legs over the admitted loopback fixture transport rather than reimplementing the protocol."
+      "reason": "The Demo C live runner reuses the campaign to trace all thirteen §53 legs through the selected session transport rather than reimplementing the protocol."
     },
     {
       "from": "tools/demo-c-live.mjs",
       "to": "services/runtime-loopback-transport.mjs",
-      "reason": "The Demo C live runner drives the deterministic loopback FIXTURE transport; every leg is tagged real_interop:false and never claims real ZARC interop."
+      "reason": "The live runner defaults to the deterministic loopback FIXTURE transport; fixture execution never claims real ZARC interop."
     },
     {
       "from": "tools/demo-c-live.mjs",

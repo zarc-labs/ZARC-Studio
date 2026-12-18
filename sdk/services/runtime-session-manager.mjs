@@ -266,7 +266,8 @@ export function createRuntimeSessionManager({transport,ledger=createMemoryLedger
    // CANCELLED session never does, even on a transport that declares the
    // capability; the declaration stays visible as transport_real_interop.
    result=Object.freeze({state:terminal.state,error:terminal.error??null,origin:terminal.origin??null,observations:terminal.observations??null,evidence_class:terminal.evidence_class??transport.evidence_class,
-    real_interop:terminal.state==='COMPLETED'&&(terminal.real_interop===true||transport.real_interop===true),transport_real_interop:transport.real_interop});
+    source_revision:terminal.source_revision??null,provider_sha256:terminal.provider_sha256??null,
+    real_interop:terminal.state==='COMPLETED'&&(terminal.real_interop??transport.real_interop)===true,transport_real_interop:transport.real_interop});
    transition(result.state==='FAILED'?'FAILED':'STOPPED');
    emit('state',{from:'RUNNING',to:state,terminal:result.state,error:result.error,origin:result.origin});
    return {state,result};

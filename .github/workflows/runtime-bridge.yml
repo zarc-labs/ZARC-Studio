@@ -32,6 +32,14 @@ jobs:
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"
       - name: Execute actual upstream native runtime through Studio
         run: node --test --test-name-pattern='runtime supervisor|revision discovery|actual upstream|recorded Renode capture import|actual configurable core request' tests/runtime-bridge.test.mjs
+      - name: Execute Demo C through the pinned native-service bridge
+        run: |
+          set -euo pipefail
+          mkdir -p "$ZARC_RUNTIME_EVIDENCE"
+          node --test --test-reporter=tap --test-name-pattern='^Demo C live runner executes pinned native-service$' tests/runtime-bridge.test.mjs | tee "$ZARC_RUNTIME_EVIDENCE/demo-c-native.tap"
+          grep -Eq '^ok [0-9]+ - Demo C live runner executes pinned native-service$' "$ZARC_RUNTIME_EVIDENCE/demo-c-native.tap"
+          grep -Fx '# pass 1' "$ZARC_RUNTIME_EVIDENCE/demo-c-native.tap"
+          grep -Fx '# skipped 0' "$ZARC_RUNTIME_EVIDENCE/demo-c-native.tap"
       - name: Provision the pinned optional MDF reader packages (issue #696)
         run: python -m pip install --disable-pip-version-check asammdf==8.8.35 mdfreader==4.8.1
       - name: Execute ZARC peer interop report — mailbox + pinned MDF reader (issue #696)
