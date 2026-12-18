@@ -21,13 +21,13 @@ jobs:
     env:
       ZARC_COMMIT: ${{ inputs.zarc_commit }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Test verdict classification
@@ -54,14 +54,14 @@ jobs:
             node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const [path,id]=process.argv.slice(1),v=JSON.parse(readFileSync(path)); assert.equal(v.recipientId,id); assert.equal(v.structuralValidation,"PASS"); assert.equal(v.declaredChecks.length,2); assert.equal(v.semanticVerification,"NOT RUN"); assert.equal(v.acceptance,"NOT RUN");' "$RUNNER_TEMP/paired-delivery-evidence/$recipient.json" "$recipient"
           done
           python3 -B tools/paired_native.py --source "$RUNNER_TEMP/paired-source" --commit "$ZARC_COMMIT" --output "$RUNNER_TEMP/paired-evidence"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: paired-native-host-evidence
           path: ${{ runner.temp }}/paired-evidence/
           if-no-files-found: warn
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: paired-synthetic-delivery-preview

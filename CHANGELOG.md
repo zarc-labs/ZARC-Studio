@@ -33,6 +33,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ASCII prerelease ordering placed it above `candidate`). The `sdk/` mirror
   and the maturity ladder publications were regenerated in the same commit.
   The historical `## [0.3.0-draft] - 2026-12-17` section below is unchanged.
+- `tools/de-sdk-package.mjs` no longer rewrites the packaged
+  `sdk/DEVELOPER-GUIDE.md` document links onto `../docs/`. The guide is written
+  at the package root and the package ships no `docs/` tree, so that rebasing
+  emitted 12 relative links (`../docs/*.md` plus `../CONTRIBUTING.md`) that all
+  resolved outside the shipped SDK (issue #468). Links whose target ships inside
+  the package are still left untouched; every other link is de-linked and named
+  by its path in the source repository, and the packaged guide now carries a
+  closing section stating that those documents live in the repository.
+  `tests/de-sdk-surface.test.mjs` gained a gate rejecting any relative link in
+  the packaged guide that escapes `sdk/`.
 - Every first-party `SPDX-License-Identifier: MIT` unified to
   `Apache-2.0`, matching the repository's uniform Apache-2.0 license; zero
   MIT identifiers remain in tracked source (PR #716).
