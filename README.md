@@ -7,7 +7,7 @@
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
 ZARC Studio is a vendor-neutral, local-first visual engineering environment
-for authorized synthetic, recorded and read-only live vehicle information:
+for authorized synthetic and recorded vehicle information:
 software-defined vehicle (SDV) engineering, virtual vehicle exploration,
 vehicle signals, electrical/electronic (E/E) architecture visualization and
 reproducible software verification. The local synthetic demonstration and
