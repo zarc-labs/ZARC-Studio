@@ -3,9 +3,16 @@
 // Extended read-only consumption of the OAIF draft interface surface for the
 // Studio integration deepening work (mission §26). The base consumer
 // (studio/oaif-consumer.mjs) covers the six plan section 7.3 areas; this
-// module adds the §26 capability areas over artifacts the OAIF repository
-// genuinely publishes today — every path below was verified present in the
-// sibling OAIF checkout (main f91799e17e) before being planned here.
+// module adds the §26 capability areas over the draft artifacts the OAIF
+// repository published at main f91799e17e, where every path below was
+// verified present when this plan was written.
+//
+// PIN DRIFT (measured 2026-12-19): OAIF retired this whole draft surface in
+// 7a9e9f7 ("propose clean-sheet OAIF 2.0.0 semantic interface baseline"). At
+// the current sibling checkout zarc-labs/OAIF 6e72b8ba, neither idl/ nor
+// test-vectors/ holds any of the 26 paths below. Consuming a present-but-
+// retired checkout therefore reports 0 areas consumed with
+// artifacts_absent=26: an honest red, not a reader defect.
 //
 // HONESTY BOUNDARY (absolute): every OAIF artifact consumed here is a DRAFT
 // review artifact with contract approval PENDING. Nothing in this module
@@ -31,6 +38,9 @@ const semver=x=>typeof x==='string'&&/^\d+\.\d+\.\d+$/.test(x);
 const hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const hex40=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const boundedText=(x,max)=>typeof x==='string'&&x.length<=max;
+const MAX_REASON_TEXT=512;
+const boundedReason=value=>typeof value!=='string'||value.length===0?'no reason given by the reader'
+ :value.length<=MAX_REASON_TEXT?value:value.slice(0,MAX_REASON_TEXT)+' [reason truncated]';
 const uint=x=>Number.isSafeInteger(x)&&x>=0;
 
 function reviewDocument(document,{format=null,contract=null}={}){
@@ -408,16 +418,21 @@ export function createOaifDeepConsumer({read}={}){
     for(const spec of area.artifacts){
      let result;
      try{result=await read(spec.path);}
-     catch(error){result={status:'unavailable',reason:'reader refused '+spec.path+': '+(error instanceof Error?error.message:'unknown error')};}
-     const skip=reason=>artifacts.push({path:spec.path,projection:spec.projection,status:'skipped',reason});
-     const reject=reason=>artifacts.push({path:spec.path,projection:spec.projection,status:'refused',reason});
+     catch(error){result={status:'unavailable',kind:'unreadable',reason:'reader refused '+spec.path+': '+(error instanceof Error?error.message:'unknown error')};}
+     // An artifact the reader could not deliver is UNAVAILABLE, never silently
+     // neutral: `kind` separates "the checkout does not publish it" (absent,
+     // which includes retired upstream) from "we could not read it" (unreadable).
+     // Neither may satisfy a consumption assertion.
+     const unavailable=(reason,kind)=>artifacts.push({path:spec.path,projection:spec.projection,status:'unavailable',
+      kind:kind==='absent'?'absent':'unreadable',reason:boundedReason(reason)});
+     const reject=reason=>artifacts.push({path:spec.path,projection:spec.projection,status:'refused',reason:boundedReason(reason)});
      if(!plain(result)||result.status!=='available'){
-      skip(plain(result)&&typeof result.reason==='string'&&result.reason.length<=512?result.reason:'reader returned no reason');
+      unavailable(plain(result)&&typeof result.reason==='string'&&result.reason.length?result.reason:'reader returned no reason',plain(result)?result.kind:null);
       continue;
      }
-     if(typeof result.text!=='string'){skip('reader returned no artifact text');continue;}
+     if(typeof result.text!=='string'){unavailable('reader returned no artifact text','unreadable');continue;}
      const bytes=new TextEncoder().encode(result.text);
-     if(bytes.byteLength===0||bytes.byteLength>MAX_ARTIFACT_BYTES){skip('artifact is outside the '+MAX_ARTIFACT_BYTES+' byte read bound');continue;}
+     if(bytes.byteLength===0||bytes.byteLength>MAX_ARTIFACT_BYTES){unavailable('artifact is outside the '+MAX_ARTIFACT_BYTES+' byte read bound','unreadable');continue;}
      let document;
      try{document=JSON.parse(result.text);}catch{reject('artifact is not JSON');continue;}
      let rows;
@@ -426,24 +441,35 @@ export function createOaifDeepConsumer({read}={}){
      artifacts.push({path:spec.path,projection:spec.projection,status:'consumed',digest:await digestOf(bytes),
       row_count:rows.length,truncated:rows.length>MAX_ROWS,rows:rows.slice(0,MAX_ROWS)});
     }
-    const consumed=artifacts.filter(artifact=>artifact.status==='consumed').length;
+    // An area counts as consumed ONLY when every planned artifact in it was
+    // actually projected. Partial coverage is reported as `partial`, which no
+    // `areas_consumed == N` assertion can mistake for completion.
+    const state=status=>artifacts.filter(artifact=>artifact.status===status).length;
+    const consumed=state('consumed');
     areas.push(Object.freeze({area:area.area,mission:area.mission,note:area.note,
-     status:consumed>0?'consumed':'skipped',
-     reason:consumed>0?null:[...new Set(artifacts.map(artifact=>artifact.reason))].join(' | '),
+     status:consumed===artifacts.length?'consumed':consumed===0?'unavailable':'partial',
+     reason:consumed===artifacts.length?null:[...new Set(artifacts.filter(artifact=>artifact.status!=='consumed').map(artifact=>artifact.status+': '+artifact.reason))].join(' | '),
      artifacts:Object.freeze(artifacts)}));
    }
    const artifacts=areas.flatMap(area=>area.artifacts);
+   const state=status=>artifacts.filter(artifact=>artifact.status===status).length;
+   const unavailable=kind=>artifacts.filter(artifact=>artifact.status==='unavailable'&&artifact.kind===kind).length;
+   const areas_consumed=areas.filter(area=>area.status==='consumed').length;
+   const unverified=state('refused')+state('unavailable');
    return Object.freeze({
     schema:DEEP_SCHEMA,scope:'READ_ONLY_CONSUMPTION',source_authority:SOURCE_AUTHORITY,
     contract_approval:CONTRACT_APPROVAL,normative_admission:false,review_only:true,
     acceptance:'NOT RUN',semantic_equivalence:'NOT ESTABLISHED',physical_qualification:'NOT RUN',
     independent_verification:'NOT RUN',conformance:'NOT RUN',
     areas,totals:Object.freeze({
-     areas:areas.length,areas_consumed:areas.filter(area=>area.status==='consumed').length,
-     areas_skipped:areas.filter(area=>area.status==='skipped').length,
-     artifacts:artifacts.length,artifacts_consumed:artifacts.filter(artifact=>artifact.status==='consumed').length,
-     artifacts_skipped:artifacts.filter(artifact=>artifact.status==='skipped').length,
-     artifacts_refused:artifacts.filter(artifact=>artifact.status==='refused').length,
+     areas:areas.length,areas_consumed,
+     areas_partial:areas.filter(area=>area.status==='partial').length,
+     areas_unavailable:areas.filter(area=>area.status==='unavailable').length,
+     artifacts:artifacts.length,artifacts_consumed:state('consumed'),
+     artifacts_refused:state('refused'),artifacts_unavailable:state('unavailable'),
+     artifacts_absent:unavailable('absent'),artifacts_unreadable:unavailable('unreadable'),
+     // Everything not projected, under one number a gate can demand be zero.
+     unverified_artifacts:unverified,complete:unverified===0&&areas_consumed===areas.length,
      rows:artifacts.reduce((total,artifact)=>total+(artifact.row_count??0),0),
     }),
    });

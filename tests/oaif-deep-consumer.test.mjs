@@ -8,9 +8,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {stat} from 'node:fs/promises';
-import {dirname,relative,resolve} from 'node:path';
+import {dirname,isAbsolute,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {EXTENDED_CONSUMPTION_AREAS,DEEP_SCHEMA,CONTRACT_APPROVAL,createOaifDeepConsumer} from '../services/oaif-deep-consumer.mjs';
+import {createOaifDeepConsumer,EXTENDED_CONSUMPTION_AREAS,DEEP_SCHEMA,CONTRACT_APPROVAL} from '../services/oaif-deep-consumer.mjs';
+import {inspectOaifRoot} from '../tools/oaif-consumer-source.mjs';
 import {compareRevisions,analyzeContractPair,COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
 
 const side=revisions=>({contract:'draft.oaif.observation-envelope/1',revisions:revisions.map(revision=>({revision,digest:'a'.repeat(64),representations:['parsed-json'],offered:[],required:[]}))});
@@ -51,7 +52,7 @@ const fixtures=()=>{
 const planPaths=EXTENDED_CONSUMPTION_AREAS.flatMap(area=>area.artifacts.map(artifact=>artifact.path));
 const reader=documents=>async path=>Object.hasOwn(documents,path)
  ?{status:'available',text:JSON.stringify(documents[path])}
- :{status:'unavailable',reason:'fixture artifact absent: '+path};
+ :{status:'unavailable',kind:'absent',reason:'fixture artifact absent: '+path};
 const consume=(documents=fixtures())=>createOaifDeepConsumer({read:reader(documents)}).consume();
 
 test('the extended plan covers the §26 capability areas over draft artifacts only',()=>{
@@ -86,6 +87,9 @@ test('the extended draft surface is consumed read-only with no admission claim',
  assert.equal(report.totals.artifacts,planPaths.length);
  assert.equal(report.totals.artifacts_consumed,planPaths.length);
  assert.equal(report.totals.artifacts_refused,0);
+ assert.equal(report.totals.artifacts_unavailable,0);
+ assert.equal(report.totals.unverified_artifacts,0);
+ assert.equal(report.totals.complete,true);
  assert.ok(report.totals.rows>0);
  for(const artifact of report.areas.flatMap(area=>area.artifacts)){
   assert.equal(artifact.status,'consumed');
@@ -104,13 +108,50 @@ test('a malformed draft document is refused, never passed through',async()=>{
  assert.match(numeric.reason,/REVIEW_ONLY/);
 });
 
-test('an absent checkout skips every area with the explicit reason',async()=>{
+test('an absent checkout reports every area unavailable and unverified',async()=>{
  const reason='OAIF checkout not found';
+ // No `kind` is supplied: the consumer must not guess that the artifact is
+ // absent, so it accounts it as unreadable while still refusing to count it.
  const report=await createOaifDeepConsumer({read:async()=>({status:'unavailable',reason})}).consume();
- assert.equal(report.totals.areas_consumed,0);
- assert.equal(report.totals.areas_skipped,7);
- assert.equal(report.totals.artifacts_skipped,planPaths.length);
- for(const area of report.areas)assert.equal(area.status,'skipped');
+ const totals=report.totals;
+ assert.equal(totals.areas_consumed,0);
+ assert.equal(totals.areas_unavailable,7);
+ assert.equal(totals.artifacts_unavailable,planPaths.length);
+ assert.equal(totals.artifacts_unreadable,planPaths.length);
+ assert.equal(totals.artifacts_absent,0);
+ assert.equal(totals.artifacts_refused,0);
+ assert.equal(totals.unverified_artifacts,planPaths.length);
+ assert.equal(totals.complete,false);
+ for(const area of report.areas){
+  assert.equal(area.status,'unavailable');
+  assert.match(area.reason,new RegExp(reason));
+ }
+});
+
+test('a partially readable checkout is reported partial, never consumed',async()=>{
+ // Fail-closed regression: the old accounting called an area consumed when ANY
+ // of its artifacts succeeded, so 7 of 26 readable artifacts satisfied
+ // `areas_consumed === 7` while 19 were never read. Absence may not read as
+ // success at any density.
+ const documents=fixtures();
+ const keep=new Set(EXTENDED_CONSUMPTION_AREAS.map(area=>area.artifacts[0].path));
+ for(const path of planPaths)if(!keep.has(path))delete documents[path];
+ const report=await consume(documents);
+ const totals=report.totals;
+ assert.equal(totals.artifacts_consumed,7);
+ assert.equal(totals.artifacts_absent,planPaths.length-7);
+ assert.equal(totals.artifacts_unreadable,0);
+ // Only the one-artifact area (semantic-integration) is genuinely covered; the
+ // six multi-artifact areas are partial, so a 7/7 assertion cannot be met.
+ assert.equal(totals.areas_consumed,1,'only an area whose every artifact was projected may be consumed');
+ assert.equal(totals.areas_partial,6);
+ assert.equal(totals.unverified_artifacts,planPaths.length-7);
+ assert.equal(totals.complete,false);
+ for(const area of report.areas){
+  const projected=area.artifacts.every(artifact=>artifact.status==='consumed');
+  assert.equal(area.status,projected?'consumed':'partial',area.area+' may not be consumed with unread artifacts');
+  assert.equal(area.artifacts.filter(artifact=>artifact.status==='consumed').length>0,true);
+ }
 });
 
 test('Studio-side draft revision comparison is non-normative Studio logic',()=>{
@@ -130,28 +171,44 @@ test('Studio-side draft revision comparison is non-normative Studio logic',()=>{
  assert.equal(bad.usable,false);
 });
 
-// Gated real-checkout consumption: runs only when a sibling OAIF checkout is
-// resolvable (OAIF_STUDIO_ROOT or the documented ../../OAIF default). This is
-// REVIEW_ONLY evidence about draft artifacts, never a conformance claim. The
-// reader is local and bounded: tools/oaif-consumer-source.mjs is being fixed
-// by a parallel workstream, so this test does not couple to it (the
-// integration contract is documented in the W2-RUNTIME findings).
+// Gated real-checkout consumption. Root resolution reuses Studio's single
+// convention (tools/oaif-consumer-source.mjs): (1) OAIF_STUDIO_ROOT, (2) the
+// documented ../../OAIF default against the REPOSITORY root, (3) a bounded
+// read-only sibling discovery, (4) an explicit reason. The previous local
+// arithmetic (resolve(test dir,'..') + '../../OAIF') landed on C:/OAIF from a
+// main-checkout layout, so this test skipped in every one of those runs and its
+// accounting defect went unmeasured. A checkout is not *required*: it skips only
+// when none is resolvable, and never converts a real red into a skip.
 const repositoryRoot=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const realRoot=resolve(repositoryRoot,(process.env.OAIF_STUDIO_ROOT??'../../OAIF').trim());
-const siblingReader=async specifier=>{
- const target=resolve(realRoot,specifier);
- const inside=relative(realRoot,target);
- if(inside.startsWith('..'))return {status:'unavailable',reason:'path leaves the checkout: '+specifier};
+const checkout=await inspectOaifRoot({repositoryRoot});
+const checkoutReader=async specifier=>{
+ const target=resolve(checkout.root,specifier);
+ const inside=relative(checkout.root,target);
+ if(inside.startsWith('..')||isAbsolute(inside))return {status:'unavailable',kind:'unreadable',reason:'path leaves the checkout: '+specifier};
+ let information;
+ try{information=await stat(target);}
+ catch(error){return {status:'unavailable',kind:error.code==='ENOENT'?'absent':'unreadable',
+  reason:(error.code==='ENOENT'?'not published at '+checkout.revision+': ':'not inspectable ('+String(error.code)+'): ')+specifier};}
+ if(!information.isFile())return {status:'unavailable',kind:'unreadable',reason:'not a regular file: '+specifier};
  try{
-  const information=await stat(target);
-  if(!information.isFile())return {status:'unavailable',reason:'not a regular file: '+specifier};
   const {readFile}=await import('node:fs/promises');
   return {status:'available',text:await readFile(target,'utf8')};
- }catch{return {status:'unavailable',reason:'artifact not present: '+specifier};}
+ }catch(error){return {status:'unavailable',kind:'unreadable',reason:'not readable ('+String(error.code)+'): '+specifier};}
 };
-test('the real sibling OAIF checkout consumes every extended artifact (REVIEW_ONLY)',{skip:!(await stat(realRoot).then(s=>s.isDirectory(),()=>false))},async()=>{
- const report=await createOaifDeepConsumer({read:siblingReader}).consume();
- assert.equal(report.totals.areas_consumed,7,'extended OAIF artifacts incomplete: '+JSON.stringify(report.totals));
- assert.equal(report.totals.artifacts_refused,0);
+test('the real sibling OAIF checkout consumes every extended artifact (REVIEW_ONLY)',
+ {skip:checkout.available?false:'no verified zarc-labs/OAIF checkout is resolvable — '+checkout.reason},async()=>{
+ const report=await createOaifDeepConsumer({read:checkoutReader}).consume();
+ const totals=report.totals;
+ assert.equal(totals.areas_consumed,7,[
+  'extended OAIF draft surface not consumed at '+checkout.root+' @ '+checkout.revision+' (resolved from '+checkout.source+')',
+  'areas consumed '+totals.areas_consumed+'/'+totals.areas+' (partial '+totals.areas_partial+', unavailable '+totals.areas_unavailable+')',
+  'artifacts consumed '+totals.artifacts_consumed+'/'+totals.artifacts+' (absent '+totals.artifacts_absent+', unreadable '+totals.artifacts_unreadable+', refused '+totals.artifacts_refused+')',
+  'kind absent = the verified checkout does not publish that path at its revision (retired upstream, or never published at this pin); kind unreadable = present but not readable by this test',
+  ...report.areas.filter(area=>area.status!=='consumed')
+   .map(area=>area.area+' ['+area.status+']: '+area.artifacts.filter(artifact=>artifact.status!=='consumed')
+    .map(artifact=>artifact.kind+' '+artifact.path).join(', ')),
+ ].join('\n '));
+ assert.equal(totals.artifacts_refused,0);
+ assert.equal(totals.unverified_artifacts,0);
  assert.equal(report.normative_admission,false);
 });
