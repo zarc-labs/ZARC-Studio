@@ -35,8 +35,12 @@ import {
  DEEP_SCHEMA,
  CONTRACT_APPROVAL,
  CANDIDATE_REVISION,
- CANDIDATE_STATE,
  CANDIDATE_STATUS,
+ CANDIDATE_STATE,
+ LAYOUT_RETIRED,
+ LAYOUT_PINNED,
+ RETIRED_LAYOUT_ROOTS,
+ candidateArtifactLayout,
  VENDORED_ROOT,
  PIN_RECORD,
  MAX_ROWS,
@@ -562,3 +566,37 @@ test('this suite depends on no sibling checkout, no ambient root and no skip',as
  assert.equal(traversal.text,undefined);
  assert.match(traversal.reason,/specifier refused/);
 });
+
+// Gated real-checkout consumption was previously a silent skip: it ran only when a
+// sibling OAIF directory happened to exist, so in continuous verification (where no
+// OAIF checkout is provisioned) it reported nothing at all while the §26 extended plan
+// still claimed seven consumed areas. That is a defect, not a pass.
+//
+// PR #811's remedy was "pinned digest + loud status" for a plan whose every root was
+// absent at the pinned candidate. Vendoring the candidate bytes removes the ambient
+// dependency that created the defect, so this test always runs and never branches on a
+// sibling checkout. The retired-root classifier it introduced is kept and its honesty is
+// asserted here three ways: the classifier vocabulary agrees with the pinned reference
+// document, every retired root still classifies as retired, and no planned path sits on
+// one. A plan that moved back onto a deleted root would flip `disposition` to
+// BLOCKED_PENDING_APPROVAL and `complete` to false rather than pass silently.
+test('the retired-root classifier agrees with the pinned reference and the vendored plan is not retired',async()=>{
+ const planned=EXTENDED_CONSUMPTION_AREAS.flatMap(area=>area.artifacts);
+ assert.ok(planned.length>20,'the §26 plan must stay enumerated, found '+planned.length);
+ const reference=JSON.parse(readFileSync(trackedPath('docs/oaif-2.0.0-candidate-reference.json'),'utf8'));
+ const absent=reference.retired_candidate_layout.absent_top_level_paths;
+ assert.deepEqual([...RETIRED_LAYOUT_ROOTS],[...absent],'the classifier vocabulary and the pinned reference document drifted');
+ for(const root of absent)assert.equal(candidateArtifactLayout(root+'/anything.yaml'),LAYOUT_RETIRED,'retired root escaped the classifier: '+root);
+ assert.equal(candidateArtifactLayout(VENDORED_ROOT+'/schemas/baseline.schema.json'),LAYOUT_PINNED);
+ for(const artifact of planned){
+  assert.equal(artifact.layout,LAYOUT_PINNED,'a planned artifact sits on a retired root: '+artifact.path);
+  assert.ok(!absent.includes(artifact.path.split('/')[0]),'planned path is under a retired root: '+artifact.path);
+ }
+ const report=await createOaifDeepConsumer({read:createVendoredReader({})}).consume();
+ assert.equal(report.candidate_layout.planned_artifacts,planned.length);
+ assert.equal(report.candidate_layout.retired_artifacts,0,'a vendored plan must not report retired artifacts');
+ assert.equal(report.candidate_layout.disposition,'PINNED_CANDIDATE');
+ assert.equal(report.candidate_layout.upstream_remeasure,'NOT_RUN');
+ assert.equal(report.candidate_layout.re_plan_approval,'OWNER_DECISION_REQUIRED');
+});
+

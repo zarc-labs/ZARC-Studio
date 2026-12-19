@@ -78,7 +78,7 @@ test('the binding verification report is bounded, read-only and draft-level', ()
  assert.equal(verified.pinned_revision, PINNED_OAIF_REVISION);
  assert.equal(verified.totals.checks, verified.checks.length);
  assert.equal(verified.totals.passed + verified.totals.failed + verified.totals.skipped, verified.checks.length);
- assert.equal(verified.checks.length, 9);
+ assert.equal(verified.checks.length, 10);
  for (const entry of verified.checks) {
   assert.equal(typeof entry.id, 'string');
   assert.ok(['pass', 'fail', 'skipped'].includes(entry.status));
@@ -96,15 +96,52 @@ test('the binding verification report is bounded, read-only and draft-level', ()
  assert.equal(typeof OBSERVATION_OPERATION_NOTE, 'string');
 });
 
+test('the 2.0.0 candidate authority leg is never gated on a sibling checkout and reports the retired layout', () => {
+ // Unlike every legacy leg below, this one runs with or without an OAIF checkout: it
+ // compares the pinned reference document against upstream-authority digests recorded in
+ // the tool. It is therefore not a silent skip and cannot be satisfied by an absent tree.
+ const authority = checkById('candidate-200-authority');
+ assert.ok(authority, 'the candidate-200-authority leg must always be evaluated');
+ assert.equal(authority.status, 'pass');
+ assert.match(authority.detail, /NOT_AUTHORIZED/);
+ assert.match(authority.detail, /BLOCKED_PENDING_APPROVAL/);
+ assert.equal(verified.candidate_reference.document, 'docs/oaif-2.0.0-candidate-reference.json');
+ assert.equal(verified.candidate_reference.candidate_commit, '932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(verified.candidate_reference.candidate_tree, '69285762bd0720a38ba51d8f2b89a501153d3cf2');
+ assert.equal(verified.candidate_reference.candidate_status, 'FROZEN_REVIEW_CANDIDATE');
+ assert.equal(verified.candidate_reference.consumer_cutover, 'NOT_AUTHORIZED');
+ assert.equal(verified.candidate_reference.normative_admission, 'NOT_APPROVED');
+ assert.equal(verified.candidate_reference.layout_disposition, 'BLOCKED_PENDING_APPROVAL');
+ // The legacy pin this tool still honors is explicitly superseded, not presented as current authority.
+ assert.equal(verified.candidate_reference.legacy_pin_superseded_by, 'docs/oaif-2.0.0-candidate-reference.json');
+ assert.notEqual(verified.pinned_revision, verified.candidate_reference.candidate_commit);
+ assert.ok(verified.candidate_reference.retired_roots_read_by_this_tool.includes('test-vectors'));
+ assert.ok(verified.candidate_reference.retired_roots_read_by_this_tool.includes('candidates'));
+ assert.ok(verified.candidate_reference.retired_roots_read_by_this_tool.includes('registry'));
+ // Because the pinned legacy revision is not the candidate, upstream re-measure is NOT_RUN
+ // unless the checkout actually sits at the candidate commit.
+ assert.equal(verified.candidate_reference.upstream_remeasure,
+  verified.resolved_revision === '932cdee7d47ff94adbf844ca27daca90bb932a30' ? 'RUN' : 'NOT_RUN');
+});
+
 test('the sibling checkout is gated to the pinned OAIF revision or skipped with a reason', () => {
  const checkout = verified.checkout;
  assert.equal(typeof checkout.root, 'string');
  assert.ok(['default', 'environment', 'sibling'].includes(checkout.source));
  if (!checkout.available) {
-  // An unresolved sibling is a declared skip, never an empty success.
+  // An unresolved sibling is a declared skip for the legacy binding legs, never an
+  // empty success: the 2.0.0 candidate authority leg runs regardless and must pass on
+  // the pinned upstream digests, so a missing checkout can never make the whole report
+  // vacuously green.
   assert.ok(checkout.reason.length > 0);
-  assert.equal(verified.totals.skipped, verified.checks.length);
-  assert.equal(verified.totals.passed, 0);
+  assert.equal(verified.totals.passed, 1);
+  assert.equal(verified.totals.skipped, verified.checks.length - 1);
+  assert.equal(checkById('candidate-200-authority').status, 'pass');
+  assert.match(checkById('candidate-200-authority').detail, /932cdee7d47ff94adbf844ca27daca90bb932a30/);
+  for (const entry of verified.checks.filter(item => item.id !== 'candidate-200-authority')) {
+   assert.equal(entry.status, 'skipped');
+   assert.match(entry.detail, /^BLOCKED_PENDING_APPROVAL/);
+  }
   assert.match(verified.report_lines[0], /^sdk-bindings: skipped /);
   return;
  }
@@ -275,16 +312,24 @@ test('the Python binding agrees with the JavaScript binding at the pinned revisi
  });
 });
 
-test('an absent checkout skips every check with the checkout reason instead of failing', async () => {
+test('an absent checkout skips every legacy check with a blocked reason instead of failing', async () => {
  const absent = await verifySdkBindings({ env: { [ROOT_ENVIRONMENT_VARIABLE]: join(scratch(), 'absent') } });
  assert.equal(absent.checkout.available, false);
+ // Nine legacy legs are skipped; the 2.0.0 candidate authority leg always runs and must pass
+ // on the pinned upstream digests, so an absent checkout is never a wholly vacuous report.
  assert.equal(absent.totals.skipped, 9);
  assert.equal(absent.totals.failed, 0);
- assert.equal(absent.totals.passed, 0);
+ assert.equal(absent.totals.passed, 1);
+ assert.equal(absent.checks.find(e => e.id === 'candidate-200-authority').status, 'pass');
+ for (const entry of absent.checks.filter(e => e.id !== 'candidate-200-authority')) {
+  assert.match(entry.detail, /^BLOCKED_PENDING_APPROVAL/);
+ }
  assert.match(absent.report_lines[0], /^sdk-bindings: skipped /);
  assert.match(absent.report_lines[0], new RegExp(ROOT_ENVIRONMENT_VARIABLE));
  assert.equal(absent.normative_admission, false);
  assert.equal(absent.contract_approval, 'PENDING');
+ assert.equal(absent.candidate_reference.layout_disposition, 'BLOCKED_PENDING_APPROVAL');
+ assert.equal(absent.candidate_reference.upstream_remeasure, 'NOT_RUN');
 });
 
 test('a checkout at an unpinned revision fails closed and never evaluates bindings', async () => {
@@ -298,8 +343,9 @@ test('a checkout at an unpinned revision fails closed and never evaluates bindin
  assert.equal(mismatched.checkout.available, true);
  assert.notEqual(mismatched.resolved_revision, PINNED_OAIF_REVISION);
  assert.equal(mismatched.totals.failed, 1);
- assert.equal(mismatched.totals.passed, 0);
+ assert.equal(mismatched.totals.passed, 1);
  assert.equal(mismatched.totals.skipped, 8);
+ assert.equal(mismatched.checks.find(e => e.id === 'candidate-200-authority').status, 'pass');
  const pin = mismatched.checks.find(entry => entry.id === 'checkout-identity-and-pin');
  assert.equal(pin.status, 'fail');
  assert.match(pin.detail, /fail-closed/);
@@ -312,6 +358,7 @@ test('the command line report skips cleanly on an unresolved checkout', () => {
  assert.equal(run.status, 0, run.stderr);
  const report = JSON.parse(run.stdout);
  assert.equal(report.totals.skipped, 9);
+ assert.equal(report.totals.passed, 1, 'the 2.0.0 candidate authority leg must run without a checkout');
  assert.match(report.report_lines[0], /^sdk-bindings: skipped /);
 });
 

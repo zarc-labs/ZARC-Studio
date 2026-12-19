@@ -3,6 +3,18 @@
 // Extended read-only consumption of the OAIF 2.0.0 candidate surface (mission
 // §26 capability areas), over bytes vendored INSIDE this repository.
 //
+// LAYOUT STATUS (measured, not assumed): the plan this module replaces named
+// idl/, test-vectors/, registry/, metamodel/, candidates/, conformance/,
+// specifications/, api/, generators/ and docs/ — every one of those top-level
+// directories is absent from the pinned OAIF 2.0.0 review candidate tree
+// 69285762bd0720a38ba51d8f2b89a501153d3cf2, so the old plan was zero-entry and
+// reported a skip rather than a gap. The plan below names only vendored 2.0.0
+// paths, each classified ROOT_PRESENT_AT_PINNED_CANDIDATE by the retired-root
+// classifier this module still exports, so a path that moved back onto a deleted
+// tree reports BLOCKED_PENDING_APPROVAL instead of silently skipping.
+// A skip produced against a checkout that is not at the pinned candidate
+// revision is not evidence of anything; upstream_remeasure is NOT_RUN.
+//
 // HERMETIC BY CONSTRUCTION
 // Every artifact path in EXTENDED_CONSUMPTION_AREAS is a Studio-tracked file
 // under `examples/oaif-2.0.0/`. Those bytes were vendored from
@@ -51,6 +63,34 @@ export const VENDORED_ROOT='examples/oaif-2.0.0';
 export const PIN_RECORD='docs/oaif-2.0.0-candidate-pin.json';
 export const MAX_ARTIFACT_BYTES=2*1024*1024;
 export const MAX_ROWS=4096;
+
+/* Candidate authority reference, kept as literals because the services layer may not import the
+   studio layer (architecture/boundaries.json). tests/zarc-oaif-200-reference.test.mjs pins these
+   against docs/oaif-2.0.0-candidate-reference.json, which pins them against the OAIF-side digests
+   measured from upstream at the frozen candidate revision.
+
+   The classifier below is a guard, not the current state of the plan: the extended plan names only
+   bytes vendored under VENDORED_ROOT, and every one of those paths classifies
+   ROOT_PRESENT_AT_PINNED_CANDIDATE. The retired 0.1.0 roots (idl/, test-vectors/, …) are absent
+   from the pinned candidate tree, so a plan that named one would be classified LAYOUT_RETIRED and
+   reported as `skipped` without a read attempt — never as verified coverage. A skip always means
+   "not present at the pinned candidate", never "verified". */
+export const CANDIDATE_REFERENCE_DOCUMENT='docs/oaif-2.0.0-candidate-reference.json';
+export const CONSUMER_CUTOVER='NOT_AUTHORIZED';
+export const RETIRED_LAYOUT_DISPOSITION='BLOCKED_PENDING_APPROVAL';
+export const OPEN_LAYOUT_DISPOSITION='PINNED_CANDIDATE';
+export const LAYOUT_RETIRED='ABSENT_ROOT_AT_PINNED_CANDIDATE';
+export const LAYOUT_PINNED='ROOT_PRESENT_AT_PINNED_CANDIDATE';
+export const RETIRED_LAYOUT_ROOTS=Object.freeze([
+ 'api','candidates','conformance','docs','generators','idl','metamodel','registry','specifications','test-vectors',
+]);
+
+/** Truthful layout disposition of one planned artifact path at the pinned candidate. */
+export function candidateArtifactLayout(candidatePath){
+ return typeof candidatePath==='string'&&RETIRED_LAYOUT_ROOTS.includes(candidatePath.split('/')[0])
+  ?LAYOUT_RETIRED
+  :LAYOUT_PINNED;
+}
 
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const refuse=message=>{throw new TypeError('OAIF 2.0.0 candidate artifact refused: '+message);};
@@ -429,7 +469,7 @@ export const EXTENDED_CONSUMPTION_AREAS=Object.freeze([
     .map(family=>({path:vendored('schemas/'+family+'.schema.json'),originPath:'schemas/'+family+'.schema.json',projection:'json-schema',encoding:'json'})),
    {path:vendored('schemas/profiles.json'),originPath:'schemas/profiles.json',projection:'profiles-document',encoding:'json'},
   ])},
-].map(area=>Object.freeze({...area,artifacts:Object.freeze(area.artifacts.map(artifact=>Object.freeze({...artifact})))})));
+].map(area=>Object.freeze({...area,artifacts:Object.freeze(area.artifacts.map(artifact=>Object.freeze({...artifact,layout:candidateArtifactLayout(artifact.path)})))})));
 
 async function digestOf(bytes){
  if(!globalThis.crypto?.subtle)return null;
@@ -455,17 +495,28 @@ export function createOaifDeepConsumer({read}={}){
    for(const area of EXTENDED_CONSUMPTION_AREAS){
     const artifacts=[];
     for(const spec of area.artifacts){
-     let result;
-     try{result=await read(spec.path);}
-     catch(error){result={status:'unavailable',kind:'unreadable',reason:'reader refused '+spec.path+': '+(error instanceof Error?error.message:'unknown error')};}
+     const layout=spec.layout;
      // An artifact the reader could not deliver is UNAVAILABLE, never silently
      // neutral: `kind` separates "the vendored tree does not carry it" (absent,
      // which after vendoring means a deleted tracked file) from "we could not
      // read it" (unreadable). Neither may satisfy a consumption assertion.
-     const unavailable=(reason,kind)=>artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,
+     const unavailable=(reason,kind)=>artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,layout,
       status:'unavailable',kind:kind==='absent'?'absent':'unreadable',reason:boundedReason(reason)});
-     const reject=reason=>artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,
+     const reject=reason=>artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,layout,
       status:'refused',reason:boundedReason(reason)});
+     const skip=reason=>artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,layout,
+      status:'skipped',reason:boundedReason(reason)});
+     // A plan that named a retired 0.1.0 root is SKIPPED without a read attempt,
+     // so it can never be silently counted as consumed. No vendored path is
+     // retired today; the arm exists so a plan moving back onto a deleted tree
+     // reports itself instead of passing.
+     if(layout===LAYOUT_RETIRED){
+      skip('planned path is on a retired 0.1.0 root absent from the pinned candidate tree: no read attempted');
+      continue;
+     }
+     let result;
+     try{result=await read(spec.path);}
+     catch(error){result={status:'unavailable',kind:'unreadable',reason:'reader refused '+spec.path+': '+(error instanceof Error?error.message:'unknown error')};}
      if(!plain(result)||result.status!=='available'){
       unavailable(plain(result)&&typeof result.reason==='string'&&result.reason.length?result.reason:'reader returned no reason',plain(result)?result.kind:null);
       continue;
@@ -483,7 +534,7 @@ export function createOaifDeepConsumer({read}={}){
      let rows;
      try{rows=PROJECTIONS[spec.projection](document,spec.path);}
      catch(error){reject(error instanceof Error?error.message:'projection refused the artifact');continue;}
-     artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,status:'consumed',
+     artifacts.push({path:spec.path,origin_path:spec.originPath,projection:spec.projection,layout,status:'consumed',
       digest:await digestOf(bytes),bytes:bytes.byteLength,
       row_count:rows.length,truncated:rows.length>MAX_ROWS,rows:rows.slice(0,MAX_ROWS)});
     }
@@ -492,16 +543,22 @@ export function createOaifDeepConsumer({read}={}){
     // `areas_consumed == N` assertion can mistake for completion.
     const state=status=>artifacts.filter(artifact=>artifact.status===status).length;
     const consumed=state('consumed');
+    // An area whose every planned artifact sits on a retired root reports
+    // `skipped`, distinct from `unavailable` (a vendored file we could not get).
     areas.push(Object.freeze({area:area.area,mission:area.mission,note:area.note,
-     status:consumed===artifacts.length?'consumed':consumed===0?'unavailable':'partial',
+     status:consumed===artifacts.length?'consumed':consumed>0?'partial'
+      :state('skipped')===artifacts.length?'skipped':'unavailable',
      reason:consumed===artifacts.length?null:[...new Set(artifacts.filter(artifact=>artifact.status!=='consumed').map(artifact=>artifact.status+': '+artifact.reason))].join(' | '),
      artifacts:Object.freeze(artifacts)}));
    }
    const artifacts=areas.flatMap(area=>area.artifacts);
    const state=status=>artifacts.filter(artifact=>artifact.status===status).length;
    const unavailable=kind=>artifacts.filter(artifact=>artifact.status==='unavailable'&&artifact.kind===kind).length;
+   const retired=artifacts.filter(artifact=>artifact.layout===LAYOUT_RETIRED);
    const areas_consumed=areas.filter(area=>area.status==='consumed').length;
-   const unverified=state('refused')+state('unavailable');
+   // A skipped artifact is as unprojected as a refused or unavailable one: the
+   // gate number counts every artifact this consumer did not actually read.
+   const unverified=state('refused')+state('unavailable')+state('skipped');
    return Object.freeze({
     schema:DEEP_SCHEMA,scope:'READ_ONLY_CONSUMPTION',source_authority:SOURCE_AUTHORITY,
     candidate_version:CANDIDATE_VERSION,candidate_revision:CANDIDATE_REVISION,candidate_state:CANDIDATE_STATE,
@@ -509,12 +566,24 @@ export function createOaifDeepConsumer({read}={}){
     contract_approval:CONTRACT_APPROVAL,normative_admission:false,review_only:true,
     acceptance:'NOT RUN',semantic_equivalence:'NOT ESTABLISHED',physical_qualification:'NOT RUN',
     independent_verification:'NOT RUN',conformance:'NOT RUN',
+    candidate_reference:Object.freeze({
+     document:CANDIDATE_REFERENCE_DOCUMENT,candidate_commit:CANDIDATE_REVISION,
+     candidate_version:CANDIDATE_VERSION,candidate_status:CANDIDATE_STATE,
+     consumer_cutover:CONSUMER_CUTOVER,normative_admission:'NOT_APPROVED',
+    }),
+    candidate_layout:Object.freeze({
+     disposition:retired.length?RETIRED_LAYOUT_DISPOSITION:OPEN_LAYOUT_DISPOSITION,
+     retired_artifacts:retired.length,planned_artifacts:artifacts.length,
+     upstream_remeasure:'NOT_RUN',re_plan_approval:'OWNER_DECISION_REQUIRED',
+    }),
     areas,totals:Object.freeze({
      areas:areas.length,areas_consumed,
      areas_partial:areas.filter(area=>area.status==='partial').length,
      areas_unavailable:areas.filter(area=>area.status==='unavailable').length,
+     areas_skipped:areas.filter(area=>area.status==='skipped').length,
      artifacts:artifacts.length,artifacts_consumed:state('consumed'),
      artifacts_refused:state('refused'),artifacts_unavailable:state('unavailable'),
+     artifacts_skipped:state('skipped'),
      artifacts_absent:unavailable('absent'),artifacts_unreadable:unavailable('unreadable'),
      // Everything not projected, under one number a gate can demand be zero.
      unverified_artifacts:unverified,complete:unverified===0&&areas_consumed===areas.length,

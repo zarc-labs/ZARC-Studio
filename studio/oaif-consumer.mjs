@@ -19,6 +19,34 @@ export const CONTRACT_APPROVAL = 'PENDING';
 export const MAX_ARTIFACT_BYTES = 2 * 1024 * 1024;
 export const MAX_ROWS = 4096;
 
+/* Candidate authority reference. The plan below was written against the OAIF layout that
+   existed before the 2.0.0 freeze. At the pinned candidate revision 932cdee7… those top-level
+   paths are absent from the tree, so a skip here means "not present at the pinned candidate",
+   never "verified". The reference document is pinned by upstream digest in
+   docs/oaif-2.0.0-candidate-reference.json and asserted by tests/zarc-oaif-200-reference.test.mjs;
+   these literals are kept in sync with that document by that test rather than read from disk,
+   because the studio layer holds no filesystem authority. */
+export const CANDIDATE_REFERENCE_DOCUMENT = 'docs/oaif-2.0.0-candidate-reference.json';
+export const PINNED_CANDIDATE_COMMIT = '932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const PINNED_CANDIDATE_VERSION = '2.0.0';
+export const CANDIDATE_STATUS = 'FROZEN_REVIEW_CANDIDATE';
+export const CONSUMER_CUTOVER = 'NOT_AUTHORIZED';
+export const RETIRED_LAYOUT_DISPOSITION = 'BLOCKED_PENDING_APPROVAL';
+export const OPEN_LAYOUT_DISPOSITION = 'PINNED_CANDIDATE';
+export const LAYOUT_RETIRED = 'ABSENT_ROOT_AT_PINNED_CANDIDATE';
+export const LAYOUT_PINNED = 'ROOT_PRESENT_AT_PINNED_CANDIDATE';
+export const RETIRED_LAYOUT_ROOTS = Object.freeze([
+ 'api', 'candidates', 'conformance', 'docs', 'generators', 'idl', 'metamodel', 'registry', 'specifications', 'test-vectors',
+]);
+
+/** Truthful layout disposition of one planned artifact path at the pinned candidate. */
+export function candidateArtifactLayout(candidatePath) {
+ return typeof candidatePath === 'string' && RETIRED_LAYOUT_ROOTS.includes(candidatePath.split('/')[0])
+  ? LAYOUT_RETIRED
+  : LAYOUT_PINNED;
+}
+
+
 const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.getPrototypeOf(x) === Object.prototype;
 const refuse = message => { throw new TypeError('OAIF draft artifact refused: ' + message); };
 const require = ok => { if (!ok) refuse('structure or bound violation'); };
@@ -408,7 +436,7 @@ export const CONSUMPTION_AREAS = Object.freeze([
    { path: 'candidates/0.1.0-candidate.1/manifest.json', projection: 'candidate-records' },
   ]),
  },
-].map(area => Object.freeze({ ...area, artifacts: Object.freeze(area.artifacts.map(artifact => Object.freeze({ ...artifact }))) })));
+].map(area => Object.freeze({ ...area, artifacts: Object.freeze(area.artifacts.map(artifact => Object.freeze({ ...artifact, layout: candidateArtifactLayout(artifact.path) }))) })));
 
 async function digestOf(bytes) {
  if (!globalThis.crypto?.subtle) return null;
@@ -439,8 +467,9 @@ export function createOaifConsumer({ read } = {}) {
      } catch (error) {
       result = { status: 'unavailable', reason: 'reader refused ' + spec.path + ': ' + (error instanceof Error ? error.message : 'unknown error') };
      }
-     const skip = reason => artifacts.push({ path: spec.path, projection: spec.projection, status: 'skipped', reason });
-     const reject = reason => artifacts.push({ path: spec.path, projection: spec.projection, status: 'refused', reason });
+     const layout = candidateArtifactLayout(spec.path);
+     const skip = reason => artifacts.push({ path: spec.path, projection: spec.projection, layout, status: 'skipped', reason });
+     const reject = reason => artifacts.push({ path: spec.path, projection: spec.projection, layout, status: 'refused', reason });
      if (!plain(result) || result.status !== 'available') {
       skip(plain(result) && typeof result.reason === 'string' && result.reason.length <= 512 ? result.reason : 'reader returned no reason');
       continue;
@@ -466,7 +495,7 @@ export function createOaifConsumer({ read } = {}) {
       continue;
      }
      artifacts.push({
-      path: spec.path, projection: spec.projection, status: 'consumed',
+      path: spec.path, projection: spec.projection, layout, status: 'consumed',
       digest: await digestOf(bytes), row_count: rows.length,
       truncated: rows.length > MAX_ROWS, rows: rows.slice(0, MAX_ROWS),
      });
@@ -480,6 +509,7 @@ export function createOaifConsumer({ read } = {}) {
     }));
    }
    const artifacts = areas.flatMap(area => area.artifacts);
+   const retired = artifacts.filter(artifact => artifact.layout === LAYOUT_RETIRED);
    return Object.freeze({
     schema: CONSUMPTION_SCHEMA,
     scope: 'READ_ONLY_CONSUMPTION',
@@ -490,6 +520,23 @@ export function createOaifConsumer({ read } = {}) {
     semantic_equivalence: 'NOT ESTABLISHED',
     physical_qualification: 'NOT RUN',
     independent_verification: 'NOT RUN',
+    /* A skip is not coverage: at the pinned candidate none of the retired-layout artifacts
+       exist, so this surface is blocked pending an owner-admitted 2.0.0 re-plan. */
+    candidate_reference: Object.freeze({
+     document: CANDIDATE_REFERENCE_DOCUMENT,
+     candidate_commit: PINNED_CANDIDATE_COMMIT,
+     candidate_version: PINNED_CANDIDATE_VERSION,
+     candidate_status: CANDIDATE_STATUS,
+     consumer_cutover: CONSUMER_CUTOVER,
+     normative_admission: 'NOT_APPROVED',
+    }),
+    candidate_layout: Object.freeze({
+     disposition: retired.length ? RETIRED_LAYOUT_DISPOSITION : OPEN_LAYOUT_DISPOSITION,
+     retired_artifacts: retired.length,
+     planned_artifacts: artifacts.length,
+     upstream_remeasure: 'NOT_RUN',
+     re_plan_approval: 'OWNER_DECISION_REQUIRED',
+    }),
     areas,
     totals: Object.freeze({
      areas: areas.length,

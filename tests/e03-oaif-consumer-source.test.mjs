@@ -3,7 +3,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -143,9 +143,28 @@ test('the real sibling checkout is consumed or skipped with an explicit reason',
  }
  assert.equal(report.normative_admission, false);
  assert.equal(report.acceptance, 'NOT RUN');
- // With the draft surface present and understood, all six areas are consumed.
- if (source.available && report.totals.artifacts_refused === 0) {
-  assert.equal(report.totals.areas_consumed, 6);
+ // The six plan section 7.3 areas are written against the pre-freeze OAIF layout. At the
+ // pinned 2.0.0 candidate every planned root is absent, so an available-but-ambient checkout
+ // must never be reported as six-area coverage. Chosen remedy: LOUD STATUS against the pinned
+ // digest, replacing the previous "assume the draft surface is present" conditional assertion
+ // that failed on any machine holding an OAIF checkout at an unpinned revision.
+ const reference = JSON.parse(readFileSync(join(REPOSITORY_ROOT, 'docs', 'oaif-2.0.0-candidate-reference.json'), 'utf8'));
+ const absent = new Set(reference.retired_candidate_layout.absent_top_level_paths);
+ assert.equal(report.candidate_reference.candidate_commit, '932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(report.candidate_reference.consumer_cutover, 'NOT_AUTHORIZED');
+ assert.equal(report.candidate_layout.disposition, 'BLOCKED_PENDING_APPROVAL');
+ assert.ok(report.candidate_layout.retired_artifacts > 0);
+ for (const artifact of report.areas.flatMap(area => area.artifacts)) {
+  assert.equal(artifact.layout, absent.has(artifact.path.split('/')[0]) ? 'ABSENT_ROOT_AT_PINNED_CANDIDATE' : 'ROOT_PRESENT_AT_PINNED_CANDIDATE');
+ }
+ if (source.available && source.revision === reference.candidate_commit) {
+  // Against the pinned candidate itself the retired paths must be gone: consuming any of
+  // them would mean the tree is not the candidate its digest pins.
+  assert.equal(report.totals.areas_consumed, 0, 'the pinned candidate tree must not contain the retired §7.3 paths');
+  assert.equal(report.totals.artifacts_refused, 0);
+ } else if (source.available && report.totals.areas_consumed === 6) {
+  // Full consumption is only possible at a pre-freeze revision, never at the candidate.
+  assert.notEqual(source.revision, reference.candidate_commit);
  }
 });
 

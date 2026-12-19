@@ -60,6 +60,35 @@ The `gitBlob` field is a Git blob identifier computed locally over
 upstream object identity without trusting a `git` subprocess. A digest is
 equality evidence against this pin; it is not authenticity.
 
+## Layout disposition
+
+The OAIF 2.0.0 clean sheet deleted the top-level directories the earlier
+consumption layers were written against (`idl/`, `test-vectors/`,
+`specifications/`, `conformance/`, `registry/`, `candidates/`, `metamodel/`,
+`api/`, `generators/`, `docs/`), which is recorded as
+`retired_candidate_layout` in `docs/oaif-2.0.0-candidate-reference.json`. A plan
+that names one of those roots describes a zero-entry tree, so every surface
+carries a classifier (`candidateArtifactLayout`) and reports a disposition
+instead of implying coverage:
+
+| surface | measured state | disposition |
+| --- | --- | --- |
+| `services/oaif-deep-consumer.mjs` | 43 planned artifacts over 7 areas, all under `examples/oaif-2.0.0/`, `retired_artifacts: 0` | `PINNED_CANDIDATE` |
+| `tools/oaif-model-map.mjs` (`OAIF_CANDIDATE_REFERENCE`) | 12 domain-example contracts | `PINNED_CANDIDATE` |
+| `studio/oaif-consumer.mjs` | 9 of 11 planned artifacts on retired roots | `BLOCKED_PENDING_APPROVAL` |
+| `tools/xrepo-sdk-bindings.mjs` | 7 planned paths on retired roots, named as `retired_roots_read_by_this_tool` | `BLOCKED_PENDING_APPROVAL` |
+
+The two `BLOCKED_PENDING_APPROVAL` rows are the pre-2.0.0 surfaces on the
+authorized legacy path. They stay that way until an owner decides to retire them
+(Milestone B): retargeting them is a separate change, and reporting them as
+blocked is what stops a skip from reading as coverage. Vendoring moves bytes
+into this repository; it does not re-measure them against a live OAIF checkout,
+so `upstream_remeasure` is `NOT_RUN` and the candidate stays
+`FROZEN_REVIEW_CANDIDATE` with `consumer_cutover: NOT_AUTHORIZED`.
+`tests/zarc-oaif-200-reference.test.mjs` pins the per-site retired-path counts
+above, and `tests/oaif-deep-consumer.test.mjs` pins that the classifier
+vocabulary and the reference document cannot drift apart.
+
 ## Canonical recipe
 
 Upstream `oaif/contract.py` at the pinned commit defines the canonical form:

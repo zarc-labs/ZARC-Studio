@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 463,
- "testCount": 3051,
+ "suiteCount": 464,
+ "testCount": 3063,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2139,8 +2139,8 @@
   },
   {
    "file": "tests/e03-oaif-consumer-source.test.mjs",
-   "bytes": 8156,
-   "sha256": "4c7205ceb881987da553c390abfa1dea0c24ebb04a8b683bafd363a73cadbeaf",
+   "bytes": 9808,
+   "sha256": "799c5f32735515bd46a2ecc5acbc67a25b726cd582f6036caf60abb0c6a611c3",
    "titles": [
     "the checkout root comes from the environment or the documented default",
     "an absent or non-directory checkout is reported with an actionable reason",
@@ -3134,8 +3134,8 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 35407,
-   "sha256": "84ef97a730eabe45189f2d38f4594094ffb903e98e4fa33cc6c09f891016cffe",
+   "bytes": 38099,
+   "sha256": "7b265f7ce2c0a46ba265e47e6631c81208491338a76e70683f5da4f0e676793b",
    "titles": [
     "the extended plan covers seven 2.0.0 areas over vendored bytes only",
     "every planned artifact is a tracked file named by the candidate pin",
@@ -3150,13 +3150,14 @@
     "a document that stops declaring itself review-only is refused",
     "an empty or oversized artifact body is unavailable, never consumed",
     "Studio-side revision comparison is non-normative Studio logic",
-    "this suite depends on no sibling checkout, no ambient root and no skip"
+    "this suite depends on no sibling checkout, no ambient root and no skip",
+    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired"
    ]
   },
   {
    "file": "tests/oaif-model-map.test.mjs",
-   "bytes": 6588,
-   "sha256": "8f9265321c0fc76c72f86c81581aa05c3bc3083a5516238ce99e6aa0a0c6e6ca",
+   "bytes": 7628,
+   "sha256": "655b32af96869cddddcf845ca42e45cf414daf30ffcaf5ac15f2ca4a59370f27",
    "titles": [
     "the Demo C engineering model maps onto sdv bindings with honest labels",
     "unprojectible members are reported as unmapped, never silently dropped",
@@ -6238,10 +6239,11 @@
   },
   {
    "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "bytes": 17391,
-   "sha256": "4753d3e82be471be1c1145def09f7d35c9b23dcb213da845ee84f4a528bb2037",
+   "bytes": 21022,
+   "sha256": "7550fa75a658dcba0a8a9900d58fceb83532956cb091bbcfdb3d0a4de47a1be4",
    "titles": [
     "the binding verification report is bounded, read-only and draft-level",
+    "the 2.0.0 candidate authority leg is never gated on a sibling checkout and reports the retired layout",
     "the sibling checkout is gated to the pinned OAIF revision or skipped with a reason",
     "the OAIF binding surface is present and the same draft vectors the Studio consumer admits are consumed",
     "the envelope binding and the Studio projection agree field-for-field on the admitted subset",
@@ -6250,7 +6252,7 @@
     "the experimental one-to-many-delivery contract byte-pins to the manifest the Studio consumer projects",
     "malformed vectors and unknown binding lookups fail closed at both layers",
     "the Python binding agrees with the JavaScript binding at the pinned revision",
-    "an absent checkout skips every check with the checkout reason instead of failing",
+    "an absent checkout skips every legacy check with a blocked reason instead of failing",
     "a checkout at an unpinned revision fails closed and never evaluates bindings",
     "the command line report skips cleanly on an unresolved checkout",
     "the committed evidence artifact records the acceptance report line at the pinned revision"
@@ -6258,8 +6260,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 19711,
-   "sha256": "0ade674bb2dc7ab2845a59b5c09b27ebc280c7509b001a3fed3943f4dbbfcb26",
+   "bytes": 22811,
+   "sha256": "7e63a5ace222359d2e777401bf64f099de923878c8478cd516000f4a2923482b",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -6274,8 +6276,25 @@
     "record types declared not-shared have no hand-written duplicate in Studio sources",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
-    "the pinned OAIF review candidate agrees with the existing delivery schema",
+    "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
     "published delivery product coverage is explicitly scoped and recorded evidence is not acceptance"
+   ]
+  },
+  {
+   "file": "tests/zarc-oaif-200-reference.test.mjs",
+   "bytes": 25138,
+   "sha256": "56121cfed38f13aa30292ff92a623d1dc99708f453c3b61832164d89a0971f0f",
+   "titles": [
+    "the OAIF 2.0.0 candidate reference pin agrees with the upstream OAIF authority digests",
+    "the reference pin records the candidate gates as unauthorised and carries no claim word",
+    "the reference pin records that the integrity record names a different source revision than the freeze commit",
+    "Studio references the ZARC canonical register instead of mirroring vendored candidate bytes",
+    "the reference pin records the retired candidate layout as absent from the pinned tree",
+    "the legacy pin is proven self-referential against the true OAIF-side blob",
+    "the Studio copy of the retired candidate manifest diverges from upstream by the recorded delta",
+    "every retired-layout artifact path Studio still plans is absent at the pinned candidate",
+    "the retired-layout sites report a truthfully blocked disposition rather than a silent success",
+    "a sibling OAIF checkout is re-measured against the pinned revision or reported NOT_RUN"
    ]
   },
   {
