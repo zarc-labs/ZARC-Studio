@@ -1,9 +1,17 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
+import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
+
+// SIBLING-CHECKOUT DEPENDENCY: NONE (measured 2026-12-19). This panel is a
+// browser presentation of bytes the user selects locally plus a pin they supply
+// separately. It resolves no repository path and reads no OAIF checkout, so it
+// has no silent-degradation path to close; what it must not do is leave a reader
+// to infer that a verified 1.0.0 review identity says anything about 2.0.0.
+// render() therefore states the enforced epoch and the recorded candidate
+// dispositions on every successful load.
 
 // Only validated projections reach this presentation model. Groups never
 // combine different clocks, epochs, quantities, units or measurement IDs.
@@ -73,6 +81,12 @@ export function mountReviewPanel(root){
   result.append(el('p','Review identity matched · '+m.target.contract+' · revision '+m.target.revision));
   result.append(el('p','Exact record SHA-256: '+m.source_record_sha256));
   result.append(el('p','Acceptance NOT RUN · Semantic equivalence NOT ESTABLISHED · Cross-domain time ordering NOT ESTABLISHED'));
+  const epoch=m.target_identity_epoch??'NOT RECORDED',disposition=m.oaif_2_0_0_authority??{};
+  result.append(el('p','Enforced review identity: '+epoch+' · commit '+ENFORCED_TARGET.commit+' at revision '+ENFORCED_TARGET.revision));
+  result.append(el('p','OAIF 2.0.0 — this panel reads no sibling checkout and no 2.0.0 contract bytes. Candidate cutover '+
+   (disposition.consumer_cutover??'NOT RECORDED')+' · normative admission '+(disposition.normative_admission??'NOT RECORDED')+
+   ' · release authorisation '+(disposition.release_authorization??'NOT RECORDED')+' · independent review '+
+   (disposition.independent_review??'NOT RECORDED')+'. A verified 1.0.0 review record is not 2.0.0 consumption.'));
   const summary=el('div');summary.className='metric-grid';
   for(const [label,count] of Object.entries(v.totals).filter(([k])=>v.diagnostic?!['available'].includes(k):['available','unavailable'].includes(k))){
    const card=el('div');card.append(el('strong',count),el('p',label));summary.append(card);

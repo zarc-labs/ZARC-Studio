@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {inspectPinnedReview,inspectReviewRecord} from '../lab/oaif-review-inspection.mjs';
+import {inspectPinnedReview,inspectReviewRecord,ENFORCED_TARGET,TARGET_IDENTITY_EPOCH,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 function runShapeCases(inspect) {
  const target={repository:"zarc-labs/OAIF",commit:"0741c52b534628dc2db5bd291031c0db177e5a1f",profile_blob:"31c43f17740bd1fe5c2b1bedcf580ba5083a9de5",validator_blob:"bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb",contract:"draft.oaif.resource-measurement/1",revision:"1.0.0"};
  const report={schema:"zarc.oaif-observation-review/1",scope:"READ_ONLY_REVIEW",authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target,provenance:{},records:[],source_summary:{private:"not projected",distributed_time_order_verified:true}};
@@ -37,4 +37,41 @@ test("exact byte digest and size gates",async()=>{
  await assert.rejects(()=>inspectPinnedReview(Buffer.concat([b,Buffer.from(" ")]),pin(b)),TypeError);
  const invalid=Buffer.from([0xff]);await assert.rejects(()=>inspectPinnedReview(invalid,pin(invalid)),TypeError);
  const big=Buffer.alloc(2*1024*1024+1);await assert.rejects(()=>inspectPinnedReview(big,pin(big)),TypeError);
+});
+
+// --- Recorded sibling dependency and enforced identity epoch (2026-12-19) ----
+// This validator resolves no repository path: bytes and a pin arrive from its
+// caller. That is a property, and a property that can silently rot into a lie, so
+// it is asserted rather than commented.
+
+test("the module records that it reads no sibling checkout and no 2.0.0 contract bytes",()=>{
+ assert.equal(OAIF_2_0_0_DISPOSITION.sibling_checkout_dependent,false);
+ assert.equal(OAIF_2_0_0_DISPOSITION.reads_2_0_0_contract_bytes,false);
+ // The recorded dispositions are the recorded upstream ones, never a permission.
+ assert.equal(OAIF_2_0_0_DISPOSITION.consumer_cutover,"NOT_AUTHORIZED");
+ assert.equal(OAIF_2_0_0_DISPOSITION.normative_admission,"NOT_APPROVED");
+ assert.equal(OAIF_2_0_0_DISPOSITION.release_authorization,"NOT_GRANTED");
+ assert.equal(OAIF_2_0_0_DISPOSITION.independent_review,"NOT_RUN");
+ assert.match(OAIF_2_0_0_DISPOSITION.candidate_pin_document,/oaif-2\.0\.0-candidate-pin\.json$/);
+ assert.match(OAIF_2_0_0_DISPOSITION.candidate_pin_producer,/PR #813/);
+ assert.equal(Object.isFrozen(OAIF_2_0_0_DISPOSITION),true);
+});
+
+test("the exported enforced identity is the identity the validator actually enforces",()=>{
+ const build=contract=>({schema:"zarc.oaif-observation-review/1",scope:"READ_ONLY_REVIEW",authority:"zarc-labs/ZARC",
+  normative_admission:false,acceptance:"NOT RUN",target:{...ENFORCED_TARGET,contract},provenance:{},records:[],source_summary:{}});
+ // Positive control first: a record built from the exported constant is ACCEPTED,
+ // so the refusals below cannot pass by rejecting everything.
+ const accepted=inspectReviewRecord(build("draft.oaif.resource-measurement/1"));
+ assert.equal(accepted.target.commit,ENFORCED_TARGET.commit);
+ assert.equal(accepted.target_identity_epoch,TARGET_IDENTITY_EPOCH);
+ assert.equal(accepted.sibling_checkout_dependent,false);
+ assert.equal(accepted.oaif_2_0_0_authority.consumer_cutover,"NOT_AUTHORIZED");
+ // Every exported field is really enforced: perturbing any one of them refuses.
+ for(const field of ["repository","commit","profile_blob","validator_blob","revision"]){
+  const perturbed=build("draft.oaif.resource-measurement/1");
+  perturbed.target[field]=field==="revision"?"2.0.0":"0".repeat(field==="commit"||field==="profile_blob"||field==="validator_blob"?40:1);
+  assert.throws(()=>inspectReviewRecord(perturbed),TypeError,"exported field "+field+" is not enforced");
+ }
+ assert.equal(Object.isFrozen(ENFORCED_TARGET),true);
 });

@@ -12,11 +12,25 @@
 // unresolved sibling checkout is an explicit skip; a checkout at an unpinned
 // revision fails closed (bindings are never evaluated at an unpinned
 // revision). No test claims conformance, certification or product acceptance.
+//
+// SIBLING-CHECKOUT DEPENDENCY, RECORDED (2026-12-19): this suite IS dependent on
+// sibling-checkout discovery, through tools/xrepo-sdk-bindings.mjs and
+// tools/oaif-consumer-source.mjs. Two consequences are measured rather than
+// assumed, and the last test below checks them from an in-repo document so the
+// fact does not depend on the sibling being present:
+//   - the retired candidates/0.1.0-candidate.1/ tree is absent from OAIF main
+//     (ad1c341323eaf854df4a1cf79b1de8c37c2505f1) and absent from the frozen
+//     candidate 932cdee7d47ff94adbf844ca27daca90bb932a30, so the
+//     delivery-experimental-pin leg can only ever run at the legacy pinned
+//     revision d5e841f82bcedac9b63a7b71b7390f444e53927f, which does publish it;
+//   - upstream governance/release-gates.json is byte-identical between the freeze
+//     and main and still records normative_admission NOT_APPROVED and
+//     consumer_cutover NOT_AUTHORIZED. Nothing in this file may imply otherwise.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -374,4 +388,51 @@ test('the committed evidence artifact records the acceptance report line at the 
  assert.equal(evidence.totals.failed, 0);
  assert.ok(evidence.report_lines.includes(
   'sdk-bindings: consumed/verified at revision ' + PINNED_OAIF_REVISION + ', draft-level, equivalence bounded to admitted subset'));
+});
+
+// --- The retired layout, measured from an in-repo document (2026-12-19) ------
+// The delivery-experimental-pin leg above reads candidates/0.1.0-candidate.1/
+// out of a SIBLING checkout, so it can only run at the legacy pinned revision.
+// That is a real dependency and it is recorded here rather than left implicit:
+// the retired tree is absent from OAIF main and absent from the frozen candidate,
+// so no sibling checkout can supply it at either revision. The fact below is
+// checked against docs/oaif-2.0.0-candidate-reference.json, which is committed in
+// this repository, so the check never depends on a sibling and never vacuously
+// passes on a machine that happens to lack one.
+
+test('the retired 0.1.0 candidate layout is recorded absent without consulting a sibling checkout', t => {
+ const document = join(REPOSITORY_ROOT, 'docs', 'oaif-2.0.0-candidate-reference.json');
+ if (!existsSync(document)) {
+  // An explicit skip with a stated reason, never a bare early return that reads
+  // as a pass: the retired-layout fact is unrun here, not satisfied.
+  t.skip('docs/oaif-2.0.0-candidate-reference.json is absent in this checkout; the retired-layout fact is UNRUN, not passed');
+ }
+ const reference = JSON.parse(readFileSync(document, 'utf8'));
+ const retired = reference.retired_candidate_layout;
+ assert.ok(retired, 'the reference document must record the retired candidate layout');
+ // Positive control: the document really parsed and really lists a populated tree,
+ // so the absent list below is not an artefact of reading an empty object.
+ assert.ok(Array.isArray(retired.present_top_level_paths) && retired.present_top_level_paths.length > 0);
+ assert.ok(retired.present_top_level_paths.includes('governance'));
+ assert.equal(retired.retired_pin.candidate_version, '0.1.0-candidate.1');
+ assert.equal(retired.retired_pin.manifest_path, 'candidates/0.1.0-candidate.1/manifest.json');
+ assert.equal(retired.retired_pin.status, 'RETIRED_ABSENT_FROM_CANDIDATE_TREE');
+ assert.equal(retired.retired_pin.ancestor_of_candidate_commit, true);
+ for (const path of ['candidates', 'conformance', 'test-vectors', 'registry']) {
+  assert.ok(retired.absent_top_level_paths.includes(path), path + ' must be recorded absent from the candidate tree');
+  assert.ok(!retired.present_top_level_paths.includes(path), path + ' must not also be recorded present');
+ }
+ // The recorded dispositions are the recorded upstream ones. Nothing here implies
+ // approval: upstream still says NOT_APPROVED / NOT_AUTHORIZED, byte-identically
+ // at the freeze and at main (measured 2026-12-19).
+ assert.equal(reference.candidate_commit, '932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(reference.consumer_disposition.consumer_cutover, 'NOT_AUTHORIZED');
+ assert.equal(reference.consumer_disposition.normative_admission, 'NOT_APPROVED');
+ assert.equal(reference.consumer_disposition.independent_review, 'NOT_RUN');
+ assert.equal(reference.release_gates_record.gates.consumer_cutover, 'NOT_AUTHORIZED');
+ assert.equal(reference.release_gates_record.gates.normative_admission, 'NOT_APPROVED');
+ assert.equal(reference.release_gates_record.gates.release_authorization, 'NOT_GRANTED');
+ // The retired pin this suite still honors is a different revision from the candidate.
+ assert.notEqual(retired.retired_pin.candidate_commit, reference.candidate_commit);
+ assert.notEqual(PINNED_OAIF_REVISION, reference.candidate_commit);
 });

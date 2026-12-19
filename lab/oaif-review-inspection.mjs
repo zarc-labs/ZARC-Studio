@@ -2,6 +2,42 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 
 // Internal parsed-record validator. Call inspectPinnedReview for actual bytes.
+
+// SIBLING-CHECKOUT DEPENDENCY: NONE (measured 2026-12-19). This module takes
+// bytes and a pin from its caller; it resolves no repository path, walks no
+// directory and consults no sibling checkout. That is a property worth recording
+// because the surrounding OAIF tooling largely is sibling-dependent.
+
+// The target identity this validator enforces is a 1.0.0-era review identity. It
+// is NOT the 2.0.0 candidate authority, and the retired candidates/0.1.0-
+// candidate.1 layout it was written against is absent from both OAIF main
+// (ad1c341323eaf854df4a1cf79b1de8c37c2505f1) and the frozen candidate
+// (932cdee7d47ff94adbf844ca27daca90bb932a30), measured 2026-12-19. Exported so a
+// presentation layer can state the epoch instead of leaving a reader to infer it.
+export const ENFORCED_TARGET=Object.freeze({
+ repository:"zarc-labs/OAIF",
+ commit:"0741c52b534628dc2db5bd291031c0db177e5a1f",
+ profile_blob:"31c43f17740bd1fe5c2b1bedcf580ba5083a9de5",
+ validator_blob:"bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb",
+ revision:"1.0.0",
+});
+export const TARGET_IDENTITY_EPOCH="OAIF_1_0_0_LEGACY_REVIEW_IDENTITY";
+// What this surface is NOT. Reported, never implied by a successful inspection.
+export const OAIF_2_0_0_DISPOSITION=Object.freeze({
+ sibling_checkout_dependent:false,
+ reads_2_0_0_contract_bytes:false,
+ candidate_pin_document:"docs/oaif-2.0.0-candidate-pin.json",
+ candidate_reference_document:"docs/oaif-2.0.0-candidate-reference.json",
+ candidate_pin_producer:"the unmerged PR #813; absent on pre-main",
+ consumer_cutover:"NOT_AUTHORIZED",
+ normative_admission:"NOT_APPROVED",
+ release_authorization:"NOT_GRANTED",
+ independent_review:"NOT_RUN",
+ note:"A verified 1.0.0 review record establishes neither 2.0.0 consumption nor any admission, "+
+  "release, approval, audit or qualification. Candidate dispositions are quoted from the recorded "+
+  "upstream gates, which remain NOT_APPROVED / NOT_AUTHORIZED.",
+});
+
 export function inspectReviewRecord(report) {
  const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
  const keys=(x,fields)=>obj(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
@@ -33,7 +69,7 @@ export function inspectReviewRecord(report) {
    rows.push({measurement:r.measurement,scope:r.scope,origin:r.origin,quantity:r.quantity,unit:r.unit,clock_domain:r.clock_domain,epoch:r.epoch,interval_start:r.interval_start,interval_end:r.interval_end,status:r.status,...(available?{value:r.value}:{reason:r.reason})});
   }
  }
- return {schema:"studio.oaif-offline-inspection/1",scope:"READ_ONLY_REVIEW",source_authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target:{...t},row_count:rows.length,rows,portable_clock_order:"NOT ESTABLISHED",source_summary_inspected:false};
+ return {schema:"studio.oaif-offline-inspection/1",scope:"READ_ONLY_REVIEW",source_authority:"zarc-labs/ZARC",normative_admission:false,acceptance:"NOT RUN",target:{...t},target_identity_epoch:TARGET_IDENTITY_EPOCH,oaif_2_0_0_authority:{...OAIF_2_0_0_DISPOSITION},sibling_checkout_dependent:OAIF_2_0_0_DISPOSITION.sibling_checkout_dependent,row_count:rows.length,rows,portable_clock_order:"NOT ESTABLISHED",source_summary_inspected:false};
 }
 
 export async function inspectPinnedReview(bytes,expectedSha256){
