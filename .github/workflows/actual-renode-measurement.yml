@@ -39,6 +39,22 @@ jobs:
           node --test tests/measurement.test.mjs | tee "$RUNNER_TEMP/measurement.tap"
           grep -E '^ok [0-9]+ - actual retained authorized Renode evidence converts without timestamp or signal invention$' "$RUNNER_TEMP/measurement.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/measurement.tap"
+      - name: State what this job did and did not execute
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo '### What this job proved'
+            echo ''
+            echo 'This job does **not** execute Renode. It re-verifies a digest-pinned historical'
+            echo 'artifact (run 48842832341, artifact 16555501466) and then converts the retained'
+            echo 'native-firmware observations through tests/measurement.test.mjs.'
+            echo ''
+            echo 'A green result means the retained evidence exists, has not expired, matches its'
+            echo 'recorded conclusion and head SHA, and converts without timestamp or signal'
+            echo 'invention. It does not mean Renode ran in this job, and it is not a fresh'
+            echo 'measurement of any host. Renode execution is not qualified here.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

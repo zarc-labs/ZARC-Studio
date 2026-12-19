@@ -12,6 +12,11 @@ qualification or owner approval.
   Foundation uses Node 22, Python 3.12 and ubuntu-latest, with
   `npm ci --ignore-scripts`. These toolchain selectors are not exact host
   image or toolchain patch pins.
+- Continuous integration runs on Ubuntu only. Every `runs-on:` declaration in
+  `.github/workflows/` names an Ubuntu runner and no Windows or macOS job
+  exists, so no verdict produced by this repository qualifies a non-Linux host.
+  The CR-011 candidate host matrix recorded below is not qualified by that
+  measurement, and neither is this bullet.
 - The headless domain/contracts and local project model remain independent
   of any native window framework. Existing licence and architecture checks
   continue to own their respective gates.
