@@ -2537,8 +2537,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 6828,
-   "sha256": "b966b242059768e99f3c903c3128f9666b425b563ae8a4186bb7e46eff829158",
+   "bytes": 7289,
+   "sha256": "33ab136511af4aa55232b0d603c8a8e4ce25ecc877f4144ff4e431395b7ff141",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3227,8 +3227,8 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 6430,
-   "sha256": "c00d21feead485803038e2f5f18094d917d7ee1bf1d1a29ebfdac3d11d41d48f",
+   "bytes": 8120,
+   "sha256": "cf969b0300a23d4a512c26e5c38b5c08fb321f800fbd91068eebd46e0cad186b",
    "titles": [
     "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",
@@ -3282,8 +3282,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 11553,
-   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
+   "bytes": 11621,
+   "sha256": "f6de73c0fedf3016b4a07d470f3b5026105a0121727edfcad98b6235a05317e0",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",

@@ -104,7 +104,8 @@ export function describeOaifCheckout({env=process.env,repositoryRoot=REPOSITORY_
  if(!isDirectory)return {...base,state:'UNRESOLVED',revision:null,revision_verified:false,
   reason:'OAIF checkout not found at '+resolution.root+' (resolved from '+resolution.source+' "'+resolution.specifier+
    '"; '+detail+'). Set '+ROOT_ENVIRONMENT_VARIABLE+' to an OAIF checkout, or use the candidate authority document '+
-   'named in candidate_authority. Upstream main ('+MEASURED_UPSTREAM_REVISIONS.main+') publishes no conformance/ path.',
+   'named in candidate_authority. Upstream main ('+MEASURED_UPSTREAM_REVISIONS.main+', measured '+
+   MEASURED_UPSTREAM_REVISIONS.measured_on+') publishes no conformance/ path.',
   checked:'2026-12-19'};
  const probe=revisionProbe(resolution.root)??{revision:null,detail:'no probe result'};
  return {...base,state:'RESOLVED',revision:probe.revision,revision_verified:false,revision_detail:probe.detail,

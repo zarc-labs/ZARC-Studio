@@ -1969,6 +1969,21 @@
         "tests/oaif-deep-consumer.test.mjs"
       ],
       "rationale": "Adapter over the frozen OAIF 2.0.0 review candidate only: strict controlled YAML, bounded canonical JSON with a Unicode code-point key order, candidate-pin row resolution and declared-surface validation, so Studio consumes the same digest basis as ZARC instead of defining a second contract model. Everything admitted stays CANDIDATE_NOT_AUTHORIZED with approval PENDING: no normative admission, no consumer cutover, no conformance or qualification claim. core/oaif200-model.mjs is data-only and is NOT yet consumed by a view; it is recorded here as unwired staging, not as delivered UI."
+    },
+    {
+      "id": "oaif2-independent-canonical-core",
+      "decision": "retain-only",
+      "layer": "core",
+      "paths": [
+        "core/oaif2-canonical.mjs",
+        "core/oaif2-pin.mjs",
+        "core/oaif2-validate.mjs",
+        "core/oaif2-yaml-subset.mjs"
+      ],
+      "tests": [
+        "tests/oaif2-canonical.test.mjs"
+      ],
+      "rationale": "Retained as a second, independent Node implementation of the candidate canonicalisation rules, not as Studio's consumer path. PR #820 relocated this tree from oaif2/*.mjs into the covered core layer as core/oaif2-*.mjs; the paths here are the live ones, measured by import search on this tree. No production module imports it: the only reader is its own suite, so it is review evidence of cross-implementation agreement and nothing more, and it stays inside core's environment-neutrality rule (no Node built-ins, no imports outside itself). Studio's live candidate consumption is core/oaif200-*.mjs (see core-oaif200-candidate-consumption), which is the pinned path. The vendored digest table this suite reads is tests/fixtures/oaif200/golden-vectors.json, which is NOT the byte-identical ZARC authority copy at tests/fixtures/oaif-200/vectors.json; the authority fixture is unchanged and remains the load-bearing one. Nothing here is authorized: CANDIDATE_NOT_AUTHORIZED, no normative admission, no consumer cutover, no conformance or qualification claim."
     }
   ]
 }

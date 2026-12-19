@@ -89,13 +89,25 @@ function rootHits(source,roots){
    explicitly with its reason, so the register records a decision instead of a glob. */
 const ADJUDICED={
  'tests/zarc-contract-package.test.mjs':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'pins the LIVE authorized review pin at 9040bd3f0000dbefe908f42ac562205a54b2f9c0 by digest; its `candidates/0.1.0-candidate.1/manifest.json` string is a pinned literal inside that authorized-path proof, not a read of a checkout. Repointing it is the cutover act, which upstream records as NOT_AUTHORIZED'},
+ 'tools/oaif-conformance-hook.mjs':{disposition:'BLOCKED_PENDING_APPROVAL',reason:'reads a retired root at runtime rather than only naming it: listConformanceChecks resolves join(root,"conformance") at line 162 against the sibling OAIF checkout. Its own header, measured 2026-12-19, records that neither OAIF upstream main ad1c3413 nor the frozen candidate 932cdee7 publishes conformance/ while the legacy d5e841f8 does. Retiring or retargeting this hook is Milestone B and an owner decision'},
+ 'lab/oaif-review-inspection.mjs':{disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 surface kept for the identity it checks: its header states the target identity it enforces "is NOT the 2.0.0 candidate authority" and names 932cdee7 only in that prose, with no retired-root literal. It is not part of the additive candidate path, so it is not MIGRATED_CANDIDATE; retiring or retargeting it is Milestone B and an owner decision'},
+ 'docs/oaif-2-0-0-consumer-pin.json':{disposition:'MIGRATED_CANDIDATE',reason:'Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. core/oaif2-pin.mjs (relocated from oaif2/pin.mjs by PR #820 into the covered core layer) records it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority. The supersession of record-keeping is stated in docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by, NOT by editing docs/oaif-review-pin.json: that file is listed under pre_existing_audited in docs/governance/prog-c/C10-ownership.json, its sha256 02e6bb82 is pinned by four in-repo sites, and an intermediate revision of PR #810 added a superseded_by key to it that made the audit record and the authority file contradict each other. Reverted 2026-12-19, so this row names no admission and no authorized cutover'},
+ /* These four were absorbed as HISTORICAL_IMMUTABLE by the old revision-only catch-all
+    even though none of them is a dated capture; the citations are what the files say. */
+ 'tools/oaif-model-map.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=932cdee7... at line 40, and its header (line 34) states it projects onto "the vendored 2.0.0 candidate" tree 69285762. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked'},
+ 'tools/oaif-200-rule.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'implements the two OAIF 2.0.0 candidate rules the shared vector set exercises; its header declares the authority of the rule text as upstream zarc-labs/OAIF commit 932cdee7 / tree 69285762 and specification/core.md:26. Candidate-path code by both name and cited authority'},
+ 'tests/oaif-model-map.test.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'tests the candidate path itself: line 67 asserts the candidate reference document records candidate_commit 932cdee7d47ff94adbf844ca27daca90bb932a30, so the revision appears as the value under test rather than as a stale pin'},
+ 'docs/vendor-neutrality-assessment.md':{disposition:'HISTORICAL_IMMUTABLE',reason:'a dated capture kept verbatim: its opening line is "Formal assessment produced 2026-12-16" and it states it is an assessment of the current tree, not a certification, and makes no owner-acceptance claim. It lives outside docs/governance/, so it is adjudicated here rather than folded into the record-path rule'},
 };
 
-function classify(path,hits){
+export function classify(path,hits){
  const adjudicated=ADJUDICED[path];
  if(adjudicated)return {...adjudicated,basis:'explicit adjudication'};
  const isRecord=/^(docs\/governance\/|evidence\/|docs\/audit|requirements\/)/.test(path);
- const isCandidate=/^(core\/oaif200|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
+ /* `core/oaif2-` replaces the `oaif2/` directory alternative: PR #820 relocated those
+    candidate modules into the covered core layer, and a rule that only named the old
+    prefix would have left every moved module UNCLASSIFIED. */
+ const isCandidate=/^(core\/oaif200|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
  const isAuthority=path==='docs/oaif-review-pin.json'||path==='docs/oaif-review-manifest.json';
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};
@@ -105,7 +117,13 @@ function classify(path,hits){
  /* A file that names a retired root but is none of the above has to be adjudicated by
     a person, so it stays UNCLASSIFIED and the gate fails rather than guessing. */
  if(hits.roots.length)return {disposition:'UNCLASSIFIED',reason:'names a retired OAIF root and matches no rule; adjudicate it explicitly',basis:'none'};
- return {disposition:'HISTORICAL_IMMUTABLE',reason:'names an OAIF revision in a dated record',basis:'rule'};
+ /* "Dated record" is only true of a path that is itself a dated record. Before this
+    rule was tightened, 0 rows outside the record prefixes reached it, so a live module
+    or pin naming a revision was absorbed into HISTORICAL_IMMUTABLE by default -- the
+    first four such files merged after the register was cut were labelled historical
+    while being read by current code. Fail closed instead: a person states what it is. */
+ if(isRecord)return {disposition:'HISTORICAL_IMMUTABLE',reason:'names an OAIF revision in a dated record',basis:'rule'};
+ return {disposition:'UNCLASSIFIED',reason:'names an OAIF revision from a path that is neither a record location nor a rule; adjudicate it explicitly',basis:'none'};
 }
 
 export function build(){
