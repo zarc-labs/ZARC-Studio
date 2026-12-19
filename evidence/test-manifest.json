@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 468,
- "testCount": 3146,
+ "suiteCount": 469,
+ "testCount": 3162,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3223,6 +3223,29 @@
     "the conformance hook restates the same root contract as the consumer source",
     "the conformance hook reports an unresolvable sibling instead of degrading silently",
     "the conformance hook CLI emits a machine-readable UNRESOLVED report on an absent checkout"
+   ]
+  },
+  {
+   "file": "tests/oaif2-canonical-order.test.mjs",
+   "bytes": 26842,
+   "sha256": "0d435904c79a7ebf94a9b7c9a79881f559fb45d29b6b627c9ee0099790ec7a67",
+   "titles": [
+    "vector C-02 separates code-point from code-unit order for this core",
+    "the Node core reproduces vector C-02 and refuses its published code-unit digest",
+    "member ordering is a total order that survives numeric key slots",
+    "ordering is independent of insertion order at every depth",
+    "non-finite, negative-zero and out-of-range numbers are refused, not approximated",
+    "strictInt reproduces the reference token grammar",
+    "the JSON text path refuses the constants and forms core.md:24 names",
+    "the read path enforces the text nesting limit in the candidate\\'s own unit",
+    "the two candidate depth gates refuse different documents, and both are enforced",
+    "the node and byte limits refuse before the document is walked to completion",
+    "the JSON text path and the controlled YAML path agree on one document",
+    "canonicalisation is a fixed point and the file form differs only by the LF",
+    "the remaining published canonical negatives stay distinct through this core",
+    "the three Studio implementations of core.md:26 still emit one byte string",
+    "the two candidate-bounded cores refuse what the reference canonical() refuses at the serializer",
+    "the nesting limits of the three paths are measured, not assumed equal"
    ]
   },
   {
