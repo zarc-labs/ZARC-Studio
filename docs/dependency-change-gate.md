@@ -440,6 +440,17 @@ that gates nothing. ZARC adopted the same workflow as dispatch-only with an enum
 isolated-set marker (`tests/test_workflow_actions.py`), which is the estate precedent for excluding
 an advisory from the gating fan-out.
 
+> **Correction, 2026-12-19.** The paragraph above is preserved verbatim; its counts and line
+> citations are the state at that decision and have since moved. Measured at `f16b989a`, the pilot
+> aggregates **24** admitted calls, pinned at `if len(results) != 24` in the verdict step
+> (`tests/ci-main-consolidation.test.mjs:125`) and `assert.equal(admitted.length,24,…)` at `:217`.
+> The `:152` citation above now lands on `assert.match(dist,/persist-credentials: false/)`.
+> `release-distribution` is the 14th entry in the verdict's `needs:` list, so "the 23rd" names the
+> leg that brought the count to 23 when it was admitted in `06b99290` ("ci: build and reproduce the
+> release distribution on a runner"), not a list position. The recorded conclusion is unchanged:
+> admitting the advisory would add a leg the verdict requires to succeed on a surface that gates
+> nothing. Nothing here rewrites the original reasoning silently.
+
 What the test now enforces, in place of the two dropped assertions, is **more** than before:
 
 - `shared-free-quality-review.yml` is named in an enumerated `advisoryOnly` set, and the set is
