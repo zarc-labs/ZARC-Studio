@@ -218,6 +218,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'lab/oaif-review-inspection.mjs',
   'tests/oaif-model-map.test.mjs',
   'tests/zarc-contract-package.test.mjs',
+  'tests/zarc-oaif-200-format-tokens.test.mjs',
   'tools/oaif-200-rule.mjs',
   'tools/oaif-conformance-hook.mjs',
   'tools/oaif-model-map.mjs',
@@ -227,6 +228,8 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
   'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
   'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'tests/zarc-oaif-200-format-tokens.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
+   '69285762bd0720a38ba51d8f2b89a501153d3cf2'],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
  };
