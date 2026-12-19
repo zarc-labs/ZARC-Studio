@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2628,
-  "tracked_paths_total": 2898,
-  "rows_with_hits": 30,
+  "tracked_paths_swept": 2635,
+  "tracked_paths_total": 2909,
+  "rows_with_hits": 36,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,13 +111,37 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 12,
+  "MIGRATED_CANDIDATE": 20,
   "PRESERVE_AUTHORIZED_PATH": 2,
-  "BLOCKED_PENDING_APPROVAL": 6,
-  "HISTORICAL_IMMUTABLE": 10,
+  "BLOCKED_PENDING_APPROVAL": 8,
+  "HISTORICAL_IMMUTABLE": 6,
   "UNCLASSIFIED": 0
  },
  "rows": [
+  {
+   "path": "core/oaif2-canonical.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "core/oaif2-pin.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
   {
    "path": "core/oaif200-canonical.mjs",
    "revisions": [
@@ -208,6 +232,18 @@
    }
   },
   {
+   "path": "docs/oaif-2-0-0-consumer-pin.json",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. Its own note and core/oaif2-pin.mjs record it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority; the module lives at core/oaif2-pin.mjs since commit 518c7f8d, having been oaif2/pin.mjs before that. docs/oaif-review-pin.json points superseded_by at this file with superseded_on 2026-12-19 while keeping candidate_commit 9040bd3f and status REVIEW_ONLY, so the pointer records a supersession of record-keeping, not an admission or an authorized cutover",
+    "basis": "explicit adjudication"
+   }
+  },
+  {
    "path": "docs/oaif-2.0.0-candidate-consumer.md",
    "revisions": [
     "932cdee7"
@@ -281,8 +317,8 @@
    "retired_roots": [],
    "disposition": {
     "disposition": "HISTORICAL_IMMUTABLE",
-    "reason": "names an OAIF revision in a dated record",
-    "basis": "rule"
+    "reason": "a dated capture kept verbatim: its opening line is \"Formal assessment produced 2026-12-16\" and it states it is an assessment of the current tree, not a certification, and makes no owner-acceptance claim. It lives outside docs/governance/, so it is adjudicated here rather than folded into the record-path rule",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -297,6 +333,18 @@
     "disposition": "HISTORICAL_IMMUTABLE",
     "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
     "basis": "rule"
+   }
+  },
+  {
+   "path": "lab/oaif-review-inspection.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 surface kept for the identity it checks: its header states the target identity it enforces \"is NOT the 2.0.0 candidate authority\" and names 932cdee7 only in that prose, with no retired-root literal. It is not part of the additive candidate path, so it is not MIGRATED_CANDIDATE; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -337,7 +385,10 @@
    "revisions": [
     "932cdee7"
    ],
-   "retired_roots": [],
+   "retired_roots": [
+    "registry",
+    "test-vectors"
+   ],
    "disposition": {
     "disposition": "BLOCKED_PENDING_APPROVAL",
     "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
@@ -346,7 +397,9 @@
   },
   {
    "path": "tests/e03-oaif-consumer.test.mjs",
-   "revisions": [],
+   "revisions": [
+    "932cdee7"
+   ],
    "retired_roots": [
     "candidates",
     "metamodel",
@@ -368,8 +421,20 @@
    ],
    "retired_roots": [],
    "disposition": {
-    "disposition": "HISTORICAL_IMMUTABLE",
-    "reason": "names an OAIF revision in a dated record",
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/fixtures/oaif200/golden-vectors.json",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
     "basis": "rule"
    }
   },
@@ -392,9 +457,9 @@
    ],
    "retired_roots": [],
    "disposition": {
-    "disposition": "HISTORICAL_IMMUTABLE",
-    "reason": "names an OAIF revision in a dated record",
-    "basis": "rule"
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "tests the candidate path itself: it asserts the candidate reference document records candidate_commit 932cdee7d47ff94adbf844ca27daca90bb932a30, so the revision appears as the value under test rather than as a stale pin",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -429,9 +494,11 @@
    "path": "tests/xrepo-oaif-bindings.test.mjs",
    "revisions": [
     "69285762",
-    "932cdee7"
+    "932cdee7",
+    "d5e841f8"
    ],
    "retired_roots": [
+    "candidates",
     "test-vectors"
    ],
    "disposition": {
@@ -480,9 +547,24 @@
    ],
    "retired_roots": [],
    "disposition": {
-    "disposition": "HISTORICAL_IMMUTABLE",
-    "reason": "names an OAIF revision in a dated record",
-    "basis": "rule"
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "implements the two OAIF 2.0.0 candidate rules the shared vector set exercises; its header declares the authority of the rule text as upstream zarc-labs/OAIF commit 932cdee7 / tree 69285762 and specification/core.md:26. Candidate-path code by both name and cited authority",
+    "basis": "explicit adjudication"
+   }
+  },
+  {
+   "path": "tools/oaif-conformance-hook.mjs",
+   "revisions": [
+    "932cdee7",
+    "d5e841f8"
+   ],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "reads a retired root at runtime rather than only naming it: listConformanceChecks resolves join(root,\"conformance\") and readdirSyncs it against the sibling OAIF checkout. Its own header, measured 2026-12-19, records that neither OAIF upstream main ad1c3413 nor the frozen candidate 932cdee7 publishes conformance/ while the legacy d5e841f8 does. The competing reading in PR #816 classes it MIGRATED_CANDIDATE because the string the scanner matched is refusal prose and the report carries acceptance:NOT RUN and conformance_claim:NONE; that is rejected here because those are statements about consequence, not about whether the root is opened -- a tool whose purpose is to enumerate a root the candidate does not publish is a legacy surface, so retiring or retargeting it is Milestone B and an owner decision. Recorded as a disagreement, not a silent overwrite: if the owner prefers #816 reading, change this row and not the hook",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -505,9 +587,9 @@
    ],
    "retired_roots": [],
    "disposition": {
-    "disposition": "HISTORICAL_IMMUTABLE",
-    "reason": "names an OAIF revision in a dated record",
-    "basis": "rule"
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "live mapping tool that pins the candidate on purpose: it exports PINNED_CANDIDATE_COMMIT=932cdee7..., and its header states it projects onto \"the vendored 2.0.0 candidate\" tree 69285762. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -525,7 +607,10 @@
   {
    "path": "tools/oaif200-stale-reference-scan.mjs",
    "revisions": [
-    "9040bd3f"
+    "69285762",
+    "9040bd3f",
+    "932cdee7",
+    "d5e841f8"
    ],
    "retired_roots": [
     "candidates"

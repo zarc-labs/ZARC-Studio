@@ -33,8 +33,9 @@ const trackedPaths=()=>new Set(execFileSync('git',['-C',ROOT,'ls-files'],{encodi
 // unreadable and, worse, hides an error behind a successful import.
 await test('the scan tool exposes build without executing its command line',async()=>{
  const module=await import('../tools/oaif200-stale-reference-scan.mjs');
- assert.deepEqual(Object.keys(module),['build']);
+ assert.deepEqual(Object.keys(module).sort(),['build','classify']);
  assert.equal(typeof module.build,'function');
+ assert.equal(typeof module.classify,'function');
 });
 
 test('the register is current and the check gate passes',()=>{
@@ -110,6 +111,65 @@ test('roots are only counted where a literal names a path, not where prose uses 
   'the markdown cites specifications/ paths in backticks and must report them');
  assert.ok(!probe.retired_roots.includes('docs'),'the declared Studio-native root must not be string-matched');
  assert.ok(existsSync(source));
+});
+
+/* classify() is the judgement inside the gate, so it is tested directly. A rule that silently
+   absorbs a live file reads exactly like a clean sweep: the register committed at cf414fc6
+   labelled five current files HISTORICAL_IMMUTABLE through a catch-all that no row had ever
+   needed, and the drift only became visible because the one file that matched a retired root
+   failed closed. */
+await test('a live path that names an OAIF revision is never absorbed by a catch-all',async()=>{
+ const {classify}=await import('../tools/oaif200-stale-reference-scan.mjs');
+ const revisionOnly={roots:[],revisions:['932cdee7']};
+ assert.equal(classify('docs/governance/dated-capture.md',revisionOnly).disposition,'HISTORICAL_IMMUTABLE',
+  'a record location keeps the dated-capture reading');
+ assert.equal(classify('services/a-new-live-consumer.mjs',revisionOnly).disposition,'UNCLASSIFIED',
+  'a live module naming a revision has to be adjudicated, not called historical');
+ assert.equal(classify('core/oaif2-pin.mjs',revisionOnly).disposition,'MIGRATED_CANDIDATE',
+  'the Studio candidate consumer core is recognised by location after commit 518c7f8d moved it');
+ assert.equal(classify('oaif2/pin.mjs',revisionOnly).disposition,'UNCLASSIFIED',
+  'the retired location is not remembered as a glob: a file reappearing there is adjudicated');
+ assert.equal(classify('tests/fixtures/oaif-200/anything.json',revisionOnly).disposition,'MIGRATED_CANDIDATE',
+  'candidate vector fixtures are recognised by location');
+ assert.equal(classify('services/a-new-legacy-reader.mjs',{roots:['registry'],revisions:[]}).disposition,'UNCLASSIFIED',
+  'a new retired-root reader is not claimed by any existing glob');
+ assert.equal(classify('tools/oaif-consume.mjs',{roots:['candidates'],revisions:[]}).disposition,'BLOCKED_PENDING_APPROVAL',
+  'the pre-2.0.0 consumption surface keeps its blocked class');
+});
+
+test('the explicitly adjudicated rows are the known set and their citations still hold',()=>{
+ /* Two failures matter here: a path that drifts out of ADJUDICED silently reverts to a glob, and
+    a reason that cites bytes which no longer exist becomes a claim without evidence. Both are
+    pinned, so an adjudication cannot rot into the guess it replaced. */
+ const adjudicated=register().rows
+  .filter(row=>row.disposition.basis==='explicit adjudication')
+  .map(row=>row.path).sort();
+ assert.deepEqual(adjudicated,[
+  'docs/oaif-2-0-0-consumer-pin.json',
+  'docs/vendor-neutrality-assessment.md',
+  'lab/oaif-review-inspection.mjs',
+  'tests/oaif-model-map.test.mjs',
+  'tests/zarc-contract-package.test.mjs',
+  'tools/oaif-200-rule.mjs',
+  'tools/oaif-conformance-hook.mjs',
+  'tools/oaif-model-map.mjs',
+ ]);
+ const citations={
+  'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
+  'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
+  'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
+  'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
+ };
+ for(const [path,needles] of Object.entries(citations)){
+  const source=read(path);
+  for(const needle of needles)assert.ok(source.includes(needle),path+' no longer contains the cited text: '+needle);
+ }
+ assert.equal(json('docs/oaif-review-pin.json').superseded_by,'docs/oaif-2-0-0-consumer-pin.json',
+  'the consumer-pin row describes a supersession pointer that the live pin no longer records');
+ assert.equal(json('docs/oaif-review-pin.json').status,'REVIEW_ONLY',
+  'the live pin is no longer REVIEW_ONLY, so its row and the register reasons must be re-read');
 });
 
 test('scope narrowing is declared and the retired vocabulary stays complete',()=>{

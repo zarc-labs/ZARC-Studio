@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 467,
- "testCount": 3133,
+ "testCount": 3135,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3282,8 +3282,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 11553,
-   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
+   "bytes": 15404,
+   "sha256": "32524a3669f97dbfa979f56478f2adf1779f08f21eb8cdade23101df98b87b0b",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3291,6 +3291,8 @@
     "the disposition tally is a measurement over the rows, not a constant zero",
     "the sweep finds the references this campaign proved exist",
     "roots are only counted where a literal names a path, not where prose uses the word",
+    "a live path that names an OAIF revision is never absorbed by a catch-all",
+    "the explicitly adjudicated rows are the known set and their citations still hold",
     "scope narrowing is declared and the retired vocabulary stays complete",
     "each revision prefix is sourced from a tracked authority record",
     "the register and the per-site retired-path ledger agree about which surfaces are blocked",
