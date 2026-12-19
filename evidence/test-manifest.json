@@ -3282,8 +3282,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 16919,
-   "sha256": "f428c3699b3398fcca0c71c90ab9db9af44b014f3ed70d976ab03fe5583797cd",
+   "bytes": 17173,
+   "sha256": "3c00bd1ed729b554e2e9697a634b137a22c6c09234bc285c0c42dc13a5fe46cd",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3291,12 +3291,12 @@
     "the disposition tally is a measurement over the rows, not a constant zero",
     "the sweep finds the references this campaign proved exist",
     "roots are only counted where a literal names a path, not where prose uses the word",
-    "a live path that names an OAIF revision is never absorbed by a catch-all",
-    "the explicitly adjudicated rows are the known set and their citations still hold",
     "scope narrowing is declared and the retired vocabulary stays complete",
     "each revision prefix is sourced from a tracked authority record",
     "the register and the per-site retired-path ledger agree about which surfaces are blocked",
-    "the register references the cross-repo authority instead of duplicating it"
+    "the register references the cross-repo authority instead of duplicating it",
+    "a live path that names an OAIF revision is never absorbed by a catch-all",
+    "the explicitly adjudicated rows are the known set and their citations still hold"
    ]
   },
   {
