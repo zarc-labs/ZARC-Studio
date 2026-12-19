@@ -325,25 +325,30 @@ test('the Studio copy of the retired candidate manifest diverges from upstream b
 test('every retired-layout artifact path Studio still plans is absent at the pinned candidate', () => {
   const doc = reference();
   const absent = new Set(doc.retired_candidate_layout.absent_top_level_paths);
-  const planned = new Set();
-  const sources = ['studio/oaif-consumer.mjs', 'services/oaif-deep-consumer.mjs', 'tools/oaif-model-map.mjs', 'tools/xrepo-sdk-bindings.mjs'];
-  for (const modulePath of sources) {
+  /* Per-site expectation, not an aggregate: retargeting one surface to vendored bytes must
+     not be able to hide behind another surface's still-retired paths. The two surfaces whose
+     plan was retargeted onto examples/oaif-2.0.0/ must name no retired path at all; the two
+     that still describe the pre-2.0.0 surface must keep naming them. */
+  const sites = {
+    'services/oaif-deep-consumer.mjs': 0, 'tools/oaif-model-map.mjs': 0,
+    'studio/oaif-consumer.mjs': 9, 'tools/xrepo-sdk-bindings.mjs': 7,
+  };
+  for (const [modulePath, expected] of Object.entries(sites)) {
     const source = read(modulePath).toString('utf8');
+    const planned = new Set();
     for (const match of source.matchAll(/'((?:test-vectors|candidates|specifications|conformance|registry|idl|metamodel|api)\/[^']+)'/g)) planned.add(match[1]);
-  }
-  const retired = [...planned].filter(entry => absent.has(entry.split('/')[0]));
-  assert.ok(retired.length > 20, 'expected the retired layouts to still be planned; found ' + retired.length);
-  /* Each site must carry the blocked-disposition marker for the retired plan it keeps. */
-  for (const modulePath of sources) {
-    const source = read(modulePath).toString('utf8');
-    assert.match(source, /BLOCKED_PENDING_APPROVAL/, modulePath + ' must report the retired layout explicitly');
+    const retired = [...planned].filter(entry => absent.has(entry.split('/')[0]));
+    assert.equal(retired.length, expected, modulePath + ' plans ' + retired.length + ' retired paths, expected ' + expected
+      + (retired.length ? ' (' + retired.join(', ') + ')' : ''));
+    /* Any site that still plans retired paths must say so rather than imply coverage. */
+    if (retired.length) assert.match(source, /BLOCKED_PENDING_APPROVAL/, modulePath + ' must report the retired layout explicitly');
   }
 });
 
 test('the retired-layout sites report a truthfully blocked disposition rather than a silent success', async () => {
   const { CONSUMPTION_AREAS } = await import('../studio/oaif-consumer.mjs');
   const { EXTENDED_CONSUMPTION_AREAS } = await import('../services/oaif-deep-consumer.mjs');
-  const { OAIF_D05_REFERENCE } = await import('../tools/oaif-model-map.mjs');
+  const { OAIF_CANDIDATE_REFERENCE } = await import('../tools/oaif-model-map.mjs');
   const absent = new Set(reference().retired_candidate_layout.absent_top_level_paths);
 
   /* An absent checkout keeps the explicit skip the surfaces already report, but the report must
@@ -360,9 +365,10 @@ test('the retired-layout sites report a truthfully blocked disposition rather th
   for (const area of EXTENDED_CONSUMPTION_AREAS) for (const artifact of area.artifacts) {
     assert.equal(artifact.layout, absent.has(artifact.path.split('/')[0]) ? 'ABSENT_ROOT_AT_PINNED_CANDIDATE' : 'ROOT_PRESENT_AT_PINNED_CANDIDATE');
   }
-  assert.equal(OAIF_D05_REFERENCE.candidate_reference.consumer_cutover, 'NOT_AUTHORIZED');
-  assert.equal(OAIF_D05_REFERENCE.layout_disposition, 'BLOCKED_PENDING_APPROVAL');
-  assert.equal(OAIF_D05_REFERENCE.upstream_remeasure, 'NOT_RUN');
+  assert.equal(OAIF_CANDIDATE_REFERENCE.candidate_reference.consumer_cutover, 'NOT_AUTHORIZED');
+  assert.equal(OAIF_CANDIDATE_REFERENCE.layout_disposition, 'PINNED_CANDIDATE',
+    'the mapping reference sits on vendored 2.0.0 bytes; a retired path reappearing in the plan must flip this to BLOCKED_PENDING_APPROVAL');
+  assert.equal(OAIF_CANDIDATE_REFERENCE.upstream_remeasure, 'NOT_RUN');
   assert.equal(report.candidate_layout.retired_artifacts, report.candidate_layout.planned_artifacts - 2,
    'the two schemas/draft-* paths sit under a root the candidate does publish');
 });

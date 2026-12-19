@@ -113,7 +113,7 @@
   },
 
   "retired_candidate_layout": {
-    "note": "The OAIF layout Studio's consumption layers were written against no longer exists at candidate_commit. These top-level paths are absent from the candidate tree, so every planned artifact below resolves to unavailable at the pinned revision and must be reported as BLOCKED_PENDING_APPROVAL rather than silently skipped.",
+    "note": "The OAIF layout Studio's consumption layers were written against no longer exists at candidate_commit. These top-level paths are absent from the candidate tree, so a plan naming one resolves to unavailable at the pinned revision and must be reported as BLOCKED_PENDING_APPROVAL rather than silently skipped. Two surfaces still plan retired paths today and say so: studio/oaif-consumer.mjs and tools/xrepo-sdk-bindings.mjs. Two were retargeted onto bytes vendored under examples/oaif-2.0.0/ and therefore report PINNED_CANDIDATE: services/oaif-deep-consumer.mjs and tools/oaif-model-map.mjs. Vendoring moves the bytes, it does not authorise them: the candidate stays FROZEN_REVIEW_CANDIDATE with consumer_cutover NOT_AUTHORIZED.",
     "absent_top_level_paths": [
       "api",
       "candidates",

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 464,
- "testCount": 3047,
+ "suiteCount": 466,
+ "testCount": 3089,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3134,25 +3134,36 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 15581,
-   "sha256": "9cdf1c993fb6dd594dfda38cc7640bf5cc492cffbe537d374d26337671000c1d",
+   "bytes": 39970,
+   "sha256": "94ce091766af166f692119686d5b0b1acd403a2b0ccb884f4a2aa4cc6e02bdfc",
    "titles": [
-    "the extended plan covers the §26 capability areas over draft artifacts only",
-    "the extended draft surface is consumed read-only with no admission claim",
-    "a malformed draft document is refused, never passed through",
-    "an absent checkout skips every area with the explicit reason",
-    "Studio-side draft revision comparison is non-normative Studio logic",
-    "the §26 extended plan is retired at the pinned candidate and reports BLOCKED_PENDING_APPROVAL, not coverage"
+    "the extended plan covers seven 2.0.0 areas over vendored bytes only",
+    "every planned artifact is a tracked file named by the candidate pin",
+    "the pinned bytes of every vendored file reproduce from this repository alone",
+    "the vendored 2.0.0 surface is consumed read-only, seven of seven areas",
+    "the report claims nothing beyond review of a frozen candidate",
+    "declared contract digests resolve to the vendored bytes that carry them",
+    "a deleted vendored file is unavailable with kind absent, never a pass",
+    "a wholesale absence is counted, and the reader may not guess it away",
+    "reading only the first artifact of each area is partial, never seven",
+    "a mutated or truncated vendored byte is detected, not silently accepted",
+    "a same-length byte edit yields one DIGEST_MISMATCH row naming that file",
+    "a document that stops declaring itself review-only is refused",
+    "an empty or oversized artifact body is unavailable, never consumed",
+    "Studio-side revision comparison is non-normative Studio logic",
+    "this suite depends on no sibling checkout, no ambient root and no skip",
+    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired"
    ]
   },
   {
    "file": "tests/oaif-model-map.test.mjs",
-   "bytes": 6262,
-   "sha256": "72c3621fbc7ca04e726fb8a24aa537bde9dbc0c17fc716a4f028029d156c31a4",
+   "bytes": 7628,
+   "sha256": "655b32af96869cddddcf845ca42e45cf414daf30ffcaf5ac15f2ca4a59370f27",
    "titles": [
     "the Demo C engineering model maps onto sdv bindings with honest labels",
     "unprojectible members are reported as unmapped, never silently dropped",
-    "the OAIF reference mirrors the deep-consumer service-contract-vectors area",
+    "the OAIF reference mirrors the deep-consumer domain-examples area",
+    "the reference names the vendored candidate, never the retired 0.1.0 surface",
     "the mapping tool refuses malformed, duplicate and oversized inputs"
    ]
   },
@@ -3189,6 +3200,51 @@
     "an explicit environment override is never replaced by discovery",
     "with nothing to find the reason names the expected sibling layout",
     "automatic discovery refuses named impostors and ambiguous verified checkouts"
+   ]
+  },
+  {
+   "file": "tests/oaif200-candidate-engine.test.mjs",
+   "bytes": 26293,
+   "sha256": "129dbf9b2e3fd368f4f3f46bb30e2121a0ea3bc5212556be4e82b50772516db3",
+   "titles": [
+    "the harness can inject a real SHA-256 (the core layer holds none itself)",
+    "the canonical digest of ",
+    "the 15 rows are individually measured, and collapse only where upstream says so",
+    "object key order does not change the canonical bytes",
+    "array order does change the canonical bytes",
+    "no canonical output ever ends in a newline",
+    "keys sort by Unicode code point, which UTF-16 code unit order gets wrong",
+    "a non-finite or non-integer number is refused before a byte is written",
+    "the frozen examples keep exact quantities as strings, which is why they digest",
+    "a YAML construct outside the controlled subset throws with its own code",
+    "a structurally inadmissible document throws from the canonical layer",
+    "the digest path cannot be fed a non-Uint8Array or a missing SHA-256",
+    "unknown mandatory semantics are refused with a named finding, never passed",
+    "the profiles authority is passed in, never duplicated in the engine",
+    "a YAML document round-trips through the canonical form to the pinned digest",
+    "the canonical form is a fixed point of itself",
+    "the candidate pin records the candidate as NOT authorized",
+    "the candidate pin does not supersede or repin the live review pin",
+    "every anchor file is present in the pin with the pinned byte count and SHA-256",
+    "the pin records the canonicalisation rules this engine implements",
+    "this suite depends on no sibling checkout and no network"
+   ]
+  },
+  {
+   "file": "tests/oaif200-stale-reference.test.mjs",
+   "bytes": 11553,
+   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
+   "titles": [
+    "the scan tool exposes build without executing its command line",
+    "the register is current and the check gate passes",
+    "every row is a tracked path inside the declared sweep scope",
+    "the disposition tally is a measurement over the rows, not a constant zero",
+    "the sweep finds the references this campaign proved exist",
+    "roots are only counted where a literal names a path, not where prose uses the word",
+    "scope narrowing is declared and the retired vocabulary stays complete",
+    "each revision prefix is sourced from a tracked authority record",
+    "the register and the per-site retired-path ledger agree about which surfaces are blocked",
+    "the register references the cross-repo authority instead of duplicating it"
    ]
   },
   {
@@ -6244,8 +6300,8 @@
   },
   {
    "file": "tests/zarc-oaif-200-reference.test.mjs",
-   "bytes": 24574,
-   "sha256": "3d15d83b981adc7cf42c56c6f393f6679d78a3f808cd30f79f6cb98177771e9a",
+   "bytes": 25138,
+   "sha256": "56121cfed38f13aa30292ff92a623d1dc99708f453c3b61832164d89a0971f0f",
    "titles": [
     "the OAIF 2.0.0 candidate reference pin agrees with the upstream OAIF authority digests",
     "the reference pin records the candidate gates as unauthorised and carries no claim word",
