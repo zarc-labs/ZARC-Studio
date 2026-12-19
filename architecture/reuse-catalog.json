@@ -1969,6 +1969,21 @@
         "tests/oaif-deep-consumer.test.mjs"
       ],
       "rationale": "Adapter over the frozen OAIF 2.0.0 review candidate only: strict controlled YAML, bounded canonical JSON with a Unicode code-point key order, candidate-pin row resolution and declared-surface validation, so Studio consumes the same digest basis as ZARC instead of defining a second contract model. Everything admitted stays CANDIDATE_NOT_AUTHORIZED with approval PENDING: no normative admission, no consumer cutover, no conformance or qualification claim. core/oaif200-model.mjs is data-only and is NOT yet consumed by a view; it is recorded here as unwired staging, not as delivered UI."
+    },
+    {
+      "id": "oaif2-independent-canonical-core",
+      "decision": "retain-only",
+      "layer": "oaif2",
+      "paths": [
+        "oaif2/canonical.mjs",
+        "oaif2/pin.mjs",
+        "oaif2/validate.mjs",
+        "oaif2/yaml-subset.mjs"
+      ],
+      "tests": [
+        "tests/oaif2-canonical.test.mjs"
+      ],
+      "rationale": "Retained as a second, independent Node implementation of the candidate canonicalisation rules, not as Studio's consumer path. No production module imports this tree: the only reader is its own suite, so it is review evidence of cross-implementation agreement and nothing more. Studio's live candidate consumption is core/oaif200-*.mjs (see core-oaif200-candidate-consumption), which is the layer-registered, sdk-mirrored and pinned path. The vendored digest table this suite reads is tests/fixtures/oaif200/golden-vectors.json, which is NOT the byte-identical ZARC authority copy at tests/fixtures/oaif-200/vectors.json; the authority fixture is unchanged and remains the load-bearing one. Nothing here is authorized: CANDIDATE_NOT_AUTHORIZED, no normative admission, no consumer cutover, no conformance or qualification claim."
     }
   ]
 }

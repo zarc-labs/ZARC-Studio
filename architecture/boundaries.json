@@ -412,7 +412,8 @@
         "diagnostics",
         "studio",
         "collaboration",
-        "contracts"
+        "contracts",
+        "oaif2"
       ],
       "may_import_node": true
     },
@@ -433,6 +434,15 @@
       "description": "Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself.",
       "files": [
         "contracts/*.mjs"
+      ],
+      "may_import": [],
+      "may_import_node": false
+    },
+    {
+      "id": "oaif2",
+      "description": "Independent second implementation of the OAIF 2.0.0 canonical core: canonical serialisation, YAML subset parser, contract validation and the derived consumer pin resolver. Declared separately from `core` because it is a deliberate mirror of upstream `oaif/contract.py` kept for cross-implementation agreement evidence, not a Studio service; it shares `core`'s environment-neutrality, so no Node built-in may appear here and it imports nothing outside itself.",
+      "files": [
+        "oaif2/*.mjs"
       ],
       "may_import": [],
       "may_import_node": false
