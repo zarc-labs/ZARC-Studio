@@ -72,7 +72,7 @@
   },
 
   "authority_digest_anchors": {
-    "note": "Upstream-side (OAIF) git blob ids and SHA-256 digests measured directly from the candidate tree, not from any Studio or ZARC copy. A consumer that compares only its own local copy cannot detect a substituted copy; these are the values to compare against.",
+    "note": "Upstream-side (OAIF) git blob ids and SHA-256 digests measured directly from the candidate tree, not from any Studio or ZARC copy. A consumer that compares only its own local copy cannot detect a substituted copy; these are the values to compare against. Naming clarification, measured rather than assumed: file_count below is the number of .schema.json files in the pinned upstream schemas/ directory (13), not the number of anchor entries in this object, which carries 2; tests/zarc-oaif-200-reference.test.mjs compares it against a literal 13 in the test's own upstream table, so the two agree without either counting what the key name might suggest.",
     "file_count": 13,
     "schemas/interface.schema.json": {
       "git_blob": "53e52b7fd041218389be9629ee3d83718f5ec071",

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 464,
- "testCount": 3063,
+ "suiteCount": 465,
+ "testCount": 3078,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -6295,6 +6295,28 @@
     "every retired-layout artifact path Studio still plans is absent at the pinned candidate",
     "the retired-layout sites report a truthfully blocked disposition rather than a silent success",
     "a sibling OAIF checkout is re-measured against the pinned revision or reported NOT_RUN"
+   ]
+  },
+  {
+   "file": "tests/zarc-oaif-200-vectors.test.mjs",
+   "bytes": 52491,
+   "sha256": "477c8d80ae4ebc76d8c010499aa8757ff25a6d739ba34d91721ca1f97b9a34ec",
+   "titles": [
+    "the shared vector set in Studio is byte-identical to the steward publication",
+    "the copy declares the frozen candidate authority the reference pin already gates",
+    "every rule the vectors cite resolves to a recorded clause and is claimed by an implementor",
+    "the six canonical vectors reproduce their published digests and canonical text through Studio rules",
+    "key order, array order and raw non-ASCII follow the clause rather than the JavaScript defaults",
+    "C-05 shows the authoring order it claims, and Studio pins the correction that made it so",
+    "every negative control differs from its positive digest and is reproduced by the wrong implementation it names",
+    "the strict reader refuses all eight refusal vectors under the clause that forbids them",
+    "the strict reader admits the in-range boundary beside the refusals, and nothing else",
+    "live control: JSON.parse cannot enforce the read clause and the code-unit comparator reproduces the published negative",
+    "the pre-existing code-unit canonicalisers stay a named residual and are not silently migrated",
+    "Studio accepts every published projection and reproduces its structural verdict in full",
+    "the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked",
+    "the gate vector agrees with Studio record, labelled AGREEMENT_NOT_INDEPENDENT",
+    "the published gate map is ordered by code point, where both comparators agree"
    ]
   },
   {
