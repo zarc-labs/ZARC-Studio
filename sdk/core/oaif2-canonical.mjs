@@ -204,6 +204,35 @@ export async function sha256HexOfBytes(bytes) {
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// The reference applies the 48-level limit twice on the JSON read path, with two
+// different units, and both refusals are part of `core.md:24`. `scan_json_depth`
+// counts raw `{`/`[` nesting in the TEXT (quote- and escape-aware, so braces
+// inside a string are not structure) and refuses above MAX_DEPTH. `check_tree`
+// below counts TREE depth and refuses above MAX_DEPTH + 1, because it walks a
+// root at depth 1 and pushes object keys as nodes. The two are not redundant:
+// an array-only document reaches tree depth 49 while still exceeding the text
+// scanner at 49 open brackets, so a reader that only implements one of them
+// accepts documents the reference reader refuses.
+export function scanJsonNesting(text) {
+  let level = 0;
+  let quote = false;
+  let escape = false;
+  for (const ch of text) {
+    if (quote) {
+      if (escape) escape = false;
+      else if (ch === '\\') escape = true;
+      else if (ch === '"') quote = false;
+      continue;
+    }
+    if (ch === '"') quote = true;
+    else if (ch === '{' || ch === '[') {
+      level += 1;
+      if (level > OAIF2_LIMITS.maxDepth) fail('source', 'document nesting limit exceeded');
+    } else if (ch === '}' || ch === ']') level -= 1;
+  }
+  return level;
+}
+
 const INT_TOKEN = /^-?(?:0|[1-9][0-9]*)$/;
 
 // Mirrors the reference strict_int: "-0" and tokens longer than 17 characters
@@ -232,6 +261,9 @@ export function parseStrictJson(text) {
     return encode ? encode.encode(text).length : text.length;
   };
   if (byteLength() > OAIF2_LIMITS.maxBytes) fail('source', 'file exceeds 1 MiB');
+  // The reference scans the text for nesting before it parses it, so an
+  // over-deep document is refused without ever building a tree.
+  scanJsonNesting(text);
   let pos = 0;
   let nodes = 0;
   const ws = () => {
