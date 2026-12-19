@@ -18,14 +18,99 @@
    stdout, which CI captures in its job log and which the commit message of the
    regeneration PR quotes. tests/de-sdk-surface.test.mjs forbids any extra file
    inside the package directory, so no sidecar is written into the package. */
-import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,existsSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,rmSync,statSync,existsSync,mkdtempSync} from 'node:fs';
 import {join,resolve,dirname,relative,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 
 const ROOT=resolve(fileURLToPath(new URL('..',import.meta.url)));
 const sha256=data=>createHash('sha256').update(data).digest('hex');
+const gitText=(root,argv)=>{
+ const run=spawnSync('git',['-C',root,...argv],{encoding:'utf8'});
+ return run.status===0?run.stdout:null;
+};
+
+// The manifest fields that name the revision being packaged rather than describing the
+// mirrored source. `revision` is whatever HEAD is at generation time, `generated` is that
+// revision's commit date and `generatedFrom` quotes both, so all three move on every commit
+// even when no mirrored file changed. Measured at 2da64103: a clean tree regenerates a
+// manifest whose ONLY differences from the committed one are these two pointer lines.
+// A content gate that compared them would therefore be red on every commit after the last
+// regeneration, which is not a drift signal and would only train people to ignore the gate.
+// checkSdk normalizes exactly these three fields and nothing else, and reports them so the
+// pointer state stays visible; it does not claim the mirror is up to date with HEAD.
+export const REVISION_POINTER_FIELDS=Object.freeze(['revision','generated','generatedFrom']);
+
+function listFiles(dir,prefix=''){
+ const out=new Map();
+ for(const entry of readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)){
+  const rel=prefix?prefix+'/'+entry.name:entry.name;
+  if(entry.isDirectory())for(const [k,v] of listFiles(join(dir,entry.name),rel))out.set(k,v);
+  else out.set(rel,readFileSync(join(dir,entry.name)));
+ }
+ return out;
+}
+
+const normalizeManifest=bytes=>{
+ const manifest=JSON.parse(bytes.toString('utf8'));
+ for(const field of REVISION_POINTER_FIELDS)delete manifest[field];
+ return JSON.stringify(manifest,null,2)+'\n';
+};
+
+/* Prove the committed mirror against a rebuild, without writing to it.
+   The rebuild goes to a fresh temporary directory OUTSIDE the repository; both trees are then
+   compared file-for-file, and the manifest is compared with its revision pointers normalized
+   (see REVISION_POINTER_FIELDS). Any file present on one side only is drift: that is how a
+   module that left the public closure would otherwise survive as a stale mirror, which is the
+   failure the prune in buildSdk exists to prevent. Nothing here mutates the repository: the
+   temporary tree is removed and the committed bytes are only ever read. */
+export async function checkSdk({root=ROOT,committed=join(ROOT,'sdk')}={}){
+ const target=resolve(committed);
+ if(!existsSync(join(target,'sdk-manifest.json')))throw new Error('No committed sdk manifest at '+target);
+ const committedManifest=JSON.parse(readFileSync(join(target,'sdk-manifest.json'),'utf8'));
+ // Identity guard. The comparison below is a union over file paths, so pointing --check at a
+ // directory that is not an SDK mirror would "pass" by finding zero shared files to disagree on.
+ // The mirror's own product tag is the cheapest claim that it is the surface this tool publishes.
+ if(committedManifest.product!=='zarc-studio-sdk'||committedManifest.schema!==1){
+  throw new Error('Not an SDK mirror manifest (schema 1 / product zarc-studio-sdk): '+join(target,'sdk-manifest.json'));
+ }
+ if(!/^[0-9a-f]{40}$/.test(committedManifest.revision??'')){
+  return {ok:false,diff:['sdk-manifest.json revision is not a 40-hex commit id: '+String(committedManifest.revision).slice(0,12)],
+   revision:committedManifest.revision,pointerFields:[],files:0,temporary:'not created'};
+ }
+ const scratch=mkdtempSync(join(tmpdir(),'zarc-sdk-check-'));
+ const escaped=relative(resolve(root),resolve(scratch));
+ if(!escaped.startsWith('..')&&!isAbsolute(escaped))throw new Error('Refusing to rebuild the SDK mirror inside the repository');
+ const staging=join(scratch,'sdk');
+ try{
+  await buildSdk({root,out:staging,revision:committedManifest.revision,
+   // The pointer date is normalized away below; supplying it keeps a content check working on
+   // a tree that is not a git checkout (a source export) without inventing a clock value.
+   commitDate:(committedManifest.generated??'')+'T00:00:00+00:00'});
+  const before=listFiles(target),after=listFiles(staging);
+  const diff=[];
+  for(const path of [...new Set([...before.keys(),...after.keys()])].sort()){
+   if(!after.has(path)){diff.push('missing from the rebuild (stale mirror file): sdk/'+path);continue}
+   if(!before.has(path)){diff.push('not in the committed mirror (regeneration owed): sdk/'+path);continue}
+   if(!Buffer.compare(before.get(path),after.get(path)))continue;
+   if(path==='sdk-manifest.json'){
+    if(normalizeManifest(before.get(path))!==normalizeManifest(after.get(path))){
+     diff.push('sdk/sdk-manifest.json content differs beyond its revision pointers');continue;
+    }
+    // Only the revision pointers moved: the mirror content corresponds to the tree. Reported
+    // as state, never as drift; see REVISION_POINTER_FIELDS.
+    continue;
+   }
+   diff.push('sdk/'+path+' differs byte-for-byte');
+  }
+  const kept=diff.filter(Boolean);
+  return {ok:kept.length===0,diff:kept,revision:committedManifest.revision,
+   pointerFields:REVISION_POINTER_FIELDS.map(field=>field+'='+String(committedManifest[field])),
+   files:before.size,temporary:'removed'};
+ }finally{rmSync(scratch,{recursive:true,force:true})}
+}
 
 function relativeImports(text){
  const out=[];
@@ -50,19 +135,23 @@ function layerFiles(boundaries,layerName,root){
  return out;
 }
 
-export async function buildSdk({root=ROOT,out}={}){
+export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
  const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
  const boundaries=JSON.parse(readFileSync(join(root,'architecture','boundaries.json'),'utf8'));
- const revision=spawnSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'});
- if(revision.status!==0)throw new Error('git revision unavailable');
- const rev=revision.stdout.trim();
+ // The revision and its commit date may be supplied by a caller that is proving the
+ // package CONTENT of an existing mirror (see checkSdk) rather than stamping a fresh one;
+ // a content check runs on trees that are not git checkouts at all, so git is consulted
+ // only when the caller did not name the revision. Write mode passes neither, so the
+ // bytes an `--out` caller receives are exactly what this tool always produced.
+ const rev=(revision??gitText(root,['rev-parse','HEAD'])??'').trim();
+ if(!rev)throw new Error('git revision unavailable');
  // The manifest date is derived from the pinned revision, never from the clock.
  // %cI is the commit date in strict ISO 8601 with the COMMITTER's own offset, so
  // it does not move with the timezone or the wall clock of the build host.
- const commitDate=spawnSync('git',['-C',root,'show','-s','--format=%cI',rev],{encoding:'utf8'});
- if(commitDate.status!==0)throw new Error(`git commit date unavailable for ${rev}`);
- const generated=(commitDate.stdout??'').trim().slice(0,10);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(generated))throw new Error(`git commit date for ${rev} is not an ISO calendar date: ${commitDate.stdout}`);
+ const dateText=(commitDate??gitText(root,['show','-s','--format=%cI',rev])??'').trim();
+ if(!dateText)throw new Error(`git commit date unavailable for ${rev}`);
+ const generated=dateText.slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(generated))throw new Error(`git commit date for ${rev} is not an ISO calendar date: ${dateText}`);
 
  const publicSeeds=[
   ...layerFiles(boundaries,'core',root),
@@ -180,6 +269,19 @@ export async function buildSdk({root=ROOT,out}={}){
 async function main(){
  const index=process.argv.indexOf('--out');
  const out=index>=0&&process.argv[index+1]?resolve(process.argv[index+1]):join(ROOT,'sdk');
+ if(process.argv.includes('--check')){
+  // Check mode is read-only: it rebuilds into a temporary directory and compares. It never
+  // takes --out as a write target, so an argument-ordering mistake cannot publish anything.
+  const result=await checkSdk({committed:out});
+  process.stdout.write(JSON.stringify({mode:'check',ok:result.ok,revision:result.revision,
+   mirrorFiles:result.files,pointerFields:result.pointerFields,diff:result.diff},null,2)+'\n');
+  if(!result.ok){
+   process.stderr.write('sdk mirror drift: regenerate with `node tools/de-sdk-package.mjs`\n');
+   process.exitCode=1;return;
+  }
+  process.stdout.write('sdk mirror content matches a rebuild from this tree\n');
+  return;
+ }
  const summary=await buildSdk({out});
  process.stdout.write(JSON.stringify(summary,null,2)+'\n');
 }

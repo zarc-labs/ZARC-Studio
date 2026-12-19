@@ -1,0 +1,259 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
+/* Deterministic generated-surface drift gate (residual M22).
+
+   WHY THIS EXISTS. Several committed files are publications of a generator, not authored
+   input: `docs/maturity-ladder.json` is rendered from the requirements registers AND from the
+   digest of `sdk/sdk-manifest.json`, and `sdk/sdk-manifest.json` names the revision it was
+   packaged at. That chain means a PR that rewrites the mirror strands the ladder in the same
+   commit. Measured: PR #827 did exactly this, and the only thing that noticed was
+   `tests/maturity-ladder.test.mjs:39` — `maturity: Publication drift: docs/maturity-ladder.json
+   is stale` — discovered when somebody ran the suite by hand, because no workflow runs on a push
+   to `pre-main`. This gate is the missing signal: it re-derives every published surface and
+   compares it with the committed bytes, so a stranding fails on the push that introduced it.
+
+   WHAT IT DOES NOT DO. It does not reimplement a single renderer. Every leg shells out to the
+   generator's OWN check mode, so there is exactly one source of truth per surface and this file
+   can never disagree with the tool it is gating. Where a generator has no check mode the fix is
+   to give it one (see `--check` in tools/de-sdk-package.mjs, residual M23), not to duplicate its
+   rendering here. Nothing in this file writes to the repository: the SDK rebuild goes to a
+   temporary directory outside the tree and is deleted, and every other leg is read-only.
+
+   FAILING CLOSED is the point, so the failure modes are enumerated rather than tolerated: a
+   missing tool, a leg that exits non-zero, a leg that times out, a leg that cannot be started
+   and a leg that reports success without saying anything are all failures. A run in which no leg
+   executed is a measurement failure, never a clean verdict.
+
+   LIMITS, stated. This gate proves committed publications agree with their generators at the
+   revision it runs on. It does not prove the generators are correct, it does not approve any
+   surface, and it does not cover a surface whose generator has no non-mutating check mode —
+   those are enumerated by name in RESIDUAL below with the reason each is not a leg, and a new
+   generated register that is not in either set fails the gate rather than passing unobserved. */
+import {readFileSync,readdirSync,statSync,existsSync} from 'node:fs';
+import {join,resolve,relative,dirname} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+
+export const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const python=process.platform==='win32'?'python':'python3';
+const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+const LEG_TIMEOUT_MS=20*60*1000;
+
+/* Each leg delegates to a generator's own read-only check mode. `generators` names the tool
+   paths whose published outputs this leg proves, which is what the coverage guard below matches
+   discovered registers against. */
+export const LEGS=[
+ {id:'maturity-publication',command:python,args:['tools/maturity.py'],
+  generators:['tools/maturity.py'],
+  surfaces:['docs/maturity-ladder.md','docs/maturity-ladder.json'],
+  note:'ladder publication drift, including the sdk/sdk-manifest.json digest it records'},
+ {id:'architecture-publication',command:python,args:['tools/architecture.py'],
+  generators:['tools/architecture.py'],
+  surfaces:['docs/architecture-boundaries.md'],
+  note:'boundary publication drift against the resolved import graph'},
+ {id:'test-manifest',command:process.execPath,args:['tools/de-test-manifest.mjs','--check'],
+  generators:['tools/de-test-manifest.mjs'],
+  surfaces:['evidence/test-manifest.json'],
+  note:'committed suite inventory against live discovery'},
+ {id:'sdk-mirror',command:process.execPath,args:['tools/de-sdk-package.mjs','--check'],
+  generators:['tools/de-sdk-package.mjs'],
+  surfaces:['sdk/sdk-manifest.json'],
+  note:'mirror rebuilt into a temp directory and compared byte-for-byte'},
+ {id:'completion-dashboard',command:python,args:['tools/completion-dashboard.py','--check'],
+  generators:['tools/completion-dashboard.py'],
+  surfaces:['docs/completion-dashboard.md','evidence/completion-dashboard.json'],
+  note:'dashboard document and its evidence record against recomputation'},
+];
+
+/* Registers this gate deliberately does NOT run, named by generator with the measured reason.
+   The guard refuses an *unlisted* new generator; it never refuses one listed here, so this set
+   shrinks only when somebody actually wires the leg. */
+export const RESIDUAL=[
+ {generator:'tools/oaif200-stale-reference-scan.mjs',
+  reason:'the tool has --check and tests/oaif200-stale-reference.test.mjs runs it. Not admitted as a'
+   +' leg here because it is measured FAILING at the gate base revision 2da64103: the register records'
+   +' tracked_paths_total 2915 while the checkout has 2919. Measured cause is the same chain this gate'
+   +' guards, one step further along: sdk/sdk-manifest.json names revision 1c7422e3, four mirror files'
+   +' (DEVELOPER-GUIDE.md, cli/cli-i18n.mjs, sdk-manifest.json, lab/w3-devws-codegen.mjs) were added by'
+   +' that regeneration, and the register was never re-swept afterwards. Admitting it would make this'
+   +' gate red on a clean tree, and a gate that starts red gets switched off. Re-sweep it, then move'
+   +' this row into LEGS.'},
+ {generator:'tools/w3-delivery-sbom.mjs',
+  reason:'no --check mode; its default is stdout, so a leg is one comparison away. Covered today by'
+   +' tests/w3-delivery-sbom-ci.test.mjs.'},
+ {generator:'tools/oaif-200-format-tokens.mjs',
+  reason:'writes only under --write and is asserted by the format-token coverage suite under tests/.'},
+ {generator:'tools/make-twin-examples.mjs',
+  reason:'deterministic example generator asserted by its own suite; not a repository publication.'},
+ {generator:'tools/de-issue-register.mjs',
+  reason:'dated audit snapshot under docs/governance/audit-snapshots/, frozen by design, not a live surface.'},
+ {generator:'tools/de-repo-register.mjs',
+  reason:'dated audit snapshot under docs/governance/audit-snapshots/, frozen by design, not a live surface.'},
+ {generator:'tools/de-source-census.mjs',
+  reason:'dated audit snapshot under docs/governance/audit-snapshots/, frozen by design, not a live surface.'},
+ {generator:'tools/demo-b-live.mjs',
+  reason:'live-browser run evidence; it cannot be re-derived in a headless verification job.'},
+ {generator:'tools/environment-campaign.mjs',
+  reason:'live campaign evidence produced against a running host; not reproducible from the tree.'},
+];
+
+const GENERATOR_FIELDS=['generated_by','generatedBy','generator','published_by','written_by'];
+const SCAN_ROOTS=['docs','evidence','examples','requirements','architecture','contracts'];
+const REGISTER_DECLARATIONS=/\btools\/[A-Za-z0-9_.-]+\.(?:py|mjs|sh)\b/;
+
+/* Discovery, not a hardcoded list: any tracked-adjacent JSON register that names its generator in
+   a machine-readable field must be explained by a leg or by RESIDUAL. This is what stops a new
+   published surface from arriving with no drift signal at all, which is how M22 stayed open. */
+export function discoverGenerators(root=ROOT){
+ const found=new Map();
+ const walk=directory=>{
+  let entries;
+  try{entries=readdirSync(directory,{withFileTypes:true})}catch{return}
+  for(const entry of entries){
+   const absolute=join(directory,entry.name);
+   if(entry.isDirectory()){walk(absolute);continue}
+   if(!entry.name.endsWith('.json'))continue;
+   let size=0;
+   try{size=statSync(absolute).size}catch{continue}
+   if(size>8<<20)continue; // a register this large is run data, not a published surface
+   let document;
+   try{document=JSON.parse(readFileSync(absolute,'utf8'))}catch{continue}
+   if(!document||typeof document!=='object'||Array.isArray(document))continue;
+   for(const field of GENERATOR_FIELDS){
+    const value=document[field];
+    if(typeof value!=='string')continue;
+    const match=REGISTER_DECLARATIONS.exec(value);
+    if(!match)continue;
+    if(!found.has(match[0]))found.set(match[0],[]);
+    if(!found.get(match[0]).includes(relative(root,absolute).split('\\').join('/'))){
+     found.get(match[0]).push(relative(root,absolute).split('\\').join('/'));
+    }
+   }
+  }
+ };
+ for(const directory of SCAN_ROOTS)walk(join(root,directory));
+ return found;
+}
+
+/* The chain itself, verified without asking the renderer. docs/maturity-ladder.json records the
+   SHA-256 of every input it was derived from, so this is a direct answer to "did a commit change a
+   file this register pins without re-pinning it". It is deliberately independent of tools/maturity.py:
+   if a future change drops an input from the rendered document but keeps the pin, the digest leg
+   still fires. */
+export function verifyRegisterPins(root=ROOT){
+ const failures=[];
+ const registers=[{path:'docs/maturity-ladder.json',field:'inputs'}];
+ for(const register of registers){
+  const absolute=join(root,register.path);
+  if(!existsSync(absolute)){failures.push(register.path+': register is missing');continue}
+  let document;
+  try{document=JSON.parse(readFileSync(absolute,'utf8'))}catch(error){
+   failures.push(register.path+': unreadable ('+error.message+')');continue;
+  }
+  const pins=document[register.field];
+  if(!pins||typeof pins!=='object'||Array.isArray(pins)){
+   failures.push(register.field+' is absent from '+register.path+': the register no longer declares what it pins');
+   continue;
+  }
+  const names=Object.keys(pins);
+  if(!names.length)failures.push(register.path+' '+register.field+': empty pin map is not a pin');
+  for(const pinned of names){
+   const target=join(root,pinned);
+   if(!existsSync(target)){failures.push(register.path+' pins '+pinned+', which is not present');continue}
+   let recorded='';
+   try{recorded=String(pins[pinned]).toLowerCase()}catch{recorded=''}
+   if(!/^[0-9a-f]{64}$/.test(recorded)){
+    failures.push(register.path+' '+pinned+': recorded digest is not a SHA-256 hex');continue;
+   }
+   if(sha256(readFileSync(target))!==recorded){
+    failures.push('register pin drift: '+pinned+' changed without re-deriving '+register.field+' in '+register.path);
+   }
+  }
+ }
+ return failures;
+}
+
+function runLeg(leg,root){
+ if(!existsSync(join(root,leg.args[0]))){
+  return {id:leg.id,ok:false,detail:'generator is not present: '+leg.args[0]};
+ }
+ const child=spawnSync(leg.command,leg.args,{cwd:root,encoding:'utf8',timeout:LEG_TIMEOUT_MS,maxBuffer:16<<20});
+ if(child.error)return {id:leg.id,ok:false,detail:'could not start: '+child.error.message};
+ if(child.status===null)return {id:leg.id,ok:false,detail:'killed without an exit status (timeout '+LEG_TIMEOUT_MS+'ms)'};
+ const output=((child.stdout??'')+(child.stderr??'')).trim().split('\n').filter(Boolean);
+ if(child.status!==0){
+  return {id:leg.id,ok:false,exit:child.status,detail:output.slice(-6).join(' | ')||'non-zero exit with no output'};
+ }
+ if(!output.length)return {id:leg.id,ok:false,detail:'exited 0 while reporting nothing; a silent pass is a measurement failure'};
+ return {id:leg.id,ok:true,detail:output[output.length-1]};
+}
+
+/* Coverage guard. Fails on an unexplained generator and, in the other direction, on a listed
+   generator that no longer publishes anything here: a stale RESIDUAL row is a sign the surface
+   moved and nobody re-measured it. */
+export function checkCoverage(root=ROOT){
+ const discovered=discoverGenerators(root);
+ const covered=new Set(LEGS.flatMap(leg=>leg.generators));
+ const residual=new Set(RESIDUAL.map(entry=>entry.generator));
+ const unexplained=[...discovered.keys()].filter(name=>!covered.has(name)&&!residual.has(name)).sort();
+ // Only RESIDUAL rows are matched against discovery: they exist to explain a discovered register.
+ // A leg's generator is checked through the surfaces it publishes instead, because a publication
+ // may declare its generator in prose (docs/architecture-boundaries.md does) rather than in JSON.
+ const stale=RESIDUAL.filter(entry=>!discovered.has(entry.generator)).map(entry=>entry.generator);
+ const missing=[];
+ for(const leg of LEGS)for(const surface of leg.surfaces){
+  if(!existsSync(join(root,surface)))missing.push(leg.id+' -> '+surface);
+ }
+ const lines=[];
+ if(unexplained.length)lines.push('uncovered generated register(s): '+unexplained
+  .map(name=>name+' -> '+discovered.get(name).join(', ')).join('; '));
+ if(stale.length)lines.push('residual generator(s) no longer declare a register here: '+stale.sort().join(', ')
+  +' — re-measure it; the residual may no longer be owed');
+ if(missing.length)lines.push('leg surface(s) absent: '+missing.join(', ')+' — the gate is not observing what it claims');
+ return {ok:lines.length===0,detail:lines.join(' | ')||
+  discovered.size+' discovered generators, all covered by a leg or an enumerated residual; '+
+  LEGS.reduce((n,leg)=>n+leg.surfaces.length,0)+' leg surfaces present'};
+}
+
+export function runGate({root=ROOT,only=null}={}){
+ const wanted=only===null?null:new Set(Array.isArray(only)?only:[only]);
+ const selected=wanted?LEGS.filter(leg=>wanted.has(leg.id)):LEGS;
+ if(wanted){
+  const unknown=[...wanted].filter(id=>!LEGS.some(leg=>leg.id===id));
+  if(unknown.length)throw new Error('No such leg(s): '+unknown.join(', ')+' (known: '+LEGS.map(l=>l.id).join(', ')+')');
+  if(!selected.length)throw new Error('Leg selection selected nothing');
+ }
+ const results=selected.map(leg=>({...leg,...runLeg(leg,root)}));
+ const pins=verifyRegisterPins(root);
+ const coverage=checkCoverage(root);
+ const rows=[...results,
+  {id:'register-pin-digests',ok:pins.length===0,detail:pins.join(' | ')||'every recorded pin digest matches the committed bytes'},
+  {id:'generated-register-coverage',ok:coverage.ok,detail:coverage.detail}];
+ const failed=rows.filter(row=>!row.ok);
+ return {rows,failed,ok:rows.length>0&&failed.length===0,legsRun:results.length};
+}
+
+function cli(){
+ const args=process.argv.slice(2);
+ const onlyIndex=args.indexOf('--only');
+ const rootIndex=args.indexOf('--root');
+ if(args.includes('--list')){
+  process.stdout.write(LEGS.map(leg=>leg.id+'\t'+[leg.command,...leg.args].join(' ')).join('\n')+'\n');
+  return 0;
+ }
+ const {rows,failed,ok}=runGate({root:rootIndex>=0?resolve(args[rootIndex+1]):ROOT,
+  only:onlyIndex>=0?args[onlyIndex+1].split(',').map(name=>name.trim()).filter(Boolean):null});
+ for(const row of rows){
+  const suffix=row.exit===undefined?'':' exit='+row.exit;
+  process.stdout.write((row.ok?'PASS  ':'FAIL  ')+row.id+suffix+': '+row.detail+'\n');
+ }
+ process.stdout.write('\n'+(ok?'generated surfaces are consistent with their generators'
+  :'generated-surface drift: '+failed.length+' of '+rows.length+' checks failed')+'\n');
+ process.stdout.write('This gate compares committed publications with their generators. It approves nothing and is not a review.\n');
+ return ok?0:1;
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ process.exitCode=cli();
+}

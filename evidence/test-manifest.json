@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 470,
- "testCount": 3170,
+ "suiteCount": 471,
+ "testCount": 3180,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -512,8 +512,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 13271,
-   "sha256": "d2382cd3c4ac73cd89f61158ed367d690f4e3cbb6bb3247b0e0c12a4bd45d085",
+   "bytes": 16667,
+   "sha256": "3cef92884a7b09fb45789531d35e7fe5f1df999ec8b355f3d9e3e7ff2d5b3998",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
@@ -2330,6 +2330,23 @@
     "bounded batch operations are atomic: one unknown target applies nothing",
     "offline targets refuse commands and only administrators mark offline",
     "refusals are recorded in the decision ledger"
+   ]
+  },
+  {
+   "file": "tests/generated-surface-drift.test.mjs",
+   "bytes": 11416,
+   "sha256": "6443d683ed6c11e0271493aad0eb75b777f4071691b0634b85508c5c0be3b4d1",
+   "titles": [
+    "the gate passes on this repository as committed",
+    "the pin check reproduces the PR #827 stranding from committed history",
+    "the sdk check fails when the mirror no longer matches a rebuild, and writes nothing",
+    "the sdk check refuses to grade a directory that is not an SDK mirror",
+    "the sdk check normalizes only the revision pointers it names",
+    "the coverage guard refuses a generated register nobody explained",
+    "a leg that exits 0 while reporting nothing is a measurement failure",
+    "a missing generator fails closed rather than skipping",
+    "the command line agrees with the imported result and mutates nothing",
+    "the leg table is a registry, not a free-text list"
    ]
   },
   {
