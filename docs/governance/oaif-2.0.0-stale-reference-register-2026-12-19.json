@@ -503,6 +503,7 @@
   {
    "path": "tests/oaif200-stale-reference.test.mjs",
    "revisions": [
+    "69285762",
     "9040bd3f",
     "932cdee7",
     "d5e841f8"

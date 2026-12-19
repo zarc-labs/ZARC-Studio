@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 468,
- "testCount": 3144,
+ "testCount": 3146,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3282,8 +3282,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 11621,
-   "sha256": "f6de73c0fedf3016b4a07d470f3b5026105a0121727edfcad98b6235a05317e0",
+   "bytes": 16789,
+   "sha256": "a4e1962dbad2f23f425808e909dbc0f8fbc0a880357d98caafce2ef1b4c0dbed",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3294,7 +3294,9 @@
     "scope narrowing is declared and the retired vocabulary stays complete",
     "each revision prefix is sourced from a tracked authority record",
     "the register and the per-site retired-path ledger agree about which surfaces are blocked",
-    "the register references the cross-repo authority instead of duplicating it"
+    "the register references the cross-repo authority instead of duplicating it",
+    "a live path that names an OAIF revision is never absorbed by a catch-all",
+    "the explicitly adjudicated rows are the known set and their citations still hold"
    ]
   },
   {

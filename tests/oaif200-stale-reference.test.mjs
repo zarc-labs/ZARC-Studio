@@ -11,6 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -179,4 +180,79 @@ test('the register references the cross-repo authority instead of duplicating it
  assert.equal(doc.candidate_commit,'932cdee7d47ff94adbf844ca27daca90bb932a30');
  assert.equal(json('docs/oaif-2.0.0-candidate-pin.json').commit,doc.candidate_commit,'the register and the pin disagree about the candidate');
  assert.equal(doc.rows.length,new Set(doc.rows.map(row=>row.path)).size,'duplicate rows');
+});
+
+await test('a live path that names an OAIF revision is never absorbed by a catch-all',async()=>{
+ /* Every disposition this campaign got wrong came from a rule that claimed a file by location.
+    A path under docs/ can be live code, and a path that looks migrated can be a retired layout
+    resurrected, so the classifier has to return UNCLASSIFIED rather than pick the nearest class.
+    These are the shapes the register must refuse to guess at. */
+ const {classify}=await import('../tools/oaif200-stale-reference-scan.mjs');
+ const revisionOnly={roots:[],revisions:['932cdee7']};
+ assert.equal(classify('docs/governance/dated-capture.md',revisionOnly).disposition,'HISTORICAL_IMMUTABLE',
+  'a record location keeps the dated-capture reading');
+ assert.equal(classify('services/a-new-live-consumer.mjs',revisionOnly).disposition,'UNCLASSIFIED',
+  'a live module naming a revision has to be adjudicated, not called historical');
+ assert.equal(classify('core/oaif2-pin.mjs',revisionOnly).disposition,'MIGRATED_CANDIDATE',
+  'the Studio candidate consumer core is recognised by location after commit 518c7f8d moved it');
+ assert.equal(classify('oaif2/pin.mjs',revisionOnly).disposition,'UNCLASSIFIED',
+  'the retired location is not remembered as a glob: a file reappearing there is adjudicated');
+ assert.equal(classify('tests/fixtures/oaif-200/anything.json',revisionOnly).disposition,'MIGRATED_CANDIDATE',
+  'candidate vector fixtures are recognised by location');
+ assert.equal(classify('services/a-new-legacy-reader.mjs',{roots:['registry'],revisions:[]}).disposition,'UNCLASSIFIED',
+  'a new retired-root reader is not claimed by any existing glob');
+ assert.equal(classify('tools/oaif-consume.mjs',{roots:['candidates'],revisions:[]}).disposition,'BLOCKED_PENDING_APPROVAL',
+  'the pre-2.0.0 consumption surface keeps its blocked class');
+});
+
+test('the explicitly adjudicated rows are the known set and their citations still hold',()=>{
+ /* Two failures matter here: a path that drifts out of ADJUDICED silently reverts to a glob, and
+    a reason that cites bytes which no longer exist becomes a claim without evidence. Both are
+    pinned, so an adjudication cannot rot into the guess it replaced. */
+ const adjudicated=register().rows
+  .filter(row=>row.disposition.basis==='explicit adjudication')
+  .map(row=>row.path).sort();
+ assert.deepEqual(adjudicated,[
+  'docs/oaif-2-0-0-consumer-pin.json',
+  'docs/vendor-neutrality-assessment.md',
+  'lab/oaif-review-inspection.mjs',
+  'tests/oaif-model-map.test.mjs',
+  'tests/zarc-contract-package.test.mjs',
+  'tests/zarc-oaif-200-format-tokens.test.mjs',
+  'tools/oaif-200-rule.mjs',
+  'tools/oaif-conformance-hook.mjs',
+  'tools/oaif-model-map.mjs',
+ ]);
+ const citations={
+  'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
+  'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
+  'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'tests/zarc-oaif-200-format-tokens.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
+   '69285762bd0720a38ba51d8f2b89a501153d3cf2'],
+  'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
+  'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
+ };
+ for(const [path,needles] of Object.entries(citations)){
+  const source=read(path);
+  for(const needle of needles)assert.ok(source.includes(needle),path+' no longer contains the cited text: '+needle);
+ }
+ // The consumer-pin row states that supersession is recorded in the candidate reference *rather
+ // than* by editing the historical review pin, because an intermediate revision of PR #810 added
+ // a supersession key there and made the audit record contradict the authority file. The edit was
+ // reverted; these three assertions are what keep it reverted, because nothing else reads the
+ // claim that the file was left byte-identical.
+ const reviewPin=json('docs/oaif-review-pin.json');
+ assert.ok(!('superseded_by'in reviewPin),
+  'docs/oaif-review-pin.json gained a supersession key again; the consumer-pin row says supersession lives in the candidate reference');
+ assert.equal(reviewPin.status,'REVIEW_ONLY',
+  'the live pin is no longer REVIEW_ONLY, so its row and the register reasons must be re-read');
+ const defect=json('docs/oaif-2.0.0-candidate-reference.json').legacy_pin_defect;
+ assert.equal(defect.disposition,'RETAINED_BYTE_IDENTICAL_AS_HISTORICAL_RECORD');
+ assert.match(defect.superseded_by,/docs\/oaif-2\.0\.0-candidate-reference\.json/);
+ const digest=createHash('sha256').update(readFileSync(resolve(ROOT,'docs/oaif-review-pin.json'))).digest('hex');
+ assert.equal(digest,defect.pin_document_sha256,
+  'docs/oaif-review-pin.json is no longer the byte-identical historical record the candidate reference claims');
+ assert.equal(execFileSync('git',['-C',ROOT,'hash-object','docs/oaif-review-pin.json'],{encoding:'utf8'}).trim(),
+  defect.pin_document_git_blob,'the recorded git blob for the historical pin no longer matches the file');
 });
