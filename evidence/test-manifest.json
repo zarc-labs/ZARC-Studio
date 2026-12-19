@@ -3305,8 +3305,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 16789,
-   "sha256": "a4e1962dbad2f23f425808e909dbc0f8fbc0a880357d98caafce2ef1b4c0dbed",
+   "bytes": 17173,
+   "sha256": "3c00bd1ed729b554e2e9697a634b137a22c6c09234bc285c0c42dc13a5fe46cd",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",

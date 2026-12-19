@@ -616,7 +616,7 @@
    ],
    "disposition": {
     "disposition": "BLOCKED_PENDING_APPROVAL",
-    "reason": "reads a retired root at runtime rather than only naming it: listConformanceChecks resolves join(root,\"conformance\") at line 162 against the sibling OAIF checkout. Its own header, measured 2026-12-19, records that neither OAIF upstream main ad1c3413 nor the frozen candidate 932cdee7 publishes conformance/ while the legacy d5e841f8 does. Retiring or retargeting this hook is Milestone B and an owner decision",
+    "reason": "reads a retired root at runtime rather than only naming it: listConformanceChecks resolves join(root,\"conformance\") and readdirSyncs it against the sibling OAIF checkout. Its own header, measured 2026-12-19, records that neither OAIF upstream main ad1c3413 nor the frozen candidate 932cdee7 publishes conformance/ while the legacy d5e841f8 does. The competing reading in PR #816 classes it MIGRATED_CANDIDATE because the string the scanner matched is refusal prose and the report carries acceptance:NOT RUN and conformance_claim:NONE; that is rejected here because those are statements about consequence, not about whether the root is opened -- a tool whose purpose is to enumerate a root the candidate does not publish is a legacy surface, so retiring or retargeting it is Milestone B and an owner decision. Recorded as a disagreement, not a silent overwrite: if the owner prefers #816 reading, change this row and not the hook",
     "basis": "explicit adjudication"
    }
   },
