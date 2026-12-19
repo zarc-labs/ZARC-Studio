@@ -7,11 +7,11 @@
 //      createBindingSet machinery the Demo C campaign uses for runtime
 //      interfaces), producing deterministic signal definitions and
 //      declarative bindings; and
-//   2. the OAIF D05 governed-communication / service-discovery draft test
-//      vectors consumed by services/oaif-deep-consumer.mjs, referenced as
-//      a design reference only.
+//   2. the OAIF 2.0.0 candidate domain contract examples vendored under
+//      examples/oaif-2.0.0/ and consumed by services/oaif-deep-consumer.mjs,
+//      referenced as a design reference only.
 // Declarative descriptors only: no runtime IO, no firmware, no OAIF
-// normative claim and no physical or qualification claim. OAIF draft
+// normative claim and no physical or qualification claim. Candidate contract
 // approval remains PENDING; every emitted document reads NOT RUN.
 import {createBindingSet} from '../lab/sdv-bindings.mjs';
 
@@ -25,24 +25,60 @@ const domain=x=>txt(x,96)&&/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(x);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 
 export const MODEL_MAP_SCHEMA='zarc-studio.oaif-model-map/1';
-// Mirrors the 'service-contract-vectors' extended consumption area of
+// Mirrors the 'domain-examples' extended consumption area of
 // services/oaif-deep-consumer.mjs; kept as literals so the tooling layer
 // needs no services import. The test suite guards the two against drift.
-export const OAIF_D05_REFERENCE=Object.freeze({
- area:'service-contract-vectors',
- mission:'S26-10',
+//
+// LAYOUT STATUS: the plan was retargeted from the retired 0.1.0 design reference
+// (test-vectors/d05-*.json, both zero-entry at the pinned candidate tree
+// 69285762bd0720a38ba51d8f2b89a501153d3cf2) onto the vendored 2.0.0 candidate
+// examples under examples/oaif-2.0.0/. Every planned path below therefore resolves
+// ROOT_PRESENT_AT_PINNED_CANDIDATE; the retired-root classifier is kept so a plan
+// can never silently move back onto a deleted tree without saying so. The Studio
+// projection is Studio logic and depends on no OAIF byte being authoritative.
+export const CANDIDATE_REFERENCE_DOCUMENT='docs/oaif-2.0.0-candidate-reference.json';
+export const PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const CANDIDATE_STATUS='FROZEN_REVIEW_CANDIDATE';
+export const CONSUMER_CUTOVER='NOT_AUTHORIZED';
+export const RETIRED_LAYOUT_DISPOSITION='BLOCKED_PENDING_APPROVAL';
+export const OPEN_LAYOUT_DISPOSITION='PINNED_CANDIDATE';
+export const LAYOUT_RETIRED='ABSENT_ROOT_AT_PINNED_CANDIDATE';
+export const LAYOUT_PINNED='ROOT_PRESENT_AT_PINNED_CANDIDATE';
+export const RETIRED_LAYOUT_ROOTS=Object.freeze([
+ 'api','candidates','conformance','docs','generators','idl','metamodel','registry','specifications','test-vectors',
+]);
+/** Truthful layout disposition of one planned OAIF artifact path at the pinned candidate. */
+export function candidateArtifactLayout(candidatePath){
+ return typeof candidatePath==='string'&&RETIRED_LAYOUT_ROOTS.includes(candidatePath.split('/')[0])
+  ?LAYOUT_RETIRED
+  :LAYOUT_PINNED;
+}
+const DOMAIN_EXAMPLE_ARTIFACTS=Object.freeze([
+  'adaptive_provider','agent_catalog','ai_perception','embedded_speed','external_observation','fleet_events',
+  'iot_offline','robot_observation','safety_observation','simulator','stateful_config','structured_data',
+ ].map(name=>{
+  const path='examples/oaif-2.0.0/examples/'+name+'.yaml';
+  return Object.freeze({path,projection:'contract-document',layout:candidateArtifactLayout(path)});
+ }));
+export const OAIF_CANDIDATE_REFERENCE=Object.freeze({
+ area:'domain-examples',
+ mission:'S26-02',
  basis:'DESIGN_REFERENCE_ONLY',
  approval:'PENDING',
- note:'OAIF D05 governed-communication and service-discovery draft vectors projected as review rows. These inform the Studio session typed-communication surface as a design reference only; OAIF drafts are not normative.',
- artifacts:Object.freeze([
-  {path:'test-vectors/d05-service-lifecycle-v1.json',projection:'d05-governed-communication'},
-  {path:'test-vectors/d05-discovery-refusals-v1.json',projection:'d05-service-discovery'},
- ]),
+ note:'The twelve domain-shaped candidate contracts (automotive, robotics, IoT, AI, fleet, simulation, agent, stateful) projected as declared member and facet surfaces. Domains are review scope, not qualification domains.',
+ artifacts:DOMAIN_EXAMPLE_ARTIFACTS,
+ candidate_reference:Object.freeze({
+  document:CANDIDATE_REFERENCE_DOCUMENT,candidate_commit:PINNED_CANDIDATE_COMMIT,
+  candidate_status:CANDIDATE_STATUS,consumer_cutover:CONSUMER_CUTOVER,
+ }),
+ layout_disposition:DOMAIN_EXAMPLE_ARTIFACTS.every(a=>a.layout===LAYOUT_PINNED)
+  ?OPEN_LAYOUT_DISPOSITION:RETIRED_LAYOUT_DISPOSITION,
+ upstream_remeasure:'NOT_RUN',
 });
 
 export const LIMITS=Object.freeze({services:32,members:128});
 const SIGNAL_TYPES=Object.freeze(['integer','number','boolean','string']);
-const INTERPRETATION='Deterministic projection of declared engineering-model service surfaces onto the sdv-bindings runtime signal machinery, annotated with OAIF D05 draft design references. Declarative descriptors only: no runtime IO, no firmware, no OAIF normative claim, no physical or certification claim.';
+const INTERPRETATION='Deterministic projection of declared engineering-model service surfaces onto the sdv-bindings runtime signal machinery, annotated with OAIF 2.0.0 frozen-review-candidate design references. Declarative descriptors only: no runtime IO, no firmware, no OAIF normative claim, no physical or certification claim.';
 
 function topicLocalId(topic){
  ok(ident(topic)&&topic.includes('.'),'publication/event topic must be a dotted identifier: '+String(topic));
@@ -171,7 +207,7 @@ export function mapEngineeringModel(raw={}){
   basis:'SIMULATED_ENGINEERING_MAPPING',
   interpretation:INTERPRETATION,
   acceptance:'NOT RUN',
-  oaif_reference:OAIF_D05_REFERENCE,
+  oaif_reference:OAIF_CANDIDATE_REFERENCE,
   counts:Object.freeze({
    services:services.length,
    members:memberCount,

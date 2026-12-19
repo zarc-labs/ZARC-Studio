@@ -213,6 +213,36 @@ carries the SHA-256 of the exact bytes read.
 With an absent checkout the same command exits 0 and reports all six areas
 skipped with the explicit reason naming `OAIF_STUDIO_ROOT`.
 
+### 4.1 Reproducibility of §4 at the OAIF 2.0.0 candidate (added 2026-12-19, nothing above altered)
+
+The §4 totals are a historical capture against a read-only sibling checkout at OAIF
+`8b700b6` (2026-12-16; measured with `git merge-base --is-ancestor` to be an ancestor of
+the frozen candidate `932cdee7d47ff94adbf844ca27daca90bb932a30`). They are kept verbatim
+because they were true at that revision. They are **not** reproducible against the 2.0.0
+candidate, and this addendum states that rather than letting `11/11 consumed` imply
+coverage that no longer has a source:
+
+- `CONSUMPTION_AREAS` in `studio/oaif-consumer.mjs` plans 11 artifacts. **9** sit on roots
+  the 2.0.0 clean sheet deletes — `test-vectors/` ×6, `registry/` ×1, `metamodel/` ×1,
+  `candidates/` ×1 — measured against the module's own exported `RETIRED_LAYOUT_ROOTS`,
+  and pinned per site by `tests/zarc-oaif-200-reference.test.mjs`.
+- The remaining **2** (`schemas/draft-observation-v1.json`,
+  `schemas/draft-observation-envelope-v1.json`) are absent for a *different* reason:
+  `git cat-file -e 8b700b6:schemas/draft-observation-v1.json` succeeds and the same probe
+  at `932cdee7…` fails for both. `schemas/` survives in 2.0.0 with other files, so the
+  layout classifier reports these two as `ROOT_PRESENT_AT_PINNED_CANDIDATE` and they fail
+  later, as a missing read, not as a retired plan. So the honest number is **0 of 11
+  planned artifacts readable at the candidate**, not 2.
+- Consequence for the exit code noted above: `tools/oaif-consume.mjs` exits 0 with every
+  area skipped. That is right for a read-only observer, but it means a green exit from
+  that tool is **not** evidence of consumption and must not be cited as such. The
+  candidate-path accounting in `services/oaif-deep-consumer.mjs` counts skipped rows in
+  `unverified_artifacts` and reports `complete: false` for exactly this reason, and it
+  separates `absent` from `unreadable` so a missing file is never read as a refusal.
+- Retiring or retargeting this legacy surface is Milestone B and an owner decision.
+  `docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` remain the live
+  authority and are untouched.
+
 ## 5. Disclosures
 
 1. **The architecture publication was regenerated exactly once**, as required

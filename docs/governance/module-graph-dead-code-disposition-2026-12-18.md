@@ -313,3 +313,84 @@ node tools/module-usage.mjs --out build/module-usage.json
 and adds non-import references from `package.json` and `.github/workflows/*.yml` — the same edge model
 described above, including the `sdk/` mirror exclusion. Landing the tool changes no finding,
 classification or disposition in this record.
+
+## Addendum — 2026-12-19: one module added after this record's revision
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-19`. This adds no finding to the audit above and changes
+no disposition in it: the graph facts (428 production modules, 179 candidates, 48+126+5, 0 cycles) were
+measured at `9944724da405417140c670660f76036323dab529` and stay as published. It records one module that
+this record did not cover, because it did not exist at the audited revision.
+
+| Module | Scanner class | Consumer evidence | Disposition |
+|---|---|---|---|
+| `tools/oaif-200-rule.mjs` | `test-only` when placed where the scanner looks; **not enumerated** at the shipped `tools/` path | imported by `tests/zarc-oaif-200-vectors.test.mjs`, which executes the shared OAIF 2.0.0 vector set against it | RETAIN-TEST-GATED — a rule implementation whose only consumer is the suite that proves it; it is not wired into the application surface and makes no adoption claim |
+
+The scanner's scope is `SCAN_DIRS = ['lab', 'services', 'cli']` (`tools/module-usage.mjs:32`), so it
+never enumerates anything under `tools/`. That governs what the two measurements below can and cannot
+support, and both were taken on this branch:
+
+- **While authored at `services/oaif-200-rule.mjs`** (before the relocation below): 233 scanned modules,
+  77 without non-test importers, and the module classified `test-only`. It was the only flagged module
+  this record did not name. This state was never committed, so it cannot be reproduced from any tracked
+  revision; the `test-only` classification is carried here as the finding for the placement where the
+  census applies.
+- **At the shipped `tools/oaif-200-rule.mjs` path**: 232 scanned modules, classes
+  `{"imported":156,"referenced-not-imported":1,"test-only":72,"no-known-consumer":3}`, 76 without non-test
+  importers, and the module appears nowhere in the report (`build/mu-verify.json`, 0 matches for
+  `oaif-200-rule`).
+
+Moving the file out of the scanned tree reduces the census by exactly the one module the two figures
+differ by, and it is **not** evidence that the module gained a non-test consumer or stopped being
+test-gated. The disposition above is therefore asserted from the import graph, not from the scanner row:
+the only importer of this module anywhere in the tracked tree is its own suite. The module implements
+`specification/core.md:24` and `:26` from the frozen 2.0.0 candidate revision and
+holds no upstream bytes; it deliberately does **not** replace the eight pre-existing code-unit
+canonicalisers listed in its header, because several of those feed digests pinned elsewhere and
+consolidating them is an owner decision that is **still outstanding**. That residual is named by
+`tests/zarc-oaif-200-vectors.test.mjs` so it cannot be silently widened or silently closed.
+
+### Layer placement — first drafted as a service, then relocated
+
+The module was authored at `services/oaif-200-rule.mjs`, and that placement broke this record's
+invariants. Both were measured before and after the change, so the reason for the relocation is on the
+record rather than implied by the final path:
+
+- `python tools/architecture.py check` failed with `services/oaif-200-rule.mjs belongs to no layer`,
+  because the `services` layer enumerates 21 explicit paths and has no wildcard, unlike
+  `core/*.mjs`, `studio/*.mjs`, `tools/*.mjs`, `diagnostics/*.mjs`, `tests/*.mjs`,
+  `collaboration/*.mjs` and `contracts/*.mjs`.
+- `python tools/reuse_catalog.py` failed with `invalid architecture` from the same cause, and all 19
+  `services/*.mjs` files tracked at the time appear in `architecture/reuse-catalog.json` `paths` while
+  none of the 115 `tools/*.mjs` files do — so a service needs a catalog component and a tooling module
+  is exempt by the rule this record already states.
+
+Admitting it as a service meant editing `architecture/boundaries.json`, which `AGENTS.md` marks a
+sensitive supply-path surface requiring an OWNER approval record that a `DELEGATED_AGENT` record does
+not satisfy. Rather than have an agent write an owner decision it does not hold, the module was moved to
+the wildcard-covered tooling layer, which needs no manifest or catalog edit at all. `contracts/` was the
+other wildcard-covered candidate and was rejected on the same grounds: it is a `SENSITIVE_PREFIXES`
+entry in `tools/dependency-change-gate.mjs`, so a new file there is owner-gated by location alone.
+
+Tooling is also the honest description of what the module is: a verification-side reference
+implementation of two upstream clauses whose only consumer is the suite that proves it, not an
+application service. The `test` layer's `may_import` already names `tooling`, which is why the import
+needed no manifest change, and the module imports only the Node built-ins `node:crypto` and
+`node:buffer`, which the tooling layer admits.
+
+Measured after the relocation: `python tools/architecture.py check` → `14 layers, 898 classified files,
+1521 edges; publication consistent`; `python tools/reuse_catalog.py` →
+`{"classified_modules": 307, "components": 137}` with no missing-path refusal; and
+`docs/architecture-boundaries.md` was republished by `python tools/architecture.py --generate`, which
+adds `tools/oaif-200-rule.mjs` imports: none and the consumer's import edge.
+
+What remains an owner decision is unchanged by the relocation: the eight code-unit canonicalisers
+enumerated in the module header still disagree with `core.md:26` at the code-point/code-unit boundary,
+and consolidating them is separately scoped. `tests/zarc-oaif-200-vectors.test.mjs` asserts that none of
+those eight sites imports the new module, so the residual cannot be closed silently or widened without
+a test noticing.
+
+Limits of this addendum: it records a static-scan classification, not a runtime reachability proof; a
+test-only module is not a shipped or adopted capability. One consequence of the relocation belongs in the
+limits rather than in the finding: at `tools/`, no scanner covers this module, so this record — not
+`build/module-usage.json` — is where its dead-code status is stated, and the row must be re-measured if
+`SCAN_DIRS` ever admits `tools/`. Reviewer / approver / review_date: NOT RUN.

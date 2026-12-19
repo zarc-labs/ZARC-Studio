@@ -1,0 +1,191 @@
+{
+  "schema": "oaif.consumer-candidate-reference/1",
+  "document_role": "REFERENCED_CONSUMER_PIN",
+  "generated": "2026-12-19",
+  "provenance": "DELEGATED_AGENT_IMPLEMENTATION_2026-12-19",
+  "milestone": "A",
+
+  "candidate_repository": "zarc-labs/OAIF",
+  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+  "candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+  "candidate_version": "2.0.0",
+  "candidate_status": "FROZEN_REVIEW_CANDIDATE",
+
+  "license": {
+    "spdx": "Apache-2.0",
+    "path": "LICENSE",
+    "git_blob": "349cd42133645709a52eade61afa34f82dbee9b8",
+    "sha256": "3ec5c4673d4e3d0589adce31b9c63c11b3eef435443956b49c8b3ffa3a860b2a",
+    "size": 11349,
+    "note": "Apache-2.0 at the frozen candidate revision. The historical docs/oaif-review-pin.json record carries contract license MIT for the retired candidates/0.1.0-candidate.1 tree only; that MIT blob is not the repository license at this revision."
+  },
+
+  "consumer_disposition": {
+    "consumer_cutover": "NOT_AUTHORIZED",
+    "normative_admission": "NOT_APPROVED",
+    "rights_clearance": "NOT_RECORDED",
+    "independent_review": "NOT_RUN",
+    "release_authorization": "NOT_GRANTED",
+    "global_binding_completion": "BLOCKED",
+    "studio_adoption_claim": "FORBIDDEN",
+    "permitted_language": "pinned for reference only; no support, compatibility, adoption, certification, qualification, compliance or interoperability claim is made about OAIF 2.0.0"
+  },
+
+  "upstream_integrity_record": {
+    "path": "governance/baseline-2.0.0.json",
+    "format": "oaif.baseline/2.0.0",
+    "status": "FROZEN_REVIEW_CANDIDATE",
+    "git_blob": "ad65c4ef7df670c08f7ab5108cbb8a327aa10b77",
+    "sha256": "b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051",
+    "size": 18756,
+    "pinned_file_count": 113,
+    "excludes_itself": true,
+    "recorded_source_revision": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+    "source_revision_equals_candidate_commit": false,
+    "source_revision_anomaly": "The integrity record names 0ba23e3cd3ebc0c19d977a0f68136360b3fefd78 as its own source_revision, which is NOT the freeze commit 932cdee7d47ff94adbf844ca27daca90bb932a30. The record was measured against an earlier revision and committed into the freeze; the byte digests it carries are nonetheless the digests of the paths as they exist at the freeze commit for every path sampled by tests/zarc-oaif-200-reference.test.mjs. Any consumer that treats record source_revision as the authority anchor is wrong; the anchor is candidate_commit plus candidate_tree.",
+    "prior_ci_run": 50424937942,
+    "prior_ci_tests": 83
+  },
+
+  "release_gates_record": {
+    "path": "governance/release-gates.json",
+    "format": "oaif.release-gates/2",
+    "candidate_version": "2.0.0",
+    "git_blob": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+    "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+    "size": 729,
+    "gates": {
+      "owner_design_direction": "RECORDED",
+      "normative_admission": "NOT_APPROVED",
+      "rights_clearance": "NOT_RECORDED",
+      "independent_review": "NOT_RUN",
+      "independent_implementations": "NOT_RUN",
+      "external_binding_qualification": "NOT_RUN",
+      "hardware_and_runtime_qualification": "NOT_RUN",
+      "production_qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "binding_reference_slice_campaign": "LOCAL_PASS",
+      "global_binding_completion": "BLOCKED",
+      "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE"
+    }
+  },
+
+  "authority_digest_anchors": {
+    "note": "Upstream-side (OAIF) git blob ids and SHA-256 digests measured directly from the candidate tree, not from any Studio or ZARC copy. A consumer that compares only its own local copy cannot detect a substituted copy; these are the values to compare against. Naming clarification, measured rather than assumed: file_count below is the number of .schema.json files in the pinned upstream schemas/ directory (13), not the number of anchor entries in this object, which carries 2; tests/zarc-oaif-200-reference.test.mjs compares it against a literal 13 in the test's own upstream table, so the two agree without either counting what the key name might suggest.",
+    "file_count": 13,
+    "schemas/interface.schema.json": {
+      "git_blob": "53e52b7fd041218389be9629ee3d83718f5ec071",
+      "sha256": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88",
+      "size": 38583
+    },
+    "schemas/profiles.json": {
+      "git_blob": "b70c2d87cb657cdce6e312b40bf35338e75f15a7",
+      "sha256": "4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984",
+      "size": 1886
+    }
+  },
+
+  "canonical_register": {
+    "repository": "zarc-labs/ZARC",
+    "branch": "master/oaif-200-authority",
+    "commit": "f28c7642fb545a9a9d8e6871e51cc45ccc592bfb",
+    "path": "docs/upstream/oaif-2.0.0/VENDOR-MANIFEST.json",
+    "git_blob": "b6a191e6a3808dc7b0537b17c31dbcb1c53e074a",
+    "sha256": "5fb52add52a12129a00b92b59935b0c3d2b101c99fddbe9e1104c9aa97e34730",
+    "size": 17173,
+    "vendored_file_count": 71,
+    "vendored_total_bytes": 301724,
+    "vendored_schema": "zarc.oaif-vendor-subset/2.0.0",
+    "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "candidate_tree": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "shared_digest_witness": {
+      "note": "Independent re-measurement of the same upstream paths from two repositories. Agreement is the evidence; disagreement means one authority is stale.",
+      "schemas/interface.schema.json": "7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88",
+      "governance/baseline-2.0.0.json": "b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051"
+    }
+  },
+
+  "vendoring_policy": {
+    "studio_vends_candidate_bytes": false,
+    "reason": "Studio is a referenced consumer, not a mirror. ZARC already holds the byte-identical vendored subset under docs/upstream/oaif-2.0.0/. A second byte-identical copy in Studio would open a new cross-repository exact-blob group that is absent from the accounted baseline zarc-labs/ZARC docs/governance/prog-e/duplication-cross-repo-baseline.json (46 zarc_paths) and would therefore be reported by the duplication gate as an unaccounted group. Studio pins the same upstream revision by digest and references the ZARC register instead.",
+    "reference_mechanism": "digest pin in this document plus the canonical_register pointer above"
+  },
+
+  "retired_candidate_layout": {
+    "note": "The OAIF layout Studio's consumption layers were written against no longer exists at candidate_commit. These top-level paths are absent from the candidate tree, so a plan naming one resolves to unavailable at the pinned revision and must be reported as BLOCKED_PENDING_APPROVAL rather than silently skipped. Two surfaces still plan retired paths today and say so: studio/oaif-consumer.mjs and tools/xrepo-sdk-bindings.mjs. Two were retargeted onto bytes vendored under examples/oaif-2.0.0/ and therefore report PINNED_CANDIDATE: services/oaif-deep-consumer.mjs and tools/oaif-model-map.mjs. Vendoring moves the bytes, it does not authorise them: the candidate stays FROZEN_REVIEW_CANDIDATE with consumer_cutover NOT_AUTHORIZED.",
+    "absent_top_level_paths": [
+      "api",
+      "candidates",
+      "conformance",
+      "docs",
+      "generators",
+      "idl",
+      "metamodel",
+      "registry",
+      "specifications",
+      "test-vectors"
+    ],
+    "present_top_level_paths": [
+      ".github",
+      ".gitignore",
+      "CODEOWNERS",
+      "CODE_OF_CONDUCT.md",
+      "CONTRIBUTING.md",
+      "LICENSE",
+      "README.md",
+      "SECURITY.md",
+      "SUPPORT.md",
+      "bindings",
+      "examples",
+      "governance",
+      "oaif",
+      "requirements-verification.txt",
+      "requirements.txt",
+      "schemas",
+      "specification",
+      "tests"
+    ],
+    "retired_pin": {
+      "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+      "candidate_version": "0.1.0-candidate.1",
+      "manifest_path": "candidates/0.1.0-candidate.1/manifest.json",
+      "upstream_manifest_git_blob": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+      "upstream_manifest_sha256": "d6ca189acdc8b28615e3dac731b5984c4adddc9fde8bc0093f8f10315a34b663",
+      "upstream_manifest_size": 1018,
+      "ancestor_of_candidate_commit": true,
+      "status": "RETIRED_ABSENT_FROM_CANDIDATE_TREE"
+    }
+  },
+
+  "legacy_pin_defect": {
+    "document": "docs/oaif-review-pin.json",
+    "disposition": "RETAINED_BYTE_IDENTICAL_AS_HISTORICAL_RECORD",
+    "provenance": "DELEGATED_AGENT_FINDING_2026-12-19",
+    "pin_document_git_blob": "a6991f70bdc95cb5fff2e1727f617a7f593c0b2d",
+    "pin_document_sha256": "02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1",
+    "upstream_manifest_git_blob": "1d8ac911d37173dacdb1122472ed6b91315c8fb4",
+    "defect": "manifest_git_blob d55400c13be632b4713f985f02fae5a9f3c9a4c2 is not an object in the zarc-labs/OAIF repository. It is the git blob id of Studio's own docs/oaif-review-manifest.json. The upstream blob for the pinned manifest_path at the pinned candidate_commit is 1d8ac911d37173dacdb1122472ed6b91315c8fb4.",
+    "consequence": "The assertion that used this field compared Studio's file against Studio's pin and Studio's own vendored digests, so no upstream byte was ever read and a locally substituted copy could never be detected.",
+    "studio_copy_identity": {
+      "manifest_path": "docs/oaif-review-manifest.json",
+      "manifest_git_blob": "d55400c13be632b4713f985f02fae5a9f3c9a4c2",
+      "manifest_sha256": "e0079c15390e7eeebb066a574a6d3231976bac9f259ab0ce402c23645da24534",
+      "manifest_size": 1019,
+      "pin_document_sha256": "02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1",
+      "pin_document_git_blob": "a6991f70bdc95cb5fff2e1727f617a7f593c0b2d",
+      "pin_document_size": 564
+    },
+    "measured_content_divergence": {
+      "studio_manifest_size": 1019,
+      "upstream_manifest_size": 1018,
+      "contracts_0_bytes": { "studio_record": 11498, "upstream_record": 6547 },
+      "contracts_0_git_blob": { "studio_record": "e6876a652e92ff645422fe2dd63818316463c881", "upstream_record": "d7fc54c0f0013a63def86912b30d84865991aadb" },
+      "contracts_0_sha256": { "studio_record": "90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc", "upstream_record": "0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa" },
+      "contracts_0_source_commit": { "studio_record": "0818501a8aa2f6d12a183753824b22545d8ae3c3", "upstream_record": "2b24eb595767c30564c66170c4a2079c87a6d35b" },
+      "contracts_0_consumer_reference_commit": { "studio_record": "23a8cea1388480547703a6175e5f9b99bf705e89", "upstream_record": "ef51dc4d5440927f44810d00b790e247c32b73bd" }
+    },
+    "why_not_edited": "docs/governance/prog-c/C10-ownership.json records docs/oaif-review-pin.json under pre_existing_audited and its integration_items state the pin record is forbidden and untouched; the file is therefore left byte-identical and this document is the corrective record. Re-pinning or retiring that document is a governance decision, not a delegated consumer-migration edit.",
+    "superseded_by": "docs/oaif-2.0.0-candidate-reference.json for all 2.0.0 candidate consumption; docs/oaif-review-pin.json remains a historical 0.1.0-candidate.1 record only"
+  }
+}

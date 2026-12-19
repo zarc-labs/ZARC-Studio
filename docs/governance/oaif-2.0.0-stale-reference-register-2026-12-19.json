@@ -1,0 +1,558 @@
+{
+ "schema": "zarc-studio.oaif200-stale-reference-register/1",
+ "generated_by": "tools/oaif200-stale-reference-scan.mjs",
+ "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+ "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
+ "sweep_scope": {
+  "tracked_paths_swept": 2628,
+  "tracked_paths_total": 2898,
+  "rows_with_hits": 30,
+  "not_swept": [
+   {
+    "pattern": "examples/oaif-2.0.0/",
+    "reason": "vendored upstream bytes; they are the subject of the pin, not a Studio reference to it"
+   },
+   {
+    "pattern": "sdk/",
+    "reason": "generated mirror of core/, reproduced by tools/de-sdk-package.mjs"
+   },
+   {
+    "pattern": "node_modules/",
+    "reason": "third-party sources, untracked"
+   },
+   {
+    "pattern": "build/",
+    "reason": "generated output, untracked"
+   },
+   {
+    "pattern": "dist/",
+    "reason": "packaged output"
+   }
+  ],
+  "roots_not_string_matched": [
+   {
+    "root": "docs",
+    "reason": "Studio-native root; matching it yields prose noise (101 of 226 rows measured), not OAIF references"
+   }
+  ],
+  "retired_roots": [
+   "api",
+   "candidates",
+   "conformance",
+   "docs",
+   "generators",
+   "idl",
+   "metamodel",
+   "registry",
+   "specifications",
+   "test-vectors"
+  ],
+  "roots_string_matched": [
+   "api",
+   "candidates",
+   "conformance",
+   "generators",
+   "idl",
+   "metamodel",
+   "registry",
+   "specifications",
+   "test-vectors"
+  ],
+  "revision_prefixes": [
+   {
+    "prefix": "0ba23e3c",
+    "full": "0ba23e3cd3ebc0c19d977a0f68136360b3fefd78",
+    "identity": "upstream integrity record source revision",
+    "source": "docs/oaif-2.0.0-candidate-reference.json upstream_integrity_record.recorded_source_revision"
+   },
+   {
+    "prefix": "69285762",
+    "full": "69285762bd0720a38ba51d8f2b89a501153d3cf2",
+    "identity": "candidate tree object at the frozen commit",
+    "source": "docs/oaif-2.0.0-candidate-reference.json candidate_tree"
+   },
+   {
+    "prefix": "8b700b6",
+    "full": "8b700b6",
+    "identity": "revision the E03 §4 sibling-checkout capture was taken at",
+    "source": "docs/governance/prog-e/E03-track-report.md §4"
+   },
+   {
+    "prefix": "9040bd3f",
+    "full": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
+    "identity": "live authorized OAIF review candidate",
+    "source": "docs/oaif-review-pin.json candidate_commit"
+   },
+   {
+    "prefix": "932cdee7",
+    "full": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "identity": "frozen OAIF 2.0.0 review candidate",
+    "source": "docs/oaif-2.0.0-candidate-pin.json commit"
+   },
+   {
+    "prefix": "d5e841f8",
+    "full": "d5e841f82bcedac9b63a7b71b7390f444e53927f",
+    "identity": "revision pinned by the cross-repo SDK binding surface",
+    "source": "tools/xrepo-sdk-bindings.mjs pinned constant"
+   },
+   {
+    "prefix": "f28c7642",
+    "full": "f28c7642fb545a9a9d8e6871e51cc45ccc592bfb",
+    "identity": "canonical digest register commit",
+    "source": "docs/oaif-2.0.0-candidate-reference.json canonical_register.commit"
+   }
+  ]
+ },
+ "disposition_vocabulary": [
+  "MIGRATED_CANDIDATE",
+  "PRESERVE_AUTHORIZED_PATH",
+  "BLOCKED_PENDING_APPROVAL",
+  "HISTORICAL_IMMUTABLE",
+  "UNCLASSIFIED"
+ ],
+ "counts": {
+  "MIGRATED_CANDIDATE": 12,
+  "PRESERVE_AUTHORIZED_PATH": 2,
+  "BLOCKED_PENDING_APPROVAL": 6,
+  "HISTORICAL_IMMUTABLE": 10,
+  "UNCLASSIFIED": 0
+ },
+ "rows": [
+  {
+   "path": "core/oaif200-canonical.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "core/oaif200-yaml.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json",
+   "revisions": [
+    "0ba23e3c",
+    "69285762",
+    "8b700b6",
+    "9040bd3f",
+    "932cdee7",
+    "d5e841f8",
+    "f28c7642"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/prog-e/E03-ownership.json",
+   "revisions": [
+    "8b700b6"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/prog-e/E03-studio-oaif.md",
+   "revisions": [],
+   "retired_roots": [
+    "candidates",
+    "metamodel",
+    "registry",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/prog-e/E03-track-report.md",
+   "revisions": [
+    "8b700b6",
+    "932cdee7"
+   ],
+   "retired_roots": [
+    "candidates",
+    "metamodel",
+    "registry",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/oaif-2.0.0-candidate-consumer.md",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [
+    "api",
+    "candidates",
+    "conformance",
+    "generators",
+    "idl",
+    "metamodel",
+    "registry",
+    "specifications",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/oaif-2.0.0-candidate-pin.json",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/oaif-2.0.0-candidate-reference.json",
+   "revisions": [
+    "0ba23e3c",
+    "69285762",
+    "9040bd3f",
+    "932cdee7",
+    "f28c7642"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/oaif-review-pin.json",
+   "revisions": [
+    "9040bd3f"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "the live authorized OAIF pin and manifest; editing either is the cutover decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/vendor-neutrality-assessment.md",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "evidence/xrepo-sdk-bindings-20261217.json",
+   "revisions": [
+    "d5e841f8"
+   ],
+   "retired_roots": [
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "services/oaif-deep-consumer.mjs",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [
+    "idl",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "studio/oaif-consumer.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [
+    "candidates",
+    "metamodel",
+    "registry",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/e03-oaif-consumer-source.test.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/e03-oaif-consumer.test.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "candidates",
+    "metamodel",
+    "registry",
+    "specifications",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/fixtures/oaif-200/vectors.json",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif-deep-consumer.test.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif-model-map.test.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif200-candidate-engine.test.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif200-stale-reference.test.mjs",
+   "revisions": [
+    "9040bd3f",
+    "932cdee7",
+    "d5e841f8"
+   ],
+   "retired_roots": [
+    "idl"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/xrepo-oaif-bindings.test.mjs",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/zarc-contract-package.test.mjs",
+   "revisions": [
+    "9040bd3f"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "pins the LIVE authorized review pin at 9040bd3f0000dbefe908f42ac562205a54b2f9c0 by digest; its `candidates/0.1.0-candidate.1/manifest.json` string is a pinned literal inside that authorized-path proof, not a read of a checkout. Repointing it is the cutover act, which upstream records as NOT_AUTHORIZED",
+    "basis": "explicit adjudication"
+   }
+  },
+  {
+   "path": "tests/zarc-oaif-200-reference.test.mjs",
+   "revisions": [
+    "0ba23e3c",
+    "69285762",
+    "9040bd3f",
+    "932cdee7",
+    "f28c7642"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif-200-rule.mjs",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif-consumer-source.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif-model-map.mjs",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif200-pin.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif200-stale-reference-scan.mjs",
+   "revisions": [
+    "9040bd3f"
+   ],
+   "retired_roots": [
+    "candidates"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/xrepo-sdk-bindings.mjs",
+   "revisions": [
+    "69285762",
+    "932cdee7",
+    "d5e841f8"
+   ],
+   "retired_roots": [
+    "candidates",
+    "registry",
+    "test-vectors"
+   ],
+   "disposition": {
+    "disposition": "BLOCKED_PENDING_APPROVAL",
+    "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  }
+ ]
+}

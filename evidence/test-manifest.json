@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 463,
- "testCount": 3035,
+ "suiteCount": 467,
+ "testCount": 3103,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2139,8 +2139,8 @@
   },
   {
    "file": "tests/e03-oaif-consumer-source.test.mjs",
-   "bytes": 8156,
-   "sha256": "4c7205ceb881987da553c390abfa1dea0c24ebb04a8b683bafd363a73cadbeaf",
+   "bytes": 9808,
+   "sha256": "799c5f32735515bd46a2ecc5acbc67a25b726cd582f6036caf60abb0c6a611c3",
    "titles": [
     "the checkout root comes from the environment or the documented default",
     "an absent or non-directory checkout is reported with an actionable reason",
@@ -3134,25 +3134,36 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 12973,
-   "sha256": "71c0ae8cef2d7e9e34d95d98a4d76db17377b44e8eda079e9c60a0109d4ac074",
+   "bytes": 39970,
+   "sha256": "94ce091766af166f692119686d5b0b1acd403a2b0ccb884f4a2aa4cc6e02bdfc",
    "titles": [
-    "the extended plan covers the §26 capability areas over draft artifacts only",
-    "the extended draft surface is consumed read-only with no admission claim",
-    "a malformed draft document is refused, never passed through",
-    "an absent checkout skips every area with the explicit reason",
-    "Studio-side draft revision comparison is non-normative Studio logic",
-    "the real sibling OAIF checkout consumes every extended artifact (REVIEW_ONLY)"
+    "the extended plan covers seven 2.0.0 areas over vendored bytes only",
+    "every planned artifact is a tracked file named by the candidate pin",
+    "the pinned bytes of every vendored file reproduce from this repository alone",
+    "the vendored 2.0.0 surface is consumed read-only, seven of seven areas",
+    "the report claims nothing beyond review of a frozen candidate",
+    "declared contract digests resolve to the vendored bytes that carry them",
+    "a deleted vendored file is unavailable with kind absent, never a pass",
+    "a wholesale absence is counted, and the reader may not guess it away",
+    "reading only the first artifact of each area is partial, never seven",
+    "a mutated or truncated vendored byte is detected, not silently accepted",
+    "a same-length byte edit yields one DIGEST_MISMATCH row naming that file",
+    "a document that stops declaring itself review-only is refused",
+    "an empty or oversized artifact body is unavailable, never consumed",
+    "Studio-side revision comparison is non-normative Studio logic",
+    "this suite depends on no sibling checkout, no ambient root and no skip",
+    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired"
    ]
   },
   {
    "file": "tests/oaif-model-map.test.mjs",
-   "bytes": 5442,
-   "sha256": "59ab17da7f1ee54747cfed0558f5f4b04e061014abfc991da940a315ad6bfd0d",
+   "bytes": 7628,
+   "sha256": "655b32af96869cddddcf845ca42e45cf414daf30ffcaf5ac15f2ca4a59370f27",
    "titles": [
     "the Demo C engineering model maps onto sdv bindings with honest labels",
     "unprojectible members are reported as unmapped, never silently dropped",
-    "the OAIF reference mirrors the deep-consumer service-contract-vectors area",
+    "the OAIF reference mirrors the deep-consumer domain-examples area",
+    "the reference names the vendored candidate, never the retired 0.1.0 surface",
     "the mapping tool refuses malformed, duplicate and oversized inputs"
    ]
   },
@@ -3193,8 +3204,8 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 6556,
-   "sha256": "42ed8d42001b88831b2dafff943cc00cbb103e4befa3563ad9699536793797c0",
+   "bytes": 6420,
+   "sha256": "2ed90a90a6d8a5a0908c4fe1972d7725e39051dcc407447863cb0a65591a3cf8",
    "titles": [
     "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",
@@ -3210,6 +3221,51 @@
     "yaml numeric tokens that are not structural integers are refused",
     "ambiguous yaml scalars stay strings rather than being coerced",
     "restricted yaml refuses structure outside the subset"
+   ]
+  },
+  {
+   "file": "tests/oaif200-candidate-engine.test.mjs",
+   "bytes": 26293,
+   "sha256": "129dbf9b2e3fd368f4f3f46bb30e2121a0ea3bc5212556be4e82b50772516db3",
+   "titles": [
+    "the harness can inject a real SHA-256 (the core layer holds none itself)",
+    "the canonical digest of ",
+    "the 15 rows are individually measured, and collapse only where upstream says so",
+    "object key order does not change the canonical bytes",
+    "array order does change the canonical bytes",
+    "no canonical output ever ends in a newline",
+    "keys sort by Unicode code point, which UTF-16 code unit order gets wrong",
+    "a non-finite or non-integer number is refused before a byte is written",
+    "the frozen examples keep exact quantities as strings, which is why they digest",
+    "a YAML construct outside the controlled subset throws with its own code",
+    "a structurally inadmissible document throws from the canonical layer",
+    "the digest path cannot be fed a non-Uint8Array or a missing SHA-256",
+    "unknown mandatory semantics are refused with a named finding, never passed",
+    "the profiles authority is passed in, never duplicated in the engine",
+    "a YAML document round-trips through the canonical form to the pinned digest",
+    "the canonical form is a fixed point of itself",
+    "the candidate pin records the candidate as NOT authorized",
+    "the candidate pin does not supersede or repin the live review pin",
+    "every anchor file is present in the pin with the pinned byte count and SHA-256",
+    "the pin records the canonicalisation rules this engine implements",
+    "this suite depends on no sibling checkout and no network"
+   ]
+  },
+  {
+   "file": "tests/oaif200-stale-reference.test.mjs",
+   "bytes": 11553,
+   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
+   "titles": [
+    "the scan tool exposes build without executing its command line",
+    "the register is current and the check gate passes",
+    "every row is a tracked path inside the declared sweep scope",
+    "the disposition tally is a measurement over the rows, not a constant zero",
+    "the sweep finds the references this campaign proved exist",
+    "roots are only counted where a literal names a path, not where prose uses the word",
+    "scope narrowing is declared and the retired vocabulary stays complete",
+    "each revision prefix is sourced from a tracked authority record",
+    "the register and the per-site retired-path ledger agree about which surfaces are blocked",
+    "the register references the cross-repo authority instead of duplicating it"
    ]
   },
   {
@@ -6222,10 +6278,11 @@
   },
   {
    "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "bytes": 17391,
-   "sha256": "4753d3e82be471be1c1145def09f7d35c9b23dcb213da845ee84f4a528bb2037",
+   "bytes": 21022,
+   "sha256": "7550fa75a658dcba0a8a9900d58fceb83532956cb091bbcfdb3d0a4de47a1be4",
    "titles": [
     "the binding verification report is bounded, read-only and draft-level",
+    "the 2.0.0 candidate authority leg is never gated on a sibling checkout and reports the retired layout",
     "the sibling checkout is gated to the pinned OAIF revision or skipped with a reason",
     "the OAIF binding surface is present and the same draft vectors the Studio consumer admits are consumed",
     "the envelope binding and the Studio projection agree field-for-field on the admitted subset",
@@ -6234,7 +6291,7 @@
     "the experimental one-to-many-delivery contract byte-pins to the manifest the Studio consumer projects",
     "malformed vectors and unknown binding lookups fail closed at both layers",
     "the Python binding agrees with the JavaScript binding at the pinned revision",
-    "an absent checkout skips every check with the checkout reason instead of failing",
+    "an absent checkout skips every legacy check with a blocked reason instead of failing",
     "a checkout at an unpinned revision fails closed and never evaluates bindings",
     "the command line report skips cleanly on an unresolved checkout",
     "the committed evidence artifact records the acceptance report line at the pinned revision"
@@ -6242,8 +6299,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 19711,
-   "sha256": "0ade674bb2dc7ab2845a59b5c09b27ebc280c7509b001a3fed3943f4dbbfcb26",
+   "bytes": 22811,
+   "sha256": "7e63a5ace222359d2e777401bf64f099de923878c8478cd516000f4a2923482b",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -6258,8 +6315,47 @@
     "record types declared not-shared have no hand-written duplicate in Studio sources",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
-    "the pinned OAIF review candidate agrees with the existing delivery schema",
+    "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
     "published delivery product coverage is explicitly scoped and recorded evidence is not acceptance"
+   ]
+  },
+  {
+   "file": "tests/zarc-oaif-200-reference.test.mjs",
+   "bytes": 25138,
+   "sha256": "56121cfed38f13aa30292ff92a623d1dc99708f453c3b61832164d89a0971f0f",
+   "titles": [
+    "the OAIF 2.0.0 candidate reference pin agrees with the upstream OAIF authority digests",
+    "the reference pin records the candidate gates as unauthorised and carries no claim word",
+    "the reference pin records that the integrity record names a different source revision than the freeze commit",
+    "Studio references the ZARC canonical register instead of mirroring vendored candidate bytes",
+    "the reference pin records the retired candidate layout as absent from the pinned tree",
+    "the legacy pin is proven self-referential against the true OAIF-side blob",
+    "the Studio copy of the retired candidate manifest diverges from upstream by the recorded delta",
+    "every retired-layout artifact path Studio still plans is absent at the pinned candidate",
+    "the retired-layout sites report a truthfully blocked disposition rather than a silent success",
+    "a sibling OAIF checkout is re-measured against the pinned revision or reported NOT_RUN"
+   ]
+  },
+  {
+   "file": "tests/zarc-oaif-200-vectors.test.mjs",
+   "bytes": 52491,
+   "sha256": "477c8d80ae4ebc76d8c010499aa8757ff25a6d739ba34d91721ca1f97b9a34ec",
+   "titles": [
+    "the shared vector set in Studio is byte-identical to the steward publication",
+    "the copy declares the frozen candidate authority the reference pin already gates",
+    "every rule the vectors cite resolves to a recorded clause and is claimed by an implementor",
+    "the six canonical vectors reproduce their published digests and canonical text through Studio rules",
+    "key order, array order and raw non-ASCII follow the clause rather than the JavaScript defaults",
+    "C-05 shows the authoring order it claims, and Studio pins the correction that made it so",
+    "every negative control differs from its positive digest and is reproduced by the wrong implementation it names",
+    "the strict reader refuses all eight refusal vectors under the clause that forbids them",
+    "the strict reader admits the in-range boundary beside the refusals, and nothing else",
+    "live control: JSON.parse cannot enforce the read clause and the code-unit comparator reproduces the published negative",
+    "the pre-existing code-unit canonicalisers stay a named residual and are not silently migrated",
+    "Studio accepts every published projection and reproduces its structural verdict in full",
+    "the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked",
+    "the gate vector agrees with Studio record, labelled AGREEMENT_NOT_INDEPENDENT",
+    "the published gate map is ordered by code point, where both comparators agree"
    ]
   },
   {

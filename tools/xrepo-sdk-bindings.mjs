@@ -44,13 +44,52 @@
 // explicit skip; 1 when a check fails (including a revision-pin mismatch,
 // which is fail-closed: bindings are never evaluated at an unpinned revision).
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createOaifConsumer } from '../studio/oaif-consumer.mjs';
 import { createSiblingReader, inspectOaifRoot } from './oaif-consumer-source.mjs';
 
+const TOOLING_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
 export const REPORT_SCHEMA = 'studio.xrepo-sdk-bindings/1';
 export const PINNED_OAIF_REVISION = 'd5e841f82bcedac9b63a7b71b7390f444e53927f';
+
+/* The pinned revision above is a pre-freeze OAIF commit whose tree still carries the
+   retired layout (api/, candidates/, conformance/, generators/, idl/, metamodel/,
+   registry/, specifications/, test-vectors/). None of those directories exists in the
+   pinned OAIF 2.0.0 review candidate, so this verification can never run against the
+   candidate authority: its result is a DRAFT-level legacy check, superseded for
+   authority purposes by docs/oaif-2.0.0-candidate-reference.json, and the 2.0.0 layout
+   legs below are BLOCKED_PENDING_APPROVAL. */
+export const CANDIDATE_REFERENCE_DOCUMENT = 'docs/oaif-2.0.0-candidate-reference.json';
+export const CANDIDATE_200_COMMIT = '932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const CANDIDATE_200_TREE = '69285762bd0720a38ba51d8f2b89a501153d3cf2';
+export const CANDIDATE_200_STATUS = 'FROZEN_REVIEW_CANDIDATE';
+export const CONSUMER_CUTOVER = 'NOT_AUTHORIZED';
+export const RETIRED_LAYOUT_DISPOSITION = 'BLOCKED_PENDING_APPROVAL';
+export const LAYOUT_RETIRED = 'ABSENT_ROOT_AT_PINNED_CANDIDATE';
+export const LAYOUT_PINNED = 'ROOT_PRESENT_AT_PINNED_CANDIDATE';
+export const RETIRED_LAYOUT_ROOTS = Object.freeze([
+ 'api', 'candidates', 'conformance', 'docs', 'generators', 'idl', 'metamodel', 'registry', 'specifications', 'test-vectors',
+]);
+/* Upstream-authority digests measured from zarc-labs/OAIF at the candidate commit.
+   These are the values the reference document must agree with; they are not derived
+   from any file this repository can regenerate. */
+export const CANDIDATE_200_AUTHORITY = Object.freeze({
+ 'governance/baseline-2.0.0.json': Object.freeze({ git_blob: 'ad65c4ef7df670c08f7ab5108cbb8a327aa10b77', sha256: 'b2ada6b42b9b5d77d7ca4e1b919dffaea48518635058063d446e2a7e8a9de051', size: 18756 }),
+ 'governance/release-gates.json': Object.freeze({ git_blob: 'e0e4919c5bcda977ced5cfa8e557b786a84294bf', sha256: 'b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda', size: 729 }),
+ 'schemas/interface.schema.json': Object.freeze({ git_blob: '53e52b7fd041218389be9629ee3d83718f5ec071', sha256: '7726c5039d35c3719054b2d72ae51bdb6ee7932cda558705fae5f7abdc61dd88', size: 38583 }),
+ 'schemas/profiles.json': Object.freeze({ git_blob: 'b70c2d87cb657cdce6e312b40bf35338e75f15a7', sha256: '4ef1977d9e456655863d94625ed0f4411188cfe87e0352ef289a68a60301c984', size: 1886 }),
+});
+
+/** Truthful layout disposition of one planned OAIF artifact path at the pinned candidate. */
+export function candidateArtifactLayout(candidatePath) {
+ return typeof candidatePath === 'string' && RETIRED_LAYOUT_ROOTS.includes(candidatePath.split('/')[0])
+  ? LAYOUT_RETIRED
+  : LAYOUT_PINNED;
+}
+
 
 // The OAIF binding surface consumed by this verification (read-only).
 export const BINDING_ARTIFACTS = Object.freeze([
@@ -134,6 +173,52 @@ async function probeEnvelopeRecord(record, documentContract = 'draft.oaif.observ
 const sha256Hex = bytes => createHash('sha256').update(bytes).digest('hex');
 
 /**
+ * Compare the pinned 2.0.0 candidate reference document against the upstream-authority
+ * digests recorded in this module. Deterministic and checkout-free: it reads only files in
+ * this repository, and it fails when the reference document disagrees with upstream.
+ * Returns [status, detail].
+ */
+function candidateAuthorityCheck() {
+ const problems = [];
+ let document;
+ try {
+  document = JSON.parse(readFileSync(join(TOOLING_ROOT, CANDIDATE_REFERENCE_DOCUMENT), 'utf8'));
+ } catch (error) {
+  return ['fail', 'BLOCKED_PENDING_APPROVAL: the pinned candidate reference ' + CANDIDATE_REFERENCE_DOCUMENT +
+   ' is unreadable (' + (error instanceof Error ? error.message : 'unknown error') + '); no 2.0.0 candidate authority is recorded'];
+ }
+ if (document.candidate_commit !== CANDIDATE_200_COMMIT) problems.push('candidate_commit ' + String(document.candidate_commit) + ' != upstream ' + CANDIDATE_200_COMMIT);
+ if (document.candidate_tree !== CANDIDATE_200_TREE) problems.push('candidate_tree ' + String(document.candidate_tree) + ' != upstream ' + CANDIDATE_200_TREE);
+ if (document.candidate_status !== CANDIDATE_200_STATUS) problems.push('candidate_status ' + String(document.candidate_status) + ' != ' + CANDIDATE_200_STATUS);
+ if (document.candidate_version !== '2.0.0') problems.push('candidate_version ' + String(document.candidate_version) + ' != 2.0.0');
+ if (document.consumer_disposition?.consumer_cutover !== CONSUMER_CUTOVER) problems.push('consumer_cutover ' + String(document.consumer_disposition?.consumer_cutover) + ' != ' + CONSUMER_CUTOVER);
+ if (document.consumer_disposition?.normative_admission !== 'NOT_APPROVED') problems.push('normative_admission is not NOT_APPROVED');
+ for (const [upstreamPath, expected] of Object.entries(CANDIDATE_200_AUTHORITY)) {
+  const anchor = upstreamPath === 'governance/baseline-2.0.0.json' ? document.upstream_integrity_record
+   : upstreamPath === 'governance/release-gates.json' ? document.release_gates_record
+    : document.authority_digest_anchors?.[upstreamPath];
+  if (!anchor) { problems.push('no recorded anchor for ' + upstreamPath); continue; }
+  if (anchor.sha256 !== expected.sha256) problems.push(upstreamPath + ' sha256 ' + String(anchor.sha256) + ' != upstream ' + expected.sha256);
+  if (anchor.git_blob !== expected.git_blob) problems.push(upstreamPath + ' git_blob ' + String(anchor.git_blob) + ' != upstream ' + expected.git_blob);
+  if (anchor.size !== expected.size) problems.push(upstreamPath + ' size ' + String(anchor.size) + ' != upstream ' + expected.size);
+ }
+ const retired = document.retired_candidate_layout?.absent_top_level_paths ?? [];
+ for (const legacyPath of [ENVELOPE_VECTOR_PATH, OBSERVATION_VECTOR_PATH, MEASUREMENT_VECTOR_PATH, REGISTRY_PATH, DELIVERY_PATH, MANIFEST_PATH, ...BINDING_ARTIFACTS]) {
+  if (RETIRED_LAYOUT_ROOTS.includes(legacyPath.split('/')[0]) && !retired.includes(legacyPath.split('/')[0])) {
+   problems.push('this tool reads ' + legacyPath + ' under a retired root the reference does not list as absent');
+  }
+ }
+ if (document.legacy_pin_defect?.upstream_manifest_git_blob !== '1d8ac911d37173dacdb1122472ed6b91315c8fb4') {
+  problems.push('the legacy candidate manifest upstream blob is not recorded as 1d8ac911d37173dacdb1122472ed6b91315c8fb4');
+ }
+ if (problems.length) return ['fail', 'the 2.0.0 candidate reference disagrees with the recorded upstream authority: ' + problems.join(' | ')];
+ return ['pass', 'docs/oaif-2.0.0-candidate-reference.json agrees with the upstream OAIF digests measured at ' + CANDIDATE_200_COMMIT +
+  ' (integrity record ad65c4ef…, gate snapshot e0e4919c…, ' + Object.keys(CANDIDATE_200_AUTHORITY).length + ' anchors);' +
+  ' consumer_cutover ' + CONSUMER_CUTOVER + ', normative_admission NOT_APPROVED; the legacy paths read by this tool are ' +
+  RETIRED_LAYOUT_DISPOSITION + ' at the pinned candidate (upstream_remeasure NOT_RUN)'];
+}
+
+/**
  * Run the bounded binding verification over the resolved sibling checkout.
  * Never writes to the sibling; never evaluates bindings at an unpinned
  * revision. An absent checkout is an explicit skip, never an empty success.
@@ -149,8 +234,14 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
   }
  };
 
+ /* Runs whether or not a sibling checkout exists: the 2.0.0 candidate authority is a digest
+    comparison against the pinned reference document, so an absent checkout can never turn it
+    into a vacuous pass, and a substituted reference document makes it fail. */
+ const [authorityStatus, authorityDetail] = candidateAuthorityCheck();
+ check('candidate-200-authority', authorityStatus, authorityDetail);
+
  if (!source.available) {
-  skipAll('skipped', source.reason);
+  skipAll('skipped', 'BLOCKED_PENDING_APPROVAL: sibling OAIF checkout unresolved and the pinned 2.0.0 candidate tree carries none of the legacy paths this verification reads; ' + source.reason);
   return finish({ source, checks });
  }
 
@@ -386,13 +477,15 @@ export async function verifySdkBindings({ env = process.env, repositoryRoot } = 
 
 function finish({ source, checks }) {
  const failed = checks.some(entry => entry.status === 'fail');
- const skipped = checks.every(entry => entry.status === 'skipped');
+ // The always-run 2.0.0 candidate authority leg must never make a legacy-only skip read as
+ // "consumed/verified": the headline follows the legacy binding legs alone.
+ const legacySkipped = checks.filter(entry => entry.id !== 'candidate-200-authority').every(entry => entry.status === 'skipped');
  const reportLines = failed
   ? [source.revision === PINNED_OAIF_REVISION
-     ? 'sdk-bindings: failed at revision ' + source.revision + ' (a draft-level check failed), see checks'
-     : 'sdk-bindings: refused at revision ' + (source.revision ?? 'unresolved') + ' (pinned ' + PINNED_OAIF_REVISION + ' not matched), draft-level; see checks']
-  : skipped
-   ? ['sdk-bindings: skipped (sibling OAIF checkout unresolved: ' + (source.reason ?? 'no reason') + '), draft-level; pinned revision ' + PINNED_OAIF_REVISION + ' was not evaluated']
+    ? 'sdk-bindings: failed at revision ' + source.revision + ' (a draft-level check failed), see checks'
+    : 'sdk-bindings: refused at revision ' + (source.revision ?? 'unresolved') + ' (pinned ' + PINNED_OAIF_REVISION + ' not matched), draft-level; see checks']
+  : legacySkipped
+   ? ['sdk-bindings: skipped (BLOCKED_PENDING_APPROVAL: sibling OAIF checkout unresolved — ' + (source.reason ?? 'no reason') + '), draft-level legacy legs not run; pinned legacy revision ' + PINNED_OAIF_REVISION + ' was not evaluated; 2.0.0 candidate authority leg ran against the pinned upstream digests only']
    : ['sdk-bindings: consumed/verified at revision ' + source.revision + ', draft-level, equivalence bounded to admitted subset'];
  return Object.freeze({
   schema: REPORT_SCHEMA,
@@ -406,6 +499,19 @@ function finish({ source, checks }) {
   independent_verification: 'NOT RUN',
   pinned_revision: PINNED_OAIF_REVISION,
   resolved_revision: source.revision ?? null,
+  candidate_reference: Object.freeze({
+   document: CANDIDATE_REFERENCE_DOCUMENT,
+   candidate_commit: CANDIDATE_200_COMMIT,
+   candidate_tree: CANDIDATE_200_TREE,
+   candidate_status: CANDIDATE_200_STATUS,
+   consumer_cutover: CONSUMER_CUTOVER,
+   normative_admission: 'NOT_APPROVED',
+   legacy_pin_superseded_by: CANDIDATE_REFERENCE_DOCUMENT,
+   layout_disposition: RETIRED_LAYOUT_DISPOSITION,
+   upstream_remeasure: source.revision === CANDIDATE_200_COMMIT ? 'RUN' : 'NOT_RUN',
+   retired_roots_read_by_this_tool: Object.freeze(RETIRED_LAYOUT_ROOTS.filter(root =>
+    [ENVELOPE_VECTOR_PATH, OBSERVATION_VECTOR_PATH, MEASUREMENT_VECTOR_PATH, REGISTRY_PATH, DELIVERY_PATH, MANIFEST_PATH].some(p => p.split('/')[0] === root))),
+  }),
   checkout: { root: source.root, source: source.source, specifier: source.specifier, available: source.available, reason: source.reason ?? null },
   checks: Object.freeze(checks.map(entry => Object.freeze({ ...entry }))),
   report_lines: Object.freeze(reportLines),
