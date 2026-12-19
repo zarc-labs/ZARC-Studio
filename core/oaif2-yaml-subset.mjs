@@ -18,7 +18,7 @@
 // the reference's strict UTF-8 refusal). Bounded like the reference: 1 MiB of
 // source, nesting depth 48, 50 000 nodes.
 
-import { OAIF2_LIMITS, InvalidContract, strictInt } from './canonical.mjs';
+import { OAIF2_LIMITS, InvalidContract, strictInt } from './oaif2-canonical.mjs';
 
 function fail(where, message) {
   throw new InvalidContract(where, message);

@@ -6,7 +6,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 21 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| core | 25 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 190 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 32 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 127 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 468 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 469 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -34,6 +34,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/desktop-layout.mjs` imports: none
 - `core/errors.mjs` imports: none
+- `core/oaif2-canonical.mjs` imports: none
+- `core/oaif2-pin.mjs` imports: core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
+- `core/oaif2-validate.mjs` imports: core/oaif2-canonical.mjs
+- `core/oaif2-yaml-subset.mjs` imports: core/oaif2-canonical.mjs
 - `core/oaif200-canonical.mjs` imports: none
 - `core/oaif200-model.mjs` imports: core/oaif200-validate.mjs
 - `core/oaif200-pins.mjs` imports: core/oaif200-canonical.mjs
@@ -413,7 +417,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
 - `tools/oaif-200-rule.mjs` imports: none
 - `tools/oaif-conformance-hook.mjs` imports: none
-- `tools/oaif-consume.mjs` imports: tools/oaif-consumer-source.mjs
+- `tools/oaif-consume.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
 - `tools/oaif-consumer-source.mjs` imports: studio/oaif-consumer.mjs
 - `tools/oaif-model-map.mjs` imports: lab/sdv-bindings.mjs
 - `tools/oaif200-pin.mjs` imports: none
@@ -660,7 +664,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/distribution-public-site.test.mjs` imports: none
 - `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/e03-oaif-consumer-source.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
-- `tests/e03-oaif-consumer.test.mjs` imports: studio/oaif-consumer.mjs
+- `tests/e03-oaif-consumer.test.mjs` imports: services/oaif-compatibility.mjs, studio/oaif-consumer.mjs
 - `tests/e05-architecture-campaign.test.mjs` imports: tools/e05-architecture-campaign.mjs
 - `tests/ecu-impact-preview.test.mjs` imports: lab/domain.mjs
 - `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, studio/ecu-replacement.mjs
@@ -737,7 +741,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
-- `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-consumer-source.mjs
+- `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-conformance-hook.mjs, tools/oaif-consumer-source.mjs
+- `tests/oaif2-canonical.test.mjs` imports: core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
 - `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-validate.mjs, core/oaif200-yaml.mjs
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs

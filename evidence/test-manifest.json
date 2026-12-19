@@ -3227,8 +3227,8 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 6420,
-   "sha256": "2ed90a90a6d8a5a0908c4fe1972d7725e39051dcc407447863cb0a65591a3cf8",
+   "bytes": 6430,
+   "sha256": "c00d21feead485803038e2f5f18094d917d7ee1bf1d1a29ebfdac3d11d41d48f",
    "titles": [
     "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",

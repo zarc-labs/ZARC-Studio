@@ -8,8 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { digestHex, canonicalBytes, assertSurrogateFree, InvalidContract } from '../oaif2/canonical.mjs';
-import { parseYamlSubset } from '../oaif2/yaml-subset.mjs';
+import { digestHex, canonicalBytes, assertSurrogateFree, InvalidContract } from '../core/oaif2-canonical.mjs';
+import { parseYamlSubset } from '../core/oaif2-yaml-subset.mjs';
 
 const dec = new TextDecoder('utf8');
 const txt = (b) => dec.decode(b instanceof Uint8Array ? b : Buffer.from(b));
