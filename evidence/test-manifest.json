@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 467,
- "testCount": 3127,
+ "testCount": 3133,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3248,8 +3248,8 @@
   },
   {
    "file": "tests/oaif200-candidate-engine.test.mjs",
-   "bytes": 26293,
-   "sha256": "129dbf9b2e3fd368f4f3f46bb30e2121a0ea3bc5212556be4e82b50772516db3",
+   "bytes": 35618,
+   "sha256": "82c8b53f77a1472e6b555492a9cd566e5cf271bd74e17a70a1e452a2ec262a43",
    "titles": [
     "the harness can inject a real SHA-256 (the core layer holds none itself)",
     "the canonical digest of ",
@@ -3271,6 +3271,12 @@
     "the candidate pin does not supersede or repin the live review pin",
     "every anchor file is present in the pin with the pinned byte count and SHA-256",
     "the pin records the canonicalisation rules this engine implements",
+    "Studio vendored bytes contain no gate document, and the pin says so rather than implying otherwise",
+    "the candidate pin carries every gate upstream declares, invents none, and paraphrases none",
+    "the pin names the revision and blob identity it read, and they are the measured ones",
+    "Studio\\'s two candidate records agree about upstream\\'s gates without either grading the other",
+    "closing the omission moved no gate, added no approval, and bought Studio no readiness",
+    "the pin cannot be quoted as current upstream state",
     "this suite depends on no sibling checkout and no network"
    ]
   },

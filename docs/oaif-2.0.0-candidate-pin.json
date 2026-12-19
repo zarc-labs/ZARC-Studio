@@ -12,7 +12,58 @@
   "independent_review": "NOT_RUN",
   "reviewer": "NOT_RECORDED",
   "review_date": "NOT_RECORDED",
-  "gate_source": "governance/release-gates.json at the recorded commit, transcribed verbatim; governance/design-freeze.md states that consumer use in ZARC or other projects is not authorized by this freeze",
+  "gate_source": "governance/release-gates.json at the recorded commit. The five flat gate keys above (consumer_cutover, release_authorization, rights_clearance, independent_review, plus normative_admission expressed as the boolean a consumer reads) are a SUMMARY of that file, not a transcription of it: they carry 5 of upstream's 13 declared gates. The complete verbatim set is in release_gates below, and a reader who needs upstream's declared state must read that block rather than infer one from the summary. governance/design-freeze.md states that consumer use in ZARC or other projects is not authorized by this freeze.",
+  "release_gates": {
+    "declared_gate_count": 13,
+    "carried_gate_count": 13,
+    "omitted_gate_count": 0,
+    "gates": {
+      "binding_reference_slice_campaign": "LOCAL_PASS",
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "design_baseline_freeze": "OWNER_DIRECTED_CANDIDATE_FREEZE",
+      "external_binding_qualification": "NOT_RUN",
+      "global_binding_completion": "BLOCKED",
+      "hardware_and_runtime_qualification": "NOT_RUN",
+      "independent_implementations": "NOT_RUN",
+      "independent_review": "NOT_RUN",
+      "normative_admission": "NOT_APPROVED",
+      "owner_design_direction": "RECORDED",
+      "production_qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "rights_clearance": "NOT_RECORDED"
+    },
+    "key_names_are_upstream": true,
+    "values_are_verbatim": true,
+    "source": {
+      "repository": "zarc-labs/OAIF",
+      "revision": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+      "path": "governance/release-gates.json",
+      "git_blob": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+      "sha256": "b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda",
+      "size": 729,
+      "read_via": "GitHub contents API on zarc-labs/OAIF with ref=932cdee7d47ff94adbf844ca27daca90bb932a30 (the full 40-hex candidate revision, not a branch), base64-decoded from the content field. The same 729 bytes are recorded in docs/oaif-2.0.0-candidate-reference.json release_gates_record, which is a second, separately-authored copy in this repository; tests/oaif200-candidate-engine.test.mjs requires the two to agree with each other and with upstream's measured literals."
+    },
+    "vendored_copy": {
+      "studio_has_gate_bytes": false,
+      "reason": "Studio's vendored subset is examples/oaif-2.0.0/, which carries bindings/, examples/, schemas/ and index.json only — 43 files, no governance/ directory — so governance/release-gates.json is NOT among the bytes this repository can re-measure offline. It was deliberately not added here: vendoring the candidate tree is ZARC's act and Studio's vendoring policy refuses a second byte-identical copy, which would open an unaccounted cross-repository exact-blob group at the duplication gate.",
+      "authority_copy": "zarc-labs/ZARC docs/upstream/oaif-2.0.0/governance/release-gates.json, blob e0e4919c5bcda977ced5cfa8e557b786a84294bf, the same upstream object"
+    },
+    "positive_states_are_not_studio_readiness": "owner_design_direction RECORDED and binding_reference_slice_campaign LOCAL_PASS are upstream's own recorded states, carried because omitting them let a reader infer they were unmet. Neither is a Studio adoption, approval, certification or qualification: normative_admission stays NOT_APPROVED, release_authorization NOT_GRANTED, consumer_cutover NOT_AUTHORIZED, and studio_adoption_claim in the reference record stays FORBIDDEN. Closing an omission is completeness, not progress."
+  },
+  "staleness": {
+    "measured_utc": "2026-12-19T08:25:55Z",
+    "pinned_candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+    "upstream_main_commit": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+    "upstream_pre_main_commit": "ad1c341323eaf854df4a1cf79b1de8c37c2505f1",
+    "upstream_pre_main_equals_main": true,
+    "candidate_commits_behind_upstream_main": 130,
+    "candidate_is_ancestor_of_upstream_main": true,
+    "gate_snapshot_blob_at_upstream_main": "e0e4919c5bcda977ced5cfa8e557b786a84294bf",
+    "gate_snapshot_unchanged_between_candidate_and_upstream_main": true,
+    "method": "gh api repos/zarc-labs/OAIF/commits/<branch> for both branch heads, gh api repos/zarc-labs/OAIF/compare/932cdee7d47ff94adbf844ca27daca90bb932a30...main for the divergence, and gh api .../contents/governance/release-gates.json?ref=<full 40-hex> at each revision for the gate object identity.",
+    "point_in_time_observation": "A commit count in this block is a dated measurement, never a live value. When the omission was first found upstream main was 33e3f914635b1c302857a8ac314dee01f78dc2b1, 124 commits ahead of the pinned candidate 932cdee7d47ff94adbf844ca27daca90bb932a30; it is ad1c341323eaf854df4a1cf79b1de8c37c2505f1, 130 ahead, here. Upstream moves several times a day and nothing re-measures this field on a schedule.",
+    "reading_rule": "This record describes the pinned candidate revision 932cdee7d47ff94adbf844ca27daca90bb932a30 and nothing else. It must not be quoted as a statement about current upstream, and it is not evidence that any gate has since moved or stayed still for a consumer's benefit."
+  },
   "milestone": "A",
   "additive_to": [
     "docs/oaif-review-pin.json",
