@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 462,
- "testCount": 3021,
+ "suiteCount": 463,
+ "testCount": 3034,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3189,6 +3189,26 @@
     "an explicit environment override is never replaced by discovery",
     "with nothing to find the reason names the expected sibling layout",
     "automatic discovery refuses named impostors and ambiguous verified checkouts"
+   ]
+  },
+  {
+   "file": "tests/oaif2-canonical.test.mjs",
+   "bytes": 5286,
+   "sha256": "9dc5880a33085f85769684d07646ea455f3c6208f0d82d28cce4317f84cbd31b",
+   "titles": [
+    "consumer pin derives its status from the ZARC authority record",
+    "the superseded 0.1.0 pin keeps its historical claims auditable",
+    "consumer pin is not a byte-for-byte copy of the ZARC authority record",
+    "all 13 pinned examples canonicalize to upstream semantic digests",
+    "canonical bytes exclude the trailing LF that the file form adds",
+    "keys sort by unicode code point",
+    "astral keys order by code point, not utf-16 code unit",
+    "lone surrogates are refused rather than well-formed",
+    "non-integer structural numbers are refused",
+    "array order changes the digest while object order does not",
+    "yaml numeric tokens that are not structural integers are refused",
+    "ambiguous yaml scalars stay strings rather than being coerced",
+    "restricted yaml refuses structure outside the subset"
    ]
   },
   {
