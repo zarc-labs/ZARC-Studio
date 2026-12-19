@@ -3,7 +3,7 @@
 Run from the root with Node 22+ and Python 3.10+:
 1. `npm install --ignore-scripts` (exact Babylon.js 7.54.3 candidate; dependency admission/lockfile audit still required).
 2. `npm test` and `python tools/verify.py`.
-3. `npm start`; open http://127.0.0.1:8760/lab/ in a supported browser. The original 0.1 demo remains at the root.
+3. `npm start`; open http://127.0.0.1:8760/ in a supported browser. That serves `index.html`, the product frontend and the consumer of these modules. `http://127.0.0.1:8760/lab/` returns HTTP 200 but serves a **directory listing** titled `Directory listing for /lab/`, not an application: `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree") and no file under `lab/` is an HTML document. The served Virtual Lab page described below no longer exists; its modules remain in the tree and are imported by `studio/app.mjs` and allowlisted as module routes by `desktop/main.mjs`.
 
 The renderer is locally served Babylon.js, not CDN, and uses WebGL 2. WebGPU is not initialized because the UMD build fetches wasm tooling externally, which this offline candidate must not request. Procedural geometry is illustrative, not OEM CAD. All driving, service and ECU operations are virtual. Import examples/lab-vendor.json for declarative supplier signal and ECU type definitions. No proprietary protocol decoder or executable extension is loaded. Projects and recordings are exported/imported as local JSON; the app has no mandatory cloud or hardware interface.
 

@@ -4,7 +4,7 @@ Scope: educational development candidate. This guide describes existing Studio b
 
 ## Starting the application
 
-Install and serve locally as described in the [getting-started guide](getting-started.md): `npm ci --ignore-scripts`, then `npm start`, then open `http://127.0.0.1:8760/`. The server binds to loopback only. The virtual lab is additionally available at `http://127.0.0.1:8760/lab/`.
+Install and serve locally as described in the [getting-started guide](getting-started.md): `npm ci --ignore-scripts`, then `npm start`, then open `http://127.0.0.1:8760/`. The server binds to loopback only. There is no separate virtual-lab URL: `http://127.0.0.1:8760/lab/` returns a directory listing titled `Directory listing for /lab/`, because `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree").
 
 ## Workspaces and roles
 

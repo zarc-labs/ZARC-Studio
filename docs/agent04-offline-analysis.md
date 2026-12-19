@@ -19,7 +19,7 @@ Run the additional regression test through the same Node command above. Physical
 
 ## Offline workspace
 
-Serve the repository locally with the existing static server and open `http://127.0.0.1:8760/lab/measurement.html`. Open canonical JSON or CSV recordings, inspect retained plots and tables, calculate FFT/statistics/derived series, attach notes, export reports, append contiguous snapshots, and edit an offline calibration dataset. No external connection, target write or approval claim. The page is separate from the shared native workspace. Cell tables are paginated; graphical 3D surfaces, durable host recording, actual standards adapters and authenticated approval remain open.
+Serve the repository locally with the existing static server and open `http://127.0.0.1:8760/`, which serves `index.html`, the product frontend. The URL formerly given here, `http://127.0.0.1:8760/lab/measurement.html`, returns **404**: that page was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree") and no file under `lab/` is an HTML document. The remainder of this section describes the retired page. Open canonical JSON or CSV recordings, inspect retained plots and tables, calculate FFT/statistics/derived series, attach notes, export reports, append contiguous snapshots, and edit an offline calibration dataset. No external connection, target write or approval claim. The page is separate from the shared native workspace. Cell tables are paginated; graphical 3D surfaces, durable host recording, actual standards adapters and authenticated approval remain open.
 
 ## Durable offline archive and graphical calibration
 

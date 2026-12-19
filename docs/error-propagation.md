@@ -66,7 +66,9 @@ isStudioError(value)                   // true if value is a StudioError
 - `loadAsset()` throws if the asset exceeds the size limit or fails glTF parsing.
 - `sync()` never throws — it rebuilds markers and arcs from the snapshot, disposing old ones first.
 
-### 2.4 App Layer (`lab/app.mjs`)
+### 2.4 App Layer (retired: `lab/app.mjs`)
+
+`lab/app.mjs` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree") and does not exist, and `app` is no longer declared in `architecture/boundaries.json`, the enforced layer manifest read by `tools/architecture.py`. The composition root is now `studio/app.mjs`, loaded by `index.html`. The rules below state the behaviour the retired app layer was held to; this document does not assert that `studio/app.mjs` implements them.
 
 **Rule:** Catch domain and renderer errors, report them as diagnostics, and leave the previous state intact.
 
