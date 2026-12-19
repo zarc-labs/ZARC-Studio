@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2628,
-  "tracked_paths_total": 2898,
-  "rows_with_hits": 30,
+  "tracked_paths_swept": 2635,
+  "tracked_paths_total": 2905,
+  "rows_with_hits": 36,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,10 +111,10 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 12,
+  "MIGRATED_CANDIDATE": 13,
   "PRESERVE_AUTHORIZED_PATH": 2,
   "BLOCKED_PENDING_APPROVAL": 6,
-  "HISTORICAL_IMMUTABLE": 10,
+  "HISTORICAL_IMMUTABLE": 15,
   "UNCLASSIFIED": 0
  },
  "rows": [
@@ -154,7 +154,8 @@
     "f28c7642"
    ],
    "retired_roots": [
-    "candidates"
+    "candidates",
+    "conformance"
    ],
    "disposition": {
     "disposition": "HISTORICAL_IMMUTABLE",
@@ -204,6 +205,18 @@
    "disposition": {
     "disposition": "HISTORICAL_IMMUTABLE",
     "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/oaif-2-0-0-consumer-pin.json",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
     "basis": "rule"
    }
   },
@@ -300,6 +313,42 @@
    }
   },
   {
+   "path": "lab/oaif-review-inspection.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "oaif2/canonical.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "oaif2/pin.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
    "path": "services/oaif-deep-consumer.mjs",
    "revisions": [
     "69285762",
@@ -337,7 +386,10 @@
    "revisions": [
     "932cdee7"
    ],
-   "retired_roots": [],
+   "retired_roots": [
+    "registry",
+    "test-vectors"
+   ],
    "disposition": {
     "disposition": "BLOCKED_PENDING_APPROVAL",
     "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
@@ -346,7 +398,9 @@
   },
   {
    "path": "tests/e03-oaif-consumer.test.mjs",
-   "revisions": [],
+   "revisions": [
+    "932cdee7"
+   ],
    "retired_roots": [
     "candidates",
     "metamodel",
@@ -364,6 +418,18 @@
    "path": "tests/fixtures/oaif-200/vectors.json",
    "revisions": [
     "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "names an OAIF revision in a dated record",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/fixtures/oaif200/golden-vectors.json",
+   "revisions": [
     "932cdee7"
    ],
    "retired_roots": [],
@@ -429,9 +495,11 @@
    "path": "tests/xrepo-oaif-bindings.test.mjs",
    "revisions": [
     "69285762",
-    "932cdee7"
+    "932cdee7",
+    "d5e841f8"
    ],
    "retired_roots": [
+    "candidates",
     "test-vectors"
    ],
    "disposition": {
@@ -486,6 +554,21 @@
    }
   },
   {
+   "path": "tools/oaif-conformance-hook.mjs",
+   "revisions": [
+    "932cdee7",
+    "d5e841f8"
+   ],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "candidate-era tool that names the frozen 2.0.0 revision and the retired `conformance/` root only as measured refusal facts: MEASURED_UPSTREAM_REVISIONS carries the candidate, the legacy pinned revision and OAIF main as re-read on 2026-12-19, and the reason strings state that upstream publishes no `conformance/` path so an absent sibling is reported as UNRESOLVED rather than degraded into a pass. It reads no retired root, its report is `acceptance:NOT RUN` with `conformance_claim:NONE`, and it gates nothing, so the hits are evidence of the opposite of stale consumption",
+    "basis": "explicit adjudication"
+   }
+  },
+  {
    "path": "tools/oaif-consumer-source.mjs",
    "revisions": [
     "932cdee7"
@@ -528,7 +611,8 @@
     "9040bd3f"
    ],
    "retired_roots": [
-    "candidates"
+    "candidates",
+    "conformance"
    ],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",

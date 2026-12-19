@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "6df75a277966e88a1befd6c0577f6b63e92caeeb",
+  "revision": "311d747e8ff3ebfb7feb221b3bcc5050de8c2b86",
   "generated": "2026-12-19",
-  "generatedFrom": "commit date of revision 6df75a277966e88a1befd6c0577f6b63e92caeeb; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 311d747e8ff3ebfb7feb221b3bcc5050de8c2b86; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -1370,6 +1370,9 @@
     {
       "path": "lab/oaif-review-inspection.mjs",
       "exports": [
+        "ENFORCED_TARGET",
+        "OAIF_2_0_0_DISPOSITION",
+        "TARGET_IDENTITY_EPOCH",
         "inspectPinnedReview",
         "inspectReviewRecord"
       ]
@@ -3316,7 +3319,7 @@
     },
     {
       "path": "lab/oaif-review-inspection.mjs",
-      "sha256": "8314fea2d9ca6a22efbf8c4a1e2c88605fb61e24697d08e6ddd49d74f4644960"
+      "sha256": "e32b58deb48cc8aa6131dff75e196e0bf76109ee2a244fade075e30ba68c1f08"
     },
     {
       "path": "lab/physics-climate.mjs",

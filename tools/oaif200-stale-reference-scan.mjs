@@ -89,6 +89,7 @@ function rootHits(source,roots){
    explicitly with its reason, so the register records a decision instead of a glob. */
 const ADJUDICED={
  'tests/zarc-contract-package.test.mjs':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'pins the LIVE authorized review pin at 9040bd3f0000dbefe908f42ac562205a54b2f9c0 by digest; its `candidates/0.1.0-candidate.1/manifest.json` string is a pinned literal inside that authorized-path proof, not a read of a checkout. Repointing it is the cutover act, which upstream records as NOT_AUTHORIZED'},
+ 'tools/oaif-conformance-hook.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'candidate-era tool that names the frozen 2.0.0 revision and the retired `conformance/` root only as measured refusal facts: MEASURED_UPSTREAM_REVISIONS carries the candidate, the legacy pinned revision and OAIF main as re-read on 2026-12-19, and the reason strings state that upstream publishes no `conformance/` path so an absent sibling is reported as UNRESOLVED rather than degraded into a pass. It reads no retired root, its report is `acceptance:NOT RUN` with `conformance_claim:NONE`, and it gates nothing, so the hits are evidence of the opposite of stale consumption'},
 };
 
 function classify(path,hits){
