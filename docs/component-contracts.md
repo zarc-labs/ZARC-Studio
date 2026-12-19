@@ -24,6 +24,8 @@ Every component belongs to exactly one layer. The layer determines what the comp
 | diagnostics | neutral | nothing | refused |
 | test | node | all layers | permitted |
 
+`architecture/boundaries.json` is the enforced authority for layer classification (§4.1, rule 1). Two layers in the table above are no longer declared in it: `app` and `legacy` were retired in commit `122205d0` ("Retire previous frontend applications and legacy tree"), and the manifest contains neither. Three layers the manifest does declare are not enumerated here: `studio`, `collaboration` and `contracts`. The table is therefore a subset of the enforced layer set, and where it disagrees with the manifest, the manifest governs.
+
 ### 1.2 Component Categories
 
 Components are classified by reuse decision in `architecture/reuse-catalog.json`:
@@ -47,15 +49,15 @@ Components are classified by reuse decision in `architecture/reuse-catalog.json`
 | `requirements` | domain | reuse | `requirements/artifact-signature.mjs`, `requirements/draft-model.mjs`, `requirements/reqif.mjs`, `requirements/trace-model.mjs` | Draft and exchange models |
 | `safety-project` | domain | reuse | `lab/safety-project.mjs` | Offline safety project records |
 | `presentation` | view | adapter | `lab/architecture-viewport.mjs`, `lab/instruments.mjs`, `lab/renderer.mjs` | Presentation adapters at view boundary |
-| `browser-composition` | app | adapter | `lab/app.mjs`, `lab/architecture-studio.mjs`, `lab/measurement-entry.mjs`, `lab/measurement-studio.mjs`, `lab/replay.mjs`, `lab/source-studio.mjs`, `lab/topology-studio.mjs`, `lab/workspace.mjs`, `requirements/draft-store.mjs`, `requirements/explorer.mjs` | Entry points; do not duplicate domain rules |
+| `browser-composition` | app | adapter | **Retired — none of the listed paths exist.** Formerly `lab/app.mjs`, `lab/architecture-studio.mjs`, `lab/measurement-entry.mjs`, `lab/measurement-studio.mjs`, `lab/replay.mjs`, `lab/source-studio.mjs`, `lab/topology-studio.mjs`, `lab/workspace.mjs` and `requirements/explorer.mjs`, all removed in `122205d0`. `app` is no longer declared in `architecture/boundaries.json`; the current browser composition root is `studio/app.mjs`, loaded by `index.html`. `requirements/draft-store.mjs` still exists, but the manifest classifies it under `ui`, not `requirements`. | Entry points; do not duplicate domain rules |
 | `host-client` | ui | adapter | `ui/runtime-client.mjs` | Same-origin client adapter; host is authority. Planned, not yet implemented: `ui/shell.mjs`, `ui/commands.mjs`, `ui/panels.mjs`, `ui/themes.mjs` |
 | `cli` | cli | adapter | `cli/main.mjs`, `cli/workspace.mjs` | CLI entry points reusing domain functions |
 | `native-host` | desktop | adapter | `desktop/ipc.mjs`, `desktop/main.mjs` | Native operations behind host contracts. Planned, not yet implemented: `desktop/protocol.mjs` |
 | `runtime` | runtime | adapter | `runtime/bridge.mjs` | Upstream provider bridge |
-| `diagnostics` | diagnostics | adapter | `diagnostics/app.mjs`, `diagnostics/lifecycle.mjs`, `diagnostics/review.mjs`, `diagnostics/view.mjs`, `diagnostics/virtual-ecu.mjs` | Offline diagnostics boundary |
+| `diagnostics` | diagnostics | adapter | `diagnostics/lifecycle.mjs`, `diagnostics/review.mjs`, `diagnostics/view.mjs`, `diagnostics/virtual-ecu.mjs`. **Retired:** `diagnostics/app.mjs` was removed in `122205d0` and does not exist; the manifest declares this layer by the pattern `diagnostics/*.mjs` rather than by enumeration. | Offline diagnostics boundary |
 | `project-storage` | services | reuse | `services/storage.mjs` | Bounded local project store. Planned, not yet implemented: `services/workspace.mjs`, `services/project-session.mjs` |
 | `declarative-extension-sdk-v1` | domain | adapter | `lab/extension-sdk-v1.mjs` | Bounded declarative discovery |
-| `legacy-demo` | legacy | retain-only | `src/app.mjs`, `src/domain.mjs` | Frozen historical demonstration |
+| `legacy-demo` | legacy | retain-only | **Retired — neither path exists and `src/` is not present in the tree.** `src/app.mjs` and `src/domain.mjs` were removed in `122205d0`, and `legacy` is no longer declared in `architecture/boundaries.json`. | Frozen historical demonstration |
 
 ## 2. Data Flow Contracts Between Layers
 
@@ -165,7 +167,7 @@ An edge from file A to file B is legal if and only if:
 - `services` → `core`, `domain` (storage uses domain validators)
 - `runtime` → `core` only (bridge uses contracts, never domain)
 - `ui` → `core`, `domain` (shell uses contracts, never services or view)
-- `legacy` → nothing (frozen, isolated)
+- `legacy` → nothing (frozen, isolated) — **retired**: `legacy` is no longer declared in `architecture/boundaries.json` as of `122205d0`
 - `diagnostics` → nothing (self-contained, offline)
 
 ## 5. Compatibility Policy
