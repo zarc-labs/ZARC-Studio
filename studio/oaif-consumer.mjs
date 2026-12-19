@@ -12,6 +12,16 @@
 // absent artifact or an unreadable artifact is reported as an explicit skip
 // reason, and a malformed artifact is reported as a refusal. Neither case is
 // ever reported as an empty success.
+//
+// Pin resolution. A host may inject the frozen 2.0.0 candidate pin as data
+// (`pin`) together with `requirePinned`. The pin lives at CANDIDATE_PIN_DOCUMENT
+// and is produced by the candidate engine work (zarc-labs/ZARC-Studio pull
+// request 813); it is NOT on pre-main, so an absent pin is a named state and is
+// never an import error and never a silent pass. This module never imports the
+// engine — it reads the pin as an injected mapping only. With `requirePinned`,
+// bytes that no pin row certifies can never be reported as `consumed`: they land
+// in the distinct `unresolved` status, which is how a sibling checkout is kept
+// down to an unverified cache instead of becoming an ambient authority.
 
 export const CONSUMPTION_SCHEMA = 'studio.oaif-draft-consumption/1';
 export const SOURCE_AUTHORITY = 'zarc-labs/OAIF';
@@ -38,6 +48,92 @@ export const LAYOUT_PINNED = 'ROOT_PRESENT_AT_PINNED_CANDIDATE';
 export const RETIRED_LAYOUT_ROOTS = Object.freeze([
  'api', 'candidates', 'conformance', 'docs', 'generators', 'idl', 'metamodel', 'registry', 'specifications', 'test-vectors',
 ]);
+
+/* Candidate pin surface. Referenced by path as data, never imported. */
+export const CANDIDATE_PIN_DOCUMENT = 'docs/oaif-2.0.0-candidate-pin.json';
+export const CANDIDATE_PIN_SCHEMA = 'zarc-studio.oaif200-candidate-pin/1';
+export const PIN_RESOLUTION_SCHEMA = 'studio.oaif-consumer-pin-resolution/1';
+/** Distinct per-artifact outcome when a host demanded a pinned resolution. */
+export const UNRESOLVED_ARTIFACT_STATUS = 'unresolved';
+
+/** Pin document states. Every non-ready state names itself; none is silent. */
+export const PIN_STATE = Object.freeze({
+ READY: 'PIN_READY',
+ ABSENT: 'UNRESOLVED_PIN_ABSENT',
+ INCOMPLETE: 'UNRESOLVED_PIN_INCOMPLETE',
+ SCHEMA: 'UNRESOLVED_PIN_SCHEMA',
+});
+
+/** Per-artifact pin outcomes. A cache row and a pin row never share a token. */
+export const PIN_RESOLUTION = Object.freeze({
+ VERIFIED: 'PINNED_VERIFIED',
+ CACHE_MISMATCH: 'CACHE_DIGEST_MISMATCH',
+ PATH_ABSENT: 'PIN_PATH_ABSENT',
+ NO_PIN: 'UNRESOLVED_NO_PIN',
+ NO_CRYPTO: 'UNVERIFIED_NO_CRYPTO',
+});
+
+/**
+ * Normalise an injected candidate pin into rows keyed by vendored path.
+ * Shape only; no upstream authority is inferred from a well-formed document.
+ * @param {object|null} pin the parsed CANDIDATE_PIN_DOCUMENT, or nothing
+ * @returns {object} a frozen resolution record carrying a named state
+ */
+export function resolveCandidatePin(pin) {
+ const base = Object.freeze({
+  schema: PIN_RESOLUTION_SCHEMA, document: CANDIDATE_PIN_DOCUMENT,
+  commit: null, candidate_version: null, file_count: 0, rows: Object.freeze({}),
+ });
+ if (pin === null || pin === undefined) {
+  return Object.freeze({ ...base, state: PIN_STATE.ABSENT, available: false, reason: 'no candidate pin was supplied' });
+ }
+ if (!plain(pin)) {
+  return Object.freeze({ ...base, state: PIN_STATE.INCOMPLETE, available: false, reason: 'candidate pin mapping refused' });
+ }
+ if (pin.schema !== CANDIDATE_PIN_SCHEMA) {
+  return Object.freeze({ ...base, state: PIN_STATE.SCHEMA, available: false, reason: 'unexpected candidate pin schema' });
+ }
+ const files = Array.isArray(pin.files) ? pin.files : [];
+ const commit = hex(pin.commit, 20) ? pin.commit : null;
+ const version = typeof pin.candidate_version === 'string' && pin.candidate_version.length <= 32 ? pin.candidate_version : null;
+ if (!commit || !files.length) {
+  return Object.freeze({
+   ...base, state: PIN_STATE.INCOMPLETE, available: false,
+   reason: commit ? 'candidate pin carries no rows' : 'candidate pin records no 40-hex commit',
+  });
+ }
+ const rows = {};
+ for (const row of files) {
+  if (!plain(row) || typeof row.path !== 'string' || !hex(row.sha256, 32)) continue;
+  rows[row.path] = Object.freeze({ sha256: row.sha256, bytes: uint(row.bytes) ? row.bytes : null });
+ }
+ return Object.freeze({
+  ...base, state: PIN_STATE.READY, available: true, reason: null,
+  commit, candidate_version: version, file_count: files.length, rows: Object.freeze(rows),
+ });
+}
+
+/**
+ * Certify one artifact's bytes against the pin. A missing pin, a path the pin
+ * does not carry, an unavailable digest and a differing digest are four
+ * different named outcomes; none of them reads as a match.
+ */
+export function resolveArtifactPin(resolution, path, digest) {
+ if (!resolution || !resolution.available) {
+  return Object.freeze({ status: PIN_RESOLUTION.NO_PIN, verified: false, expected_sha256: null, actual_sha256: null, reason: resolution?.reason ?? 'no candidate pin was supplied' });
+ }
+ const row = Object.hasOwn(resolution.rows, path) ? resolution.rows[path] : null;
+ if (!row) {
+  return Object.freeze({ status: PIN_RESOLUTION.PATH_ABSENT, verified: false, expected_sha256: null, actual_sha256: null, reason: 'no candidate pin row for this path' });
+ }
+ if (typeof digest !== 'string' || !hex(digest, 32)) {
+  return Object.freeze({ status: PIN_RESOLUTION.NO_CRYPTO, verified: false, expected_sha256: row.sha256, actual_sha256: null, reason: 'SHA-256 unavailable' });
+ }
+ if (digest !== row.sha256) {
+  return Object.freeze({ status: PIN_RESOLUTION.CACHE_MISMATCH, verified: false, expected_sha256: row.sha256, actual_sha256: digest, reason: 'cache digest differs from pinned row digest' });
+ }
+ return Object.freeze({ status: PIN_RESOLUTION.VERIFIED, verified: true, expected_sha256: row.sha256, actual_sha256: digest, reason: null });
+}
 
 /** Truthful layout disposition of one planned artifact path at the pinned candidate. */
 export function candidateArtifactLayout(candidatePath) {
@@ -450,13 +546,19 @@ async function digestOf(bytes) {
  * `read` receives a repository-relative OAIF artifact path and returns
  * `{status:'available', text}` or `{status:'unavailable', reason}`. It is
  * never given authority to write, and this module never opens a file itself.
+ *
+ * `pin` is an optional candidate pin mapping (see CANDIDATE_PIN_DOCUMENT). With
+ * `requirePinned` an artifact whose bytes no pin row certifies is reported as
+ * `unresolved` instead of `consumed`, so an ambient sibling checkout stays a
+ * cache and can never read as verified coverage.
  */
-export function createOaifConsumer({ read } = {}) {
+export function createOaifConsumer({ read, pin = null, requirePinned = false } = {}) {
  if (typeof read !== 'function') throw new TypeError('a read-only artifact reader is required');
  return Object.freeze({
   schema: CONSUMPTION_SCHEMA,
   plan: CONSUMPTION_AREAS,
   async consume() {
+   const resolution = resolveCandidatePin(pin);
    const areas = [];
    for (const area of CONSUMPTION_AREAS) {
     const artifacts = [];
@@ -480,6 +582,15 @@ export function createOaifConsumer({ read } = {}) {
       skip('artifact is outside the ' + MAX_ARTIFACT_BYTES + ' byte read bound');
       continue;
      }
+     const digest = await digestOf(bytes);
+     const pinned = resolveArtifactPin(resolution, spec.path, digest);
+     if (requirePinned && !pinned.verified) {
+      artifacts.push({
+       path: spec.path, projection: spec.projection, layout, status: UNRESOLVED_ARTIFACT_STATUS,
+       reason: 'pinned resolution required: ' + pinned.status, resolution: pinned,
+      });
+      continue;
+     }
      let document;
      try {
       document = JSON.parse(result.text);
@@ -496,15 +607,18 @@ export function createOaifConsumer({ read } = {}) {
      }
      artifacts.push({
       path: spec.path, projection: spec.projection, layout, status: 'consumed',
-      digest: await digestOf(bytes), row_count: rows.length,
+      digest, resolution: pinned, row_count: rows.length,
       truncated: rows.length > MAX_ROWS, rows: rows.slice(0, MAX_ROWS),
      });
     }
     const consumed = artifacts.filter(artifact => artifact.status === 'consumed').length;
+    const unresolved = artifacts.filter(artifact => artifact.status === UNRESOLVED_ARTIFACT_STATUS).length;
     areas.push(Object.freeze({
      area: area.area, note: area.note,
-     status: consumed > 0 ? 'consumed' : 'skipped',
-     reason: consumed > 0 ? null : [...new Set(artifacts.map(artifact => artifact.reason))].join(' | '),
+     status: unresolved > 0 ? UNRESOLVED_ARTIFACT_STATUS : consumed > 0 ? 'consumed' : 'skipped',
+     reason: unresolved > 0
+      ? [...new Set(artifacts.filter(artifact => artifact.status === UNRESOLVED_ARTIFACT_STATUS).map(artifact => artifact.reason))].join(' | ')
+      : consumed > 0 ? null : [...new Set(artifacts.map(artifact => artifact.reason))].join(' | '),
      artifacts: Object.freeze(artifacts),
     }));
    }
@@ -530,6 +644,20 @@ export function createOaifConsumer({ read } = {}) {
      consumer_cutover: CONSUMER_CUTOVER,
      normative_admission: 'NOT_APPROVED',
     }),
+    /* The pin this run resolved against, or the named state that says it could not.
+       `UNRESOLVED_PIN_ABSENT` is the expected state on pre-main: the candidate pin
+       document ships with the unmerged candidate engine work. */
+    candidate_pin: Object.freeze({
+     document: CANDIDATE_PIN_DOCUMENT,
+     resolution_schema: PIN_RESOLUTION_SCHEMA,
+     state: resolution.state,
+     available: resolution.available,
+     reason: resolution.reason,
+     commit: resolution.commit,
+     candidate_version: resolution.candidate_version,
+     pin_row_count: resolution.file_count,
+     pinned_resolution_required: requirePinned === true,
+    }),
     candidate_layout: Object.freeze({
      disposition: retired.length ? RETIRED_LAYOUT_DISPOSITION : OPEN_LAYOUT_DISPOSITION,
      retired_artifacts: retired.length,
@@ -542,10 +670,13 @@ export function createOaifConsumer({ read } = {}) {
      areas: areas.length,
      areas_consumed: areas.filter(area => area.status === 'consumed').length,
      areas_skipped: areas.filter(area => area.status === 'skipped').length,
+     areas_unresolved: areas.filter(area => area.status === UNRESOLVED_ARTIFACT_STATUS).length,
      artifacts: artifacts.length,
      artifacts_consumed: artifacts.filter(artifact => artifact.status === 'consumed').length,
      artifacts_skipped: artifacts.filter(artifact => artifact.status === 'skipped').length,
      artifacts_refused: artifacts.filter(artifact => artifact.status === 'refused').length,
+     artifacts_unresolved: artifacts.filter(artifact => artifact.status === UNRESOLVED_ARTIFACT_STATUS).length,
+     artifacts_pinned_verified: artifacts.filter(artifact => artifact.resolution?.verified === true).length,
      rows: artifacts.reduce((total, artifact) => total + (artifact.row_count ?? 0), 0),
     }),
    });

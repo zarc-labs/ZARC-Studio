@@ -3,11 +3,22 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONSUMPTION_AREAS } from '../studio/oaif-consumer.mjs';
+import {
+ CANDIDATE_PIN_DOCUMENT,
+ CANDIDATE_PIN_SCHEMA,
+ CONSUMPTION_AREAS,
+ PIN_RESOLUTION,
+ PIN_STATE,
+ UNRESOLVED_ARTIFACT_STATUS,
+ createOaifConsumer,
+ resolveArtifactPin,
+ resolveCandidatePin,
+} from '../studio/oaif-consumer.mjs';
 import {
  DEFAULT_ROOT_SPECIFIER,
  ROOT_ENVIRONMENT_VARIABLE,
@@ -190,4 +201,107 @@ test('the command line report is reproducible and never fails on a missing check
  const rejected = spawnSync(process.execPath, ['tools/oaif-consume.mjs', 'unexpected'], { cwd: REPOSITORY_ROOT, encoding: 'utf8', env: { ...process.env } });
  assert.notEqual(rejected.status, 0);
  assert.match(rejected.stderr, /usage: node tools\/oaif-consume\.mjs/);
+});
+
+/* --- pinned-candidate consumption -------------------------------------------------
+   The candidate pin document ships with the unmerged candidate engine work
+   (zarc-labs/ZARC-Studio pull request 813, feat/oaif-200-candidate-consumer), so on
+   pre-main it is absent. Both branches below assert something: the absent branch
+   names the dependency, and the present branch measures the vendored set. Neither
+   branch can read as a pass without running. */
+test('the command line report names the candidate pin state and never degrades silently', () => {
+ const result = spawnSync(process.execPath, ['tools/oaif-consume.mjs'], {
+  cwd: REPOSITORY_ROOT, encoding: 'utf8', env: { ...process.env, OAIF_STUDIO_ROOT: join(scratch(), 'absent') },
+ });
+ assert.equal(result.status, 0, result.stderr);
+ const out = JSON.parse(result.stdout);
+ assert.equal(out.candidate_pin.document, CANDIDATE_PIN_DOCUMENT);
+ assert.equal(out.candidate_pin.document, 'docs/oaif-2.0.0-candidate-pin.json');
+ assert.equal(out.cache.role, 'CACHE_ONLY');
+ assert.equal(out.cache.digest_gated, true);
+ assert.equal(out.cache.available, false);
+ assert.equal(out.report.scope, 'READ_ONLY_CONSUMPTION');
+ assert.equal(out.report.normative_admission, false);
+ assert.equal(out.report.acceptance, 'NOT RUN');
+ assert.equal(out.report.contract_approval, 'PENDING');
+ assert.equal(out.report.candidate_pin.pinned_resolution_required, true);
+ // An absent sibling checkout is still an absent checkout: it is skipped with the
+ // reason it was given, and nothing at all is certified by a pin.
+ assert.equal(out.report.totals.artifacts_skipped, PLAN_ARTIFACTS);
+ assert.equal(out.report.totals.artifacts_consumed, 0);
+ assert.equal(out.report.totals.artifacts_pinned_verified, 0);
+ if (out.candidate_pin.state === 'UNRESOLVED_PIN_ABSENT') {
+  assert.match(out.candidate_pin.reason, /pull request 813/);
+  assert.match(out.candidate_pin.reason, /docs\/oaif-2\.0\.0-candidate-pin\.json/);
+  assert.equal(out.vendored_verification.state, 'NOT_VERIFIED_NO_PIN');
+  assert.equal(out.vendored_verification.ok, false);
+  assert.equal(out.report.candidate_pin.state, PIN_STATE.ABSENT);
+  assert.equal(out.report.candidate_pin.available, false);
+  assert.equal(out.report.candidate_pin.pin_row_count, 0);
+ } else {
+  // Positive control for the branch above: a landed pin loads, and its vendored set
+  // is measured per file with every row accounted for. An empty or unaccounted set
+  // is not ok, so this cannot pass by checking nothing.
+  assert.equal(out.candidate_pin.state, 'LOADED');
+  assert.equal(out.candidate_pin.reason, null);
+  assert.ok(out.vendored_verification.file_count > 0);
+  assert.equal(out.vendored_verification.accounted, true);
+  assert.equal(Object.values(out.vendored_verification.counts).reduce((total, value) => total + value, 0), out.vendored_verification.file_count);
+  assert.equal(out.report.candidate_pin.state, PIN_STATE.READY);
+  assert.equal(out.report.candidate_pin.available, true);
+  assert.match(out.report.candidate_pin.commit, /^[0-9a-f]{40}$/);
+ }
+});
+
+test('the sibling checkout is a digest-gated cache and never an authority', async () => {
+ const root = scratch();
+ const certified = '{"a":1}';
+ const drifted = '{"b":2}';
+ mkdirSync(join(root, 'registry'), { recursive: true });
+ mkdirSync(join(root, 'test-vectors'), { recursive: true });
+ writeFileSync(join(root, 'registry', 'draft-interfaces.json'), certified, 'utf8');
+ writeFileSync(join(root, 'test-vectors', 'draft-observation-v1.json'), drifted, 'utf8');
+ const read = createSiblingReader(root);
+ const digestOf = text => createHash('sha256').update(text, 'utf8').digest('hex');
+ const REGISTRY = 'registry/draft-interfaces.json';
+ const OBSERVATIONS = 'test-vectors/draft-observation-v1.json';
+ const pin = {
+  schema: CANDIDATE_PIN_SCHEMA, commit: '932cdee7d47ff94adbf844ca27daca90bb932a30',
+  candidate_version: '2.0.0', file_count: 2,
+  files: [{ path: REGISTRY, sha256: digestOf(certified), bytes: certified.length },
+   { path: OBSERVATIONS, sha256: 'b'.repeat(64), bytes: drifted.length }],
+ };
+
+ // Positive controls: the first row certifies the bytes the cache actually holds and
+ // the second names a digest it does not, so the gate is live in both directions
+ // rather than a condition that happens to evaluate false.
+ assert.equal(resolveArtifactPin(resolveCandidatePin(pin), REGISTRY, digestOf(certified)).status, PIN_RESOLUTION.VERIFIED);
+ assert.equal(resolveArtifactPin(resolveCandidatePin(pin), OBSERVATIONS, digestOf(drifted)).status, PIN_RESOLUTION.CACHE_MISMATCH);
+
+ const report = await createOaifConsumer({ read, pin, requirePinned: true }).consume();
+ assert.equal(report.candidate_pin.available, true);
+ // The certified row's bytes stay certified even though the projection then refuses
+ // the content, and the drifted row is unresolved rather than consumed.
+ assert.equal(report.totals.artifacts_pinned_verified, 1);
+ assert.equal(report.totals.artifacts_consumed, 0);
+ assert.equal(report.totals.artifacts_refused, 1);
+ assert.equal(report.totals.artifacts_unresolved, 1);
+ assert.equal(report.totals.artifacts_skipped, PLAN_ARTIFACTS - 2);
+ const registry = report.areas.find(area => area.area === 'interface-inspection').artifacts[0];
+ assert.equal(registry.resolution.status, PIN_RESOLUTION.VERIFIED);
+ assert.equal(registry.resolution.verified, true);
+ const observations = report.areas[0].artifacts[0];
+ assert.equal(observations.status, UNRESOLVED_ARTIFACT_STATUS);
+ assert.equal(observations.resolution.status, PIN_RESOLUTION.CACHE_MISMATCH);
+ assert.equal(observations.resolution.expected_sha256, 'b'.repeat(64));
+ assert.equal(observations.resolution.actual_sha256, digestOf(drifted));
+ assert.equal(observations.rows, undefined);
+
+ // Without a pin at all the same reader certifies nothing either.
+ const unpinne = await createOaifConsumer({ read, requirePinned: true }).consume();
+ assert.equal(unpinne.candidate_pin.state, PIN_STATE.ABSENT);
+ assert.equal(unpinne.totals.artifacts_consumed, 0);
+ assert.equal(unpinne.totals.artifacts_pinned_verified, 0);
+ assert.equal(unpinne.totals.artifacts_unresolved, 2);
+ assert.equal(unpinne.totals.artifacts_skipped, PLAN_ARTIFACTS - 2);
 });
