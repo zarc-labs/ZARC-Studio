@@ -11,6 +11,7 @@
  * independently of this module. Registries are immutable: every change returns
  * a new frozen registry with a bumped version. */
 import {CODES, expect} from '../core/errors.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {sha256Hex} from './adas-sha256.mjs';
 
 const check = (v, m, code = CODES.INVALID_INPUT) => expect(v, code, m);
@@ -37,12 +38,13 @@ export const SOC_CLASSES = Object.freeze({
 });
 export const PERIPHERAL_CLASSES = Object.freeze(['uart', 'can', 'gpio', 'pwm', 'adc', 'timer', 'ethernet', 'usb', 'i2c', 'spi', 'watchdog']);
 
-/** Deterministic canonical JSON: object keys sorted, arrays keep order. Pins
- * and equality checks compare canonical strings, never key order. */
+/** Deterministic canonical JSON: object members in OAIF `core.md:26` order
+ * (Unicode code point), arrays keep order. Pins and equality checks compare
+ * canonical strings, never key order. */
 export function canonicalJson(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
-  return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+  return '{' + sortedMemberNames(value).map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
 }
 
 function normalizeRegion(region, seenNames) {

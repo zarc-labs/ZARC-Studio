@@ -53,6 +53,19 @@ number, which would rot on the next landing.
 
 ### Changed
 
+- Canonical JSON member ordering now follows Unicode **code point** rather than UTF-16 code unit,
+  per OAIF 2.0.0 `specification/core.md:26`, at thirteen digest-bearing sites across twelve
+  production and test modules. The ordering lives in one new environment-neutral module,
+  `core/canonical-order.mjs`, placed in a layer that imports nothing so it cannot form a cycle or
+  become a second canonical model: it orders members and carries no serializer, no escaping policy
+  and no digest. `contracts/schema-subset.mjs` is the one site left on code-unit order and is exempted
+  by name, because `contracts/` is an owner-gated surface and its output feeds no digest in this tree.
+  Measured: no pinned Studio digest moved - no tracked JSON document has a key set that separates the
+  two orders, so the migration is a latent-divergence fix and not a re-baselining. The inventory, the
+  two-suite falsifiability guard, the revert measurement and the remaining owner decision are in
+  `docs/governance/oaif-200-canonical-order-2026-12-19.md`, which also carries the dated correction to
+  the residual this closes.
+
 - The pilot's reachability invariant now excludes that caller **by name** instead of leaving it
   undeclared, and in exchange asserts its ceiling: the exempted file must exist, must not be
   `workflow_call`-callable, must stay dispatch-only, must keep `permissions:` exactly

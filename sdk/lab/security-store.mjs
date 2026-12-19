@@ -10,6 +10,8 @@
    Plaintext is never recorded: event adapters receive names and metadata only,
    and the shared redaction policy applies to every recorded detail. */
 
+import {sortedMemberNames} from '../core/canonical-order.mjs';
+
 const MAX_CONFIGS = 64;
 const MAX_SECRETS = 256;
 const MAX_CONFIG_BYTES = 65536;
@@ -43,12 +45,13 @@ const fromB64 = value => {
   return Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
 };
 
-// Canonical JSON: object keys sorted at every depth, no whitespace. Two
-// structurally equal configurations always canonicalise byte-identically.
+// Canonical JSON: object members in OAIF `core.md:26` order (Unicode code point)
+// at every depth, no whitespace. Two structurally equal configurations always
+// canonicalise byte-identically, and the HMAC below is taken over those bytes.
 function canonical(value) {
   const walk = v => {
     if (Array.isArray(v)) return v.map(walk);
-    if (plain(v)) return Object.keys(v).sort().map(k => [k, walk(v[k])]);
+    if (plain(v)) return sortedMemberNames(v).map(k => [k, walk(v[k])]);
     assert(typeof v !== 'function' && typeof v !== 'undefined', 'Non-serialisable configuration value');
     return v;
   };

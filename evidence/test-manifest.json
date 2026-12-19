@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 468,
- "testCount": 3146,
+ "suiteCount": 469,
+ "testCount": 3154,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3281,6 +3281,21 @@
    ]
   },
   {
+   "file": "tests/oaif200-canonical-order.test.mjs",
+   "bytes": 15793,
+   "sha256": "23de2413c75af71d009e4cc77e881f7e8c3a224a7048add37629805d002552cf",
+   "titles": [
+    "the published C-02 key pair genuinely separates the two orders",
+    "migrated Studio canonicalisers reproduce vector C-02 and refuse its code-unit negative",
+    "the migration left the rest of the canonical class intact (C-03, C-04, C-06)",
+    "the digest covers the compact bytes without the file final LF (vector C-05)",
+    "the shared comparator and the independent rule implementation agree",
+    "sortedMemberNames is a pure code-point order and leaves the source object alone",
+    "no canonicaliser outside the named owner-gated exemption orders members by code unit",
+    "the exempted site feeds no digest in this tree"
+   ]
+  },
+  {
    "file": "tests/oaif200-stale-reference.test.mjs",
    "bytes": 17173,
    "sha256": "3c00bd1ed729b554e2e9697a634b137a22c6c09234bc285c0c42dc13a5fe46cd",
@@ -4061,8 +4076,8 @@
   },
   {
    "file": "tests/runtime-observation.test.mjs",
-   "bytes": 39319,
-   "sha256": "be4f828cf827f8444e2e216f384a6d2e486352f05cbb92804c19e7d606eb2caa",
+   "bytes": 39381,
+   "sha256": "963419c1d8dc94203a00a2ed791e12e9b0063e83a23860e71405e198ec56a211",
    "titles": [
     "missing report never presents zero as measurement",
     "completed report preserves host-only counter semantics and timing domain",
@@ -6388,8 +6403,8 @@
   },
   {
    "file": "tests/zarc-oaif-200-vectors.test.mjs",
-   "bytes": 52491,
-   "sha256": "477c8d80ae4ebc76d8c010499aa8757ff25a6d739ba34d91721ca1f97b9a34ec",
+   "bytes": 55091,
+   "sha256": "3dbcf291e2c08955a39e619b4186aa0a9295fa2df10fe992aad506aa7d289293",
    "titles": [
     "the shared vector set in Studio is byte-identical to the steward publication",
     "the copy declares the frozen candidate authority the reference pin already gates",
@@ -6401,7 +6416,7 @@
     "the strict reader refuses all eight refusal vectors under the clause that forbids them",
     "the strict reader admits the in-range boundary beside the refusals, and nothing else",
     "live control: JSON.parse cannot enforce the read clause and the code-unit comparator reproduces the published negative",
-    "the pre-existing code-unit canonicalisers stay a named residual and are not silently migrated",
+    "the canonicaliser inventory is migrated to code-point order, with one named owner-gated exception",
     "Studio accepts every published projection and reproduces its structural verdict in full",
     "the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked",
     "the gate vector agrees with Studio record, labelled AGREEMENT_NOT_INDEPENDENT",
