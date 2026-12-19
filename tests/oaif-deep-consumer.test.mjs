@@ -1,120 +1,343 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-// Extended OAIF draft consumption tests (mission §26). Fixtures mirror the
-// shapes the OAIF repository genuinely publishes (verified against the
-// sibling checkout); every result is REVIEW_ONLY / NON-NORMATIVE because OAIF
-// draft contract approval is PENDING. A gated real-checkout test runs only
-// when a sibling OAIF checkout is resolvable.
-import {test} from 'node:test';
+// Extended OAIF 2.0.0 candidate consumption tests (mission §26 areas).
+//
+// NOTHING HERE LEAVES THE REPOSITORY
+// Every byte is a Studio-tracked file under examples/oaif-2.0.0/, vendored from
+// zarc-labs/OAIF 932cdee7d47ff94adbf844ca27daca90bb932a30 by
+// tools/oaif200-pin.mjs. The previous version of this suite read a sibling
+// checkout through the sibling-root inspector and gated its area-count
+// assertion on that directory existing, which made the result machine-dependent:
+// it passed on a developer machine that happened to hold the clone and reported
+// zero elsewhere. That dependency is gone, and the last test asserts it stays
+// gone: no sibling checkout path, no ambient upstream root, no skip of any kind.
+//
+// WHY THE FAILURES ARE TESTED TOO
+// A suite that only ever sees success proves nothing about the accounting. The
+// falsification tests here delete a vendored file from a temporary copy, flip a
+// byte, truncate a byte and rewrite a declared state, and require the consumer
+// to name the artifact that moved. A plan that could not fail this way could not
+// be trusted to pass either.
+//
+// Every result is REVIEW_ONLY / NON-NORMATIVE: the candidate is
+// CANDIDATE_NOT_AUTHORIZED, normative admission is NOT_APPROVED upstream and
+// false here, and nothing in this file asserts approval, cutover, conformance,
+// qualification or release readiness.
+import {test, after} from 'node:test';
 import assert from 'node:assert/strict';
-import {stat} from 'node:fs/promises';
-import {dirname,isAbsolute,relative,resolve} from 'node:path';
+import {cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createOaifDeepConsumer,EXTENDED_CONSUMPTION_AREAS,DEEP_SCHEMA,CONTRACT_APPROVAL} from '../services/oaif-deep-consumer.mjs';
-import {inspectOaifRoot} from '../tools/oaif-consumer-source.mjs';
-import {compareRevisions,analyzeContractPair,COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
+import {
+ createOaifDeepConsumer,
+ EXTENDED_CONSUMPTION_AREAS,
+ DEEP_SCHEMA,
+ CONTRACT_APPROVAL,
+ CANDIDATE_REVISION,
+ CANDIDATE_STATE,
+ CANDIDATE_STATUS,
+ VENDORED_ROOT,
+ PIN_RECORD,
+ MAX_ROWS,
+} from '../services/oaif-deep-consumer.mjs';
+import {createVendoredReader, inspectVendoredRoot,
+ VENDORED_ROOT as TOOL_VENDORED_ROOT, PIN_RECORD as TOOL_PIN_RECORD,
+ CANDIDATE_REVISION as TOOL_CANDIDATE_REVISION} from '../tools/oaif-consumer-source.mjs';
+import {verifyPinnedSet} from '../core/oaif200-pins.mjs';
+import {canonicalBytes, digestBytes} from '../core/oaif200-canonical.mjs';
+import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
+import {compareRevisions, analyzeContractPair, COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
 
-const side=revisions=>({contract:'draft.oaif.observation-envelope/1',revisions:revisions.map(revision=>({revision,digest:'a'.repeat(64),representations:['parsed-json'],offered:[],required:[]}))});
+const REPOSITORY_ROOT=resolve(fileURLToPath(new URL('.',import.meta.url)),'..');
+const trackedPath=relative=>fileURLToPath(new URL('../'+relative,import.meta.url));
+const pin=JSON.parse(readFileSync(trackedPath(PIN_RECORD),'utf8'));
+const index=JSON.parse(readFileSync(trackedPath(VENDORED_ROOT+'/index.json'),'utf8'));
+const webcrypto=globalThis.crypto;
+const sha256Hex=async bytes=>Buffer.from(await webcrypto.subtle.digest('SHA-256',new Uint8Array(bytes))).toString('hex');
 
-// Fixture documents mirror the declared shapes of the real OAIF artifacts.
-const fixtures=()=>{
- const idl=name=>({['idl/'+name+'.json']:{format:'oaif.'+name+'/1',status:'REVIEW_ONLY',normative_admission:false,types:[{id:'flag',kind:'boolean'}]}});
- const idlNames=['draft-capability-model-v1','draft-common-outcome-model-v1','draft-dependency-model-v1','draft-floating-point-model-v1','draft-namespace-model-v1','draft-observation-envelope-v1','draft-observation-provenance-v1','draft-physical-quantity-model-v1','draft-portable-type-model-v1','draft-portable-type-model-v2','draft-versioning-policy-v1'];
- return Object.assign({},
-  ...idlNames.map(idl),
-  {
-   'test-vectors/draft-portable-type-model-v1.json':{format:'oaif.portable-type-vectors/1',status:'REVIEW_ONLY',vectors:[{id:'boolean-true',type:'flag',value:true,expected:true}]},
-   'test-vectors/draft-structured-type-model-v2.json':{format:'oaif.structured-type-vectors/1',status:'REVIEW_ONLY',values:[{id:'text-empty',type:'label',value:'',expected:true}],serialization:[{id:'frame-order',type:'frame',value:{},canonical:'{}'}],rejected:[{id:'duplicate',type:'frame',raw:'{}'}]},
-   'test-vectors/draft-numeric-v1.json':{contract:'draft.oaif.numeric-scaling/1',revision:'1.0.0',status:'REVIEW_ONLY',vectors:[{id:'zero',operation:'scale',args:[0,1,1],status:'OK',value:0}]},
-   'test-vectors/draft-binary32-v1.json':{contract:'draft.oaif.binary32-conversion/1',revision:'1.0.0',status:'REVIEW_ONLY',vectors:[{id:'zero',bits:0,status:'OK',value:0}]},
-   'test-vectors/draft-envelope-json-v1.json':{contract:'draft.oaif.envelope-json/1',revision:'1.0.0',status:'REVIEW_ONLY',vectors:[{id:'valid',record:{contract:'draft.oaif.observation-envelope/1'},canonical:'{}'}],rejected:['bad']},
-   'test-vectors/d04-epoch-stream-v1.json':{contract:'draft.oaif.observation-stream/1',revision:'1.0.0',status:'REVIEW_ONLY',normative_admission:false,vectors:[{id:'valid-single',expected:{status:'ACCEPTED',record_count:1},document:{contract:'draft.oaif.observation-stream/1',producer:'lab.producer',stream:'stream.a',records:[{}]}}]},
-   'test-vectors/d04-observation-provenance-v1.json':{contract:'draft.oaif.observation-envelope-extension/1',revision:'1.0.0',status:'REVIEW_ONLY',normative_admission:false,vectors:[{id:'valid-minimal',expected:{status:'VALID_ENVELOPE_EXTENSION'},record:{contract:'draft.oaif.observation-envelope-extension/1',producer:'producer.a'}}]},
-   'test-vectors/d06-negotiation-vectors-v1.json':{format:'oaif.d06-negotiation-vectors/1',status:'REVIEW_ONLY',normative_admission:false,
-    negotiation_vectors:[{id:'compatible-cross-profile',provider:{profile:{id:'alpha.telemetry',revision:'1.0.0'},offers:['sampling']},consumer:{profile:{id:'beta.controller',revision:'2.1.0'},needs:[{id:'sampling'}],representations:['parsed-json'],budget:{memory_bytes:8192}},expected:{status:'OK',selected:[{id:'sampling',version:'1.0.0',representations:['parsed-json']}],closure:['alpha.telemetry@1.0.0','beta.controller@2.1.0']}}],
-    selection_vectors:[{id:'selection-expands',profile:{id:'alpha.telemetry',revision:'1.0.0'},requested:['filtering'],expected:{status:'OK',selected:[{id:'filtering'}]}}],
-    composition_vectors:[{id:'composition-transitive',refs:[{id:'beta.controller',revision:'2.1.0'}],expected:{status:'OK',closure:['alpha.telemetry@1.0.0','beta.controller@2.1.0']}}]},
-   'test-vectors/draft-negotiated-admission-v1.json':{contract:'draft.oaif.negotiated-admission/1',revision:'1.0.0',status:'REVIEW_ONLY',digest:'a'.repeat(64),vectors:[{id:'exact',left:side(['1.0.0']),right:side(['1.0.0']),expected:'OK'}]},
-   'test-vectors/draft-dependency-model-v1.json':{format:'oaif.dependency-vectors/1',status:'REVIEW_ONLY',vectors:[{id:'highest-exact',roots:[{contract:'app',revisions:['1.0.0'],features:[]}],expected:{status:'OK',selection:[['core','2.0.0','json',[],[]]]}}]},
-   'test-vectors/draft-floating-point-model-v1.json':{format:'oaif.floating-point-vectors/1',status:'REVIEW_ONLY',vectors:[{id:'half-pos-zero',operation:'inspect',args:['binary16','0000'],expected:{status:'OK',kind:'zero',negative:false}}]},
-   'test-vectors/draft-physical-quantity-model-v1.json':{format:'oaif.physical-quantity-vectors/1',status:'REVIEW_ONLY',vectors:[{id:'length-exact',input:{source:'m',target:'cm',availability:'available',value:{numerator:'3',denominator:'2'},output:{kind:'rational'}},expected:{status:'OK',value:{numerator:'150',denominator:'1'}}}]},
-   'test-vectors/draft-semantic-integration-v1.json':{format:'oaif.semantic-integration-vectors/1',status:'REVIEW_ONLY',vectors:[{id:'speed',quantity:{source:'km-per-h',target:'m-per-s',availability:'available',value:{numerator:'90',denominator:'1'},output:{kind:'rational'}},format:'binary32',rounding:'exact',expected:{quantity_status:'OK'}}]},
-   'test-vectors/d05-service-lifecycle-v1.json':{contract:'draft.oaif.d05-governed-communication/1',revision:'1.0.0',status:'REVIEW_ONLY',description:'Fixture governed-communication vectors; synthetic in-memory, no transport or wire protocol.',source_commit:'a'.repeat(40),
-    compatibility:[{id:'compat-same-identity',left:{id:'contract.a',revision:'1.0.0'},right:{id:'contract.a',revision:'1.0.0'},expected:'COMPATIBLE'}],
-    channels:[{id:'session-lifecycle',contract:{id:'contract.a',revision:'1.0.0'},mode:'request-response',steps:[{call:{method:'begin',args:{request_id:'r1',deadline:10}},expected:{status:'OK'}}]}]},
-   'test-vectors/d05-discovery-refusals-v1.json':{contract:'draft.oaif.d05-service-discovery/1',revision:'1.0.0',status:'REVIEW_ONLY',source_commit:'b'.repeat(40),
-    registrations:[{id:'register-ok',row:{service:'svc.a',contract:'contract.a',revision:'1.0.0',available:true,dependencies:[]},rows:[],expected:{status:'REGISTERED'}}],
-    discovery:[{id:'discover-unknown-service',rows:[],query:{service:'svc.a',contract:'contract.a',revision:'1.0.0'},expected:{status:'UNKNOWN_SERVICE'}}],
-    resolution:[{id:'resolve-available',rows:[{service:'svc.a',contract:'contract.a',revision:'1.0.0',available:true,dependencies:[]}],target:{service:'svc.a',contract:'contract.a',revision:'1.0.0'},expected:{status:'AVAILABLE'}}]},
-  });
+/** Raw bytes of one tracked vendored file, exactly as this repository holds them. */
+const vendoredBytes=relative=>readFileSync(trackedPath(relative));
+const pinRowByPath=new Map(pin.files.map(row=>[row.path,row]));
+
+const planArtifacts=EXTENDED_CONSUMPTION_AREAS.flatMap(area=>area.artifacts);
+const planPaths=planArtifacts.map(artifact=>artifact.path);
+const planOriginPaths=planArtifacts.map(artifact=>artifact.originPath);
+const AREA_NAMES=['core-examples','domain-examples','binding-models','binding-wire-formats','values','composition','schemas'];
+
+const consumeVendored=({repositoryRoot=REPOSITORY_ROOT,read}={})=>createOaifDeepConsumer({
+ read:read??createVendoredReader({repositoryRoot})}).consume();
+
+// A reader over an in-memory document map, used only for the accounting shapes
+// (absent, partial, refused) that no real vendored byte can produce.
+const documentReader=documents=>async path=>Object.hasOwn(documents,path)
+ ?{status:'available',text:documents[path]}
+ :{status:'unavailable',kind:'absent',reason:'document map has no entry for '+path};
+
+const temporary=[];
+/** A copy of the tracked tree: deleting a file there stands in for a deleted
+    tracked file without touching this repository. */
+const vendoredCopy=()=>{
+ const root=mkdtempSync(join(tmpdir(),'studio-oaif200-'));
+ temporary.push(root);
+ cpSync(join(REPOSITORY_ROOT,VENDORED_ROOT),join(root,VENDORED_ROOT),{recursive:true});
+ return root;
 };
+after(()=>{for(const directory of temporary)rmSync(directory,{recursive:true,force:true})});
 
-const planPaths=EXTENDED_CONSUMPTION_AREAS.flatMap(area=>area.artifacts.map(artifact=>artifact.path));
-const reader=documents=>async path=>Object.hasOwn(documents,path)
- ?{status:'available',text:JSON.stringify(documents[path])}
- :{status:'unavailable',kind:'absent',reason:'fixture artifact absent: '+path};
-const consume=(documents=fixtures())=>createOaifDeepConsumer({read:reader(documents)}).consume();
-
-test('the extended plan covers the §26 capability areas over draft artifacts only',()=>{
+test('the extended plan covers seven 2.0.0 areas over vendored bytes only',()=>{
  assert.ok(Object.isFrozen(EXTENDED_CONSUMPTION_AREAS));
- const areas=EXTENDED_CONSUMPTION_AREAS.map(area=>area.area);
- assert.deepEqual(areas,['semantic-models','data-type-management','contract-validation','version-negotiation','compatibility-analysis','service-contract-vectors','semantic-integration']);
- assert.equal(new Set(planPaths).size,planPaths.length);
- for(const path of planPaths)assert.ok(Object.hasOwn(fixtures(),path),'missing fixture for '+path);
+ assert.deepEqual(EXTENDED_CONSUMPTION_AREAS.map(area=>area.area),AREA_NAMES);
+ assert.equal(new Set(planPaths).size,planPaths.length,'the plan lists an artifact path twice');
+ assert.equal(new Set(planOriginPaths).size,planOriginPaths.length,'the plan lists an upstream origin path twice');
  for(const area of EXTENDED_CONSUMPTION_AREAS){
   assert.match(area.mission,/^S26-\d\d$/);
+  assert.ok(area.note.length>40&&/not|no |never/.test(area.note),area.area+': a note must state what the area does not establish');
   assert.ok(area.artifacts.length>0);
   for(const artifact of area.artifacts){
+   // Every artifact lives in this repository, under the vendored root, and is a
+   // plain forward-slash repository-relative path.
    assert.match(artifact.path,/^[A-Za-z0-9._/-]+$/);
-   assert.ok(!artifact.path.startsWith('/')&&!artifact.path.split('/').includes('..'));
+   assert.ok(!artifact.path.startsWith('/')&&!artifact.path.split('/').includes('..'),artifact.path+' must stay repository-relative');
+   assert.equal(artifact.path.slice(0,VENDORED_ROOT.length+1),VENDORED_ROOT+'/',artifact.path+' is outside the vendored root');
+   assert.ok(!artifact.originPath.startsWith('/')&&!artifact.originPath.split('/').includes('..'));
+   assert.ok(!artifact.originPath.startsWith(VENDORED_ROOT),artifact.originPath+' must be the upstream path, not the vendored one');
+   assert.ok(['json','yaml'].includes(artifact.encoding),artifact.path+': unknown artifact encoding');
+   assert.equal(artifact.encoding,artifact.originPath.endsWith('.yaml')?'yaml':'json',artifact.path+': encoding disagrees with its extension');
+   assert.ok(Object.isFrozen(area.artifacts)&&Object.isFrozen(artifact),artifact.path+' must not be mutable at run time');
   }
+ }
+ // Nothing in the plan may name the surface this programme retired: those paths
+ // do not exist at the pinned revision, so a plan that named them could only
+ // ever report zero.
+ for(const path of [...planPaths,...planOriginPaths]){
+  assert.ok(!/(^|\/)(idl|test-vectors|draft-)/.test(path),path+' belongs to the retired pre-2.0.0 surface');
  }
 });
 
-test('the extended draft surface is consumed read-only with no admission claim',async()=>{
- const report=await consume();
+test('every planned artifact is a tracked file named by the candidate pin',()=>{
+ // This is the rot guard the retired plan never had: each plan path must appear
+ // in the pin record, at the pinned revision, under both identities.
+ assert.equal(pin.schema,'zarc-studio.oaif200-candidate-pin/1');
+ assert.equal(pin.commit,CANDIDATE_REVISION,'the plan and the pin record name different upstream revisions');
+ assert.equal(pin.candidate_version,'2.0.0');
+ assert.equal(pin.file_count,pin.files.length,'pin file_count disagrees with its rows');
+ assert.equal(pin.vendored_root,VENDORED_ROOT);
+ // The tooling layer repeats these three identities as literals because it may
+ // not import the services layer, so the two declarations are guarded here.
+ assert.equal(TOOL_VENDORED_ROOT,VENDORED_ROOT,'the reader tool and the consumer disagree about the vendored root');
+ assert.equal(TOOL_PIN_RECORD,PIN_RECORD,'the reader tool and the consumer disagree about the pin record');
+ assert.equal(TOOL_CANDIDATE_REVISION,CANDIDATE_REVISION,'the reader tool and the consumer disagree about the pinned revision');
+ assert.equal(index.schema,'zarc-studio.oaif200-vendored-index/1');
+ assert.equal(index.revision,pin.commit,'the vendored index and the pin record disagree');
+ assert.deepEqual(index.files.map(row=>row.path),pin.files.map(row=>row.path),'the vendored index and the pin record cover different file sets');
+ assert.equal(planPaths.length,pin.files.length,'the plan does not cover the pinned set exactly');
+ for(const artifact of planArtifacts){
+  const recorded=pinRowByPath.get(artifact.path);
+  assert.ok(recorded,artifact.path+' is not pinned, so its bytes are unpinned review data');
+  assert.equal(recorded.originPath,artifact.originPath,artifact.path+' pin originPath disagrees with the plan');
+  assert.ok(vendoredBytes(artifact.path).length>0,artifact.path+' is tracked but empty');
+ }
+ // ... and in the other direction: nothing pinned sits unconsumed, so a stale
+ // vendored file cannot quietly accumulate outside a plan that claims the tree.
+ const planned=new Set(planPaths);
+ for(const row of pin.files)assert.ok(planned.has(row.path),row.path+' is pinned but consumed by no area');
+});
+
+test('the pinned bytes of every vendored file reproduce from this repository alone',async()=>{
+ let reproduced=0;
+ for(const row of pin.files){
+  const bytes=vendoredBytes(row.path);
+  assert.equal(bytes.length,row.bytes,row.path+' byte count drifted from the pin');
+  assert.equal(await sha256Hex(bytes),row.sha256,row.path+' SHA-256 drifted from the pin');
+  assert.match(row.gitBlob,/^[a-f0-9]{40}$/,row.path+' gitBlob is malformed');
+  assert.equal(row.path,VENDORED_ROOT+'/'+row.originPath,row.path+' does not mirror its upstream path under the vendored root');
+  reproduced+=1;
+ }
+ assert.equal(reproduced,pin.files.length);
+ const verification=await verifyPinnedSet({index,readFile:relative=>vendoredBytes(relative),crypto:webcrypto});
+ assert.equal(verification.ok,true,'the vendored set does not re-measure clean: '+JSON.stringify(verification.counts));
+ assert.equal(verification.matched,verification.fileCount);
+ assert.equal(verification.fileCount,pin.files.length);
+ assert.equal(verification.counts.DIGEST_MISMATCH,0);
+ assert.equal(verification.counts.BYTE_COUNT_MISMATCH,0);
+ assert.equal(verification.counts.MISSING,0);
+ assert.equal(verification.normative_admission,false);
+ assert.equal(verification.consumer_cutover,'NOT_AUTHORIZED');
+ assert.equal(verification.status,'CANDIDATE_NOT_AUTHORIZED');
+});
+
+test('the vendored 2.0.0 surface is consumed read-only, seven of seven areas',async()=>{
+ const located=await inspectVendoredRoot({repositoryRoot:REPOSITORY_ROOT});
+ assert.equal(located.available,true,'the vendored tree must be present in this repository: '+located.reason);
+ assert.equal(located.source,'vendored');
+ assert.equal(located.specifier,VENDORED_ROOT);
+ const report=await consumeVendored();
  assert.equal(report.schema,DEEP_SCHEMA);
  assert.equal(report.scope,'READ_ONLY_CONSUMPTION');
- assert.equal(report.contract_approval,CONTRACT_APPROVAL);
- assert.equal(report.contract_approval,'PENDING');
- assert.equal(report.normative_admission,false);
- assert.equal(report.review_only,true);
- assert.equal(report.acceptance,'NOT RUN');
- assert.equal(report.semantic_equivalence,'NOT ESTABLISHED');
- assert.equal(report.conformance,'NOT RUN');
  assert.equal(report.totals.areas,7);
- assert.equal(report.totals.areas_consumed,7);
+ assert.equal(report.totals.areas_consumed,7,'every area must be fully projected from vendored bytes, unconditionally');
+ assert.equal(report.totals.areas_partial,0);
+ assert.equal(report.totals.areas_unavailable,0);
  assert.equal(report.totals.artifacts,planPaths.length);
  assert.equal(report.totals.artifacts_consumed,planPaths.length);
  assert.equal(report.totals.artifacts_refused,0);
  assert.equal(report.totals.artifacts_unavailable,0);
+ assert.equal(report.totals.artifacts_absent,0);
+ assert.equal(report.totals.artifacts_unreadable,0);
  assert.equal(report.totals.unverified_artifacts,0);
  assert.equal(report.totals.complete,true);
- assert.ok(report.totals.rows>0);
- for(const artifact of report.areas.flatMap(area=>area.artifacts)){
-  assert.equal(artifact.status,'consumed');
-  assert.match(artifact.digest,/^[a-f0-9]{64}$/);
-  assert.equal(artifact.rows.length,artifact.row_count);
+ assert.deepEqual(report.areas.map(area=>area.area),AREA_NAMES);
+ assert.ok(report.totals.rows>0,'the plan projected no rows at all');
+ assert.ok(report.totals.rows<=MAX_ROWS*planPaths.length);
+ assert.equal(report.totals.rows,report.areas.flatMap(area=>area.artifacts)
+  .reduce((total,artifact)=>total+(artifact.row_count??0),0),'the row total is not the sum of what was projected');
+ for(const area of report.areas){
+  assert.equal(area.status,'consumed',area.area+': '+area.reason);
+  assert.equal(area.reason,null);
+  assert.equal(area.artifacts.length,EXTENDED_CONSUMPTION_AREAS.find(entry=>entry.area===area.area).artifacts.length);
+  for(const artifact of area.artifacts){
+   assert.equal(artifact.status,'consumed',artifact.path+': '+artifact.reason);
+   assert.match(artifact.digest,/^[a-f0-9]{64}$/,artifact.path+' carried no digest');
+   // The digest the consumer computed over the bytes it read IS the pinned
+   // digest: the report is about these files, not about something else.
+   const recorded=pinRowByPath.get(artifact.path);
+   assert.equal(artifact.digest,recorded.sha256,artifact.path+' digest drifted from the pin row');
+   assert.equal(artifact.bytes,recorded.bytes,artifact.path+' byte count drifted from the pin row');
+   assert.equal(artifact.origin_path,recorded.originPath);
+   assert.equal(artifact.projection,planArtifacts.find(entry=>entry.path===artifact.path).projection);
+   assert.equal(artifact.truncated,false);
+   assert.equal(artifact.rows.length,artifact.row_count);
+   assert.ok(artifact.row_count>0,artifact.path+' projected no rows at all');
+   for(const row of artifact.rows)assert.ok(Object.hasOwn(row,'section'),artifact.path+': a row carries no section');
+  }
  }
- assert.deepEqual(await consume(),report);
+ assert.deepEqual(await consumeVendored(),report,'consumption of pinned bytes must be deterministic');
 });
 
-test('a malformed draft document is refused, never passed through',async()=>{
- const documents=fixtures();
- documents['test-vectors/draft-numeric-v1.json'].status='APPROVED';
- const report=await consume(documents);
- const numeric=report.areas.find(area=>area.area==='data-type-management').artifacts.find(artifact=>artifact.path==='test-vectors/draft-numeric-v1.json');
- assert.equal(numeric.status,'refused');
- assert.match(numeric.reason,/REVIEW_ONLY/);
+test('the report claims nothing beyond review of a frozen candidate',async()=>{
+ const report=await consumeVendored();
+ assert.equal(report.normative_admission,false,'a review projection may not claim normative admission');
+ assert.equal(report.review_only,true);
+ assert.equal(report.contract_approval,CONTRACT_APPROVAL);
+ assert.equal(report.contract_approval,'PENDING');
+ assert.equal(report.acceptance,'NOT RUN');
+ assert.equal(report.semantic_equivalence,'NOT ESTABLISHED');
+ assert.equal(report.physical_qualification,'NOT RUN');
+ assert.equal(report.independent_verification,'NOT RUN');
+ assert.equal(report.conformance,'NOT RUN');
+ assert.equal(report.status,CANDIDATE_STATUS);
+ assert.equal(report.candidate_state,CANDIDATE_STATE);
+ assert.equal(report.candidate_version,'2.0.0');
+ assert.equal(report.candidate_revision,'932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(report.vendored_root,VENDORED_ROOT);
+ assert.equal(report.pin_record,PIN_RECORD);
+ assert.equal(report.source_authority,'zarc-labs/OAIF');
+ // The pin record still records an unapproved, unauthorized candidate.
+ assert.equal(pin.state,'FROZEN_REVIEW_CANDIDATE');
+ assert.equal(pin.status,'CANDIDATE_NOT_AUTHORIZED');
+ assert.equal(pin.normative_admission,false);
+ assert.equal(pin.consumer_cutover,'NOT_AUTHORIZED');
+ assert.equal(pin.release_authorization,'NOT_GRANTED');
+ assert.equal(pin.rights_clearance,'NOT_RECORDED');
+ assert.equal(pin.independent_review,'NOT_RUN');
+ assert.match(pin.limitations,/authorises nothing/i);
+ // Rows keep the scope the document declared for itself; nothing is relabelled.
+ const scoped=report.areas.filter(area=>['binding-models','binding-wire-formats'].includes(area.area))
+  .flatMap(area=>area.artifacts).flatMap(artifact=>artifact.rows).filter(row=>row.scope!==undefined);
+ assert.ok(scoped.length>0,'the plan/wire surface must really have been projected');
+ for(const row of scoped)assert.match(String(row.scope),/REVIEW_ONLY/,JSON.stringify(row));
+ const classified=report.areas.find(area=>area.area==='binding-wire-formats').artifacts
+  .find(artifact=>artifact.origin_path==='examples/temperature.binding.json').rows
+  .filter(row=>row.section==='member');
+ assert.ok(classified.length>0,'the binding document members were not projected');
+ for(const row of classified)assert.ok(typeof row.classification==='string'&&row.classification.length,JSON.stringify(row));
 });
 
-test('an absent checkout reports every area unavailable and unverified',async()=>{
- const reason='OAIF checkout not found';
- // No `kind` is supplied: the consumer must not guess that the artifact is
- // absent, so it accounts it as unreadable while still refusing to count it.
+test('declared contract digests resolve to the vendored bytes that carry them',async()=>{
+ // The candidate's plans, binding and composition each name a contract by
+ // SHA-256. Here those declarations are re-measured against the canonical form
+ // of the vendored contract documents, so a report that says it read a plan is
+ // checked against the plan's own claim about which contract it describes. This
+ // is agreement between documents under Studio's canonicaliser; it is not a
+ // semantic-equivalence, validation or qualification finding.
+ /** The declared document, parsed the way its own encoding says to read it. */
+ const parseDocument=tracked=>tracked.endsWith('.yaml')
+  ?parseControlledYaml(vendoredBytes(tracked).toString('utf8'))
+  :JSON.parse(vendoredBytes(tracked).toString('utf8'));
+ const digests=async tracked=>digestBytes(canonicalBytes(parseDocument(tracked)),webcrypto);
+ const contractDocuments=planArtifacts.filter(artifact=>artifact.projection==='contract-document');
+ assert.equal(contractDocuments.length,15,'the plan must read every vendored contract document');
+ const byDigest=new Map();
+ for(const artifact of contractDocuments)byDigest.set(await digests(artifact.path),artifact.path);
+ assert.equal(byDigest.size,contractDocuments.length-1,'only the two spellings of one contract may share a digest');
+ const report=await consumeVendored();
+ const rows=area=>report.areas.find(entry=>entry.area===area).artifacts.flatMap(artifact=>artifact.rows);
+ const temperature=await digests(VENDORED_ROOT+'/examples/temperature.json');
+ const spelled=contractDocuments.filter(artifact=>artifact.originPath.endsWith('temperature.json')
+  ||artifact.originPath.endsWith('temperature.yaml'));
+ assert.equal(spelled.length,2);
+ assert.equal(await digests(spelled[0].path),await digests(spelled[1].path),
+  'the candidate binds one contract as two spellings; their canonical digests must agree');
+ const observation=await digests(VENDORED_ROOT+'/examples/bindings/observation.yaml');
+ for(const row of rows('binding-models').filter(entry=>entry.section==='plan')){
+  assert.equal(row.contract_sha256,observation,row.profile+' declares a contract that is not the vendored observation document');
+ }
+ const wire=rows('binding-wire-formats').find(entry=>entry.section==='plan');
+ assert.equal(wire.contract_sha256,observation,'the wire plan declares a contract that is not the vendored observation document');
+ assert.equal(rows('binding-wire-formats').find(entry=>entry.section==='identity').contract_sha256,temperature,
+  'the binding document no longer points at the vendored temperature contract');
+ const composition=rows('composition').filter(entry=>entry.section==='contract');
+ assert.equal(composition.length,4,'the composition declares four contracts');
+ for(const row of composition){
+  assert.ok(byDigest.has(row.sha256),row.id+' names a digest no vendored contract carries');
+  assert.equal(row.id,parseDocument(byDigest.get(row.sha256)).id,
+   row.id+' is not the contract the digest belongs to');
+ }
+ assert.equal(report.normative_admission,false);
+});
+
+test('a deleted vendored file is unavailable with kind absent, never a pass',async()=>{
+ const root=vendoredCopy();
+ // Control first: the same harness over an intact copy still reads seven areas,
+ // so the red below can only come from the deletion.
+ assert.equal((await consumeVendored({repositoryRoot:root})).totals.areas_consumed,7);
+ rmSync(join(root,VENDORED_ROOT,'schemas','profiles.json'));
+ const report=await consumeVendored({repositoryRoot:root});
+ const totals=report.totals;
+ assert.equal(totals.artifacts_absent,1,'a deleted tracked file must be counted as absent');
+ assert.equal(totals.artifacts_unreadable,0);
+ assert.equal(totals.artifacts_unavailable,1);
+ assert.equal(totals.artifacts_refused,0);
+ assert.equal(totals.unverified_artifacts,1,'absence may not read as verified');
+ assert.equal(totals.complete,false);
+ // The area that lost one of twelve files is PARTIAL, not consumed: one missing
+ // byte-source cannot satisfy an areas_consumed assertion.
+ assert.equal(totals.areas_consumed,6);
+ assert.equal(totals.areas_partial,1);
+ const schemas=report.areas.find(area=>area.area==='schemas');
+ assert.equal(schemas.status,'partial');
+ const gone=schemas.artifacts.find(artifact=>artifact.origin_path==='schemas/profiles.json');
+ assert.equal(gone.status,'unavailable');
+ assert.equal(gone.kind,'absent');
+ assert.match(gone.reason,new RegExp('not vendored at '+CANDIDATE_REVISION));
+ assert.equal(gone.rows,undefined);
+ assert.match(schemas.reason,/unavailable: /);
+ // A whole missing tree is the same finding at full scale, still `absent`.
+ const missing=await consumeVendored({repositoryRoot:join(root,'no-such-root')});
+ assert.equal(missing.totals.artifacts_absent,planPaths.length);
+ assert.equal(missing.totals.areas_consumed,0,'a missing vendored tree may not consume any area');
+ assert.equal(missing.totals.complete,false);
+});
+
+test('a wholesale absence is counted, and the reader may not guess it away',async()=>{
+ const reason='vendored tree missing';
+ // No `kind` is supplied: the consumer must not infer absence, so every artifact
+ // is accounted unreadable while still refusing to count as consumed.
  const report=await createOaifDeepConsumer({read:async()=>({status:'unavailable',reason})}).consume();
  const totals=report.totals;
  assert.equal(totals.areas_consumed,0);
+ assert.equal(totals.areas_partial,0);
  assert.equal(totals.areas_unavailable,7);
  assert.equal(totals.artifacts_unavailable,planPaths.length);
  assert.equal(totals.artifacts_unreadable,planPaths.length);
@@ -126,23 +349,30 @@ test('an absent checkout reports every area unavailable and unverified',async()=
   assert.equal(area.status,'unavailable');
   assert.match(area.reason,new RegExp(reason));
  }
+ // A reader that throws is the same finding under a different reason.
+ const throwing=await createOaifDeepConsumer({read:async()=>{throw new Error('permission denied')}}).consume();
+ assert.equal(throwing.totals.artifacts_unreadable,planPaths.length);
+ assert.equal(throwing.totals.areas_consumed,0);
+ assert.match(throwing.areas[0].artifacts[0].reason,/reader refused .*permission denied/);
+ assert.throws(()=>createOaifDeepConsumer({}),/read-only artifact reader is required/);
+ assert.throws(()=>createOaifDeepConsumer(),/read-only artifact reader is required/);
 });
 
-test('a partially readable checkout is reported partial, never consumed',async()=>{
- // Fail-closed regression: the old accounting called an area consumed when ANY
- // of its artifacts succeeded, so 7 of 26 readable artifacts satisfied
- // `areas_consumed === 7` while 19 were never read. Absence may not read as
- // success at any density.
- const documents=fixtures();
- const keep=new Set(EXTENDED_CONSUMPTION_AREAS.map(area=>area.artifacts[0].path));
- for(const path of planPaths)if(!keep.has(path))delete documents[path];
- const report=await consume(documents);
+test('reading only the first artifact of each area is partial, never seven',async()=>{
+ // Fail-closed regression. The retired accounting called an area consumed when
+ // ANY of its artifacts succeeded, so a handful of readable artifacts satisfied
+ // an `areas_consumed === 7` assertion while most of the plan was never read.
+ // Absence may not read as success at any density.
+ const documents={};
+ const keep=EXTENDED_CONSUMPTION_AREAS.map(area=>area.artifacts[0].path);
+ for(const artifact of planArtifacts)if(keep.includes(artifact.path))documents[artifact.path]=vendoredBytes(artifact.path).toString('utf8');
+ const report=await createOaifDeepConsumer({read:documentReader(documents)}).consume();
  const totals=report.totals;
  assert.equal(totals.artifacts_consumed,7);
  assert.equal(totals.artifacts_absent,planPaths.length-7);
  assert.equal(totals.artifacts_unreadable,0);
- // Only the one-artifact area (semantic-integration) is genuinely covered; the
- // six multi-artifact areas are partial, so a 7/7 assertion cannot be met.
+ // Only the single-artifact area is genuinely covered; the six multi-artifact
+ // areas are partial, so a 7/7 assertion cannot be met.
  assert.equal(totals.areas_consumed,1,'only an area whose every artifact was projected may be consumed');
  assert.equal(totals.areas_partial,6);
  assert.equal(totals.unverified_artifacts,planPaths.length-7);
@@ -150,11 +380,132 @@ test('a partially readable checkout is reported partial, never consumed',async()
  for(const area of report.areas){
   const projected=area.artifacts.every(artifact=>artifact.status==='consumed');
   assert.equal(area.status,projected?'consumed':'partial',area.area+' may not be consumed with unread artifacts');
-  assert.equal(area.artifacts.filter(artifact=>artifact.status==='consumed').length>0,true);
  }
 });
 
-test('Studio-side draft revision comparison is non-normative Studio logic',()=>{
+test('a mutated or truncated vendored byte is detected, not silently accepted',async()=>{
+ // (1) A same-length edit: the projection still succeeds, so only the pinned
+ // digest can find it. This is the case a shape check structurally cannot catch.
+ const relative=VENDORED_ROOT+'/examples/temperature.json';
+ const original=vendoredBytes(relative).toString('utf8');
+ const mutated=original.replace('cabin temperature','stove temperature');
+ assert.notEqual(mutated,original,'the tamper must really change the bytes');
+ const report=await createOaifDeepConsumer({
+  read:async path=>({status:'available',text:path===relative?mutated:vendoredBytes(path).toString('utf8')})}).consume();
+ const artifact=report.areas.find(area=>area.area==='core-examples').artifacts.find(entry=>entry.path===relative);
+ assert.equal(artifact.status,'consumed','a projection reads declared shape, so the shape check is not the detector here');
+ assert.equal(artifact.bytes,pinRowByPath.get(relative).bytes,'the tamper moved the byte count, so this is not the same-length case');
+ assert.notEqual(artifact.digest,pinRowByPath.get(relative).sha256,'a changed byte left the digest unchanged: the pin cannot detect this edit');
+ const digests=new Map(report.areas.flatMap(area=>area.artifacts).map(entry=>[entry.path,entry.digest]));
+ for(const row of pin.files){
+  if(row.path===relative)continue;
+  assert.equal(digests.get(row.path),row.sha256,row.path+' moved without being tampered with');
+ }
+ // (2) A truncated file: a real length move, which the pin verifier names as such
+ // and the projection refuses rather than reading a partial document.
+ const copyRoot=vendoredCopy();
+ const truncatedRelative=VENDORED_ROOT+'/schemas/value.schema.json';
+ writeFileSync(join(copyRoot,truncatedRelative),vendoredBytes(truncatedRelative).subarray(0,400));
+ const verification=await verifyPinnedSet({
+  index:JSON.parse(readFileSync(join(copyRoot,VENDORED_ROOT,'index.json'),'utf8')),
+  readFile:path=>readFileSync(join(copyRoot,path)),crypto:webcrypto});
+ assert.equal(verification.ok,false,'a truncated vendored file verified clean');
+ assert.equal(verification.counts.BYTE_COUNT_MISMATCH,1,JSON.stringify(verification.counts));
+ assert.equal(verification.counts.MATCHED,verification.fileCount-1);
+ const row=verification.rows.find(entry=>entry.path===truncatedRelative);
+ assert.equal(row.status,'BYTE_COUNT_MISMATCH');
+ assert.equal(row.actualBytes,400);
+ assert.match(row.reason,/byte count differs/);
+ const truncated=await consumeVendored({repositoryRoot:copyRoot});
+ const schemaArtifact=truncated.areas.find(area=>area.area==='schemas').artifacts.find(entry=>entry.path===truncatedRelative);
+ assert.equal(schemaArtifact.status,'refused','truncated JSON was projected instead of refused');
+ assert.match(schemaArtifact.reason,/artifact is not JSON/);
+ assert.equal(truncated.totals.artifacts_refused,1);
+ assert.equal(truncated.totals.unverified_artifacts,1);
+ assert.equal(truncated.totals.areas_consumed,6);
+ assert.equal(truncated.totals.complete,false);
+});
+
+test('a document that stops declaring itself review-only is refused',async()=>{
+ const documents={};
+ for(const artifact of planArtifacts)documents[artifact.path]=vendoredBytes(artifact.path).toString('utf8');
+ // The binding document carries an explicit review state; promoting it in the
+ // bytes must be a refusal, not a wider review row.
+ documents[VENDORED_ROOT+'/examples/temperature.binding.json']=
+  documents[VENDORED_ROOT+'/examples/temperature.binding.json'].replace('"review_only"','"APPROVED"');
+ // A contract whose format token is not the candidate version is not the
+ // document the plan claims to read.
+ documents[VENDORED_ROOT+'/examples/temperature.json']=
+  documents[VENDORED_ROOT+'/examples/temperature.json'].replace('oaif/2.0.0','oaif/1.0.0');
+ // Admissible controlled YAML is part of the pin: an anchor is a refusal.
+ documents[VENDORED_ROOT+'/examples/temperature.yaml']='a: &anchor 1\n';
+ const report=await createOaifDeepConsumer({read:documentReader(documents)}).consume();
+ const found=relative=>report.areas.flatMap(area=>area.artifacts).find(entry=>entry.path===relative);
+ const promoted=found(VENDORED_ROOT+'/examples/temperature.binding.json');
+ assert.equal(promoted.status,'refused');
+ assert.match(promoted.reason,/binding status must be review_only/);
+ const stale=found(VENDORED_ROOT+'/examples/temperature.json');
+ assert.equal(stale.status,'refused');
+ assert.match(stale.reason,/contract format must be oaif\/2\.0\.0/);
+ const anchored=found(VENDORED_ROOT+'/examples/temperature.yaml');
+ assert.equal(anchored.status,'refused');
+ assert.match(anchored.reason,/controlled YAML/);
+ assert.equal(report.totals.artifacts_refused,3);
+ assert.equal(report.totals.unverified_artifacts,3);
+ assert.equal(report.totals.areas_consumed,5,'core-examples and binding-wire-formats each lost an artifact');
+ assert.equal(report.totals.areas_partial,2);
+ assert.equal(report.totals.complete,false);
+ assert.equal(report.normative_admission,false);
+ // A widened published schema root is refused on the same principle, and only
+ // the schemas area moves.
+ const schemaRelative=VENDORED_ROOT+'/schemas/interface.schema.json';
+ const published=JSON.parse(vendoredBytes(schemaRelative).toString('utf8'));
+ assert.equal(published.additionalProperties,false,'the published schema root is not closed, so this test proves nothing');
+ const widenedText=JSON.stringify({...published,additionalProperties:true});
+ const widened=await createOaifDeepConsumer({
+  read:async path=>path===schemaRelative
+   ?{status:'available',text:widenedText}
+   :createVendoredReader({})(path)}).consume();
+ assert.equal(widened.totals.artifacts_refused,1);
+ const widenedArtifact=widened.areas.find(area=>area.area==='schemas').artifacts
+  .find(entry=>entry.origin_path==='schemas/interface.schema.json');
+ assert.equal(widenedArtifact.status,'refused');
+ assert.match(widenedArtifact.reason,/close its root object/);
+ assert.equal(widened.totals.areas_consumed,6);
+ // Non-JSON bytes under a JSON artifact are refused too.
+ const notJson=await createOaifDeepConsumer({
+  read:async path=>path.endsWith('bindings/catalog.json')
+   ?{status:'available',text:'{ not json'}:createVendoredReader({})(path)}).consume();
+ assert.equal(notJson.totals.artifacts_refused,1);
+ assert.match(notJson.areas.find(area=>area.area==='binding-wire-formats').artifacts
+  .find(entry=>entry.path.endsWith('catalog.json')).reason,/artifact is not JSON/);
+ assert.equal(notJson.totals.areas_consumed,6);
+});
+
+test('an empty or oversized artifact body is unavailable, never consumed',async()=>{
+ const empty=await createOaifDeepConsumer({read:async path=>path.endsWith('examples/temperature.json')
+  ?{status:'available',text:''}:createVendoredReader({})(path)}).consume();
+ const artifact=empty.areas.find(area=>area.area==='core-examples').artifacts
+  .find(entry=>entry.path.endsWith('examples/temperature.json'));
+ assert.equal(artifact.status,'unavailable');
+ assert.equal(artifact.kind,'unreadable');
+ assert.match(artifact.reason,/byte read bound/);
+ assert.equal(empty.totals.artifacts_consumed,planPaths.length-1);
+ assert.equal(empty.totals.areas_consumed,6);
+ const oversized=await createOaifDeepConsumer({read:async path=>path.endsWith('examples/temperature.json')
+  ?{status:'available',text:'x'.repeat(2*1024*1024+1)}:createVendoredReader({})(path)}).consume();
+ assert.equal(oversized.totals.artifacts_unavailable,1);
+ assert.equal(oversized.totals.artifacts_unreadable,1);
+ assert.equal(oversized.totals.areas_consumed,6);
+ // A reader that returns an object with no text is the same finding again.
+ const noText=await createOaifDeepConsumer({read:async()=>({status:'available',bytes:4})}).consume();
+ assert.match(noText.areas[0].artifacts[0].reason,/reader returned no artifact text/);
+ assert.equal(noText.totals.areas_consumed,0);
+});
+
+test('Studio-side revision comparison is non-normative Studio logic',()=>{
+ const side=revisions=>({contract:'org.example.cabin_temperature',
+  revisions:revisions.map(revision=>({revision,digest:'a'.repeat(64),representations:['parsed-json'],offered:[],required:[]}))});
  assert.equal(compareRevisions('1.0.0','1.0.0'),0);
  assert.equal(compareRevisions('1.0.0','2.1.0'),-1);
  assert.equal(compareRevisions('2.0.0','1.9.9'),1);
@@ -167,48 +518,47 @@ test('Studio-side draft revision comparison is non-normative Studio logic',()=>{
  assert.equal(pair.digest_matches,1);
  assert.equal(pair.first_revision_order,'LEFT_NEWER');
  assert.equal(pair.acceptance,'NOT RUN');
- const bad=analyzeContractPair(null,side(['1.0.0']));
- assert.equal(bad.usable,false);
+ const unusable=analyzeContractPair(null,side(['1.0.0']));
+ assert.equal(unusable.usable,false);
 });
 
-// Gated real-checkout consumption. Root resolution reuses Studio's single
-// convention (tools/oaif-consumer-source.mjs): (1) OAIF_STUDIO_ROOT, (2) the
-// documented ../../OAIF default against the REPOSITORY root, (3) a bounded
-// read-only sibling discovery, (4) an explicit reason. The previous local
-// arithmetic (resolve(test dir,'..') + '../../OAIF') landed on C:/OAIF from a
-// main-checkout layout, so this test skipped in every one of those runs and its
-// accounting defect went unmeasured. A checkout is not *required*: it skips only
-// when none is resolvable, and never converts a real red into a skip.
-const repositoryRoot=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const checkout=await inspectOaifRoot({repositoryRoot});
-const checkoutReader=async specifier=>{
- const target=resolve(checkout.root,specifier);
- const inside=relative(checkout.root,target);
- if(inside.startsWith('..')||isAbsolute(inside))return {status:'unavailable',kind:'unreadable',reason:'path leaves the checkout: '+specifier};
- let information;
- try{information=await stat(target);}
- catch(error){return {status:'unavailable',kind:error.code==='ENOENT'?'absent':'unreadable',
-  reason:(error.code==='ENOENT'?'not published at '+checkout.revision+': ':'not inspectable ('+String(error.code)+'): ')+specifier};}
- if(!information.isFile())return {status:'unavailable',kind:'unreadable',reason:'not a regular file: '+specifier};
- try{
-  const {readFile}=await import('node:fs/promises');
-  return {status:'available',text:await readFile(target,'utf8')};
- }catch(error){return {status:'unavailable',kind:'unreadable',reason:'not readable ('+String(error.code)+'): '+specifier};}
-};
-test('the real sibling OAIF checkout consumes every extended artifact (REVIEW_ONLY)',
- {skip:checkout.available?false:'no verified zarc-labs/OAIF checkout is resolvable — '+checkout.reason},async()=>{
- const report=await createOaifDeepConsumer({read:checkoutReader}).consume();
- const totals=report.totals;
- assert.equal(totals.areas_consumed,7,[
-  'extended OAIF draft surface not consumed at '+checkout.root+' @ '+checkout.revision+' (resolved from '+checkout.source+')',
-  'areas consumed '+totals.areas_consumed+'/'+totals.areas+' (partial '+totals.areas_partial+', unavailable '+totals.areas_unavailable+')',
-  'artifacts consumed '+totals.artifacts_consumed+'/'+totals.artifacts+' (absent '+totals.artifacts_absent+', unreadable '+totals.artifacts_unreadable+', refused '+totals.artifacts_refused+')',
-  'kind absent = the verified checkout does not publish that path at its revision (retired upstream, or never published at this pin); kind unreadable = present but not readable by this test',
-  ...report.areas.filter(area=>area.status!=='consumed')
-   .map(area=>area.area+' ['+area.status+']: '+area.artifacts.filter(artifact=>artifact.status!=='consumed')
-    .map(artifact=>artifact.kind+' '+artifact.path).join(', ')),
- ].join('\n '));
- assert.equal(totals.artifacts_refused,0);
- assert.equal(totals.unverified_artifacts,0);
- assert.equal(report.normative_admission,false);
+test('this suite depends on no sibling checkout, no ambient root and no skip',async()=>{
+ const source=readFileSync(fileURLToPath(import.meta.url),'utf8');
+ // Comments may name the retired paths (this file explains why they are barred);
+ // executable lines may not.
+ const code=source.split('\n').filter(line=>!/^\s*(?:\/\/|\/?\*)/.test(line)).join('\n');
+ // Built from parts so this check cannot match its own source text.
+ const siblingPath=['..','..','OAIF'].join('/');
+ const ambientRoot='OAIF_STUDIO_'+'ROOT';
+ const siblingInspector=['inspect','OaifRoot'].join('');
+ const siblingDiscovery=['discover','OaifSibling'].join('');
+ const siblingConsumption=['consume','SiblingOaif'].join('');
+ assert.ok(!code.includes(siblingPath),'no sibling checkout directory may be reachable from this suite');
+ assert.ok(!code.includes(ambientRoot),'no ambient upstream root may be consulted');
+ assert.ok(!code.includes(siblingInspector),'the sibling-root inspector must not be on the candidate consumption path');
+ assert.ok(!code.includes(siblingDiscovery),'sibling discovery must not be on the candidate consumption path');
+ assert.ok(!code.includes(siblingConsumption),'the sibling consumption helper must not be on the candidate path');
+ // The retired pre-2.0.0 surfaces, again built from parts so this check cannot
+ // match its own source text: nothing on the candidate path may name them.
+ const retiredIdl='id'+'l/';
+ const retiredVectors='test'+'-vectors/';
+ assert.ok(!code.includes(retiredIdl),'the retired interface-description surface must stay out of this suite');
+ assert.ok(!code.includes(retiredVectors),'the retired vector surface must stay out of this suite');
+ assert.ok(!/from ['"]node:(?:https?|net|dns|tls)['"]/.test(code),'a suite that measures a pin must not reach the network');
+ assert.ok(!/[A-Za-z]:[\\/]{1,2}(?:workspace|Users)/.test(code),'no absolute host path may be baked in');
+ assert.ok(!/\bskip\b\s*:/.test(code)&&!/\.skip\(/.test(code)&&!/\.todo\(/.test(code),'no test here may be skipped: a skipped test is not a pass');
+ assert.ok(source.includes('932cdee7d47ff94adbf844ca27daca90bb932a30'),'the pinned candidate revision must be named');
+ // The reader the consumption path uses refuses anything outside the vendored
+ // root, so the hermetic property above is enforced, not merely intended.
+ const refused=await createVendoredReader({})(siblingPath+'/README.md');
+ assert.equal(refused.status,'unavailable');
+ assert.equal(refused.text,undefined);
+ assert.match(refused.reason,/specifier refused/);
+ assert.equal((await createVendoredReader({})('./package.json')).status,'unavailable');
+ // A traversal attempt through the vendored root is refused before any stat, and
+ // no bytes come back either way.
+ const traversal=await createVendoredReader({})(VENDORED_ROOT+'/../package.json');
+ assert.equal(traversal.status,'unavailable');
+ assert.equal(traversal.text,undefined);
+ assert.match(traversal.reason,/specifier refused/);
 });
