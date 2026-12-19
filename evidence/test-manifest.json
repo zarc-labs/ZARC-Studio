@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 466,
- "testCount": 3089,
+ "suiteCount": 467,
+ "testCount": 3127,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2139,21 +2139,23 @@
   },
   {
    "file": "tests/e03-oaif-consumer-source.test.mjs",
-   "bytes": 9808,
-   "sha256": "799c5f32735515bd46a2ecc5acbc67a25b726cd582f6036caf60abb0c6a611c3",
+   "bytes": 16213,
+   "sha256": "e5fac7c99bee4fd98da3420b101fb561bc4b09290e84b29a999ecb2f481e9769",
    "titles": [
     "the checkout root comes from the environment or the documented default",
     "an absent or non-directory checkout is reported with an actionable reason",
     "the sibling reader is read-only, bounded and refuses paths that leave the checkout",
     "an absent checkout skips every area with the checkout reason instead of failing",
     "the real sibling checkout is consumed or skipped with an explicit reason",
-    "the command line report is reproducible and never fails on a missing checkout"
+    "the command line report is reproducible and never fails on a missing checkout",
+    "the command line report names the candidate pin state and never degrades silently",
+    "the sibling checkout is a digest-gated cache and never an authority"
    ]
   },
   {
    "file": "tests/e03-oaif-consumer.test.mjs",
-   "bytes": 17703,
-   "sha256": "915460fcf4bc9216e28ac59030ae016ec617d4b80bff65e16c52bee40cfbad18",
+   "bytes": 31086,
+   "sha256": "dda3780a08b15e37a41762145f13fa7ca081b160e73764379e94de131c7f619a",
    "titles": [
     "the consumption plan covers the six plan 7.3 areas over draft artifacts only",
     "a complete draft surface is consumed read-only with no admission claim",
@@ -2162,7 +2164,14 @@
     "a malformed, non-JSON or oversized artifact is refused or skipped, never passed through",
     "row bounds are enforced instead of silently truncated",
     "negative vectors and refused correlation collections are not validated as records",
-    "the studio consumption layer holds no filesystem or host authority"
+    "the studio consumption layer holds no filesystem or host authority",
+    "an injected candidate pin is normalised into named states and never a silent pass",
+    "resolveArtifactPin separates a missing pin, an absent row, no digest and a mismatch",
+    "a pinned resolution verifies a matching cache row and refuses every other path",
+    "a cache row whose bytes moved is reported as a digest mismatch, never consumed",
+    "an absent pin is the named pre-main state and never degrades into coverage",
+    "an unpinned run still names the pin state on every artifact it consumes",
+    "the compatibility service reports a named pin disposition and refuses an unresolved one"
    ]
   },
   {
@@ -3122,14 +3131,22 @@
   },
   {
    "file": "tests/oaif-conformance-hook.test.mjs",
-   "bytes": 4579,
-   "sha256": "a1b3d190d2e5406c776d3fc1719249a6fe5608ed1d266222c11206daaf220a1c",
+   "bytes": 14317,
+   "sha256": "3d3f890a8995836120d1306cd65567aba703995410d3c50a3049d885dc911f31",
    "titles": [
     "root resolution mirrors the documented OAIF_STUDIO_ROOT contract",
     "conformance checks are enumerated from the checkout itself",
     "the hook executes selected checks and reports honest REVIEW_ONLY results",
     "the hook refuses unknown checks, missing scripts and bad bounds",
-    "runner errors and signals surface as error and timeout results"
+    "runner errors and signals surface as error and timeout results",
+    "this hook records its sibling-checkout dependency instead of leaving it implied",
+    "an absent sibling checkout is an explicit UNRESOLVED state naming the fix",
+    "a present sibling reports its revision without claiming it was verified",
+    "an absent conformance directory is distinguished from a local read fault",
+    "a blocked report never reads as a pass",
+    "the candidate authority resolves the PR #813 pin absence as a state, not an import error",
+    "a resolved candidate authority is still not an approval",
+    "the executed report records where its bytes came from"
    ]
   },
   {
@@ -3169,29 +3186,32 @@
   },
   {
    "file": "tests/oaif-review-inspection.test.mjs",
-   "bytes": 3832,
-   "sha256": "5fdd23a0e2b75a3cf62d1a34ab8f3ccc485aa44690c396f36e0469de6d4e1351",
+   "bytes": 6400,
+   "sha256": "5aa8a2072a325502d6176834534d235ccc63b5200abb848f34fcbcb834767e1c",
    "titles": [
     "read-only shape and refusal campaign",
-    "exact byte digest and size gates"
+    "exact byte digest and size gates",
+    "the module records that it reads no sibling checkout and no 2.0.0 contract bytes",
+    "the exported enforced identity is the identity the validator actually enforces"
    ]
   },
   {
    "file": "tests/oaif-review-panel.test.mjs",
-   "bytes": 3884,
-   "sha256": "3d79030fb1f2f57d75a0235ebbc66f862b845e2509cbd29a7ec8ae2b79e1058f",
+   "bytes": 5274,
+   "sha256": "e60f36050c8a011514a4007237d1048fd10080f29f005aed87e67f6f58d256c8",
    "titles": [
     "zero, missing, clock and epoch separation",
     "bounded paging and filter",
     "selection, digest mismatch, clear, size refusal",
     "late completion cannot repopulate cleared or newer selection",
-    "diagnostic local timestamps and quality remain distinct"
+    "diagnostic local timestamps and quality remain distinct",
+    "the model carries every field the panel renders as an honesty line"
    ]
   },
   {
    "file": "tests/oaif-root-discovery.test.mjs",
-   "bytes": 6284,
-   "sha256": "6e60b649297a54d9e19393554ca2cba3bd91aa606fbb3ac05ac7b506be6eddbe",
+   "bytes": 10988,
+   "sha256": "4d95dc46785776d8402c5b045786cf3423a262bff7350ad8385a02c9c19d635e",
    "titles": [
     "remote URLs are parsed into repository names without touching git",
     "the environment override wins and a blank value falls back to the default",
@@ -3199,7 +3219,31 @@
     "a relocated worktree finds the OAIF checkout by sibling discovery",
     "an explicit environment override is never replaced by discovery",
     "with nothing to find the reason names the expected sibling layout",
-    "automatic discovery refuses named impostors and ambiguous verified checkouts"
+    "automatic discovery refuses named impostors and ambiguous verified checkouts",
+    "the conformance hook restates the same root contract as the consumer source",
+    "the conformance hook reports an unresolvable sibling instead of degrading silently",
+    "the conformance hook CLI emits a machine-readable UNRESOLVED report on an absent checkout"
+   ]
+  },
+  {
+   "file": "tests/oaif2-canonical.test.mjs",
+   "bytes": 6430,
+   "sha256": "c00d21feead485803038e2f5f18094d917d7ee1bf1d1a29ebfdac3d11d41d48f",
+   "titles": [
+    "the vendored fixture is the pinned upstream bytes, not a transcription",
+    "consumer pin derives its status from the ZARC authority record",
+    "the superseded 0.1.0 pin keeps its historical claims auditable",
+    "consumer pin is not a byte-for-byte copy of the ZARC authority record",
+    "all 13 pinned examples canonicalize to upstream semantic digests",
+    "canonical bytes exclude the trailing LF that the file form adds",
+    "keys sort by unicode code point",
+    "astral keys order by code point, not utf-16 code unit",
+    "lone surrogates are refused rather than well-formed",
+    "non-integer structural numbers are refused",
+    "array order changes the digest while object order does not",
+    "yaml numeric tokens that are not structural integers are refused",
+    "ambiguous yaml scalars stay strings rather than being coerced",
+    "restricted yaml refuses structure outside the subset"
    ]
   },
   {
@@ -6257,8 +6301,8 @@
   },
   {
    "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "bytes": 21022,
-   "sha256": "7550fa75a658dcba0a8a9900d58fceb83532956cb091bbcfdb3d0a4de47a1be4",
+   "bytes": 25447,
+   "sha256": "f6b8e96e426875190b2578e9b4408ef607dbb2f1d803315a886cf79c19245a7a",
    "titles": [
     "the binding verification report is bounded, read-only and draft-level",
     "the 2.0.0 candidate authority leg is never gated on a sibling checkout and reports the retired layout",
@@ -6273,7 +6317,8 @@
     "an absent checkout skips every legacy check with a blocked reason instead of failing",
     "a checkout at an unpinned revision fails closed and never evaluates bindings",
     "the command line report skips cleanly on an unresolved checkout",
-    "the committed evidence artifact records the acceptance report line at the pinned revision"
+    "the committed evidence artifact records the acceptance report line at the pinned revision",
+    "the retired 0.1.0 candidate layout is recorded absent without consulting a sibling checkout"
    ]
   },
   {

@@ -20,6 +20,6 @@
   },
   "verification": {
     "digest_tables_fixture": "tests/fixtures/oaif200/golden-vectors.json",
-    "note": "The 26 file digests and 13 semantic digests verified by the Node pipeline are derived from the ZARC authority record and embedded with their source bytes; oaif2/pin.mjs re-verifies pinned content against the authority record at resolution time and reports MATCH, MISMATCH or UNRESOLVED explicitly."
+    "note": "The 26 file digests and 13 semantic digests verified by the Node pipeline are derived from the ZARC authority record and embedded with their source bytes; core/oaif2-pin.mjs re-verifies pinned content against the authority record at resolution time and reports MATCH, MISMATCH or UNRESOLVED explicitly."
   }
 }
