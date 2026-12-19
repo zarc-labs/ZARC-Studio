@@ -3227,8 +3227,8 @@
   },
   {
    "file": "tests/oaif2-canonical-order.test.mjs",
-   "bytes": 26842,
-   "sha256": "0d435904c79a7ebf94a9b7c9a79881f559fb45d29b6b627c9ee0099790ec7a67",
+   "bytes": 27058,
+   "sha256": "9049f298de179e92c8713a0ef2a06ca34250737fcdf083a7135cb9fc732c65f7",
    "titles": [
     "vector C-02 separates code-point from code-unit order for this core",
     "the Node core reproduces vector C-02 and refuses its published code-unit digest",
@@ -3320,8 +3320,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 17173,
-   "sha256": "3c00bd1ed729b554e2e9697a634b137a22c6c09234bc285c0c42dc13a5fe46cd",
+   "bytes": 17364,
+   "sha256": "68236dbf982fc955c17645ec2ce0eb40a12b78cce0063c020c5001e7d85285d2",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
