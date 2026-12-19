@@ -424,3 +424,18 @@ counts.
   digest is reproduced by an implementation written separately from the production path. Its header
   prose pointed at the pre-migration estate; it now names the migrated state and this record.
 - Unchanged: nothing here is a human review. Reviewer / approver / review_date: NOT RUN.
+
+## Re-measurement at `ef34ae7038cf94b90a0a14a7d9e972a916f5d248` — 2026-12-19 (DELEGATED_AGENT_REMEDIATION_2026-12-19)
+
+The audit above was run with uncommitted scratch tooling at basis `9944724d`. This appendix re-measures with the committed, report-only tool `tools/module-usage.mjs` (issue #467) and changes no disposition. Nothing here is a human review.
+
+- Command: `node tools/module-usage.mjs --out <path>` at revision `ef34ae7038cf94b90a0a14a7d9e972a916f5d248`. To re-measure, pipe `git rev-parse HEAD` into the note; do not transcribe revision ids.
+- Scope difference (honest): the committed tool statically scans `lab/`, `services/` and `cli/` only — 232 modules — and does not reproduce the original 428 production-module corpus. Its counts are not comparable one-to-one and supersede nothing above.
+- Counts at that revision: 156 `imported`, 1 `referenced-not-imported` (`cli/main.mjs`, the CLI entry point), 72 `test-only`, 3 `no-known-consumer`; 76 modules without non-test importers.
+- The 3 `no-known-consumer` flags are not evidence of dead modules. Each has a measured consumer outside the tool's static scope (the tool's own honesty limits exclude runtime-built specifiers):
+  - `lab/asset-worker.mjs` is spawned by `lab/asset-worker-client.mjs` via `new Worker(new URL('./asset-worker.mjs', import.meta.url), {type:'module'})`.
+  - `lab/architecture-viewport.mjs` is named in the runtime-built specifier array in `desktop/main.mjs` (`'/lab/'+n+'.mjs'` mapping).
+  - `cli/workspace.mjs` is a self-executing CLI entry (its final lines run `runWorkspace` when invoked directly), documented by the `cliWorkspaceHelp` usage strings in `studio/i18n-catalogs.mjs`, and spawned as a subprocess by `tests/storage.test.mjs`. None of these is a static import, so the flag is correct for the tool's scope while the module is live.
+- Measured drift note: the live-reference row for `cli/workspace.mjs` in the table above names `desktop/native-shell.mjs`, `lab/w3-debug-dap.mjs`, `studio/app.mjs` and `studio/development.mjs`. At this revision none of the four statically imports it (recursive grep measured); those files now import other `*-workspace.mjs` modules. The row is left as written — this appendix records the current-revision measurement only.
+- Nothing was deleted, moved or renamed. The 44 `OWNER-DECISION-REQUIRED` dispositions stand as owner decisions; deleting any module would touch `architecture/boundaries.json`, a `SENSITIVE_EXACT` path in `tools/dependency-change-gate.mjs`, whose authority model no delegated record can satisfy.
+- Reviewer / approver / review_date: NOT RUN.
