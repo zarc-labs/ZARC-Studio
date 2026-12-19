@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Read-only projection of already admitted native runtime reports.
    No sampling, clock conversion, transport authority or qualification. */
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,validateReferenceHostFrame,createExecutionIdentity,validateBoundedJson} from '../core/contracts.mjs';
 
 export function describeRuntimeCapabilities(profile,descriptor){
@@ -171,7 +172,7 @@ const memoryUint=(v,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=0&
 const memoryRequire=(ok,msg)=>{if(!ok)throw Error(msg);};
 function canonicalMemory(value){
  if(Array.isArray(value))return '['+value.map(canonicalMemory).join(',')+']';
- if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalMemory(value[k])).join(',')+'}';
+ if(value!==null&&typeof value==='object')return '{'+sortedMemberNames(value).map(k=>JSON.stringify(k)+':'+canonicalMemory(value[k])).join(',')+'}';
  return JSON.stringify(value);
 }
 async function memorySha256(text){
@@ -402,7 +403,7 @@ function validateHostRecordText(raw,r){
   repr[k]=found[0][1];
  }
  const quoted=v=>JSON.stringify(v).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
- const canonical=(v,top=false)=>Array.isArray(v)?'['+v.map(x=>canonical(x)).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>quoted(k)+':'+(top&&Object.hasOwn(repr,k)?repr[k]:canonical(v[k]))).join(',')+'}':typeof v==='string'?quoted(v):JSON.stringify(v);
+ const canonical=(v,top=false)=>Array.isArray(v)?'['+v.map(x=>canonical(x)).join(',')+']':v!==null&&typeof v==='object'?'{'+sortedMemberNames(v).map(k=>quoted(k)+':'+(top&&Object.hasOwn(repr,k)?repr[k]:canonical(v[k]))).join(',')+'}':typeof v==='string'?quoted(v):JSON.stringify(v);
  memoryRequire(canonical(r,true)===raw,'Host record text is not a canonical unique-field representation');
 }
 export async function inspectHostWorkloadEvidence(text,expectedRecordSha256,{digest=memorySha256}={}){

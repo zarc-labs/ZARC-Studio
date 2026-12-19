@@ -8,6 +8,7 @@ import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {createProvider,validateSustainedHostUsage,validateGrantHostTiming,validateNativeBatchHostUsage,projectReferenceHostFrames} from '../core/contracts.mjs';
 
 const worker=fileURLToPath(new URL('./bridge.py',import.meta.url));
@@ -274,7 +275,7 @@ export async function verifyCompleted(config,result){
   if(socket){
    assert(outer.transport==='AF_UNIX_LOCAL_DATAGRAM_SOCKETPAIR'&&outer.scope==='LOGICAL_ROUTE_HOP_DELIVERY'&&outer.wire_execution==='NOT RUN'&&
     isDeepStrictEqual(outer.delivery,result.observations.delivery),'Reference socket delivery mismatch');
-   const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+   const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+sortedMemberNames(v).map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
    const hash=v=>createHash('sha256').update(canonical(v),'utf8').digest('hex');
    assert(hash(outer.delivery.records)===outer.delivery.records_sha256,'Reference socket transcript digest mismatch');
    for(const {datagram_sha256,...record} of outer.delivery.records)assert(hash(record)===datagram_sha256,'Reference socket datagram digest mismatch');

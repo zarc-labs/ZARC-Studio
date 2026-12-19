@@ -8,6 +8,7 @@
  * external approval is claimed. Not certification, not ISO 26262 conformance,
  * and physical qualification is out of scope. */
 import {createHash,createPrivateKey,createPublicKey,sign,verify,generateKeyPairSync} from 'node:crypto';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 const check=(ok,message)=>{if(!ok)throw Error('Safety approval: '+message)};
 const fields=(x,keys)=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);
@@ -29,10 +30,11 @@ export function authorizeSafetyApproval(role,action){
  return {role,action,admitted,reason:admitted?null:'Virtual role '+role+' does not permit '+action,note:'Virtual permission model; not authentication and no external authority'};
 }
 const sha=value=>createHash('sha256').update(value).digest('hex');
-// Deterministic canonical digest: object keys sorted, arrays keep order.
+// Deterministic canonical digest: object keys in Unicode code-point order
+// (OAIF 2.0.0 specification/core.md:26), arrays keep order.
 export function approvalDigest(document){
  check(document!==null&&typeof document==='object'&&!Array.isArray(document)&&Object.getPrototypeOf(document)===Object.prototype,'Invalid analysis document');
- const canonical=value=>Array.isArray(value)?value.map(canonical):fields(value,Object.keys(value))?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+ const canonical=value=>Array.isArray(value)?value.map(canonical):fields(value,Object.keys(value))?Object.fromEntries(sortedMemberNames(value).map(k=>[k,canonical(value[k])])):value;
  return sha(JSON.stringify(canonical(document)));
 }
 function keyPair(kind,pem){

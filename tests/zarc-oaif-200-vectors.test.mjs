@@ -75,6 +75,7 @@ import {
   strictParse,
 } from '../tools/oaif-200-rule.mjs';
 import { checkSchemaKeywords, validate } from '../contracts/schema-subset.mjs';
+import { compareCodeUnits } from '../core/canonical-order.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FIXTURE_PATH = 'tests/fixtures/oaif-200/vectors.json';
@@ -269,9 +270,14 @@ const EXPECTED = Object.freeze({
   promoted_words: Object.freeze(['PASS', 'PASSED', 'APPROVED', 'GRANTED', 'AUTHORIZED', 'COMPLETE', 'DONE', 'QUALIFIED', 'CERTIFIED']),
 });
 
-/* The eight hand-rolled canonicalisers that order UTF-16 code units. Listed to be named, not to be
-   migrated: consolidating them onto core.md:26 is a separately scoped owner decision, because
-   several feed digests that are pinned elsewhere in this repository. */
+/* The canonicalisers that ordered UTF-16 code units, inventoried when this consumer leg was written.
+   The owner has since authorised consolidating them onto core.md:26 code-point ordering, so the list
+   is now the inventory the leg below checks as MIGRATED rather than a residual carried open. One
+   site stays open, and it is named with its reason: `contracts/` is a `SENSITIVE_PREFIXES` entry in
+   `tools/dependency-change-gate.mjs`, so an agent cannot change a file there without an OWNER approval
+   record it is not authorised to write. That site canonicalises `const`/`enum` identity for the
+   vendored schema subset and feeds no digest, so the open item is inert; `tests/oaif200-canonical-order.test.mjs`
+   sweeps the tree so neither the exemption nor a new code-unit canonicaliser can appear silently. */
 const CODE_UNIT_CANONICALISERS = Object.freeze([
   'contracts/schema-subset.mjs',
   'lab/digital-twin.mjs',
@@ -282,6 +288,24 @@ const CODE_UNIT_CANONICALISERS = Object.freeze([
   'studio/runtime-observation.mjs',
   'tests/runtime-observation.test.mjs',
 ]);
+
+/* Sites found by reading the tree that the original inventory did not name: each one canonicalises a
+   JSON value into the exact bytes a digest, HMAC or checksum is taken over. */
+const ADDITIONAL_CANONICALISERS = Object.freeze([
+  'lab/hw-board-registry.mjs',
+  'lab/w3-camera-cinematic-systems.mjs',
+  'lab/w3-devws-codegen.mjs',
+  'runtime/bridge.mjs',
+  'tools/safety-approval.mjs',
+]);
+
+const CANONICAL_ORDER_MODULE = 'core/canonical-order.mjs';
+
+/* The single exempt site, named in full so the exemption is a fact in this file rather than an
+   absence. `tools/dependency-change-gate.mjs` lists `contracts/` in `SENSITIVE_PREFIXES`; its header
+   states that a `DELEGATED_AGENT` record is reported as outstanding and fails the gate, so an agent
+   cannot migrate a file there. */
+const OWNER_GATED_CANONICALISER = 'contracts/schema-subset.mjs';
 
 const document = () => JSON.parse(raw(FIXTURE_PATH).toString('utf8'));
 const vectors = () => Object.fromEntries(document().vectors.map(vector => [vector.id, vector]));
@@ -321,12 +345,14 @@ function classify(errors) {
   return { closed: closed.slice().sort(), other: other.slice().sort(), total: errors.length };
 }
 
-/* The eight sites' comparator, verbatim in shape: a bare `.sort()` over `Object.keys`, i.e.
-   UTF-16 code-unit order. Used only to reproduce a negative control the set publishes. */
+/* The order core.md:26 refuses, assembled through the shared module's named code-unit comparator. It
+   was written as a bare `Object.keys(...).sort()` while the eight pre-migration sites still used that
+   shape; the production sites now order by code point, so this helper keeps the negative control
+   explicit instead of relying on a language default that also appears in live code. */
 function codeUnitCanonical(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(codeUnitCanonical).join(',') + ']';
-  return '{' + Object.keys(value).sort()
+  return '{' + Object.keys(value).sort(compareCodeUnits)
     .map(key => JSON.stringify(key) + ':' + codeUnitCanonical(value[key])).join(',') + '}';
 }
 
@@ -667,20 +693,30 @@ test('live control: JSON.parse cannot enforce the read clause and the code-unit 
   assert.throws(() => strictParse(published['R-03'].input_text), error => error.rule === 'non-integer-number');
 });
 
-test('the pre-existing code-unit canonicalisers stay a named residual and are not silently migrated', () => {
-  /* This locks an inventory of a known divergence; it does not endorse it. Each file keeps a
-     comparator that orders UTF-16 code units, which is not core.md:26 whenever a BMP character sits
-     beside a supplementary-plane one. If a site is migrated this fails, and the list plus the digests
-     pinned against those sites must be updated deliberately. */
-  let counted = 0;
-  for (const site of CODE_UNIT_CANONICALISERS) {
+test('the canonicaliser inventory is migrated to code-point order, with one named owner-gated exception', () => {
+  /* This replaces the leg that held the divergence open as an owner decision. It still locks an
+     inventory; it does not endorse a state. A migrated site must order members through the shared
+     core.md:26 comparator, and the count is asserted rather than implied, so a ninth canonicaliser
+     cannot be added to this file's list without also being checked here. */
+  const migrated = [...CODE_UNIT_CANONICALISERS, ...ADDITIONAL_CANONICALISERS]
+    .filter(site => site !== OWNER_GATED_CANONICALISER);
+  assert.equal(migrated.length, 12, 'twelve canonicalisers were inventoried and all twelve must be listed');
+  for (const site of migrated) {
     const source = raw(site).toString('utf8');
-    assert.match(source, /Object\.keys\([A-Za-z_$][\w$.]*\)\.sort\(\)/,
-      site + ' no longer matches the recorded shape; re-inventory the residual deliberately');
-    assert.doesNotMatch(source, /oaif-200-rule/, site + ' must not import the new rule module without an owner decision');
-    counted += 1;
+    assert.ok(source.includes(CANONICAL_ORDER_MODULE),
+      site + ' must import the shared core.md:26 ordering module');
+    assert.ok(/sortedMemberNames\(/.test(source),
+      site + ' must order members through sortedMemberNames');
+    assert.doesNotMatch(source, /Object\.keys\([A-Za-z_$][\w$.]*\)\.sort\(\)\.map\(k ?=> ?(JSON\.stringify|quoted)\(/,
+      site + ' still orders canonical members with the code-unit comparator');
   }
-  assert.equal(counted, 8, 'the residual inventory must name exactly the eight briefed sites');
+  /* The exception is asserted open, not waved away: if the owner records a change there, this fails
+     and the inventory is updated deliberately instead of the exemption quietly disappearing. */
+  const gated = raw(OWNER_GATED_CANONICALISER).toString('utf8');
+  assert.match(gated, /Object\.keys\([A-Za-z_$][\w$.]*\)\.sort\(\)/,
+    OWNER_GATED_CANONICALISER + ' is the owner-gated residual; if it moved, retire the exemption here');
+  assert.doesNotMatch(gated, new RegExp(CANONICAL_ORDER_MODULE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+    OWNER_GATED_CANONICALISER + ' may not import across its layer boundary without an OWNER approval record');
 });
 
 /* ------------------------------------------------------------------ *

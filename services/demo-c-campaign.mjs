@@ -20,6 +20,7 @@
 //  - Nothing here is an acceptance; acceptance stays 'NOT RUN' everywhere.
 
 import {createHash} from 'node:crypto';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {createRuntimeSessionManager,createMemoryLedger} from './runtime-session-manager.mjs';
 import {createTypedCommunication} from './runtime-typed-communication.mjs';
 import {createBindingSet} from '../lab/sdv-bindings.mjs';
@@ -33,7 +34,7 @@ const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const ident=x=>typeof x==='string'&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x);
 const canonical=value=>{
  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
- if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+ if(value!==null&&typeof value==='object')return '{'+sortedMemberNames(value).map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
  return JSON.stringify(value);
 };
 

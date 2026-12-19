@@ -20,6 +20,7 @@
 // defines it.
 
 import {createHash} from 'node:crypto';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {appendFileSync,existsSync,readFileSync} from 'node:fs';
 
 export const SESSION_SCHEMA='zarc-studio.runtime-service-session/1';
@@ -49,7 +50,7 @@ const token=x=>typeof x==='string'&&x.length<=64;
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const canonical=value=>{
  if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
- if(value!==null&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
+ if(value!==null&&typeof value==='object')return '{'+sortedMemberNames(value).map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
  return JSON.stringify(value);
 };
 const sha256=value=>createHash('sha256').update(typeof value==='string'?value:canonical(value),'utf8').digest('hex');

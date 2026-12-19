@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {projectReferenceHostFrames} from '../core/contracts.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,inspectHostDomainObservations,inspectHostWorkloadEvidence,hostWorkloadPage,compareRuntimeReportViews,inspectDiagnosticClockEvidence,inspectHostProcessorEvidence} from '../studio/runtime-observation.mjs';
 
 const profile={id:'p01-sustained',mode:'emulated'};
@@ -99,7 +100,7 @@ test('lockstep summaries stay separate and are not mapped to elapsed time',()=>{
 const memoryPin='e'.repeat(64);
 const memoryRow={region_id:'stack-a',kind:'stack',allocated_bytes:1024,observed_peak_bytes:512,sample_count:2,first_sample_ms:0,last_sample_ms:5,max_sample_gap_ms:5,sampling_window_complete:true,result:'OBSERVED_WITHIN_BUDGET'};
 const memoryReport={schema:'zarc.runtime-memory-summary/1',source_commit:'a'.repeat(40),image_sha256:'b'.repeat(64),allocation_sha256:'c'.repeat(64),workload_sha256:'d'.repeat(64),clock_id:'ecu-local',plan_sha256:'f'.repeat(64),observations_sha256:'1'.repeat(64),rows:[memoryRow],result:'OBSERVED_WITHIN_BUDGET',scope:'SUPPLIED_SAMPLES_ONLY',acceptance:'NOT RUN',limitations:['Collector not verified.','Sampled maxima only.','No physical acceptance.']};
-const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v!==null&&typeof v==='object'?'{'+sortedMemberNames(v).map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
 const memoryHash=text=>createHash('sha256').update(text,'utf8').digest('hex');
 const memoryFile=(record,pin=memoryHash(canonical(record)))=>({text:JSON.stringify({record,record_sha256:pin}),pin});
 test('pinned memory summary preserves scoped observed peak and explicit non-authentication',async()=>{

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {parseDbcProfile} from './dbc-profile.mjs';
+import {compareCodePoints,sortedMemberNames} from '../core/canonical-order.mjs';
 // Versioned portable hierarchy. No provider authentication or runtime inference.
 function createTwinAPI(){
  const SCHEMA='studio.digital-twin/1',MAX_BYTES=8388608,MAX_NODES=20000,MAX_EDGES=60000;
@@ -10,7 +11,7 @@ function createTwinAPI(){
  const str=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max;
  const ident=v=>str(v,512)&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
  const object=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
- const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':object(v)?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+ const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':object(v)?'{'+sortedMemberNames(v).map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
  const byteLength=s=>{let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;if(n>MAX_BYTES)return n;}return n;};
  const keys=(v,allowed)=>object(v)&&Object.keys(v).every(k=>allowed.includes(k));
  const scalar=v=>v===null||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=1024;
@@ -85,7 +86,7 @@ function createTwinAPI(){
   }
   return model(d);
  }
- function diff(before,after){const a=before.document(),b=after.document();if(a.datasetId!==b.datasetId)fail('Dataset identity mismatch');const am=new Map(a.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>canonical(a)<canonical(b)?-1:canonical(a)>canonical(b)?1:0)})])),bm=new Map(b.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>canonical(a)<canonical(b)?-1:canonical(a)>canonical(b)?1:0)})]));const edgeKey=e=>JSON.stringify([e.from,e.to,e.kind]);const ae=new Map(a.edges.map(e=>[edgeKey(e),canonical(e)])),be=new Map(b.edges.map(e=>[edgeKey(e),canonical(e)]));const compare=(x,y)=>({added:[...y.keys()].filter(k=>!x.has(k)),removed:[...x.keys()].filter(k=>!y.has(k)),changed:[...x.keys()].filter(k=>x.has(k)&&x.get(k)!==y.get(k))});return {nodes:compare(am,bm),edges:compare(ae,be)};}
+ function diff(before,after){const a=before.document(),b=after.document();if(a.datasetId!==b.datasetId)fail('Dataset identity mismatch');const am=new Map(a.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>compareCodePoints(canonical(a),canonical(b)))})])),bm=new Map(b.nodes.map(n=>[n.id,canonical({...n,links:[...n.links].sort((a,b)=>compareCodePoints(canonical(a),canonical(b)))})]));const edgeKey=e=>JSON.stringify([e.from,e.to,e.kind]);const ae=new Map(a.edges.map(e=>[edgeKey(e),canonical(e)])),be=new Map(b.edges.map(e=>[edgeKey(e),canonical(e)]));const compare=(x,y)=>({added:[...y.keys()].filter(k=>!x.has(k)),removed:[...x.keys()].filter(k=>!y.has(k)),changed:[...x.keys()].filter(k=>x.has(k)&&x.get(k)!==y.get(k))});return {nodes:compare(am,bm),edges:compare(ae,be)};}
  return {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff,fromDbc};
 }
 export const {SCHEMA,MAX_BYTES,validate,model,parse,reference,diff,fromDbc}=createTwinAPI();
