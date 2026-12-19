@@ -43,6 +43,11 @@ jobs:
     uses: ./.github/workflows/dependency-change-gate.yml
     with:
       execute: true
+  # Generated-surface drift. This leg also runs on its own on every push to pre-main, which is the
+  # branch contributors are told to target; the admission here is what makes the same check part of
+  # the promoted verdict instead of only an early warning. No inputs: the workflow declares none.
+  generated-surface-drift:
+    uses: ./.github/workflows/generated-surface-drift.yml
   lab-browser:
     uses: ./.github/workflows/lab-browser.yml
   linked-unit-campaign:
@@ -100,6 +105,7 @@ jobs:
       - agent12-synthetic-integration
       - automotive-visualization
       - dependency-change-gate
+      - generated-surface-drift
       - lab-browser
       - linked-unit-campaign
       - measurement-mdf
@@ -138,7 +144,7 @@ jobs:
           # as data, instead of being contradicted by the gate below.
           # Residual risk, deliberately narrow: this exception names one call and the two states that
           # call can legitimately reach. Any other call reporting non-success, this call reporting a
-          # failure or a cancellation, and the always-present 23-call inventory check all still fail
+          # failure or a cancellation, and the always-present 24-call inventory check all still fail
           # the verdict; tests/ci-main-consolidation.test.mjs pins both directions.
           designed = {"release-distribution": ("success", "skipped")}
           lines = ["## Verification evidence scope", "", "| Call | Workflow result | Evidence interpretation |",
@@ -158,7 +164,7 @@ jobs:
           lines.extend(["", "Admitted non-success states (machine-readable): " + json.dumps(designed, sort_keys=True)])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
-          if len(results) != 23:
+          if len(results) != 24:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success" and result.get("result") not in designed.get(name, ())}

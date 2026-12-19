@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+name: Generated-surface drift gate
+# Why this workflow carries a push trigger and no other one does.
+#
+# The estate model is one automatic workflow, main-verification-pilot.yml, on push to main, and
+# tests/ci-main-consolidation.test.mjs enforces that. Measured consequence: `pre-main` — the branch
+# CONTRIBUTING.md tells every contributor to branch from and target — receives no CI signal at all,
+# because the pilot fires on main and no other workflow declares push or pull_request. Generated
+# surfaces therefore strand silently and are only found when somebody runs the suite by hand.
+#
+# This workflow is the narrow exception the consolidation test now enumerates by name instead of by
+# pattern: exactly one file, push restricted to refs/heads/pre-main, never main, so nothing about
+# the promoted-branch verdict changes. It is also called by the pilot, so a drift that reaches main
+# fails the consolidated verdict rather than only painting a red cross nobody watches.
+#
+# Concurrency deliberately does NOT reference github.workflow. Inside a called workflow that context
+# evaluates to the CALLER's name, so a group keyed on it would collide with the pilot's own run and
+# cancel it. The group is a literal prefix plus the ref, and cancel-in-progress is false: a drift
+# report for the commit that introduced it is the whole point of this gate.
+on:
+  push:
+    branches: [pre-main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-generated-surface-drift-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  generated-surface-drift:
+    name: Regenerate every published surface and compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The gate replays the PR #827 stranding from committed history
+          # (tests/generated-surface-drift.test.mjs) and the SDK mirror names a revision other than
+          # HEAD by design. A shallow checkout would turn those into a missing-object error rather
+          # than a measurement, so the history has to be present.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Re-derive every generated surface and compare it with the committed bytes
+        run: |
+          set -euo pipefail
+          node tools/de-generated-surface-drift.mjs
+      - name: Prove the gate is wired and would refuse the drift it exists to catch
+        run: |
+          set -euo pipefail
+          node --test tests/generated-surface-drift.test.mjs tests/ci-main-consolidation.test.mjs
+      - name: Report the scope of this verdict
+        run: |
+          set -euo pipefail
+          {
+            echo "## Generated-surface drift gate"
+            echo ""
+            echo "Re-derives each published surface through its own generator's check mode and"
+            echo "compares the result with the committed bytes. Nothing is written; a rebuild that"
+            echo "needs scratch space uses a temporary directory outside the repository."
+            echo ""
+            echo "A PASS here means committed publications agree with their generators at this"
+            echo "revision. It does not approve a surface, review a dependency or qualify a product."
+            echo "Product acceptance: NOT RUN."
+          } >> "$GITHUB_STEP_SUMMARY"
