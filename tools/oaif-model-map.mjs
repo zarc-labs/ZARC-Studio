@@ -42,7 +42,7 @@ export const OAIF_CANDIDATE_REFERENCE=Object.freeze({
 
 export const LIMITS=Object.freeze({services:32,members:128});
 const SIGNAL_TYPES=Object.freeze(['integer','number','boolean','string']);
-const INTERPRETATION='Deterministic projection of declared engineering-model service surfaces onto the sdv-bindings runtime signal machinery, annotated with OAIF D05 draft design references. Declarative descriptors only: no runtime IO, no firmware, no OAIF normative claim, no physical or certification claim.';
+const INTERPRETATION='Deterministic projection of declared engineering-model service surfaces onto the sdv-bindings runtime signal machinery, annotated with OAIF 2.0.0 frozen-review-candidate design references. Declarative descriptors only: no runtime IO, no firmware, no OAIF normative claim, no physical or certification claim.';
 
 function topicLocalId(topic){
  ok(ident(topic)&&topic.includes('.'),'publication/event topic must be a dotted identifier: '+String(topic));
@@ -171,7 +171,7 @@ export function mapEngineeringModel(raw={}){
   basis:'SIMULATED_ENGINEERING_MAPPING',
   interpretation:INTERPRETATION,
   acceptance:'NOT RUN',
-  oaif_reference:OAIF_D05_REFERENCE,
+  oaif_reference:OAIF_CANDIDATE_REFERENCE,
   counts:Object.freeze({
    services:services.length,
    members:memberCount,

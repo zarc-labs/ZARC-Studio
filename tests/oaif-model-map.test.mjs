@@ -3,9 +3,14 @@
 // Mission S26-10: bounded engineering-model -> OAIF mapping tool tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mapEngineeringModel,MODEL_MAP_SCHEMA,OAIF_D05_REFERENCE,LIMITS} from '../tools/oaif-model-map.mjs';
+import {existsSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {mapEngineeringModel,MODEL_MAP_SCHEMA,OAIF_CANDIDATE_REFERENCE,LIMITS} from '../tools/oaif-model-map.mjs';
 import {DEMO_C_ARCHITECTURE} from '../services/demo-c-campaign.mjs';
 import {EXTENDED_CONSUMPTION_AREAS} from '../services/oaif-deep-consumer.mjs';
+
+const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 
 test('the Demo C engineering model maps onto sdv bindings with honest labels',()=>{
  const doc=mapEngineeringModel({services:DEMO_C_ARCHITECTURE.services,namespace:'demo-c',clockDomain:'demo-c.clock',
@@ -45,18 +50,32 @@ test('unprojectible members are reported as unmapped, never silently dropped',()
  assert.equal(doc.mappings.find(m=>m.member==='zarc.obs.count').status,'MAPPED');
 });
 
-test('the OAIF reference mirrors the deep-consumer service-contract-vectors area',()=>{
- const area=EXTENDED_CONSUMPTION_AREAS.find(a=>a.area==='service-contract-vectors');
- assert.ok(area,'deep consumer must declare the service-contract-vectors area');
- assert.equal(area.mission,'S26-10');
- assert.equal(OAIF_D05_REFERENCE.note,area.note);
- assert.deepEqual([...OAIF_D05_REFERENCE.artifacts],area.artifacts.map(a=>({path:a.path,projection:a.projection})));
- assert.equal(OAIF_D05_REFERENCE.basis,'DESIGN_REFERENCE_ONLY');
- assert.equal(OAIF_D05_REFERENCE.approval,'PENDING');
+test('the OAIF reference mirrors the deep-consumer domain-examples area',()=>{
+ const area=EXTENDED_CONSUMPTION_AREAS.find(a=>a.area==='domain-examples');
+ assert.ok(area,'deep consumer must declare the domain-examples area');
+ assert.equal(area.mission,'S26-02');
+ assert.equal(OAIF_CANDIDATE_REFERENCE.note,area.note);
+ assert.deepEqual([...OAIF_CANDIDATE_REFERENCE.artifacts],area.artifacts.map(a=>({path:a.path,projection:a.projection})));
+ assert.equal(OAIF_CANDIDATE_REFERENCE.basis,'DESIGN_REFERENCE_ONLY');
+ assert.equal(OAIF_CANDIDATE_REFERENCE.approval,'PENDING');
  // The mapped document always carries the reference.
  const doc=mapEngineeringModel({services:DEMO_C_ARCHITECTURE.services});
- assert.equal(doc.oaif_reference,OAIF_D05_REFERENCE);
- assert.match(doc.interpretation,/OAIF drafts|OAIF normative|not normative/i);
+ assert.equal(doc.oaif_reference,OAIF_CANDIDATE_REFERENCE);
+ assert.match(doc.interpretation,/OAIF normative|not normative|no OAIF normative claim/i);
+});
+
+test('the reference names the vendored candidate, never the retired 0.1.0 surface',()=>{
+ // The 2.0.0 clean sheet deleted idl/ and test-vectors/, so a plan that still
+ // named them would describe zero-entry trees and consume nothing.
+ for(const artifact of OAIF_CANDIDATE_REFERENCE.artifacts){
+  assert.match(artifact.path,/^examples\/oaif-2\.0\.0\//,'reference path must be vendored in this repository');
+  assert.doesNotMatch(artifact.path,/^(idl|test-vectors|specifications|conformance|registry|candidates)\//,'retired 0.1.0 tree names must not reappear');
+  assert.ok(existsSync(resolve(ROOT,artifact.path)),'referenced artifact must exist: '+artifact.path);
+ }
+ assert.equal(OAIF_CANDIDATE_REFERENCE.artifacts.length,12);
+ for(const area of EXTENDED_CONSUMPTION_AREAS)for(const artifact of area.artifacts){
+  assert.doesNotMatch(artifact.path,/(^|\/)(test-vectors|idl)\//,`area ${area.area} still plans a retired surface`);
+ }
 });
 
 test('the mapping tool refuses malformed, duplicate and oversized inputs',()=>{

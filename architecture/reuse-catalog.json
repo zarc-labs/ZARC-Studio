@@ -1952,6 +1952,23 @@
         "tests/dia-019-ecu-update-provider.test.mjs"
       ],
       "rationale": "Reuse the bounded, role-gated virtual ECU update provider surface per owner decisions 2026-12-17 decisions 1 and 12; declared-synthetic providers only, physical-target updates refuse with stated reasons (DIA-019)."
+    },
+    {
+      "id": "core-oaif200-candidate-consumption",
+      "decision": "adapter",
+      "layer": "core",
+      "paths": [
+        "core/oaif200-canonical.mjs",
+        "core/oaif200-model.mjs",
+        "core/oaif200-pins.mjs",
+        "core/oaif200-validate.mjs",
+        "core/oaif200-yaml.mjs"
+      ],
+      "tests": [
+        "tests/oaif200-candidate-engine.test.mjs",
+        "tests/oaif-deep-consumer.test.mjs"
+      ],
+      "rationale": "Adapter over the frozen OAIF 2.0.0 review candidate only: strict controlled YAML, bounded canonical JSON with a Unicode code-point key order, candidate-pin row resolution and declared-surface validation, so Studio consumes the same digest basis as ZARC instead of defining a second contract model. Everything admitted stays CANDIDATE_NOT_AUTHORIZED with approval PENDING: no normative admission, no consumer cutover, no conformance or qualification claim. core/oaif200-model.mjs is data-only and is NOT yet consumed by a view; it is recorded here as unwired staging, not as delivered UI."
     }
   ]
 }
