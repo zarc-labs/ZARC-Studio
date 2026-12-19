@@ -1,0 +1,260 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+
+/* The code-point ordering migration, proved against the shared vector set.
+
+   Three jobs, in order:
+
+   1. Falsify the migration. OAIF `specification/core.md:26` and UTF-16 code-unit order disagree only
+      for a key set holding a BMP character in U+D800..U+FFFF beside a supplementary-plane one, so a
+      suite that never exercises that pair cannot tell the two comparators apart. Vector C-02 of the
+      published set carries BOTH digests: the code-point result and
+      `digest_if_keys_sorted_by_code_unit`. This suite demands migrated Studio canonicalisers
+      reproduce the first and refuse the second, so reverting any site to a bare `.sort()` turns this
+      red instead of silently restoring the divergence.
+   2. Prove the rest of the rule survived the change. C-03 (raw non-ASCII), C-04 (array order
+      preserved), C-06 (ordering at every depth) and C-05 (the digest excludes the file's final LF)
+      each publish the digest of the one mutation that breaks them. The migration touched member
+      order only; these legs measure that nothing else moved.
+   3. Close the residual behind itself. A sweep over the tracked sources refuses any canonical-shaped
+      member sort that orders by code units, with exactly one named and reasoned exemption, so the
+      divergence cannot reopen and cannot grow without a test failing.
+
+   Every expectation is read from `tests/fixtures/oaif-200/vectors.json`, which this suite opens
+   read-only. The fixture is byte-pinned by `tests/zarc-oaif-200-vectors.test.mjs` and is not modified
+   here. */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+import {
+  OAIF_CANONICAL_ORDER_CLAUSE,
+  compareCodePoints,
+  compareCodeUnits,
+  sortedMemberNames,
+} from '../core/canonical-order.mjs';
+import {canonicalJson} from '../lab/hw-board-registry.mjs';
+import {sha256Hex} from '../lab/adas-sha256.mjs';
+import {approvalDigest} from '../tools/safety-approval.mjs';
+import {
+  canonicalText as ruleCanonicalText,
+  compareCodePoints as ruleCompareCodePoints,
+  sortedMemberNames as ruleSortedMemberNames,
+} from '../tools/oaif-200-rule.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FIXTURE = path.join(ROOT, 'tests', 'fixtures', 'oaif-200', 'vectors.json');
+const vector = id => {
+  const found = JSON.parse(readFileSync(FIXTURE, 'utf8')).vectors.find(entry => entry.id === id);
+  assert.ok(found, 'the published set must carry vector ' + id);
+  return found;
+};
+const codePoints = value => [...value].map(character => character.codePointAt(0).toString(16).padStart(4, '0'));
+const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex');
+
+/* Negative controls: each one is the shape the published vector says is wrong, assembled here so the
+   assertion compares a digest against the fixture's own published alternative rather than against a
+   hand-typed hex. `compareCodeUnits` is exported by the shared module for exactly this purpose. */
+const controls = {
+  codeUnitKeys: value => {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(controls.codeUnitKeys).join(',') + ']';
+    return '{' + Object.keys(value).sort(compareCodeUnits)
+      .map(k => JSON.stringify(k) + ':' + controls.codeUnitKeys(value[k])).join(',') + '}';
+  },
+  asciiEscaped: value => canonicalJson(value).replace(/[\u0080-\uffff]/g,
+    ch => '\\u' + ch.codePointAt(0).toString(16).padStart(4, '0')),
+  sortedArrays: value => {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) {
+      return '[' + value.map(item => controls.sortedArrays(item)).sort(compareCodePoints).join(',') + ']';
+    }
+    return '{' + sortedMemberNames(value).map(k => JSON.stringify(k) + ':' + controls.sortedArrays(value[k])).join(',') + '}';
+  },
+  topLevelKeysOnly: value => {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(item => controls.topLevelKeysOnly(item)).join(',') + ']';
+    const inner = k => {
+      const child = value[k];
+      if (child === null || typeof child !== 'object') return JSON.stringify(child);
+      const walk = c => Array.isArray(c) ? '[' + c.map(walk).join(',') + ']'
+        : (c !== null && typeof c === 'object')
+          ? '{' + Object.keys(c).map(k2 => JSON.stringify(k2) + ':' + walk(c[k2])).join(',') + '}' : JSON.stringify(c);
+      return walk(child);
+    };
+    return '{' + sortedMemberNames(value).map(k => JSON.stringify(k) + ':' + inner(k)).join(',') + '}';
+  },
+};
+
+test('the published C-02 key pair genuinely separates the two orders', () => {
+  const published = vector('C-02');
+  const keys = Object.keys(published.input);
+  assert.deepEqual(keys.map(codePoints).sort(), [['1f600'], ['e000']].sort(),
+    'precondition: C-02 holds one private-use BMP character and one supplementary-plane character');
+  const codeUnitOrder = [...keys].sort();
+  const codePointOrder = [...keys].sort(compareCodePoints);
+  assert.notDeepEqual(codeUnitOrder, codePointOrder,
+    'a code-unit comparator and a code-point comparator must disagree on this pair, or the vector proves nothing');
+  for (const [left, right] of [codeUnitOrder, codePointOrder]) {
+    assert.equal(compareCodePoints(left, right) * compareCodeUnits(left, right), -1,
+      'the shared comparator must invert the code-unit verdict, not merely differ in magnitude');
+  }
+  assert.deepEqual(codePointOrder, published.expect.key_order, 'C-02 publishes the code-point order');
+});
+
+test('migrated Studio canonicalisers reproduce vector C-02 and refuse its code-unit negative', () => {
+  const published = vector('C-02');
+  const expected = published.expect.digest;
+  const wrong = published.negative.digest_if_keys_sorted_by_code_unit;
+  assert.notEqual(expected, wrong, 'precondition: the published negative is a different digest');
+
+  /* Real canonicalisers from three layers, so a revert at any one of them is named here rather than
+     hidden behind a re-implementation of the rule inside this suite. */
+  const text = canonicalJson(published.input);
+  assert.equal(text, published.expect.canonical_text, 'lab/hw-board-registry.mjs emits canonical member order');
+  assert.equal(sha256Hex(text), expected, 'lab/hw-board-registry.mjs canonicalJson + lab/adas-sha256.mjs');
+  assert.equal(approvalDigest(structuredClone(published.input)), expected, 'tools/safety-approval.mjs approvalDigest');
+
+  assert.equal(sha256(controls.codeUnitKeys(published.input)), wrong,
+    'precondition: the code-unit form yields the published negative digest');
+  assert.notEqual(sha256(text), wrong, 'a Studio canonicaliser ordered by UTF-16 code units is not core.md:26');
+  assert.notEqual(controls.codeUnitKeys(published.input), text,
+    'precondition: the two forms differ only in member order');
+});
+
+test('the migration left the rest of the canonical class intact (C-03, C-04, C-06)', () => {
+  const cases = [
+    ['C-03', 'digest_if_ascii_escaped', controls.asciiEscaped],
+    ['C-04', 'digest_if_arrays_sorted', controls.sortedArrays],
+    ['C-06', 'digest_if_only_top_level_keys_sorted', controls.topLevelKeysOnly],
+  ];
+  for (const [id, negativeKey, build] of cases) {
+    const published = vector(id);
+    const text = canonicalJson(published.input);
+    assert.equal(text, published.expect.canonical_text, id + ' canonical text');
+    assert.equal(sha256(text), published.expect.digest, id + ' through lab/hw-board-registry.mjs');
+    assert.equal(approvalDigest(structuredClone(published.input)), published.expect.digest,
+      id + ' through tools/safety-approval.mjs');
+    /* The negative controls have to be applied to the document as it was WRITTEN, not to the
+       fixture's `input` object, whose member order was already normalised when the set was authored. */
+    assert.equal(sha256(build(JSON.parse(published.input_text))), published.negative[negativeKey],
+      id + ' precondition: the published negative reproduces from the named mutation');
+    assert.notEqual(sha256(text), published.negative[negativeKey],
+      id + ' the migrated canonicaliser shows the refused behaviour');
+  }
+});
+
+test('the digest covers the compact bytes without the file final LF (vector C-05)', () => {
+  const published = vector('C-05');
+  const text = canonicalJson(published.input);
+  assert.equal(text, published.expect.canonical_text, 'C-05 canonical text');
+  assert.ok(!text.endsWith('\n') && !text.endsWith('\r'), 'a canonical serialiser emits no trailing newline');
+  assert.equal(text.replace(/"(?:[^"\\]|\\.)*"/g, '""').match(/\s/g), null,
+    'the canonical form carries no insignificant whitespace outside string contents');
+  assert.equal(sha256(text), published.expect.digest, 'digest over the canonical bytes alone');
+  assert.equal(sha256Hex(text), published.expect.digest, 'the domain SHA-256 agrees with node:crypto');
+  assert.equal(sha256(text + '\n'), published.negative.sha256_of_the_lf_terminated_bytes,
+    'precondition: appending the final LF yields the published negative digest');
+  assert.notEqual(sha256(text), published.negative.sha256_of_the_lf_terminated_bytes,
+    'C-05 fails if a canonicaliser digests the LF-terminated bytes');
+  assert.deepEqual(published.expect.key_order, Object.keys(JSON.parse(published.input_text)),
+    'C-05 records the order the input document was written in, which canonicalisation reorders');
+  assert.deepEqual(sortedMemberNames(published.input), ['a', 'b'], 'and emits code-point order');
+});
+
+test('the shared comparator and the independent rule implementation agree', () => {
+  /* Independence is the reason tools/oaif-200-rule.mjs exists: the vector set is agreement between two
+     implementations of one clause text, so core/canonical-order.mjs does not import it. This leg is
+     the cross-check that keeps the two orders from drifting apart. */
+  const corpus = [
+    ['', 'a'], ['a', 'b'], ['a', 'ab'], ['ab', 'a'], ['\uE000', '\u{1F600}'], ['\u{1F600}', '\uE000'],
+    ['\u{10FFFF}', '\uFFFF'], ['\u{10FFFF}', '\uFFFD'], ['z', '\u{1F600}'], ['é', '\u{1F4A9}'],
+    ['\u{1F600}', '\u{1F601}'], ['\uD800\uDC00', '\uFFFF'], ['A', 'a'], ['_', 'a'], ['~', 'z'], ['0', '10'],
+  ];
+  for (const [left, right] of corpus) {
+    assert.equal(Math.sign(compareCodePoints(left, right)), Math.sign(ruleCompareCodePoints(left, right)),
+      'compareCodePoints disagrees with the rule implementation on ' + JSON.stringify([left, right]));
+  }
+  for (const value of [{'b': 1, 'a': 2}, {'\uE000': 1, '\u{1F600}': 2}, {'z': 1, '\u{1F600}': 2, '\uE000': 3},
+    {'10': 1, '9': 2, 'a': 3}, {'': 1, ' ': 2, '~': 3}]) {
+    assert.deepEqual(sortedMemberNames(value), ruleSortedMemberNames(value),
+      'sortedMemberNames disagrees with the rule implementation');
+  }
+  /* And the two implementations produce one byte string for the whole published canonical class. */
+  for (const id of ['C-02', 'C-03', 'C-04', 'C-05', 'C-06']) {
+    const published = vector(id);
+    assert.equal(ruleCanonicalText(published.input), canonicalJson(published.input),
+      id + ' the rule implementation and the migrated canonicaliser disagree on the bytes');
+  }
+  assert.equal(OAIF_CANONICAL_ORDER_CLAUSE, 'specification/core.md:26');
+});
+
+test('sortedMemberNames is a pure code-point order and leaves the source object alone', () => {
+  const value = {'\u{1F600}': 1, '\uE000': 2, b: 3, a: 4};
+  const before = Object.keys(value).join(',');
+  assert.deepEqual(sortedMemberNames(value), ['a', 'b', '\uE000', '\u{1F600}']);
+  assert.equal(Object.keys(value).join(','), before, 'the source object is untouched');
+  assert.deepEqual(sortedMemberNames({'10': 1, '9': 2, 'a': 3}), ['10', '9', 'a'],
+    'members order as strings, not as numeric key slots');
+});
+
+/* The sweep. Shape detection over source text: it recognises a canonicaliser as a line that both
+   orders a member list with the default (comparator-free) sort and joins it with the canonical
+   separators (a `'{'`/`'}'` literal, or a `[k, ` pair), which is how every inventoried site is
+   written. It is not a reachability proof, and it is deliberately narrow: it does not fire on
+   field-inventory comparisons against a fixed ASCII list, on numeric or ordinal sorts, or on list
+   orderings that never reach a digest. Those are incidental sorting, not canonicalisation, and
+   "fixing" them would change unrelated behaviour for no rule reason. */
+const CODE_UNIT_MEMBER_ORDER = /Object\.keys\([A-Za-z_$][\w$.]*\)\.sort\(\)|\.sort\(\( ?a, ?b ?\) ?=> ?a ?< ?b ?\? ?-1/;
+const CANONICAL_JOIN = /'\{'|'\}'|\[\s*k\s*,/;
+const CODE_POINT_ORDER = /sortedMemberNames|compareCodePoints|compareCodeUnits/;
+const EXEMPT_CANONICALISER = 'contracts/schema-subset.mjs';
+
+const trackedSources = () => execFileSync('git', ['-C', ROOT, 'ls-files', '-z'],
+  {encoding: 'utf8', maxBuffer: 64 << 20}).split('\0').filter(Boolean)
+  .filter(file => file.endsWith('.mjs') && !file.startsWith('sdk/') && !file.startsWith('node_modules/'));
+
+test('no canonicaliser outside the named owner-gated exemption orders members by code unit', () => {
+  const sources = trackedSources();
+  assert.ok(sources.length > 700, 'the sweep must see the tree, saw ' + sources.length + ' sources');
+  const offenders = [];
+  const exempted = [];
+  for (const file of sources) {
+    const lines = readFileSync(path.join(ROOT, file), 'utf8').split('\n');
+    lines.forEach((line, index) => {
+      if (!CODE_UNIT_MEMBER_ORDER.test(line) || !CANONICAL_JOIN.test(line)) return;
+      if (CODE_POINT_ORDER.test(line)) return;
+      const site = file + ':' + (index + 1);
+      if (file === EXEMPT_CANONICALISER) exempted.push(site);
+      else offenders.push(site + ' ' + line.trim().slice(0, 90));
+    });
+  }
+  assert.deepEqual(offenders, [], 'canonical members sorted by UTF-16 code units:\n' + offenders.join('\n'));
+  assert.deepEqual(exempted, ['contracts/schema-subset.mjs:57'],
+    'the owner-gated exemption must stay exactly one named site: ' + exempted.join(', '));
+});
+
+test('the exempted site feeds no digest in this tree', () => {
+  /* Why the exemption is inert, stated as a check instead of prose: contracts/schema-subset.mjs uses
+     its canonical() to compare `const` and `enum` members inside its own module. No tracked module
+     imports that function and no hash is taken over its output. If either stops being true the
+     exemption is no longer inert and this leg says so. */
+  const importers = execFileSync('git', ['-C', ROOT, 'grep', '-l', 'schema-subset.mjs', '--', '*.mjs'],
+    {encoding: 'utf8', maxBuffer: 8 << 20}).split('\n').filter(Boolean)
+    .filter(file => !file.startsWith('sdk/') && !file.startsWith('node_modules/'));
+  assert.ok(importers.length > 0, 'precondition: the vendored validator has consumers');
+  const importingCanonical = importers.filter(file => {
+    const source = readFileSync(path.join(ROOT, file), 'utf8');
+    return /import\s*\{[^}]*\bcanonical\b[^}]*\}\s*from\s*['"][^'"]*schema-subset\.mjs/.test(source);
+  });
+  assert.deepEqual(importingCanonical, [],
+    'nothing may import schema-subset canonical(): ' + importingCanonical.join(', '));
+  const hashed = readFileSync(path.join(ROOT, EXEMPT_CANONICALISER), 'utf8')
+    .split('\n').filter(line => /canonical\(/.test(line) && /digest|sha256|createHash|subtle/i.test(line));
+  assert.deepEqual(hashed, [], 'the exempt canonicaliser must not be digested in place: ' + hashed.join(' | '));
+});

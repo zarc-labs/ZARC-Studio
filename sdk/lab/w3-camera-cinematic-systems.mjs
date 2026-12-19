@@ -21,6 +21,7 @@ import {
   matIdentity, matMultiply, lookAtRH, perspectiveRH, orthoRH, transformPoint,
   catmullRom, fnv1aHex} from './w3-camera-math.mjs';
 import {CAMERA_PRESETS, INTERIOR_EYE} from './viewport-cameras.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 
 export {CAMERA_PRESETS, INTERIOR_EYE};
 
@@ -574,7 +575,7 @@ function round6(n) { return Math.round(n * 1e6) / 1e6; }
 function canonicalJSON(value) {
   if (Array.isArray(value)) return '[' + value.map(canonicalJSON).join(',') + ']';
   if (value && typeof value === 'object') {
-    return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonicalJSON(value[k])).join(',') + '}';
+    return '{' + sortedMemberNames(value).map(k => JSON.stringify(k) + ':' + canonicalJSON(value[k])).join(',') + '}';
   }
   return JSON.stringify(value);
 }

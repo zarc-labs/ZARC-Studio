@@ -394,3 +394,33 @@ test-only module is not a shipped or adopted capability. One consequence of the 
 limits rather than in the finding: at `tools/`, no scanner covers this module, so this record — not
 `build/module-usage.json` — is where its dead-code status is stated, and the row must be re-measured if
 `SCAN_DIRS` ever admits `tools/`. Reviewer / approver / review_date: NOT RUN.
+
+## Correction — 2026-12-19 (append-only; the finding above stands as written on 2026-12-18)
+
+The residual this record closed as an outstanding owner decision — the code-unit canonicalisers — has
+since been **authorized and migrated**. This section records what changed and what was wrong in the
+2026-12-18 text; the paragraphs above are left as they were written, including the now-superseded
+counts.
+
+- Superseded: "the eight code-unit canonicalisers enumerated in the module header". Measured
+  inventory at `78ff41f2` is **fourteen member-ordering sites in thirteen files**; the eight were a
+  subset, and two of the additional sites (`lab/hw-board-registry.mjs`,
+  `lab/w3-camera-cinematic-systems.mjs`, `lab/w3-devws-codegen.mjs`, `runtime/bridge.mjs`,
+  `tools/safety-approval.mjs`) were named in no list at all. The count is
+  `docs/governance/oaif-200-canonical-order-2026-12-19.md`.
+- Superseded: "several of them feed digests that are pinned elsewhere", implying a pin re-derivation
+  was required. Measured: a recursive sweep of every tracked `.json` document and `.jsonl` line found
+  **zero** objects whose key set separates code-unit from code-point order, so no Studio pinned digest
+  moves. The only tracked document where the two orders differ is the authored `C-02` negative control
+  in `tests/fixtures/oaif-200/vectors.json`, which is the divergence's proof, not a consumer of it.
+- Superseded: "`tests/zarc-oaif-200-vectors.test.mjs` asserts that none of those eight sites imports the
+  new module, so the residual cannot be closed silently or widened without a test noticing." That leg
+  asserted the residual stayed **open**. It now asserts the opposite shape: thirteen migrated sites each
+  import `core/canonical-order.mjs` and use it, one site remains exempt by name, and a guard sweep in
+  `tests/oaif200-canonical-order.test.mjs` refuses any future code-unit member ordering outside that
+  exemption.
+- Unchanged by the migration: `tools/oaif-200-rule.mjs` remains deliberately independent of the shared
+  comparator, for the reason this record already gives — the vector suite's value is that a published
+  digest is reproduced by an implementation written separately from the production path. Its header
+  prose pointed at the pre-migration estate; it now names the migrated state and this record.
+- Unchanged: nothing here is a human review. Reviewer / approver / review_date: NOT RUN.

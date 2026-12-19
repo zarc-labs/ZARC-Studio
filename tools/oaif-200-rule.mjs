@@ -15,19 +15,20 @@
    tests/zarc-oaif-200-reference.test.mjs gates. Nothing here reads, fetches or vendoes an
    upstream document; the vectors it is checked against live in tests/fixtures/oaif-200/.
 
-   Why a new module instead of reusing an existing canonicaliser. The repository already has eight
-   hand-rolled ones, and every one of them sorts with `Object.keys(v).sort()`, which orders UTF-16
-   code UNITS. core.md:26 orders by code POINT, so the two disagree exactly where a BMP character
-   below U+10000 (e.g. U+E000) is compared with a supplementary-plane character encoded as a
+   Why a second implementation instead of reusing the shared one. When this module was written the
+   repository already had hand-rolled canonicalisers that sorted with `Object.keys(v).sort()`, which
+   orders UTF-16 code UNITS. core.md:26 orders by code POINT, so the two disagree exactly where a BMP
+   character below U+10000 (e.g. U+E000) is compared with a supplementary-plane character encoded as a
    surrogate pair (e.g. U+1F600 = U+D83D U+DE00): the code-unit comparator puts the surrogate pair
    first because 0xD83D < 0xE000, and the code-point comparator puts U+E000 first.
-     contracts/schema-subset.mjs:54   lab/digital-twin.mjs:13      lab/safety-project.mjs:160
-     lab/security-store.mjs:48        services/demo-c-campaign.mjs:36
-     services/runtime-session-manager.mjs:52   studio/runtime-observation.mjs:405
-     tests/runtime-observation.test.mjs:102
-   Those sites are left untouched on purpose: several of them feed digests that are pinned
-   elsewhere, and consolidating eight call sites onto a new comparator is a separately scoped
-   owner decision, recorded as a residual, not something a vector suite should slip in.
+   That estate has since been migrated onto `core/canonical-order.mjs` under an owner decision
+   (docs/governance/oaif-200-canonical-order-2026-12-19.md), and
+   tests/oaif200-canonical-order.test.mjs keeps the inventory honest.
+   This module is still deliberately NOT folded onto that comparator. The vector set's value is that
+   published digests are reproduced by an implementation written independently of the one Studio's
+   production code uses; making the proof and the product share one body of code would downgrade the
+   agreement to a tautology. The two orderings are instead asserted to agree, leg by leg, in
+   tests/oaif200-canonical-order.test.mjs.
 
    Deliberate scope choices, each stated rather than implied:
    * `canonicalText` is total over the JSON value domain except for values no OAIF document can

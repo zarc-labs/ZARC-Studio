@@ -21,6 +21,18 @@
       "rationale": "Use existing versioned contracts, bounded bus, errors and clock; keep environment-neutral."
     },
     {
+      "id": "canonical-member-order",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/canonical-order.mjs"
+      ],
+      "tests": [
+        "tests/oaif200-canonical-order.test.mjs"
+      ],
+      "rationale": "One reviewed member-ordering comparator for OAIF 2.0.0 specification/core.md:26 code-point order, reused by the twelve production and test canonicalisers that feed SHA-256; it fixes ordering only, carries no serializer and no digest, and holds no OAIF authority bytes."
+    },
+    {
       "id": "source-model",
       "decision": "reuse",
       "layer": "core",

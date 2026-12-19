@@ -8,6 +8,7 @@
  * manually maintained content is refused unless an explicit conflict resolution
  * is supplied (mission §34). */
 import {CODES, expect} from '../core/errors.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
 const limit = m => expect(false, CODES.LIMIT_EXCEEDED, m);
@@ -77,7 +78,7 @@ export function sha256Hex(text) {
 function canonicalJson(value) {
   if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
   if (value !== null && typeof value === 'object')
-    return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+    return '{' + sortedMemberNames(value).map(k => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
   return JSON.stringify(value);
 }
 

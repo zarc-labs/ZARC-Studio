@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {importDraftJSON} from '../requirements/draft-model.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
 // Offline functional safety engineering records; no qualification or approval inference.
 const SCHEMA='zarc-studio.safety-project/1';
 export const MAX_SAFETY_BYTES=1000000;
@@ -157,7 +158,7 @@ export function haraReviewReport(p,requirementsDraft=null){
 export function safetyChangeImpact(before,after){
  const a=validateSafetyProject(before),b=validateSafetyProject(after);
  if(a.projectId!==b.projectId||b.revision<=a.revision)fail('impact comparison requires newer revision of the same project');
- const canonical=value=>Array.isArray(value)?value.map(canonical):plain(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+ const canonical=value=>Array.isArray(value)?value.map(canonical):plain(value)?Object.fromEntries(sortedMemberNames(value).map(k=>[k,canonical(value[k])])):value;
  const equal=(x,y)=>JSON.stringify(canonical(x))===JSON.stringify(canonical(y));
  const changes={},affected={items:new Set(),hazards:new Set(),goals:new Set()};
  for(const key of ['items','hazards','goals']){
