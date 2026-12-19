@@ -414,7 +414,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
 - `tools/oaif-200-rule.mjs` imports: none
 - `tools/oaif-conformance-hook.mjs` imports: none
-- `tools/oaif-consume.mjs` imports: tools/oaif-consumer-source.mjs
+- `tools/oaif-consume.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
 - `tools/oaif-consumer-source.mjs` imports: studio/oaif-consumer.mjs
 - `tools/oaif-model-map.mjs` imports: lab/sdv-bindings.mjs
 - `tools/oaif200-pin.mjs` imports: none
@@ -661,7 +661,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/distribution-public-site.test.mjs` imports: none
 - `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/e03-oaif-consumer-source.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
-- `tests/e03-oaif-consumer.test.mjs` imports: studio/oaif-consumer.mjs
+- `tests/e03-oaif-consumer.test.mjs` imports: services/oaif-compatibility.mjs, studio/oaif-consumer.mjs
 - `tests/e05-architecture-campaign.test.mjs` imports: tools/e05-architecture-campaign.mjs
 - `tests/ecu-impact-preview.test.mjs` imports: lab/domain.mjs
 - `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, studio/ecu-replacement.mjs
@@ -738,7 +738,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
-- `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-consumer-source.mjs
+- `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-conformance-hook.mjs, tools/oaif-consumer-source.mjs
 - `tests/oaif2-canonical.test.mjs` imports: oaif2/canonical.mjs, oaif2/yaml-subset.mjs
 - `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-validate.mjs, core/oaif200-yaml.mjs
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs

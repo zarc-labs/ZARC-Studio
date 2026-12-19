@@ -6,10 +6,11 @@
 // derived sibling discovery, then an actionable reason naming the layout.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
  DEFAULT_ROOT_SPECIFIER,
  ROOT_ENVIRONMENT_VARIABLE,
@@ -18,6 +19,15 @@ import {
  remoteRepositoryName,
  resolveOaifRoot,
 } from '../tools/oaif-consumer-source.mjs';
+import {
+ MEASURED_UPSTREAM_REVISIONS,
+ SIBLING_CHECKOUT_DEPENDENT,
+ blockedReport,
+ describeOaifCheckout,
+ resolveOaifRoot as resolveHookOaifRoot,
+} from '../tools/oaif-conformance-hook.mjs';
+
+const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const temporary = [];
 const initOaif = root => {
@@ -132,4 +142,80 @@ test('automatic discovery refuses named impostors and ambiguous verified checkou
  assert.equal(ambiguous.ambiguous, true);
  const explicit = await inspectOaifRoot({ env: { OAIF_STUDIO_ROOT: join(base, 'OAIF-one') }, repositoryRoot: studio });
  assert.equal(explicit.available, true);
+});
+
+// --- The conformance hook's independent restatement (2026-12-19) -------------
+// tools/oaif-conformance-hook.mjs deliberately re-states the root contract of
+// tools/oaif-consumer-source.mjs instead of importing it. Two independent
+// canonicalisers agreeing is the evidence, so these tests compare them rather
+// than merging them. Every fixture is a scratch directory: no test here reads the
+// real sibling OAIF checkout, and none of them can pass by skipping.
+
+test('the conformance hook restates the same root contract as the consumer source', () => {
+ assert.equal(SIBLING_CHECKOUT_DEPENDENT, true);
+ // The two root resolvers are independent implementations, not aliases: they must
+ // agree on output without sharing code. That agreement is the evidence.
+ assert.notEqual(resolveHookOaifRoot, resolveOaifRoot);
+ // The two implementations must name the same environment variable and default.
+ const base = scratch();
+ const studio = join(base, 'workspace', 'studio');
+ mkdirSync(studio, { recursive: true });
+ const cases = [
+  { env: {}, label: 'default' },
+  { env: { OAIF_STUDIO_ROOT: '  ' }, label: 'blank' },
+  { env: { OAIF_STUDIO_ROOT: '../OAIF' }, label: 'environment' },
+  { env: { OAIF_STUDIO_ROOT: join(base, 'somewhere', 'OAIF') }, label: 'absolute' },
+ ];
+ for (const { env, label } of cases) {
+  const source = resolveOaifRoot({ env, repositoryRoot: studio });
+  const hook = resolveHookOaifRoot({ env, repositoryRoot: studio });
+  assert.equal(hook.source, source.source, label + ': source disagrees between the two implementations');
+  assert.equal(hook.root, source.root, label + ': root disagrees between the two implementations');
+  assert.equal(hook.specifier, source.specifier, label + ': specifier disagrees');
+ }
+ // Positive control: the comparison above is not comparing two empty objects.
+ assert.equal(resolveHookOaifRoot({ env: {}, repositoryRoot: studio }).specifier, DEFAULT_ROOT_SPECIFIER);
+ assert.equal(ROOT_ENVIRONMENT_VARIABLE, 'OAIF_STUDIO_ROOT');
+});
+
+test('the conformance hook reports an unresolvable sibling instead of degrading silently', () => {
+ const base = scratch();
+ const studio = join(base, 'deep', 'layout', 'studio');
+ mkdirSync(studio, { recursive: true });
+ const checkout = describeOaifCheckout({ env: {}, repositoryRoot: studio, revisionProbe: () => ({ revision: null, detail: 'not probed' }) });
+ assert.equal(checkout.state, 'UNRESOLVED');
+ assert.match(checkout.reason, /OAIF checkout not found at/);
+ assert.match(checkout.reason, new RegExp(ROOT_ENVIRONMENT_VARIABLE));
+ // The reason must carry the measured upstream fact, dated, not a bare fault line.
+ assert.match(checkout.reason, new RegExp(MEASURED_UPSTREAM_REVISIONS.main));
+ assert.match(checkout.reason, new RegExp(MEASURED_UPSTREAM_REVISIONS.measured_on));
+ const blocked = blockedReport({ checkout, reason: checkout.reason });
+ assert.equal(blocked.state, 'UNRESOLVED');
+ assert.equal(blocked.summary.pass, 0);
+ assert.equal(blocked.summary.unresolved, 1);
+ assert.equal(blocked.acceptance, 'NOT RUN');
+ assert.match(blocked.conformance_claim, /NONE/);
+});
+
+test('the conformance hook CLI emits a machine-readable UNRESOLVED report on an absent checkout', () => {
+ const absent = join(scratch(), 'absent-oaif');
+ // execFileSync throws on a non-zero exit; this leg must observe exit 1, so spawn.
+ const run = spawnSync(process.execPath, ['tools/oaif-conformance-hook.mjs'], {
+  cwd: REPOSITORY_ROOT, encoding: 'utf8', timeout: 120000, windowsHide: true,
+  env: { ...process.env, [ROOT_ENVIRONMENT_VARIABLE]: absent },
+ });
+ assert.equal(run.status, 1, 'an unresolvable sibling must not exit 0');
+ const report = JSON.parse(run.stdout);
+ assert.equal(report.schema, 'studio.oaif-conformance-hook/1');
+ assert.equal(report.state, 'UNRESOLVED');
+ assert.equal(report.sibling_checkout_dependent, true);
+ assert.equal(report.acceptance, 'NOT RUN');
+ assert.equal(report.summary.pass, 0);
+ assert.equal(report.summary.unresolved, 1);
+ assert.deepEqual(report.checks, []);
+ assert.match(report.root_resolution.reason, /OAIF checkout not found at/);
+ // The candidate authority state is reported too; on pre-main the PR #813 pin
+ // document is absent and that is a state, never a module-resolution crash.
+ assert.ok(['RESOLVED', 'UNRESOLVED'].includes(report.candidate_authority.status));
+ assert.match(report.conformance_claim, /NONE/);
 });

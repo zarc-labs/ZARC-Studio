@@ -3,15 +3,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import {
+ CANDIDATE_PIN_DOCUMENT,
+ CANDIDATE_PIN_SCHEMA,
  CONSUMPTION_AREAS,
  CONSUMPTION_SCHEMA,
  CONTRACT_APPROVAL,
  MAX_ARTIFACT_BYTES,
  MAX_ROWS,
+ PIN_RESOLUTION,
+ PIN_RESOLUTION_SCHEMA,
+ PIN_STATE,
  SOURCE_AUTHORITY,
+ UNRESOLVED_ARTIFACT_STATUS,
  createOaifConsumer,
+ resolveArtifactPin,
+ resolveCandidatePin,
 } from '../studio/oaif-consumer.mjs';
+import {
+ PIN_DISPOSITION,
+ PIN_DISPOSITION_SCHEMA,
+ analyzeContractPair,
+ analyzeContractPairAgainstPin,
+ describeCandidatePinDisposition,
+} from '../services/oaif-compatibility.mjs';
 
 const observation = extra => ({
  contract: 'draft.oaif.observation/1', major: 1, minor: 0, producer: 'lab.source', epoch: 'boot.1',
@@ -325,4 +341,224 @@ test('the studio consumption layer holds no filesystem or host authority', () =>
  assert.ok(!/\bimport\s*\(/.test(source), 'no dynamic import');
  assert.ok(!/\bwriteFile|createWriteStream|mkdir|rmSync|unlink/.test(source));
  assert.match(source, /SPDX-License-Identifier: Apache-2\.0/);
+});
+
+/* --- candidate pin resolution -----------------------------------------------------
+   The pin document ships with the unmerged candidate engine work (PR #813), so on
+   pre-main it is absent. Every one of these tests injects its own pin, which means
+   the pinned path is exercised hermetically here rather than depending on a
+   sibling checkout or on PR #813 landing. */
+
+const sha256Of = text => createHash('sha256').update(new TextEncoder().encode(text), 'utf8').digest('hex');
+
+/** A pin row for one planned path, carrying the digest of that fixture's bytes. */
+const pinRow = (path, documents = fixtures()) => ({
+ path, originPath: path.replace(/^.*?\//, ''), bytes: JSON.stringify(documents[path]).length,
+ sha256: sha256Of(JSON.stringify(documents[path])), gitBlob: 'a'.repeat(40),
+});
+
+const candidatePin = rows => ({
+ schema: CANDIDATE_PIN_SCHEMA, origin_repository: 'zarc-labs/OAIF',
+ commit: '932cdee7d47ff94adbf844ca27daca90bb932a30', candidate_version: '2.0.0',
+ state: 'FROZEN_REVIEW_CANDIDATE', status: 'CANDIDATE_NOT_AUTHORIZED',
+ normative_admission: false, consumer_cutover: 'NOT_AUTHORIZED',
+ file_count: rows.length, files: rows,
+});
+
+const REGISTRY = 'registry/draft-interfaces.json';
+const OBSERVATIONS = 'test-vectors/draft-observation-v1.json';
+
+test('an injected candidate pin is normalised into named states and never a silent pass', () => {
+ const absent = resolveCandidatePin();
+ assert.equal(absent.state, PIN_STATE.ABSENT);
+ assert.equal(absent.available, false);
+ assert.equal(absent.document, CANDIDATE_PIN_DOCUMENT);
+ assert.equal(absent.schema, PIN_RESOLUTION_SCHEMA);
+ assert.equal(absent.reason, 'no candidate pin was supplied');
+
+ // Positive control: the same call on a well-formed pin is READY, so ABSENT above
+ // is a real measurement and not a default that always reads the same way.
+ const ready = resolveCandidatePin(candidatePin([pinRow(REGISTRY)]));
+ assert.equal(ready.state, PIN_STATE.READY);
+ assert.equal(ready.available, true);
+ assert.equal(ready.commit, '932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(ready.candidate_version, '2.0.0');
+ assert.equal(ready.file_count, 1);
+ assert.equal(ready.rows[REGISTRY].sha256, sha256Of(JSON.stringify(fixtures()[REGISTRY])));
+
+ assert.equal(resolveCandidatePin(null).state, PIN_STATE.ABSENT);
+ assert.equal(resolveCandidatePin([pinRow(REGISTRY)]).state, PIN_STATE.INCOMPLETE);
+ assert.equal(resolveCandidatePin('docs/oaif-2.0.0-candidate-pin.json').state, PIN_STATE.INCOMPLETE);
+ assert.equal(resolveCandidatePin({ ...candidatePin([pinRow(REGISTRY)]), schema: 'other/1' }).state, PIN_STATE.SCHEMA);
+ assert.equal(resolveCandidatePin({ ...candidatePin([pinRow(REGISTRY)]), commit: 'nothex' }).state, PIN_STATE.INCOMPLETE);
+ assert.equal(resolveCandidatePin({ ...candidatePin([pinRow(REGISTRY)]), files: [] }).state, PIN_STATE.INCOMPLETE);
+ // A row with a malformed digest is dropped rather than trusted.
+ const partial = resolveCandidatePin({ ...candidatePin([pinRow(REGISTRY), { path: OBSERVATIONS, sha256: 'ZZ' }]) });
+ assert.equal(partial.state, PIN_STATE.READY);
+ assert.equal(partial.file_count, 2);
+ assert.equal(Object.hasOwn(partial.rows, OBSERVATIONS), false);
+});
+
+test('resolveArtifactPin separates a missing pin, an absent row, no digest and a mismatch', () => {
+ const digest = sha256Of(JSON.stringify(fixtures()[REGISTRY]));
+ const ready = resolveCandidatePin(candidatePin([pinRow(REGISTRY)]));
+ const noDigest = resolveArtifactPin(ready, REGISTRY, null);
+ assert.equal(noDigest.status, PIN_RESOLUTION.NO_CRYPTO);
+ assert.equal(noDigest.verified, false);
+
+ const matched = resolveArtifactPin(ready, REGISTRY, digest);
+ assert.equal(matched.status, PIN_RESOLUTION.VERIFIED);
+ assert.equal(matched.verified, true);
+ assert.equal(matched.expected_sha256, digest);
+
+ const tampered = resolveArtifactPin(ready, REGISTRY, sha256Of('{"tampered":true}'));
+ assert.equal(tampered.status, PIN_RESOLUTION.CACHE_MISMATCH);
+ assert.equal(tampered.verified, false);
+ assert.equal(tampered.expected_sha256, digest);
+
+ assert.equal(resolveArtifactPin(ready, 'test-vectors/absent.json', digest).status, PIN_RESOLUTION.PATH_ABSENT);
+ const noPin = resolveArtifactPin(resolveCandidatePin(), REGISTRY, digest);
+ assert.equal(noPin.status, PIN_RESOLUTION.NO_PIN);
+ assert.equal(noPin.verified, false);
+ assert.equal(resolveArtifactPin(null, REGISTRY, digest).status, PIN_RESOLUTION.NO_PIN);
+});
+
+test('a pinned resolution verifies a matching cache row and refuses every other path', async () => {
+ const report = await createOaifConsumer({
+  read: reader(fixtures()), pin: candidatePin([pinRow(REGISTRY), pinRow(OBSERVATIONS)]), requirePinned: true,
+ }).consume();
+ assert.equal(report.candidate_pin.state, PIN_STATE.READY);
+ assert.equal(report.candidate_pin.available, true);
+ assert.equal(report.candidate_pin.pinned_resolution_required, true);
+ assert.equal(report.candidate_pin.document, CANDIDATE_PIN_DOCUMENT);
+ assert.equal(report.candidate_pin.commit, '932cdee7d47ff94adbf844ca27daca90bb932a30');
+
+ const verified = report.areas.flatMap(area => area.artifacts).filter(artifact => artifact.resolution?.verified === true);
+ // Positive control: the two certified rows really do reach `consumed`, so the gate
+ // below is not a condition that can never be satisfied.
+ assert.deepEqual(verified.map(artifact => artifact.path).sort(), [OBSERVATIONS, REGISTRY].sort());
+ for (const artifact of verified) {
+  assert.equal(artifact.status, 'consumed');
+  assert.equal(artifact.resolution.status, PIN_RESOLUTION.VERIFIED);
+  assert.match(artifact.digest, /^[a-f0-9]{64}$/);
+ }
+ assert.equal(report.totals.artifacts_pinned_verified, 2);
+ assert.equal(report.totals.artifacts_consumed, 2);
+
+ const unresolved = report.areas.flatMap(area => area.artifacts).filter(artifact => artifact.status === UNRESOLVED_ARTIFACT_STATUS);
+ assert.equal(unresolved.length, planPaths.length - 2);
+ assert.equal(report.totals.artifacts_unresolved, planPaths.length - 2);
+ assert.equal(report.totals.artifacts_consumed + report.totals.artifacts_unresolved, planPaths.length);
+ for (const artifact of unresolved) {
+  assert.equal(artifact.resolution.status, PIN_RESOLUTION.PATH_ABSENT);
+  assert.equal(artifact.resolution.verified, false);
+  assert.equal(artifact.rows, undefined);
+ }
+ // Every area that lost an artifact to the gate reports the unresolved state.
+ assert.equal(report.totals.areas_unresolved, report.areas.filter(area => area.status === UNRESOLVED_ARTIFACT_STATUS).length);
+ assert.ok(report.totals.areas_unresolved > 0);
+ assert.match(report.areas.find(area => area.status === UNRESOLVED_ARTIFACT_STATUS).reason, /pinned resolution required/);
+});
+
+test('a cache row whose bytes moved is reported as a digest mismatch, never consumed', async () => {
+ const documents = fixtures();
+ const tampered = candidatePin([{ ...pinRow(REGISTRY), sha256: 'f'.repeat(64) }, pinRow(OBSERVATIONS)]);
+ const report = await createOaifConsumer({ read: reader(documents), pin: tampered, requirePinned: true }).consume();
+ const registry = report.areas.find(area => area.area === 'interface-inspection').artifacts[0];
+ assert.equal(registry.status, UNRESOLVED_ARTIFACT_STATUS);
+ assert.equal(registry.resolution.status, PIN_RESOLUTION.CACHE_MISMATCH);
+ assert.equal(registry.resolution.verified, false);
+ assert.equal(registry.resolution.expected_sha256, 'f'.repeat(64));
+ assert.equal(registry.resolution.actual_sha256, sha256Of(JSON.stringify(documents[REGISTRY])));
+ assert.equal(report.totals.artifacts_pinned_verified, 1, 'the untampered row still verifies, so the gate ran');
+ assert.equal(report.totals.artifacts_consumed, 1);
+});
+
+test('an absent pin is the named pre-main state and never degrades into coverage', async () => {
+ const report = await createOaifConsumer({ read: reader(fixtures()), requirePinned: true }).consume();
+ assert.equal(report.candidate_pin.state, PIN_STATE.ABSENT);
+ assert.equal(report.candidate_pin.available, false);
+ assert.equal(report.candidate_pin.document, CANDIDATE_PIN_DOCUMENT);
+ assert.equal(report.candidate_pin.pin_row_count, 0);
+ assert.equal(report.candidate_pin.pinned_resolution_required, true);
+ assert.equal(report.totals.artifacts_pinned_verified, 0);
+ assert.equal(report.totals.artifacts_consumed, 0);
+ assert.equal(report.totals.artifacts_unresolved, planPaths.length);
+ assert.equal(report.totals.areas_consumed, 0);
+ assert.equal(report.totals.areas_unresolved, 6);
+ for (const area of report.areas) {
+  assert.equal(area.status, UNRESOLVED_ARTIFACT_STATUS);
+  for (const artifact of area.artifacts) {
+   assert.equal(artifact.status, UNRESOLVED_ARTIFACT_STATUS);
+   assert.equal(artifact.resolution.status, PIN_RESOLUTION.NO_PIN);
+   assert.match(artifact.reason, /^pinned resolution required: UNRESOLVED_NO_PIN$/);
+  }
+ }
+ // The report still carries the non-admission claims even when unresolved.
+ assert.equal(report.normative_admission, false);
+ assert.equal(report.acceptance, 'NOT RUN');
+ assert.equal(report.contract_approval, 'PENDING');
+});
+
+test('an unpinned run still names the pin state on every artifact it consumes', async () => {
+ // Regression guard for the removal of silent degradation: the pre-pin call shape is
+ // unchanged in its statuses, but the pin state is now reported rather than omitted.
+ const report = await consume();
+ assert.equal(report.candidate_pin.state, PIN_STATE.ABSENT);
+ assert.equal(report.candidate_pin.pinned_resolution_required, false);
+ assert.equal(report.totals.artifacts_consumed, planPaths.length);
+ assert.equal(report.totals.artifacts_unresolved, 0);
+ assert.equal(report.totals.artifacts_pinned_verified, 0);
+ for (const artifact of report.areas.flatMap(area => area.artifacts)) {
+  assert.equal(artifact.resolution.status, PIN_RESOLUTION.NO_PIN);
+  assert.equal(artifact.resolution.verified, false);
+ }
+});
+
+test('the compatibility service reports a named pin disposition and refuses an unresolved one', () => {
+ const left = { contract: 'draft.oaif.observation/1', revisions: [{ revision: '1.0.0', digest: 'a'.repeat(64) }] };
+ const right = { contract: 'draft.oaif.observation/1', revisions: [{ revision: '1.0.0', digest: 'a'.repeat(64) }] };
+ const pin = {
+  schema: CANDIDATE_PIN_SCHEMA, commit: '932cdee7d47ff94adbf844ca27daca90bb932a30',
+  candidate_version: '2.0.0', files: [{ path: REGISTRY, sha256: 'a'.repeat(64) }],
+ };
+ const verifiedVerification = { ok: true, matched: 1, file_count: 1, counts: { MATCHED: 1 } };
+
+ assert.equal(describeCandidatePinDisposition().disposition, PIN_DISPOSITION.ABSENT);
+ assert.equal(describeCandidatePinDisposition({ pin: [] }).disposition, PIN_DISPOSITION.INCOMPLETE);
+ assert.equal(describeCandidatePinDisposition({ pin: { schema: 'other/1' } }).disposition, PIN_DISPOSITION.SCHEMA);
+ assert.equal(describeCandidatePinDisposition({ pin: { ...pin, commit: null } }).disposition, PIN_DISPOSITION.INCOMPLETE);
+ // A pin with no verification run is reported, not silently treated as verified.
+ const unrun = describeCandidatePinDisposition({ pin });
+ assert.equal(unrun.disposition, PIN_DISPOSITION.NOT_RUN);
+ assert.equal(unrun.usable, false);
+ assert.equal(unrun.acceptance, 'NOT RUN');
+ assert.equal(unrun.reviewer, 'NOT_RECORDED');
+ assert.equal(unrun.review_date, 'NOT_RECORDED');
+ assert.equal(unrun.compatibility_claim, 'NOT ESTABLISHED');
+ // Positive control: with a completed verification the same input is VERIFIED.
+ const good = describeCandidatePinDisposition({ pin, verification: verifiedVerification });
+ assert.equal(good.disposition, PIN_DISPOSITION.VERIFIED);
+ assert.equal(good.usable, true);
+ assert.equal(good.schema, PIN_DISPOSITION_SCHEMA);
+ assert.equal(good.pin_commit, pin.commit);
+ // A cache row that moved its digest is its own state.
+ assert.equal(describeCandidatePinDisposition({ pin, verification: { ok: false, matched: 0, file_count: 1, counts: { MATCHED: 0, DIGEST_MISMATCH: 1 } } }).disposition, PIN_DISPOSITION.CACHE_MISMATCH);
+ assert.equal(describeCandidatePinDisposition({ pin, verification: { ok: false, matched: 0, file_count: 1, counts: {} } }).disposition, PIN_DISPOSITION.NOT_RUN);
+
+ const refused = analyzeContractPairAgainstPin(left, right);
+ assert.equal(refused.usable, false);
+ assert.equal(refused.candidate_pin.disposition, PIN_DISPOSITION.ABSENT);
+ assert.match(refused.reason, /resolvable candidate pin/);
+ const alsoRefused = analyzeContractPairAgainstPin(left, right, { pin });
+ assert.equal(alsoRefused.usable, false);
+ assert.equal(alsoRefused.candidate_pin.disposition, PIN_DISPOSITION.NOT_RUN);
+ const accepted = analyzeContractPairAgainstPin(left, right, { pin, verification: verifiedVerification });
+ assert.equal(accepted.usable, true);
+ assert.equal(accepted.candidate_pin.disposition, PIN_DISPOSITION.VERIFIED);
+ assert.equal(accepted.normative, false);
+ assert.equal(accepted.review_only, true);
+ assert.equal(accepted.acceptance, 'NOT RUN');
+ // The pin-free summary is untouched by the additive pin surface.
+ assert.equal(analyzeContractPair(left, right).digest_matches, 1);
 });
