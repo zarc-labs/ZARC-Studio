@@ -1,0 +1,181 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
+// OAIF 2.0.0 campaign: Studio-side stale-reference register gates.
+//
+// The register answers, per tracked file, whether Studio still names an OAIF revision or a
+// top-level root the frozen candidate does not carry, and what the disposition is. These tests
+// keep it from degenerating into the failure modes this campaign actually hit: a tally that
+// reads zero because it aggregates the wrong field, a scope narrowed by silent exclusion, and
+// a matcher whose regular expression never fires so every row comes back empty and looks clean.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {existsSync,readFileSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const TOOL='tools/oaif200-stale-reference-scan.mjs';
+const REGISTER='docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json';
+
+const json=relative=>JSON.parse(readFileSync(resolve(ROOT,relative),'utf8'));
+const read=relative=>readFileSync(resolve(ROOT,relative),'utf8');
+const register=()=>json(REGISTER);
+const rowFor=path=>{
+ const row=register().rows.find(entry=>entry.path===path);
+ assert.ok(row,'no register row for '+path);
+ return row;
+};
+const trackedPaths=()=>new Set(execFileSync('git',['-C',ROOT,'ls-files'],{encoding:'utf8'}).split('\n').filter(Boolean));
+
+// Reading the module must not run it. The tool carries a CLI tail, and an unguarded top-level
+// block prints the whole register on import, which makes any future test that imports build()
+// unreadable and, worse, hides an error behind a successful import.
+await test('the scan tool exposes build without executing its command line',async()=>{
+ const module=await import('../tools/oaif200-stale-reference-scan.mjs');
+ assert.deepEqual(Object.keys(module),['build']);
+ assert.equal(typeof module.build,'function');
+});
+
+test('the register is current and the check gate passes',()=>{
+ const run=spawnSync(process.execPath,[resolve(ROOT,TOOL),'--check'],{cwd:ROOT,encoding:'utf8'});
+ assert.equal(run.status,0,run.stdout+run.stderr);
+ const found=/register current: (\d+) rows, 0 unclassified/.exec(run.stdout);
+ assert.ok(found,'unexpected --check output: '+run.stdout);
+ assert.equal(Number(found[1]),register().rows.length,'the gate counted a different number of rows than the register carries');
+ assert.ok(Number(found[1])>0,'a zero-row register is not a clean sweep');
+});
+
+test('every row is a tracked path inside the declared sweep scope',()=>{
+ const doc=register();
+ const tracked=trackedPaths();
+ for(const row of doc.rows)assert.ok(tracked.has(row.path),row.path+' is not tracked but was reported as swept');
+ for(const entry of doc.sweep_scope.not_swept)assert.ok(entry.pattern&&entry.reason,'an exclusion must state why: '+JSON.stringify(entry));
+ for(const row of doc.rows){
+  assert.ok(!doc.sweep_scope.not_swept.some(entry=>row.path.startsWith(entry.pattern)),
+   row.path+' lies under a declared exclusion yet still produced a row');
+ }
+ // The scope numbers must be arithmetically consistent with the tree, not asserted.
+ const swept=doc.sweep_scope;
+ assert.equal(swept.tracked_paths_total,tracked.size,'tracked_paths_total disagrees with git ls-files');
+ const excluded=[...tracked].filter(path=>swept.not_swept.some(entry=>path.startsWith(entry.pattern))).length;
+ assert.equal(swept.tracked_paths_swept,swept.tracked_paths_total-excluded,'tracked_paths_swept does not follow from the declared exclusions');
+ assert.ok(swept.tracked_paths_swept>2000,'the sweep shrank to '+swept.tracked_paths_swept+' paths');
+});
+
+test('the disposition tally is a measurement over the rows, not a constant zero',()=>{
+ const doc=register();
+ const sum=Object.values(doc.counts).reduce((a,b)=>a+b,0);
+ assert.equal(sum,doc.rows.length,'counts sums to '+sum+' against '+doc.rows.length+' rows');
+ assert.equal(doc.counts.UNCLASSIFIED,0,'unclassified rows must be adjudicated, not reported past');
+ assert.deepEqual(Object.keys(doc.counts),doc.disposition_vocabulary,'the tally keys and the vocabulary diverged');
+ for(const row of doc.rows){
+  assert.ok(doc.disposition_vocabulary.includes(row.disposition.disposition),row.path+' has an unknown disposition');
+  assert.ok(row.disposition.reason&&row.disposition.reason.length>20,row.path+' carries a disposition without a reason');
+  assert.ok(['rule','explicit adjudication','none'].includes(row.disposition.basis),row.path+' basis is '+row.disposition.basis);
+ }
+ // Each class must be reachable: a classifier whose rules never fire is a defect, not a result.
+ for(const disposition of ['MIGRATED_CANDIDATE','PRESERVE_AUTHORIZED_PATH','BLOCKED_PENDING_APPROVAL','HISTORICAL_IMMUTABLE']){
+  assert.ok(doc.counts[disposition]>0,'no row classifies as '+disposition);
+ }
+});
+
+test('the sweep finds the references this campaign proved exist',()=>{
+ /* Positive control. Every matcher regression so far produced an empty column that read as
+    "no findings". These rows are known-true from the E03 addendum and the pin records. */
+ const legacy=rowFor('studio/oaif-consumer.mjs');
+ assert.equal(legacy.disposition.disposition,'BLOCKED_PENDING_APPROVAL');
+ assert.deepEqual(legacy.retired_roots,['candidates','metamodel','registry','test-vectors']);
+ const xrepo=rowFor('tools/xrepo-sdk-bindings.mjs');
+ assert.equal(xrepo.disposition.disposition,'BLOCKED_PENDING_APPROVAL');
+ assert.deepEqual(xrepo.retired_roots,['candidates','registry','test-vectors']);
+ assert.ok(xrepo.revisions.includes('d5e841f8'),'the xrepo pinned revision is not in its row');
+ const authorized=rowFor('docs/oaif-review-pin.json');
+ assert.equal(authorized.disposition.disposition,'PRESERVE_AUTHORIZED_PATH');
+ assert.ok(authorized.revisions.includes('9040bd3f'),'the live authorized review pin revision is not in its row');
+ const candidate=rowFor('docs/oaif-2.0.0-candidate-pin.json');
+ assert.equal(candidate.disposition.disposition,'MIGRATED_CANDIDATE');
+ assert.ok(candidate.revisions.includes('932cdee7'),'the frozen candidate revision is not in its row');
+ for(const row of register().rows)assert.ok(row.revisions.length||row.retired_roots.length,row.path+' is a row with nothing in it');
+});
+
+test('roots are only counted where a literal names a path, not where prose uses the word',()=>{
+ /* The matcher requires a quote or backtick before the root and a slash after it. Without that
+    boundary the word `docs` alone matched 101 of 226 rows, so the shape is pinned here. */
+ const source=resolve(ROOT,TOOL);
+ const tool=read('tools/oaif200-stale-reference-scan.mjs');
+ assert.match(tool,/function rootHits\(/);
+ const probe=rowFor('docs/oaif-2.0.0-candidate-consumer.md');
+ assert.ok(probe.retired_roots.includes('specifications'),
+  'the markdown cites specifications/ paths in backticks and must report them');
+ assert.ok(!probe.retired_roots.includes('docs'),'the declared Studio-native root must not be string-matched');
+ assert.ok(existsSync(source));
+});
+
+test('scope narrowing is declared and the retired vocabulary stays complete',()=>{
+ const doc=register();
+ const authority=json('docs/oaif-2.0.0-candidate-reference.json');
+ const absent=authority.retired_candidate_layout.absent_top_level_paths;
+ assert.equal(absent.length,10,'the upstream retired vocabulary changed size without a register update');
+ assert.ok(absent.includes('docs'),'docs must remain in the upstream retired vocabulary record');
+ assert.deepEqual(doc.sweep_scope.retired_roots,[...absent].sort(),'the register dropped a retired root');
+ const skipped=doc.sweep_scope.roots_not_string_matched;
+ for(const entry of skipped){
+  assert.ok(absent.includes(entry.root),entry.root+' is excluded but is not a retired root');
+  assert.ok(entry.reason&&entry.reason.length>30,entry.root+' is excluded without a reason');
+ }
+ assert.deepEqual(doc.sweep_scope.roots_string_matched,
+  [...absent].filter(root=>!skipped.some(entry=>entry.root===root)).sort(),
+  'the matched root set does not follow from the declared exclusions');
+});
+
+test('each revision prefix is sourced from a tracked authority record',()=>{
+ const doc=register();
+ const tracked=trackedPaths();
+ assert.ok(doc.sweep_scope.revision_prefixes.length>=7,'the derived revision set shrank to '+doc.sweep_scope.revision_prefixes.length);
+ for(const entry of doc.sweep_scope.revision_prefixes){
+  assert.match(entry.full,/^[0-9a-f]{7,40}$/,'revision is not a lowercase hex object id: '+entry.full);
+  assert.equal(entry.prefix,entry.full.slice(0,8),entry.prefix+' is not the first eight of '+entry.full);
+  assert.ok(entry.identity,'a revision must record whose value it is');
+  const path=entry.source.split(' ')[0];
+  assert.ok(tracked.has(path),entry.source+' names an untracked source');
+ }
+ const prefixes=doc.sweep_scope.revision_prefixes.map(entry=>entry.prefix);
+ assert.ok(prefixes.includes('932cdee7'),'the frozen candidate is missing from the derived revision set');
+ assert.ok(prefixes.includes('9040bd3f'),'the live authorized review pin is missing from the derived revision set');
+});
+
+test('the register and the per-site retired-path ledger agree about which surfaces are blocked',()=>{
+ /* tests/zarc-oaif-200-reference.test.mjs counts planned retired PATHS per site. That is a
+    different quantity from the register's named ROOTS: a comment mentioning `idl/` names a root
+    without planning a path. The relationship between them is what must hold. */
+ const authority=json('docs/oaif-2.0.0-candidate-reference.json');
+ const absent=new Set(authority.retired_candidate_layout.absent_top_level_paths);
+ const sites={'services/oaif-deep-consumer.mjs':0,'tools/oaif-model-map.mjs':0,'studio/oaif-consumer.mjs':9,'tools/xrepo-sdk-bindings.mjs':7};
+ for(const [path,expected] of Object.entries(sites)){
+  const source=read(path);
+  const planned=new Set();
+  for(const match of source.matchAll(/'((?:test-vectors|candidates|specifications|conformance|registry|idl|metamodel|api)\/[^']+)'/g))planned.add(match[1]);
+  const retired=[...planned].filter(entry=>absent.has(entry.split('/')[0]));
+  assert.equal(retired.length,expected,path+' plans '+retired.length+' retired paths, expected '+expected);
+  const trackedInRegister=register().rows.some(row=>row.path===path);
+  if(retired.length){
+   assert.equal(rowFor(path).disposition.disposition,'BLOCKED_PENDING_APPROVAL',
+    path+' plans retired paths but the register does not call it blocked');
+   assert.match(source,/BLOCKED_PENDING_APPROVAL/,path+' must state the blocked disposition in its own bytes');
+  }else if(trackedInRegister){
+   assert.notEqual(rowFor(path).disposition.disposition,'BLOCKED_PENDING_APPROVAL',
+    path+' plans no retired path yet the register calls it blocked');
+  }
+ }
+});
+
+test('the register references the cross-repo authority instead of duplicating it',()=>{
+ const doc=register();
+ assert.equal(doc.schema,'zarc-studio.oaif200-stale-reference-register/1');
+ assert.equal(doc.generated_by,TOOL);
+ assert.match(doc.note,/ZARC docs\/governance\/oaif-2\.0\.0-stale-reference-inventory-2026-12-19\.json/);
+ assert.equal(doc.candidate_commit,'932cdee7d47ff94adbf844ca27daca90bb932a30');
+ assert.equal(json('docs/oaif-2.0.0-candidate-pin.json').commit,doc.candidate_commit,'the register and the pin disagree about the candidate');
+ assert.equal(doc.rows.length,new Set(doc.rows.map(row=>row.path)).size,'duplicate rows');
+});

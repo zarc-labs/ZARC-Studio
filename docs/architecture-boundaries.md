@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 126 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 127 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 467 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 468 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -417,6 +417,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/oaif-consumer-source.mjs` imports: studio/oaif-consumer.mjs
 - `tools/oaif-model-map.mjs` imports: lab/sdv-bindings.mjs
 - `tools/oaif200-pin.mjs` imports: none
+- `tools/oaif200-stale-reference-scan.mjs` imports: none
 - `tools/observation-handoff.mjs` imports: none
 - `tools/performance-harness.mjs` imports: none
 - `tools/project-migration.mjs` imports: core/schema.mjs, lab/project.mjs
@@ -738,6 +739,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-consumer-source.mjs
 - `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-validate.mjs, core/oaif200-yaml.mjs
+- `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs
 - `tests/ota-deployment-surface.test.mjs` imports: services/ota-deployment-surface.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs

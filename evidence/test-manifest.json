@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 465,
- "testCount": 3079,
+ "suiteCount": 466,
+ "testCount": 3089,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3228,6 +3228,23 @@
     "every anchor file is present in the pin with the pinned byte count and SHA-256",
     "the pin records the canonicalisation rules this engine implements",
     "this suite depends on no sibling checkout and no network"
+   ]
+  },
+  {
+   "file": "tests/oaif200-stale-reference.test.mjs",
+   "bytes": 11553,
+   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
+   "titles": [
+    "the scan tool exposes build without executing its command line",
+    "the register is current and the check gate passes",
+    "every row is a tracked path inside the declared sweep scope",
+    "the disposition tally is a measurement over the rows, not a constant zero",
+    "the sweep finds the references this campaign proved exist",
+    "roots are only counted where a literal names a path, not where prose uses the word",
+    "scope narrowing is declared and the retired vocabulary stays complete",
+    "each revision prefix is sourced from a tracked authority record",
+    "the register and the per-site retired-path ledger agree about which surfaces are blocked",
+    "the register references the cross-repo authority instead of duplicating it"
    ]
   },
   {

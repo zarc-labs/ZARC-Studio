@@ -298,3 +298,48 @@ naming paths git does not carry — was live in this document. Both were correct
 measured state: the single-byte `DIGEST_MISMATCH` claim in **Integrity** was untested,
 so a test was added rather than the sentence relaxed, and the untested semantic validity
 of 14 anchors is now stated as NOT ASSERTED instead of implied.
+
+## Stale-reference register
+
+Two defects in this campaign were of the class "a record implies a reach the bytes do not
+have", and both were found by hand: phantom suite names in the section above, and the E03
+§4 capture being read as if it were reproducible at the candidate (see
+`docs/governance/prog-e/E03-track-report.md` §4.1). A hand audit does not repeat, so the
+check is now a tool.
+
+`tools/oaif200-stale-reference-scan.mjs` sweeps every tracked path and records, per file,
+whether it names an OAIF revision or an OAIF top-level root the frozen candidate does not
+carry, with a disposition and the reason for it:
+
+    node tools/oaif200-stale-reference-scan.mjs --write
+    node tools/oaif200-stale-reference-scan.mjs --check
+
+The scope is derived, not asserted. The revision set is read out of the pin and reference
+records themselves plus the two constants that name a capture revision, so the sweep moves
+when authority moves instead of freezing a list; the retired-root vocabulary is read from
+`retired_candidate_layout.absent_top_level_paths` in `docs/oaif-2.0.0-candidate-reference.json`.
+A root counts as referenced only inside a quoted or backticked literal that starts with it, so
+prose that uses the word is silent.
+
+`docs` is one of the ten retired paths but is also a Studio-native root: string-matching it
+produced 101 of 226 rows, almost all quoting Studio's own tree. It is declared out of *string*
+scope in `sweep_scope.roots_not_string_matched`, with its reason recorded, and the register
+still carries all ten roots in `sweep_scope.retired_roots`.
+`tests/oaif200-stale-reference.test.mjs` asserts both halves of that: the vocabulary stays
+ten entries including `docs`, and the matched set is exactly the vocabulary minus the declared
+exclusions. The same test asserts the disposition tally sums to the row count, so a tally that
+aggregates the wrong field reads as a failure rather than as a clean zero, and it asserts the
+known references are still found, so a matcher that stops firing cannot pass as "no findings".
+
+The gate refuses to pass on an unclassified row: a file that names a retired root and matches
+no rule must be adjudicated by a person, in the register, with a reason. Where the register is
+byte-identical to a fresh sweep and no row is unclassified, `--check` exits 0 and prints the
+row count; the register is regenerated whenever a tracked file changes what it names.
+
+Counts are never transferred here as a claim about upstream authority. The cross-repo register
+for the migration decision stays ZARC's
+`docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json`; this file records
+Studio scope and references that register rather than duplicating its rows. Nothing here
+authorises a cutover: `consumer_cutover` remains `NOT_AUTHORIZED` upstream, and
+`docs/oaif-review-pin.json` and `docs/oaif-review-manifest.json` remain the live authority and
+are untouched by this branch.
