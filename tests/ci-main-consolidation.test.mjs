@@ -53,9 +53,46 @@ test('exactly one automatic main workflow reaches every existing standalone veri
  // standalone workflow stays call/dispatch-only and main-verification-pilot.yml
  // remains the only workflow triggered automatically by push.
  const prTriggered=new Set(['verify.yml','lab-browser.yml']);
+ // The generated-surface drift gate is the one workflow the consolidation admits a push trigger
+ // for, and only on pre-main. Enumerated by name, never matched by pattern, exactly like the
+ // advisory exemption above: a second workflow cannot join it silently. The reason it exists is
+ // measured, not theoretical — on this base revision the pilot fires only on push to main, so the
+ // branch CONTRIBUTING.md tells everyone to target receives no CI signal at all, and three separate
+ // generated-surface strandings were discovered by hand instead. Nothing here relaxes the main
+ // verdict: main-verification-pilot.yml stays the only workflow that runs automatically on main.
+ const preMainPushGate=new Set(['generated-surface-drift.yml']);
+ assert.ok([...preMainPushGate].every(name=>contents.has(name)),
+  'the pre-main push exception names a workflow that no longer exists: '+
+  [...preMainPushGate].filter(name=>!contents.has(name)).join(', '));
+ assert.ok(![...preMainPushGate].some(name=>advisoryOnly.has(name)),
+  'one workflow cannot be both an admitted leg and an advisory exemption');
  for(const name of files.filter(name=>name!==main)){
   const events=triggerBlock(contents.get(name));
-  const forbidden=prTriggered.has(name)
+  if(preMainPushGate.has(name)){
+   // The traded guarantee, asserted instead of assumed. Exact text rather than a looser regex, so
+   // the exception cannot widen by accretion: push is confined to one branch, and every other
+   // event a workflow could self-trigger with stays absent.
+   assert.equal(events,'on:\n  push:\n    branches: [pre-main]\n  workflow_call:\n  workflow_dispatch:',
+    name+' must trigger on a push to pre-main and on nothing else');
+   const source=contents.get(name);
+   // The hazard is the interpolation, not the word: this file documents why it avoids it. The exact
+   // group pin below is what actually guarantees the group cannot key on the caller's name.
+   assert.doesNotMatch(source,/\$\{\{\s*github\.workflow\s*\}\}/,
+    name+' must not interpolate github.workflow: inside a called workflow it evaluates to the CALLER name,'
+    +' so a concurrency group keyed on it collides with main-verification-pilot.yml and cancels the parent run');
+   assert.match(source,/^ {2}group: studio-generated-surface-drift-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: false\s*$/m,
+    name+' must serialise on a literal group prefix and must not discard a drift report for the commit that made it');
+   assert.match(source,/^permissions:\n {2}contents: read\s*$/m,name+' must stay read-only');
+   assert.doesNotMatch(source,/\b(secrets\.|id-token: write|contents: write|pull-requests: write|deploy|release)\b/,
+    name+' must grant nothing and publish nothing');
+   assert.match(source,/^ {2}generated-surface-drift:\n {4}name: Regenerate every published surface and compare\s*$/m,
+    name+' must keep the single job the pilot reports on');
+  }
+  const forbidden=preMainPushGate.has(name)
+   // push is the admitted exception and is pinned by the exact text above; every other automatic
+   // or impersonating event stays forbidden for this file just as it is for the others.
+   ?/\b(?:pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/
+   :prTriggered.has(name)
    ?/\b(?:push|pull_request_target|schedule|workflow_run|repository_dispatch)\b/
    :/\b(?:push|pull_request|pull_request_target|schedule|workflow_run|repository_dispatch)\b/;
   assert.doesNotMatch(events,forbidden,name);
@@ -85,8 +122,11 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
  assert.match(caller,/STRUCTURAL_PASS; upstream selectors NOT_RUN \(execute:false\)/);
  assert.match(caller,/GITHUB_STEP_SUMMARY/);
- assert.match(caller,/if len\(results\) != 23/);
+ assert.match(caller,/if len\(results\) != 24/);
  assert.match(caller,/result\.get\("result"\) != "success"/);
+ // The drift leg is admitted, not merely reachable: a called workflow that the verdict does not
+ // need can be deleted from the graph without any count moving. 23 -> 24 here tracks that reality.
+ assert.match(caller,/generated-surface-drift:\n    uses: \.\/\.github\/workflows\/generated-surface-drift\.yml/);
  assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
  // The owner-record gate executes inside the consolidated run so the promoted range is
  // checked; the release leg stays reachable but inert, because a verification run must not
@@ -174,7 +214,7 @@ test('the consolidated verdict admits the designed release skip and refuses ever
   if(!match)break;
   admitted.push(match[1]);
  }
- assert.equal(admitted.length,23,'the verdict job and its inventory check must agree');
+ assert.equal(admitted.length,24,'the verdict job and its inventory check must agree');
  assert.ok(admitted.includes('release-distribution'),'the release leg must stay admitted');
  const python=process.platform==='win32'?'python':'python3';
  const summary=join(mkdtempSync(join(tmpdir(),'studio-verdict-')),'summary.md');
