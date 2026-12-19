@@ -67,11 +67,28 @@ are collected in [status and claims](docs/status-and-claims.md).
 ## Status, scope and claims
 
 ZARC Studio 1.0.0 is the first product release of the frozen engineering
-baseline recorded in this repository. It is not an independently reviewed release
-(independent review NOT RUN), carries no ZARC conformance or certification claim,
-and no hardware target or platform qualification is claimed by it. All status,
-qualification and claim-limiting statements are collected verbatim in
+baseline recorded in this repository. The release is the annotated tag `v1.0.0`
+at object `cd41a66e719867bf0ab287bfec2d82cb34292615`, peeling to release commit
+`ff791807d560bf997780f740a1fa5927b6fa16d4`, which is a strict ancestor of
+`main`; `main` is therefore not the released revision and the released revision
+is not the current tip. The distance between them grows with every merge, so it
+is published as a revision-pinned measurement in
+[docs/status-and-claims.md](docs/status-and-claims.md) and is deliberately not
+restated here. It is not an independently reviewed release (independent review
+NOT RUN), carries no ZARC conformance or certification claim, and no hardware
+target or platform qualification is claimed by it. All status, qualification and
+claim-limiting statements are collected verbatim in
 [docs/status-and-claims.md](docs/status-and-claims.md).
+
+Continuous integration is Linux-only. Every `runs-on:` declaration under
+`.github/workflows/` names an Ubuntu runner and no Windows or macOS job exists,
+so no verdict this repository produces qualifies a non-Linux host. Test files
+that cannot execute off Linux carry a platform skip rather than failing
+(`tests/runtime-bridge.test.mjs:13` is `{skip:process.platform!=='linux'}`), so
+a green verdict is silent about them; the recorded skip sites are disclosed in
+[the omission register](docs/governance/test-skip-disclosure-2026-12-19.json). A
+Windows or multi-monitor office deployment is therefore unverified. See
+[platform stack](docs/platform-stack.md).
 
 Reopening a project restores validated configurations, not session work:
 notes, local source text, recordings, captures, drafts and layout are
