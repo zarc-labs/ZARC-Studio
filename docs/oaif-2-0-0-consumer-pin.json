@@ -1,0 +1,25 @@
+{
+  "//": "Studio's derived consumer pin for the OAIF 2.0.0 review candidate. Authority model: zarc-labs/ZARC holds the single governance pin at docs/governance/oaif-2-0-0-candidate-pin.json; this document only points at that authority and restates the pinned upstream revision. It is not a second, independent authority, and its status is DERIVED from the ZARC record rather than hand-asserted. The reference is an immutable commit object id, not a branch name or a tree URL, because the OAIF 2.0.0 clean sheet retired the previous candidate tree and only a content-addressed revision stays meaningful across that retirement. Editing this file is NOT a route to consumer cutover: the authority gates (normative admission, independent review, rights clearance, release authorization, consumer cutover) live exclusively in the ZARC record and its upstream evidence, and Studio carries no authority to change them. While the authority says CANDIDATE_NOT_AUTHORIZED, every consumer of this pin must treat the surface as a not-authorized review candidate.",
+  "schema": "zarc-studio.oaif-consumer-pin/1",
+  "authority": {
+    "pin_repository": "zarc-labs/ZARC",
+    "pin_path": "docs/governance/oaif-2-0-0-candidate-pin.json"
+  },
+  "upstream_repository": "zarc-labs/OAIF",
+  "referenced_revision": "932cdee7d47ff94adbf844ca27daca90bb932a30",
+  "contract_format": "oaif/2.0.0",
+  "status": {
+    "value": "CANDIDATE_NOT_AUTHORIZED",
+    "derived": true
+  },
+  "normative_admission": false,
+  "consumer_cutover": "NOT_AUTHORIZED",
+  "supersedes": {
+    "record": "docs/oaif-review-pin.json",
+    "reason": "The 0.1.0-candidate.1 review pin referenced an upstream tree that the OAIF 2.0.0 clean sheet retired; the superseded record remains as a pointer for audit continuity."
+  },
+  "verification": {
+    "digest_tables_fixture": "tests/fixtures/oaif200/golden-vectors.json",
+    "note": "The 26 file digests and 13 semantic digests verified by the Node pipeline are derived from the ZARC authority record and embedded with their source bytes; oaif2/pin.mjs re-verifies pinned content against the authority record at resolution time and reports MATCH, MISMATCH or UNRESOLVED explicitly."
+  }
+}
