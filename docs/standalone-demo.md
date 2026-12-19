@@ -25,7 +25,7 @@ After installation completes, every demo step below runs from local files only. 
 
 ## Demo sequence
 
-1. Start the server: `npm start`, open `http://127.0.0.1:8760/` (workspace) and `http://127.0.0.1:8760/lab/` (virtual lab).
+1. Start the server: `npm start`, open `http://127.0.0.1:8760/` (workspace). The former `http://127.0.0.1:8760/lab/` virtual-lab entry point now returns a directory listing titled `Directory listing for /lab/`, not an application: `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree").
 2. Create a project from a template, or import `examples/lab-project.json`.
 3. Select an ECU and observe service availability and signal values with explicit quality states.
 4. Run the simulation and record a measurement session; replay and group signals.

@@ -20,7 +20,7 @@ python tools/verify.py
 npm start          # python -m http.server 8760 --bind 127.0.0.1
 ```
 
-The server binds to loopback only. Open `http://127.0.0.1:8760/`; the virtual lab is served at `http://127.0.0.1:8760/lab/`. Stop with Ctrl+C. Never expose private project files through this server; there is no authentication or TLS on the plain development server.
+The server binds to loopback only. Open `http://127.0.0.1:8760/`; that serves `index.html`, the product frontend. `http://127.0.0.1:8760/lab/` returns HTTP 200 but serves a directory listing titled `Directory listing for /lab/`, not a virtual lab — `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree"). Stop with Ctrl+C. Never expose private project files through this server; there is no authentication or TLS on the plain development server.
 
 ## Display, scaling and rendering
 

@@ -39,13 +39,18 @@ existing upstream diagnostic_session.py and diagnostic_workflow.py in an
 approved isolated provider. No physical target, writes, security access,
 updates or protocol conformance claims.
 
-## Standalone offline view
+## Standalone offline view (retired)
 
 From the repository root, serve the repository locally (for example
 `python3 -m http.server 8760 --bind 127.0.0.1`) and open
-http://127.0.0.1:8760/diagnostics/. Paste an explicitly synthetic version-1
-dataset into the editor and select Review dataset, or paste a second dataset
-and select Compare datasets. The view renders inventory, local definitions,
+http://127.0.0.1:8760/. `http://127.0.0.1:8760/diagnostics/` returns HTTP 200
+but serves a **directory listing** titled `Directory listing for
+/diagnostics/`, not this view: `diagnostics/index.html` was removed in commit
+`122205d0` ("Retire previous frontend applications and legacy tree"). The
+editor and its two controls below are the retired page's; the
+`diagnostics/*.mjs` modules it used remain in the tree. Paste an explicitly
+synthetic version-1 dataset into the editor and select Review dataset, or paste
+a second dataset and select Compare datasets. The view renders inventory, local definitions,
 faults, freeze frames, communication history and volatile audit as text-only
 table cells. JSON input is limited to 1 MB UTF-8 before parsing. Dataset
 comparison reports identity-keyed additions, removals and changes; it is not

@@ -1,6 +1,6 @@
 # Agent 05 — architecture workbench candidate
 
-Start the existing local server with `npm start` after the documented `npm ci --ignore-scripts`. Open **http://127.0.0.1:8760/lab/architecture-studio.html**. The existing lab remains unchanged. This workbench deliberately reuses the admitted version-1 project, transactional edits, existing geometry kernel and synthetic reference provider, rather than copying or altering evidence-pinned implementation files.
+Start the existing local server with `npm start` after the documented `npm ci --ignore-scripts`. Open **http://127.0.0.1:8760/**, which serves `index.html`, the product frontend. The URL formerly given here, **http://127.0.0.1:8760/lab/architecture-studio.html**, returns **404**: that page was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree"), so the standalone lab it belonged to no longer exists. This workbench deliberately reuses the admitted version-1 project, transactional edits, existing geometry kernel and synthetic reference provider, rather than copying or altering evidence-pinned implementation files.
 
 ## Exercise
 
