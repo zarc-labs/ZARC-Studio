@@ -9,6 +9,7 @@
 // a matcher whose regular expression never fires so every row comes back empty and looks clean.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
@@ -150,6 +151,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'lab/oaif-review-inspection.mjs',
   'tests/oaif-model-map.test.mjs',
   'tests/zarc-contract-package.test.mjs',
+  'tests/zarc-oaif-200-format-tokens.test.mjs',
   'tools/oaif-200-rule.mjs',
   'tools/oaif-conformance-hook.mjs',
   'tools/oaif-model-map.mjs',
@@ -159,6 +161,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
   'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
   'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
+  'tests/zarc-oaif-200-format-tokens.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30','69285762bd0720a38ba51d8f2b89a501153d3cf2'],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
  };
@@ -166,8 +169,22 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   const source=read(path);
   for(const needle of needles)assert.ok(source.includes(needle),path+' no longer contains the cited text: '+needle);
  }
- assert.equal(json('docs/oaif-review-pin.json').superseded_by,'docs/oaif-2-0-0-consumer-pin.json',
-  'the consumer-pin row describes a supersession pointer that the live pin no longer records');
+ /* Corrected 2026-12-19, same day this assertion was written. It demanded that the live pin carry
+    a supersession pointer, but the pointer was never authorised: adding it to docs/oaif-review-pin.json
+    in an intermediate revision of PR #810 contradicted the audit record (that file is listed under
+    pre_existing_audited in docs/governance/prog-c/C10-ownership.json and its sha256 is pinned by four
+    in-repo sites), so it was reverted. The supersession of record-keeping is stated in
+    docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by. Pinned here as the
+    absence, with the digest, so a future edit cannot silently re-introduce either reading. */
+ const legacyBytes=readFileSync(resolve(ROOT,'docs','oaif-review-pin.json'));
+ assert.equal(JSON.parse(legacyBytes.toString('utf8')).superseded_by,undefined,
+  'the live pin must not record a supersession pointer; that is the cutover act, which is NOT_AUTHORIZED');
+ assert.equal(createHash('sha256').update(legacyBytes).digest('hex'),
+  '02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1',
+  'the byte-for-byte digest pinned by four sites changed, so the consumer-pin row and register reasons must be re-read');
+ assert.match(json('docs/oaif-2.0.0-candidate-reference.json').legacy_pin_defect.superseded_by,
+  /^docs\/oaif-2\.0\.0-candidate-reference\.json for all 2\.0\.0 candidate consumption/,
+  'the supersession of record-keeping must be stated where it is actually recorded');
  assert.equal(json('docs/oaif-review-pin.json').status,'REVIEW_ONLY',
   'the live pin is no longer REVIEW_ONLY, so its row and the register reasons must be re-read');
 });

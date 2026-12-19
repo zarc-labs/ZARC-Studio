@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 127 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 128 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 469 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 471 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -415,6 +415,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
 - `tools/module-usage.mjs` imports: none
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
+- `tools/oaif-200-format-tokens.mjs` imports: tools/oaif-200-rule.mjs
 - `tools/oaif-200-rule.mjs` imports: none
 - `tools/oaif-conformance-hook.mjs` imports: none
 - `tools/oaif-consume.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
@@ -736,6 +737,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/network-topology-view.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
+- `tests/oaif-200-format-tokens-regen.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-format-tokens.mjs
 - `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
 - `tests/oaif-deep-consumer.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-pins.mjs, core/oaif200-yaml.mjs, services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs, tools/oaif-consumer-source.mjs
 - `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
@@ -963,6 +965,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/wp09-retained-native.test.mjs` imports: desktop/native-documents.mjs, desktop/native-performance.mjs, studio/analysis.mjs
 - `tests/xrepo-oaif-bindings.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/xrepo-sdk-bindings.mjs
 - `tests/zarc-contract-package.test.mjs` imports: contracts/contract-package.mjs, contracts/schema-subset.mjs, core/contracts.mjs
+- `tests/zarc-oaif-200-format-tokens.test.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-format-tokens.mjs, tools/oaif-200-rule.mjs
 - `tests/zarc-oaif-200-reference.test.mjs` imports: services/oaif-deep-consumer.mjs, studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/oaif-model-map.mjs
 - `tests/zarc-oaif-200-vectors.test.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-rule.mjs
 - `tests/zarc-peer-interop-report.test.mjs` imports: tools/zarc-peer-interop-report.mjs

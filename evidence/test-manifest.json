@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 467,
- "testCount": 3135,
+ "suiteCount": 468,
+ "testCount": 3146,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2537,8 +2537,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 6828,
-   "sha256": "b966b242059768e99f3c903c3128f9666b425b563ae8a4186bb7e46eff829158",
+   "bytes": 7289,
+   "sha256": "33ab136511af4aa55232b0d603c8a8e4ce25ecc877f4144ff4e431395b7ff141",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3227,8 +3227,8 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 6430,
-   "sha256": "c00d21feead485803038e2f5f18094d917d7ee1bf1d1a29ebfdac3d11d41d48f",
+   "bytes": 8120,
+   "sha256": "cf969b0300a23d4a512c26e5c38b5c08fb321f800fbd91068eebd46e0cad186b",
    "titles": [
     "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",
@@ -3282,8 +3282,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 15404,
-   "sha256": "32524a3669f97dbfa979f56478f2adf1779f08f21eb8cdade23101df98b87b0b",
+   "bytes": 16919,
+   "sha256": "f428c3699b3398fcca0c71c90ab9db9af44b014f3ed70d976ab03fe5583797cd",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -6349,6 +6349,24 @@
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
     "published delivery product coverage is explicitly scoped and recorded evidence is not acceptance"
+   ]
+  },
+  {
+   "file": "tests/zarc-oaif-200-format-tokens.test.mjs",
+   "bytes": 12199,
+   "sha256": "f220fa429f091f1381b3013c6d619257fbca7278a5418bac93c9e8344226d4a9",
+   "titles": [
+    "the copied format-token fixture is byte-identical to the steward publication",
+    "the fixture declares the frozen candidate authority the reference pin already gates",
+    "the census in the fixture is thirteen tokens: ten carried by instances, three const-only",
+    "Studio reproduces parse, canonicalization and schema acceptance for all ten tokens",
+    "all forty refusal inputs refuse through Studio code for the stated reason",
+    "the shared vector set stays untouched at its published identity",
+    "the golden-vector carry names thirteen published oaif/2.0.0 documents at the pinned revision",
+    "the committed coverage record equals a fresh live derivation byte for byte",
+    "the record classes no row above what Studio actually measured",
+    "schema-const-only tokens are inventoried and refused exercise, never asserted",
+    "the record counts describe the rows they sit next to"
    ]
   },
   {
