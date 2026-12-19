@@ -158,8 +158,21 @@ export function haraReviewReport(p,requirementsDraft=null){
 export function safetyChangeImpact(before,after){
  const a=validateSafetyProject(before),b=validateSafetyProject(after);
  if(a.projectId!==b.projectId||b.revision<=a.revision)fail('impact comparison requires newer revision of the same project');
- const canonical=value=>Array.isArray(value)?value.map(canonical):plain(value)?Object.fromEntries(sortedMemberNames(value).map(k=>[k,canonical(value[k])])):value;
- const equal=(x,y)=>JSON.stringify(canonical(x))===JSON.stringify(canonical(y));
+ // Canonicalises to TEXT, not to a rebuilt object: an ECMAScript object enumerates
+ // integer-like own keys numerically and ahead of all others whatever insertion order
+ // Object.fromEntries used, so rebuilding after sortedMemberNames silently undoes the
+ // code-point order that OAIF 2.0.0 specification/core.md:26 requires. Recorded as an
+ // open limitation in docs/governance/oaif-200-canonical-order-2026-12-19.md and pinned
+ // closed by tests/oaif200-canonical-depth.test.mjs. Escaping stays this module's own
+ // JSON.stringify choice, so non-integer-keyed values compare exactly as before.
+ const present=value=>value!==undefined&&typeof value!=='function'&&typeof value!=='symbol';
+ const canonical=value=>{
+  if(!present(value))return undefined;
+  if(Array.isArray(value))return '['+value.map(child=>{const rendered=canonical(child);return rendered===undefined?'null':rendered}).join(',')+']';
+  if(plain(value))return '{'+sortedMemberNames(value).filter(key=>present(value[key])).map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}';
+  return JSON.stringify(value);
+ };
+ const equal=(x,y)=>canonical(x)===canonical(y);
  const changes={},affected={items:new Set(),hazards:new Set(),goals:new Set()};
  for(const key of ['items','hazards','goals']){
   const old=new Map(a[key].map(r=>[r.id,r])),next=new Map(b[key].map(r=>[r.id,r]));

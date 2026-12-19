@@ -66,6 +66,7 @@ import {
   sortedKeys,
   strictInt,
 } from '../core/oaif2-canonical.mjs';
+import { compareCodeUnits } from '../core/canonical-order.mjs';
 import { parseYamlSubset } from '../core/oaif2-yaml-subset.mjs';
 import { canonicalBytes as pythonMirrorBytes, MAX_DEPTH as MIRROR_MAX_DEPTH } from '../core/oaif200-canonical.mjs';
 import { canonicalText as ruleCanonicalText, MAX_NESTING_DEPTH } from '../tools/oaif-200-rule.mjs';
@@ -88,12 +89,18 @@ const vectorValue = published => (Object.prototype.hasOwnProperty.call(published
   ? published.input
   : parseStrictJson(published.input_text));
 
-/* The order core.md:26 refuses, written as the language default on purpose: this is the
-   shape a revert produces, so it must not be routed through production code. */
+/* The order core.md:26 refuses, written through the shared module's explicit
+   code-unit comparator on purpose: this is the shape a revert produces, so it must
+   not be routed through production code. It is spelled `compareCodeUnits` rather
+   than a bare `.sort()` so the sweep in tests/oaif200-canonical-order.test.mjs can
+   tell a deliberate negative control from an unmigrated canonicaliser without
+   needing an exemption for this file — the same treatment that estate already uses
+   for its other control (tests/zarc-oaif-200-vectors.test.mjs). Behaviour is
+   unchanged: the default comparator IS code-unit ordering. */
 const codeUnitCanonical = value => {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return '[' + value.map(codeUnitCanonical).join(',') + ']';
-  return '{' + Object.keys(value).sort()
+  return '{' + Object.keys(value).sort(compareCodeUnits)
     .map(key => JSON.stringify(key) + ':' + codeUnitCanonical(value[key])).join(',') + '}';
 };
 

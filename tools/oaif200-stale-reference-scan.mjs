@@ -107,8 +107,13 @@ export function classify(path,hits){
  const isRecord=/^(docs\/governance\/|evidence\/|docs\/audit|requirements\/)/.test(path);
  /* `core/oaif2-` replaces the `oaif2/` directory alternative: PR #820 relocated those
     candidate modules into the covered core layer, and a rule that only named the old
-    prefix would have left every moved module UNCLASSIFIED. */
- const isCandidate=/^(core\/oaif200|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
+    prefix would have left every moved module UNCLASSIFIED.
+    `core/canonical-order.mjs` is added for the same reason: PR #825/#826 landed it as
+    Studio's shared implementation of the `specification/core.md:26` member order, its
+    header names the frozen candidate commit and tree as the rule authority, and it
+    supersedes nothing. Measured 2026-12-19, leaving it out made the gate fail on a
+    landed candidate module rather than on drift. */
+ const isCandidate=/^(core\/oaif200|core\/canonical-order\.mjs|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
  const isAuthority=path==='docs/oaif-review-pin.json'||path==='docs/oaif-review-manifest.json';
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};

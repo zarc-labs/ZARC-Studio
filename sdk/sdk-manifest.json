@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "1c7422e39ed1fc83ff7885a5bb6ea101a052c3cd",
+  "revision": "2da64103e88041ce6cd79aff352b36380ff472d6",
   "generated": "2026-12-19",
-  "generatedFrom": "commit date of revision 1c7422e39ed1fc83ff7885a5bb6ea101a052c3cd; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 2da64103e88041ce6cd79aff352b36380ff472d6; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3479,7 +3479,7 @@
     },
     {
       "path": "lab/safety-project.mjs",
-      "sha256": "07e53ae9ee9b2b540fea059262b026e796a8d175fc1cd5e14d12f50d53193fbe"
+      "sha256": "7116e0863f5c8bc2e89ee52f43f299c6a154b5633b1dbeaee746f6199be68966"
     },
     {
       "path": "lab/safety-reference-cases.mjs",

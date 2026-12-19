@@ -30,12 +30,32 @@ export function authorizeSafetyApproval(role,action){
  return {role,action,admitted,reason:admitted?null:'Virtual role '+role+' does not permit '+action,note:'Virtual permission model; not authentication and no external authority'};
 }
 const sha=value=>createHash('sha256').update(value).digest('hex');
-// Deterministic canonical digest: object keys in Unicode code-point order
+// Deterministic canonical digest: object members in Unicode code-point order
 // (OAIF 2.0.0 specification/core.md:26), arrays keep order.
+//
+// The canonical form is emitted as TEXT rather than rebuilt as an object and then
+// stringified. Rebuilding cannot carry the ordering: an ECMAScript object always
+// enumerates integer-like own keys numerically and ahead of every other key,
+// whatever insertion order `Object.fromEntries` used, so the rebuild silently
+// re-orders members the comparator had already placed. This was recorded as an
+// open limitation in docs/governance/oaif-200-canonical-order-2026-12-19.md and
+// tests/oaif200-canonical-depth.test.mjs now pins it closed.
+//
+// Key and leaf escaping stays this tool's own JSON.stringify choice, so a
+// document with no integer-like member name digests byte-identically to the
+// previous implementation; only the previously non-conformant case moves.
 export function approvalDigest(document){
  check(document!==null&&typeof document==='object'&&!Array.isArray(document)&&Object.getPrototypeOf(document)===Object.prototype,'Invalid analysis document');
- const canonical=value=>Array.isArray(value)?value.map(canonical):fields(value,Object.keys(value))?Object.fromEntries(sortedMemberNames(value).map(k=>[k,canonical(value[k])])):value;
- return sha(JSON.stringify(canonical(document)));
+ const present=value=>value!==undefined&&typeof value!=='function'&&typeof value!=='symbol';
+ const canonical=value=>{
+  if(!present(value))return undefined;
+  if(Array.isArray(value))return '['+value.map(child=>{const rendered=canonical(child);return rendered===undefined?'null':rendered}).join(',')+']';
+  if(fields(value,Object.keys(value)))return '{'+sortedMemberNames(value).filter(key=>present(value[key])).map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}';
+  return JSON.stringify(value);
+ };
+ const text=canonical(document);
+ check(typeof text==='string','Invalid analysis document');
+ return sha(text);
 }
 function keyPair(kind,pem){
  check(typeof pem==='string'&&pem.length<=8192,'Expected PEM key');
