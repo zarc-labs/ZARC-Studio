@@ -9,8 +9,12 @@
  * measures its own code against the copied bytes.
  *
  * Every leg here runs through Studio's own consumer code: `tools/oaif-200-rule.mjs`
- * (strict read, core.md:24; canonical text/bytes/digest, core.md:26) and
- * `contracts/schema-subset.mjs` (top-level validation of the vendored projections).
+ * (strict read, core.md:24; canonical text/bytes/digest, core.md:26) and the
+ * `contracts/schema-subset.mjs` validator, which is INJECTED by the caller rather than
+ * imported. The tooling layer holds no admitted edge to `contracts` in
+ * `architecture/boundaries.json`, and declaring one is an OWNER-approval act under
+ * `tools/dependency-change-gate.mjs`, so the caller is the suite: the `test` layer is
+ * admitted to import contracts. Same validator, same legs, one seam moved.
  * The derived record lands at
  * `docs/governance/oaif-200-format-token-coverage-2026-12-19.json`.
  *
@@ -26,12 +30,24 @@
  */
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { strictParse, canonicalText, canonicalDigest } from './oaif-200-rule.mjs';
-import { validate } from '../contracts/schema-subset.mjs';
+
+/* The schema legs call Studio's contracts-layer validator. Injected, not imported: see
+   the header. A caller that passes a different function measures a different component,
+   and the record says which one it was given. */
+export function requireValidator(validate) {
+  if (typeof validate !== 'function') {
+    throw new TypeError('a schema validator function is required: the tooling layer may not '
+      + 'import contracts/schema-subset.mjs (architecture/boundaries.json), and declaring that '
+      + 'edge needs an OWNER approval record (tools/dependency-change-gate.mjs). Pass the '
+      + 'validator from the test layer, which is admitted to import contracts.');
+  }
+  return validate;
+}
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FIXTURE_REL = 'tests/fixtures/oaif-200/format-tokens.json';
@@ -107,7 +123,7 @@ function refusalOutcome(text, rule, needle) {
   }
 }
 
-function violationOutcome(text, projection, needle) {
+function violationOutcome(text, projection, needle, validate) {
   const parsed = strictParse(text);
   const errors = validate(parsed, projection);
   const joined = errors.join(' ');
@@ -118,7 +134,8 @@ function violationOutcome(text, projection, needle) {
 }
 
 /* Studio's live legs, run through the rule implementation and the schema subset. */
-export function runStudioExercises(fixture) {
+export function runStudioExercises(fixture, validate) {
+  requireValidator(validate);
   const results = {};
   for (const block of fixture.blocks) {
     const token = block.token;
@@ -149,7 +166,7 @@ export function runStudioExercises(fixture) {
         outcome = refusalOutcome(refusal.input_text, rule, needle);
       } else {
         outcome = violationOutcome(refusal.input_text, block.projection,
-          refusal.expect_violation_member);
+          refusal.expect_violation_member, validate);
       }
       legs.push({
         id: tokenRefusalId(token, refusal.id), kind: 'refuse',
@@ -201,8 +218,8 @@ export function bestClass(classes) {
   return 'NOT_RUN';
 }
 
-export function buildRecord(fixture) {
-  const exercises = runStudioExercises(fixture);
+export function buildRecord(fixture, validate) {
+  const exercises = runStudioExercises(fixture, validate);
   const vectors = vectorsLeg();
   const golden = goldenLeg(fixture);
   const fixtureBytes = read(FIXTURE_REL);
@@ -237,7 +254,7 @@ export function buildRecord(fixture) {
     }, {
       id: 'X-SYNTHETIC-SCHEMA-PASS', kind: 'schema-pass', basis: 'synthetic-fixture',
       path: FIXTURE_REL,
-      implementation: 'contracts/schema-subset.mjs validate against the fixture projection',
+      implementation: 'contracts/schema-subset.mjs validate against the fixture projection, injected from the test layer (the suite caller)',
       evidence_class: allPassed ? 'AGREEMENT_NOT_INDEPENDENT' : 'NOT_RUN',
       status: allPassed ? 'PASS' : 'FAIL',
       reason: allPassed ? null : 'schema-pass leg did not pass live',
@@ -350,13 +367,14 @@ export function buildRecord(fixture) {
   };
 }
 
-export function checkAll() {
+export function checkAll(validate) {
+  requireValidator(validate);
   const fixture = loadFixture();
   const problems = [];
   if (!existsSync(path.join(REPO, RECORD_REL))) {
     problems.push(RECORD_REL + ' is not committed');
   }
-  const record = buildRecord(fixture);
+  const record = buildRecord(fixture, validate);
   const text = serialize(record);
   if (existsSync(path.join(REPO, RECORD_REL))
     && read(RECORD_REL).toString('utf8') !== text) {
@@ -378,21 +396,20 @@ export function checkAll() {
   return { status: problems.length === 0 ? 'PASS' : 'FAIL', problems, counts: record.counts };
 }
 
-function main(argv) {
-  const mode = argv[2];
-  if (mode === '--write') {
-    const fixture = loadFixture();
-    const record = buildRecord(fixture);
-    writeFileSync(path.join(REPO, RECORD_REL), serialize(record), 'utf8');
-    console.log(JSON.stringify(checkAll(), null, 2));
-    return 0;
-  }
-  if (mode === '--check') {
-    const report = checkAll();
-    console.log(JSON.stringify(report, null, 2));
-    return report.status === 'PASS' ? 0 : 1;
-  }
-  console.error('usage: node tools/oaif-200-format-tokens.mjs --write|--check');
+/* The record is regenerated from the test layer, which is the only layer admitted to import
+   the contracts validator. Printing a command here that the tooling layer could not itself
+   run would be the same boundary crossed quietly, so this leg refuses and names the driver. */
+function main() {
+  const lines = [
+    'regenerate through the admitted caller instead:',
+    '  node tests/oaif-200-format-tokens-regen.mjs',
+    'That driver lives in the test layer because tools/*.mjs may not import',
+    'contracts/schema-subset.mjs (architecture/boundaries.json), and the coverage legs call it.',
+    'Adding the edge is an OWNER approval act under tools/dependency-change-gate.mjs, not a',
+    'delegated edit. Verification needs no write:',
+    '  node --test tests/zarc-oaif-200-format-tokens.test.mjs',
+  ];
+  console.error(lines.join('\n') + '\n');
   return 2;
 }
 

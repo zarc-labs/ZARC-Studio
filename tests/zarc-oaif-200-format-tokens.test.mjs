@@ -97,7 +97,7 @@ test('the census in the fixture is thirteen tokens: ten carried by instances, th
 
 test('Studio reproduces parse, canonicalization and schema acceptance for all ten tokens', () => {
   const fixture = loadFixture();
-  const legs = runStudioExercises(fixture);
+  const legs = runStudioExercises(fixture, validate);
   for (const token of INSTANCE_TOKENS) {
     const block = fixture.blocks.find((b) => b.token === token);
     const parsed = strictParse(block.input_text);
@@ -159,10 +159,10 @@ test('the golden-vector carry names thirteen published oaif/2.0.0 documents at t
 test('the committed coverage record equals a fresh live derivation byte for byte', () => {
   assert.ok(existsSync(path.join(REPO, RECORD_REL)), RECORD_REL + ' is not committed');
   const fixture = loadFixture();
-  assert.equal(read(RECORD_REL).toString('utf8'), serialize(buildRecord(fixture)),
+  assert.equal(read(RECORD_REL).toString('utf8'), serialize(buildRecord(fixture, validate)),
     'committed record differs from a fresh derivation; statuses cannot be inflated by '
     + 'editing prose');
-  assert.equal(checkAll().status, 'PASS');
+  assert.equal(checkAll(validate).status, 'PASS');
 });
 
 test('the record classes no row above what Studio actually measured', () => {
