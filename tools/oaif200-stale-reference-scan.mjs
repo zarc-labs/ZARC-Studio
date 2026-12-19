@@ -96,7 +96,20 @@ const ADJUDICED={
     even though none of them is a dated capture; the citations are what the files say. */
  'tools/oaif-model-map.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=932cdee7... at line 40, and its header (line 34) states it projects onto "the vendored 2.0.0 candidate" tree 69285762. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked'},
  'tools/oaif-200-rule.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'implements the two OAIF 2.0.0 candidate rules the shared vector set exercises; its header declares the authority of the rule text as upstream zarc-labs/OAIF commit 932cdee7 / tree 69285762 and specification/core.md:26. Candidate-path code by both name and cited authority'},
- 'core/canonical-order.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'the shared member-ordering authority PR #826 added for specification/core.md:26; its header names the frozen candidate commit 932cdee7d47ff94adbf844ca27daca90bb932a30 and tree 69285762bd0720a38ba51d8f2b89a501153d3cf2 as the clause authority "as recorded by docs/oaif-2.0.0-candidate-pin.json", plans no retired path, and is cross-checked against the independent rule implementation by tests/oaif200-canonical-order.test.mjs. Candidate-path code that the core/oaif2- prefix rule cannot see'},
+ /* core/canonical-order.mjs was untracked when this register was cut (it entered the tree from PR
+    #826, added by 15419343), so it was never classified. It is not covered by the isCandidate rule:
+    that rule names the candidate modules by the `oaif200`/`oaif2-` prefixes, and this module carries
+    neither -- it is named for the clause it implements, not for the revision. Adjudicated explicitly
+    rather than by widening the rule, because widening it to "any core/ module that cites a revision"
+    would also admit a future stale core pin, which is the exact case the fail-closed path exists to
+    catch. Measured 2026-12-19: it names 932cdee7 and 69285762 only in its header authority block
+    (lines 8-9), cites them as recorded by docs/oaif-2.0.0-candidate-pin.json, and reads no retired
+    root. It is live candidate-path code: 11 tracked non-test modules across lab/, runtime/,
+    services/, studio/ and tools/ import it by a from-edge (3 more test suites do too), and
+    tests/oaif200-canonical-order.test.mjs holds it to the published C-02 code-point digest while
+    refusing the code-unit one. So the revisions are the authority it implements, not a stale pin it
+    should have moved off. */
+ 'core/canonical-order.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'shared implementation of specification/core.md:26 for every Studio canonical serialiser that emits digest-bearing bytes; names 932cdee7 / tree 69285762 in its header authority block (lines 8-9) as recorded by docs/oaif-2.0.0-candidate-pin.json, reads no retired root, and is imported by a from-edge from 11 tracked non-test modules in lab/, runtime/, services/, studio/ and tools/'},
  'tests/oaif-model-map.test.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'tests the candidate path itself: line 67 asserts the candidate reference document records candidate_commit 932cdee7d47ff94adbf844ca27daca90bb932a30, so the revision appears as the value under test rather than as a stale pin'},
  'tests/zarc-oaif-200-format-tokens.test.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'the Studio consumer leg of the shared D-15 format-token fixture: CANDIDATE_COMMIT=932cdee7d47ff94adbf844ca27daca90bb932a30 at line 51 is the revision it copies the steward fixture from, and line 71 asserts the fixture authority tree 69285762bd0720a38ba51d8f2b89a501153d3cf2, so both revisions appear as the values under test rather than as stale pins. It reads no retired root; the coverage record it derives stays CANDIDATE_NOT_AUTHORIZED'},
  'docs/vendor-neutrality-assessment.md':{disposition:'HISTORICAL_IMMUTABLE',reason:'a dated capture kept verbatim: its opening line is "Formal assessment produced 2026-12-16" and it states it is an assessment of the current tree, not a certification, and makes no owner-acceptance claim. It lives outside docs/governance/, so it is adjudicated here rather than folded into the record-path rule'},

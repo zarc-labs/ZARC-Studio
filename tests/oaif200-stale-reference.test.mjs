@@ -239,7 +239,23 @@ test('the explicitly adjudicated rows are the known set and their citations stil
    '69285762bd0720a38ba51d8f2b89a501153d3cf2'],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
+  /* The canonical-order row rests on two measured facts: the revisions it names sit in its header
+     authority block, and the module is live rather than historical. Pinned as citations so the reason
+     cannot rot into a claim without evidence. */
+  'core/canonical-order.mjs':['zarc-labs/OAIF commit 932cdee7d47ff94adbf844ca27daca90bb932a30 (tree',
+   '69285762bd0720a38ba51d8f2b89a501153d3cf2), as recorded by',
+   '`docs/oaif-2.0.0-candidate-pin.json`','specification/core.md:26'],
  };
+ const orderRow=register().rows.find(row=>row.path==='core/canonical-order.mjs');
+ assert.ok(orderRow,'core/canonical-order.mjs must be a row: it names the frozen candidate in its header');
+ assert.deepEqual(orderRow.retired_roots,[],
+  'the canonical-order row claims it reads no retired root; if that changes the adjudication must be re-read');
+ const orderImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
+  &&!file.startsWith('tests/')&&!file.startsWith('tools/oaif200-')
+  &&/from\s*['"][^'"]*canonical-order\.mjs['"]/.test(read(file)));
+ assert.equal(orderImporters.length,11,
+  'the row states 11 non-test modules import core/canonical-order.mjs by a from-edge, measured '
+   +orderImporters.length);
  for(const [path,needles] of Object.entries(citations)){
   const source=read(path);
   for(const needle of needles)assert.ok(source.includes(needle),path+' no longer contains the cited text: '+needle);

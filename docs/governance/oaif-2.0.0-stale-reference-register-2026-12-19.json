@@ -127,7 +127,7 @@
    "retired_roots": [],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
-    "reason": "the shared member-ordering authority PR #826 added for specification/core.md:26; its header names the frozen candidate commit 932cdee7d47ff94adbf844ca27daca90bb932a30 and tree 69285762bd0720a38ba51d8f2b89a501153d3cf2 as the clause authority \"as recorded by docs/oaif-2.0.0-candidate-pin.json\", plans no retired path, and is cross-checked against the independent rule implementation by tests/oaif200-canonical-order.test.mjs. Candidate-path code that the core/oaif2- prefix rule cannot see",
+    "reason": "shared implementation of specification/core.md:26 for every Studio canonical serialiser that emits digest-bearing bytes; names 932cdee7 / tree 69285762 in its header authority block (lines 8-9) as recorded by docs/oaif-2.0.0-candidate-pin.json, reads no retired root, and is imported by a from-edge from 11 tracked non-test modules in lab/, runtime/, services/, studio/ and tools/",
     "basis": "explicit adjudication"
    }
   },
