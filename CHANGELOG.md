@@ -51,7 +51,28 @@ number, which would rot on the next landing.
   `uses:` in this repository, and the job it delegates to writes a step summary and counts findings
   without failing them - so it can neither pass nor fail consolidated verification. PR #787.
 
+- `tests/oaif2-canonical-order.test.mjs` exercises the ordering and identity claims of the Node
+  OAIF 2.0.0 canonical core `core/oaif2-canonical.mjs` that the discovery suite left unproven,
+  against the frozen candidate's own published vectors: the C-02 pair that actually separates
+  code-point from code-unit member order, the total-order and numeric-key-slot cases, the
+  non-finite / negative-zero / out-of-range refusals, both of the candidate's depth units, the
+  node and byte ceilings, JSON-versus-controlled-YAML agreement, canonicalisation as a fixed
+  point, and the measured scope of agreement across Studio's three `core.md:26` implementations.
+  Measured falsifiability: reverting `sortedKeys` to the default `Array.prototype.sort` leaves all
+  14 tests of `tests/oaif2-canonical.test.mjs` green - that suite's astral leg uses U+1F4A9 against
+  U+1F600, whose lead surrogates are equal, so the two orders coincide there - while two legs of the
+  new suite turn red.
+
 ### Changed
+
+- `core/oaif2-canonical.mjs` `parseStrictJson` now runs the candidate's text-level nesting scan
+  (`scan_json_depth`, exported here as `scanJsonNesting`) before it parses, so the JSON reader
+  refuses the same 49-level documents the reference reader refuses. The module already carried the
+  separate tree-depth limit; the two are not equivalent, because `check_tree` walks a root at depth 1
+  and counts object keys as nodes. No digest moved: the 13 pinned upstream example digests and the
+  vendored golden-vector set reproduce unchanged.
+- OAIF 2.0.0 canonical ordering and the strict-JSON nesting guard are separate
+  changes to `core/oaif2-canonical.mjs`; the entry below is the ordering migration landed with #826.
 
 - Canonical JSON member ordering now follows Unicode **code point** rather than UTF-16 code unit,
   per OAIF 2.0.0 `specification/core.md:26`, at thirteen digest-bearing sites across twelve
