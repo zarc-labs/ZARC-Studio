@@ -7,8 +7,10 @@
 // when a sibling OAIF checkout is resolvable.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {stat} from 'node:fs/promises';
-import {dirname,relative,resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {dirname,join,relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {EXTENDED_CONSUMPTION_AREAS,DEEP_SCHEMA,CONTRACT_APPROVAL,createOaifDeepConsumer} from '../services/oaif-deep-consumer.mjs';
 import {compareRevisions,analyzeContractPair,COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
@@ -130,12 +132,18 @@ test('Studio-side draft revision comparison is non-normative Studio logic',()=>{
  assert.equal(bad.usable,false);
 });
 
-// Gated real-checkout consumption: runs only when a sibling OAIF checkout is
-// resolvable (OAIF_STUDIO_ROOT or the documented ../../OAIF default). This is
-// REVIEW_ONLY evidence about draft artifacts, never a conformance claim. The
-// reader is local and bounded: tools/oaif-consumer-source.mjs is being fixed
-// by a parallel workstream, so this test does not couple to it (the
-// integration contract is documented in the W2-RUNTIME findings).
+// Gated real-checkout consumption was previously a silent skip: it ran only when a
+// sibling OAIF directory happened to exist, so in continuous verification (where no
+// OAIF checkout is provisioned) it reported nothing at all while the §26 extended plan
+// still claimed seven consumed areas. That is a defect, not a pass.
+//
+// Chosen remedy: PINNED DIGEST + LOUD STATUS, not a silent skip. The test below always
+// runs. It asserts the plan is entirely retired at the pinned OAIF 2.0.0 candidate
+// (every planned root is absent from tree 69285762bd0720a38ba51d8f2b89a501153d3cf2, a
+// fact pinned by upstream digest in docs/oaif-2.0.0-candidate-reference.json) and that
+// the consumer therefore reports BLOCKED_PENDING_APPROVAL rather than coverage. Where an
+// ambient checkout happens to exist it additionally proves the retired paths really are
+// absent from it, so a substituted tree that re-adds them cannot pass silently.
 const repositoryRoot=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const realRoot=resolve(repositoryRoot,(process.env.OAIF_STUDIO_ROOT??'../../OAIF').trim());
 const siblingReader=async specifier=>{
@@ -149,9 +157,39 @@ const siblingReader=async specifier=>{
   return {status:'available',text:await readFile(target,'utf8')};
  }catch{return {status:'unavailable',reason:'artifact not present: '+specifier};}
 };
-test('the real sibling OAIF checkout consumes every extended artifact (REVIEW_ONLY)',{skip:!(await stat(realRoot).then(s=>s.isDirectory(),()=>false))},async()=>{
+const candidateCommit='932cdee7d47ff94adbf844ca27daca90bb932a30';
+const checkoutRevision=()=>{
+ try{
+  return execFileSync('git',['-C',realRoot,'rev-parse','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:5000,windowsHide:true}).trim();
+ }catch{return null;}
+};
+
+test('the §26 extended plan is retired at the pinned candidate and reports BLOCKED_PENDING_APPROVAL, not coverage',async t=>{
  const report=await createOaifDeepConsumer({read:siblingReader}).consume();
- assert.equal(report.totals.areas_consumed,7,'extended OAIF artifacts incomplete: '+JSON.stringify(report.totals));
- assert.equal(report.totals.artifacts_refused,0);
+ assert.equal(report.schema,DEEP_SCHEMA);
  assert.equal(report.normative_admission,false);
+ assert.equal(report.candidate_reference.candidate_commit,candidateCommit);
+ assert.equal(report.candidate_reference.consumer_cutover,'NOT_AUTHORIZED');
+ assert.equal(report.candidate_layout.disposition,'BLOCKED_PENDING_APPROVAL');
+ assert.equal(report.candidate_layout.retired_artifacts,report.totals.artifacts);
+ assert.equal(report.candidate_layout.planned_artifacts,report.totals.artifacts);
+ assert.ok(report.totals.artifacts>20,'the §26 plan must stay enumerated, found '+report.totals.artifacts);
+ assert.equal(report.totals.areas_consumed,0,'a retired plan must not report consumed areas against an ambient checkout');
+ // The reference document pins the roots; a deleted or edited document fails here loudly.
+ const reference=JSON.parse(readFileSync(join(repositoryRoot,'docs','oaif-2.0.0-candidate-reference.json'),'utf8'));
+ const absent=new Set(reference.retired_candidate_layout.absent_top_level_paths);
+ for(const artifact of report.areas.flatMap(area=>area.artifacts)){
+  assert.equal(artifact.layout,'ABSENT_ROOT_AT_PINNED_CANDIDATE');
+  assert.ok(absent.has(artifact.path.split('/')[0]),'planned root escaped the retired set: '+artifact.path);
+ }
+ const revision=checkoutRevision();
+ if(revision===candidateCommit){
+  // A checkout that DOES carry these paths contradicts the pinned candidate digest.
+  const present=report.areas.flatMap(area=>area.artifacts).filter(artifact=>artifact.status!=='skipped');
+  assert.deepEqual(present.map(item=>item.path),[],'the pinned candidate tree must not contain the retired §26 paths');
+  t.diagnostic('extended_oaif_layout: PASS (checkout at '+candidateCommit+', retired paths absent)');
+ }else{
+  // No assertion here depends on the ambient tree; the status is stated, not skipped.
+  t.diagnostic('extended_oaif_layout: NOT_RUN against ambient checkout'+(revision?' at '+revision:' (unresolved)')+'; authority is the pinned upstream digest');
+ }
 });

@@ -50,9 +50,17 @@ test('the OAIF reference mirrors the deep-consumer service-contract-vectors area
  assert.ok(area,'deep consumer must declare the service-contract-vectors area');
  assert.equal(area.mission,'S26-10');
  assert.equal(OAIF_D05_REFERENCE.note,area.note);
- assert.deepEqual([...OAIF_D05_REFERENCE.artifacts],area.artifacts.map(a=>({path:a.path,projection:a.projection})));
+ assert.deepEqual([...OAIF_D05_REFERENCE.artifacts],area.artifacts.map(a=>({path:a.path,projection:a.projection,layout:a.layout})));
  assert.equal(OAIF_D05_REFERENCE.basis,'DESIGN_REFERENCE_ONLY');
  assert.equal(OAIF_D05_REFERENCE.approval,'PENDING');
+ // Both reference paths are retired at the pinned OAIF 2.0.0 candidate, so the
+ // drift guard also pins the truthful layout disposition rather than a bare path list.
+ assert.equal(OAIF_D05_REFERENCE.layout_disposition,'BLOCKED_PENDING_APPROVAL');
+ assert.equal(OAIF_D05_REFERENCE.upstream_remeasure,'NOT_RUN');
+ assert.equal(OAIF_D05_REFERENCE.candidate_reference.consumer_cutover,'NOT_AUTHORIZED');
+ assert.equal(OAIF_D05_REFERENCE.candidate_reference.candidate_commit,'932cdee7d47ff94adbf844ca27daca90bb932a30');
+ for(const artifact of OAIF_D05_REFERENCE.artifacts)assert.equal(artifact.layout,'ABSENT_ROOT_AT_PINNED_CANDIDATE');
+ assert.equal(OAIF_D05_REFERENCE.layout_disposition,area.artifacts.every(a=>a.layout==='ABSENT_ROOT_AT_PINNED_CANDIDATE')?'BLOCKED_PENDING_APPROVAL':'PINNED_CANDIDATE');
  // The mapped document always carries the reference.
  const doc=mapEngineeringModel({services:DEMO_C_ARCHITECTURE.services});
  assert.equal(doc.oaif_reference,OAIF_D05_REFERENCE);
