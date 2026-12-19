@@ -9,9 +9,9 @@
 // a matcher whose regular expression never fires so every row comes back empty and looks clean.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -183,7 +183,11 @@ test('the register references the cross-repo authority instead of duplicating it
 });
 
 await test('a live path that names an OAIF revision is never absorbed by a catch-all',async()=>{
- /* Every disposition this campaign got wrong came from a rule that claimed a file by location.
+ /* classify() is the judgement inside the gate, so it is tested directly: a rule that silently
+    absorbs a live file reads exactly like a clean sweep. The register committed at cf414fc6 labelled
+    five current files HISTORICAL_IMMUTABLE through a catch-all no row had ever needed, and the drift
+    only became visible because the one file matching a retired root failed closed.
+    Every disposition this campaign got wrong came from a rule that claimed a file by location.
     A path under docs/ can be live code, and a path that looks migrated can be a retired layout
     resurrected, so the classifier has to return UNCLASSIFIED rather than pick the nearest class.
     These are the shapes the register must refuse to guess at. */
