@@ -36,7 +36,8 @@ certification; it makes no owner-acceptance claim.
 
 Vendor neutrality is **bounded**, and the boundaries are by design:
 
-1. **OAIF** (Open Asset/Architecture Interchange Format) interfaces are
+1. **OAIF** (Open Automotive Interface Framework, as the frozen candidate
+   names itself at `README.md:1` of `932cdee7`) interfaces are
    ecosystem-specific: `tools/oaif-consumer-source.mjs`,
    `services/oaif-compatibility.mjs` and the OAIF review tooling read the
    zarc-labs/OAIF repository shape. These are integration adapters, not
