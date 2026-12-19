@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 470,
- "testCount": 3172,
+ "suiteCount": 471,
+ "testCount": 3187,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3301,6 +3301,28 @@
     "closing the omission moved no gate, added no approval, and bought Studio no readiness",
     "the pin cannot be quoted as current upstream state",
     "this suite depends on no sibling checkout and no network"
+   ]
+  },
+  {
+   "file": "tests/oaif200-canonical-depth.test.mjs",
+   "bytes": 20129,
+   "sha256": "dac827d74ba8cd1d1f54e018bea7c4fa3dc0f8fb4c4d310bbda1aad737f26825",
+   "titles": [
+    "sortedMemberNames gives code-point order the engine would reverse",
+    "approvalDigest orders integer-like members by code point, not by engine enumeration",
+    "approvalDigest is byte-deterministic across repeated calls and unmoved for BMP-only documents",
+    "safetyChangeImpact is insensitive to member insertion order and still value-sensitive",
+    "neither migrated canonicaliser rebuilds a sorted document through an object again",
+    "parseStrictJson refuses a duplicate member instead of taking the last value",
+    "the strict read path enforces the nesting bound before building a tree",
+    "a lone surrogate fails closed instead of being escaped into the canonical form",
+    "an over-deep document fails closed on the encode side too",
+    "unknown mandatory semantics fail closed rather than being coerced or ignored",
+    "the deep OAIF artifact reader refuses a duplicate member it used to lose silently",
+    "the deep OAIF artifact reader still admits every vendored artifact",
+    "canonical JSON is idempotent: JSON -> canonical -> parse -> canonical is byte-stable",
+    "YAML -> canonical JSON -> canonical JSON round-trips to identical bytes",
+    "the rule encoder and Studio encoders agree for the astral/BMP separation pair"
    ]
   },
   {

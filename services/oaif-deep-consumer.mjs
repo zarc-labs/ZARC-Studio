@@ -49,6 +49,7 @@
 // cutover, qualification or release readiness.
 
 import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
+import {parseStrictJson} from '../core/oaif2-canonical.mjs';
 
 export const DEEP_SCHEMA='studio.oaif200-deep-consumption/2';
 export const SOURCE_AUTHORITY='zarc-labs/OAIF';
@@ -529,7 +530,17 @@ export function createOaifDeepConsumer({read}={}){
       try{document=parseControlledYaml(result.text);}
       catch(error){reject('artifact is not admissible controlled YAML: '+(error instanceof Error?error.message:'unknown refusal'));continue;}
      }else{
-      try{document=JSON.parse(result.text);}catch{reject('artifact is not JSON');continue;}
+      // OAIF 2.0.0 core.md:24 is a READ-path clause: the reader refuses duplicate
+      // member names, non-integer number tokens, non-canonical integers such as -0,
+      // integers past 2^53-1 and documents nested past MAX_DEPTH. Native JSON.parse
+      // cannot enforce any of them — a duplicate member is last-write-wins, so the
+      // earlier value is silently lost, and it applies no nesting bound at all. The
+      // YAML branch above already goes through a controlled reader, so routing the
+      // JSON branch through Studio's strict decoder is what makes the two encodings
+      // admit the same documents. It also aligns the size bound with the candidate's
+      // own 1 MiB limit, which `parseControlledYaml` already enforces.
+      try{document=parseStrictJson(result.text);}
+      catch(error){reject('artifact is not JSON: '+(error instanceof Error?error.message:'unknown refusal'));continue;}
      }
      let rows;
      try{rows=PROJECTIONS[spec.projection](document,spec.path);}
