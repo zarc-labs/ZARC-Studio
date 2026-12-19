@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 470,
- "testCount": 3170,
+ "testCount": 3172,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3305,8 +3305,8 @@
   },
   {
    "file": "tests/oaif200-canonical-order.test.mjs",
-   "bytes": 15793,
-   "sha256": "23de2413c75af71d009e4cc77e881f7e8c3a224a7048add37629805d002552cf",
+   "bytes": 26013,
+   "sha256": "6e1f2ac68ed6ba4f814853b82c2c0c52467f673bc2774c644299cd94b8674db6",
    "titles": [
     "the published C-02 key pair genuinely separates the two orders",
     "migrated Studio canonicalisers reproduce vector C-02 and refuse its code-unit negative",
@@ -3315,13 +3315,15 @@
     "the shared comparator and the independent rule implementation agree",
     "sortedMemberNames is a pure code-point order and leaves the source object alone",
     "no canonicaliser outside the named owner-gated exemption orders members by code unit",
-    "the exempted site feeds no digest in this tree"
+    "the code-unit sweep still catches a production-path canonicaliser (positive control)",
+    "the exempted site feeds no digest in this tree",
+    "the exempted test control is a refused negative, not a production canonicaliser"
    ]
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 17173,
-   "sha256": "3c00bd1ed729b554e2e9697a634b137a22c6c09234bc285c0c42dc13a5fe46cd",
+   "bytes": 18441,
+   "sha256": "7ca16f4ebd2217d9d384543ce4c0cee07a0191517f21135126f4b8134162bb25",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",

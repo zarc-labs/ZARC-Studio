@@ -261,7 +261,6 @@ function scanForCodeUnitCanonicalisers(files, root) {
   return {offenders, exempted};
 }
 
-
 const trackedSources = () => execFileSync('git', ['-C', ROOT, 'ls-files', '-z'],
   {encoding: 'utf8', maxBuffer: 64 << 20}).split('\0').filter(Boolean)
   .filter(file => file.endsWith('.mjs') && !file.startsWith('sdk/') && !file.startsWith('node_modules/'));
