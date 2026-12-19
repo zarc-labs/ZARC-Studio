@@ -14,8 +14,8 @@
 
 import {
   InvalidContract, parseStrictJson, canonicalBytes, sha256HexOfBytes, OAIF2_LIMITS,
-} from './canonical.mjs';
-import { parseYamlSubset } from './yaml-subset.mjs';
+} from './oaif2-canonical.mjs';
+import { parseYamlSubset } from './oaif2-yaml-subset.mjs';
 
 export const CONSUMER_PIN_SCHEMA = 'zarc-studio.oaif-consumer-pin/1';
 export const AUTHORITY_PIN_SCHEMA = 'zarc.oaif-candidate-pin/1';
