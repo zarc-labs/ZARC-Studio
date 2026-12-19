@@ -36,6 +36,14 @@ Tests are deterministic and use `node:test` with `assert/strict`. Browser checks
 
 `lab/extension-sdk-v1.mjs` exposes the public declarative extension contract: `parseExtensionManifestV1`, `discoverExtensionsV1`, `installExtensionV1`, `removeExtensionV1`. Manifests are data, never executable code; permissions and dependencies must be empty and capabilities exactly `signal-definitions`. Full contract and limits: [extension SDK v1](extension-sdk-v1.md). Synthetic examples: `examples/alpha.json`, `examples/beta.json`; discovery via `node cli/main.mjs package discover examples/alpha.json examples/beta.json`.
 
+## Packaged SDK mirror (`sdk/`)
+
+`sdk/` is a generated, shipped mirror of the tracked public module closure. It is produced by `node tools/de-sdk-package.mjs` and is never hand-edited. This mirror is a different artifact from the declarative Extension SDK v1 above.
+
+`sdk/sdk-manifest.json` records per-file digests for every packaged file, but it cannot contain a digest of itself. Its `revision`, `generated` and `generatedFrom` fields are revision pointers: `revision` is the `git rev-parse HEAD` value at generation time, and because the manifest is committed in a later commit, that value legitimately trails the tree tip by however many commits have landed since the last regeneration. This lag is by design, not drift.
+
+Freshness is judged by rebuild identity, not by the revision value. `node tools/de-sdk-package.mjs --check` rebuilds from the tree and compares file-for-file with the three pointer fields normalized; `tests/de-sdk-surface.test.mjs` proves the committed mirror is byte-identical to a fresh build (the manifest itself excluded, since it cannot digest itself) and asserts the recorded `revision` is a full commit id and an ancestor of HEAD. Regenerate only through the generator command above.
+
 ## Architecture and contracts
 
 - [Architecture](architecture.md) and [boundaries](architecture-boundaries.md) describe the layering.
