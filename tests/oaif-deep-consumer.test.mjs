@@ -430,6 +430,33 @@ test('a mutated or truncated vendored byte is detected, not silently accepted',a
  assert.equal(truncated.totals.complete,false);
 });
 
+// The Integrity section of docs/oaif-2.0.0-candidate-consumer.md claims one
+// flipped byte names itself as exactly one DIGEST_MISMATCH row instead of
+// perturbing an aggregate. Nothing measured that until now, so this pins it.
+test('a same-length byte edit yields one DIGEST_MISMATCH row naming that file',async()=>{
+ const copyRoot=vendoredCopy();
+ const relative=VENDORED_ROOT+'/examples/temperature.json';
+ const original=readFileSync(join(copyRoot,relative));
+ const mutated=Buffer.from(original.toString('utf8').replace('cabin','stove'),'utf8');
+ assert.equal(mutated.length,original.length,'the edit must not move the byte count');
+ assert.notEqual(mutated.toString('utf8'),original.toString('utf8'),'the edit changed nothing');
+ writeFileSync(join(copyRoot,relative),mutated);
+ const verification=await verifyPinnedSet({
+  index:JSON.parse(readFileSync(join(copyRoot,VENDORED_ROOT,'index.json'),'utf8')),
+  readFile:path=>readFileSync(join(copyRoot,path)),crypto:webcrypto});
+ assert.equal(verification.ok,false,'a changed byte verified clean');
+ assert.equal(verification.counts.DIGEST_MISMATCH,1,JSON.stringify(verification.counts));
+ assert.equal(verification.counts.BYTE_COUNT_MISMATCH,0,'a same-length edit reported a length move');
+ assert.equal(verification.counts.MISSING,0);
+ assert.equal(verification.counts.MATCHED,verification.fileCount-1);
+ const rows=verification.rows.filter(entry=>entry.status!=='MATCHED');
+ assert.deepEqual(rows.map(row=>row.path),[relative],'the mismatch named more than the edited file: '+JSON.stringify(rows.map(row=>row.path)));
+ const row=rows[0];
+ assert.equal(row.actualBytes,row.expectedBytes,'a same-length edit reported as a length change');
+ assert.notEqual(row.actualSha256,row.expectedSha256,'the reported digest equals the pinned digest');
+ assert.match(row.reason,/bytes differ from the recorded digest/);
+});
+
 test('a document that stops declaring itself review-only is refused',async()=>{
  const documents={};
  for(const artifact of planArtifacts)documents[artifact.path]=vendoredBytes(artifact.path).toString('utf8');

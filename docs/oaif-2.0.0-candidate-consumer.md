@@ -17,7 +17,7 @@ against that candidate and nothing else.
     core/oaif200-model.mjs       plain display data for one validated contract
     core/oaif200-pins.mjs        re-measures every vendored file against the index
     tools/oaif200-pin.mjs        regenerates examples/oaif-2.0.0 from an OAIF checkout
-    examples/oaif-2.0.0/         17 vendored upstream files plus index.json
+    examples/oaif-2.0.0/         43 vendored upstream files plus index.json
     docs/oaif-2.0.0-candidate-pin.json   the additive pin record
 
 ## What this is not
@@ -180,10 +180,17 @@ one that produces the pinned bytes wins.
 
 `examples/oaif-2.0.0/schemas/interface.schema.json` is vendored for reference
 and is not executed. Studio's JSON Schema dialect (`contracts/schema-subset.mjs`)
-blocks the keywords that document needs: `maxProperties` (13 uses),
-`minProperties` (12), `propertyNames` (13), `if` (2), `then` (2) and `else` (1).
-Interpreting that schema is therefore not available in this repository today,
-and a permissive interpreter that ignored the blocked keywords would report
+is an allow-list: `SUPPORTED_KEYWORDS` admits 32 keywords, plus the 2 declared
+extensions `exclusiveMinimum`/`exclusiveMaximum` for 34 admitted keys, and any other
+key throws
+`unsupported keywords`. None of the six keywords the vendored schema documents use
+are admitted — counted as JSON keys by walking the five schema files:
+`maxProperties` 13, `minProperties` 12, `propertyNames` 13, `if` 2, `then` 2,
+`else` 1. `interface.schema.json` alone accounts for 9 / 9 / 9 and carries no
+conditional; the `if`/`then`/`else` uses are in `binding-catalog.schema.json`
+(1/1/1) and `qualification.schema.json` (1/1/0).
+Interpreting those schemas is therefore not available in this repository today,
+and a permissive interpreter that ignored the unadmitted keywords would report
 contracts as conformant that the schema forbids.
 
 `core/oaif200-validate.mjs` encodes the declared semantics directly, which is
@@ -243,16 +250,51 @@ is re-measurable from those files alone.
 
 ## Verification status
 
-    vendored digests re-measured      see tests/oaif200-pins.test.mjs
-    15 contract digests reproduced     see tests/oaif200-digests.test.mjs
-    15 contracts semantically valid    see tests/oaif200-validate.test.mjs
-    fail-closed refusal codes          see tests/oaif200-refusals.test.mjs
-    YAML subset admitted/refused       see tests/oaif200-yaml.test.mjs
-    core import purity                 see tests/oaif200-boundary.test.mjs
+Each line cites a test file and a test name that exist in this repository, with the
+count measured on this tree.
+
+    vendored bytes re-measured         43/43 files: tests/oaif-deep-consumer.test.mjs,
+      "the pinned bytes of every vendored file reproduce from this repository alone"
+    a byte edit is detected            tests/oaif-deep-consumer.test.mjs: "a same-length
+      byte edit yields one DIGEST_MISMATCH row naming that file" and "a mutated or
+      truncated vendored byte is detected, not silently accepted" (truncation reports
+      exactly one BYTE_COUNT_MISMATCH, and the consumer refuses the truncated artifact)
+    15 anchor contract digests         15 per-file tests plus the collapse assertion
+      reproduced                       (14 distinct digests over 15 rows, because
+      tests/oaif200-candidate-engine   temperature.yaml and temperature.json are one
+      .test.mjs                        contract in two spellings)
+    canonical rules (key order, array  asserted, same engine suite
+      order, no trailing newline,
+      code-point sort, idempotence)
+    YAML subset admitted / refused     asserted, same engine suite
+    fail-closed refusal codes          11 named semantic mutations, each asserting
+      report.ok === false and its own finding code, same engine suite
+    contracts that validate clean      1 of the 15 anchors ("the untouched vendored
+                                       temperature contract must validate clean"). The
+                                       other 14 are digest-measured only: their semantic
+                                       validity is NOT ASSERTED by any test here.
+    core import purity / no sibling    tests/architecture.test.mjs (layer boundaries)
+      checkout / no network            plus the engine suite's "core layer holds none
+                                       itself" and "this suite depends on no sibling
+                                       checkout and no network"
     pinned revision disagreement       NOT RUN: requires an OAIF checkout
     schema-dialect interpretation      BLOCKED: keywords listed above
-    rights clearance                  NOT_RECORDED
+    rights clearance                   NOT_RECORDED
     independent review                 NOT_RUN
     semantic equivalence to 1.x        NOT_ESTABLISHED
     runtime conformance                NOT_ASSESSED
     consumer cutover                   NOT_AUTHORIZED
+
+## Correction to this section as first written
+
+This section originally cited six per-concern suites —
+`tests/oaif200-pins.test.mjs`, `-digests`, `-validate`, `-refusals`, `-yaml`,
+`-boundary` — none of which exist in this repository, and claimed "15 contracts
+semantically valid", an assertion no test makes. The engine suite is one file that
+covers the digest, canonicalisation, YAML and refusal concerns, validates exactly one
+contract clean, and refuses 11 mutations of it; the per-concern split was the plan,
+not the tree. The same defect class this campaign recorded against upstream — a record
+naming paths git does not carry — was live in this document. Both were corrected to the
+measured state: the single-byte `DIGEST_MISMATCH` claim in **Integrity** was untested,
+so a test was added rather than the sentence relaxed, and the untested semantic validity
+of 14 anchors is now stated as NOT ASSERTED instead of implied.

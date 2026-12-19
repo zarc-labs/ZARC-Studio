@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 465,
- "testCount": 3078,
+ "testCount": 3079,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3134,8 +3134,8 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 38099,
-   "sha256": "7b265f7ce2c0a46ba265e47e6631c81208491338a76e70683f5da4f0e676793b",
+   "bytes": 39970,
+   "sha256": "94ce091766af166f692119686d5b0b1acd403a2b0ccb884f4a2aa4cc6e02bdfc",
    "titles": [
     "the extended plan covers seven 2.0.0 areas over vendored bytes only",
     "every planned artifact is a tracked file named by the candidate pin",
@@ -3147,6 +3147,7 @@
     "a wholesale absence is counted, and the reader may not guess it away",
     "reading only the first artifact of each area is partial, never seven",
     "a mutated or truncated vendored byte is detected, not silently accepted",
+    "a same-length byte edit yields one DIGEST_MISMATCH row naming that file",
     "a document that stops declaring itself review-only is refused",
     "an empty or oversized artifact body is unavailable, never consumed",
     "Studio-side revision comparison is non-normative Studio logic",
