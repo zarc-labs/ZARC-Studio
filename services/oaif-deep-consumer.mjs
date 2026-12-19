@@ -4,8 +4,16 @@
 // Studio integration deepening work (mission §26). The base consumer
 // (studio/oaif-consumer.mjs) covers the six plan section 7.3 areas; this
 // module adds the §26 capability areas over artifacts the OAIF repository
-// genuinely publishes today — every path below was verified present in the
-// sibling OAIF checkout (main f91799e17e) before being planned here.
+// published at the time the plan was written (main f91799e17e).
+//
+// LAYOUT STATUS (measured, not assumed): none of the top-level directories this
+// plan reads — idl/, test-vectors/, registry/, metamodel/, candidates/,
+// conformance/, specifications/, api/, generators/, docs/ — exists in the pinned
+// OAIF 2.0.0 review candidate tree 69285762bd0720a38ba51d8f2b89a501153d3cf2.
+// Every artifact below is therefore ABSENT_ROOT_AT_PINNED_CANDIDATE and the
+// extended surface is BLOCKED_PENDING_APPROVAL until an owner admits a 2.0.0
+// re-plan. A skip produced against a checkout that is not at the pinned
+// candidate revision is not evidence of anything; upstream_remeasure is NOT_RUN.
 //
 // HONESTY BOUNDARY (absolute): every OAIF artifact consumed here is a DRAFT
 // review artifact with contract approval PENDING. Nothing in this module
@@ -21,6 +29,34 @@ export const SOURCE_AUTHORITY='zarc-labs/OAIF';
 export const CONTRACT_APPROVAL='PENDING';
 export const MAX_ARTIFACT_BYTES=2*1024*1024;
 export const MAX_ROWS=4096;
+
+/* Candidate authority reference, kept as literals because the services layer may not import the
+   studio layer (architecture/boundaries.json). tests/zarc-oaif-200-reference.test.mjs pins these
+   against docs/oaif-2.0.0-candidate-reference.json, which pins them against the OAIF-side digests
+   measured from upstream at the frozen candidate revision.
+
+   Every path planned below sits under a top-level OAIF directory that is absent from the pinned
+   2.0.0 candidate tree, so a skip here means "not present at the pinned candidate", never
+   "verified". The extended plan therefore reports BLOCKED_PENDING_APPROVAL, not coverage. */
+export const CANDIDATE_REFERENCE_DOCUMENT='docs/oaif-2.0.0-candidate-reference.json';
+export const PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const PINNED_CANDIDATE_VERSION='2.0.0';
+export const CANDIDATE_STATUS='FROZEN_REVIEW_CANDIDATE';
+export const CONSUMER_CUTOVER='NOT_AUTHORIZED';
+export const RETIRED_LAYOUT_DISPOSITION='BLOCKED_PENDING_APPROVAL';
+export const OPEN_LAYOUT_DISPOSITION='PINNED_CANDIDATE';
+export const LAYOUT_RETIRED='ABSENT_ROOT_AT_PINNED_CANDIDATE';
+export const LAYOUT_PINNED='ROOT_PRESENT_AT_PINNED_CANDIDATE';
+export const RETIRED_LAYOUT_ROOTS=Object.freeze([
+ 'api','candidates','conformance','docs','generators','idl','metamodel','registry','specifications','test-vectors',
+]);
+
+/** Truthful layout disposition of one planned artifact path at the pinned candidate. */
+export function candidateArtifactLayout(candidatePath){
+ return typeof candidatePath==='string'&&RETIRED_LAYOUT_ROOTS.includes(candidatePath.split('/')[0])
+  ?LAYOUT_RETIRED
+  :LAYOUT_PINNED;
+}
 
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const refuse=message=>{throw new TypeError('OAIF draft artifact refused: '+message);};
@@ -382,7 +418,7 @@ export const EXTENDED_CONSUMPTION_AREAS=Object.freeze([
   artifacts:Object.freeze([
    {path:'test-vectors/draft-semantic-integration-v1.json',projection:'semantic-integration-vectors'},
   ])},
-].map(area=>Object.freeze({...area,artifacts:Object.freeze(area.artifacts.map(artifact=>Object.freeze({...artifact})))})));
+].map(area=>Object.freeze({...area,artifacts:Object.freeze(area.artifacts.map(artifact=>Object.freeze({...artifact,layout:candidateArtifactLayout(artifact.path)})))})));
 
 async function digestOf(bytes){
  if(!globalThis.crypto?.subtle)return null;
@@ -409,8 +445,9 @@ export function createOaifDeepConsumer({read}={}){
      let result;
      try{result=await read(spec.path);}
      catch(error){result={status:'unavailable',reason:'reader refused '+spec.path+': '+(error instanceof Error?error.message:'unknown error')};}
-     const skip=reason=>artifacts.push({path:spec.path,projection:spec.projection,status:'skipped',reason});
-     const reject=reason=>artifacts.push({path:spec.path,projection:spec.projection,status:'refused',reason});
+     const layout=candidateArtifactLayout(spec.path);
+     const skip=reason=>artifacts.push({path:spec.path,projection:spec.projection,layout,status:'skipped',reason});
+     const reject=reason=>artifacts.push({path:spec.path,projection:spec.projection,layout,status:'refused',reason});
      if(!plain(result)||result.status!=='available'){
       skip(plain(result)&&typeof result.reason==='string'&&result.reason.length<=512?result.reason:'reader returned no reason');
       continue;
@@ -423,7 +460,7 @@ export function createOaifDeepConsumer({read}={}){
      let rows;
      try{rows=PROJECTIONS[spec.projection](document,spec.path);}
      catch(error){reject(error instanceof Error?error.message:'projection refused the artifact');continue;}
-     artifacts.push({path:spec.path,projection:spec.projection,status:'consumed',digest:await digestOf(bytes),
+     artifacts.push({path:spec.path,projection:spec.projection,layout,status:'consumed',digest:await digestOf(bytes),
       row_count:rows.length,truncated:rows.length>MAX_ROWS,rows:rows.slice(0,MAX_ROWS)});
     }
     const consumed=artifacts.filter(artifact=>artifact.status==='consumed').length;
@@ -433,11 +470,22 @@ export function createOaifDeepConsumer({read}={}){
      artifacts:Object.freeze(artifacts)}));
    }
    const artifacts=areas.flatMap(area=>area.artifacts);
+   const retired=artifacts.filter(artifact=>artifact.layout===LAYOUT_RETIRED);
    return Object.freeze({
     schema:DEEP_SCHEMA,scope:'READ_ONLY_CONSUMPTION',source_authority:SOURCE_AUTHORITY,
     contract_approval:CONTRACT_APPROVAL,normative_admission:false,review_only:true,
     acceptance:'NOT RUN',semantic_equivalence:'NOT ESTABLISHED',physical_qualification:'NOT RUN',
     independent_verification:'NOT RUN',conformance:'NOT RUN',
+    candidate_reference:Object.freeze({
+     document:CANDIDATE_REFERENCE_DOCUMENT,candidate_commit:PINNED_CANDIDATE_COMMIT,
+     candidate_version:PINNED_CANDIDATE_VERSION,candidate_status:CANDIDATE_STATUS,
+     consumer_cutover:CONSUMER_CUTOVER,normative_admission:'NOT_APPROVED',
+    }),
+    candidate_layout:Object.freeze({
+     disposition:retired.length?RETIRED_LAYOUT_DISPOSITION:OPEN_LAYOUT_DISPOSITION,
+     retired_artifacts:retired.length,planned_artifacts:artifacts.length,
+     upstream_remeasure:'NOT_RUN',re_plan_approval:'OWNER_DECISION_REQUIRED',
+    }),
     areas,totals:Object.freeze({
      areas:areas.length,areas_consumed:areas.filter(area=>area.status==='consumed').length,
      areas_skipped:areas.filter(area=>area.status==='skipped').length,
