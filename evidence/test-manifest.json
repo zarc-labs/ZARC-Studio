@@ -3305,8 +3305,8 @@
   },
   {
    "file": "tests/oaif200-canonical-order.test.mjs",
-   "bytes": 26013,
-   "sha256": "6e1f2ac68ed6ba4f814853b82c2c0c52467f673bc2774c644299cd94b8674db6",
+   "bytes": 26888,
+   "sha256": "04fee424107c1d18ef9f24a69b0ed683540312843ea7c1d87b94b7dfa00cd817",
    "titles": [
     "the published C-02 key pair genuinely separates the two orders",
     "migrated Studio canonicalisers reproduce vector C-02 and refuse its code-unit negative",
@@ -3317,7 +3317,7 @@
     "no canonicaliser outside the named owner-gated exemption orders members by code unit",
     "the code-unit sweep still catches a production-path canonicaliser (positive control)",
     "the exempted site feeds no digest in this tree",
-    "the exempted test control is a refused negative, not a production canonicaliser"
+    "the test control in the sibling suite needs no exemption and stays a refused negative"
    ]
   },
   {
