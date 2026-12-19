@@ -5,7 +5,7 @@
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
   "tracked_paths_swept": 2635,
-  "tracked_paths_total": 2905,
+  "tracked_paths_total": 2909,
   "rows_with_hits": 36,
   "not_swept": [
    {
@@ -119,6 +119,30 @@
  },
  "rows": [
   {
+   "path": "core/oaif2-canonical.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "core/oaif2-pin.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
    "path": "core/oaif200-canonical.mjs",
    "revisions": [
     "932cdee7"
@@ -215,7 +239,7 @@
    "retired_roots": [],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
-    "reason": "Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. oaif2/pin.mjs records it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority. The supersession of record-keeping is stated in docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by, NOT by editing docs/oaif-review-pin.json: that file is listed under pre_existing_audited in docs/governance/prog-c/C10-ownership.json, its sha256 02e6bb82 is pinned by four in-repo sites, and an intermediate revision of PR #810 added a superseded_by key to it that made the audit record and the authority file contradict each other. Reverted 2026-12-19, so this row names no admission and no authorized cutover",
+    "reason": "Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. core/oaif2-pin.mjs (relocated from oaif2/pin.mjs by PR #820 into the covered core layer) records it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority. The supersession of record-keeping is stated in docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by, NOT by editing docs/oaif-review-pin.json: that file is listed under pre_existing_audited in docs/governance/prog-c/C10-ownership.json, its sha256 02e6bb82 is pinned by four in-repo sites, and an intermediate revision of PR #810 added a superseded_by key to it that made the audit record and the authority file contradict each other. Reverted 2026-12-19, so this row names no admission and no authorized cutover",
     "basis": "explicit adjudication"
    }
   },
@@ -321,30 +345,6 @@
     "disposition": "BLOCKED_PENDING_APPROVAL",
     "reason": "pre-2.0.0 surface kept for the identity it checks: its header states the target identity it enforces \"is NOT the 2.0.0 candidate authority\" and names 932cdee7 only in that prose, with no retired-root literal. It is not part of the additive candidate path, so it is not MIGRATED_CANDIDATE; retiring or retargeting it is Milestone B and an owner decision",
     "basis": "explicit adjudication"
-   }
-  },
-  {
-   "path": "oaif2/canonical.mjs",
-   "revisions": [
-    "932cdee7"
-   ],
-   "retired_roots": [],
-   "disposition": {
-    "disposition": "MIGRATED_CANDIDATE",
-    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
-    "basis": "rule"
-   }
-  },
-  {
-   "path": "oaif2/pin.mjs",
-   "revisions": [
-    "932cdee7"
-   ],
-   "retired_roots": [],
-   "disposition": {
-    "disposition": "MIGRATED_CANDIDATE",
-    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
-    "basis": "rule"
    }
   },
   {
