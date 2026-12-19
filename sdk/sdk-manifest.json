@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "c602b265ca5748211ed09e86fe561dc139714283",
-  "generated": "2026-12-18",
-  "generatedFrom": "commit date of revision c602b265ca5748211ed09e86fe561dc139714283; reproducible, not a build timestamp",
+  "revision": "78ff41f24b73148a6c97484b6d91f7c6b952b3dc",
+  "generated": "2026-12-19",
+  "generatedFrom": "commit date of revision 78ff41f24b73148a6c97484b6d91f7c6b952b3dc; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -85,6 +85,15 @@
         "MAX_DRAIN",
         "MAX_ERRORS",
         "MAX_QUEUE"
+      ]
+    },
+    {
+      "path": "core/canonical-order.mjs",
+      "exports": [
+        "OAIF_CANONICAL_ORDER_CLAUSE",
+        "compareCodePoints",
+        "compareCodeUnits",
+        "sortedMemberNames"
       ]
     },
     {
@@ -2862,6 +2871,10 @@
       "sha256": "15478d5284413ab5340710af6c94ab4e2d6abfd4a7d281b3af369ab45afe67c3"
     },
     {
+      "path": "core/canonical-order.mjs",
+      "sha256": "cfafdf4e0731d6be75595fa69864e6e0d1ee525cb6b8764a45b44269ec4de4fe"
+    },
+    {
       "path": "core/clock.mjs",
       "sha256": "ba90437a4817b5dfa7544f207e377ea41e13db8cd8d1cec50de359e7cd972453"
     },
@@ -3119,7 +3132,7 @@
     },
     {
       "path": "lab/digital-twin.mjs",
-      "sha256": "62bac2b6e4f1809164c18909ae2deeffd7e4e669acd479f2a8c2cb868fd2b8ee"
+      "sha256": "ec396f3521a9e07b87d23221da3cf56ece2e2c0823beb8c15e99ffc1b307e550"
     },
     {
       "path": "lab/domain.mjs",
@@ -3171,7 +3184,7 @@
     },
     {
       "path": "lab/hw-board-registry.mjs",
-      "sha256": "0b2d793a1835593ef498d401c0f3484b529c7a1b928d073fc1b545533ace3eb0"
+      "sha256": "b8ae5fd487e82fd6d20a3c72c9145074d198481ca5d5b1eb4c19fcac94da3197"
     },
     {
       "path": "lab/hw-device-discovery.mjs",
@@ -3315,7 +3328,7 @@
     },
     {
       "path": "lab/safety-project.mjs",
-      "sha256": "6d7e1c6ac74b11aa42f05ad408ea9679b914f0f375e3276a23b0f1fab88c8445"
+      "sha256": "07e53ae9ee9b2b540fea059262b026e796a8d175fc1cd5e14d12f50d53193fbe"
     },
     {
       "path": "lab/safety-reference-cases.mjs",
@@ -3363,7 +3376,7 @@
     },
     {
       "path": "lab/security-store.mjs",
-      "sha256": "f87ce2dc6adb57e93596838be04906c0e6eb2c1ff7f05b9c15d6a865db38d9d7"
+      "sha256": "0464083bb76f45bbdda2565d727b4b6ef1a9f723fb3d6ecc2d36eca6bc398f60"
     },
     {
       "path": "lab/sensor-models.mjs",
@@ -3527,7 +3540,7 @@
     },
     {
       "path": "lab/w3-camera-cinematic-systems.mjs",
-      "sha256": "248a70509808a3799beb706cd071bb343a132fa102e839c8c36e94aae87f519d"
+      "sha256": "ea06922621e4134c8b27e61c9dcee40371b06d9320ae8cbf9b85d77ada78ac86"
     },
     {
       "path": "lab/w3-camera-math.mjs",
@@ -3563,7 +3576,7 @@
     },
     {
       "path": "lab/w3-devws-codegen.mjs",
-      "sha256": "58117142ca9c74442c99abf81ad87e06f66a4ff50ad58e60c428ef964a95725b"
+      "sha256": "0cc4254f8270827d2f0a98d8f1bc26f5cdf201fbb5a3ca5ee9c177438fc30cf2"
     },
     {
       "path": "lab/w3-devws-virtual-ecu.mjs",
@@ -3679,7 +3692,7 @@
     },
     {
       "path": "runtime/bridge.mjs",
-      "sha256": "8104c69e938d95d80eceac7bed12d01f81a7ab3b08efa9851d3758fffe9103df"
+      "sha256": "8aad8bbea0a9bb5f841a9a5cec2effd7966eeab9bd24abf41246d1e2547a31c8"
     },
     {
       "path": "services/runtime-loopback-transport.mjs",
@@ -3687,7 +3700,7 @@
     },
     {
       "path": "services/runtime-session-manager.mjs",
-      "sha256": "78a452d7a7150eae0da555064f5ae97267ffad5f1a8d05d0478a13a08139ee89"
+      "sha256": "696d15e89c163d65762b1ead97c02b9ec3895e8f350e2c66fa3edc0626423715"
     },
     {
       "path": "studio/i18n-catalogs.mjs",
