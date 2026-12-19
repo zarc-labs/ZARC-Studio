@@ -217,6 +217,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   .filter(row=>row.disposition.basis==='explicit adjudication')
   .map(row=>row.path).sort();
  assert.deepEqual(adjudicated,[
+  'core/canonical-order.mjs',
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
@@ -228,6 +229,8 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'tools/oaif-model-map.mjs',
  ]);
  const citations={
+  'core/canonical-order.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
+   '69285762bd0720a38ba51d8f2b89a501153d3cf2','`docs/oaif-2.0.0-candidate-pin.json`'],
   'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
   'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
   'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
