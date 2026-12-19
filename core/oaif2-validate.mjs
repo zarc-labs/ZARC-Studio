@@ -13,7 +13,7 @@
 // are NOT implemented here; a schema-valid document is not a semantically
 // admitted contract.
 
-import { InvalidContract } from './canonical.mjs';
+import { InvalidContract } from './oaif2-canonical.mjs';
 
 export class SchemaDefinitionError extends Error {
   constructor(message) {
