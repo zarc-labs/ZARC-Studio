@@ -52,12 +52,33 @@ test('consumer pin derives its status from the ZARC authority record', (t) => {
   assert.equal(local.referenced_revision, pin.upstream.revision);
 });
 
+// The 0.1.0 review pin is an audited, byte-pinned authority record:
+// docs/governance/prog-c/C10-ownership.json lists it under pre_existing_audited and
+// docs/oaif-2.0.0-candidate-reference.json `legacy_pin_defect.why_not_edited` records that
+// the file is "left byte-identical" and that the reference document IS the corrective
+// record. So the supersession of its 2.0.0 claims is asserted where it is actually
+// recorded, and the pin itself is pinned here as unedited: an earlier revision of this
+// test demanded a `superseded_by` key inside the pin, which made the audit record and the
+// authority file contradict each other. Removing that demand is not a relaxation: the
+// digest, blob, size and pointer-free assertions below are what a silent edit would trip.
 test('the superseded 0.1.0 pin keeps its historical claims auditable', () => {
-  const legacy = JSON.parse(readFileSync(join(REPO, 'docs', 'oaif-review-pin.json'), 'utf8'));
-  assert.equal(legacy.superseded_by, 'docs/oaif-2-0-0-consumer-pin.json');
+  const bytes = readFileSync(join(REPO, 'docs', 'oaif-review-pin.json'));
+  const legacy = JSON.parse(bytes.toString('utf8'));
   assert.equal(legacy.candidate_version, '0.1.0-candidate.1');
   assert.equal(legacy.status, 'REVIEW_ONLY');
   assert.equal(legacy.normative_admission, false);
+  assert.equal(legacy.superseded_by, undefined,
+    'the forbidden-and-untouched pin must not carry a pointer added from this side; the supersession lives in the reference document');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),
+    '02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1');
+  assert.equal(bytes.length, 564);
+  const reference = JSON.parse(readFileSync(join(REPO, 'docs', 'oaif-2.0.0-candidate-reference.json'), 'utf8'));
+  assert.equal(reference.legacy_pin_defect.disposition, 'RETAINED_BYTE_IDENTICAL_AS_HISTORICAL_RECORD');
+  assert.equal(reference.legacy_pin_defect.pin_document_sha256,
+    '02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1');
+  assert.match(reference.legacy_pin_defect.superseded_by,
+    /^docs\/oaif-2\.0\.0-candidate-reference\.json for all 2\.0\.0 candidate consumption/,
+    'the corrective record must name itself as the supersession, not the pinned authority file');
 });
 
 test('consumer pin is not a byte-for-byte copy of the ZARC authority record', (t) => {
