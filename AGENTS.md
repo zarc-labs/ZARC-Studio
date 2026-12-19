@@ -44,7 +44,10 @@ versions.
   is an advisory `workflow_dispatch`-only caller of an organisation-pinned reusable workflow, and
   the test requires an exempt file to stay uncallable (`no workflow_call`), read-only in
   `permissions:`, single-`uses:` and 40-hex-pinned. `docs/dependency-change-gate.md` §13 records the
-  measurement and the reason it was not wired into the pilot's 23 admitted legs.
+  measurement and the reason it was not wired into the pilot's admitted legs. The count is pinned in
+  two places — `if len(results) != 24` in the verdict step and
+  `assert.equal(admitted.length,24,…)` at `tests/ci-main-consolidation.test.mjs:217` — so cite the
+  pin rather than restating the number here.
 - Keep verification consolidated; do not remove required checks before their replacement paths and
   branch rules are reviewed — `CONTRIBUTING.md:49`.
 

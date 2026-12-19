@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 473,
- "testCount": 3207,
+ "suiteCount": 475,
+ "testCount": 3215,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2291,6 +2291,17 @@
     "SDK boundary accepts 128 distinct signals and 32 manifest documents; refuses excess and aggregate bytes",
     "SDK snapshot lifecycle preserves unrelated configuration and refuses duplicates without side effects",
     "unified CLI exposes SDK discovery and refuses a mixed valid/invalid batch without partial output"
+   ]
+  },
+  {
+   "file": "tests/feature-status-claims.test.mjs",
+   "bytes": 6643,
+   "sha256": "8fce03fa0bc7c731336082608b4807c30747a0ca396a6dda2295c749ba27f755",
+   "titles": [
+    "the published feature-status figure agrees with the registers it describes",
+    "the register and the trace describe the same requirement set",
+    "register status and trace evidence agree row by row",
+    "the document still claims no accepted or verified feature"
    ]
   },
   {
@@ -4937,6 +4948,17 @@
     "runner propagates real nested suite failures",
     "runner supports repository-relative fixture paths from another caller directory",
     "long suite lists preserve order and stay within the command budget"
+   ]
+  },
+  {
+   "file": "tests/test-skip-disclosure.test.mjs",
+   "bytes": 14325,
+   "sha256": "3605089359a4b5c7adaed0a1d80d9315baa42280476164e9c1ae70dc5fa7556d",
+   "titles": [
+    "the skip-disclosure register describes itself consistently",
+    "every recorded skip site discloses a non-empty reason",
+    "live skip discovery matches the recorded register exactly",
+    "the recorded undisclosed debt never grows"
    ]
   },
   {

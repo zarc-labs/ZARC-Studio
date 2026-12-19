@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 129 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 476 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 478 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -677,6 +677,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/extension-lifecycle.test.mjs` imports: lab/extension-lifecycle.mjs
 - `tests/extension-schema-parity.test.mjs` imports: lab/extension-sdk-v1.mjs, lab/project.mjs
 - `tests/extension-sdk-v1.test.mjs` imports: cli/main.mjs, lab/extension-sdk-v1.mjs, lab/project.mjs
+- `tests/feature-status-claims.test.mjs` imports: none
 - `tests/features.test.mjs` imports: none
 - `tests/fibex-profile.test.mjs` imports: lab/fibex-profile.mjs
 - `tests/fleet-management-surface.test.mjs` imports: services/fleet-management-surface.mjs
@@ -869,6 +870,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/tasks.test.mjs` imports: none
 - `tests/tco-model.test.mjs` imports: lab/tco-model.mjs
 - `tests/test-discovery.test.mjs` imports: tools/run-tests.mjs
+- `tests/test-skip-disclosure.test.mjs` imports: tools/run-tests.mjs
 - `tests/thread-visualization.test.mjs` imports: lab/rtos-observation.mjs, lab/systemview-interop.mjs, lab/thread-visualization.mjs
 - `tests/timing-stack-wcet.test.mjs` imports: lab/timing-stack-analysis.mjs, lab/wcet-estimation.mjs
 - `tests/tool-confidence.test.mjs` imports: none

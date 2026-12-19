@@ -1,0 +1,328 @@
+{
+ "schema": "zarc-studio.test-skip-disclosure/1",
+ "measured_at_revision": "f16b989a37c069d43465fa3203cd8ac27ccda9a9",
+ "measured_on": "2026-12-19",
+ "method": "Recursive .test.mjs discovery via tools/run-tests.mjs discoverTests, then three omission forms in the discovered corpus: the call form `.skip(...)`; the option-object form `{skip: <expr>}`; and the logged-return form, a `console.log` whose text names a skip inside a body that returns without asserting. Candidates are filtered against comment lines only. The reason recorded for each site is the raw argument or value expression, and `force_open_guard` is true only where the same line carries a `ZARC_REQUIRE_*` variable. Occurrences collapse per (file, form, reason, guard) key so the register survives line-number shifts in the suites it records. Totals reconcile exactly with an independent line-based census of the same corpus (18 call + 32 option + 4 logged-return). Derivation is reproducible from this repository alone: tests/test-skip-disclosure.test.mjs exports discoverSkipSites and buildSkipRegister, and its third test re-derives the register and refuses a disagreement. Measured at the revision above; the change that introduced this register adds no omission site.",
+ "policy": "tests/test-skip-disclosure.test.mjs forbids regression only: live discovery must reproduce this register exactly, and neither the site count, the unguarded count, nor the option-form count may grow. Recording a new site with its reason and guard state, or deleting the omission, is the repair path.",
+ "limits": "This register discloses omitted verification; it does not approve it, prove a skipped check ran elsewhere, or qualify any suite. A recorded omission remains a gap in coverage. Detection is lexical, not executed: a recorded site is a source position that can omit verification, and which of them actually omit on a given host depends on that host's installed capabilities, so the per-site \"is it omitted right now\" question is not answered here. The python gate suites under tests/ are outside this corpus and outside this register, so a green npm test has never implied they passed. Three named detection limits are accepted rather than glossed. One, only comment lines are excluded, so a `skip:` or `.skip(` inside a trailing comment or a string on a code-bearing line would be over-counted; that fails closed by adding an entry rather than hiding a real omission, and the measured corpus contains none. Two, a logged-return site is recognised only where its console.log text names a skip, so a silent early return that logs nothing is not detected. Three, the guard field is deliberately narrow and counts only the `ZARC_REQUIRE_*` force-open convention; the many `{skip:!process.env.X}` capability gates are recorded as unguarded rather than being counted as guarded.",
+ "totals": {
+  "sites": 54,
+  "entries": 44,
+  "files": 26,
+  "call_form": 18,
+  "option_form": 32,
+  "logged_return_form": 4,
+  "force_open_guarded": 5,
+  "unguarded": 49
+ },
+ "skips": [
+  {
+   "file": "tests/c07-cmake-fixture.test.mjs",
+   "form": "call",
+   "reason": "'CMake rebuild needs installed cmake and a host C compiler'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/c07-cmake-fixture.test.mjs",
+   "form": "call",
+   "reason": "`CMake fixture needs installed cmake${tools.cmake.available ? '' : ' (missing cmake)'} and a host C compiler${compiler ? '' : ' (missing gcc/clang)'}`",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/ci-026-release-sign-gate.test.mjs",
+   "form": "call",
+   "reason": "'bash unavailable'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/collaboration-deployment.test.mjs",
+   "form": "call",
+   "reason": "'OpenSSL unavailable for ephemeral TLS certificate'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/collaboration-tls.test.mjs",
+   "form": "call",
+   "reason": "'OpenSSL unavailable for ephemeral TLS test certificate'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-lsp-client.test.mjs",
+   "form": "logged-return",
+   "reason": "'de-lsp-client: no python executable found; EOF session skipped'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-lsp-client.test.mjs",
+   "form": "logged-return",
+   "reason": "'de-lsp-client: no python executable found; close session skipped'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-lsp-client.test.mjs",
+   "form": "logged-return",
+   "reason": "'de-lsp-client: no python executable found; refusal session skipped'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-lsp-client.test.mjs",
+   "form": "logged-return",
+   "reason": "'de-lsp-client: no python executable found; server session skipped'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-measurement-views.test.mjs",
+   "form": "call",
+   "reason": "browserReason",
+   "force_open_guard": true,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/de-secure-comms.test.mjs",
+   "form": "call",
+   "reason": "'OpenSSL unavailable for ephemeral TLS test certificate'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/diag-session-start.test.mjs",
+   "form": "call",
+   "reason": "browserReason",
+   "force_open_guard": true,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/generated-surface-drift.test.mjs",
+   "form": "call",
+   "reason": "'the stranded revision cba177eb is not reachable from this checkout'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/graphics-runtime-engine.test.mjs",
+   "form": "option",
+   "reason": "installedHere?false:remedy+' has not run in this checkout'",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/i18n-browser.test.mjs",
+   "form": "call",
+   "reason": "reason",
+   "force_open_guard": true,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/measurement.test.mjs",
+   "form": "option",
+   "reason": "!process.env.ZARC_RENODE_MEASUREMENT_EVIDENCE",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/native-development.test.mjs",
+   "form": "option",
+   "reason": "!process.env.ZARC_PROJECT_BUILD_SOURCE||!process.env.ZARC_PROJECT_BUILD_COMMIT",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/native-grant.test.mjs",
+   "form": "option",
+   "reason": "!enable||!process.env.ZARC_GRANT_CONFIG",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/native-grant.test.mjs",
+   "form": "option",
+   "reason": "!enable||!process.env.ZARC_LOCKSTEP_CONFIG",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/next-studio.test.mjs",
+   "form": "call",
+   "reason": "browserReason",
+   "force_open_guard": true,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/oaif2-canonical.test.mjs",
+   "form": "call",
+   "reason": "'ZARC authority record not present in this checkout, so its derivation cannot be compared'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/oaif2-canonical.test.mjs",
+   "form": "call",
+   "reason": "'ZARC authority record not present, so cross-repo blob identity cannot be measured'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/oaif2-canonical.test.mjs",
+   "form": "option",
+   "reason": "!haveVectors && 'no vectors'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-bridge-transport.test.mjs",
+   "form": "option",
+   "reason": "!enabled",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-bridge-transport.test.mjs",
+   "form": "option",
+   "reason": "enabled",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-bridge.test.mjs",
+   "form": "option",
+   "reason": "!enabled",
+   "force_open_guard": false,
+   "occurrences": 5
+  },
+  {
+   "file": "tests/runtime-bridge.test.mjs",
+   "form": "option",
+   "reason": "!enabled||process.env.ZARC_QEMU_VECTORS!=='1'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-bridge.test.mjs",
+   "form": "option",
+   "reason": "!firmware",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/runtime-bridge.test.mjs",
+   "form": "option",
+   "reason": "process.platform!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-host-routing.test.mjs",
+   "form": "option",
+   "reason": "!nativeFirmware",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-host-routing.test.mjs",
+   "form": "option",
+   "reason": "!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-native-measurement.test.mjs",
+   "form": "option",
+   "reason": "!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-workspace.test.mjs",
+   "form": "option",
+   "reason": "!actualFirmware",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/runtime-workspace.test.mjs",
+   "form": "option",
+   "reason": "!process.env.ZARC_SOURCE||!process.env.ZARC_COMMIT||process.platform!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/runtime-workspace.test.mjs",
+   "form": "option",
+   "reason": "browserGate",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/runtime-workspace.test.mjs",
+   "form": "option",
+   "reason": "process.env.ZARC_NATIVE_P01!=='1'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/source-workbench.test.mjs",
+   "form": "call",
+   "reason": "'Explicit local GDB authorization not enabled'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/source-workbench.test.mjs",
+   "form": "call",
+   "reason": "'No admitted host C compiler installed'",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/w2-ux-completion.test.mjs",
+   "form": "call",
+   "reason": "browserReason",
+   "force_open_guard": true,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/wp09-drm-clients.test.mjs",
+   "form": "option",
+   "reason": "os.platform()!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/wp09-host-metrics.test.mjs",
+   "form": "option",
+   "reason": "os.platform()!=='linux'",
+   "force_open_guard": false,
+   "occurrences": 2
+  },
+  {
+   "file": "tests/xrepo-oaif-bindings.test.mjs",
+   "form": "call",
+   "reason": "'docs/oaif-2.0.0-candidate-reference.json is absent in this checkout; the retired-layout fact is UNRUN, not passed'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/xrepo-oaif-bindings.test.mjs",
+   "form": "option",
+   "reason": "'no Python 3 interpreter on PATH; JS/Python binding parity is unrun, not passed'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/xrepo-oaif-bindings.test.mjs",
+   "form": "option",
+   "reason": "'sibling OAIF checkout unresolved: ' + verified.checkout.reason",
+   "force_open_guard": false,
+   "occurrences": 1
+  }
+ ]
+}
