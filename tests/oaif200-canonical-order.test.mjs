@@ -17,8 +17,9 @@
       each publish the digest of the one mutation that breaks them. The migration touched member
       order only; these legs measure that nothing else moved.
    3. Close the residual behind itself. A sweep over the tracked sources refuses any canonical-shaped
-      member sort that orders by code units, with exactly one named and reasoned exemption, so the
-      divergence cannot reopen and cannot grow without a test failing.
+      member sort that orders by code units, with a short list of named, dated and exact-site
+      exemptions and a positive control that re-measures the detector every run, so the divergence
+      cannot reopen and cannot grow without a test failing.
 
    Every expectation is read from `tests/fixtures/oaif-200/vectors.json`, which this suite opens
    read-only. The fixture is byte-pinned by `tests/zarc-oaif-200-vectors.test.mjs` and is not modified
@@ -26,7 +27,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -209,11 +211,56 @@ test('sortedMemberNames is a pure code-point order and leaves the source object 
    written. It is not a reachability proof, and it is deliberately narrow: it does not fire on
    field-inventory comparisons against a fixed ASCII list, on numeric or ordinal sorts, or on list
    orderings that never reach a digest. Those are incidental sorting, not canonicalisation, and
-   "fixing" them would change unrelated behaviour for no rule reason. */
+   "fixing" them would change unrelated behaviour for no rule reason.
+   The sweep runs over EVERY tracked non-sdk `.mjs`, test files included, and it never narrowed to
+   dodge a finding. Relief is only through CANONICALISER_EXEMPTIONS below, which is exact-site. */
 const CODE_UNIT_MEMBER_ORDER = /Object\.keys\([A-Za-z_$][\w$.]*\)\.sort\(\)|\.sort\(\( ?a, ?b ?\) ?=> ?a ?< ?b ?\? ?-1/;
 const CANONICAL_JOIN = /'\{'|'\}'|\[\s*k\s*,/;
 const CODE_POINT_ORDER = /sortedMemberNames|compareCodePoints|compareCodeUnits/;
+
+/* Every exemption is a (path, line) pair plus the reason it is not a canonicaliser, so the sweep
+   cannot be widened by adding a directory, a glob or a prefix. Each site is pinned by NUMBER: if the
+   line moves, the leg fails and a person re-reads it. Two entries exist and neither is a canonical
+   surface that reaches a Studio-authored digest:
+   - contracts/schema-subset.mjs:57 — the vendored validator's own member order, inert because nothing
+     imports its canonical() and no digest is taken over its output (proved below).
+   - tests/oaif2-canonical-order.test.mjs:96 — added 2026-12-19 as a LANDING-GAP repair, not a
+     relaxation. #825 landed that RI-11 suite and #826 landed this gate; each was green on its own
+     branch because neither could see the other's files, and the pair collides only on pre-main. The
+     site is `codeUnitCanonical`, the suite's deliberate negative control: its whole job is to emit
+     the code-unit order so the assertion can refuse the digest it produces (lines 122-127 read
+     `published.negative.digest_if_keys_sorted_by_code_unit`). Exempting it cannot hide a real
+     canonicaliser, because a canonicaliser is defined here as code whose bytes reach a digest that
+     Studio publishes as correct, and this site publishes its bytes only as the WRONG ones.
+     The code-point-aware escape hatch (`CODE_POINT_ORDER`) was deliberately NOT used for it: routing
+     the control through `compareCodeUnits` would contradict that file's own stated reason for writing
+     a bare `.sort()` — "written as the language default on purpose: this is the shape a revert
+     produces, so it must not be routed through production code". */
 const EXEMPT_CANONICALISER = 'contracts/schema-subset.mjs';
+const CANONICALISER_EXEMPTIONS = [
+  {file: EXEMPT_CANONICALISER, line: 57},
+  {file: 'tests/oaif2-canonical-order.test.mjs', line: 96},
+].map(entry => entry.file + ':' + entry.line);
+
+/* The sweep body, as a pure function of (relative paths, root) so the positive control below can run
+   it over a synthetic tree. Shape only; it reads no import graph, which is why the exemption list has
+   to be exact-site rather than inferred. */
+function scanForCodeUnitCanonicalisers(files, root) {
+  const offenders = [];
+  const exempted = [];
+  for (const file of files) {
+    const lines = readFileSync(path.join(root, file), 'utf8').split('\n');
+    lines.forEach((line, index) => {
+      if (!CODE_UNIT_MEMBER_ORDER.test(line) || !CANONICAL_JOIN.test(line)) return;
+      if (CODE_POINT_ORDER.test(line)) return;
+      const site = file + ':' + (index + 1);
+      (CANONICALISER_EXEMPTIONS.includes(site) ? exempted : offenders)
+        .push(site + ' ' + line.trim().slice(0, 90));
+    });
+  }
+  return {offenders, exempted};
+}
+
 
 const trackedSources = () => execFileSync('git', ['-C', ROOT, 'ls-files', '-z'],
   {encoding: 'utf8', maxBuffer: 64 << 20}).split('\0').filter(Boolean)
@@ -222,21 +269,92 @@ const trackedSources = () => execFileSync('git', ['-C', ROOT, 'ls-files', '-z'],
 test('no canonicaliser outside the named owner-gated exemption orders members by code unit', () => {
   const sources = trackedSources();
   assert.ok(sources.length > 700, 'the sweep must see the tree, saw ' + sources.length + ' sources');
-  const offenders = [];
-  const exempted = [];
-  for (const file of sources) {
-    const lines = readFileSync(path.join(ROOT, file), 'utf8').split('\n');
-    lines.forEach((line, index) => {
-      if (!CODE_UNIT_MEMBER_ORDER.test(line) || !CANONICAL_JOIN.test(line)) return;
-      if (CODE_POINT_ORDER.test(line)) return;
-      const site = file + ':' + (index + 1);
-      if (file === EXEMPT_CANONICALISER) exempted.push(site);
-      else offenders.push(site + ' ' + line.trim().slice(0, 90));
-    });
-  }
+  const {offenders, exempted} = scanForCodeUnitCanonicalisers(sources, ROOT);
+  /* Reporting sites, not a bare count, so a new offender names itself. */
   assert.deepEqual(offenders, [], 'canonical members sorted by UTF-16 code units:\n' + offenders.join('\n'));
-  assert.deepEqual(exempted, ['contracts/schema-subset.mjs:57'],
-    'the owner-gated exemption must stay exactly one named site: ' + exempted.join(', '));
+  /* The exemption list must be exactly the declared sites and no looser: an entry that stops matching
+     is stale, and a further hit inside an exempted file is a new finding rather than absorbed. */
+  assert.deepEqual(exempted.map(site => site.split(' ')[0]).sort(), [...CANONICALISER_EXEMPTIONS].sort(),
+    'the exemption must stay exactly the named sites: ' + exempted.join(', '));
+});
+
+/* POSITIVE CONTROL for the leg above. A zero-offender result proves nothing on its own: it is equally
+   consistent with "the tree is clean" and with "the detector stopped detecting". This builds a
+   throwaway tree holding a production-shaped canonicaliser and demands the sweep report it, so the
+   catching power of CODE_UNIT_MEMBER_ORDER + CANONICAL_JOIN - CODE_POINT_ORDER is measured every run.
+   It deliberately also pins the three shapes the sweep must NOT flag, so the exemption list cannot be
+   quietly widened into a blanket relief. */
+test('the code-unit sweep still catches a production-path canonicaliser (positive control)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'zarc-codeunit-sweep-'));
+  try {
+    const write = (name, lines) => {
+      const target = path.join(dir, name);
+      mkdirSync(path.dirname(target), {recursive: true});
+      writeFileSync(target, lines.join('\n') + '\n', 'utf8');
+    };
+    /* The probe sources are ASSEMBLED rather than written verbatim. Their quoted literals would
+       otherwise be a bare `.sort()` on a line carrying a canonical brace, which is exactly the shape
+       the sweep hunts — so a naive probe turns this very file into an offender and the gate can only
+       be satisfied by exempting the gate. Assembling keeps the gate honest: the offending text exists
+       only in the synthetic tree on disk, and this file stays clean by construction rather than by
+       relief. `'{'` is spelled away the same way (CODE_UNIT_MEMBER_ORDER / CANONICAL_JOIN are the two
+       patterns the assembled lines are built to satisfy once written). */
+    const q = String.fromCharCode(39);
+    const braceJoin = q + '{' + q;
+    const defaultSort = 'Object.keys(value).' + 'sort()';
+    const ltSort = 'Object.keys(value).' + 'sort((a, b) => a < b ? -1 : 1)';
+    const offending = order => '  return ' + braceJoin + ' + ' + order + ';';
+
+    // 1. The real fault: a member list sorted by the language default, joined with canonical braces.
+    write('lab/production-canonicaliser.mjs', [
+      'export function canonicalJson(value) {',
+      offending(defaultSort),
+      '}',
+    ]);
+    // 2. The same fault spelled as an explicit less-than comparator (the sweep's other alternative).
+    write('services/comparator-canonicaliser.mjs', [offending(ltSort)]);
+    // 3. Correctly migrated: the shared helper owns the order, so nothing matches at all.
+    write('core/migrated.mjs', [
+      '  return ' + braceJoin + ' + sortedMemberNames(value)',
+      "    .map(k => JSON.stringify(k) + ':' + JSON.stringify(value[k])).join(',') + '}';",
+    ]);
+    // 4. The code-point escape hatch: a bare default sort whose line also names a comparator.
+    write('core/comparator-named.mjs', [
+      offending(defaultSort) + ' // compareCodeUnits',
+    ]);
+    // 5. Incidental sorting that never reaches a canonical join: no brace or [k, pair on the line.
+    write('lab/incidental.mjs', ['  const names = ' + defaultSort + ';', '  return names.length;']);
+    /* 6. Exemptions are SITES, not prefixes: a hit on the declared line 57 of an exempted path is
+          relieved, a second hit anywhere else in that same path is still reported. */
+    write('contracts/schema-subset.mjs', [
+      ...Array.from({length: 56}, (_, i) => '  const pad' + i + ' = ' + i + ';'),
+      offending(defaultSort),
+      offending(defaultSort),
+    ]);
+
+    const files = ['lab/production-canonicaliser.mjs', 'services/comparator-canonicaliser.mjs',
+      'core/migrated.mjs', 'core/comparator-named.mjs', 'lab/incidental.mjs', 'contracts/schema-subset.mjs'];
+    const {offenders, exempted} = scanForCodeUnitCanonicalisers(files, dir);
+    const flagged = offenders.map(site => site.split(' ')[0]).sort();
+    assert.deepEqual(flagged, ['contracts/schema-subset.mjs:58', 'lab/production-canonicaliser.mjs:2',
+      'services/comparator-canonicaliser.mjs:1'],
+      'the sweep must report every production-shaped code-unit canonicaliser, and nothing else: '
+        + offenders.join(' | '));
+    /* The declared exemption fired on exactly its own site, and the extra hit one line later in the
+       same file was still reported — the relief cannot grow by adding lines under an exempted path. */
+    assert.deepEqual(exempted.map(site => site.split(' ')[0]), ['contracts/schema-subset.mjs:57'],
+      'an exemption must cover exactly its declared site: ' + exempted.join(' | '));
+    /* And the detector is not merely reporting "any line": the migrated form, the comparator-named form
+       and the incidental sort are absent from both lists, which is what keeps the leg narrow enough to
+       stay green on field inventories and ordinal sorts. */
+    const reported = [...flagged, ...exempted.map(site => site.split(' ')[0])];
+    for (const silent of ['core/migrated.mjs', 'core/comparator-named.mjs', 'lab/incidental.mjs']) {
+      assert.ok(!reported.some(site => site.startsWith(silent + ':')),
+        'the sweep must not fire on code-point-ordered or non-canonical sorts: ' + silent);
+    }
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
 });
 
 test('the exempted site feeds no digest in this tree', () => {
@@ -258,3 +376,33 @@ test('the exempted site feeds no digest in this tree', () => {
     .split('\n').filter(line => /canonical\(/.test(line) && /digest|sha256|createHash|subtle/i.test(line));
   assert.deepEqual(hashed, [], 'the exempt canonicaliser must not be digested in place: ' + hashed.join(' | '));
 });
+
+test('the exempted test control is a refused negative, not a production canonicaliser', () => {
+  /* The second exemption in CANONICALISER_EXEMPTIONS relieves a LITERAL inside a test file, so its
+     inertness must be measured too — otherwise an exemption is just a way to hide a bug. Three facts,
+     each checked rather than asserted in prose: the host file is a leaf that nothing imports, its
+     code-unit output reaches only the fixture's published WRONG digest, and the refusal assertion that
+     justifies the exemption is still present. If the control is ever deleted, or repurposed to produce
+     an expected digest, this leg fails and the exemption has to be re-argued. */
+  const host = 'tests/oaif2-canonical-order.test.mjs';
+  const importers = execFileSync('git', ['-C', ROOT, 'grep', '-l', 'oaif2-canonical-order', '--', '*.mjs'],
+    {encoding: 'utf8', maxBuffer: 8 << 20}).split('\n').filter(Boolean)
+    .filter(file => !file.startsWith('sdk/') && !file.startsWith('node_modules/')
+      && !file.startsWith('tests/') && file !== host);
+  assert.deepEqual(importers, [],
+    'no production module may import the exempted control: ' + importers.join(', '));
+  const source = readFileSync(path.join(ROOT, host), 'utf8');
+  assert.equal(/^\s*export\s/m.test(source), false, 'the host must stay a leaf test file');
+  const uses = source.split('\n').filter(line => /^\s*assert\.\w+\(.*codeUnitCanonical\(/.test(line));
+  assert.ok(uses.length > 0, 'precondition: the exempted control is actually exercised');
+  assert.ok(uses.every(line => /assert\.(equal|notEqual)\(/.test(line)
+    && /digest_if_keys_sorted_by_code_unit|wrong/.test(line)),
+    'the control may only feed a refused digest: ' + uses.join(' | '));
+  assert.match(source, /digest_if_keys_sorted_by_code_unit/,
+    'the refusal that earns the exemption must still be asserted');
+  /* And the site is still the language default, which is the only reason the sweep sees it at all. */
+  const line = source.split('\n')[95];
+  assert.match(line, /Object\.keys\(value\)\.sort\(\)/,
+    'the pinned exemption site drifted off its declared line: ' + line.trim());
+});
+
