@@ -62,7 +62,7 @@ work, not blocked work.
    corresponding statements already in the tree remain the governing text:
    `docs/platform-support-declaration.json`, `package.json` (`mainStatus: "candidate-only"`,
    `desktopCandidate.qualification: "NOT_QUALIFIED"`, `runtimeAdmitted: false`) and
-   [../CHANGELOG.md](../CHANGELOG.md).
+   [../../CHANGELOG.md](../../CHANGELOG.md).
 
 ## 3. What this does not do
 
