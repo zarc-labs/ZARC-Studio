@@ -64,21 +64,16 @@ export const LEGS=[
   generators:['tools/completion-dashboard.py'],
   surfaces:['docs/completion-dashboard.md','evidence/completion-dashboard.json'],
   note:'dashboard document and its evidence record against recomputation'},
+ {id:'oaif200-stale-reference-register',command:process.execPath,args:['tools/oaif200-stale-reference-scan.mjs','--check'],
+  generators:['tools/oaif200-stale-reference-scan.mjs'],
+  surfaces:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json'],
+  note:'dated register currency against git ls-files and the declared exclusions'},
 ];
 
 /* Registers this gate deliberately does NOT run, named by generator with the measured reason.
    The guard refuses an *unlisted* new generator; it never refuses one listed here, so this set
    shrinks only when somebody actually wires the leg. */
 export const RESIDUAL=[
- {generator:'tools/oaif200-stale-reference-scan.mjs',
-  reason:'the tool has --check and tests/oaif200-stale-reference.test.mjs runs it. Not admitted as a'
-   +' leg here because it is measured FAILING at the gate base revision 2da64103: the register records'
-   +' tracked_paths_total 2915 while the checkout has 2919. Measured cause is the same chain this gate'
-   +' guards, one step further along: sdk/sdk-manifest.json names revision 1c7422e3, four mirror files'
-   +' (DEVELOPER-GUIDE.md, cli/cli-i18n.mjs, sdk-manifest.json, lab/w3-devws-codegen.mjs) were added by'
-   +' that regeneration, and the register was never re-swept afterwards. Admitting it would make this'
-   +' gate red on a clean tree, and a gate that starts red gets switched off. Re-sweep it, then move'
-   +' this row into LEGS.'},
  {generator:'tools/w3-delivery-sbom.mjs',
   reason:'no --check mode; its default is stdout, so a leg is one comparison away. Covered today by'
    +' tests/w3-delivery-sbom-ci.test.mjs.'},
