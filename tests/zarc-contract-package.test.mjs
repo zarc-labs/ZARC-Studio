@@ -295,9 +295,25 @@ test('exclusive numeric bounds reject malformed definitions and enforce strict b
   assert.deepEqual(validate('unconstrained', {exclusiveMinimum: 0}), []);
 });
 
-// Candidate comparison is offline and review-only; the current package authority is unchanged.
-test('the pinned OAIF review candidate agrees with the existing delivery schema',async()=>{
- const pin=JSON.parse(read('docs/oaif-review-pin.json'));
+/* The review pin predates the OAIF 2.0.0 freeze and is self-referential: its
+   `manifest_git_blob` is the blob of Studio's OWN docs/oaif-review-manifest.json, not an object
+   in zarc-labs/OAIF. The assertions below therefore pin both sides by digest — the Studio-local
+   copy and the true OAIF-side blob for the pinned path at the pinned commit — so substituting a
+   locally edited manifest, or quietly re-pointing the pin at it, fails. Upstream-authority
+   assertions for the 2.0.0 candidate itself live in tests/zarc-oaif-200-reference.test.mjs.
+   Nothing here is a support, adoption or conformance claim: the candidate is
+   FROZEN_REVIEW_CANDIDATE and consumer use is NOT_AUTHORIZED. */
+const OAIF_UPSTREAM_CANDIDATE = {
+ commit:'9040bd3f0000dbefe908f42ac562205a54b2f9c0',
+ path:'candidates/0.1.0-candidate.1/manifest.json',
+ git_blob:'1d8ac911d37173dacdb1122472ed6b91315c8fb4',
+ sha256:'d6ca189acdc8b28615e3dac731b5984c4adddc9fde8bc0093f8f10315a34b663',
+ bytes:1018,
+};
+
+test('the legacy review pin is proven self-referential against the OAIF-side candidate blob', async () => {
+ const pinBytes = readFileSync(path.join(ROOT,'docs/oaif-review-pin.json'));
+ const pin=JSON.parse(pinBytes.toString('utf8'));
  const manifestBytes=readFileSync(path.join(ROOT,'docs/oaif-review-manifest.json'));
  const candidate=JSON.parse(manifestBytes);
  assert.equal(pin.schema,'oaif.consumer-review-pin/1');
@@ -305,15 +321,46 @@ test('the pinned OAIF review candidate agrees with the existing delivery schema'
  assert.match(pin.candidate_commit,/^[0-9a-f]{40}$/);
  assert.equal(pin.status,'REVIEW_ONLY');
  assert.equal(pin.normative_admission,false);
- assert.equal(await gitBlob(manifestBytes,globalThis.crypto),pin.manifest_git_blob);
  assert.equal(candidate.version,pin.candidate_version);
  assert.equal(candidate.authority,pin.authority);
  assert.equal(pin.authority,'zarc-labs/ZARC');
  assert.equal(candidate.normative_admission,false);
  assert.equal(candidate.contracts.length,1);
- const contract=candidate.contracts[0],local=(await load()).digests['interfaces/schemas/engineering-exchange/delivery.json'];
+
+ // The pin document is byte-stable: it is a historical record, not a live authority.
+ assert.equal(await gitBlob(pinBytes,globalThis.crypto),'a6991f70bdc95cb5fff2e1727f617a7f593c0b2d');
+ assert.equal(createHash('sha256').update(pinBytes).digest('hex'),'02e6bb82d36618d94f8b161e03f3f377264ea65ced6e688ab5f476e72af7abe1');
+ assert.equal(pinBytes.length,564);
+ assert.equal(pin.manifest_path,OAIF_UPSTREAM_CANDIDATE.path);
+ assert.equal(pin.candidate_commit,OAIF_UPSTREAM_CANDIDATE.commit);
+ assert.equal(pin.manifest_git_blob,'d55400c13be632b4713f985f02fae5a9f3c9a4c2');
+
+ // Studio-side copy, pinned by its own digest so a locally edited substitute fails.
+ assert.equal(await gitBlob(manifestBytes,globalThis.crypto),pin.manifest_git_blob);
+ assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),'e0079c15390e7eeebb066a574a6d3231976bac9f259ab0ce402c23645da24534');
+ assert.equal(manifestBytes.length,1019);
+
+ // The recorded value is Studio's own blob, NOT the OAIF-side object for that path/commit.
+ assert.notEqual(pin.manifest_git_blob,OAIF_UPSTREAM_CANDIDATE.git_blob);
+ assert.notEqual(createHash('sha256').update(manifestBytes).digest('hex'),OAIF_UPSTREAM_CANDIDATE.sha256);
+ assert.notEqual(manifestBytes.length,OAIF_UPSTREAM_CANDIDATE.bytes);
+
+ // The locally edited copy's contract row is a later ZARC delivery revision than upstream recorded.
+ const contract=candidate.contracts[0];
  assert.equal(contract.id,'synthetic.one-to-many-delivery/1');
  assert.equal(contract.license,'MIT');
+ assert.equal(contract.bytes,11498);
+ assert.equal(contract.git_blob,'e6876a652e92ff645422fe2dd63818316463c881');
+ assert.equal(contract.sha256,'90aa73d5ae06be718745ca746b3a97a5f8d4b1c7eeb4eb450090cea9494a7ccc');
+ assert.equal(contract.source.commit,'0818501a8aa2f6d12a183753824b22545d8ae3c3');
+ assert.equal(contract.consumer_reference.commit,'23a8cea1388480547703a6175e5f9b99bf705e89');
+ // Upstream at the pinned commit recorded a different delivery revision entirely.
+ assert.notEqual(contract.sha256,'0f47cbf0ce13b20e0a9a6721f38746ce540e613699d5f473776b01f33e4594fa');
+ assert.notEqual(contract.git_blob,'d7fc54c0f0013a63def86912b30d84865991aadb');
+ assert.notEqual(contract.source.commit,'2b24eb595767c30564c66170c4a2079c87a6d35b');
+
+ // The vendored delivery schema is unchanged and remains the operative package authority.
+ const local=(await load()).digests['interfaces/schemas/engineering-exchange/delivery.json'];
  assert.equal(contract.sha256,local.sha256);
  assert.equal(contract.git_blob,local.git_blob);
  assert.equal(contract.bytes,local.bytes);
