@@ -1,4 +1,7 @@
 {
+  "//": "SUPERSEDED for live consumption by docs/oaif-2-0-0-consumer-pin.json as of 2026-12-19. The OAIF 2.0.0 clean sheet removed the candidates/0.1.0-candidate.1 tree from OAIF's default branch, so manifest_path resolves at candidate_commit but not at OAIF main. The historical values below are preserved unchanged so the superseded claims stay auditable; this record asserts no live upstream state and authorizes nothing. Studio's live pin derives from the ZARC authority record docs/governance/oaif-2-0-0-candidate-pin.json.",
+  "superseded_by": "docs/oaif-2-0-0-consumer-pin.json",
+  "superseded_on": "2026-12-19",
   "schema": "oaif.consumer-review-pin/1",
   "candidate_repository": "zarc-labs/OAIF",
   "candidate_commit": "9040bd3f0000dbefe908f42ac562205a54b2f9c0",
