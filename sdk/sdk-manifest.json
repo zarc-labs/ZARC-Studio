@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "4f9963421f5c1def8ebfec0511364e29ebf9c714",
+  "revision": "c4162efbe6a5633d0e74692ae35896c7d69f8a77",
   "generated": "2026-12-19",
-  "generatedFrom": "commit date of revision 4f9963421f5c1def8ebfec0511364e29ebf9c714; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision c4162efbe6a5633d0e74692ae35896c7d69f8a77; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -202,6 +202,60 @@
         "expect",
         "fail",
         "isStudioError"
+      ]
+    },
+    {
+      "path": "core/oaif2-canonical.mjs",
+      "exports": [
+        "InvalidContract",
+        "OAIF2_LIMITS",
+        "assertSurrogateFree",
+        "canonicalBytes",
+        "canonicalFileBytes",
+        "checkTree",
+        "compareCodePointStrings",
+        "digestHex",
+        "encodeCanonical",
+        "parseStrictJson",
+        "sha256HexOfBytes",
+        "sortedKeys",
+        "strictInt"
+      ]
+    },
+    {
+      "path": "core/oaif2-pin.mjs",
+      "exports": [
+        "ARTIFACT_STATE",
+        "AUTHORITY_PIN_PATH",
+        "AUTHORITY_PIN_SCHEMA",
+        "AUTHORITY_REPOSITORY",
+        "CONSUMER_PIN_SCHEMA",
+        "CONTRACT_FORMAT",
+        "NOT_AUTHORIZED_STATUSES",
+        "PINNED_OAIF_REVISION",
+        "UPSTREAM_REPOSITORY",
+        "deriveStatus",
+        "parseAuthorityRecord",
+        "parseConsumerPin",
+        "resolveArtifacts"
+      ]
+    },
+    {
+      "path": "core/oaif2-validate.mjs",
+      "exports": [
+        "ANNOTATION_KEYWORDS",
+        "APPLICABLE_KEYWORDS",
+        "SchemaDefinitionError",
+        "collectSchemaKeywords",
+        "isSupportedSchema",
+        "validateStructural"
+      ]
+    },
+    {
+      "path": "core/oaif2-yaml-subset.mjs",
+      "exports": [
+        "parseYamlSubset",
+        "resolvePlain"
       ]
     },
     {
@@ -2936,6 +2990,22 @@
     {
       "path": "core/errors.mjs",
       "sha256": "694e16d50cb63f30bd3582da6bf0cecae2e65cef478f4cea1062877964f3ac28"
+    },
+    {
+      "path": "core/oaif2-canonical.mjs",
+      "sha256": "87a95b30cf362b9e3bed3abae4a9f75d2c36f21b1bbe2fa49814e274a9a0327a"
+    },
+    {
+      "path": "core/oaif2-pin.mjs",
+      "sha256": "603560bbef60628dda17367ec86c5d6e4c8193811dac8ab6b7050d78d58ad7c3"
+    },
+    {
+      "path": "core/oaif2-validate.mjs",
+      "sha256": "fa5379880c207789dd457687bba2adb0ddd8d8ae3be4cacd1c6104f80f7d61d3"
+    },
+    {
+      "path": "core/oaif2-yaml-subset.mjs",
+      "sha256": "52d9b5c84236573b4834cc27e325b99bc52180a5cf0733453dede8ad0e6126df"
     },
     {
       "path": "core/oaif200-canonical.mjs",

@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 467,
- "testCount": 3127,
+ "testCount": 3133,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2537,8 +2537,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 7289,
-   "sha256": "33ab136511af4aa55232b0d603c8a8e4ce25ecc877f4144ff4e431395b7ff141",
+   "bytes": 6828,
+   "sha256": "b966b242059768e99f3c903c3128f9666b425b563ae8a4186bb7e46eff829158",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3227,8 +3227,8 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 8110,
-   "sha256": "e926502e023924d54ed4aba102801da29ea6f8aae5699a40689ba9a00318a7a4",
+   "bytes": 6430,
+   "sha256": "c00d21feead485803038e2f5f18094d917d7ee1bf1d1a29ebfdac3d11d41d48f",
    "titles": [
     "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",
@@ -3248,8 +3248,8 @@
   },
   {
    "file": "tests/oaif200-candidate-engine.test.mjs",
-   "bytes": 26293,
-   "sha256": "129dbf9b2e3fd368f4f3f46bb30e2121a0ea3bc5212556be4e82b50772516db3",
+   "bytes": 35618,
+   "sha256": "82c8b53f77a1472e6b555492a9cd566e5cf271bd74e17a70a1e452a2ec262a43",
    "titles": [
     "the harness can inject a real SHA-256 (the core layer holds none itself)",
     "the canonical digest of ",
@@ -3271,13 +3271,19 @@
     "the candidate pin does not supersede or repin the live review pin",
     "every anchor file is present in the pin with the pinned byte count and SHA-256",
     "the pin records the canonicalisation rules this engine implements",
+    "Studio vendored bytes contain no gate document, and the pin says so rather than implying otherwise",
+    "the candidate pin carries every gate upstream declares, invents none, and paraphrases none",
+    "the pin names the revision and blob identity it read, and they are the measured ones",
+    "Studio\\'s two candidate records agree about upstream\\'s gates without either grading the other",
+    "closing the omission moved no gate, added no approval, and bought Studio no readiness",
+    "the pin cannot be quoted as current upstream state",
     "this suite depends on no sibling checkout and no network"
    ]
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 11621,
-   "sha256": "f6de73c0fedf3016b4a07d470f3b5026105a0121727edfcad98b6235a05317e0",
+   "bytes": 11553,
+   "sha256": "c9cc0c04980c9046d89dfb8872779ced31a990e6c17282e339ad916b1db09dc6",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",

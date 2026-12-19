@@ -28,7 +28,7 @@
 // test asserts this file contains no such reference.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {parseControlledYaml,Oaif200YamlRefusal,MAX_BYTES} from '../core/oaif200-yaml.mjs';
 import {canonicalBytes,digestBytes,verifyDigestHex,compareCodePoints,Oaif200Refusal,MAX_DEPTH,MAX_NODES} from '../core/oaif200-canonical.mjs';
@@ -373,6 +373,136 @@ test('the pin records the canonicalisation rules this engine implements',()=>{
  assert.equal(MAX_DEPTH,48);
  assert.equal(MAX_NODES,50000);
  for(const refusal of pin.canonicalization.refusals)assert.ok(refusal.length>20,'a documented refusal must name a rule');
+});
+
+// ---- 5b. gate parity: this pin against upstream's declared set -----------
+//
+// RI-10, the same defect ZARC found in its own consumer pin and Studio carried here in a
+// sharper form: the flat gate keys summarised 5 of upstream's 13 declared gates and
+// expressed normative_admission as a boolean. Nothing failed, because nothing compared the
+// pin with the set upstream declares. These legs re-derive that comparison.
+//
+// SOURCE OF TRUTH, STATED: Studio's vendored subset (examples/oaif-2.0.0/, 43 files) holds
+// bindings/, examples/, schemas/ and index.json and NO governance/ directory, so the gate
+// document is not among the bytes this repository can re-measure offline. These legs therefore
+// read (a) the literals below, measured at the pinned revision through the GitHub contents API
+// with ref=932cdee7d47ff94adbf844ca27daca90bb932a30 and recorded nowhere else in this file,
+// (b) the pin's release_gates block, and (c) the independently authored
+// docs/oaif-2.0.0-candidate-reference.json release_gates_record, and require all three to
+// agree. Re-measurement from the upstream object store is the job of
+// tests/zarc-oaif-200-reference.test.mjs, which reports NOT_RUN instead of skipping.
+const GATE_REVISION='932cdee7d47ff94adbf844ca27daca90bb932a30';
+const GATE_BLOB='e0e4919c5bcda977ced5cfa8e557b786a84294bf';
+const GATE_SHA256='b5a87fa3fc1c80c9a4412c52dffba7f6093b1389cad371038d3882900c1bcfda';
+const GATE_SIZE=729;
+const UPSTREAM_GATES={
+ owner_design_direction:'RECORDED',
+ normative_admission:'NOT_APPROVED',
+ rights_clearance:'NOT_RECORDED',
+ independent_review:'NOT_RUN',
+ independent_implementations:'NOT_RUN',
+ external_binding_qualification:'NOT_RUN',
+ hardware_and_runtime_qualification:'NOT_RUN',
+ production_qualification:'NOT_RUN',
+ release_authorization:'NOT_GRANTED',
+ consumer_cutover:'NOT_AUTHORIZED',
+ binding_reference_slice_campaign:'LOCAL_PASS',
+ global_binding_completion:'BLOCKED',
+ design_baseline_freeze:'OWNER_DIRECTED_CANDIDATE_FREEZE'
+};
+// upstream's own positive values, written down so a friendly invented one cannot slip in.
+const UPSTREAM_POSITIVE_STATES={owner_design_direction:'RECORDED',binding_reference_slice_campaign:'LOCAL_PASS',design_baseline_freeze:'OWNER_DIRECTED_CANDIDATE_FREEZE'};
+const referenceRecord=()=>JSON.parse(readFileSync(fileURLToPath(new URL('../docs/oaif-2.0.0-candidate-reference.json',import.meta.url)),'utf8'));
+
+test('Studio vendored bytes contain no gate document, and the pin says so rather than implying otherwise',()=>{
+ assert.equal(existsSync(fileURLToPath(new URL(VENDORED+'governance',import.meta.url))),false,
+  'governance/ bytes appeared in the vendored subset: the pin must then name the local copy it reads');
+ assert.equal(pin.release_gates.vendored_copy.studio_has_gate_bytes,false,'the pin claims gate bytes Studio does not hold');
+ assert.match(pin.release_gates.vendored_copy.reason,/duplication gate|cross-repository exact-blob/,'the refusal to vendor must be reasoned, not assumed');
+ assert.match(pin.release_gates.vendored_copy.authority_copy,/zarc-labs\/ZARC docs\/upstream\/oaif-2\.0\.0\/governance\/release-gates\.json/);
+});
+
+test('the candidate pin carries every gate upstream declares, invents none, and paraphrases none',()=>{
+ const carried=pin.release_gates.gates;
+ const omitted=Object.keys(UPSTREAM_GATES).filter(key=>!(key in carried)).sort();
+ const invented=Object.keys(carried).filter(key=>!(key in UPSTREAM_GATES)).sort();
+ const paraphrased=Object.keys(UPSTREAM_GATES).filter(key=>key in carried&&carried[key]!==UPSTREAM_GATES[key])
+  .map(key=>key+': pin='+JSON.stringify(carried[key])+' upstream='+JSON.stringify(UPSTREAM_GATES[key])).sort();
+ assert.deepEqual([omitted,invented,paraphrased],[[],[],[]],
+  'consumer pin disagrees with upstream\'s declared gates: omitted='+JSON.stringify(omitted)
+  +' invented='+JSON.stringify(invented)+' paraphrased='+JSON.stringify(paraphrased));
+ assert.deepEqual(carried,UPSTREAM_GATES,'the authorization summary is not upstream\'s verbatim set');
+ assert.equal(pin.release_gates.declared_gate_count,Object.keys(UPSTREAM_GATES).length);
+ assert.equal(pin.release_gates.carried_gate_count,Object.keys(carried).length);
+ assert.equal(pin.release_gates.omitted_gate_count,omitted.length,'the pin miscounts its own omissions');
+ assert.equal(pin.release_gates.omitted_gate_count,0,'the pin still omits a declared gate');
+ assert.ok(pin.release_gates.key_names_are_upstream&&pin.release_gates.values_are_verbatim);
+});
+
+test('the pin names the revision and blob identity it read, and they are the measured ones',()=>{
+ const source=pin.release_gates.source;
+ assert.equal(source.repository,'zarc-labs/OAIF');
+ assert.equal(source.revision,GATE_REVISION,'the gate set must be attributed to the pinned revision, never to a branch');
+ assert.equal(source.revision,pin.commit,'the gate block and the pin disagree about the candidate');
+ assert.equal(source.path,'governance/release-gates.json');
+ assert.equal(source.git_blob,GATE_BLOB);
+ assert.equal(source.sha256,GATE_SHA256);
+ assert.equal(source.size,GATE_SIZE);
+ assert.match(source.read_via,/ref=932cdee7d47ff94adbf844ca27daca90bb932a30/,'the read must name the 40-hex revision it used');
+ assert.doesNotMatch(source.read_via,/refs\/heads|\?ref=main|\?ref=pre-main/,'reading a branch pins nothing');
+});
+
+test('Studio\'s two candidate records agree about upstream\'s gates without either grading the other',()=>{
+ const reference=referenceRecord();
+ assert.equal(reference.candidate_commit,GATE_REVISION,'the reference record pins a different revision than the candidate pin');
+ assert.equal(reference.release_gates_record.git_blob,GATE_BLOB);
+ assert.equal(reference.release_gates_record.sha256,GATE_SHA256);
+ assert.equal(reference.release_gates_record.size,GATE_SIZE);
+ assert.deepEqual(reference.release_gates_record.gates,UPSTREAM_GATES,'the reference record drifted from upstream\'s declared set');
+ assert.deepEqual(pin.release_gates.gates,reference.release_gates_record.gates,'the pin and the reference record describe different gate sets');
+ // consumer_disposition is a third surface in the same file; it must not contradict upstream.
+ const disposition=reference.consumer_disposition;
+ for(const key of ['consumer_cutover','normative_admission','rights_clearance','independent_review','release_authorization','global_binding_completion']){
+  assert.equal(disposition[key],UPSTREAM_GATES[key],'consumer_disposition.'+key+' disagrees with upstream');
+ }
+});
+
+test('closing the omission moved no gate, added no approval, and bought Studio no readiness',()=>{
+ const carried=pin.release_gates.gates;
+ assert.equal(carried.normative_admission,'NOT_APPROVED','normative admission was upgraded');
+ assert.equal(carried.release_authorization,'NOT_GRANTED','release authorization was upgraded');
+ assert.equal(carried.consumer_cutover,'NOT_AUTHORIZED','consumer cutover was upgraded');
+ assert.equal(carried.rights_clearance,'NOT_RECORDED','rights clearance was upgraded');
+ assert.equal(carried.independent_review,'NOT_RUN','independent review was upgraded');
+ assert.equal(carried.global_binding_completion,'BLOCKED','binding completion was upgraded');
+ assert.equal(pin.status,'CANDIDATE_NOT_AUTHORIZED');
+ assert.equal(pin.state,'FROZEN_REVIEW_CANDIDATE');
+ assert.equal(pin.reviewer,'NOT_RECORDED');
+ assert.equal(pin.review_date,'NOT_RECORDED');
+ assert.equal(pin.live_authority_unchanged,true,'a completeness fix may not claim an authority change');
+ assert.equal(pin.normative_admission,false,'the flat summary key must stay false while upstream says NOT_APPROVED');
+ assert.equal(referenceRecord().consumer_disposition.studio_adoption_claim,'FORBIDDEN');
+ const positive=Object.fromEntries(Object.entries(carried).filter(([,value])=>!/^NOT_|^BLOCKED$/.test(value)));
+ assert.deepEqual(positive,UPSTREAM_POSITIVE_STATES,'a positive state appeared that upstream does not publish');
+});
+
+test('the pin cannot be quoted as current upstream state',()=>{
+ const stale=pin.staleness;
+ assert.ok(stale,'the pin carries no staleness relationship to upstream');
+ assert.match(stale.measured_utc,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/,'staleness must be dated to the second in UTC');
+ assert.equal(stale.pinned_candidate_commit,pin.commit);
+ assert.match(stale.upstream_main_commit,/^[0-9a-f]{40}$/);
+ assert.match(stale.upstream_pre_main_commit,/^[0-9a-f]{40}$/);
+ assert.notEqual(stale.upstream_main_commit,pin.commit,'a pin naming the candidate as current upstream proves nothing');
+ assert.ok(Number.isInteger(stale.candidate_commits_behind_upstream_main)&&stale.candidate_commits_behind_upstream_main>0,
+  'the behind-count must be a positive measured integer, not a placeholder');
+ assert.equal(stale.candidate_is_ancestor_of_upstream_main,true);
+ assert.match(stale.method,/gh api/,'how the staleness was measured has to be reproducible');
+ assert.ok(stale.point_in_time_observation.includes(pin.commit),'the dated observation must name what it compared');
+ assert.ok(stale.reading_rule.includes('must not be quoted')&&stale.reading_rule.includes('current upstream'));
+ if(stale.gate_snapshot_unchanged_between_candidate_and_upstream_main){
+  assert.equal(stale.gate_snapshot_blob_at_upstream_main,GATE_BLOB,'the gate object claimed unchanged at main is not the pinned one');
+ }
 });
 
 // ---- 6. self-restraint: this suite must stay hermetic ---------------------
