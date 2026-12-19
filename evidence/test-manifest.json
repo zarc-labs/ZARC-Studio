@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 463,
- "testCount": 3034,
+ "testCount": 3035,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3193,9 +3193,10 @@
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 5286,
-   "sha256": "9dc5880a33085f85769684d07646ea455f3c6208f0d82d28cce4317f84cbd31b",
+   "bytes": 6556,
+   "sha256": "42ed8d42001b88831b2dafff943cc00cbb103e4befa3563ad9699536793797c0",
    "titles": [
+    "the vendored fixture is the pinned upstream bytes, not a transcription",
     "consumer pin derives its status from the ZARC authority record",
     "the superseded 0.1.0 pin keeps its historical claims auditable",
     "consumer pin is not a byte-for-byte copy of the ZARC authority record",
