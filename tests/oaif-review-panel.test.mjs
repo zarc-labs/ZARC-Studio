@@ -50,3 +50,27 @@ test('diagnostic local timestamps and quality remain distinct',async()=>{
  const v=reviewView(await inspectPinnedReview(b,pin(b)));
  assert.equal(v.rows[0].at(-1),'degraded');assert.equal(v.totals.degraded,1);assert.equal(v.groups.length,1);
 });
+
+// --- The panel states its enforced epoch (2026-12-19) ------------------------
+// mountReviewPanel is a DOM path and is exercised by the browser smoke run, not
+// here. What IS assertable without a document is that the model fields render()
+// dereferences still exist on a real inspection: if the validator renames or
+// drops one, the panel would silently print "NOT RECORDED" and this fails instead.
+
+test('the model carries every field the panel renders as an honesty line',async()=>{
+ const b=bytes(record([row]));
+ const model=await inspectPinnedReview(b,pin(b));
+ assert.equal(typeof model.target_identity_epoch,'string');
+ assert.ok(model.target_identity_epoch.length>0);
+ const disposition=model.oaif_2_0_0_authority;
+ assert.ok(disposition&&typeof disposition==='object');
+ for(const field of ['consumer_cutover','normative_admission','release_authorization','independent_review']){
+  assert.equal(typeof disposition[field],'string',field+' must be rendered, not NOT RECORDED');
+ }
+ // The panel reads no sibling checkout; that claim is asserted, not commented.
+ assert.equal(model.sibling_checkout_dependent,false);
+ assert.equal(disposition.reads_2_0_0_contract_bytes,false);
+ // Positive control: the paginated projection the panel also renders is unchanged.
+ const v=reviewView(model);
+ assert.equal(v.count,1);assert.equal(v.pages,1);assert.equal(v.diagnostic,false);
+});
