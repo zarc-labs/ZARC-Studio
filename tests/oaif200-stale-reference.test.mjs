@@ -33,8 +33,9 @@ const trackedPaths=()=>new Set(execFileSync('git',['-C',ROOT,'ls-files'],{encodi
 // unreadable and, worse, hides an error behind a successful import.
 await test('the scan tool exposes build without executing its command line',async()=>{
  const module=await import('../tools/oaif200-stale-reference-scan.mjs');
- assert.deepEqual(Object.keys(module),['build']);
+ assert.deepEqual(Object.keys(module).sort(),['build','classify']);
  assert.equal(typeof module.build,'function');
+ assert.equal(typeof module.classify,'function');
 });
 
 test('the register is current and the check gate passes',()=>{

@@ -571,7 +571,7 @@ export function createOaifConsumer({ read, pin = null, requirePinned = false } =
      }
      const layout = candidateArtifactLayout(spec.path);
      const skip = reason => artifacts.push({ path: spec.path, projection: spec.projection, layout, status: 'skipped', reason });
-     const reject = reason => artifacts.push({ path: spec.path, projection: spec.projection, layout, status: 'refused', reason });
+     const reject = reason => artifacts.push({ path: spec.path, projection: spec.projection, layout, status: 'refused', reason, resolution: pinned });
      if (!plain(result) || result.status !== 'available') {
       skip(plain(result) && typeof result.reason === 'string' && result.reason.length <= 512 ? result.reason : 'reader returned no reason');
       continue;
