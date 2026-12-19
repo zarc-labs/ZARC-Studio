@@ -23,14 +23,33 @@ const haveVectors = existsSync(AUTHORITY) && existsSync(join(REFERENCE, 'example
 const pin = haveVectors ? JSON.parse(readFileSync(AUTHORITY, 'utf8')) : null;
 const read = (rel) => readFileSync(join(REFERENCE, rel));
 
-test('consumer pin derives its status from the ZARC authority record', () => {
+// Vendored so the golden vectors run on any checkout. A suite that only bites when a
+// sibling tree happens to be present is the fail-open pattern this migration exists to end.
+const FIXTURE = JSON.parse(readFileSync(join(REPO, 'tests', 'fixtures', 'oaif200', 'golden-vectors.json'), 'utf8'));
+
+test('the vendored fixture is the pinned upstream bytes, not a transcription', async () => {
+  assert.equal(FIXTURE.schema, 'zarc-studio.oaif-golden-vectors/1');
+  assert.equal(FIXTURE.vectors.length, 13);
+  for (const row of FIXTURE.vectors) {
+    const buf = Buffer.from(row.source, 'utf8');
+    assert.equal(buf.length, row.bytes, row.path);
+    assert.equal(createHash('sha256').update(buf).digest('hex'), row.source_sha256, row.path);
+    assert.equal(await digestHex(parseYamlSubset(row.source)), row.semantic_digest, row.path);
+  }
+});
+
+test('consumer pin derives its status from the ZARC authority record', (t) => {
   const local = JSON.parse(readFileSync(join(REPO, 'docs', 'oaif-2-0-0-consumer-pin.json'), 'utf8'));
   assert.equal(local.schema, 'zarc-studio.oaif-consumer-pin/1');
   assert.equal(local.authority.pin_repository, 'zarc-labs/ZARC');
   assert.equal(local.authority.pin_path, 'docs/governance/oaif-2-0-0-candidate-pin.json');
-  if (!haveVectors) return;
+  assert.equal(local.referenced_revision, FIXTURE.upstream_revision);
+  assert.equal(local.status.derived, true);
+  if (!haveVectors) {
+    t.skip('ZARC authority record not present in this checkout, so its derivation cannot be compared');
+    return;
+  }
   assert.equal(local.referenced_revision, pin.upstream.revision);
-  assert.notEqual(local.status, undefined);
 });
 
 test('the superseded 0.1.0 pin keeps its historical claims auditable', () => {
@@ -41,8 +60,11 @@ test('the superseded 0.1.0 pin keeps its historical claims auditable', () => {
   assert.equal(legacy.normative_admission, false);
 });
 
-test('consumer pin is not a byte-for-byte copy of the ZARC authority record', () => {
-  if (!haveVectors) return;
+test('consumer pin is not a byte-for-byte copy of the ZARC authority record', (t) => {
+  if (!haveVectors) {
+    t.skip('ZARC authority record not present, so cross-repo blob identity cannot be measured');
+    return;
+  }
   const local = readFileSync(join(REPO, 'docs', 'oaif-2-0-0-consumer-pin.json'));
   const upstream = readFileSync(AUTHORITY);
   assert.notEqual(createHash('sha256').update(local).digest('hex'),
