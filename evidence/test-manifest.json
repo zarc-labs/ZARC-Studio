@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 472,
- "testCount": 3197,
+ "suiteCount": 473,
+ "testCount": 3207,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3376,6 +3376,23 @@
     "the register references the cross-repo authority instead of duplicating it",
     "a live path that names an OAIF revision is never absorbed by a catch-all",
     "the explicitly adjudicated rows are the known set and their citations still hold"
+   ]
+  },
+  {
+   "file": "tests/oaif200-yaml-refusals.test.mjs",
+   "bytes": 15074,
+   "sha256": "3be05903a85611798bac97c550e607479b457c67a9b339f928b096a6eb2856f6",
+   "titles": [
+    "the refusal set is the shared bytes and not a local copy of them",
+    "the companion JSON leg is the same frozen vector set ZARC reads",
+    "every recorded input digest reproduces from the bytes this suite reads",
+    "each row is refused or accepted exactly as the set records for this reader",
+    "the admitted rows admit a document and not an accident",
+    "the resource limits refuse at the limit the clause records, not one step away",
+    "the two controlled readers disagree on exactly the recorded rows, and only there",
+    "the refusal set cannot be quietly rewritten into a claim",
+    "the code coverage of this suite is stated by the set itself",
+    "no assertion here depends on a sibling checkout"
    ]
   },
   {

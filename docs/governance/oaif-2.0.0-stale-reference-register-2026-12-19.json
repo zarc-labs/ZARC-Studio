@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2648,
-  "tracked_paths_total": 2923,
-  "rows_with_hits": 43,
+  "tracked_paths_swept": 2651,
+  "tracked_paths_total": 2926,
+  "rows_with_hits": 46,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,10 +111,10 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 25,
+  "MIGRATED_CANDIDATE": 27,
   "PRESERVE_AUTHORIZED_PATH": 2,
   "BLOCKED_PENDING_APPROVAL": 8,
-  "HISTORICAL_IMMUTABLE": 8,
+  "HISTORICAL_IMMUTABLE": 9,
   "UNCLASSIFIED": 0
  },
  "rows": [
@@ -214,6 +214,19 @@
   },
   {
    "path": "docs/governance/oaif-200-format-token-coverage-2026-12-19.json",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/oaif-200-studio-yaml-twin-2026-12-19.md",
    "revisions": [
     "69285762",
     "932cdee7"
@@ -479,6 +492,19 @@
    }
   },
   {
+   "path": "tests/fixtures/oaif-200/yaml-refusals.json",
+   "revisions": [
+    "69285762",
+    "932cdee7"
+   ],
+   "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
    "path": "tests/fixtures/oaif200/golden-vectors.json",
    "revisions": [
     "932cdee7"
@@ -563,6 +589,18 @@
    "retired_roots": [
     "idl"
    ],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif200-yaml-refusals.test.mjs",
+   "revisions": [
+    "932cdee7"
+   ],
+   "retired_roots": [],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
     "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
