@@ -106,3 +106,27 @@ test('ultra configuration falls back on WebGL1 and keeps every ceiling honest',(
  assert.equal(features.parallaxMapping.operational,false);
  assert.equal(features.cascadedShadowMaps.operational,false);
 }));
+// S38-15: DPR-adaptive hardware scaling on the real renderer graph (NullEngine).
+// globalThis.devicePixelRatio is scoped to this test and restored afterwards; the
+// headless default (absent DPR) must keep the historical scaling of 1.
+test('the renderer derives its hardware scaling from a bounded device pixel ratio',async()=>{
+ const previous=globalThis.devicePixelRatio;
+ try{
+  // Baseline without any DPR exposure (headless/Node behaviour, unchanged).
+  delete globalThis.devicePixelRatio;
+  let baseline;
+  await withRenderer(renderer=>{baseline=renderer.stats().scaling;});
+  // DPR 2 halves the effective hardware scaling level against the same tier.
+  globalThis.devicePixelRatio=2;
+  await withRenderer(renderer=>{
+   assert.equal(renderer.stats().scaling,baseline/2,'DPR 2 halves the hardware scaling level');
+  });
+  // A DPR above the cap of 2 clamps to the same halved level (not beyond it).
+  globalThis.devicePixelRatio=10;
+  await withRenderer(renderer=>{
+   assert.equal(renderer.stats().scaling,baseline/2,'DPR above the cap of 2 clamps to the cap');
+  });
+ }finally{
+  if(previous===undefined)delete globalThis.devicePixelRatio;else globalThis.devicePixelRatio=previous;
+ }
+});

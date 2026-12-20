@@ -408,3 +408,15 @@ export function estimateOcclusion({ eye, target, occluders }) {
  }
  return Object.freeze({ occluded: occludedBy !== null, occludedBy, basis: 'declared-occluder segment estimate; not a hardware occlusion query' });
 }
+// S38-15: canvas DPR adaptivity. Babylon's hardware scaling level divides the
+// canvas backing-store resolution, so a device-pixel-ratio-aware level renders
+// the 3D canvas at the display's native density instead of one CSS pixel per
+// device pixel. The DPR is bounded (default 2, matching the 2D chart cap in
+// studio/app.mjs); absent/invalid DPR degrades to 1, so headless and Node runs
+// are unchanged. Pure arithmetic; a browser read-back remains the evidence gate.
+export function resolveHardwareScaling({baseScaling=1,devicePixelRatio=null,maxDpr=2}={}){
+ if(!Number.isFinite(baseScaling)||baseScaling<=0||baseScaling>4){throw new TypeError('Invalid base hardware scaling');}
+ if(!Number.isFinite(maxDpr)||maxDpr<1||maxDpr>4){throw new TypeError('Invalid DPR cap');}
+ const dpr=Number.isFinite(devicePixelRatio)&&devicePixelRatio>0?Math.min(devicePixelRatio,maxDpr):1;
+ return Object.freeze({scaling:baseScaling/dpr,dpr,devicePixelRatioClamped:Number.isFinite(devicePixelRatio)&&devicePixelRatio>maxDpr,basis:'quality scaling divided by the bounded device pixel ratio; pure arithmetic, browser read-back not claimed here'});
+}

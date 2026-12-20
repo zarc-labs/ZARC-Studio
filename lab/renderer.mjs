@@ -14,6 +14,7 @@ import {configureParallax} from './w4-render-materials.mjs';
 import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
 import {configureMultiLobePaint} from './w2-render-paint.mjs';
 import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease} from './w2-perf-resources.mjs';
+import {resolveHardwareScaling} from './w3-perf-scene.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
 export const bundledStudioEnvironment=Object.freeze({
@@ -840,7 +841,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene);applyMirroredSurface(B,mesh,part);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;applyConfiguration();}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
- let qualityMode='auto',scaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+ let qualityMode='auto',qualityBaseScaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+ // S38-15: DPR-adaptive hardware scaling. The quality tier picks the base scaling; the
+ // device pixel ratio (bounded to 2, matching the 2D chart cap in studio/app.mjs) divides it
+ // so the 3D canvas renders at native display density. Absent DPR (headless/Node) degrades to
+ // 1 and behaviour is unchanged. Video capture keeps forcing scaling 1 for exact resolutions.
+ const dprScaling=()=>resolveHardwareScaling({baseScaling:qualityBaseScaling,devicePixelRatio:globalThis.devicePixelRatio});
+ let scaling=dprScaling().scaling;
+ if(scaling!==1){try{engine.setHardwareScalingLevel(scaling);}catch{scaling=1;}}
  let motionState=null,pitch=0,roll=0,degraded=false,idleEnabled=false,forcedContinuous=false,idle=false,wakeUntil=performance.now()+1500;
  let loopController=null;const pendingCaptures=new Set();
  const visibleViewport=()=>!document.hidden&&canvas.isConnected&&canvas.clientWidth>0&&canvas.clientHeight>0;
@@ -1007,7 +1015,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   finally{externalSignal?.removeEventListener('abort',cancel);if(assetJob===controller)assetJob=null;}
  }
  function applyQuality(settings){wake();desiredDetail=referenceDetailForTier(settings.tier,qualityMode);
-  if(!videoSize&&scaling!==settings.scaling){scaling=settings.scaling;engine.setHardwareScalingLevel(scaling)}
+  if(!videoSize){qualityBaseScaling=settings.scaling;const effective=dprScaling().scaling;if(scaling!==effective){scaling=effective;engine.setHardwareScalingLevel(scaling)}}
   updateAO();
   degraded=settings.tier>0;
   if(pipeline&&pipeline.bloomEnabled!==settings.bloom)pipeline.bloomEnabled=settings.bloom;
@@ -1221,7 +1229,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){if(!videoSize)engine.resize();wake();}else loopController.suspend();};
  document.addEventListener('visibilitychange',visibility);
- const resize=()=>{if(visibleViewport()){if(!videoSize)engine.resize();updateOrtho();wake();}else loopController.suspend();};
+ const resize=()=>{if(visibleViewport()){if(!videoSize){const effective=dprScaling().scaling;if(scaling!==effective){scaling=effective;engine.setHardwareScalingLevel(effective);}engine.resize();}updateOrtho();wake();}else loopController.suspend();};
  globalThis.addEventListener('resize',resize);
  const viewportObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;viewportObserver?.observe(canvas);
  const restored=engine.onContextRestoredObservable?.add(()=>wake(1500));
