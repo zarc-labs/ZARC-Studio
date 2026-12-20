@@ -132,7 +132,13 @@ def stop_group(process):
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-    process.wait(timeout=2)
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        # The group was already SIGKILLed; a lingering wait here must not mask
+        # the original Cancelled/Deadline/CommandFailed exception this finally
+        # block is cleaning up for.
+        pass
 
 
 class Runner:

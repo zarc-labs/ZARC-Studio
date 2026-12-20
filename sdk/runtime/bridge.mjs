@@ -307,8 +307,13 @@ function launch(config,action,attach=()=>{}){
  const {command,args,timeout}=invocation(config,action);
  return new Promise(resolve=>{
   const child=spawn(command,args,{stdio:['ignore','pipe','pipe'],shell:false});
-  let out=[],size=0,problem=null,finished=false;
-  const stop=()=>{if(!finished)child.kill('SIGTERM');};
+  let out=[],size=0,problem=null,finished=false,killTimer=null;
+  // runtime/bridge.py installs a cooperative SIGTERM handler, so a stuck child
+  // may never exit on SIGTERM alone and 'close' would never fire. Escalate to
+  // SIGKILL after a bounded grace period, per the desktop/development.mjs
+  // convention; stop() callers (the watchdog, output-limit and the attach
+  // escape hatch) keep their own semantics — this only guarantees termination.
+  const stop=()=>{if(finished||killTimer!==null)return;child.kill('SIGTERM');killTimer=setTimeout(()=>{if(!finished)child.kill('SIGKILL');},5000);};
   attach(stop);
   const watchdog=setTimeout(()=>{problem='Supervisor deadline exceeded';stop();},(timeout+5)*1000);
   function collect(chunk,stdout){
@@ -320,7 +325,7 @@ function launch(config,action,attach=()=>{}){
   child.stderr.on('data',chunk=>collect(chunk,false));
   child.on('error',error=>{problem=error.message;});
   child.on('close',async(code,signal)=>{
-   finished=true;clearTimeout(watchdog);
+   finished=true;clearTimeout(watchdog);clearTimeout(killTimer);
    try{
     const raw=Buffer.concat(out).toString('utf8');
     let result;try{result=JSON.parse(raw)}catch{resolve(failed(problem??'Supervisor produced invalid JSON output'));return}

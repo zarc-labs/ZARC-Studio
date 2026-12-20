@@ -127,7 +127,7 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
     if(['/api/v1/assistant/prepare','/api/v1/assistant/run','/api/v1/assistant/cancel'].includes(req.url)){
      if(!assistantBroker)return reject(res,404,'AI model not authorized');
      let value;try{value=await body(req,256*1024,false);}catch{return reject(res,400,'Invalid bounded AI request');}
-     try{const action=req.url.split('/').at(-1);if(action==='prepare'&&JSON.stringify(value).includes(token))return reject(res,400,'Sensitive assistant request refused');return send(res,200,await assistantBroker[action](value));}catch(error){return refuse(res,409,'AI provider request refused or failed',error);}
+     try{const action=req.url.split('/').at(-1);if(JSON.stringify(value).includes(token))return reject(res,400,'Sensitive assistant request refused');return send(res,200,await assistantBroker[action](value));}catch(error){return refuse(res,409,'AI provider request refused or failed',error);}
     }
     if(req.url===workspacePath+'/selection'){
      if(!selection)return reject(res,404,'Native workspace storage is not configured');

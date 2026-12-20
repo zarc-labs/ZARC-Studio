@@ -230,7 +230,10 @@ export function createCollaborationService({enabled = false, authenticate, proje
       try { await project.store.save(preview.text,request.expectedSha256); }
       catch(error) {
         // Resolve only using the observed store revision, not an exception or an assumed success.
-        await reconcile(project,intent);
+        // Reconcile is best-effort here: if it also throws, that exception must
+        // not replace the original save error, or the client loses the
+        // did-my-commit-land signal the original error carries.
+        try { await reconcile(project,intent); } catch { /* the original error must survive */ }
         throw error;
       }
       const updated=collaborationState((await reconcile(project,intent)).metadata);

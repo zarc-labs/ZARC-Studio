@@ -338,8 +338,15 @@ export function createApplicationSupervisor({instances,runner}={}){
  const events=[];
  const activeOperations=new Set();
  const startedComponents=new Map([...byInstance.keys()].map(id=>[id,[]]));
+ // Retained ordinals are absolute and monotonic, exactly as in
+ // createRuntimeSessionManager above: the bounded ring (APPLICATION_EVENT_LIMIT)
+ // saturates its ARRAY POSITION once it wraps, so deriving the ordinal from
+ // events.length persisted the same ordinal (APPLICATION_EVENT_LIMIT) into
+ // every later retained event. The monotonic counter is what gets retained.
+ let emitted=0;
  const emit=(event)=>{
-  const entry={ordinal:events.length,...JSON.parse(JSON.stringify(event))};
+  const entry={ordinal:emitted,...JSON.parse(JSON.stringify(event))};
+  emitted+=1;
   events.push(entry);
   if(events.length>APPLICATION_EVENT_LIMIT)events.splice(0,events.length-APPLICATION_EVENT_LIMIT);
   return entry;
