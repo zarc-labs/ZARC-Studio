@@ -192,7 +192,9 @@ export function selectRenderConfiguration({capabilities,requested='auto',forcedS
 }
 
 // Cascade planning for the dual-cascade shadow rig. Pure geometry; the renderer maps the
-// result onto two directional shadow generators. Camera-following splits are not implemented.
+// result onto the engine CascadedShadowGenerator (camera-following splits, engine-managed
+// blending) when the engine's own support probe passes, and otherwise onto two directional
+// shadow generators in a static fallback rig where camera-following splits are not implemented.
 export function cascadeSplits({near,far,count=2,strategy='logarithmic',focus=null}={}){
  if(!Number.isFinite(near)||near<=0||!Number.isFinite(far)||far<=near)throw Error('Invalid cascade depth range');
  if(!Number.isInteger(count)||count<1||count>4)throw RangeError('Invalid cascade count');
