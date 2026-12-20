@@ -8,7 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const {GPU_BUDGET_MODEL,estimateGpuMemoryBudget,RESOURCE_RELEASE_ORDER,planResourceRelease,
- solveCellVisibility,planInstancingBatches,planTextureStreaming,createGpuUsageProbe,instanceBatches}=
+ solveCellVisibility,planInstancingBatches,planTextureStreaming,createGpuUsageProbe,instanceBatches,
+ sampledUtilisation}=
  await import('../lab/w2-perf-resources.mjs');
 
 test('the GPU budget estimator is arithmetic over declared inputs and never qualifies hardware',()=>{
@@ -124,4 +125,51 @@ test('the GPU usage probe reports unavailability headlessly and counters only wh
  assert.equal(fallback.summary().fps,59.9);
  assert.match(fallback.note,/no GPU utilization counters/);
  assert.equal(GPU_BUDGET_MODEL.model.includes('SIMULATED'),true);
+});
+// S46-22 completion: sample-backed utilisation. The arithmetic stays null with
+// zero samples and the mock-GL run below feeds the probe real timer samples —
+// a utilisation figure only ever appears where samples exist.
+test('sample-backed utilisation stays null without samples and computes from timer samples',()=>{
+ // No samples: the ratio is null, never invented.
+ const empty=sampledUtilisation({samples:[]});
+ assert.equal(empty.sampleCount,0);
+ assert.equal(empty.utilisationRatio,null);
+ assert.equal(empty.meanNs,null);
+ assert.match(empty.basis,/never invented/);
+ // Declared samples over a declared frame budget: mean/ratio arithmetic only.
+ const measured=sampledUtilisation({samples:[8_000_000,16_000_000],frameBudgetNs:16_000_000});
+ assert.equal(measured.meanNs,12_000_000);
+ assert.equal(measured.maxNs,16_000_000);
+ assert.ok(Math.abs(measured.utilisationRatio-0.75)<1e-12);
+ assert.match(measured.basis,/planning ratio/);
+ // Saturation clamps at 1; overruns are never reported above the budget.
+ assert.equal(sampledUtilisation({samples:[40_000_000]}).utilisationRatio,1);
+ // Refusals fail closed.
+ assert.throws(()=>sampledUtilisation({samples:[Number.NaN]}),/Invalid timer sample set/);
+ assert.throws(()=>sampledUtilisation({samples:[-1]}),/Invalid timer sample set/);
+ assert.throws(()=>sampledUtilisation({samples:new Array(65).fill(1)}),/Invalid timer sample set/);
+ assert.throws(()=>sampledUtilisation({samples:[1],frameBudgetNs:0}),/Invalid frame budget/);
+ // A mock GL context that RETURNS timer samples drives the probe end-to-end:
+ // three frames of declared durations produce a sample-backed summary.
+ const scripted=[5_000_000,10_000_000,15_000_000];
+ let frameIndex=0;
+ const gl={
+  getSupportedExtensions:()=>['EXT_disjoint_timer_query_webgl2'],
+  createQuery:()=>({}),
+  beginQuery(){},endQuery(){},
+  getQueryParameter(query,param){
+   if(param===0x8767)return true; // QUERY_RESULT_AVAILABLE
+   if(param===0x8766)return scripted[frameIndex]??null; // QUERY_RESULT
+   return null;},
+  deleteQuery(){}};
+ const probe=createGpuUsageProbe({gl});
+ for(const _ of scripted){probe.beginFrame();probe.endFrame();const r=probe.poll();frameIndex+=1;
+  assert.equal(r.pending,false);}
+ const summary=probe.summary();
+ assert.equal(summary.sampleCount,3);
+ assert.equal(summary.meanNs,10_000_000);
+ assert.equal(summary.utilisation.sampleCount,3);
+ assert.ok(Math.abs(summary.utilisation.utilisationRatio-10_000_000/16_666_667)<1e-12);
+ assert.equal(summary.utilisation.hardwareGpuQualification,'NOT ASSERTED');
+ assert.equal(summary.hardwareGpuQualification,'NOT ASSERTED');
 });
