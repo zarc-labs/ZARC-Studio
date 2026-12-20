@@ -17,6 +17,12 @@ import {buildMdfExportDriver,provisionMdfExport,composeInteropReport,runInteropR
  PLACEHOLDER_REVISION,PLACEHOLDER_REVISION_STATE,EXPORT_SOURCE,EXPORT_DOMAIN,PINNED_MDF_PACKAGES,REPORT_SCHEMA} from '../tools/zarc-peer-interop-report.mjs';
 
 const TOOL=resolve(fileURLToPath(new URL('../tools/zarc-peer-interop-report.mjs',import.meta.url)));
+// Platform selector as in tests/architecture.test.mjs:10, so the python-backed
+// tests below actually RUN on python3-only hosts instead of silently returning
+// (the suite header promises determinism on any host). When neither interpreter
+// exists the tests skip loudly via t.skip rather than faking a green pass.
+const python=process.platform==='win32'?'python':'python3';
+const pythonAvailable=()=>spawnSync(python,['--version'],{encoding:'utf8'}).status===0;
 
 function withTempDir(run){
  const directory=mkdtempSync(join(tmpdir(),'interop-report-test-'));
@@ -95,8 +101,8 @@ test('a failed export driver stays attributable: bounded, temp-normalized stderr
 // The tail is produced by the real spawn path, not only by the helper: a stub
 // estate whose record() keeps the pre-5bff8f80 signature must surface the exact
 // TypeError through provisionMdfExport.reason_tail.
-test('provisioning against a stub estate reports the captured failure tail, not a bare digest',()=>{
- if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+test('provisioning against a stub estate reports the captured failure tail, not a bare digest',t=>{
+ if(!pythonAvailable()){t.skip('python unavailable');return;}
  withTempDir(directory=>{
   const pkg=join(directory,'src','engineering','local_exchange');
   for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
@@ -105,7 +111,7 @@ test('provisioning against a stub estate reports the captured failure tail, not 
   // rejected, and the record must show which call line raised, not only a digest.
   writeFileSync(join(pkg,'studio_recording.py'),
    'def record(path, sources, revision):\n    return {"rows": 0}\n','utf8');
-  const result=provisionMdfExport({zarcRoot:directory,python:'python'});
+  const result=provisionMdfExport({zarcRoot:directory,python});
   assert.equal(result.status,'NOT-RUN');
   assert.match(result.reason,/ZARC export driver exited 1; raw stderr sha256 [0-9a-f]{64}/);
   assert.match(result.reason_tail,/TypeError: record\(\) got an unexpected keyword argument/);
@@ -121,8 +127,8 @@ test('provisioning against a stub estate reports the captured failure tail, not 
 // This proves the driver satisfies the documented signature and that the sealed
 // state reaches the report; the real estate proof stays the Linux --require-real
 // leg in runtime-bridge.yml, which this suite can never substitute for.
-test('the driver call satisfies the pinned revision-state contract end to end',()=>{
- if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+test('the driver call satisfies the pinned revision-state contract end to end',t=>{
+ if(!pythonAvailable()){t.skip('python unavailable');return;}
  withTempDir(directory=>{
   for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
   const pkg=join(directory,'src','engineering','local_exchange');
@@ -142,7 +148,7 @@ test('the driver call satisfies the pinned revision-state contract end to end',(
    '            "writer": "asammdf==stub", "acceptance": "NOT RUN", "conformance": "NOT ASSERTED"}',
    '',
   ].join('\n'),'utf8');
-  const result=provisionMdfExport({zarcRoot:directory,python:'python',rows:12});
+  const result=provisionMdfExport({zarcRoot:directory,python,rows:12});
   try{
    assert.equal(result.status,'PASS',result.reason_tail||result.reason);
    assert.equal(result.driver.revision_state,'PLACEHOLDER',
@@ -196,8 +202,8 @@ test('the composed report is deterministic: identical inputs produce identical b
 
 // The whole point of reason_tail is that the PUBLISHED report is attributable,
 // not only the in-process return value, so it is asserted through the CLI.
-test('the published report carries the driver failure tail, so a red leg names its cause',()=>{
- if(spawnSync('python',['--version'],{encoding:'utf8'}).status!==0)return;
+test('the published report carries the driver failure tail, so a red leg names its cause',t=>{
+ if(!pythonAvailable()){t.skip('python unavailable');return;}
  withTempDir(directory=>{
   for(const path of ['src','src/engineering','src/engineering/local_exchange'])mkdirSync(join(directory,path),{recursive:true});
   const pkg=join(directory,'src','engineering','local_exchange');
@@ -205,7 +211,7 @@ test('the published report carries the driver failure tail, so a red leg names i
   writeFileSync(join(pkg,'studio_recording.py'),
    'def record(path, sources, revision):\n    return {"rows": 0}\n','utf8');
   const out=join(directory,'interop.json');
-  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',directory,'--require-real'],
+  const run=spawnSync(process.execPath,[TOOL,'--out',out,'--zarc-root',directory,'--python',python,'--require-real'],
    {encoding:'utf8',timeout:120000});
   assert.equal(run.status,1,'a stub estate that rejects the call must fail the gate');
   const report=JSON.parse(readFileSync(out,'utf8'));

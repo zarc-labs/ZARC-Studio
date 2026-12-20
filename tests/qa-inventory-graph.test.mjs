@@ -12,8 +12,11 @@ import {mkdtempSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
-const repo = process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo = fileURLToPath(new URL('..', import.meta.url));
 /* --inventory keeps the run static; without it the tool also launches the browser smoke, which
    belongs to the browser gate and needs a served page. */
 const run = (cwd) => spawnSync(process.execPath, [join(repo, 'tools', 'qa-browser-controls.mjs'), '--inventory'],
@@ -23,7 +26,7 @@ test('the real page inventories clean through the graph it loads', () => {
   const result = run(repo);
   assert.equal(result.status, 0, result.stderr);
   const inventory = JSON.parse(result.stdout);
-  const declared = [...readFileSync('index.html', 'utf8')
+  const declared = [...readFileSync(join(repo, 'index.html'), 'utf8')
     .matchAll(/<script\b[^>]*\bsrc="([^"]+\.mjs)"/g)].map(match => match[1]);
   assert.deepEqual(inventory.entryScripts, declared, 'the inventory must follow the page, not a list');
   assert.ok(inventory.modules >= declared.length, 'imports narrower than the entry scripts are not a graph');

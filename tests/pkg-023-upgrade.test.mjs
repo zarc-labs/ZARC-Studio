@@ -69,5 +69,7 @@ test('a second run with the same inputs reproduces the recorded upgrade result',
  }
  assert.deepEqual(receipts[0],receipts[1]);
  assert.equal(receipts[0].revision,REV2);
- assert.equal(receipts[0].payloadSha256,receipts[0].payloadSha256);
+ // The reproduction the test name promises is about the payload digest: the
+ // second run must seal the same payload revision, not merely any equal record.
+ assert.equal(receipts[0].payloadSha256,receipts[1].payloadSha256);
 });

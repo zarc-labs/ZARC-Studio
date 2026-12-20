@@ -6,9 +6,12 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
-const repo = process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo = fileURLToPath(new URL('..', import.meta.url));
 const run = (root, ...args) => spawnSync(python, [join(repo, 'tools/maturity.py'), ...args], {
   cwd: repo, encoding: 'utf8', env: { ...process.env, ZARC_STUDIO_MATURITY_ROOT: root },
 });
@@ -17,7 +20,7 @@ after(() => { for (const root of temporary) rmSync(root, { recursive: true, forc
 const copyRoot = () => {
   const root = mkdtempSync(join(tmpdir(), 'zarc-maturity-'));
   temporary.push(root);
-  for (const path of ['requirements', 'docs']) cpSync(path, join(root, path), { recursive: true });
+  for (const path of ['requirements', 'docs']) cpSync(join(repo, path), join(root, path), { recursive: true });
   // The build-artifact linkage wave (closure W8, S63-27) reads the committed
   // SDK manifest when present; copy it so the copied root reproduces the
   // repository's published chain exactly.

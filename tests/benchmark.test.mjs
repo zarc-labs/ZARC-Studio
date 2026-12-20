@@ -6,15 +6,18 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
-const repo = process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo = fileURLToPath(new URL('..', import.meta.url));
 const run = (root, ...args) => spawnSync(python, [join(repo, 'tools/benchmark.py'), ...args], {
   cwd: repo, encoding: 'utf8', env: { ...process.env, ZARC_STUDIO_BENCHMARK_ROOT: root },
 });
 const copyRoot = () => {
   const root = mkdtempSync(join(tmpdir(), 'zarc-benchmark-'));
-  for (const path of ['requirements', 'docs']) cpSync(path, join(root, path), { recursive: true });
+  for (const path of ['requirements', 'docs']) cpSync(join(repo, path), join(root, path), { recursive: true });
   return root;
 };
 const readBenchmark = root => JSON.parse(readFileSync(join(root, 'requirements/benchmark.json'), 'utf8'));
