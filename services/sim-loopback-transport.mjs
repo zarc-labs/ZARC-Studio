@@ -76,7 +76,16 @@ export async function startLoopbackSimService({service, host = '127.0.0.1'} = {}
       } catch {
         return send(res, 400, {version: 1, ok: false, error: {code: 'invalid-json', message: 'Request body must be JSON'}});
       }
-      const response = service.handle(request);
+      // The shipped createSimulationService handle never throws (it returns
+      // structured refusals), but an injected service handle may; a throwing
+      // service must answer 500 in the published envelope, not take the
+      // loopback server down mid-run.
+      let response;
+      try {
+        response = service.handle(request);
+      } catch (error) {
+        return send(res, 500, {version: 1, ok: false, error: {code: 'service-failed', message: String(error?.message ?? error).slice(0, 512)}});
+      }
       send(res, 200, response);
     });
     req.on('error', () => { aborted = true; });

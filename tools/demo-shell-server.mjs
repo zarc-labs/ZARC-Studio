@@ -87,7 +87,10 @@ export async function createDemoShellServer({port=SHELL_SERVER_DEFAULT_PORT,host
    res.writeHead(500,{'content-type':'application/json'});res.end(JSON.stringify({error:String(error)}));
   }
  });
- await new Promise(r=>server.listen(port,host,r));
+ // A port conflict must reject, not raise an unhandled 'error' event on the
+ // server (same discipline as services/collaboration-http.mjs and
+ // services/sim-loopback-transport.mjs).
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,host,resolve);});
  return {server,url:'http://'+host+':'+server.address().port,close:()=>new Promise(r=>server.close(r)),admittedPaths:SHELL_ADMITTED_PATHS,
   peekViewModel:()=>cachedViewModel};
 }
@@ -101,7 +104,9 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   if(key==='--port'){port=Number(value??argv[++i]);if(!Number.isSafeInteger(port)||port<1||port>65535)throw Error('Port must be 1..65535');}
   else throw Error('Unknown argument: '+argv[i]);
  }
- const handle=await createDemoShellServer({port});
+ let handle;
+ try{handle=await createDemoShellServer({port});}
+ catch(error){console.error('WS1 demo shell server failed to start on port '+port+': '+String(error));process.exit(1);}
  console.log('WS1 demo shell serving '+handle.url+' — SIMULATED / VIRTUAL-ONLY / acceptance NOT RUN. Admitted paths: '+SHELL_ADMITTED_PATHS.join(', '));
  const shutdown=()=>{handle.close().then(()=>process.exit(0));};
  process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);

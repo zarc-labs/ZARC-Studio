@@ -57,6 +57,15 @@ export function createSyntheticIdentityProvider({ issuer = 'https://sso.loopback
   const codes = new Map();
   const accessTokens = new Map();
   let sequence = 0;
+  // Opportunistic expiry sweep: `codes` and `accessTokens` would otherwise grow
+  // without bound for the life of the process (unlike `clients`, which is capped
+  // at SSO_LIMITS.clients). Each issuance drops entries the read path would
+  // already reject; the read-path expiry checks remain the authority for any
+  // entry not yet swept, so no observable refusal changes.
+  const sweepExpired = (map, rejected) => {
+    const time = now();
+    for (const [key, entry] of map) if (rejected(entry, time)) map.delete(key);
+  };
 
   return Object.freeze({
     schema: SSO_SCHEMA,
@@ -88,6 +97,7 @@ export function createSyntheticIdentityProvider({ issuer = 'https://sso.loopback
       if (!Array.isArray(requestedRoles) || !requestedRoles.length || !requestedRoles.every(role => client.allowedRoles.includes(role)))
         return { ok: false, code: 'ROLE_NOT_ADMITTED', reason: 'requestedRoles must be a subset of the client allowedRoles; role escalation is refused' };
       const code = sha256(clientId + ':' + subject + ':' + nonce + ':' + (sequence++)).slice(0, 32);
+      sweepExpired(codes, (entry, time) => time > entry.expiresAt);
       codes.set(code, { clientId, subject, nonce, roles: [...requestedRoles], expiresAt: now() + SSO_LIMITS.codeTtlMs, consumed: false });
       return { ok: true, code, redirectUri, state: sha256(clientId + nonce).slice(0, 16), expiresAt: now() + SSO_LIMITS.codeTtlMs };
     },
@@ -108,6 +118,7 @@ export function createSyntheticIdentityProvider({ issuer = 'https://sso.loopback
       // value the existing collaboration credential registry can authenticate,
       // because that registry admits 64-hexadecimal tokens only.
       const accessToken = sha256(clientId + ':' + grant.subject + ':' + grant.nonce + ':' + issuedAt + ':' + (sequence++)).slice(0, 64);
+      sweepExpired(accessTokens, (entry, time) => time >= entry.expiresAt);
       accessTokens.set(accessToken, { subject: grant.subject, clientId, expiresAt, roles: [...grant.roles] });
       return { ok: true, tokenType: 'Bearer', idToken: signingInput + '.' + signature, accessToken, expiresAt, roles: grant.roles };
     },

@@ -111,7 +111,7 @@ export function createAssistantBroker({mode,endpoint,model,credential=null,profi
   }catch{log('provider-failed-or-cancelled');fail();}
   finally{clearTimeout(timer);const elapsed=Math.max(0,Math.round(performance.now()-started));completedRequests++;totalElapsedMs+=elapsed;maxElapsedMs=Math.max(maxElapsedMs,elapsed);if(active?.id===job.id)active=null;}
  }
- function cancel(value){if(!isClosed(value,['id','scope'])||typeof value.id!=='string'||typeof value.scope!=='string')fail();if(pending?.id===value.id&&pending.scope===value.scope){pending=null;log('preview-cancelled');}if(active?.id===value.id&&active.scope===value.scope){active.controller.abort();log('cancelled');}return {cancelled:true};}
+ function cancel(value){if(!isClosed(value,['id','scope'])||typeof value.id!=='string'||typeof value.scope!=='string')fail();let cancelled=false;if(pending?.id===value.id&&pending.scope===value.scope){pending=null;log('preview-cancelled');cancelled=true;}if(active?.id===value.id&&active.scope===value.scope){active.controller.abort();log('cancelled');cancelled=true;}return {cancelled};}
  function close(){if(closed)return;closed=true;pending=null;active?.controller.abort();log('host-closed');try{auditSink?.close();}catch{auditFailed=true;}}
  return Object.freeze({state,prepare,run,cancel,close});
 }
