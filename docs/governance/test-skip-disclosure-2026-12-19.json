@@ -1,19 +1,19 @@
 {
  "schema": "zarc-studio.test-skip-disclosure/1",
- "measured_at_revision": "f16b989a37c069d43465fa3203cd8ac27ccda9a9",
- "measured_on": "2026-12-19",
+ "measured_at_revision": "2ba29488a1d8cdd8e2420e0ed4c5a7f4962e4165",
+ "measured_on": "2026-12-20",
  "method": "Recursive .test.mjs discovery via tools/run-tests.mjs discoverTests, then three omission forms in the discovered corpus: the call form `.skip(...)`; the option-object form `{skip: <expr>}`; and the logged-return form, a `console.log` whose text names a skip inside a body that returns without asserting. Candidates are filtered against comment lines only. The reason recorded for each site is the raw argument or value expression, and `force_open_guard` is true only where the same line carries a `ZARC_REQUIRE_*` variable. Occurrences collapse per (file, form, reason, guard) key so the register survives line-number shifts in the suites it records. Totals reconcile exactly with an independent line-based census of the same corpus (18 call + 32 option + 4 logged-return). Derivation is reproducible from this repository alone: tests/test-skip-disclosure.test.mjs exports discoverSkipSites and buildSkipRegister, and its third test re-derives the register and refuses a disagreement. Measured at the revision above; the change that introduced this register adds no omission site.",
  "policy": "tests/test-skip-disclosure.test.mjs forbids regression only: live discovery must reproduce this register exactly, and neither the site count, the unguarded count, nor the option-form count may grow. Recording a new site with its reason and guard state, or deleting the omission, is the repair path.",
  "limits": "This register discloses omitted verification; it does not approve it, prove a skipped check ran elsewhere, or qualify any suite. A recorded omission remains a gap in coverage. Detection is lexical, not executed: a recorded site is a source position that can omit verification, and which of them actually omit on a given host depends on that host's installed capabilities, so the per-site \"is it omitted right now\" question is not answered here. The python gate suites under tests/ are outside this corpus and outside this register, so a green npm test has never implied they passed. Three named detection limits are accepted rather than glossed. One, only comment lines are excluded, so a `skip:` or `.skip(` inside a trailing comment or a string on a code-bearing line would be over-counted; that fails closed by adding an entry rather than hiding a real omission, and the measured corpus contains none. Two, a logged-return site is recognised only where its console.log text names a skip, so a silent early return that logs nothing is not detected. Three, the guard field is deliberately narrow and counts only the `ZARC_REQUIRE_*` force-open convention; the many `{skip:!process.env.X}` capability gates are recorded as unguarded rather than being counted as guarded.",
  "totals": {
-  "sites": 54,
-  "entries": 44,
-  "files": 26,
-  "call_form": 18,
+  "sites": 57,
+  "entries": 45,
+  "files": 27,
+  "call_form": 21,
   "option_form": 32,
   "logged_return_form": 4,
   "force_open_guarded": 5,
-  "unguarded": 49
+  "unguarded": 52
  },
  "skips": [
   {
@@ -323,6 +323,13 @@
    "reason": "'sibling OAIF checkout unresolved: ' + verified.checkout.reason",
    "force_open_guard": false,
    "occurrences": 1
+  },
+  {
+   "file": "tests/zarc-peer-interop-report.test.mjs",
+   "form": "call",
+   "reason": "'python unavailable'",
+   "force_open_guard": false,
+   "occurrences": 3
   }
  ]
 }

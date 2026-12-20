@@ -4952,8 +4952,8 @@
   },
   {
    "file": "tests/test-skip-disclosure.test.mjs",
-   "bytes": 14325,
-   "sha256": "3605089359a4b5c7adaed0a1d80d9315baa42280476164e9c1ae70dc5fa7556d",
+   "bytes": 14697,
+   "sha256": "0fac33d747a3f4b53b10662942ce6f9c7e021a15ec85e9f075c65bac5195362b",
    "titles": [
     "the skip-disclosure register describes itself consistently",
     "every recorded skip site discloses a non-empty reason",

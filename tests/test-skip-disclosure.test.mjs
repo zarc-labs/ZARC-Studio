@@ -10,7 +10,7 @@
 // asserting, so the runner reports PASS while the verification never ran, and node's own skip
 // reporting cannot see it at all.
 //
-// Measured at the recorded revision: 54 omission sites across 26 files — 18 `call`, 32 `option`,
+// Measured at the recorded revision: 57 omission sites across 27 files — 21 `call`, 32 `option`,
 // 4 `logged-return` — of which only 5 sit behind a `ZARC_REQUIRE_*` force-open guard that converts the
 // omission into a failure, and all 5 of those are `call` form. Nothing recorded what was being
 // omitted, so a new omission could be added, or an existing guard silently removed, without any signal.
@@ -24,7 +24,11 @@
 // holds 18: a regex literal containing a quote (tests/next-studio.test.mjs:14 `/\bid="([^"]+)"/g`)
 // desynchronised the scanner and hid the two force-open-guarded browser gates for the rest of those
 // files. The current detector excludes comment lines only, a rule that cannot lose a real site, and its
-// totals now reconcile exactly with the independent census (18 + 32 + 4 = 54).
+// totals now reconcile exactly with the independent census (18 + 32 + 4 = 54). Re-measured
+// 2026-12-20 at revision 2ba29488a1d8cdd8e2420e0ed4c5a7f4962e4165: three `t.skip('python
+// unavailable')` sites disclosed in tests/zarc-peer-interop-report.test.mjs (silent-return guards
+// replaced with honest skips, deep-review finding ZC-03) bring the corpus to 21 + 32 + 4 = 57 sites
+// across 27 files; the option and logged-return forms are unchanged.
 //
 // WHAT IT DOES NOT DO. It does not require any skip to be removed, does not judge whether a skip is
 // justified, and does not qualify the suites it covers. It does not prove a skipped verification was
