@@ -1,17 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* New single-frontend browser smoke. Requires the local static server on port 8760. */
-import {chromium} from 'playwright';
 import {snapshotControls} from './qa-control-snapshot.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
 import {createDialogPlan} from './qa-dialog-plan.mjs';
 import {identifyVisualArtifacts,verifyVisualArtifactIdentity} from './qa-visual-artifact.mjs';
 import {reconcileWorkspaces,REVIEW_VIEWPORTS,assessVisualMatrix} from './qa-workspace-coverage.mjs';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
+// Preflight: playwright is deliberately not a declared dependency — the browser
+// gates install it on demand — so importing it unconditionally dies with an
+// opaque ERR_MODULE_NOT_FOUND. Check resolution first and fail with the exact
+// remedy instead, before any side effect (build/browser, the server probe).
+try{createRequire(import.meta.url).resolve('playwright');}catch{
+ console.error('browser smoke: playwright is not installed, and it is deliberately not a declared dependency of this checkout.');
+ console.error('Install it exactly as the browser gates install it:');
+ console.error('  npm install --no-save --no-package-lock playwright@1.58.2');
+ console.error('  npx playwright install --with-deps chromium');
+ console.error('See docs/troubleshooting.md for the full procedure.');
+ process.exit(1);
+}
+const {chromium}=await import('playwright');
 const origin='http://127.0.0.1:8760',sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/studio-');
 const report={schema:'zarc-studio.browser-smoke/2',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},status:'incomplete',startedAt:new Date().toISOString()};
