@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 475,
- "testCount": 3215,
+ "suiteCount": 476,
+ "testCount": 3221,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1519,6 +1519,19 @@
     "non-loopback hosts and endpoints are refused",
     "a fired request timeout rejects the call, exactly as the documented contract states",
     "identical request sequences over the transport are byte-identical"
+   ]
+  },
+  {
+   "file": "tests/de-simulation-fidelity-qualification.test.mjs",
+   "bytes": 3475,
+   "sha256": "e5de56e98f99e868217e41f367724a0884d5b5483a5a0e3d4ce377b6c90e2226",
+   "titles": [
+    "S03-03 lockstep determinism: three consecutive runs of the locked scenario are byte-identical",
+    "S03-03 lockstep clock: every frame holds the 100 ms step with zero dropped or pending time",
+    "S03-03 seed sensitivity: a different seed yields a different result digest",
+    "S03-03 runtime performance: one locked 8-step replay finishes inside the declared budget",
+    "S03-03 fidelity labelling: the result keeps the honest behavioural-model ceiling",
+    "S03-03 sweep determinism: two runs of the locked sweep scenario are byte-identical"
    ]
   },
   {

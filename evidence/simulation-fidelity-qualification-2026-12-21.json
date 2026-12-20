@@ -1,0 +1,73 @@
+{
+  "schema": "studio.simulation-fidelity-qualification/1",
+  "date": "2026-12-21",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "item": "S03-03",
+  "scope_note": "Agent-authored qualification record for the headless simulation harness. Not an independent human review; not a physical or hardware qualification. The simulated model states its own ceiling: 'Educational point-mass vehicle and logical virtual hardware'.",
+  "harness": {
+    "tool": "tools/simulation-headless.mjs",
+    "scenarios": [
+      "examples/simulation-scenario.json",
+      "examples/simulation-sweep.json"
+    ],
+    "engine": "lab/simulation-reference.mjs + lab/simulation-engine.mjs (locked in-repository runtime at this revision; no external runtime dependency)"
+  },
+  "declared_criteria": [
+    {
+      "id": "C1",
+      "name": "lockstep determinism",
+      "statement": "Three consecutive runs of the locked scenario with the same seed produce byte-identical result JSON (sha256 equality); two runs of the locked sweep scenario likewise."
+    },
+    {
+      "id": "C2",
+      "name": "lockstep clock",
+      "statement": "Every frame holds stepMs=100 with droppedMs=0 and pendingMs=0; the final frame reports ticks=8 and elapsedMs=800; top-level dropped=0."
+    },
+    {
+      "id": "C3",
+      "name": "seed sensitivity",
+      "statement": "A run with a different seed (43 vs 42) yields a different result digest, proving the seed is consumed."
+    },
+    {
+      "id": "C4",
+      "name": "runtime performance",
+      "statement": "One full locked 8-step replay completes within a 5000 ms wall budget on the qualification host."
+    },
+    {
+      "id": "C5",
+      "name": "honest fidelity labelling",
+      "statement": "The result preserves modelKind=synthetic-behavioural, sourceKind=simulated, deterministic=true and the limitation 'Not actual ZARC execution or hardware qualification'."
+    }
+  ],
+  "qualification_host": {
+    "node": "v26.13.0",
+    "platform": "win32 x64",
+    "note": "Windows host; the lockstep semantics are engine-internal (seeded deterministic reference simulation), not host timing."
+  },
+  "measurements": {
+    "scenario_sha256_three_runs": "fb42b2ae6cb9b75c83433784173c2dec9b65d60c4fef328c306cce322ea5b016",
+    "seed43_scenario_sha256": "8b750250b49df19076500930edbbbd9a63d6f7d38a5d43bdc9334fe2221dae93",
+    "sweep_sha256_two_runs": "6f3958a535003027eaeb4b57a5bef96dc893bb4d046f4c8e572cff4dd28520c5",
+    "three_runs_wall_ms": 562.5,
+    "per_run_wall_ms_approx": 187.5,
+    "final_clock": { "stepMs": 100, "ticks": 8, "elapsedMs": 800, "pendingMs": 0, "droppedMs": 0 },
+    "dropped": 0
+  },
+  "commands": [
+    "node tools/simulation-headless.mjs examples/simulation-scenario.json (x3, sha256 of stdout compared)",
+    "node tools/simulation-headless.mjs examples/simulation-sweep.json (x2, sha256 of stdout compared)",
+    "node --test tests/de-simulation-fidelity-qualification.test.mjs -> tests 6, pass 6, fail 0, skipped 0"
+  ],
+  "verdict": {
+    "C1": "MET (digests identical across repeats)",
+    "C2": "MET (asserted in the qualification test)",
+    "C3": "MET (seed-43 digest differs from seed-42 digest)",
+    "C4": "MET (approx 187 ms per run vs 5000 ms budget)",
+    "C5": "MET (labels asserted in the qualification test)"
+  },
+  "limits": [
+    "Qualification covers the deterministic headless harness on the locked in-repository scenarios only.",
+    "Runtime performance is a host measurement at one revision on one host; it is not a cross-platform benchmark and carries no acceptance claim.",
+    "Plugin backlog closure referenced by the S03-03 adjudication (24/24 plugin/extension tasks IMPLEMENTED) was re-measured at this revision from requirements/tasks.json."
+  ]
+}
