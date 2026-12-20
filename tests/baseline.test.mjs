@@ -7,9 +7,12 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
-const repo = process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo = fileURLToPath(new URL('..', import.meta.url));
 const run = (root, ...args) => spawnSync(python, [join(repo, 'tools/baseline.py'), ...args], {
   cwd: repo, encoding: 'utf8', env: { ...process.env, ZARC_STUDIO_BASELINE_ROOT: root },
 });

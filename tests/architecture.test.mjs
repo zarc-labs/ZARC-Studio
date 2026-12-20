@@ -6,9 +6,12 @@ import {spawnSync} from 'node:child_process';
 import {cpSync,rmSync,mkdtempSync,mkdirSync,appendFileSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const python=process.platform==='win32'?'python':'python3';
-const repo=process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo=fileURLToPath(new URL('..',import.meta.url));
 const run=(root,...args)=>spawnSync(python,[join(repo,'tools/architecture.py'),...args],{
  cwd:repo,encoding:'utf8',env:{...process.env,ZARC_STUDIO_ARCHITECTURE_ROOT:root},
 });
@@ -21,7 +24,7 @@ const copyRoot=t=>{
  const roots=new Set(['architecture',...manifest.layers.flatMap(layer=>layer.files.map(path=>path.split('/')[0]))]);
  for(const path of roots){try{cpSync(join(repo,path),join(root,path),{recursive:true})}catch(error){if(error.code!=='ENOENT')throw error}}
  mkdirSync(join(root,'docs'),{recursive:true});
- cpSync('docs/architecture-boundaries.md',join(root,'docs/architecture-boundaries.md'));
+ cpSync(join(repo,'docs/architecture-boundaries.md'),join(root,'docs/architecture-boundaries.md'));
  return root;
 };
 const source=path=>readFileSync(join(repo,path),'utf8');

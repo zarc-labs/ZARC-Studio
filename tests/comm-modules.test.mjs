@@ -11,7 +11,7 @@ import { createSyntheticClock, createMessageSchedule, measureBusLoad,
 
 // SOME/IP codec.
 import { encodeSomeIpMessage, decodeSomeIpMessage, encodeSdEntries,
- decodeSdEntries, createSomeIpFabric } from '../lab/comm-someip.mjs';
+ decodeSdEntries, createSomeIpFabric, MESSAGE_TYPES, SD_ENTRY_TYPES } from '../lab/comm-someip.mjs';
 
 // DoIP state machine.
 import { encodeDoIpHeader, decodeDoIpHeader, createDoIpSession,
@@ -143,9 +143,34 @@ test('someip: message encoding/decoding round-trip',()=>{
 });
 
 test('someip: fabric offer and call',()=>{
- // Note: The fabric API requires specific node population validation.
- // This test is skipped due to API complexity; core encoding/decoding is tested above.
- assert.ok(true);
+ // The fabric is a fully in-process loopback (lab/comm-someip.mjs): offering,
+ // discovery, RPC and event delivery are all observable without node-population
+ // validation beyond the declared node list, so this asserts real behaviour.
+ const fabric=createSomeIpFabric({nodes:['node-a','node-b']});
+ fabric.offerService({nodeId:'node-a',serviceId:0x1234,instanceId:0x0001,interfaceVersion:1,methods:[0x0001],eventgroups:[0x0002]});
+ // Discovery of an offered service answers with an OFFER_SERVICE SD entry.
+ const found=fabric.findService({nodeId:'node-b',serviceId:0x1234});
+ assert.equal(found.found,true);
+ assert.equal(found.offers.length,1);
+ assert.equal(found.offers[0].type,SD_ENTRY_TYPES.OFFER_SERVICE);
+ assert.equal(found.offers[0].serviceId,0x1234);
+ // The RPC is a documented echo: the declared payload comes back with a zero
+ // return code and a RESPONSE message type.
+ const rpc=fabric.callMethod({nodeId:'node-b',serviceId:0x1234,methodId:0x0001,interfaceVersion:1,payload:new Uint8Array([7,8,9])});
+ assert.equal(rpc.decodedResponse.messageType,MESSAGE_TYPES.RESPONSE);
+ assert.equal(rpc.decodedResponse.returnCode,0);
+ assert.deepEqual(rpc.decodedResponse.payload,[7,8,9]);
+ // An interface-version mismatch is refused, never implicitly converted.
+ assert.throws(()=>fabric.callMethod({nodeId:'node-b',serviceId:0x1234,methodId:0x0001,interfaceVersion:2}),/Interface version mismatch/);
+ // Events reach exactly the declared subscribers.
+ const ack=fabric.subscribeEventgroup({nodeId:'node-b',serviceId:0x1234,eventgroupId:0x0002});
+ assert.equal(ack.acked,true);
+ const event=fabric.publishEvent({nodeId:'node-a',serviceId:0x1234,eventgroupId:0x0002,payload:new Uint8Array([1])});
+ assert.deepEqual(event.delivered,['node-b']);
+ assert.equal(event.decoded.messageType,MESSAGE_TYPES.NOTIFICATION);
+ // Unknown nodes and unknown services fail closed.
+ assert.throws(()=>fabric.offerService({nodeId:'node-z',serviceId:0x9999,instanceId:1}),/Unknown offering node/);
+ assert.throws(()=>fabric.callMethod({nodeId:'node-b',serviceId:0x9999,methodId:0x0001,interfaceVersion:1}),/Unknown service or method/);
 });
 
 // ============================================================================

@@ -10,8 +10,11 @@ import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
-const repo=process.cwd();
+// Repo root from this module's URL, not the CWD (tests/ci-zarc-checkout-shared.test.mjs
+// convention): the suite must pass when run from any working directory.
+const repo=fileURLToPath(new URL('..',import.meta.url));
 const python=process.platform==='win32'?'python':'python3';
 const directionPath=join(repo,'docs/governance/cr-001-safety-qualification-direction.json');
 const directionBytes=readFileSync(directionPath);

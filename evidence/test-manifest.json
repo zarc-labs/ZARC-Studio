@@ -153,8 +153,8 @@
   },
   {
    "file": "tests/architecture.test.mjs",
-   "bytes": 10096,
-   "sha256": "4ee7d2236c61a5947a9ce4e9034581502b1f849214f279c7e98310694f8f54fe",
+   "bytes": 10340,
+   "sha256": "7b62c4ba1e0d4d6269d67ba416cf95649af5ffe4ac62540d0dabb264a39785ae",
    "titles": [
     "self-test rejects every mutation class",
     "the manifest, the import graph and the publication agree with this repository",
@@ -318,8 +318,8 @@
   },
   {
    "file": "tests/baseline.test.mjs",
-   "bytes": 10874,
-   "sha256": "ad850df7a6ba76f1db2b8be8e1b11fdd2897cf4c07be0c8f4b15be77922a2ea3",
+   "bytes": 11110,
+   "sha256": "e79c3820752f5fdc545b028110907abc3126406df719868e248e2c5981d30697",
    "titles": [
     "self-test rejects every mutation class",
     "the recorded snapshot and report agree with this repository",
@@ -333,8 +333,8 @@
   },
   {
    "file": "tests/benchmark.test.mjs",
-   "bytes": 3404,
-   "sha256": "2b586ffd988045788d4da7d3f2917b7ba8b5d903977ed7fda653018346574da2",
+   "bytes": 3652,
+   "sha256": "49789552dc371696d802ad2e705f717c0ff1e996950bfde7aee5a090a66e1af5",
    "titles": [
     "self-test rejects every mutation class",
     "the register and publication agree with this repository",
@@ -720,8 +720,8 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 23998,
-   "sha256": "cc98187765db757abb9aac576f0f0eb5b901ae0e03f6013a1eec747b9f94f830",
+   "bytes": 25977,
+   "sha256": "c595b6ea390a8377e6cdf98601cb612508d6049aee03a01f087d4dd46024dc18",
    "titles": [
     "bus: synthetic clock is deterministic",
     "bus: message schedule creation",
@@ -2306,8 +2306,8 @@
   },
   {
    "file": "tests/features.test.mjs",
-   "bytes": 3654,
-   "sha256": "f0bb9b61bbc08ece09b7d8c89467df0c06f0691712a9fa6c50732b43d5392e0e",
+   "bytes": 3902,
+   "sha256": "31a0c486261844f7bad5f990c778acd317016159eccd31058f4c6b12114949fa",
    "titles": [
     "self-test rejects every mutation class",
     "the feature specification and matrix agree with this repository",
@@ -2768,8 +2768,8 @@
   },
   {
    "file": "tests/maturity-ladder.test.mjs",
-   "bytes": 5518,
-   "sha256": "05e3c6e41294d554461a83c7199e2f7a9a46ae5501d676b45752072c94f0ea67",
+   "bytes": 5766,
+   "sha256": "afab01b5cca3f018ff35d2414493ac40340e16be627aafcb65091240fdcab090",
    "titles": [
     "the maturity self-test rejects every inflation class",
     "the ladder assessment and its publications agree with this repository",
@@ -3650,8 +3650,8 @@
   },
   {
    "file": "tests/pkg-023-upgrade.test.mjs",
-   "bytes": 3775,
-   "sha256": "5752a89e7c2c3a1e85f32547d65dc7e6b1d73e8b3a0a58284c976336e6fb837c",
+   "bytes": 3933,
+   "sha256": "6ec216297a674f119cff9d6f898de0440db95d8dba9c013210b4b7f89a9dfb2e",
    "titles": [
     "end-to-end upgrade: install, check, upgrade, verify state",
     "a second run with the same inputs reproduces the recorded upgrade result"
@@ -3879,8 +3879,8 @@
   },
   {
    "file": "tests/qa-inventory-graph.test.mjs",
-   "bytes": 5012,
-   "sha256": "1be7afbe066d8536257baefa23cfa8aab64d9440070bd9186576764b19739f5d",
+   "bytes": 5258,
+   "sha256": "f5f25139a0f5b0c62ebc36742fe1ea2d487d90080055ad205442c6305d0d94f8",
    "titles": [
     "the real page inventories clean through the graph it loads",
     "a control wired outside the historical nine modules is still found",
@@ -4991,8 +4991,8 @@
   },
   {
    "file": "tests/tool-confidence.test.mjs",
-   "bytes": 4438,
-   "sha256": "f0a49e308a6ea54eb9e678ce1d86727e5bbd90dd49b7625f06901cafe676fa2a",
+   "bytes": 4671,
+   "sha256": "b978fec0791c4a92b09951890b4b148972508e73bcc785b272ce7f69805c0330",
    "titles": [
     "a synthetic assessment produces a declaration-only confidence review",
     "missing evidence references are reported as missing, not implied",
@@ -6528,8 +6528,8 @@
   },
   {
    "file": "tests/zarc-peer-interop-report.test.mjs",
-   "bytes": 15278,
-   "sha256": "250b2ef0e5df1e0beee8876cdd9588157d1c65c3bc56f2983ef136d5556f9515",
+   "bytes": 15701,
+   "sha256": "0664d0ccc8874dfc8ec3787523f924246764db9843285652bca78f2c5be0da43",
    "titles": [
     "the export driver declares the pinned packages, the placeholder revision and bounded synthetic rows",
     "the export driver declares the revision state paired with the placeholder revision",
