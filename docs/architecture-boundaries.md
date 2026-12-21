@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 129 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 131 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 479 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 484 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -253,7 +253,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-diagnostics-view.mjs` imports: diagnostics/dtc.mjs, diagnostics/fault-tree.mjs, diagnostics/injection.mjs
 - `lab/electronic-assembly.mjs` imports: lab/twin-imports.mjs
 - `lab/instruments.mjs` imports: lab/measurement.mjs
-- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/de-environment-view.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs, lab/w2-perf-resources.mjs, lab/w2-render-paint.mjs, lab/w4-render-lighting.mjs, lab/w4-render-materials.mjs, lab/w4-render-pipeline.mjs
+- `lab/renderer.mjs` imports: lab/asset-worker-client.mjs, lab/de-environment-view.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/render-config.mjs, lab/render-features.mjs, lab/scene-model.mjs, lab/vehicle-geometry.mjs, lab/w2-perf-resources.mjs, lab/w2-render-material-families.mjs, lab/w2-render-paint.mjs, lab/w3-perf-scene.mjs, lab/w4-render-lighting.mjs, lab/w4-render-materials.mjs, lab/w4-render-pipeline.mjs
 
 ### studio
 
@@ -369,6 +369,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/assessment-ledger.mjs` imports: none
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/build-log-navigation.mjs` imports: none
+- `tools/comm-end-to-end-workflow.mjs` imports: diagnostics/export.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/comm-asc.mjs, lab/comm-can.mjs, lab/measurement.mjs
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tools/container-distribution.mjs` imports: none
 - `tools/de-arch-scale-benchmark.mjs` imports: lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/domain.mjs
@@ -447,6 +448,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/safety-review-record.mjs` imports: lab/safety-project.mjs
 - `tools/safety-validation-plan.mjs` imports: lab/safety-project.mjs
 - `tools/scenario-tool.mjs` imports: lab/scenario-batch.mjs, lab/scenario-document.mjs, lab/scenario-opendrive.mjs, lab/scenario-openscenario.mjs, lab/scenario-simulation.mjs
+- `tools/scene-manipulation-benchmark.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/scene-model.mjs
 - `tools/self-host-deploy.mjs` imports: tools/w3-delivery-package.mjs
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 - `tools/startup-budgets.mjs` imports: lab/measurement.mjs, tools/de-project-load-benchmark.mjs
@@ -555,6 +557,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/collaboration-workflows.test.mjs` imports: lab/project.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `tests/collaboration.test.mjs` imports: services/collaboration-http.mjs, services/collaboration.mjs
 - `tests/comm-dds.test.mjs` imports: lab/comm-dds.mjs
+- `tests/comm-end-to-end-workflow.test.mjs` imports: diagnostics/export.mjs, diagnostics/session.mjs, tools/comm-end-to-end-workflow.mjs
 - `tests/comm-flexray.test.mjs` imports: lab/comm-bus.mjs, lab/comm-flexray.mjs
 - `tests/comm-isotp.test.mjs` imports: lab/comm-isotp.mjs
 - `tests/comm-j1939.test.mjs` imports: lab/comm-j1939.mjs
@@ -573,6 +576,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-comm-ethernet.test.mjs` imports: lab/comm-transports.mjs
 - `tests/de-comm-playback.test.mjs` imports: lab/comm-pcap.mjs, lab/comm-playback.mjs, lab/simulation-engine.mjs
 - `tests/de-comm-sd.test.mjs` imports: lab/comm-someip.mjs
+- `tests/de-dashboard-composition.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs
 - `tests/de-delivery-examples.test.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/environment-models.mjs
 - `tests/de-devws-diff-panel.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
 - `tests/de-devws-languages.test.mjs` imports: core/errors.mjs, lab/w3-devws-workspace.mjs
@@ -591,6 +595,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-measurement-scaling.test.mjs` imports: lab/measurement.mjs
 - `tests/de-measurement-views.test.mjs` imports: desktop/main.mjs, lab/instruments.mjs, lab/measurement.mjs
 - `tests/de-modelica-subset.test.mjs` imports: lab/simulation-engine.mjs, lab/w3-interop-models.mjs
+- `tests/de-multidimensional-telemetry.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs
 - `tests/de-object-tracking.test.mjs` imports: lab/sensor-tracker.mjs
 - `tests/de-perf-arch-scale.test.mjs` imports: lab/architecture-model.mjs, tools/de-arch-scale-benchmark.mjs
 - `tests/de-perf-cpu.test.mjs` imports: lab/interaction-budget.mjs, tools/performance-harness.mjs
@@ -608,15 +613,17 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-render-paint.test.mjs` imports: lab/w2-render-paint.mjs
 - `tests/de-render-sky.test.mjs` imports: lab/render-features.mjs
 - `tests/de-render-ssr.test.mjs` imports: lab/w4-render-pipeline.mjs
-- `tests/de-render-wiring.test.mjs` imports: lab/renderer.mjs, lab/w2-perf-resources.mjs
+- `tests/de-render-wiring.test.mjs` imports: lab/renderer.mjs, lab/w2-perf-resources.mjs, lab/w2-render-material-families.mjs
 - `tests/de-renderer-recovery.test.mjs` imports: lab/renderer.mjs
 - `tests/de-scene-binary.test.mjs` imports: lab/de-scene-binary.mjs
 - `tests/de-scene-editor-tags.test.mjs` imports: lab/scene-model.mjs
+- `tests/de-scene-manipulation-benchmark.test.mjs` imports: tools/scene-manipulation-benchmark.mjs
 - `tests/de-sdk-surface.test.mjs` imports: none
 - `tests/de-secrets.test.mjs` imports: lab/security-events.mjs, lab/security-store.mjs
 - `tests/de-secure-comms.test.mjs` imports: lab/project.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `tests/de-secure-config.test.mjs` imports: lab/security-events.mjs, lab/security-store.mjs
 - `tests/de-sim-remote.test.mjs` imports: lab/w3-sim-execution.mjs, services/sim-loopback-transport.mjs
+- `tests/de-simulation-fidelity-qualification.test.mjs` imports: none
 - `tests/de-suspension.test.mjs` imports: lab/physics-suspension.mjs
 - `tests/de-swa-apps.test.mjs` imports: lab/w3-swa-model.mjs, services/runtime-session-manager.mjs
 - `tests/de-swa-discovery.test.mjs` imports: lab/w3-swa-model.mjs, services/runtime-typed-communication.mjs
@@ -1056,6 +1063,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-test-harness.mjs` imports `services/runtime-loopback-transport.mjs`: The mission §41 W5 test harness drives the documented loopback FIXTURE transport for deterministic runs; every execution is tagged as a fixture and never claims real interop.
 - `tools/w3-test-harness.mjs` imports `diagnostics/injection.mjs`: The mission §41 W5 test harness uses the virtual diagnostic fault environment to drive bounded fault-injection test cases entirely inside the simulated boundary.
 - `tools/zarc-peer-interop-report.mjs` imports `lab/demo-runtime-interop.mjs`: The issue-#696 runtime-bridge evidence tool reuses the reviewed peer runners (shared-memory mailbox and pinned MDF reader check) so the CI leg records genuine exchange or fail-closed NOT-RUN with the exact captured reason, never a fake or a silent skip; the export provisioning drives the pinned ZARC estate's own record()/export_mdf() path from deterministic synthetic fixture rows.
+- `tools/comm-end-to-end-workflow.mjs` imports `diagnostics/injection.mjs`: The S03-08 end-to-end comms workflow builds its stage-2 measurement plant with createVirtualDiagnosticEnvironment so the injected comm-error fault degrades the very virtual environment the live acquisition reads, reusing the admitted diagnostic environment instead of reimplementing fault injection; the named pair admits this one harness and keeps the tooling layer closed to the rest of diagnostics.
+- `tools/comm-end-to-end-workflow.mjs` imports `diagnostics/session.mjs`: The S03-08 workflow's stage-3 diagnostics leg drives createDiagnosticSession so service admission follows the shipped session state machine and the fault-memory and health reads come from the admitted session contract rather than a second implementation; the named pair admits this one harness only.
+- `tools/comm-end-to-end-workflow.mjs` imports `diagnostics/export.mjs`: The S03-08 workflow's stage-3 diagnostics leg bundles, validates and exports its result bundle through the admitted export module so the bundle passes its own validator (declared criterion W4) instead of relabelling classes; the named pair admits this one harness only.
 
 ## Rules enforced here
 
