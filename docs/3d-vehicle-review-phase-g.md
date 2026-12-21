@@ -305,3 +305,27 @@ The `onStats` callback reports: backend, FPS, quality mode, scaling level, activ
 ## 9. Conclusion
 
 The ZARC Studio 3D visualization stack is architecturally sound and already meets the directive's most critical requirement: rendering consumes actual simulation state with no decorative motion. The procedural geometry kernel is sophisticated, the asset pipeline is secure and bounded, and the view/camera system covers the majority of directive requirements. The primary gaps are in replay-driven viewport animation, orthographic projection, suspension visualization, and interior/powertrain detail. These are addressable as incremental improvements to the existing architecture without structural changes.
+
+---
+
+## Addendum — view-mode and camera-preset count correction (2026-12-21)
+
+Provenance: `DELEGATED_AGENT_DECISIONS_2026-12-21`. This section records a correction to the counts in the dated review above (2026-12-12), made under delegated decision **D-21**. Nothing here rewrites the original findings silently: the §1 summary, the §2.3 preset table and the §4.1 view-mode table are preserved exactly as written, and every correction is itemized below. The original record described the estate at its 2026-12-12 basis; the corrected counts below were re-measured at revision `3794a70285053a047d16c262e9cd7ed6a9f2b40d` (origin `main` == origin `pre-main` at measurement time) and state the estate at that revision only.
+
+### What is stale in the original record
+
+1. **§1, Executive Summary (line 11):** "five view modes, three camera presets" — the renderer now exposes **11 view modes** and the viewport camera catalog now holds **8 camera presets**.
+2. **§2.3, Camera System (lines 48–53):** "**Three presets** exposed via `setCamera()`" with a three-row table — the `CAMERA_PRESETS` catalog now holds **8 presets**. The Engineering, Chase and Cockpit alpha/beta/radius/target values in the original table still match their current `CAMERA_PRESETS` entries exactly; the correction is the count, not those values. Five presets (`top`, `side`, `front`, `rear`, `low-front`) are present in the current catalog that the original table does not list.
+3. **§4.1, View Modes (lines 127–135):** the five-row mode table (X-ray, Solid, Exploded, Isolated, Network) — the `VEHICLE_VIEWS` catalog now holds **11 entries**: the original five plus `photorealistic`, `wireframe`, `transparent`, `power`, `allocation` and `services`. The original five remain a subset of the current catalog.
+
+### Corrected values, measured at `3794a70285053a047d16c262e9cd7ed6a9f2b40d`
+
+- **11 views** — `lab/renderer.mjs:73`: `export const VEHICLE_VIEWS=Object.freeze(['xray','solid','photorealistic','wireframe','transparent','exploded','isolated','network','power','allocation','services']);`
+- **8 camera presets** — `lab/viewport-cameras.mjs:14`, the frozen `CAMERA_PRESETS` object (`engineering`, `chase`, `top`, `side`, `front`, `rear`, `low-front`, `cockpit`), pinned by `tests/viewport-cameras.test.mjs:10`, which asserts `Object.keys(CAMERA_PRESETS).sort()` equals `['chase','cockpit','engineering','front','low-front','rear','side','top']`.
+- **Reproduce:** `node --test tests/viewport-cameras.test.mjs` → `ℹ tests 7 / ℹ pass 7 / ℹ fail 0` at this revision; `node --test tests/stu-3d-002-views.test.mjs` → `ℹ tests 5 / ℹ pass 5 / ℹ fail 0` at this revision (requires `npm ci --ignore-scripts` for the admitted Babylon.js dependency).
+
+### What did not change
+
+This addendum corrects the two counts named by decision D-21 and nothing else. Every other statement of the 2026-12-12 record — the motion-derivation assessment (§5), the asset-pipeline description (§3), the gap-analysis rows (§6.1) and the recommended priorities (§8) — describes the 2026-12-12 basis and was not re-measured here; they stand or fall as dated review statements, not as current-state claims. No original conclusion was edited, weakened or deleted.
+
+Reviewer / approver / review_date: NOT RUN — none was supplied. This record is agent-authored; it is not an independent human review and never becomes one by being committed or merged. This is a documentation correction record only; it makes no qualification, certification or conformance claim and no legal determination.

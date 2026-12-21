@@ -177,3 +177,26 @@ Phase A: audit + design + technology comparison. Phase B: vertical slice (projec
 Pending: full source/control audit; exact feature mappings to controlled requirements; high-fidelity designs and interactive prototype; comparative benchmarks; licensed model creation/acquisition; framework/packaging decision; implementation; live tests; independent review; formal product acceptance. No claim of production readiness or safety compliance.
 
 Decision log for this proposal: ten engineering perspectives with shared project identity; new visual shell; progressive disclosure; existing runtime and authority retained; proposed palette and performance targets; no stack migration without demonstrated benefit and authorized ADR. These are design proposals, not signed approvals. The next implementation gate is UX-01/02/03; do not start wholesale replacement while they remain unresolved.
+
+---
+
+## Addendum — design-direction acceptance (2026-12-21)
+
+Provenance: `DELEGATED_AGENT_DECISIONS_2026-12-21`. This section records delegated decision **D-10** against this specification (Document STU-UX-NEXT-001, Revision 0.1, dated 2026-12-13). Nothing here rewrites the original text: the header, the §10 proposed acceptance thresholds and the §11 cutover and approval gates are preserved exactly as written, and the document's revision stays 0.1 — an addendum is not a reissue.
+
+### The decision
+
+- **The design direction of this specification is accepted** as the working frontend design direction for the next-generation UI/UX program. The decision was recorded 2026-12-21 by a delegated engineering agent acting under owner delegation. No human name is recorded as decider, reviewer or approver; none was supplied.
+- The accepted object is the **design direction only**. This is not a qualification, a certification, a conformance statement, an approval, or a product acceptance in the §30 sense, and it must not be read as any of them.
+- **No §30 baseline state changes and none is implied**: product acceptance remains NOT RUN, conformance remains C0, formal requirements signing remains NOT RECORDED, and `docs/requirements/5.0.0/approval.json` upstream remains unsigned `PENDING` — the same baseline statement carried by [delegated-decision-records-2026-12-19.md](governance/delegated-decision-records-2026-12-19.md).
+- This specification remains a design proposal. The §10 targets are still proposed and must not be marked achieved before execution; the §11 "Pending" list and the cutover gates are unchanged by this decision.
+
+### Factual correction — `lab/design-tokens.css` does not exist
+
+The §2 migration inventory (line 29) lists `lab/design-tokens.css` as an existing source with "Existing tokens and laboratory presentation". Measured at revision `3794a70285053a047d16c262e9cd7ed6a9f2b40d` (origin `main` == origin `pre-main` at measurement time): **`lab/design-tokens.css` does not exist** — `git cat-file -e 3794a70285053a047d16c262e9cd7ed6a9f2b40d:lab/design-tokens.css` fails with "path … does not exist". Decision D-10 **directs the creation** of the shared token surface (the D-11 token-extraction work) as follow-on implementation; it does not record that the file was created, and no claim is made here that token extraction is implemented. Until that work lands, the §2 row's treatment of `lab/design-tokens.css` as an existing source is stale and is corrected by this addendum only — the original table is preserved.
+
+### Consistency with the estate's claim posture
+
+- [status-and-claims.md](status-and-claims.md) line 13 states verbatim: "No ZARC conformance, certification or hardware/target qualification claim is made by 1.0.0." This addendum makes no conformance, certification or qualification claim of any kind.
+- No legal determination is made here.
+- Reviewer / approver / review_date: NOT RUN — none was supplied. This record is agent-authored; it is not an independent human review and never becomes one by being committed or merged.
