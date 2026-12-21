@@ -439,3 +439,34 @@ The audit above was run with uncommitted scratch tooling at basis `9944724d`. Th
 - Measured drift note: the live-reference row for `cli/workspace.mjs` in the table above names `desktop/native-shell.mjs`, `lab/w3-debug-dap.mjs`, `studio/app.mjs` and `studio/development.mjs`. At this revision none of the four statically imports it (recursive grep measured); those files now import other `*-workspace.mjs` modules. The row is left as written — this appendix records the current-revision measurement only.
 - Nothing was deleted, moved or renamed. The 44 `OWNER-DECISION-REQUIRED` dispositions stand as owner decisions; deleting any module would touch `architecture/boundaries.json`, a `SENSITIVE_EXACT` path in `tools/dependency-change-gate.mjs`, whose authority model no delegated record can satisfy.
 - Reviewer / approver / review_date: NOT RUN.
+
+## Addendum — 2026-12-21: `studio/scenario-editor.mjs` moved from no-consumer to LIVE (DELEGATED_AGENT_VSIM_WIRING_2026-12-21)
+
+This appendix changes one module's reachability and nothing else. The dispositions above are left as
+written, including the `RETAIN-CATALOG-RECORDED` row that places `studio/scenario-editor.mjs` under a
+recorded `reuse` decision; that decision stands and is the reason this change wired the module rather
+than deleting it. Nothing here is a human review.
+
+- What changed: a new composition surface `studio/virtual-simulation.mjs` imports
+  `createScenarioEditorPanel` from `studio/scenario-editor.mjs`, and is itself imported by
+  `studio/app.mjs`. The module's own header recorded, at revision `04b27c34`, that it was DEAD with "no
+  consumer at all", absent from the `desktop/main.mjs` studio allowlist, and that the orchestrator
+  integration pass "was never performed". Every part of that was accurate at that revision; the wiring
+  pass named there is the change that moved it.
+- Measured now: exactly one production importer (`studio/virtual-simulation.mjs`), and the module is on
+  the desktop static-asset allowlist alongside `virtual-simulation`. Re-derive with
+  `node --test tests/desktop-static-allowlist.test.mjs tests/surface-honesty.test.mjs`; do not transcribe
+  the importer count into a durable record without re-running it.
+- `tests/surface-honesty.test.mjs` was strengthened, not relaxed. Its dead-module ratchet previously
+  asserted `importersOf('studio/scenario-editor.mjs')` was empty; that leg is now a separate test
+  asserting the importer is present, is exactly one, is named in the module header, and that the header
+  still carries `REACHABILITY`, `reuse-catalog.json`, `module-graph-dead-code-disposition` and the
+  superseded DEAD claim. `studio/demo-cockpit-views.mjs` keeps the original no-importer assertion
+  unchanged.
+- Not wired, and recorded as a boundary rather than forced: `studio/demo-shell.mjs` self-boots against
+  `/api/snapshot` served only by `tools/demo-shell-server.mjs` (port 8761) and `studio/app.mjs` cannot
+  produce a `zarc-studio.demo-environment-report/1`; `studio/demo-cockpit-views.mjs` carries a recorded
+  decision not to enter `studio/app.mjs`'s DOM lifecycle. Both remain `RETAIN-CATALOG-RECORDED`.
+- Honesty: every output the composition surface renders is `SIMULATED` and `VIRTUAL-ONLY`, with the
+  honesty labels taken from the engines that own them. No physical qualification, acceptance,
+  conformance or certification claim is made. Reviewer / approver / review_date: NOT RUN.

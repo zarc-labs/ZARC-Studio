@@ -113,9 +113,34 @@ function importersOf(target){
  }
  return [...new Set(found)];
 }
+test('a wired studio module records its reachability and its importer',()=>{
+ // studio/scenario-editor.mjs was DEAD at 04b27c34 and is now LIVE: the recorded
+ // outstanding work was the app.mjs integration pass, which studio/virtual-simulation.mjs
+ // performed. The assertion is strengthened, not removed — a module with a production
+ // importer must name it, and the register citations stay required.
+ const path='studio/scenario-editor.mjs';
+ const importers=importersOf(path);
+ assert.ok(importers.includes('studio/virtual-simulation.mjs'),
+  `${path} must be reached through the composition surface; found ${JSON.stringify(importers)}`);
+ assert.equal(importers.length,1,
+  `${path} must have exactly one production importer, so its reachability stays single-sourced`);
+ assert.ok(read('desktop/main.mjs').includes("'scenario-editor'"),
+  `${path} must stay on the desktop static-asset allowlist`);
+ const header=read(path).split('\n',24).join('\n');
+ assert.match(header,/REACHABILITY/,`${path} must record its reachability in its own header`);
+ assert.match(header,/LIVE/,`${path} must state its measured reachability state`);
+ assert.match(header,/virtual-simulation\.mjs/,
+  `${path} must name its importer, so the header and the graph cannot diverge silently`);
+ assert.match(header,/reuse-catalog\.json/,
+  `${path} must cite the existing machine-readable register rather than start a parallel list`);
+ assert.match(header,/module-graph-dead-code-disposition/,`${path} must cite the recorded disposition`);
+ assert.match(header,/SUPERSEDED CLAIM/,
+  `${path} must retain the superseded DEAD record rather than delete it (append-only evidence)`);
+});
+
 test('studio modules without a production importer record their reachability',()=>{
  const routes=read('desktop/main.mjs');
- for(const [path,served] of [['studio/scenario-editor.mjs',false],['studio/demo-cockpit-views.mjs',true]]){
+ for(const [path,served] of [['studio/demo-cockpit-views.mjs',true]]){
   const route=path.split('/').pop().replace(/\.mjs$/,'');
   assert.deepEqual(importersOf(path),[],
    `${path} gained a production importer; re-measure its REACHABILITY header before this may pass`);
