@@ -1320,3 +1320,322 @@ export function createBlobStore({maxBlobs=pipelineLimits.registryAssets,maxBlobB
  }
  return Object.freeze({put,get,remove,diff,duplicates,stats,count:()=>assets.size,blobCount:()=>blobs.size});
 }
+
+// ---------------------------------------------------------------- point-cloud processing
+// S40-10 completion: denoising, rigid registration and bounded lossy compression over the
+// parsed point shape produced by parseLas/parsePcd/parsePly ({x,y,z,intensity?,red?..}).
+// Pure deterministic domain code like the rest of this module: no Node built-ins, no random
+// source. Denoising is statistical outlier removal over k-nearest distances; registration is
+// point-to-point ICP with a Horn-quaternion rigid fit (Jacobi eigen-decomposition of the 4x4
+// correspondence matrix); compression is a declared-tolerance bbox quantisation codec with a
+// lossless round-trip decompressor. None of these claim scanned-data fidelity.
+export const POINT_CLOUD_LIMITS=Object.freeze({
+ maxPoints:pipelineLimits.plyVertices,
+ denoiseK:[1,64],denoiseSigma:[0,10],denoiseRadius:[1e-6,1e6],
+ icpIterations:[1,64],icpTolerance:[1e-12,10],icpCorrespondenceDistance:[1e-6,1e6],
+ quantisationBits:[4,16],
+});
+const pcPoint=p=>{need(p&&typeof p==='object'&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z),'Point cloud entries must carry finite x/y/z');};
+const pcCloud=points=>{
+ need(Array.isArray(points)&&points.length>0&&points.length<=POINT_CLOUD_LIMITS.maxPoints,'Point cloud is outside the admitted budget');
+ for(const p of points)pcPoint(p);
+ return points;};
+
+/**
+ * Statistical outlier removal (deterministic): a uniform grid narrows candidate
+ * neighbours; each point's mean distance to its k nearest neighbours is compared
+ * against the global mean + sigma * standard deviation; points above the threshold
+ * are removed. The grid only bounds the candidate search — distances are exact.
+ * Returns the kept points (identity preserved), the removal accounting and the
+ * declared threshold. Never a scanning or sensor-fusion claim.
+ */
+export function denoisePointCloud({points,k=8,sigma=2,radius=null}={}){
+ pcCloud(points);
+ need(Number.isSafeInteger(k)&&k>=POINT_CLOUD_LIMITS.denoiseK[0]&&k<=POINT_CLOUD_LIMITS.denoiseK[1],'Invalid neighbour count k');
+ finite(sigma,'denoise sigma');need(sigma>=POINT_CLOUD_LIMITS.denoiseSigma[0]&&sigma<=POINT_CLOUD_LIMITS.denoiseSigma[1],'Invalid denoise sigma');
+ const n=points.length;
+ need(n>=k+1,'Point cloud needs at least k+1 points for k-nearest denoising');
+ // Declared search radius: caller value, else the span-derived default (bbox diagonal).
+ const span=boundsOf(points.flatMap(p=>[p.x,p.y,p.z]));
+ const diagonal=Math.hypot(span.max[0]-span.min[0],span.max[1]-span.min[1],span.max[2]-span.min[2]);
+ const cellSize=radius==null?Math.max(diagonal/Math.cbrt(n),1e-9):finite(radius,'denoise radius');
+ need(cellSize>=POINT_CLOUD_LIMITS.denoiseRadius[0]&&cellSize<=POINT_CLOUD_LIMITS.denoiseRadius[1],'Invalid denoise radius');
+ const grid=new Map();
+ const cellOf=p=>[Math.floor((p.x-span.min[0])/cellSize),Math.floor((p.y-span.min[1])/cellSize),Math.floor((p.z-span.min[2])/cellSize)];
+ points.forEach((p,index)=>{const [cx,cy,cz]=cellOf(p);const key0=cx+','+cy+','+cz;if(!grid.has(key0))grid.set(key0,[]);grid.get(key0).push(index);});
+ const neighboursOf=index=>{
+  const p=points[index];const [cx,cy,cz]=cellOf(p);const found=[];
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
+   const bucket=grid.get((cx+dx)+','+(cy+dy)+','+(cz+dz));
+   if(!bucket)continue;
+   for(const other of bucket){if(other===index)continue;const q=points[other];found.push(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z));}
+  }
+  return found;};
+ const distances=new Array(n);
+ const isolated=[];
+ for(let i=0;i<n;i++){
+  const candidates=neighboursOf(i).sort((a,b)=>a-b);
+  const take=candidates.slice(0,k);
+  // An isolated point (empty 27-cell neighbourhood) carries no neighbour evidence:
+  // it is removed unconditionally instead of poisoning the global mean/stddev.
+  if(!take.length){isolated.push(i);distances[i]=Infinity;continue;}
+  distances[i]=take.reduce((a,b)=>a+b,0)/take.length;
+ }
+ const measured=distances.filter(Number.isFinite);
+ need(measured.length>0,'Point cloud has no measurable neighbours; widen the denoise radius');
+ const mean=measured.reduce((a,b)=>a+b,0)/measured.length;
+ const variance=measured.reduce((a,b)=>a+(b-mean)*(b-mean),0)/measured.length;
+ const std=Math.sqrt(variance);
+ const threshold=mean+sigma*std;
+ const kept=[],removedIndices=[...isolated];
+ for(let i=0;i<n;i++)if(!Number.isFinite(distances[i]))continue;else if(distances[i]>threshold)removedIndices.push(i);else kept.push(i);
+ removedIndices.sort((a,b)=>a-b);
+ return {format:'denoised',vertexCount:kept.length,removedCount:removedIndices.length,
+  points:kept.map(i=>({...points[i]})),removedIndices:Object.freeze(removedIndices),
+  k,meanDistance:mean,stdDeviation:std,threshold,cellSize,
+  basis:'statistical outlier removal over k-nearest neighbour distances; deterministic grid-narrowed search'};
+}
+
+/** Jacobi eigen-decomposition of a small symmetric matrix; returns eigenvalues and the
+ * eigenvector of the largest eigenvalue. Deterministic cyclic rotations, bounded sweeps.
+ * The eigenvectors are accumulated as the columns of the rotation product V (A' = J^T A J,
+ * V' = V J), never read off the converged diagonal. */
+function largestEigenVector(matrix,size){
+ const a=matrix.map(row=>row.slice());
+ const v=Array.from({length:size},(_,i)=>Array.from({length:size},(_,j)=>i===j?1:0));
+ const tolerance=1e-14;
+ for(let sweep=0;sweep<100;sweep++){
+  let off=0;
+  for(let i=0;i<size;i++)for(let j=i+1;j<size;j++)off+=a[i][j]*a[i][j];
+  if(off<=tolerance*tolerance*size*size)break;
+  for(let i=0;i<size;i++)for(let j=i+1;j<size;j++){
+   if(Math.abs(a[i][j])<=1e-18)continue;
+   const theta=(a[j][j]-a[i][i])/(2*a[i][j]);
+   const t=Math.sign(theta||1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+   const c=1/Math.sqrt(t*t+1),s=t*c;
+   for(let k=0;k<size;k++){
+    const aik=a[k][i],akj=a[k][j];
+    a[k][i]=c*aik-s*akj;a[k][j]=s*aik+c*akj;
+    const vik=v[k][i],vjk=v[k][j];
+    v[k][i]=c*vik-s*vjk;v[k][j]=s*vik+c*vjk;
+   }
+   for(let k=0;k<size;k++){
+    const aki=a[i][k],akj=a[j][k];
+    a[i][k]=c*aki-s*akj;a[j][k]=s*aki+c*akj;
+   }
+  }
+ }
+ let best=0;
+ for(let i=1;i<size;i++)if(a[i][i]>a[best][best])best=i;
+ const vector=[];
+ for(let i=0;i<size;i++)vector.push(v[i][best]);
+ return {eigenvalue:a[best][best],vector};
+}
+
+/** Horn quaternion rigid fit. Convention (pinned by the unit tests): the returned rotation
+ * maps the SECOND point set onto the FIRST (R * second + translation ≈ first), minimising
+ * the sum of squared residuals over the correspondence pairs; no scale, no non-rigid
+ * freedom. Exact least squares over the pairs via the Horn 4x4 correspondence matrix and
+ * its largest-eigenvalue unit eigenvector. */
+function hornRotation(firstSet,secondSet){
+ const n=firstSet.length;
+ const cP=[0,0,0],cQ=[0,0,0];
+ for(let i=0;i<n;i++)for(let axis=0;axis<3;axis++){cP[axis]+=firstSet[i][axis]/n;cQ[axis]+=secondSet[i][axis]/n;}
+ const S=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+ const sum=(axisP,axisQ)=>{let acc=0;for(let i=0;i<n;i++)acc+=(firstSet[i][axisP]-cP[axisP])*(secondSet[i][axisQ]-cQ[axisQ]);return acc;};
+ const sxx=sum(0,0),sxy=sum(0,1),sxz=sum(0,2),syx=sum(1,0),syy=sum(1,1),syz=sum(1,2),szx=sum(2,0),szy=sum(2,1),szz=sum(2,2);
+ S[0][0]=sxx+syy+szz;S[0][1]=szy-syz;S[0][2]=szx-sxz;S[0][3]=syx-sxy;
+ S[1][0]=szy-syz;S[1][1]=sxx-syy-szz;S[1][2]=sxy+syx;S[1][3]=sxz+szx;
+ S[2][0]=szx-sxz;S[2][1]=sxy+syx;S[2][2]=-sxx+syy-szz;S[2][3]=syz+szy;
+ S[3][0]=syx-sxy;S[3][1]=sxz+szx;S[3][2]=syz+szy;S[3][3]=-sxx-syy+szz;
+ const {vector}=largestEigenVector(S,4);
+ let [w,x,y,z]=vector;
+ if(w<0){w=-w;x=-x;y=-y;z=-z;}
+ const norm=Math.hypot(w,x,y,z);
+ need(norm>1e-12,'Degenerate correspondence fit');
+ w/=norm;x/=norm;y/=norm;z/=norm;
+ // Rotation matrix from the unit quaternion.
+ const rotation=[[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y)],
+  [2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],
+  [2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)]];
+ // With the R * second ≈ first convention the centroid anchor is cP - R * cQ.
+ const translation=[cP[0]-(rotation[0][0]*cQ[0]+rotation[0][1]*cQ[1]+rotation[0][2]*cQ[2]),
+  cP[1]-(rotation[1][0]*cQ[0]+rotation[1][1]*cQ[1]+rotation[1][2]*cQ[2]),
+  cP[2]-(rotation[2][0]*cQ[0]+rotation[2][1]*cQ[1]+rotation[2][2]*cQ[2])];
+ return {quaternion:[w,x,y,z],rotation,translation};
+}
+
+const applyRigid=(rotation,translation,p)=>[
+ rotation[0][0]*p.x+rotation[0][1]*p.y+rotation[0][2]*p.z+translation[0],
+ rotation[1][0]*p.x+rotation[1][1]*p.y+rotation[1][2]*p.z+translation[1],
+ rotation[2][0]*p.x+rotation[2][1]*p.y+rotation[2][2]*p.z+translation[2]];
+
+/**
+ * Point-to-point ICP registration of a source cloud onto a target cloud (S40-10).
+ * Correspondences are nearest-target-point searches over a uniform grid, bounded by
+ * the declared correspondence distance; each accepted round refits the rigid transform
+ * with the Horn quaternion above and composes it into the running transform. Iteration
+ * is bounded and convergence is declared from the step size. Deterministic: same inputs,
+ * same transform. No scan-pair provenance or sensor claim is made.
+ */
+export function registerPointClouds({source,target,maxIterations=32,tolerance=1e-9,correspondenceDistance=null}={}){
+ const src=pcCloud(source.map(p=>({x:p.x,y:p.y,z:p.z})));
+ const tgt=pcCloud(target);
+ need(Number.isSafeInteger(maxIterations)&&maxIterations>=POINT_CLOUD_LIMITS.icpIterations[0]&&maxIterations<=POINT_CLOUD_LIMITS.icpIterations[1],'Invalid ICP iteration budget');
+ finite(tolerance,'ICP tolerance');need(tolerance>=POINT_CLOUD_LIMITS.icpTolerance[0]&&tolerance<=POINT_CLOUD_LIMITS.icpTolerance[1],'Invalid ICP tolerance');
+ const spanT=boundsOf(tgt.flatMap(p=>[p.x,p.y,p.z]));
+ const spanS=boundsOf(src.flatMap(p=>[p.x,p.y,p.z]));
+ const span=[Math.min(spanS.min[0],spanT.min[0]),Math.min(spanS.min[1],spanT.min[1]),Math.min(spanS.min[2],spanT.min[2])];
+ const extent=[Math.max(spanS.max[0],spanT.max[0])-span[0],Math.max(spanS.max[1],spanT.max[1])-span[1],Math.max(spanS.max[2],spanT.max[2])-span[2]];
+ const diagonal=Math.hypot(...extent);
+ const distance=correspondenceDistance==null?diagonal/10:finite(correspondenceDistance,'correspondence distance');
+ need(distance>=POINT_CLOUD_LIMITS.icpCorrespondenceDistance[0]&&distance<=POINT_CLOUD_LIMITS.icpCorrespondenceDistance[1],'Invalid correspondence distance');
+ // Grid over the target for nearest-neighbour correspondence.
+ const cellSize=distance;
+ const grid=new Map();
+ tgt.forEach((p,index)=>{const key0=Math.floor((p.x-span[0])/cellSize)+','+Math.floor((p.y-span[1])/cellSize)+','+Math.floor((p.z-span[2])/cellSize);if(!grid.has(key0))grid.set(key0,[]);grid.get(key0).push(index);});
+ const nearest=p=>{
+  const cx=Math.floor((p.x-span[0])/cellSize),cy=Math.floor((p.y-span[1])/cellSize),cz=Math.floor((p.z-span[2])/cellSize);
+  let best=-1,bestDistance=Infinity;
+  // Search rings expand until the nearest found is provably within the ring or the budget ends.
+  for(let ring=1;ring<=3;ring++){
+   for(let dx=-ring;dx<=ring;dx++)for(let dy=-ring;dy<=ring;dy++)for(let dz=-ring;dz<=ring;dz++){
+    if(ring>1&&Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dz))!==ring)continue;
+    const bucket=grid.get((cx+dx)+','+(cy+dy)+','+(cz+dz));
+    if(!bucket)continue;
+    for(const index of bucket){const q=tgt[index];const d=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);if(d<bestDistance){bestDistance=d;best=index;}}
+   }
+   if(best>=0&&bestDistance<=ring*cellSize)break;
+  }
+  return best>=0&&bestDistance<=distance?{index:best,distance:bestDistance}:null;};
+ let rotation=[[1,0,0],[0,1,0],[0,0,1]],translation=[0,0,0];
+ let iterations=0,matchedLastRound=0,rms=Infinity,converged=false;
+ for(let iteration=0;iteration<maxIterations;iteration++){
+  iterations=iteration+1;
+  const pairs=[];
+  let matched=0;
+  const moved=src.map(p=>{const v=applyRigid(rotation,translation,p);return {x:v[0],y:v[1],z:v[2]};});
+  for(let i=0;i<moved.length;i++){
+   const hit=nearest(moved[i]);
+   if(!hit)continue;
+   matched++;
+   pairs.push([[moved[i].x,moved[i].y,moved[i].z],[tgt[hit.index].x,tgt[hit.index].y,tgt[hit.index].z]]);
+  }
+  matchedLastRound=matched;
+  need(pairs.length>=3,'ICP found fewer than three correspondences; the clouds do not overlap within the declared distance');
+  let squared=0;
+  for(const [p,q] of pairs)squared+=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;
+  rms=Math.sqrt(squared/pairs.length);
+  const fit=hornRotation(pairs.map(pair=>pair[1]),pairs.map(pair=>pair[0]));
+  // Compose the fresh fit into the running transform (fit acts on the moved points).
+  const next=fit.rotation.map((row,r)=>row.map((_,c)=>fit.rotation[r][0]*rotation[0][c]+fit.rotation[r][1]*rotation[1][c]+fit.rotation[r][2]*rotation[2][c]));
+  const nextTranslation=[
+   fit.translation[0]+fit.rotation[0][0]*translation[0]+fit.rotation[0][1]*translation[1]+fit.rotation[0][2]*translation[2],
+   fit.translation[1]+fit.rotation[1][0]*translation[0]+fit.rotation[1][1]*translation[1]+fit.rotation[1][2]*translation[2],
+   fit.translation[2]+fit.rotation[2][0]*translation[0]+fit.rotation[2][1]*translation[1]+fit.rotation[2][2]*translation[2]];
+  const step=Math.hypot(...nextTranslation.map((v,axis)=>v-translation[axis]));
+  // The rotation step is the INCREMENTAL fit's angle from identity, never the cumulative
+  // transform's total angle — the cumulative angle stays at the solved misalignment.
+  const angle=Math.acos(Math.min(1,Math.max(-1,(fit.rotation[0][0]+fit.rotation[1][1]+fit.rotation[2][2]-1)/2)));
+  rotation=next;translation=nextTranslation;
+  if(step<=tolerance&&angle<=tolerance){converged=true;break;}
+ }
+ const registered=src.map(p=>{const v=applyRigid(rotation,translation,p);return {x:v[0],y:v[1],z:v[2]};});
+ return {format:'icp-registered',vertexCount:registered.length,points:registered,matchedLastRound,
+  iterations,rmsResidual:rms,converged,
+  transform:Object.freeze({quaternion:hornQuaternionOf(rotation),translation:Object.freeze([...translation]),matrix:rotation.map(row=>Object.freeze(row.map(v=>v)))}),
+  basis:'point-to-point ICP with Horn-quaternion rigid fits over grid-bounded correspondences; deterministic planning model, no scan provenance claim'};
+}
+function hornQuaternionOf(rotation){
+ const trace=rotation[0][0]+rotation[1][1]+rotation[2][2];
+ if(trace>0){const s=Math.sqrt(trace+1)*2;return [0.25*s,(rotation[2][1]-rotation[1][2])/s,(rotation[0][2]-rotation[2][0])/s,(rotation[1][0]-rotation[0][1])/s];}
+ if(rotation[0][0]>rotation[1][1]&&rotation[0][0]>rotation[2][2]){const s=Math.sqrt(1+rotation[0][0]-rotation[1][1]-rotation[2][2])*2;return [(rotation[2][1]-rotation[1][2])/s,0.25*s,(rotation[0][1]+rotation[1][0])/s,(rotation[0][2]+rotation[2][0])/s];}
+ if(rotation[1][1]>rotation[2][2]){const s=Math.sqrt(1+rotation[1][1]-rotation[0][0]-rotation[2][2])*2;return [(rotation[0][2]-rotation[2][0])/s,(rotation[0][1]+rotation[1][0])/s,0.25*s,(rotation[1][2]+rotation[2][1])/s];}
+ const s=Math.sqrt(1+rotation[2][2]-rotation[0][0]-rotation[1][1])*2;return [(rotation[1][0]-rotation[0][1])/s,(rotation[0][2]+rotation[2][0])/s,(rotation[1][2]+rotation[2][1])/s,0.25*s];
+}
+
+// Lossy bbox quantisation codec ('ZPC1'): bounded bit depth per coordinate, float64 bbox
+// anchors, LSB-first bit packing, optional uint16 intensity channel. Decompression is the
+// exact inverse decode; the quantisation error bound is declared per axis and travels with
+// the result. Pure byte arithmetic — no external codec, no scan-data fidelity claim.
+const ZPC_MAGIC=[0x5a,0x50,0x43,0x31]; // 'ZPC1'
+const ZPC_HEADER_BYTES=59; // magic(4)+version(1)+bits(1)+intensity(1)+count(4)+min(3*8)+max(3*8)
+export function compressPointCloud({points,bits=12,includeIntensity=false}={}){
+ pcCloud(points);
+ need(Number.isSafeInteger(bits)&&bits>=POINT_CLOUD_LIMITS.quantisationBits[0]&&bits<=POINT_CLOUD_LIMITS.quantisationBits[1],'Invalid quantisation bit depth');
+ const n=points.length;
+ const span=boundsOf(points.flatMap(p=>[p.x,p.y,p.z]));
+ const extent=[span.max[0]-span.min[0],span.max[1]-span.min[1],span.max[2]-span.min[2]];
+ const levels=Math.pow(2,bits)-1;
+ const step=extent.map(e=>e>0?e/levels:0);
+ const packedBytes=Math.ceil(bits*3/8);
+ const totalBytes=ZPC_HEADER_BYTES+n*packedBytes+(includeIntensity?n*2:0);
+ need(totalBytes<=pipelineLimits.exportBytes,'Quantised cloud exceeds the export byte budget');
+ const out=new Uint8Array(totalBytes);
+ const view=new DataView(out.buffer);
+ ZPC_MAGIC.forEach((byte,index)=>{out[index]=byte;});
+ out[4]=1;out[5]=bits;out[6]=includeIntensity?1:0;
+ view.setUint32(7,n,true);
+ for(let axis=0;axis<3;axis++){view.setFloat64(11+axis*8,span.min[axis],true);view.setFloat64(35+axis*8,span.max[axis],true);}
+ // Bit writer: LSB-first across the whole stream, no per-point byte padding.
+ let bitCursor=ZPC_HEADER_BYTES*8;
+ const writeBits=(value,count)=>{
+  for(let i=0;i<count;i++){
+   const byte=bitCursor>>3,shift=bitCursor&7;
+   out[byte]|=(value>>>i&1)<<shift;
+   bitCursor++;
+  }};
+ for(const p of points){
+  for(let axis=0;axis<3;axis++){
+   const coordinate=axis===0?p.x:axis===1?p.y:p.z;
+   const code=step[axis]>0?Math.round((coordinate-span.min[axis])/step[axis]):0;
+   writeBits(Math.min(levels,Math.max(0,code)),bits);
+  }
+  if(includeIntensity){
+   // The intensity channel is byte-aligned: pad the bit cursor, then a uint16 LE.
+   while(bitCursor&7)bitCursor++;
+   const intensity=Number.isFinite(p.intensity)?Math.min(65535,Math.max(0,Math.round(p.intensity))):0;
+   view.setUint16(bitCursor>>3,intensity,true);
+   bitCursor+=16;
+  }
+ }
+ return {format:'zpc-1',byteLength:out.byteLength,vertexCount:n,bits,includeIntensity,bytes:out,
+  quantisationStep:Object.freeze([...step]),
+  maxErrorPerAxis:Object.freeze([...step]),
+  basis:'lossy bbox quantisation codec; declared error bound per axis, deterministic byte layout'};
+}
+
+export function decompressPointCloud(input){
+ need(input instanceof Uint8Array&&input.byteLength>=ZPC_HEADER_BYTES,'Compressed cloud must be raw bytes with the full ZPC1 header');
+ for(let i=0;i<4;i++)need(input[i]===ZPC_MAGIC[i],'Not a ZPC1 compressed cloud');
+ const version=input[4],bits=input[5],intensity=input[6];
+ need(version===1,'Unsupported ZPC1 version '+version);
+ need(bits>=POINT_CLOUD_LIMITS.quantisationBits[0]&&bits<=POINT_CLOUD_LIMITS.quantisationBits[1],'Invalid ZPC1 bit depth');
+ need(intensity===0||intensity===1,'Invalid ZPC1 intensity flag');
+ const view=new DataView(input.buffer,input.byteOffset,input.byteLength);
+ const count=view.getUint32(7,true);
+ need(count>0&&count<=POINT_CLOUD_LIMITS.maxPoints,'ZPC1 point count is outside the admitted budget');
+ const min=[view.getFloat64(11,true),view.getFloat64(19,true),view.getFloat64(27,true)];
+ const max=[view.getFloat64(35,true),view.getFloat64(43,true),view.getFloat64(51,true)];
+ need(min.every((v,axis)=>v<=max[axis]),'Inverted ZPC1 bounding box');
+ const levels=Math.pow(2,bits)-1;
+ const step=[0,1,2].map(axis=>max[axis]-min[axis]>0?(max[axis]-min[axis])/levels:0);
+ const packedBytes=Math.ceil(bits*3/8);
+ need(ZPC_HEADER_BYTES+count*packedBytes+(intensity?count*2:0)<=input.byteLength,'Truncated ZPC1 body');
+ const points=[];
+ let bitCursor=ZPC_HEADER_BYTES*8;
+ const readBits=cursorCount=>{let value=0;for(let i=0;i<cursorCount;i++){const at=bitCursor+i;value|=((input[at>>3]>>((at)&7)&1)<<i);}bitCursor+=cursorCount;return value;};
+ for(let i=0;i<count;i++){
+  const codes=[readBits(bits),readBits(bits),readBits(bits)];
+  const point={x:min[0]+codes[0]*step[0],y:min[1]+codes[1]*step[1],z:min[2]+codes[2]*step[2]};
+  if(intensity){
+   while(bitCursor&7)bitCursor++;
+   point.intensity=view.getUint16(bitCursor>>3,true);
+   bitCursor+=16;
+  }
+  points.push(point);
+ }
+ return {format:'zpc-1',vertexCount:count,points,
+  quantisationStep:Object.freeze([...step]),maxErrorPerAxis:Object.freeze([...step]),
+  basis:'exact inverse decode of the ZPC1 quantisation layout; error bound is the declared quantisation step'};
+}

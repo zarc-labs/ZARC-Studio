@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "b28d0a3ddbd4bf813a4ded22cd97662e600df7aa",
-  "generated": "2026-12-20",
-  "generatedFrom": "commit date of revision b28d0a3ddbd4bf813a4ded22cd97662e600df7aa; reproducible, not a build timestamp",
+  "revision": "c5d278a6e1112353503303d0c2f24220ae7fa423",
+  "generated": "2026-12-21",
+  "generatedFrom": "commit date of revision c5d278a6e1112353503303d0c2f24220ae7fa423; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -822,18 +822,23 @@
         "BASIS",
         "FEASIBILITY",
         "ISOLATION",
+        "MACSEC_LIMITS",
         "PROTOCOL_FEASIBILITY",
+        "PTP_LIMITS",
         "QOS_SCHEDULERS",
         "TRANSPORT_MODES",
         "TSN_LIMITS",
         "VLAN_LIMITS",
         "createLoopbackTransport",
+        "createMacsecSecy",
         "createTsnStreamGate",
         "createVirtualSwitch",
         "createVlanAwareSwitch",
         "decodeVlanTag",
         "encodeVlanTag",
         "feasibilitySummary",
+        "modelTimeTransfer",
+        "runMacsecKeyAgreement",
         "scheduleQos"
       ]
     },
@@ -1346,6 +1351,7 @@
     {
       "path": "lab/measurement-analysis.mjs",
       "exports": [
+        "TELEMETRY_VIEW_LIMITS",
         "calibrationGeometry",
         "calibrationTable",
         "compareCalibration",
@@ -1362,6 +1368,7 @@
         "measurementCursor",
         "measurementReport",
         "measurementSpectrum",
+        "multidimensionalTelemetryView",
         "validateCalibration"
       ]
     },
@@ -1594,6 +1601,7 @@
         "createVolumetricScattering",
         "registerHeightFogShaders",
         "registerProceduralSkyShaders",
+        "sampleSkyMultiScatter",
         "thinInstanceMatrices",
         "validateHeightFogConfiguration"
       ]
@@ -2243,6 +2251,7 @@
         "planInstancingBatches",
         "planResourceRelease",
         "planTextureStreaming",
+        "sampledUtilisation",
         "solveCellVisibility"
       ]
     },
@@ -2250,10 +2259,14 @@
       "path": "lab/w2-render-fog.mjs",
       "exports": [
         "FOG_SHADERS",
+        "VOLUMETRIC_LIMITS",
         "applySceneFogApproximation",
         "createHeightFogRig",
+        "henyeyGreensteinPhase",
+        "integrateVolumetricView",
         "planVolumetricFog",
-        "registerHeightFogShaders"
+        "registerHeightFogShaders",
+        "traceVolumetricRay"
       ]
     },
     {
@@ -2292,17 +2305,21 @@
       "path": "lab/w3-assets-pipeline.mjs",
       "exports": [
         "BLOB_LIMITS",
+        "POINT_CLOUD_LIMITS",
         "assignMaterial",
         "buildAssetMetadata",
         "buildCollisionProxy",
         "buildLod",
+        "compressPointCloud",
         "convertCoordinates",
         "convertUnits",
         "convexHull",
         "createAssetRegistry",
         "createBlobStore",
         "decimateMesh",
+        "decompressPointCloud",
         "deduplicateAssets",
+        "denoisePointCloud",
         "encodeGlb",
         "encodeGltf",
         "encodeObj",
@@ -2319,6 +2336,7 @@
         "readAnimationTracks",
         "registerAsset",
         "registerMaterial",
+        "registerPointClouds",
         "registerTexture",
         "renderThumbnailPNG",
         "setDependencies",
@@ -2571,7 +2589,10 @@
         "estimateOcclusion",
         "extractFrustum",
         "instanceBatches",
+        "lodMorphWeight",
+        "planMaterialLod",
         "projectedHeightPx",
+        "resolveHardwareScaling",
         "screenSpaceLodPlan",
         "selectLod",
         "solveCellVisibility"
@@ -3227,7 +3248,7 @@
     },
     {
       "path": "lab/comm-transports.mjs",
-      "sha256": "97293c4d18fba9df83c280a3fe2f8e35d9975b26c755f70f7f7baec308211db4"
+      "sha256": "05789af831c46eb7fb48cd6a818c3430e13b2a57782eb0fb2087753dc161311c"
     },
     {
       "path": "lab/comm-uds.mjs",
@@ -3387,7 +3408,7 @@
     },
     {
       "path": "lab/measurement-analysis.mjs",
-      "sha256": "63210c10f5206d5fd80c0b2d72d6c7afddb6a70eb07294688b691b8253f37885"
+      "sha256": "d2c426ce9a6db10f416d5e0f78728ac8f90d33019a55472a3165704658ada816"
     },
     {
       "path": "lab/measurement.mjs",
@@ -3443,7 +3464,7 @@
     },
     {
       "path": "lab/render-features.mjs",
-      "sha256": "17d2a5ef9358475e641e48b872bff8bb9c22fe486a6eec423f9670bbebf19580"
+      "sha256": "b2a523abf8466a24318f84fae3e5fa0c6dc2460ed94e13d642e2079b83536684"
     },
     {
       "path": "lab/retention-policy.mjs",
@@ -3667,11 +3688,11 @@
     },
     {
       "path": "lab/w2-perf-resources.mjs",
-      "sha256": "804070c98380d0a250d12dca2d389aa2904225342a47c64225a6c41100fac306"
+      "sha256": "a065d05e0c18087154eb0741e317fd2b578c55b8ab5cbd5b3e76914354c65367"
     },
     {
       "path": "lab/w2-render-fog.mjs",
-      "sha256": "e854443261ae84e9a0b629900ab12870ee3cc9ed3f1c93062b2f4916a5409aee"
+      "sha256": "0ea0b74ae083dcdb42e83e72555bdc5ce85192967535588405af8d7acce20169"
     },
     {
       "path": "lab/w2-render-material-families.mjs",
@@ -3687,7 +3708,7 @@
     },
     {
       "path": "lab/w3-assets-pipeline.mjs",
-      "sha256": "f535bc52c8e0331b7feadcd28efc4f7dee03781331e6a4a8d32eb343e593e8bc"
+      "sha256": "a90b303164c89fa21edd47ba3825f21b580528201906864ab4b0b25d5192e419"
     },
     {
       "path": "lab/w3-camera-cinematic-systems.mjs",
@@ -3747,7 +3768,7 @@
     },
     {
       "path": "lab/w3-perf-scene.mjs",
-      "sha256": "a0d3ca1c54530d128529064560611b496ab1fe8c678c93568028f5b876b6fc92"
+      "sha256": "b37a482ea8926ff51479fa08b49489404170059f80aa39152c63527bcb83ba56"
     },
     {
       "path": "lab/w3-perf-stream.mjs",
@@ -3783,7 +3804,7 @@
     },
     {
       "path": "lab/w3-test-model.mjs",
-      "sha256": "63e419ab6f34090e6a77df82b8b0352516b442841b8a2c7415bb7818e43c265d"
+      "sha256": "7927dba7673fdf738612920578eebf24e0ad3d3e63aeeab28d4262008db00c86"
     },
     {
       "path": "lab/w3-test-report.mjs",

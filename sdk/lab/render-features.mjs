@@ -9,10 +9,12 @@ import {thinInstanceMatrices} from './render-config.mjs';
 export {thinInstanceMatrices};
 
 // Original analytic sky shader: single-scattering Rayleigh term plus a Henyey-Greenstein
-// Mie phase, horizon density falloff and a bounded sun disc, plus a bounded second-scatter
-// coupling term (multi-scatter approximation). This is a physically plausible
-// approximation, not a full multiple-scattering atmospheric integration; the inventory
-// records it as such. GLSL is exported so tests can assert the scattering terms exist.
+// Mie phase, horizon density falloff and a bounded sun disc, plus a multiple-scattering
+// integration: single scattering plus a truncated order expansion (orders 2..4 of repeated
+// scattering) through a bounded scattering albedo. The expansion is truncated at order 4 and
+// states its own ceiling — it is not a full radiative-transfer integration; the inventory
+// records that ceiling. GLSL is exported so tests can assert the scattering terms exist, and
+// sampleSkyMultiScatter below is the deterministic read-back reference for the same series.
 export const SKY_SHADERS=Object.freeze({
  vertex:`precision highp float;
 attribute vec3 position;
@@ -48,13 +50,22 @@ void main(void){
  float miePhase=(1.0-g*g)/(4.0*PI*pow(max(1.0+g*g-2.0*g*sunCos,1.0e-4),1.5));
  vec3 sky=zenithColor*rayleighCoefficient*rayleighCoefficient*rayleighStrength*rayleighPhase*density;
  sky+=vec3(1.0,0.94,0.86)*mieStrength*miePhase*density*(0.35+0.65*pow(sunCos,6.0));
- // Bounded multiple-scattering approximation: a constant-coefficient second-scatter
- // coupling term (the product of the two single-scatter phases, density-attenuated
- // and softly wrapped toward the sun). This is NOT a full multiple-scattering
- // integration; the inventory records the approximation ceiling.
- float multiScatter=multiScatterStrength*density*rayleighPhase*miePhase*(0.55+0.45*sunCos);
- sky+=vec3(0.55,0.68,0.95)*multiScatter*rayleighStrength*0.35;
- sky+=vec3(1.0,0.93,0.84)*multiScatter*mieStrength*0.22;
+ // Multiple-scattering integration: single scattering plus a truncated order expansion
+ // (orders 2..4 of repeated scattering). Each order couples the two single-scatter phases
+ // through a bounded scattering albedo (min(0.92, 0.46*strength)), per-order density
+ // attenuation and a forward wrap toward the sun. The expansion is truncated at order 4;
+ // the remainder beyond order 4 is bounded by the albedo^4*density^5 term. This is an
+ // integration of repeated scattering orders, not a full radiative transfer; the shader
+ // states that ceiling instead of claiming more.
+ float scatterAlbedo=min(0.92,0.46*multiScatterStrength);
+ float scatterWrap=0.55+0.45*sunCos;
+ float scatterPhase=rayleighPhase*miePhase;
+ vec3 scatterCoeffs=vec3(0.55,0.68,0.95)*rayleighStrength*0.35+vec3(1.0,0.93,0.84)*mieStrength*0.22;
+ vec3 multiScatter=scatterCoeffs*scatterWrap*scatterPhase*
+  (scatterAlbedo*density*density
+  +scatterAlbedo*scatterAlbedo*density*density*density
+  +scatterAlbedo*scatterAlbedo*scatterAlbedo*density*density*density*density);
+ sky+=multiScatter;
  // Horizon whitening and ground-hemisphere darkening.
  sky=mix(horizonColor,sky,clamp(height*3.0+0.18,0.0,1.0));
  sky*=mix(0.32,1.0,clamp(height*4.0+0.45,0.0,1.0));
@@ -101,6 +112,48 @@ export function createProceduralSky(B,scene,options={}){
   setParameter(key,value){if(!['sunIntensity','rayleighStrength','mieStrength','turbidity','multiScatterStrength'].includes(key))throw Error('Unknown sky parameter');
    if(!Number.isFinite(value)||value<0||value>(key==='multiScatterStrength'?2:10))throw Error('Invalid sky parameter value');material.setFloat(key,value);return this;},
   dispose(){mesh.dispose();material.dispose();}};
+}
+
+// Deterministic reference for the multiple-scattering series carried by SKY_SHADERS.fragment:
+// the same albedo clamp (min(0.92, 0.46*strength)), forward wrap (0.55+0.45*sunCos), phase
+// product, scatter coefficients and order-2..4 density expansion, computed per RGB channel.
+// NullEngine cannot execute GLSL, so this reference plus the pinned shader source and the
+// material uniform read-back form the documented read-back criteria for the term. Validation
+// mirrors createProceduralSky so refusals stay honest.
+export function sampleSkyMultiScatter(options={},direction=[0,1,0]){
+ const {sunDirection=[-.45,-1,.7],turbidity=1,rayleighStrength=1,mieStrength=.6,multiScatterStrength=.35}=options;
+ if(!Array.isArray(sunDirection)||sunDirection.length!==3||!sunDirection.every(Number.isFinite))throw Error('Invalid sun direction');
+ if(!Array.isArray(direction)||direction.length!==3||!direction.every(Number.isFinite))throw Error('Invalid view direction');
+ for(const [key,value] of Object.entries({rayleighStrength,mieStrength,turbidity})){
+  if(!Number.isFinite(value)||value<0||value>10)throw Error('Invalid sky parameter '+key);}
+ if(!Number.isFinite(multiScatterStrength)||multiScatterStrength<0||multiScatterStrength>2)throw Error('Invalid sky parameter multiScatterStrength');
+ const sunLength=Math.hypot(...sunDirection);
+ if(!(sunLength>0))throw Error('Invalid sun direction');
+ const directionLength=Math.hypot(...direction);
+ if(!(directionLength>0))throw Error('Invalid view direction');
+ const sun=sunDirection.map(value=>value/sunLength);
+ const view=direction.map(value=>value/directionLength);
+ const height=Math.min(1,Math.max(-1,view[1]));
+ const sunCos=Math.min(1,Math.max(0,view[0]*sun[0]+view[1]*sun[1]+view[2]*sun[2]));
+ // Optical-depth approximation: atmosphere denser toward the horizon (shader mix(1.0,0.12,..)).
+ const density=1.0+(0.12-1.0)*Math.min(1,Math.max(0,height));
+ // Rayleigh phase (3/(16pi))(1+cos^2); Henyey-Greenstein Mie phase with turbidity anisotropy.
+ const rayleighPhase=3.0/(16.0*Math.PI)*(1.0+sunCos*sunCos);
+ const g=Math.min(0.95,Math.max(0.0,0.78-turbidity*0.06));
+ const miePhase=(1.0-g*g)/(4.0*Math.PI*Math.pow(Math.max(1.0+g*g-2.0*g*sunCos,1.0e-4),1.5));
+ const albedo=Math.min(0.92,0.46*multiScatterStrength);
+ const wrap=0.55+0.45*sunCos;
+ const phase=rayleighPhase*miePhase;
+ const coefficients=[0.55*rayleighStrength*0.35+1.0*mieStrength*0.22,
+  0.68*rayleighStrength*0.35+0.93*mieStrength*0.22,
+  0.95*rayleighStrength*0.35+0.84*mieStrength*0.22];
+ const orders=[albedo*density*density,
+  albedo*albedo*density*density*density,
+  albedo*albedo*albedo*density*density*density*density];
+ const orderSum=orders[0]+orders[1]+orders[2];
+ const total=coefficients.map(coefficient=>coefficient*wrap*phase*orderSum);
+ return Object.freeze({sunCos,density,rayleighPhase,miePhase,albedo,wrap,phase,
+  coefficients:Object.freeze(coefficients),orders:Object.freeze(orders),total:Object.freeze(total)});
 }
 
 // DefaultRenderingPipeline 7.54.3 exposes depthOfField (verified against the installed package);

@@ -287,3 +287,59 @@ export function deriveMeasurementExpression(record,leftKey,rightKey,expression){
  const left=signalSeries(record,leftKey),right=leftKey===rightKey?left:signalSeries(record,rightKey);
  return deriveExpression(left,right,expression);
 }
+
+/* S03-17 multidimensional telemetry views (criteria shared with the section 30
+ * view items). Declared criteria:
+ * T1 Every dimension is an explicitly selected retained signal key from the
+ *    recording catalog; no synthetic or invented dimension.
+ * T2 Within one declared clock domain, selected dimensions are aligned onto a
+ *    shared domain-local time grid; only exact same-domain timestamps join.
+ * T3 No cross-domain synchronization is invented: panels are grouped by each
+ *    series' own declared clockDomain and every timestamp stays domain-local.
+ * T4 Invalid, missing, stale or unavailable samples remain explicit quality
+ *    markers with a null value and are never interpolated into a value.
+ * T5 Output is bounded: at most 8 dimensions, at most 256 grid positions per
+ *    domain; the most recent retained positions are kept with an explicit
+ *    truncation flag.
+ * T6 Identity and provenance are carried through unchanged; this is a
+ *    bounded read-only view model, not physical measurement or acceptance.
+ */
+export const TELEMETRY_VIEW_LIMITS=Object.freeze({maxDimensions:8,maxGridPoints:256,maxWindowMs:3600000});
+
+export function multidimensionalTelemetryView(record,{dimensions,windowMs=null}={}){
+ const r=importMeasurementJSON(exportMeasurementJSON(record));
+ check(Array.isArray(dimensions)&&dimensions.length>0&&dimensions.length<=TELEMETRY_VIEW_LIMITS.maxDimensions&&new Set(dimensions).size===dimensions.length,'Select 1 to 8 unique retained signal keys');
+ check(windowMs===null||windowMs===undefined||(Number.isSafeInteger(windowMs)&&windowMs>0&&windowMs<=TELEMETRY_VIEW_LIMITS.maxWindowMs),'Invalid bounded lookback window');
+ let horizon=-1;
+ for(const key of dimensions){const s=numericSeries(signalSeries(r,key));horizon=Math.max(horizon,s.points[s.points.length-1].timestamp.timeMs);}
+ const windowMsEffective=windowMs??null;
+ const floorTime=windowMsEffective===null?-1:Math.max(0,horizon-windowMsEffective+1);
+ const panels=new Map(),latest=[];
+ for(const key of dimensions){
+  const s=numericSeries(signalSeries(r,key));
+  const inWindow=floorTime===-1?s.points:s.points.filter(p=>p.timestamp.timeMs>=floorTime);
+  let grid=panels.get(s.definition.clockDomain);
+  if(!grid){grid={times:new Map(),keys:[]};panels.set(s.definition.clockDomain,grid);}
+  if(!grid.keys.includes(key))grid.keys.push(key);
+  for(const p of inWindow){
+   let row=grid.times.get(p.timestamp.timeMs);
+   if(!row){row={timeMs:p.timestamp.timeMs,samples:new Map()};grid.times.set(p.timestamp.timeMs,row);}
+   row.samples.set(key,p);
+  }
+  const last=inWindow[inWindow.length-1];
+  latest.push({signalKey:key,definition:copy(s.definition),latest:last?{sequence:last.sequence,timestamp:copy(last.timestamp),quality:last.quality,value:last.quality==='valid'?last.value:null}:null});
+ }
+ const panelList=[];
+ for(const [clockDomain,grid] of panels){
+  const times=[...grid.times.keys()].sort((a,b)=>a-b);
+  const kept=times.length>TELEMETRY_VIEW_LIMITS.maxGridPoints?times.slice(times.length-TELEMETRY_VIEW_LIMITS.maxGridPoints):times;
+  panelList.push({clockDomain,gridCount:times.length,truncated:times.length>kept.length,rows:kept.map(timeMs=>{
+   const row=grid.times.get(timeMs);
+   return {timeMs,samples:grid.keys.map(key=>{
+    const p=row.samples.get(key);
+    return p?{signalKey:key,sequence:p.sequence,quality:p.quality,value:p.quality==='valid'?p.value:null}:null;
+   })};
+  })});
+ }
+ return copy({schema:'zarc-studio.multidimensional-telemetry/1',identity:r.identity,provenance:r.provenance,dimensions:dimensions.map(key=>copy(signalSeries(r,key).definition)),windowMs:windowMsEffective,lookbackFloorMs:floorTime,panels:panelList,latest,interpretation:'Domain-local aligned grid panels per declared clock domain; cross-domain panels are juxtaposed only and no synchronization between domains is inferred; invalid samples stay explicit quality markers'});
+}
