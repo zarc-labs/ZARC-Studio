@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 487,
- "testCount": 3330,
+ "suiteCount": 489,
+ "testCount": 3354,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2261,6 +2261,44 @@
     "NOT RUN cells name absent binaries and PENDING cells name open PRs",
     "executed dimensions produce byte-reproducible artifacts across runs",
     "the campaign refuses unadmitted architectures and duplicates"
+   ]
+  },
+  {
+   "file": "tests/e2e/random-ee-architecture.test.mjs",
+   "bytes": 28082,
+   "sha256": "7f694dd46cff443fe49baacf47be2ca84596c89a7f16d9a4c9c8bacefdab6620",
+   "titles": [
+    "random E/E design seed ",
+    "random design seed ",
+    "every derived warning code in the vocabulary is reachable and correctly attributed",
+    "a random design session survives the architecture snapshot export/import round-trip",
+    "the snapshot schema refuses foreign or oversized payloads"
+   ]
+  },
+  {
+   "file": "tests/e2e/virtual-simulation-lab.test.mjs",
+   "bytes": 41398,
+   "sha256": "1b2667d3f3749479396bda8f288416480077a0ba1bba9682b8df8f2032b84a7e",
+   "titles": [
+    "UC1 seeded journey ${i}: author -> validate -> run -> verdict",
+    "UC1 a random document with randomization variance still replays identically",
+    "UC1b composition journey: an included child scenario merges under prefixed identifiers",
+    "UC1b composition refuses a child that merges signal references or collides identifiers",
+    "UC2 rejects: ${rejection.name}",
+    "UC3 editor panel journey: run, edit, validate, re-run, and refuse invalid input",
+    "UC3 fidelity panel journey: the model picker rebuilds controls and Evaluate admits or rejects",
+    "UC3 fault panel journey: validate, refuse a host target, and enforce isolated-fixture authorization",
+    "UC4 the catalog publishes five models with bounded limits and carried limitations",
+    "UC4 seeded fidelity journey: ${modelId}",
+    "UC4 published boundaries are admitted and anything beyond them is refused",
+    "UC5 every closed-inventory declaration is admitted in the virtual-simulation context",
+    "UC5 isolated-fixture requires independent authorization and stays confined",
+    "UC5 declarations outside the closed inventory or the published shape are refused",
+    "UC6 seeded co-simulation journeys: admitted ticks, drift accounting and lifecycle",
+    "UC6 declared offsets surface as drift under strict policy and are reported under the reported policy",
+    "UC6 co-simulation refuses invalid declarations, budgets and post-close ticks",
+    "UC6 convertTimebase applies declared integer-safe linear mappings only",
+    "UC7 seeded domain journeys: template -> project -> scenario recording -> recorder round-trip"
    ]
   },
   {
