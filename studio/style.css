@@ -148,3 +148,16 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 .notification-row[data-read=false]{font-weight:650}
 #cockpitConsoleList,#cockpitProblemsList,#cockpitTestsList,#cockpitNotificationsList{max-height:46vh;overflow:auto}
 @media(prefers-reduced-motion:reduce){.menubar *,.cockpit-dropdown *,.cockpit-context-menu *{animation:none!important;transition:none!important}}
+/* D-20 loading and empty states. No custom property is declared here: lab/design-tokens.css
+   is the single master token surface and tests/design-tokens.test.mjs fails the build on any
+   custom-property declaration outside it in a non-attribute-qualified selector. These rules
+   consume the existing tokens only. Provenance: DELEGATED_AGENT_DECISIONS_2026-12-21. */
+.busy-indicator{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.76rem;white-space:nowrap}
+.busy-indicator::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:studio-busy-spin .9s linear infinite}
+.empty-state{padding:14px 16px;border:1px dashed var(--line);border-radius:var(--ux-radius);background:var(--surface);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.empty-state-message{margin:0;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+.empty-state-action{align-self:flex-start}
+.empty-state[data-empty-state=failed]{border-style:solid;border-color:var(--danger)}
+.empty-state[data-empty-state=failed] .empty-state-message{color:var(--danger)}
+@keyframes studio-busy-spin{to{transform:rotate(360deg)}}
+:root[data-motion=reduced] .busy-indicator::before{animation:none}

@@ -1616,6 +1616,18 @@
       "rationale": "W4-RENDER modern rendering kernels (mission §5) over W1-RENDER's honest gating: declarative, validated post-processing (bloom/DoF/CA/grain/sharpen/FXAA/probe-gated MSAA/ACES tone mapping), metallic-roughness PBR with probe/HDRI IBL and per-material capability matrix, PCF/PCSS shadow filtering with engine-demotion reporting and engine-gated cascaded shadow maps, and planar-mirror/reflection-probe/particle/projected-decal configurations. Every effect maps onto a Babylon.js 7.54.3 capability the admitted build actually exposes; effects it does not expose (pipeline motion blur, SMAA, TAA, wired SSR, MeshDecal) are refused with explicit engine-probe reasons and never reported operational. No pixel-quality, cinema-grade or photorealism claim is made."
     },
     {
+      "id": "w4-loading-states",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/w4-loading-states.mjs"
+      ],
+      "tests": [
+        "tests/w4-loading-states.test.mjs"
+      ],
+      "rationale": "Reuse the D-20 loading and empty-state surface: a DOM-free, clock-free classifier that refuses to blame a filter unless the caller supplies a pre-filter total exceeding the visible count, treats a populated region as never empty whatever phase the host reports, and treats only a load failure as an error; plus a busy monitor that counts outstanding operations and announces only past a threshold, so the shell's guarded handlers cannot flash a status line on every click. It holds no prose (every string comes from the caller's catalog), declares no CSS custom property (lab/design-tokens.css stays the single master token surface), reads no wall clock, storage or network, and measures no progress: it reports elapsed milliseconds and nothing else. The module is one file because architecture/boundaries.json classifies lab/ by explicit path while studio/ is a glob, and that manifest is an owner-only surface this wave does not edit."
+    },
+    {
       "id": "w2-render-features",
       "decision": "reuse",
       "layer": "domain",
