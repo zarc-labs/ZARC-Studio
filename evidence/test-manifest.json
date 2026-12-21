@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 479,
- "testCount": 3232,
+ "suiteCount": 480,
+ "testCount": 3236,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1248,6 +1248,17 @@
     "linearAffineProvider is a valid SimulationEngine provider and refuses divergence",
     "linearAffineProvider validates step inputs before advancing",
     "the subset honours its published term and state bounds"
+   ]
+  },
+  {
+   "file": "tests/de-multidimensional-telemetry.test.mjs",
+   "bytes": 6642,
+   "sha256": "81362be5f1b120fe0291be2f6fadb8eeb8ff7bbd920aa2d734e1a8097de14119",
+   "titles": [
+    "T1/T2/T3 group declared dimensions into domain-local aligned grid panels",
+    "T4 invalid samples stay explicit quality markers and are never interpolated",
+    "T5 bounded lookback window and grid truncation flags",
+    "T1/T6 refusals and identity/provenance preservation, deterministic output"
    ]
   },
   {

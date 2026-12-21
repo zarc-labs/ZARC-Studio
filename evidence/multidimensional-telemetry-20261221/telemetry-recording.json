@@ -1,0 +1,565 @@
+{
+  "schema": "zarc-studio.measurement-recording/1",
+  "identity": {
+    "version": 1,
+    "workspaceId": "workspace",
+    "projectId": "project",
+    "sessionGeneration": 1,
+    "sessionId": "s03-17-demo",
+    "providerId": "synthetic-fixture",
+    "mode": "synthetic"
+  },
+  "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Synthetic demonstration fixture; no native execution and no physical measurement claim"
+  },
+  "catalog": [
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "speed",
+      "sourceId": "ecu-engine",
+      "clockDomain": "simulation",
+      "type": "number",
+      "unit": "m/s",
+      "min": 0,
+      "max": 200,
+      "staleAfterMs": 50
+    },
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "torque",
+      "sourceId": "ecu-engine",
+      "clockDomain": "simulation",
+      "type": "number",
+      "unit": "Nm",
+      "min": 0,
+      "max": 400,
+      "staleAfterMs": 50
+    },
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "coolant",
+      "sourceId": "ecu-coolant",
+      "clockDomain": "logical",
+      "type": "number",
+      "unit": "K",
+      "min": 200,
+      "max": 400,
+      "staleAfterMs": null
+    }
+  ],
+  "capacity": 64,
+  "dropped": 0,
+  "droppedSignals": 0,
+  "events": [
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 0,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 0
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 10
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 1,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 0
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 5
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 2,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 10
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 20
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 3,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 10
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 6
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 4,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 20
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 30
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 5,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 20
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 7
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 6,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 30
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 40
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 7,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 30
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 8
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 8,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 40
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 50
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 9,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 40
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 9
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 10,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 50
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 60
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 11,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 50
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 10
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 12,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 60
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 70
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 13,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 60
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 11
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 14,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 70
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 80
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 15,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 70
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+        "quality": "valid",
+        "value": 12
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 16,
+      "timestamp": {
+        "clockDomain": "simulation",
+        "timeMs": 80
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+        "quality": "invalid",
+        "value": null
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 17,
+      "timestamp": {
+        "clockDomain": "logical",
+        "timeMs": 100
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+        "quality": "valid",
+        "value": 300
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 18,
+      "timestamp": {
+        "clockDomain": "logical",
+        "timeMs": 125
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+        "quality": "valid",
+        "value": 301
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 19,
+      "timestamp": {
+        "clockDomain": "logical",
+        "timeMs": 150
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+        "quality": "valid",
+        "value": 302
+      }
+    },
+    {
+      "version": 1,
+      "identity": {
+        "version": 1,
+        "workspaceId": "workspace",
+        "projectId": "project",
+        "sessionGeneration": 1,
+        "sessionId": "s03-17-demo",
+        "providerId": "synthetic-fixture",
+        "mode": "synthetic"
+      },
+      "sequence": 20,
+      "timestamp": {
+        "clockDomain": "logical",
+        "timeMs": 175
+      },
+      "type": "signal",
+      "payload": {
+        "schema": "zarc-studio.measurement/1",
+        "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+        "quality": "valid",
+        "value": 303
+      }
+    }
+  ]
+}
