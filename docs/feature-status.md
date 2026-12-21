@@ -4,7 +4,7 @@ Labels: **Planned** means not implemented. **Prototype** means implemented and s
 
 | Capability | State |
 |---|---|
-| Controlled Studio register, generated publication | Prototype: 9 of 71 requirements carry internal evidence (requirements/trace.json: 6 INTERNAL TEST, 3 INTERNAL REVIEW; 62 NOT RUN); none accepted |
+| Controlled Studio register, generated publication | Prototype: 16 of 71 requirements carry internal evidence (requirements/trace.json: 13 INTERNAL TEST, 3 INTERNAL REVIEW; 55 NOT RUN); none accepted |
 | Declarative vendor namespaces, removal of definition package | Prototype: internal unit tests passed |
 | Fixed-step educational dynamics, virtual ECU preview/remove/restore | Prototype: internal unit tests passed |
 | Browser projected schematic, sliders, signal plots | Retired: superseded by the Babylon viewport candidate below |

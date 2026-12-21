@@ -139,13 +139,13 @@ Every Studio requirement appears once. A requirement without a feature is planne
 | STU-EXT-006 | DRAFT | STU-FEAT-022 | tests/extension-lifecycle.test.mjs |
 | STU-EXT-007 | DRAFT | STU-FEAT-023 | tests/package-discovery.test.mjs |
 | STU-EXT-008 | DRAFT | STU-FEAT-024 | tests/extension-sdk-v1.test.mjs |
-| STU-SIM-001 | DRAFT | STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
-| STU-SIM-002 | DRAFT | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
-| STU-SIM-003 | DRAFT | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
-| STU-SIM-004 | DRAFT | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
-| STU-SIM-005 | DRAFT | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
-| STU-SIM-006 | DRAFT | STU-FEAT-039 | tests/environment-models.test.mjs |
-| STU-SIM-007 | DRAFT | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
+| STU-SIM-001 | TESTED | STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIM-002 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIM-003 | TESTED | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
+| STU-SIM-004 | TESTED | STU-FEAT-006, STU-FEAT-017 | tests/lab.test.mjs, tests/measurement.test.mjs, tests/si-motion.test.mjs, tests/simulation-engine.test.mjs, tools/replay-browser-smoke.mjs |
+| STU-SIM-005 | TESTED | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
+| STU-SIM-006 | TESTED | STU-FEAT-039 | tests/environment-models.test.mjs |
+| STU-SIM-007 | TESTED | STU-FEAT-038 | tests/simulation-fidelity.test.mjs |
 | STU-SDV-001 | DRAFT | STU-FEAT-012 | tests/contracts.test.mjs |
 | STU-SDV-002 | DRAFT | STU-FEAT-014 | tests/cli.test.mjs, tests/desktop-workspace-layout.test.mjs, tests/native-development.test.mjs |
 | STU-SDV-003 | TESTED | STU-FEAT-020 | tests/evidence.test.mjs, tests/lab.test.mjs |
