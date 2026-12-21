@@ -1,0 +1,331 @@
+{
+  "schema": "zarc-studio.bridge-native-execution/1",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "recorded": "2026-12-21",
+  "title": "runtime/bridge.py native-service execution on WSL2 Ubuntu — upgraded evidence for mission legs S51-10, S53-05, S53-07, S53-08 and S53-11",
+  "honesty": {
+    "acceptance": "NOT RUN",
+    "physical_qualification": "NOT RUN",
+    "note": "Agent-executed measurement record authored by the SDV completion campaign lane sdv-studio-2b. Not an independent human review, not acceptance, and not physical, GPU or ECU qualification. The bridge's own retained records carry acceptance NOT RUN."
+  },
+  "host": {
+    "environment": "WSL2 Ubuntu on the campaign host (Windows 10), reached through wsl -d Ubuntu",
+    "kernel": "Linux Anna 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec 1 20:46:23 UTC 2025 x86_64 GNU/Linux",
+    "node": "v22.24.0 at /home/drisya/.local/bin/node",
+    "python3": "Python 3.14.4",
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "git": "git version 2.53.0",
+    "bubblewrap": "bubblewrap 0.11.1 (present; the native-service profile requires only a C toolchain — bwrap containment is used by the firmware profiles)",
+    "note": "Executed on this host's WSL2 Ubuntu, not on estate CI. runtime/bridge.py requires Linux process-group supervision; the Windows side of the same host records the fail-closed refusal (evidence/demo-c-live-20261218.json bridge block: platform win32, status NOT-RUN)."
+  },
+  "checkouts": {
+    "zarc": {
+      "path": "/home/drisya/zarc-c2542438 (WSL-native clone of the estate checkout at /mnt/c/workspace/ZARC)",
+      "revision": "c2542438900ef34bb1dad4ace671f68ad236e368",
+      "clean": true,
+      "note": "Cloned from the estate checkout at main; the estate checkout itself was never modified. The WSL-native clone keeps the bridge's git cleanliness checks off the slow 9P mount."
+    },
+    "studio": {
+      "path": "/home/drisya/bridge-studio-clean (WSL-native clone of ZARC-Studio at main)",
+      "revision": "2cb55b137729ce684b75c53cb85be717954790ef",
+      "clean": true,
+      "note": "Byte-identical to the lane worktree base (2cb55b13). Verified clean before the run, by the bridge twice during the run, and once more by the run script afterwards."
+    }
+  },
+  "commands": [
+    {
+      "order": 1,
+      "when": "2026-12-21 (earlier invocation the same day)",
+      "command": "python3 $HOME/bridge-studio-clean/runtime/bridge.py run --source /mnt/c/workspace/ZARC --commit c2542438900ef34bb1dad4ace671f68ad236e368 --profile native-service --output $HOME/bridge-output-native-service-20261221 --timeout 1800",
+      "exit_code": 0,
+      "note": "Direct invocation of the recorded native command. Artifacts retained at C:/Users/drisy/AppData/Local/Temp/bridge-artifacts-20261221 (session.json sha256 778104d11d5a42bb84fb1e5bfdb10503cab16a5004b543c55aec69d99cb2721f, provider.json sha256 794f8568a14503fb7ce229ca888e7d3a8a9a73865df1f10ef9ac4f44a8af93c4); not committed — the campaign-run artifacts below are the committed record."
+    },
+    {
+      "order": 2,
+      "when": "2026-12-21 00:13 UTC",
+      "cwd": "/home/drisya/bridge-studio-clean",
+      "command": "ZARC_SOURCE=$HOME/zarc-c2542438 ZARC_COMMIT=c2542438900ef34bb1dad4ace671f68ad236e368 node tools/demo-c-live.mjs --out $HOME/demo-c-bridge-report-20261221.json --transport bridge --runtime-out $HOME/bridge-demo-c-runtime-20261221 --zarc-root $HOME/zarc-c2542438",
+      "exit_code": 0,
+      "note": "Studio-side Demo C campaign over the admitted bridge transport (services/runtime-bridge-transport.mjs -> runtime/bridge.mjs -> runtime/bridge.py). This is the committed campaign report."
+    }
+  ],
+  "campaign_report": {
+    "committed_file": "evidence/demo-c-live-20261221.json",
+    "sha256": "cb271a90280c08869ccfe4d5be34fc7ab59756ad9c403a001210e13d885ac39d",
+    "schema": "zarc-studio.demo-c-live/1",
+    "overall": "PASS",
+    "evidence_class": "REAL-UPSTREAM",
+    "real_interop": true,
+    "native_upstream_execution": "EXECUTED VIA BRIDGE",
+    "bridge_block": {
+      "status": "AVAILABLE",
+      "platform": "linux",
+      "linux": true,
+      "zarc_source_set": true,
+      "zarc_commit_valid": true,
+      "command": "python runtime/bridge.py run --source <ZARC checkout> --commit <40-hex pin> --profile native-service --output <directory>",
+      "reason": null,
+      "evidence_class": "REAL-UPSTREAM",
+      "real_interop": true,
+      "execution": "EXECUTED"
+    },
+    "ledger": {
+      "digest": "85494fe01e1a60b11618d9b0450cc2430ef2615cb3facd58e7c3a5b8fbbc0011",
+      "entries": 32,
+      "chain": {
+        "valid": true,
+        "entries": 32,
+        "broken_at": null
+      }
+    },
+    "legs": "13 of 13 legs PASS; leg S53-08 records evidence_class REAL-UPSTREAM with real_interop true"
+  },
+  "native_build_output": {
+    "directory": "/home/drisya/bridge-demo-c-runtime-20261221 (WSL; created new by the bridge, mode 0700, outside both checkouts as the bridge requires)",
+    "files": [
+      "native-service (21200 bytes, ELF x86_64)",
+      "session.json (1598 bytes)",
+      "provider.json (1761 bytes)"
+    ],
+    "binary_sha256": "c1896bf4c30a00d4bbfae64d583bf9068d166e94404b84aa7359e4ccecd1e597",
+    "compiler": "x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "compiler_sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88",
+    "source_sha256": {
+      "core.h": "89abb77014dbd786a73047a50d8c842bd339786f587f4bf2c552405397faf74c",
+      "guest_lifecycle.c": "b975204d604ec3403cd9a1b712e31ff4c1a1c20f298706129d98b3a4dc4f49b9",
+      "guest_lifecycle.h": "8de0ccb30617c64a91b88c0ce26bad9b023c644551f4a1381bab031a164ff0b6",
+      "native_service.c": "c22df2de752f363b0c3896b55cc6f916d6c8d703a00cac646c10189b2c81cb9e",
+      "someip_service.c": "48c7dded57a63a793d1789ad733353290a736d2bb5e19f7ab7fb5f3b8a0652fa",
+      "someip_service.h": "e41b86b37ab2e481bcb92cf3131b04a4a7984ccc63722a19b362839ef4eccd4a"
+    },
+    "reproducibility": "The earlier direct invocation (commands[0]) produced a byte-identical native-service binary from the same sources and compiler (binary sha256 c1896bf4c30a00d4bbfae64d583bf9068d166e94404b84aa7359e4ccecd1e597 in both runs)."
+  },
+  "native_observation_channel": {
+    "session_state": "COMPLETED",
+    "profile": "native-service",
+    "source_revision": "c2542438900ef34bb1dad4ace671f68ad236e368",
+    "studio_revision": "2cb55b137729ce684b75c53cb85be717954790ef",
+    "provider_sha256": "91edd7a4e9aa13734c211e00c48c532876f6f0206c30d593537bcf47ff71b6e8",
+    "frames": [
+      {
+        "sequence": 0,
+        "controller_epoch": 1,
+        "guest_epoch": 1,
+        "session": true,
+        "snapshot": true,
+        "availability_mask": 11,
+        "service_available": true,
+        "restarts": 0,
+        "service_expiries": 0
+      },
+      {
+        "sequence": 1,
+        "controller_epoch": 1,
+        "guest_epoch": 2,
+        "session": false,
+        "snapshot": false,
+        "availability_mask": 11,
+        "service_available": false,
+        "restarts": 1,
+        "service_expiries": 1
+      },
+      {
+        "sequence": 2,
+        "controller_epoch": 1,
+        "guest_epoch": 2,
+        "session": true,
+        "snapshot": true,
+        "availability_mask": 11,
+        "service_available": true,
+        "restarts": 1,
+        "service_expiries": 1
+      }
+    ],
+    "host_batch_usage": {
+      "schema": "zarc-studio.native-batch-host-usage/1",
+      "scope": "LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION",
+      "clock": "HOST_MONOTONIC_NS",
+      "elapsed_ns": 817526,
+      "user_us": 628,
+      "system_us": 0,
+      "minor_faults": 64,
+      "major_faults": 0,
+      "voluntary_switches": 1,
+      "involuntary_switches": 0,
+      "acceptance": "NOT RUN"
+    },
+    "note": "Real frames and real Linux-reaped rusage counters (resource.getrusage(RUSAGE_CHILDREN)) for the single native invocation — not simulated. The earlier invocation recorded different live counters (elapsed_ns 1638590, user_us 654, voluntary_switches 4), as expected from measured variation."
+  },
+  "retained_artifacts": {
+    "session_json": {
+      "sha256": "f2b197c9555cc8d2bcc64bb61f0a6e00a6e27a5d936c3f86e02caa677fa500a2",
+      "bytes": 1598,
+      "trailing_newline": false
+    },
+    "provider_json": {
+      "sha256": "91edd7a4e9aa13734c211e00c48c532876f6f0206c30d593537bcf47ff71b6e8",
+      "bytes": 1761,
+      "trailing_newline": false
+    },
+    "native_service_binary": {
+      "sha256": "c1896bf4c30a00d4bbfae64d583bf9068d166e94404b84aa7359e4ccecd1e597",
+      "bytes": 21200,
+      "note": "Compiled artifact; the hash is recorded, the binary is not committed."
+    },
+    "run_log": {
+      "sha256": "b07a7a3d7091e2cbbd4340846789d6323723109da749036d33bc04ed569ae4cd",
+      "bytes": 1220,
+      "note": "WSL run log; its key content is reproduced in host, checkouts and commands above."
+    },
+    "host_facts": {
+      "sha256": "87a846dc1854fda632ebc67bb265d4d228c35882057402822ddab699e9759025",
+      "bytes": 356
+    },
+    "hygiene_note": "The bridge-written session.json and provider.json carry no trailing newline; the repository hygiene gate (tests/source-hygiene.test.mjs) forbids new tracked files without one, so the byte-exact files are not committed separately. Their content is reproduced below as parsed objects and their byte hashes recorded; the parsed reproduction preserves values and key order, the byte hashes are authoritative. The provider_sha256 recorded inside session.json equals the sha256 of the retained provider.json bytes, verified at recording time (chain intact)."
+  },
+  "session_artifact": {
+    "schema": "zarc-studio.runtime-session/1",
+    "state": "COMPLETED",
+    "profile": "native-service",
+    "origin": "fresh-native-core-scenario",
+    "source_revision": "c2542438900ef34bb1dad4ace671f68ad236e368",
+    "studio_revision": "2cb55b137729ce684b75c53cb85be717954790ef",
+    "health": "ok",
+    "health_scope": "session execution only; not physical health",
+    "provider_sha256": "91edd7a4e9aa13734c211e00c48c532876f6f0206c30d593537bcf47ff71b6e8",
+    "observations": {
+      "frames": [
+        {
+          "sequence": 0,
+          "controller_epoch": 1,
+          "guest_epoch": 1,
+          "session": true,
+          "snapshot": true,
+          "availability_mask": 11,
+          "service_available": true,
+          "restarts": 0,
+          "service_expiries": 0
+        },
+        {
+          "sequence": 1,
+          "controller_epoch": 1,
+          "guest_epoch": 2,
+          "session": false,
+          "snapshot": false,
+          "availability_mask": 11,
+          "service_available": false,
+          "restarts": 1,
+          "service_expiries": 1
+        },
+        {
+          "sequence": 2,
+          "controller_epoch": 1,
+          "guest_epoch": 2,
+          "session": true,
+          "snapshot": true,
+          "availability_mask": 11,
+          "service_available": true,
+          "restarts": 1,
+          "service_expiries": 1
+        }
+      ],
+      "host_batch_usage": {
+        "schema": "zarc-studio.native-batch-host-usage/1",
+        "scope": "LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION",
+        "clock": "HOST_MONOTONIC_NS",
+        "elapsed_ns": 817526,
+        "user_us": 628,
+        "system_us": 0,
+        "minor_faults": 64,
+        "major_faults": 0,
+        "voluntary_switches": 1,
+        "involuntary_switches": 0,
+        "acceptance": "NOT RUN"
+      },
+      "stimuli": [
+        "start controller and guest; offer and subscribe",
+        "restart guest; expire service offer",
+        "reopen session; reoffer service"
+      ],
+      "scope": "logical host/guest lifecycle and service discovery; no wire or physical ECU"
+    },
+    "acceptance": "NOT RUN"
+  },
+  "provider_artifact": {
+    "acceptance": "NOT RUN",
+    "binary_sha256": "c1896bf4c30a00d4bbfae64d583bf9068d166e94404b84aa7359e4ccecd1e597",
+    "compiler_sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88",
+    "compiler_version": "x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "frames": [
+      {
+        "availability_mask": 11,
+        "controller_epoch": 1,
+        "guest_epoch": 1,
+        "restarts": 0,
+        "sequence": 0,
+        "service_available": true,
+        "service_expiries": 0,
+        "session": true,
+        "snapshot": true
+      },
+      {
+        "availability_mask": 11,
+        "controller_epoch": 1,
+        "guest_epoch": 2,
+        "restarts": 1,
+        "sequence": 1,
+        "service_available": false,
+        "service_expiries": 1,
+        "session": false,
+        "snapshot": false
+      },
+      {
+        "availability_mask": 11,
+        "controller_epoch": 1,
+        "guest_epoch": 2,
+        "restarts": 1,
+        "sequence": 2,
+        "service_available": true,
+        "service_expiries": 1,
+        "session": true,
+        "snapshot": true
+      }
+    ],
+    "host_batch_usage": {
+      "acceptance": "NOT RUN",
+      "clock": "HOST_MONOTONIC_NS",
+      "elapsed_ns": 817526,
+      "involuntary_switches": 0,
+      "major_faults": 0,
+      "minor_faults": 64,
+      "schema": "zarc-studio.native-batch-host-usage/1",
+      "scope": "LINUX_REAPED_CHILDREN_DURING_SINGLE_NATIVE_INVOCATION",
+      "system_us": 0,
+      "user_us": 628,
+      "voluntary_switches": 1
+    },
+    "schema": "zarc-studio.native-service/1",
+    "source_sha256": {
+      "core.h": "89abb77014dbd786a73047a50d8c842bd339786f587f4bf2c552405397faf74c",
+      "guest_lifecycle.c": "b975204d604ec3403cd9a1b712e31ff4c1a1c20f298706129d98b3a4dc4f49b9",
+      "guest_lifecycle.h": "8de0ccb30617c64a91b88c0ce26bad9b023c644551f4a1381bab031a164ff0b6",
+      "native_service.c": "c22df2de752f363b0c3896b55cc6f916d6c8d703a00cac646c10189b2c81cb9e",
+      "someip_service.c": "48c7dded57a63a793d1789ad733353290a736d2bb5e19f7ab7fb5f3b8a0652fa",
+      "someip_service.h": "e41b86b37ab2e481bcb92cf3131b04a4a7984ccc63722a19b362839ef4eccd4a"
+    }
+  },
+  "mission_legs_upgraded": {
+    "S51-10": "Bridge executed on Linux with the ZARC commit pin: the committed campaign report bridge block records status AVAILABLE, platform linux, execution EXECUTED, real_interop true and evidence_class REAL-UPSTREAM. This upgrades the previous fixture-class record (evidence/demo-c-live-20261218.json bridge block: platform win32, status NOT-RUN, fail-closed reasons).",
+    "S53-05": "Native build output directory hashed and recorded: binary/compiler/source sha256 above, plus the deterministic session bundle hash and the hash-chained session ledger verified end to end in the campaign report.",
+    "S53-07": "Deployment traced over the admitted bridge transport: the RuntimeSession configuration record consumed by execute(), with native build and execution performed at start() through runtime/bridge.py (services/runtime-bridge-transport.mjs deploy/execute records).",
+    "S53-08": "Campaign leg S53-08 PASS at evidence_class REAL-UPSTREAM with real_interop true — executed the pinned upstream native-service profile and verified its retained provider evidence.",
+    "S53-11": "Runtime behaviour measured from the native runtime through the bridge observation channel: real frames and real host rusage counters (native_observation_channel above), replacing the previous SIMULATED-class session-contract counter record."
+  },
+  "limitations": [
+    "Executed on this host's WSL2 Ubuntu, not on estate CI; the Windows side of the same host still records the fail-closed bridge refusal and that refusal record is preserved unchanged.",
+    "ZARC Python peers (shared-memory mailbox, MDF reader) recorded NOT-RUN in the campaign report: spawnSync \"python\" ENOENT — this WSL image provides python3 but no \"python\" alias. The peers are outside the five legs' acceptance criteria and were not faked or worked around.",
+    "OAIF comm-surface consumption recorded SKIPPED-EXPLICIT: the sibling reader resolved ../../OAIF to /home/OAIF (absent) from the WSL clone depth. Not one of the five legs; the explicit skip record is preserved.",
+    "Acceptance stays NOT RUN everywhere; no physical, ECU or reference-hardware claim is made anywhere in this record.",
+    "The earlier direct invocation's artifacts are retained in operator temp and cited by hash; only the campaign-run artifacts are committed."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "zarc.studio-w6-startup/1",
+  "basis": "measured-in-this-environment",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "nodeVersion": "v26.13.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "totalMemoryBytes": 16876888064
+  },
+  "origin": "http://127.0.0.1:32328",
+  "repetitions": 3,
+  "timeoutGuardMs": 60000,
+  "interactiveReadyMs": {
+    "samples": [
+      927.1999999284744,
+      543.0999999046326,
+      501.89999997615814
+    ],
+    "medianMs": 543.0999999046326,
+    "maxMs": 927.1999999284744
+  },
+  "rendererReadyMs": {
+    "samples": [
+      1562.3999999761581,
+      1067.1999999284744,
+      1011.8000000715256
+    ],
+    "medianMs": 1067.1999999284744,
+    "maxMs": 1562.3999999761581
+  },
+  "runs": [
+    {
+      "navigation": {
+        "domContentLoadedMs": 966,
+        "loadEventMs": 1254.1999999284744,
+        "responseEndMs": 57.799999952316284
+      },
+      "rendererState": "WebGL2 · 2 FPS · 2 · software-minimum · authored reference geometry · low",
+      "pageErrors": [],
+      "externalRequests": []
+    },
+    {
+      "navigation": {
+        "domContentLoadedMs": 560.2999999523163,
+        "loadEventMs": 811.3999999761581,
+        "responseEndMs": 27.699999928474426
+      },
+      "rendererState": "WebGL2 · 2 FPS · 2 · software-minimum · authored reference geometry · low",
+      "pageErrors": [],
+      "externalRequests": []
+    },
+    {
+      "navigation": {
+        "domContentLoadedMs": 520.6000000238419,
+        "loadEventMs": 775.7000000476837,
+        "responseEndMs": 12.600000023841858
+      },
+      "rendererState": "WebGL2 · 2 FPS · 2 · software-minimum · authored reference geometry · low",
+      "pageErrors": [],
+      "externalRequests": []
+    }
+  ],
+  "caveat": "Browser-navigation-relative startup marks on this host under headless Chromium; renderer state may report software rasterization or fallback. Not reference-hardware, GPU or ECU qualification, and not a portable benchmark."
+}

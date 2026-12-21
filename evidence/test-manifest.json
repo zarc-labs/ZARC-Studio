@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 480,
- "testCount": 3237,
+ "suiteCount": 481,
+ "testCount": 3266,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -981,15 +981,18 @@
   },
   {
    "file": "tests/de-comm-ethernet.test.mjs",
-   "bytes": 5470,
-   "sha256": "53b24b2eb61d8a4bbaefa1c7f94e074e68ac9d66cfa624dcfdccd64ae5490156",
+   "bytes": 13613,
+   "sha256": "64c1fc6a43b0fe3ae5d8f442329d3c1c066fe5043e4527058ab4e5b499b5e507",
    "titles": [
     "802.1Q tag round-trips PCP and VID",
     "VLAN switch delivers within a VLAN and refuses cross-VLAN forwarding",
     "strict-priority QoS serves class 7 first and WDRR is deterministic",
     "TSN stream gating replays gate lists deterministically and reports deferrals",
     "feasibility registry reflects the bounded Ethernet and SD completion",
-    "the virtual learning switch forwards and floods deterministically incl. port 0"
+    "the virtual learning switch forwards and floods deterministically incl. port 0",
+    "MACsec key agreement is deterministic and refuses malformed declarations",
+    "MACsec SecY protects, unprotects and refuses replay or tampering",
+    "802.1AS two-way transfer arithmetic recovers offset and path delay"
    ]
   },
   {
@@ -1321,15 +1324,16 @@
   },
   {
    "file": "tests/de-perf-resources.test.mjs",
-   "bytes": 7773,
-   "sha256": "dd3c9690a8f907c721380a7d0123930fa5a09139d3e4c45baa9fae75657925bf",
+   "bytes": 10410,
+   "sha256": "5d68683004e4643207644fd6d1af067a071c397bc6a0c6632c389efd14ba398e",
    "titles": [
     "the GPU budget estimator is arithmetic over declared inputs and never qualifies hardware",
     "the release policy is deterministic and refuses unknown resource kinds",
     "the cell visibility solver is a declared-geometry segment estimate",
     "the instancing plan gates thin instances on the real caps probe",
     "the streaming plan bounds residency through the LRU window model",
-    "the GPU usage probe reports unavailability headlessly and counters only where exposed"
+    "the GPU usage probe reports unavailability headlessly and counters only where exposed",
+    "sample-backed utilisation stays null without samples and computes from timer samples"
    ]
   },
   {
@@ -1452,13 +1456,17 @@
   },
   {
    "file": "tests/de-render-wiring.test.mjs",
-   "bytes": 6912,
-   "sha256": "5a66a923911f19d55825de278a5d6066673cb7c89524d6bec8573a76ba6c0289",
+   "bytes": 14227,
+   "sha256": "f7a780842246e521ec10af2cb4e431d9ec5fe59ad5c98f55a82defdc596ab609",
    "titles": [
     "stats carry the simulated GPU budget model, release plan and usage probe",
     "motion blur and SSR toggles refuse honestly on a non-WebGL2 runtime",
     "volumetric fog and parallax report real state under software-minimum",
-    "ultra configuration falls back on WebGL1 and keeps every ceiling honest"
+    "ultra configuration falls back on WebGL1 and keeps every ceiling honest",
+    "the renderer derives its hardware scaling from a bounded device pixel ratio",
+    "cell visibility culling wires into the live viewport and stays honest by default",
+    "authored material roles consume the S05-34 material family profiles",
+    "asset import reports the bounded texture-streaming reference plan"
    ]
   },
   {
@@ -5328,13 +5336,15 @@
   },
   {
    "file": "tests/w2-render-fog.test.mjs",
-   "bytes": 3764,
-   "sha256": "1cd6ea8ee596854c021fab2f8f96c711b5e1998b296f3bec0912bede7ece1f2a",
+   "bytes": 7566,
+   "sha256": "48d7b0bc437eb4e38c9ba085b0c38ade3fcf792ad2b91e885a75e3c621cf8308",
    "titles": [
     "fog plan validation refuses out-of-range coefficients",
     "height-fog GLSL carries the density integral, height falloff and bounded noise",
     "scene-fog approximation folds the height factor into an effective density",
-    "the fog rig reports its real construction state and never claims headless pixels"
+    "the fog rig reports its real construction state and never claims headless pixels",
+    "volumetric ray integration transmits, scatters and refuses bad descriptors",
+    "volumetric integration converges with samples and tracks altitude and phase"
    ]
   },
   {
@@ -5499,8 +5509,8 @@
   },
   {
    "file": "tests/w3-assets-pipeline.test.mjs",
-   "bytes": 29764,
-   "sha256": "af007dbf3a3a6be81991a4bab1f128210f286b5ed71e646194c4bd09fca9edfd",
+   "bytes": 35670,
+   "sha256": "f287e2dfc8f18d4f7329484adccc5bb4df4592571c9f8d76df221039bcc49379",
    "titles": [
     "OBJ import triangulates polygons, honours negative indices and splits materials",
     "OBJ round-trips through encode and re-import",
@@ -5532,7 +5542,13 @@
     "the blob store content-addresses identical blobs and groups duplicate identities",
     "blob removal physically releases the blob only when unreferenced",
     "blob diff reports prefix, suffix and changed bytes deterministically",
-    "blob store refusals fail closed on bad inputs and budgets"
+    "blob store refusals fail closed on bad inputs and budgets",
+    "statistical outlier denoising removes injected far points and keeps the cluster",
+    "denoising refuses degenerate clouds and invalid budgets",
+    "ICP registration recovers a known rigid transform and converges",
+    "ICP registration refuses non-overlapping clouds and invalid budgets",
+    "ZPC1 compression round-trips within the declared quantisation step",
+    "ZPC1 decompression refuses malformed payloads fail-closed"
    ]
   },
   {
@@ -5875,6 +5891,23 @@
    ]
   },
   {
+   "file": "tests/w3-graphical-campaign.test.mjs",
+   "bytes": 11692,
+   "sha256": "009048613668cd3a05ac0241d96a987e3e4d6497f8e1fd881f8c749f3f3393b4",
+   "titles": [
+    "the graphical descriptor carries the published units under the graphical kind",
+    "graphical case generation is deterministic and cannot collide with the headless campaign",
+    "probePayload and classifyProbe map a validator observation to a closed outcome",
+    "the graphical campaign reproduces the headless result through an injected validator executor",
+    "the graphical campaign accounts honest failures and execution errors",
+    "the graphical report carries the not-qualified label and never claims qualification",
+    "the graphical campaign writes report, JSON and evidence to an output directory",
+    "a graphical executor that omits or duplicates observations is refused",
+    "the graphical campaign report is deterministic across runs",
+    "the headless campaign keeps its unit kind and measured basis"
+   ]
+  },
+  {
    "file": "tests/w3-interop-fmi.test.mjs",
    "bytes": 21341,
    "sha256": "34dff6d803c79037d8fdc60b221b2b687152995a0b749ed8c78edd9c39e1fcce",
@@ -5918,8 +5951,8 @@
   },
   {
    "file": "tests/w3-perf-scene.test.mjs",
-   "bytes": 10460,
-   "sha256": "5c229029c54be69a956ef03997af08ec15c1875cb7c8c0960d26dc56cbff7a5e",
+   "bytes": 16204,
+   "sha256": "2621f5ffa7133f1d1d018831742a17f3abb970d4f9256373894e08a5c92c5bd3",
    "titles": [
     "spatial index returns exact intersecting candidates and nothing else",
     "spatial index refuses malformed geometry and duplicates",
@@ -5930,7 +5963,10 @@
     "segment occlusion reports declared-occluder blocking, labelled as an estimate",
     "cell visibility flood-fills from the eye cell around declared occluders",
     "GPU memory budget estimator accounts declared resources and refuses over-budget scenes",
-    "screen-space LOD planning selects bands from the pinhole projection"
+    "screen-space LOD planning selects bands from the pinhole projection",
+    "continuous LOD morph weight crossfades toward the finer adjacent band",
+    "per-mesh material LOD sets resolve over the selected band and refuse gaps",
+    "resolveHardwareScaling divides quality scaling by a bounded device pixel ratio"
    ]
   },
   {
