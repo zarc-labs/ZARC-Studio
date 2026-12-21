@@ -2265,8 +2265,8 @@
   },
   {
    "file": "tests/e2e/random-ee-architecture.test.mjs",
-   "bytes": 28082,
-   "sha256": "7f694dd46cff443fe49baacf47be2ca84596c89a7f16d9a4c9c8bacefdab6620",
+   "bytes": 28083,
+   "sha256": "a4747e670e7091eb7c16cd303c412c6f799a17fc337fd0eeb83784eed30da93f",
    "titles": [
     "random E/E design seed ",
     "random design seed ",
@@ -2277,8 +2277,8 @@
   },
   {
    "file": "tests/e2e/virtual-simulation-lab.test.mjs",
-   "bytes": 41398,
-   "sha256": "1b2667d3f3749479396bda8f288416480077a0ba1bba9682b8df8f2032b84a7e",
+   "bytes": 41399,
+   "sha256": "a5e76b99efa942e6ccb9c18d8ac558dfb815ba037bdd9bd09725b91640a3112f",
    "titles": [
     "UC1 seeded journey ${i}: author -> validate -> run -> verdict",
     "UC1 a random document with randomization variance still replays identically",
