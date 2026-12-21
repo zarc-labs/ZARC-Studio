@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 477,
- "testCount": 3226,
+ "suiteCount": 478,
+ "testCount": 3228,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1467,6 +1467,15 @@
     "tag and metadata editing controls exist in the workspace markup",
     "every tag/metadata control is wired to a live handler in the scene editor",
     "tag and metadata operations validate, bound and round-trip through the scene model"
+   ]
+  },
+  {
+   "file": "tests/de-scene-manipulation-benchmark.test.mjs",
+   "bytes": 1697,
+   "sha256": "1ad7303fefcb49cbf9677c32d64fdc7559f0cb4dcbaa60892d92988c17524f8c",
+   "titles": [
+    "S03-13 benchmark: every declared criterion is met at the 256-entity limit",
+    "S03-13 benchmark: repeated runs keep the same operation-class structure"
    ]
   },
   {
