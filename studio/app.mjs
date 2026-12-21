@@ -35,6 +35,7 @@ import {mountVirtualWindow} from './virtual-window.mjs';
 import {workspacePreset} from './workspace-presets.mjs';
 import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} from './w2-ux-completion.mjs';
 import {mountCockpit} from './w3-ux-cockpit.mjs';
+import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
@@ -69,7 +70,25 @@ const button=(label,action)=>{const b=text('button',label);b.type='button';b.onc
 let cockpitBridge=null;
 let corpusDocumentPromise=null;
 const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;if(cockpitBridge)cockpitBridge.notify(value,level);};
-const guard=async fn=>{try{await fn();}catch(e){notify(e?.message??String(e),'error');}};
+// D-20: every guarded action is an outstanding operation. The monitor counts them and the
+// indicator only speaks once the oldest has been running past the announcement threshold, so
+// the trivial handlers below cannot flash a status line on every click. No percentage and no
+// completion claim is made anywhere: the shell knows how long it has waited and nothing else.
+const busyMonitor=createBusyMonitor({announceAfterMs:DEFAULT_ANNOUNCE_AFTER_MS,now:()=>Date.now()});
+let busyIndicator=null;
+const guard=async fn=>{const release=busyMonitor.begin();try{await fn();}catch(e){notify(e?.message??String(e),'error');}finally{release();}};
+function emptyStateCopy(){return{loading:t('emptyStateLoading'),'no-data':t('emptyStateNoData'),filtered:t('emptyStateFiltered'),failed:t('emptyStateFailed')};}
+function emptyStateBlock(kind,action=null){
+ const block=buildEmptyState({doc:document,kind,copy:emptyStateCopy(),action}).block;
+ // buildEmptyState renders a control only for a retryable kind, and a filtered state is not a
+ // retry, so a caller's recovery affordance would never appear. It is appended here instead.
+ if(kind==='filtered'&&action&&typeof action.label==='string'&&action.label.length&&typeof action.run==='function'){
+  const control=document.createElement('button');
+  control.type='button';control.className='empty-state-action';control.textContent=action.label;
+  control.onclick=()=>action.run();block.append(control);
+ }
+ return block;
+}
 // Scene editor (W1-SCENE): every edit routes through mutate(), so scene
 // changes are transactional, undoable, workspace-persisted and digest-bound.
 let sceneEditor=null;
@@ -77,7 +96,7 @@ sceneEditor=mountSceneEditor({getProject:()=>project,mutate,notify,getRenderer:(
 const json=value=>JSON.stringify(value,null,2);
 function download(name,data,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap();
-function table(root,headers,rows){
+function table(root,headers,rows,emptyContext){
  const previous=document.activeElement,restore=previous===root.firstElementChild&&previous?.classList.contains('table-wrap'),scroll=restore?[previous.scrollLeft,previous.scrollTop]:null,pagingFocus=root.contains(previous)?previous.matches('[data-table-previous]')?'[data-table-previous]':previous.matches('[data-table-next]')?'[data-table-next]':null:null;
  const oldVirtual=tableVirtualViews.get(root),eligible=rows.length>200&&rows.every(row=>row.every(value=>!(value instanceof Node)));
  if(!eligible)tableVirtualModes.delete(root);
@@ -100,7 +119,11 @@ function table(root,headers,rows){
   if(eligible)nav.append(button('Continuous scroll preview',()=>{tableVirtualModes.add(root);table(root,headers,rows);tableVirtualViews.get(root)?.viewport.focus({preventScroll:true});}));
  }
  if(restore){wrap.focus({preventScroll:true});wrap.scrollLeft=scroll[0];wrap.scrollTop=scroll[1];}else if(pagingFocus){const target=root.querySelector(pagingFocus);(target&&!target.disabled?target:wrap).focus({preventScroll:true});}
- if(!rows.length)root.append(text('p',i18n.t('noMatch'),'hint'));
+ // D-20: an empty result set used to append one bare hint paragraph below a header-only table
+ // skeleton, and always said "no matching records" whether or not anything had been filtered.
+ // The cause is now named: a caller that knows how many records existed before filtering may
+ // pass {total} and get the filtered verdict; every other caller gets an honest no-data state.
+ if(!rows.length){const kind=classifyEmptyState({visible:0,total:emptyContext?.total??null,phase:emptyContext?.phase??'ready'});root.append(emptyStateBlock(kind));}
 }
 function opts(id,rows){const s=$(id),old=s.value;const same=s.options.length===rows.length&&rows.every(([v,l],i)=>s.options[i].value===v&&s.options[i].text===l);if(!same){s.replaceChildren(...rows.map(([value,label])=>new Option(label,value)));if(rows.some(([v])=>v===old))s.value=old;}s.disabled=!rows.length;}
 const pages=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
@@ -565,7 +588,7 @@ for(const [id,delta] of [['softwareDependencyPrevious',-1],['softwareDependencyN
 function renderProject(){assistant?.refreshScope();w2ux?.refresh();const p=project.snapshot(),av=availability(p),e=p.ecus.find(x=>x.id===selected);if(!e)selected=p.ecus[0]?.id??null;const current=p.ecus.find(x=>x.id===selected);
  renderWorkspace();renderBreadcrumb();$('projectTitle').textContent=p.name;$('hudProject').textContent=p.name;$('hudSelection').textContent=current?.name??'No component selected';$('projectMeta').textContent=p.kind+' · '+p.architecture+' · synthetic configuration';$('dirtyState').textContent=dirty?'Configuration not exported':'Configuration retained or exported';renderSessionStateWarning();
  $('renameProject').value=p.name;$('projectJson').textContent=serializeProject(p);$('summary').replaceChildren(...Object.entries(project.compare()).map(([k,v])=>text('p',k+': '+v)));
- const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...p.ecus.filter(x=>componentMatches(p,x,q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
+ renderComponentList();
  $('selectedInfo').replaceChildren(...(current?[text('strong',current.name),text('p',current.id,'hint'),text('p',current.enabled?'Configured enabled':'Configured disabled'),...p.services.filter(s=>s.ecu===selected).map(s=>text('p',s.name+' · '+s.version+' · '+(av[s.id]?'available':'unavailable'),'hint'))]:[text('p','No component selected.')]));
  $('ecuForm').hidden=!current;$('ecuToggle').disabled=!current;$('isolateSelected').disabled=!current||!renderer;$('inspectSelectedHardware').disabled=!current;$('ecuToggle').textContent=current?.enabled?t('disableEcu'):t('restoreEcu');const impactText=current?.enabled?describeEcuImpact(project.preview(current.id)):'';if($('selectedImpact').textContent!==impactText)$('selectedImpact').textContent=impactText;
  opts('ecuReplacementType',replacementTypes(p).map(v=>[v.id,v.name+' · '+v.source]));$('ecuReplacementType').disabled=!current;$('ecuReplace').disabled=!current;
@@ -587,7 +610,18 @@ function componentMatches(p,x,q){
  const services=p.services.filter(s=>s.ecu===x.id).map(s=>s.name+' '+s.version+' '+s.signal+' '+s.unit).join(' ');
  return (x.name+' '+x.id+' '+x.cpu+' '+x.xyz.join(' ')+' '+(x.enabled?'enabled':'disabled')+' '+services).toLowerCase().includes(q);
 }
-$('componentSearch').oninput=()=>{const q=$('componentSearch').value.toLowerCase();$('componentList').replaceChildren(...project.snapshot().ecus.filter(x=>componentMatches(project.snapshot(),x,q)).map(x=>{const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));};
+function componentButton(x){const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}
+// D-20: the explorer used to call replaceChildren() with zero arguments when the search matched
+// nothing, which left #componentList completely blank with no explanation at all. The list now
+// always says what happened, and a filtered-out inventory offers to clear the filter.
+function renderComponentList(){
+ const p=project.snapshot(),q=$('componentSearch').value.toLowerCase(),visible=p.ecus.filter(x=>componentMatches(p,x,q)),list=$('componentList');
+ list.replaceChildren(...visible.map(componentButton));
+ if(visible.length)return;
+ const kind=classifyEmptyState({visible:0,total:p.ecus.length});
+ list.append(emptyStateBlock(kind,kind==='filtered'?{label:t('emptyStateClearFilter'),run:()=>{$('componentSearch').value='';renderComponentList();}}:null));
+}
+$('componentSearch').oninput=()=>renderComponentList();
 $('newProject').onclick=()=>$('newDialog').showModal();$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
 async function readFile(file,limit){if(!file||file.size>limit)throw Error('No file or file exceeds import limit.');return file.text();}
 function onFile(id,limit,handler){$(id).onchange=()=>{const file=$(id).files[0];$(id).value='';if(!file)return;const epoch=++fileEpoch;guard(async()=>{const data=await readFile(file,limit);if(epoch!==fileEpoch)return;await handler(data,file);});};}
@@ -1765,6 +1799,11 @@ w2ux=mountW2UxCompletion($,{
  seedAssets:[{kind:'reference-geometry',name:'Reference geometry ('+project.snapshot().kind+')',provenance:{source:'built-in reference library',classification:'REFERENCE_GEOMETRY',licenseVerified:false}}],
 });
 w2UnitPrefs=w2ux.unitPreferences();
+// D-20: one polite live region in the toolbar, hidden until the guard's oldest outstanding
+// operation crosses the announcement threshold. Attached here rather than at module scope so
+// the shell markup stays the single place that decides where shell-wide status is surfaced.
+busyIndicator=createBusyIndicator({doc:document,monitor:busyMonitor,label:t('busyWorking')});
+document.querySelector('.toolbar')?.append(busyIndicator.node);
 shellReady=true;if(visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();startNativeDock();
 let nativeDocumentCandidate=null;
 const nativeReview=$('nativeDocumentReview');

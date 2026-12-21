@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 482,
- "testCount": 3271,
+ "suiteCount": 483,
+ "testCount": 3294,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -6262,6 +6262,36 @@
     "engineering geometry helpers run against real mesh vertex data",
     "sensor coverage and trajectory helpers agree with engine vector math",
     "NullEngine has no pixel surface: every claim here is computed state"
+   ]
+  },
+  {
+   "file": "tests/w4-loading-states.test.mjs",
+   "bytes": 19466,
+   "sha256": "2f46ccfe01c106d93cbe961a0dd717742c14fe09fc09c7f4aa0c580f38bbfa11",
+   "titles": [
+    "a populated region is never an empty state, whatever phase the host reports",
+    "an empty region reports the phase it is actually in",
+    "the filtered verdict requires a supplied pre-filter total that exceeds the visible count",
+    "a contradictory total is refused rather than silently reconciled",
+    "every declared phase and kind is reachable and nothing outside them is",
+    "only a load failure is an error; the rest stay polite status",
+    "the monitor refuses to run without an injected clock",
+    "the monitor counts outstanding operations and reports the longest-running elapsed time",
+    "the announcement threshold suppresses short operations and admits long ones",
+    "an unlabelled operation is counted without inventing a label",
+    "a double release cannot drive the depth negative",
+    "run() releases its operation even when the task throws",
+    "subscribers observe every transition and can detach",
+    "buildEmptyState renders the kind, its copy and its role, and refuses a populated region",
+    "an action is offered only for a retryable state and only with a label and a handler",
+    "missing copy degrades to an empty message instead of a bracketed key placeholder",
+    "renderEmptyState replaces the region contents and clearEmptyState empties it",
+    "the busy indicator stays hidden until the threshold is crossed and hides again on release",
+    "the shell routes every guarded action through the busy monitor",
+    "the explorer empty state distinguishes an unfiltered inventory from a filtered-out one",
+    "the table empty state names its cause instead of always blaming a filter",
+    "the new states consume the shared token surface and declare no custom property",
+    "the loading and empty-state strings exist in all thirteen catalogs"
    ]
   },
   {
