@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 485,
- "testCount": 3309,
+ "suiteCount": 484,
+ "testCount": 3292,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4700,6 +4700,23 @@
    ]
   },
   {
+   "file": "tests/service-orchestration.test.mjs",
+   "bytes": 9982,
+   "sha256": "58c1143a91e62f7f6551fd761af7f4a3fd560c8f0da5f158fceec5b31a5e8e5b",
+   "titles": [
+    "the orchestration schema is versioned and labelled loopback-synthetic",
+    "campaign planning validates identity, target ECUs and update sequence",
+    "campaign authorization requires administrator role",
+    "orchestration steps validate type, target ECU and dependency ordering",
+    "campaign execution validates dependency ordering and completes steps",
+    "dependency order violation is refused",
+    "campaign rollback requires administrator role and resets step status",
+    "inventory reports campaign counts and states",
+    "refusals are recorded in the orchestration ledger",
+    "the orchestrator never claims real fleet deployment or safety qualification"
+   ]
+  },
+  {
    "file": "tests/si-motion.test.mjs",
    "bytes": 2878,
    "sha256": "661724c9203b29826e90d612c38e3872d2b6213726ee6c96abbab28211d28421",
@@ -4779,16 +4796,6 @@
     "STU-SIM-005 strict drift policy fails the run; reported policy keeps accounting; provider errors need reset",
     "STU-SIM-005 explicit timebase conversion is declared, exact and never inferred",
     "STU-SIM-007 failure injection is confined to virtual simulation or authorized isolated fixtures"
-   ]
-  },
-  {
-   "file": "tests/simulation-requirement-criteria.test.mjs",
-   "bytes": 13967,
-   "sha256": "e0edc8a73fae6fec438248594ffee43b7ccddcff0afde131d0577647348a7e69",
-   "titles": [
-    "STU-SIM-001 replaceable provider contract: reset, step, time ownership and fidelity metadata for two admitted providers",
-    "STU-SIM-002 reference dynamics match hand-computed analytic reference cases within the declared discretization",
-    "STU-SIM-004 scenario controls, replay and deterministic fixed-step execution repeat exactly"
    ]
   },
   {
@@ -4969,14 +4976,13 @@
   },
   {
    "file": "tests/surface-honesty.test.mjs",
-   "bytes": 9650,
-   "sha256": "56c30287bbef1cc72717d6f8b742f9c7481ca1aad0972f4b4b26a8fa945bd98d",
+   "bytes": 8020,
+   "sha256": "304c6955c657ecb9ebe02cb80f348a29044a8a8687d757cfb59341b0e8085c5c",
    "titles": [
     "the frozen HUD marker and the HUD speed read the same presentation latch",
     "the execution clock stays live while the display latch is frozen",
     "README states the measured number of integrated perspectives",
     "manifest.json declares itself a historical draft record",
-    "a wired studio module records its reachability and its importer",
     "studio modules without a production importer record their reachability"
    ]
   },
@@ -5244,24 +5250,6 @@
     "virtual ECU roles must match the selected board",
     "deployment plan stays NOT RUN and binds one fixed bridge profile",
     "existing fixture simulation remains unaffected by the new selection layer"
-   ]
-  },
-  {
-   "file": "tests/virtual-simulation.test.mjs",
-   "bytes": 10585,
-   "sha256": "3e06ebcc8e7c4d271d75874190c6ddeae299f4a5b021530f5c85b5653d30a268",
-   "titles": [
-    "the surface description is deterministic and carries the honesty labels",
-    "the inlined reference fixture is faithful to the committed example",
-    "mount builds the three sections and loads the fixture into the editor",
-    "the mounted run produces a simulated report carrying the engine honesty labels",
-    "the run is deterministic for the fixture seed",
-    "the panel Run button drives the same engine and updates the status",
-    "evaluateFidelity returns a bounded declarative result and refuses out-of-range inputs",
-    "validateFault confines the declaration and refuses a target outside the synthetic inventory",
-    "mount refuses a target or owner that is not DOM-like",
-    "the composition is wired into the shipped application graph",
-    "a UI status never reuses the estate formal acceptance vocabulary"
    ]
   },
   {
@@ -6294,36 +6282,6 @@
    ]
   },
   {
-   "file": "tests/w4-loading-states.test.mjs",
-   "bytes": 19467,
-   "sha256": "e809cce9ac1f4f5d20baf52a61e7c3dd93dc79acae98c9f76b0f3fc6d61c11ec",
-   "titles": [
-    "a populated region is never an empty state, whatever phase the host reports",
-    "an empty region reports the phase it is actually in",
-    "the filtered verdict requires a supplied pre-filter total that exceeds the visible count",
-    "a contradictory total is refused rather than silently reconciled",
-    "every declared phase and kind is reachable and nothing outside them is",
-    "only a load failure is an error; the rest stay polite status",
-    "the monitor refuses to run without an injected clock",
-    "the monitor counts outstanding operations and reports the longest-running elapsed time",
-    "the announcement threshold suppresses short operations and admits long ones",
-    "an unlabelled operation is counted without inventing a label",
-    "a double release cannot drive the depth negative",
-    "run() releases its operation even when the task throws",
-    "subscribers observe every transition and can detach",
-    "buildEmptyState renders the kind, its copy and its role, and refuses a populated region",
-    "an action is offered only for a retryable state and only with a label and a handler",
-    "missing copy degrades to an empty message instead of a bracketed key placeholder",
-    "renderEmptyState replaces the region contents and clearEmptyState empties it",
-    "the busy indicator stays hidden until the threshold is crossed and hides again on release",
-    "the shell routes every guarded action through the busy monitor",
-    "the explorer empty state distinguishes an unfiltered inventory from a filtered-out one",
-    "the table empty state names its cause instead of always blaming a filter",
-    "the new states consume the shared token surface and declare no custom property",
-    "the loading and empty-state strings exist in all thirteen catalogs"
-   ]
-  },
-  {
    "file": "tests/w4-render-effects.test.mjs",
    "bytes": 8522,
    "sha256": "714b844db167a2bb4cc983197dee9bd88ef0cd6cdb0d83c507aa343a56f25c1f",
@@ -6378,6 +6336,24 @@
     "surface descriptors cover the six surfaces with honest statuses and gates",
     "wiring plan carries validated configurations and refuses unavailable modes",
     "applySurfaceWiring maps configurations onto real Babylon objects with honest status"
+   ]
+  },
+  {
+   "file": "tests/wire-harness.test.mjs",
+   "bytes": 11732,
+   "sha256": "999cd0210e31c3ca34f15a64668c6239a0245beb2ec144193bed20bb2ba37033",
+   "titles": [
+    "the wire-harness schema is versioned and labelled virtual-synthetic",
+    "connector registration validates identity, type, pin count and label",
+    "pin assignment validates signal type and prevents duplicate assignment",
+    "bundle registration validates protection, topology and conductor count",
+    "conductor addition validates gauge, signal type, shielding and length",
+    "attachment points validate connector reference and position bounds",
+    "routing paths validate attachment references and waypoint bounds",
+    "inventory reports bundle, connector and routing path counts",
+    "bundle, connector and routing path accessors return declared records",
+    "refusals are recorded in the decision ledger",
+    "the model never claims physical authority or measured connectivity"
    ]
   },
   {
