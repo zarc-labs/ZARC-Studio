@@ -18,6 +18,7 @@ import {discoverExtensionsV1,EXTENSION_SDK_V1} from '../lab/extension-sdk-v1.mjs
 import {importP01Campaign,MAX_P01_CAMPAIGN_BYTES} from '../lab/measurement.mjs';
 import {webcrypto} from 'node:crypto';
 import {inspectDelivery,MAX_DELIVERY_BYTES} from './delivery-preview.mjs';
+import {listCommits,resolveRevision,materialiseRegister} from './project-history.mjs';
 import {t} from './cli-i18n.mjs';
 
 function createOptions(args) {
@@ -263,6 +264,21 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
         return readBoundedFile(new URL('../'+rel,import.meta.url),MAX_DELIVERY_BYTES,t('cliContractTooLarge'));
       };
       output(out,await inspectDelivery(bytes,{expectedFileSha256,expectedSourceSha256,readFile,crypto:webcrypto}));
+      return 0;
+    }
+    if(group==='history' && command==='log'){
+      expectArgs(rest,2,'history log DIRECTORY PATH');
+      output(out,listCommits(rest[0],rest[1]));
+      return 0;
+    }
+    if(group==='history' && command==='resolve'){
+      expectArgs(rest,2,'history resolve DIRECTORY REVISION');
+      output(out,resolveRevision(rest[0],rest[1]));
+      return 0;
+    }
+    if(group==='history' && command==='register'){
+      expectArgs(rest,3,'history register DIRECTORY NAME REVISION');
+      output(out,materialiseRegister(rest[0],rest[1],rest[2]));
       return 0;
     }
     if(group==='batch' && command==='run'){

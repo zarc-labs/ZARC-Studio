@@ -6,8 +6,8 @@
     "requirements/trace.json": "a4d366f9503d51a70ed6629f255bee53caec7381961098d1fa5e63d224c124fd",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
     "requirements/tasks.json": "97a4161b01095065fa5837ace06be792149548b8187857f3a00cccf578449207",
-    "requirements/evidence.json": "92a8635aa8f2bbf783c654aed05373a4a5569f65b8aa7c9c8859dbff7214b9ca",
-    "sdk/sdk-manifest.json": "6928044ad2981fb93cdccb1dc0e943ee681aaa6d34f310fabb320af5d770e36c"
+    "requirements/evidence.json": "3fb5ecc87bc9741ab0e5348882d92cc1ce115cbd1e4300ba3bf28dccc66d944a",
+    "sdk/sdk-manifest.json": "8d3ee8930454095a5f791dc911038345a75b323e9327b2a6cb75326aefdc29dc"
   },
   "ladder": [
     {

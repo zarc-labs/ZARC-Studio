@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 494,
- "testCount": 3419,
+ "suiteCount": 496,
+ "testCount": 3433,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3958,6 +3958,19 @@
    ]
   },
   {
+   "file": "tests/project-history.test.mjs",
+   "bytes": 4654,
+   "sha256": "2a00ded4841bf548498518c442670f2442692868304bc80bf1c619c748f077a3",
+   "titles": [
+    "a known revision materialises the exact register bytes with an honest reconstruction basis",
+    "an absent revision and an absent path are reported absent, never synthesised",
+    "list commits touching a path returns the git history for that path",
+    "a mutating git subcommand is refused before git is invoked",
+    "absurd revisions and escaping paths are refused",
+    "standalone CLI entry writes JSON and refuses a bad command without success output"
+   ]
+  },
+  {
    "file": "tests/project-migration.test.mjs",
    "bytes": 5468,
    "sha256": "a7faecc98a1558a291ebe4023f17a761eef5669208e351c4a4c3c944f30feb78",
@@ -4905,6 +4918,21 @@
     "project ECU role mapping and configurable initial conditions",
     "checkpoint restores exact RNG, active faults, peripheral and vehicle continuation transactionally",
     "unassigned ECU metadata cannot change simulation checkpoints or physics"
+   ]
+  },
+  {
+   "file": "tests/simulation-fault-application.test.mjs",
+   "bytes": 7939,
+   "sha256": "786358f9129cc8eb9279c071a8fc1aed9319489e7616fe8e5cae1eb0592ef4da",
+   "titles": [
+    "an admitted fault decision transforms into the confined engine step input",
+    "a validated fault changes live engine output",
+    "a refused fault never reaches the engine",
+    "confinement refusal still fails closed through the unchanged gate",
+    "the application-boundary guard refuses a forged target outside the closed fixture inventory",
+    "the application-boundary guard refuses host targets and non-admitted decisions",
+    "each injection is recorded append-only in the diagnostics history",
+    "the panel fault path applies the declared fault to a live engine and surfaces the effect"
    ]
   },
   {
