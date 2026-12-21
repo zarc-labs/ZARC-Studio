@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 480,
- "testCount": 3236,
+ "testCount": 3237,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1432,10 +1432,11 @@
   },
   {
    "file": "tests/de-render-sky.test.mjs",
-   "bytes": 4432,
-   "sha256": "4452d06227d8440cff682ce2ca1989d19e8ec0e2eca658fd31d76bdf107c512a",
+   "bytes": 7570,
+   "sha256": "252c530a91c488bb8fbac84f423e4a631817e72e7f4cb84da84b75a065a1a2d8",
    "titles": [
-    "sky shader carries the bounded multiple-scatter approximation term",
+    "sky shader carries the multiple-scattering order expansion",
+    "reference reads back the series bounds, order structure and monotonicity",
     "createProceduralSky validates and binds the multi-scatter parameter"
    ]
   },
