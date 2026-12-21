@@ -316,6 +316,7 @@
         "cli/project-git-status.mjs",
         "cli/project-paths.mjs",
         "cli/project-artifacts.mjs",
+        "cli/project-history.mjs",
         "cli/cli-i18n.mjs"
       ],
       "may_import": [

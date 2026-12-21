@@ -12,12 +12,12 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | studio | 34 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 22 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
-| cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
+| cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 493 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 495 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -285,7 +285,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/scene-editor.mjs` imports: lab/scene-model.mjs
 - `studio/scratch-recovery.mjs` imports: none
 - `studio/service-allocation.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
-- `studio/virtual-simulation.mjs` imports: lab/scenario-simulation.mjs, lab/simulation-fidelity.mjs, studio/scenario-editor.mjs
+- `studio/virtual-simulation.mjs` imports: lab/scenario-simulation.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs, studio/scenario-editor.mjs
 - `studio/virtual-window.mjs` imports: none
 - `studio/w2-ux-completion.mjs` imports: lab/w3-devws-virtual-ecu.mjs
 - `studio/w3-ux-cockpit.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
@@ -330,10 +330,11 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `cli/cli-i18n.mjs` imports: studio/i18n.mjs
 - `cli/collaboration.mjs` imports: cli/cli-i18n.mjs, services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `cli/delivery-preview.mjs` imports: cli/cli-i18n.mjs, contracts/contract-package.mjs, core/contracts.mjs
-- `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
+- `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, cli/project-history.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
 - `cli/project-artifacts.mjs` imports: cli/cli-i18n.mjs, services/collaboration-metadata.mjs
 - `cli/project-autosave.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
 - `cli/project-git-status.mjs` imports: cli/cli-i18n.mjs
+- `cli/project-history.mjs` imports: cli/cli-i18n.mjs
 - `cli/project-paths.mjs` imports: core/portable-project-paths.mjs
 - `cli/project-watch.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
 - `cli/workspace.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
@@ -799,6 +800,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/project-autosave.test.mjs` imports: cli/project-autosave.mjs, lab/project.mjs, services/storage.mjs
 - `tests/project-context.test.mjs` imports: core/project-context.mjs
 - `tests/project-git-status.test.mjs` imports: cli/project-git-status.mjs
+- `tests/project-history.test.mjs` imports: cli/project-history.mjs
 - `tests/project-migration.test.mjs` imports: lab/project.mjs, tools/project-migration.mjs
 - `tests/project-paths.test.mjs` imports: cli/project-paths.mjs, core/portable-project-paths.mjs
 - `tests/project-restart-recovery.test.mjs` imports: cli/project-autosave.mjs, core/portable-project-paths.mjs, lab/project.mjs, services/storage.mjs, tools/project-sharing-package.mjs
@@ -866,6 +868,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/simulation-adapters.test.mjs` imports: lab/simulation-adapters.mjs
 - `tests/simulation-checkpoint-boundary.test.mjs` imports: lab/simulation-engine.mjs
 - `tests/simulation-engine.test.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/virtual-hardware.mjs
+- `tests/simulation-fault-application.test.mjs` imports: diagnostics/history.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs, studio/virtual-simulation.mjs
 - `tests/simulation-fidelity.test.mjs` imports: lab/simulation-fidelity.mjs
 - `tests/simulation-requirement-criteria.test.mjs` imports: lab/domain.mjs, lab/si-motion.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs
 - `tests/simulation-result-admission.test.mjs` imports: lab/simulation-engine.mjs, lab/w3-data-platform.mjs
