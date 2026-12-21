@@ -6266,8 +6266,8 @@
   },
   {
    "file": "tests/w4-loading-states.test.mjs",
-   "bytes": 19466,
-   "sha256": "2f46ccfe01c106d93cbe961a0dd717742c14fe09fc09c7f4aa0c580f38bbfa11",
+   "bytes": 19467,
+   "sha256": "e809cce9ac1f4f5d20baf52a61e7c3dd93dc79acae98c9f76b0f3fc6d61c11ec",
    "titles": [
     "a populated region is never an empty state, whatever phase the host reports",
     "an empty region reports the phase it is actually in",
