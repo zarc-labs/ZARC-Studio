@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 491,
- "testCount": 3397,
+ "testCount": 3400,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -241,17 +241,19 @@
   },
   {
    "file": "tests/assistant-engineering.test.mjs",
-   "bytes": 5806,
-   "sha256": "27ed7cee1a8f92651fa55f4664b98f44928a0a0d6ee0bc0e636f6253078f9484",
+   "bytes": 9212,
+   "sha256": "1baae7784eca106b851275bdc0a149fa29fdbd5abaefacfd81f24a9c9bf6fbb9",
    "titles": [
     "declared load and dependency context without inferred runtime measurements",
     "controlled requirements, gaps and unexecuted tests",
     "reported statistics and scenario remain declared, never invented",
     "redacted artifacts excluded, selected citations only, no automatic edits",
     "exact explicit offline proposals; ambiguous and unsupported changes refused",
-    "all twenty declared task handlers return bounded unverified assistance without context",
+    "all twenty-one declared task handlers return bounded unverified assistance without context",
     "requirements quality and evidence search flag review gaps without a verdict",
-    "architecture comparisons use declared capacity only and log summaries are bounded"
+    "architecture comparisons use declared capacity only and log summaries are bounded",
+    "verification-gap explanation reports declared gaps and refuses unanswerable input without a verdict",
+    "every offline engineering answer carries the record-level unverified-assistance classification"
    ]
   },
   {
@@ -277,8 +279,8 @@
   },
   {
    "file": "tests/assistant-policy.test.mjs",
-   "bytes": 11263,
-   "sha256": "eef1da1430f03d232ebc9e1488d6498d4693fe68286e74ff808ce3e5b9788328",
+   "bytes": 12182,
+   "sha256": "96c30c4b71a195af989925b940051a6d4888692f30b3af786e2c352f4f74dca6",
    "titles": [
     "disabled default; selected context and single-use approval; quota",
     "redaction, secret questions and invalid citation",
@@ -293,7 +295,8 @@
     "isolated candidate creation has explicit action and cannot reuse approval",
     "preview and proposal expiry, provider provenance, scope IDs never reused",
     "operator provider admission expiry rejects late response",
-    "approved change and rollback retain metadata provenance without scratch content"
+    "approved change and rollback retain metadata provenance without scratch content",
+    "offline providers stamp the record-level classification and a forged classification is refused"
    ]
   },
   {

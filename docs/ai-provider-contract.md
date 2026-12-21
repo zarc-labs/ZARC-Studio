@@ -20,7 +20,13 @@ accepts adapters in its explicit `providers` array. The common shape is:
 The existing policy owns `validateRequest` and `validateOutput`. Request
 fields are task, question and context. Each context item carries id, kind,
 label, revision and text. Response fields are answer, citations, uncertainty
-and proposal; citations identify supplied context items. Proposals are null
+and proposal; citations identify supplied context items. A provider may also
+stamp a record-level `classification` field, but it must equal the exported
+constant `UNVERIFIED_ASSISTANCE`
+([assistant-policy.mjs](../core/assistant-policy.mjs)); any other value is
+refused. The controller re-stamps the classification on every admitted record
+regardless, so an offline answer carries the same honesty marker as a provider
+answer. Proposals are null
 or exact, task-matched, before/after drafts. All admitted outputs remain
 UNVERIFIED_ASSISTANCE. The provider does not get write permissions from this
 interface.

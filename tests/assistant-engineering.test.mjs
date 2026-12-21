@@ -37,8 +37,8 @@ test('exact explicit offline proposals; ambiguous and unsupported changes refuse
  r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New'}));assert.equal(JSON.parse(r.proposal.after).name,'New');
  r=await run('configuration-proposal',[item('configuration',{name:'Old',ecus:[],services:[]})],JSON.stringify({name:'New',ecus:[]}));assert.equal(r.proposal,null);
 });
-test('all twenty declared task handlers return bounded unverified assistance without context',async()=>{
- for(const task of ['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']){
+test('all twenty-one declared task handlers return bounded unverified assistance without context',async()=>{
+ for(const task of ['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','verification-gap-explanation','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']){
   const r=await run(task,[]);assert.ok(r.answer.length>0&&r.answer.length<=12000);assert.deepEqual(r.citations,[]);assert.equal(r.proposal,null);assert.match(r.uncertainty,/No test/);
  }
 });
@@ -52,4 +52,45 @@ test('architecture comparisons use declared capacity only and log summaries are 
  const x=item('configuration',{name:'Fixture',architecture:'zonal',ecus:[{id:'a',cpu:100,enabled:false,capabilities:['simulation']},{id:'b',cpu:100,enabled:true,capabilities:['simulation']},{id:'c',cpu:15,enabled:true,capabilities:['simulation']}],services:[{id:'s',ecu:'a',cpu:30,requires:[]}],links:[]});
  const a=await run('architecture-suggestions',[x]);assert.match(a.answer,/non-enabled declared ECU a/);assert.match(a.answer,/b remaining after hypothetical move 70/);assert.doesNotMatch(a.answer,/c remaining after hypothetical move/);assert.equal(a.proposal,null);
  const l=await run('log-summary',[item('diagnostic','error: first\nwarning: second\nordinary')]);assert.match(l.answer,/error=1/);assert.match(l.answer,/warning=1/);assert.match(l.answer,/unclassified=1/);
+});
+
+test('verification-gap explanation reports declared gaps and refuses unanswerable input without a verdict',async()=>{
+ const row={id:'STU-X-001',statement:'Report temperature',acceptance:'Temperature observable',verificationId:'V-STU-X-001',method:'test',recordedEvidence:'NOT RUN',tracePresent:true,evidencePresent:false,integrity:'NO RECORD',gaps:['MISSING_EVIDENCE_RECORD','NO_DIRECT_SOURCE_TRACE']};
+ const bound={...item('requirement',row,'req:STU-X-001'),revision:'sha256:'+'a'.repeat(64)};
+ const session=item('requirement',row,'req:STU-X-002');
+ const broken={id:'req:broken',kind:'requirement',label:'broken',revision:'fixture',text:'not json'};
+ const r=await run('verification-gap-explanation',[bound,session,broken],'why is STU-X-001 unverified?');
+ assert.equal(r.classification,'UNVERIFIED_ASSISTANCE');
+ assert.match(r.answer,/STU-X-001 \(verification V-STU-X-001, method test\)/);
+ assert.match(r.answer,/recorded evidence NOT RUN/);
+ assert.match(r.answer,/evidence status NOT RUN/);
+ assert.match(r.answer,/MISSING_EVIDENCE_RECORD: no evidence record is registered/);
+ assert.match(r.answer,/NO_DIRECT_SOURCE_TRACE: no direct source trace is recorded/);
+ assert.ok(r.answer.includes('sha256:'+'a'.repeat(64)+' is sha256 digest-bound'));
+ assert.match(r.answer,/host session revision, not digest-bound/);
+ assert.match(r.answer,/Record refused: the admitted text is not a parseable trace row/);
+ assert.match(r.answer,/Missing links remain gaps, not passing evidence/);
+ assert.match(r.answer,/acceptance: NOT RUN\.$/);
+ assert.equal(r.proposal,null);
+ assert.doesNotMatch(r.answer,/requirement is verified|verified verdict|acceptance granted/);
+ const refused=await run('verification-gap-explanation',[],'why is anything unverified?');
+ assert.match(refused.answer,/Refused: no admitted requirement trace record/);
+ assert.deepEqual(refused.citations,[]);
+ const noId=await run('verification-gap-explanation',[item('requirement',{statement:'x'},'req:no-id')]);
+ assert.match(noId.answer,/missing an id or verificationId/);
+ const recorded=await run('verification-gap-explanation',[item('requirement',{id:'STU-X-002',verificationId:'V-STU-X-002',method:'review',recordedEvidence:'INTERNAL REVIEW',integrity:'NOT CHECKED',gaps:[]},'req:STU-X-002')]);
+ assert.match(recorded.answer,/No declared gaps on this record/);
+ assert.match(recorded.answer,/declared reference, not independently verified evidence/);
+ const doc={id:'doc:'+'b'.repeat(64)+':0',kind:'document',label:'trace.json [0–120]',revision:'sha256:'+'b'.repeat(64),text:'{"requirement_id":"STU-X-001","evidence":"NOT RUN"}'};
+ const d=await run('verification-gap-explanation',[doc,session],'why is STU-X-001 unverified?');
+ assert.ok(d.answer.includes('sha256:'+'b'.repeat(64)));
+ assert.ok(d.answer.includes('trace.json [0–120]'));
+ assert.match(d.answer,/Recorded reference only; not independently verified evidence/);
+});
+
+test('every offline engineering answer carries the record-level unverified-assistance classification',async()=>{
+ for(const task of ['traceability','verification-gap-explanation','evidence-search','document-search']){
+  const r=await run(task,[item('requirement',{id:'R-1',statement:'s',acceptance:'a',verificationId:'V-1',tracePresent:true,evidencePresent:false,integrity:'NO RECORD',gaps:[]})]);
+  assert.equal(r.classification,'UNVERIFIED_ASSISTANCE');
+ }
 });

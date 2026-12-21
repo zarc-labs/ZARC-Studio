@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Deterministic engineering analysis over explicitly admitted context.
    No network, execution, persistence or authority to attest verification. */
+import {ASSISTANCE_CLASSIFICATION} from './assistant-policy.mjs';
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const arr=x=>Array.isArray(x)?x:[];
 const records=x=>arr(x).filter(obj);
@@ -18,6 +19,13 @@ function excerpts(items,question){
  return items.map(x=>({x,n:t.filter(k=>(x.label+' '+x.text).toLowerCase().includes(k)).length}))
  .filter(v=>v.n).sort((a,b)=>b.n-a.n||a.x.id.localeCompare(b.x.id)).slice(0,6).map(v=>v.x);
 }
+/* Verification-gap explanation boundary (task: verification-gap-explanation).
+   Reports declared gaps on admitted trace rows (buildTrace()/filterRows() row
+   shape, as loaded by the studio host) and never renders a verdict. House
+   pattern: exported limitations string and doesNotClaim list. */
+export const VERIFICATION_GAP_LIMITATIONS='Verification-gap explanation is a deterministic report over explicitly admitted trace records only. Missing links remain gaps, not passing evidence. Recorded evidence values are declared references, not independently verified evidence.';
+export const VERIFICATION_GAP_DOES_NOT_CLAIM=Object.freeze(['a verdict that a requirement is verified or unverified','reviewer, approver or approval','verification, conformance, certification or acceptance','independent execution, build, test or measurement results','digest binding for host session-scoped revisions']);
+const GAP_MEANING=Object.freeze({MISSING_TRACE:'no trace record links this requirement to a verification ID in the loaded trace',MISSING_EVIDENCE_RECORD:'no evidence record is registered under the verification ID in the loaded trace',NO_FEATURE_LINK:'no feature links this requirement in the loaded trace',NO_DIRECT_SOURCE_TRACE:'no direct source trace is recorded for this requirement in the loaded trace'});
 export function createEngineeringProvider(){
  return Object.freeze({id:'local-engineering',local:true,async respond(request,signal){
   if(signal.aborted)throw Error('Cancelled');
@@ -65,6 +73,22 @@ export function createEngineeringProvider(){
      if(request.task==='traceability')cite(x,'Verification ID '+short(p.verificationId,100)+'; trace '+(p.tracePresent===true?'recorded':'not established')+'; evidence '+(p.evidencePresent===true?'record present':'not established')+'; integrity '+short(p.integrity,80)+'; gaps: '+arr(p.gaps).map(g=>short(g,80)).join(', ')+'.');
      if(request.task==='test-suggestions')cite(x,'NOT RUN — draft test: derive inputs, observable outputs and expected outcomes from '+short(p.acceptance,400)+'. Review boundary and invalid-input cases; record actual results independently.');
     }break;
+   case 'verification-gap-explanation':{
+    const digestBound=x=>/^sha256:[a-f0-9]{64}$/.test(x.revision);
+    const broken=selected('requirement').filter(x=>!parse(x));
+    if(!reqs.length&&!broken.length){lines.push('Refused: no admitted requirement trace record was supplied. "Why is this requirement unverified?" cannot be answered from empty context; select the loaded controlled trace rows. Missing links remain gaps, not passing evidence.');break;}
+    for(const x of broken.slice(0,4))cite(x,'Record refused: the admitted text is not a parseable trace row, so no gap explanation was computed. This is a refusal, not a degraded answer.');
+    for(const [x,p] of reqs.slice(0,8)){
+     if(typeof p.id!=='string'||typeof p.verificationId!=='string'){cite(x,'Record refused: admitted trace row is missing an id or verificationId, so no gap explanation was computed. This is a refusal, not a degraded answer.');continue;}
+     const evidence=short(p.recordedEvidence,100)||'unrecorded',gaps=arr(p.gaps);
+     cite(x,short(p.id,100)+' (verification '+short(p.verificationId,100)+', method '+short(p.method,100)+'): recorded evidence '+evidence+'; integrity '+short(p.integrity,80)+'; revision '+short(x.revision,100)+(digestBound(x)?' is sha256 digest-bound':' is a host session revision, not digest-bound')+'.');
+     if(evidence==='NOT RUN')cite(x,'Declared gap behind '+short(p.id,100)+': evidence status NOT RUN — the declared verification method has no recorded execution evidence in the loaded trace. This reports the declared gap; it is not a verdict.');
+     for(const g of gaps)cite(x,'Declared gap '+short(g,80)+': '+(Object.hasOwn(GAP_MEANING,g)?GAP_MEANING[g]:'gap code not interpreted; reported as recorded')+'.');
+     if(!gaps.length&&evidence!=='unrecorded'&&evidence!=='NOT RUN')cite(x,'No declared gaps on this record; recorded evidence "'+evidence+'" is a declared reference, not independently verified evidence.');
+    }
+    for(const x of excerpts(selected('document'),request.question))cite(x,'Indexed excerpt ('+short(x.revision,80)+', '+short(x.label,160)+'): '+short(x.text,300)+' Recorded reference only; not independently verified evidence.');
+    lines.push(VERIFICATION_GAP_LIMITATIONS+' acceptance: NOT RUN.');
+    break;}
    case 'architecture-explanation':case 'dependency-analysis':case 'configuration-review':case 'hardware-allocation':configReport(request.task);break;
    case 'architecture-suggestions':
     configReport('configuration-review');
@@ -106,6 +130,6 @@ export function createEngineeringProvider(){
     const after=v.text.slice(0,offset)+cmd.replace+v.text.slice(offset+cmd.find.length);
     if(after.length<=16000){cite(v,'One literal replacement proposed at character offset '+offset+'. No compile or execution performed.');proposal={kind:'source',target:v.id,before:v.text,after,rationale:'Exact operator-specified scratch replacement; separate approval required.'};}break;}
   }
-  return {answer:(lines.length?lines.join('\n'):'No matching admitted context for this task. Select the corresponding engineering artifacts.').slice(0,12000),citations:[...citations],uncertainty:'Deterministic local analysis of selected, declared data only; not a language model. No test, build, physical measurement or safety verification was executed. Missing or omitted context may change conclusions.',proposal};
+  return {classification:ASSISTANCE_CLASSIFICATION,answer:(lines.length?lines.join('\n'):'No matching admitted context for this task. Select the corresponding engineering artifacts.').slice(0,12000),citations:[...citations],uncertainty:'Deterministic local analysis of selected, declared data only; not a language model. No test, build, physical measurement or safety verification was executed. Missing or omitted context may change conclusions.',proposal};
  }});
 }

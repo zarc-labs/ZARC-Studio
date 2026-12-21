@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional engineering assistant policy. No network, filesystem, execution or deployment authority. */
-export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']);
+export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','verification-gap-explanation','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']);
+/* Record-level honesty marker shared by every admitted answer, offline or provider.
+   House pattern: the classification travels with an explicit limitations string and a
+   doesNotClaim list; neither is a review, approval or verdict, and neither upgrades the record. */
+export const ASSISTANCE_CLASSIFICATION='UNVERIFIED_ASSISTANCE';
+export const ASSISTANCE_CLASSIFICATION_LIMITATIONS='The classification UNVERIFIED_ASSISTANCE stamps every admitted assistant answer, offline or provider, as unverified assistance. It marks the record; it does not upgrade it.';
+export const ASSISTANCE_CLASSIFICATION_DOES_NOT_CLAIM=Object.freeze(['reviewer, approver or approval','verification, conformance, certification or acceptance','a verdict that a requirement is verified or unverified','independent evidence: cited records are declared references']);
 const KINDS=new Set(['configuration','requirement','source','diagnostic','measurement','simulation','notes','document']);
 const MAX_ITEMS=16,MAX_TEXT=16000,MAX_TOTAL=48000,MAX_QUESTION=1000;
 const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
@@ -21,7 +27,9 @@ export function context(items){
  });
 }
 export function validateOutput(value,request){
- assert(closed(value,['answer','citations','uncertainty','proposal'])&&bounded(value.answer,12000)&&bounded(value.uncertainty,2000)&&value.uncertainty.trim()&&Array.isArray(value.citations)&&value.citations.length<=MAX_ITEMS,'Invalid provider response');
+ const keys=['answer','citations','uncertainty','proposal'];
+ assert((closed(value,keys)||closed(value,[...keys,'classification']))&&bounded(value.answer,12000)&&bounded(value.uncertainty,2000)&&value.uncertainty.trim()&&Array.isArray(value.citations)&&value.citations.length<=MAX_ITEMS,'Invalid provider response');
+ if(Object.hasOwn(value,'classification'))assert(value.classification===ASSISTANCE_CLASSIFICATION,'Provider classification must be the unverified-assistance marker');
  const ids=new Set(request.context.filter(x=>!x.text.startsWith('[REDACTED:')).map(x=>x.id));
  assert(value.citations.every(id=>typeof id==='string'&&ids.has(id))&&new Set(value.citations).size===value.citations.length,'Unadmitted citation');
  let proposal=null;
@@ -34,7 +42,7 @@ export function validateOutput(value,request){
   proposal=copy(p);
  }
  assert(!secret.test(value.answer)&&!secret.test(value.uncertainty),'Potential secret in provider response');
- return {classification:'UNVERIFIED_ASSISTANCE',answer:value.answer,citations:value.citations.map(id=>{const {text,...ref}=request.context.find(x=>x.id===id);return ref;}),uncertainty:value.uncertainty,proposal};
+ return {classification:ASSISTANCE_CLASSIFICATION,answer:value.answer,citations:value.citations.map(id=>{const {text,...ref}=request.context.find(x=>x.id===id);return ref;}),uncertainty:value.uncertainty,proposal};
 }
 export function validateRequest(value){
  assert(closed(value,['task','question','context'])&&TASKS.includes(value.task)&&bounded(value.question,MAX_QUESTION)&&value.question.trim()&&!secret.test(value.question),'Invalid or potentially sensitive request');
@@ -48,7 +56,7 @@ export function createMockProvider(){
   const excerpt=x=>{const lower=x.text.toLowerCase(),offset=terms.map(t=>lower.indexOf(t)).filter(i=>i>=0).sort((a,b)=>a-b)[0]??0;return x.label+': '+x.text.slice(Math.max(0,offset-100),offset+220);};
   const notes=request.context.find(x=>x.kind==='notes'&&!x.text.startsWith('[REDACTED:'));
   const proposal=request.task==='documentation'&&notes&&notes.text.length<MAX_TEXT-100?{kind:'notes',target:notes.id,before:notes.text,after:notes.text+'\nEngineering review draft: verify selected artifacts against controlled requirements.',rationale:'Deterministic example only; review before adding to scratch notes.'}:null;
-  return {answer:hits.length?'Local keyword matches:\n'+hits.map(excerpt).join('\n'):'No matching admitted context. No engineering conclusion can be drawn.',citations:hits.map(x=>x.id),uncertainty:'Deterministic mock, not a language model. No verification was executed. Engineering conclusions require human review.',proposal};
+  return {classification:ASSISTANCE_CLASSIFICATION,answer:hits.length?'Local keyword matches:\n'+hits.map(excerpt).join('\n'):'No matching admitted context. No engineering conclusion can be drawn.',citations:hits.map(x=>x.id),uncertainty:'Deterministic mock, not a language model. No verification was executed. Engineering conclusions require human review.',proposal};
  }});
 }
 export function createAssistant({scope,providers=[createMockProvider()],notes=null,source=null,configuration=null,now=Date.now}){
@@ -72,7 +80,7 @@ export function createAssistant({scope,providers=[createMockProvider()],notes=nu
   finally{if(pending===ctrl)pending=null;}
  }
  function cancel(){sync();pending?.abort();pending=null;preview=null;result=null;record('cancelled');}
- const changeProvenance=r=>({classification:'UNVERIFIED_ASSISTANCE',responseId:r.id,providerId:r.providerId,responseCreatedAt:r.createdAt,proposalKind:r.proposal.kind,citationCount:r.citations.length});
+ const changeProvenance=r=>({classification:ASSISTANCE_CLASSIFICATION,responseId:r.id,providerId:r.providerId,responseCreatedAt:r.createdAt,proposalKind:r.proposal.kind,citationCount:r.citations.length});
  function applyNotes(id){sync();assert(enabled&&allowNotes&&notes&&result?.id===id&&fresh(result)&&result.proposal?.kind==='notes','Write not authorized');const p=result.proposal,provenance=changeProvenance(result);assert(notes.read()===p.before,'Scratch notes changed; proposal stale');notes.write(p.after);undo={kind:'notes',target:p.target,before:p.before,after:p.after,provenance};result=null;record('scratch-notes-applied',provenance);}
  function applySource(id){sync();assert(enabled&&allowSource&&source&&result?.id===id&&fresh(result)&&result.proposal?.kind==='source','Source write not authorized');const p=result.proposal,provenance=changeProvenance(result);assert(source.read(p.target)===p.before,'Scratch source changed; proposal stale');source.write(p.target,p.after);undo={kind:'source',target:p.target,before:p.before,after:p.after,provenance};result=null;record('scratch-source-applied',provenance);}
  function applyConfiguration(id,mode='metadata'){sync();assert(['metadata','candidate'].includes(mode)&&enabled&&allowConfiguration&&configuration&&typeof configuration.apply==='function'&&result?.id===id&&fresh(result)&&result.proposal?.kind==='configuration','Configuration write not authorized');const p=result.proposal,provenance=changeProvenance(result);assert(configuration.validate(p)&&configuration.canApply(p,mode),'Configuration change is not eligible for assistant application');configuration.apply(p,mode);result=null;record(mode==='candidate'?'configuration-candidate-created':'configuration-metadata-applied',provenance);}

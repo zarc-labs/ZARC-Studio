@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAssistant,redact} from '../core/assistant-policy.mjs';
+import {createAssistant,createMockProvider,redact,validateOutput} from '../core/assistant-policy.mjs';
 const item={id:'notes',kind:'notes',label:'Scratch notes',revision:'current',text:'review'};
 const config={enabled:true,provider:'deterministic-mock',allowNotes:false,limit:2};
 test('disabled default; selected context and single-use approval; quota',async()=>{
@@ -115,4 +115,15 @@ test('approved change and rollback retain metadata provenance without scratch co
  const events=a.state().audit.filter(e=>e.event==='scratch-notes-applied'||e.event==='scratch-edit-rolled-back');
  assert.equal(events.length,2);
  for(const e of events){assert.equal(e.responseId,r.id);assert.equal(e.providerId,r.providerId);assert.equal(e.classification,'UNVERIFIED_ASSISTANCE');assert.equal(e.proposalKind,'notes');assert.equal(Object.hasOwn(e,'before'),false);assert.equal(Object.hasOwn(e,'after'),false);}
+});
+
+test('offline providers stamp the record-level classification and a forged classification is refused',async()=>{
+ const mock=await createMockProvider().respond({task:'document-search',question:'review',context:[item]},new AbortController().signal);
+ assert.equal(mock.classification,'UNVERIFIED_ASSISTANCE');
+ const base={answer:'x',citations:[],uncertainty:'unknown',proposal:null};
+ const request={task:'document-search',question:'review',context:[item]};
+ assert.equal(validateOutput({...base,classification:'UNVERIFIED_ASSISTANCE'},request).classification,'UNVERIFIED_ASSISTANCE');
+ const provider={id:'forge',local:true,respond:async()=>({...base,classification:'PASSING EVIDENCE'})};
+ const a=createAssistant({scope:()=>1,providers:[provider]});a.configure({...config,provider:provider.id});
+ await assert.rejects(a.submit(a.prepare('document-search','review',[item]).id));
 });
