@@ -140,6 +140,42 @@ test('a record bound to a superseded change commit is refused, not reused',()=>{
  assert.ok(codes(result).includes('APPROVAL_RECORD_MISSING'),JSON.stringify(result.findings));
 });
 
+test('a stale record naming an already-authorized path is history, not a second failure',()=>{
+ /* Measured defect this pins: on 2026-12-21 a valid record bound to the live
+    architecture/boundaries.json change passed coverage, yet the run exited 1 because an older
+    wave-4 record named the same path and could never bind a range written after it. Without the
+    uncovered-path condition below, every path ever approved becomes permanently unapprovable. */
+ const good=record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG});
+ const stale=record({paths:['schemas/x.json'],baseSha:'1'.repeat(40),headSha:'2'.repeat(40)});
+ const result=evaluateBound([good,stale]);
+ assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
+ // Reported, never silently dropped: history stays visible in the output.
+ assert.deepEqual(result.unusedStaleRecords,['record-1.json']);
+ // The guard bites: remove the bound record and the stale one is refused as it was before.
+ const without=evaluateBound([stale]);
+ assert.equal(without.verdict,'FAIL');
+ assert.ok(codes(without).includes('APPROVAL_REVISION_MISMATCH'),JSON.stringify(without.findings));
+ assert.ok(codes(without).includes('APPROVAL_RECORD_MISSING'),JSON.stringify(without.findings));
+ // Partial authorization does not launder the uncovered path.
+ const partial=evaluateChange({changes:['schemas/x.json','contracts/y.json'],
+  records:[good,stale].map((body,index)=>({file:'record-'+index+'.json',value:body})),
+  baseSha:BASE,headSha:HEAD,bindings:BINDINGS,codeownersText:'# owner\n'});
+ assert.equal(partial.verdict,'FAIL');
+ assert.deepEqual(codes(partial).filter(c=>c==='APPROVAL_RECORD_MISSING').length,1);
+ assert.deepEqual(partial.findings.filter(f=>f.code==='APPROVAL_RECORD_MISSING').map(f=>f.path),
+  ['contracts/y.json']);
+ // A DELEGATED_AGENT record naming the path still cannot substitute for the owner.
+ const agent=record({authority:'DELEGATED_AGENT',ownerHandle:undefined,decidedAt:undefined,
+  evidenceRef:undefined,provenanceToken:'DELEGATED_AGENT_FIX_2026-12-18',humanReview:false,
+  paths:['contracts/y.json'],baseSha:'3'.repeat(40),headSha:'4'.repeat(40)});
+ const agentOnly=evaluateChange({changes:['schemas/x.json','contracts/y.json'],
+  records:[good,agent].map((body,index)=>({file:'record-'+index+'.json',value:body})),
+  baseSha:BASE,headSha:HEAD,bindings:BINDINGS,codeownersText:'# owner\n'});
+ assert.equal(agentOnly.verdict,'FAIL');
+ assert.ok(codes(agentOnly).includes('OWNER_APPROVAL_OUTSTANDING'),JSON.stringify(agentOnly.findings));
+});
+
+
 test('change binding does not let one record cover a different sensitive path',()=>{
  const result=evaluateChange({changes:['schemas/x.json','contracts/y.json'],
   records:[{file:'r.json',value:record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG})}],

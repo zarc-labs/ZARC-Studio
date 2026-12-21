@@ -503,3 +503,46 @@ advisory grants no approval and its findings are not evidence of review. The mit
 pin revision plus the `contents: read` and single-`uses:` assertions above, which bound what that
 file can do, not whether it succeeds. Nothing here records a reviewer, approver or review date;
 none was supplied. An agent-authored decision is not an independent human review.
+
+## 14. A covered path could still never be approved — 2026-12-21 (`DELEGATED_AGENT_FIX_2026-12-21`)
+
+`§12` removed the unconditional stale-record finding for ranges carrying **no** sensitive change.
+It did not remove the same poisoning for a range that does carry one, and that survived until it
+was measured on 2026-12-21. `tools/dependency-change-gate.mjs` fired `APPROVAL_REVISION_MISMATCH`
+for any record whose `paths` named a changed sensitive path, whether or not that record was the one
+the run relied on. Because a record can never bind a range that did not exist when it was written,
+the consequence is absolute: **the first approval for a sensitive path makes every later change to
+that path unapprovable.**
+
+Measured instance: this lane published `architecture/boundaries.json` (commit
+`6422be58e155984baae385ddc4479afef8cdb8e4`, parent `4e5f8da3511a67381ded3c3b240f183d674c9091`) with
+the correctly bound owner record
+`evidence/dependency-approvals/2026-12-21-boundaries-cli-history.json`. Running
+`node tools/dependency-change-gate.mjs --base abeab66e --head 2f1dea0e` reported that record as
+`valid=true satisfiesGate=true` and still exited **1**, because
+`evidence/dependency-approvals/2026-12-21-boundaries-wave4-integration.json` names the same path and
+binds `0c1751e0..7a259952`.
+
+The fix narrows the finding to the case the §12 comment already said was the only dangerous one: a
+stale record is refused **only where it names a sensitive path that this run has not otherwise
+authorized**. Coverage is computed first (`uncovered`), and a stale record naming only covered paths
+is demoted to `unusedStaleRecords`, which the report prints rather than drops. Nothing about the
+authorization rule moved: an unbound record still cannot authorize, a partial record set still fails
+the uncovered path, and a `DELEGATED_AGENT` record still cannot substitute for an owner.
+
+Proof the guard is live: `node --test tests/dependency-change-gate.test.mjs` → 21 pass at the
+committed state. Replacing `couldBeReliedOn` with `addressesSensitive` — that is, deleting only the
+new condition — turns exactly one test red,
+`a stale record naming an already-authorized path is history, not a second failure`, and restoring it
+returns 21/21. After the fix the same real window reads
+`Dependency/contract change gate: PASS` with the wave-4 record listed as `unused`.
+
+Note on the report field that misled the reading of this run:
+`records[].satisfiesGate` is computed as `valid && authority === 'OWNER'`
+(`tools/dependency-change-gate.mjs:228`), so it says a record is *shaped* like an approval, not that
+it authorizes this change — a record can print `satisfiesGate=true` and be `unused` in the same run.
+The gating predicate is the `covered`/`uncovered` computation, not that flag. Not changed here:
+renaming a published report field is a contract edit and belongs to an owner decision.
+
+No reviewer, approver or review date is recorded or implied, no assertion was deleted, and no
+approval is claimed by this section; §30 baseline states are untouched.

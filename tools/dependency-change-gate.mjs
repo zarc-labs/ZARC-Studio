@@ -175,38 +175,39 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
   return Boolean(binding)&&item.value.baseSha===binding.parent&&item.value.headSha===binding.commit;
  };
  const unused=[];
+ const ownerRecords=usable.filter(item=>item.authority==='OWNER');
+ const agentRecords=usable.filter(item=>item.authority==='DELEGATED_AGENT');
+ const satisfies=(item,path)=>(matchesRange(item)||matchesChange(item,path))&&
+  recordCovers(item.value,item.value.paths,path);
+ /* Computed before the record loop: whether a path is authorized is a property of the
+    records that bind this run, not of the history that merely mentions the path. */
+ const uncovered=sensitive.filter(path=>!ownerRecords.some(item=>satisfies(item,path)));
  for(const record of usable){
   const addressesSensitive=sensitive.some(path=>recordCovers(record.value,record.value.paths,path));
   const bindsChange=addressesSensitive&&
    sensitive.some(path=>recordCovers(record.value,record.value.paths,path)&&matchesChange(record,path));
+  /* A stale record is only dangerous where this run would otherwise lean on it. Where every
+     path it names is already authorized by a record bound to this change, it authorizes nothing
+     and is reported as unused history instead of refused. Measured reason (docs section 11): a
+     record can never bind a range that did not exist when it was written, so an unconditional
+     finding here made every path named by any historical record permanently unapprovable — on
+     2026-12-21 the landed architecture/boundaries.json approval passed every coverage test and
+     the run still exited 1 because an earlier wave-4 record named the same path. */
+  const couldBeReliedOn=addressesSensitive&&uncovered.some(path=>recordCovers(record.value,record.value.paths,path));
   record.boundMismatch=!matchesRange(record)&&!bindsChange;
-  /* Only a record the run would actually rely on can be refused for going stale. Measured
-     reason: with the finding unconditional, every approval ever committed made every later
-     run exit 1 — on a range carrying zero sensitive changes — because no historical record
-     can bind a range that did not exist when it was written. Refusing unused history does
-     not protect a change; it makes the records directory self-poisoning. The guarantee is
-     unchanged for a record that does address a sensitive path: it still cannot authorize. */
-  if(record.boundMismatch&&addressesSensitive)
+  if(record.boundMismatch&&couldBeReliedOn)
    findings.push({code:'APPROVAL_REVISION_MISMATCH',file:record.file,
     message:'Record binds '+record.value.baseSha+'..'+record.value.headSha+
      ', which is neither the evaluated '+baseSha+'..'+headSha+' nor the commit that made a covered'+
      ' sensitive change. A stale record does not authorize this change.'});
-  if(record.boundMismatch&&!addressesSensitive)unused.push(record.file);
+  if(record.boundMismatch&&!couldBeReliedOn)unused.push(record.file);
  }
- const ownerRecords=usable.filter(item=>item.authority==='OWNER');
- const agentRecords=usable.filter(item=>item.authority==='DELEGATED_AGENT');
- const covered=[],uncovered=[];
- for(const path of sensitive){
-  const satisfied=ownerRecords.some(item=>
-   (matchesRange(item)||matchesChange(item,path))&&recordCovers(item.value,item.value.paths,path));
-  (satisfied?covered:uncovered).push(path);
-  if(!satisfied){
-   const agentOnly=agentRecords.some(item=>recordCovers(item.value,item.value.paths,path));
-   findings.push(agentOnly
-    ?{code:'OWNER_APPROVAL_OUTSTANDING',path,message:'Only a DELEGATED_AGENT record covers '+path+
-      '. A delegated agent cannot self-approve a dependency or contract change; owner approval is outstanding.'}
-    :{code:'APPROVAL_RECORD_MISSING',path,message:'No approval record covers '+path});
-  }
+ for(const path of uncovered){
+  const agentOnly=agentRecords.some(item=>recordCovers(item.value,item.value.paths,path));
+  findings.push(agentOnly
+   ?{code:'OWNER_APPROVAL_OUTSTANDING',path,message:'Only a DELEGATED_AGENT record covers '+path+
+     '. A delegated agent cannot self-approve a dependency or contract change; owner approval is outstanding.'}
+   :{code:'APPROVAL_RECORD_MISSING',path,message:'No approval record covers '+path});
  }
  if(sensitive.length&&!records?.length)
   findings.push({code:'NO_APPROVAL_RECORDS',message:'No approval records found in the records directory'});
