@@ -214,7 +214,8 @@
         "lab/architecture-control-flow.mjs",
         "lab/architecture-sequence.mjs",
         "lab/source-folding.mjs",
-        "lab/source-history.mjs"
+        "lab/source-history.mjs",
+        "lab/wire-harness.mjs"
       ],
       "may_import": [
         "core"
@@ -275,6 +276,7 @@
         "services/runtime-loopback-transport.mjs",
         "services/runtime-session-manager.mjs",
         "services/runtime-typed-communication.mjs",
+        "services/service-orchestration.mjs",
         "services/sim-loopback-transport.mjs",
         "services/sso-identity-provider.mjs",
         "services/storage.mjs",

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 484,
- "testCount": 3292,
+ "suiteCount": 487,
+ "testCount": 3330,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4799,6 +4799,16 @@
    ]
   },
   {
+   "file": "tests/simulation-requirement-criteria.test.mjs",
+   "bytes": 13967,
+   "sha256": "e0edc8a73fae6fec438248594ffee43b7ccddcff0afde131d0577647348a7e69",
+   "titles": [
+    "STU-SIM-001 replaceable provider contract: reset, step, time ownership and fidelity metadata for two admitted providers",
+    "STU-SIM-002 reference dynamics match hand-computed analytic reference cases within the declared discretization",
+    "STU-SIM-004 scenario controls, replay and deterministic fixed-step execution repeat exactly"
+   ]
+  },
+  {
    "file": "tests/simulation-result-admission.test.mjs",
    "bytes": 3326,
    "sha256": "aaa508cbca313cb1eb5824056e256ae960a4858ec650360f82f48d0799d95ed9",
@@ -4976,13 +4986,14 @@
   },
   {
    "file": "tests/surface-honesty.test.mjs",
-   "bytes": 8020,
-   "sha256": "304c6955c657ecb9ebe02cb80f348a29044a8a8687d757cfb59341b0e8085c5c",
+   "bytes": 9650,
+   "sha256": "56c30287bbef1cc72717d6f8b742f9c7481ca1aad0972f4b4b26a8fa945bd98d",
    "titles": [
     "the frozen HUD marker and the HUD speed read the same presentation latch",
     "the execution clock stays live while the display latch is frozen",
     "README states the measured number of integrated perspectives",
     "manifest.json declares itself a historical draft record",
+    "a wired studio module records its reachability and its importer",
     "studio modules without a production importer record their reachability"
    ]
   },
@@ -5250,6 +5261,24 @@
     "virtual ECU roles must match the selected board",
     "deployment plan stays NOT RUN and binds one fixed bridge profile",
     "existing fixture simulation remains unaffected by the new selection layer"
+   ]
+  },
+  {
+   "file": "tests/virtual-simulation.test.mjs",
+   "bytes": 10585,
+   "sha256": "3e06ebcc8e7c4d271d75874190c6ddeae299f4a5b021530f5c85b5653d30a268",
+   "titles": [
+    "the surface description is deterministic and carries the honesty labels",
+    "the inlined reference fixture is faithful to the committed example",
+    "mount builds the three sections and loads the fixture into the editor",
+    "the mounted run produces a simulated report carrying the engine honesty labels",
+    "the run is deterministic for the fixture seed",
+    "the panel Run button drives the same engine and updates the status",
+    "evaluateFidelity returns a bounded declarative result and refuses out-of-range inputs",
+    "validateFault confines the declaration and refuses a target outside the synthetic inventory",
+    "mount refuses a target or owner that is not DOM-like",
+    "the composition is wired into the shipped application graph",
+    "a UI status never reuses the estate formal acceptance vocabulary"
    ]
   },
   {
@@ -6279,6 +6308,36 @@
     "engineering geometry helpers run against real mesh vertex data",
     "sensor coverage and trajectory helpers agree with engine vector math",
     "NullEngine has no pixel surface: every claim here is computed state"
+   ]
+  },
+  {
+   "file": "tests/w4-loading-states.test.mjs",
+   "bytes": 19467,
+   "sha256": "e809cce9ac1f4f5d20baf52a61e7c3dd93dc79acae98c9f76b0f3fc6d61c11ec",
+   "titles": [
+    "a populated region is never an empty state, whatever phase the host reports",
+    "an empty region reports the phase it is actually in",
+    "the filtered verdict requires a supplied pre-filter total that exceeds the visible count",
+    "a contradictory total is refused rather than silently reconciled",
+    "every declared phase and kind is reachable and nothing outside them is",
+    "only a load failure is an error; the rest stay polite status",
+    "the monitor refuses to run without an injected clock",
+    "the monitor counts outstanding operations and reports the longest-running elapsed time",
+    "the announcement threshold suppresses short operations and admits long ones",
+    "an unlabelled operation is counted without inventing a label",
+    "a double release cannot drive the depth negative",
+    "run() releases its operation even when the task throws",
+    "subscribers observe every transition and can detach",
+    "buildEmptyState renders the kind, its copy and its role, and refuses a populated region",
+    "an action is offered only for a retryable state and only with a label and a handler",
+    "missing copy degrades to an empty message instead of a bracketed key placeholder",
+    "renderEmptyState replaces the region contents and clearEmptyState empties it",
+    "the busy indicator stays hidden until the threshold is crossed and hides again on release",
+    "the shell routes every guarded action through the busy monitor",
+    "the explorer empty state distinguishes an unfiltered inventory from a filtered-out one",
+    "the table empty state names its cause instead of always blaming a filter",
+    "the new states consume the shared token surface and declare no custom property",
+    "the loading and empty-state strings exist in all thirteen catalogs"
    ]
   },
   {

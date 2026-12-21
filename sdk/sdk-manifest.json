@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "c251bd465ef03bdc7b69eae31f2cdfc2da3e5e18",
+  "revision": "0c1751e02f92f65c8bb86b518c0e97cc093414a5",
   "generated": "2026-12-21",
-  "generatedFrom": "commit date of revision c251bd465ef03bdc7b69eae31f2cdfc2da3e5e18; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 0c1751e02f92f65c8bb86b518c0e97cc093414a5; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2907,6 +2907,19 @@
       ]
     },
     {
+      "path": "lab/wire-harness.mjs",
+      "exports": [
+        "BUNDLE_PROTECTION",
+        "CONDUCTOR_SIGNAL_TYPES",
+        "CONNECTOR_TYPES",
+        "HARNESS_LIMITS",
+        "ROUTING_TOPOLOGY",
+        "WIRE_HARNESS_MODE",
+        "WIRE_HARNESS_SCHEMA",
+        "createWireHarnessModel"
+      ]
+    },
+    {
       "path": "requirements/artifact-signature.mjs",
       "exports": [
         "verifyArtifactSignature"
@@ -3841,6 +3854,10 @@
     {
       "path": "lab/wcet-estimation.mjs",
       "sha256": "20e71f13b098b2ad3cb0f9cc8e076b2dab48a69c6ed3b1e6183d1084900b4aea"
+    },
+    {
+      "path": "lab/wire-harness.mjs",
+      "sha256": "b0acff7e63b0b7b53ad99e338b5f9cf2b45c95901fe2ca8493b725349b6834ac"
     },
     {
       "path": "requirements/artifact-signature.mjs",
