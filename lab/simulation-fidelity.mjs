@@ -10,7 +10,9 @@
    timebase conversion.
    STU-SIM-007 — failure-injection confinement: fault declarations are
    admitted only against the closed synthetic virtual fixture inventory, or
-   against independently authorized isolated test fixtures. */
+   against independently authorized isolated test fixtures; an admitted
+   decision is applyable to the confined engine step input under a re-asserted
+   confinement guard that fails closed. Breach detection is out of scope. */
 import {Clock} from '../core/clock.mjs';
 import {COMPONENTS,CONNECTIONS,FAULT_LIMITS} from './virtual-hardware.mjs';
 
@@ -166,8 +168,37 @@ function createSimulationFidelity(){
   return cp({schema:'zarc-studio.fault-injection-decision/1',admitted:true,context,target:declaration.target,kind:declaration.kind,durationTicks:declaration.durationTicks,confinement:context==='virtual-simulation'?'virtual-simulation':'isolated-fixture',interpretation:'Confined to the synthetic virtual fixture inventory; no host, network or real device is addressed by this declaration'});
  }
 
+ // STU-SIM-007 application: make an admitted decision applyable by transforming
+ // it into the engine step input the confined reference provider already
+ // consumes. validateFaultInjection stays the admission gate; this only adds
+ // application. The guard below re-asserts confinement at the application
+ // boundary and fails closed, so a fault can never reach a host, network or real
+ // target even when handed a decision object directly. Breach detection is not
+ // performed here.
+ function faultInjectionStepInput(decision){
+  if(!plain(decision)||decision.admitted!==true)fail('Fault injection decision is not admitted');
+  if(!FAULT_CONTEXTS.includes(decision.confinement))fail('Fault injection requires a declared confinement context');
+  if(OUTSIDE.test(decision.target))fail('Failure injection is confined to virtual simulation or authorized isolated fixtures; target '+decision.target+' is outside the synthetic inventory');
+  if(!virtualTarget(decision.kind,decision.target))fail('Fault target/kind is outside the closed virtual fixture inventory');
+  if(!Number.isSafeInteger(decision.durationTicks)||decision.durationTicks<1||decision.durationTicks>FAULT_LIMITS.durationTicks)fail('Fault duration outside published limits');
+  return cp({faults:[{target:decision.target,kind:decision.kind,durationTicks:decision.durationTicks}]});
+ }
+ function applyFaultInjection(declaration,{context,engine,history=null,ticks=1}={}){
+  if(!engine||typeof engine.step!=='function')fail('Fault application requires a simulation engine');
+  if(!Number.isSafeInteger(ticks)||ticks<1)fail('Fault application requires at least one step');
+  const decision=validateFaultInjection(declaration,{context});
+  const appliedInput=faultInjectionStepInput(decision);
+  let last=null;
+  for(let i=0;i<ticks;i++)last=engine.step(cp(appliedInput));
+  if(history&&typeof history.append==='function'){
+   const elapsedMs=last&&last.clock?last.clock.elapsedMs:0;
+   history.append({timeMs:elapsedMs,kind:'fault-injected',informationClass:'SIMULATED',payload:{schema:'zarc-studio.fault-injection-decision/1',target:decision.target,kind:decision.kind,durationTicks:decision.durationTicks,confinement:decision.confinement,appliedInput,interpretation:'Declared synthetic fault applied to the confined virtual fixture step input; no host, network or real target addressed; no contract breach detected'}});
+  }
+  return cp({schema:'zarc-studio.fault-injection-application/1',decision,appliedInput,ticks,snapshot:last,interpretation:'Declared fault applied within the declared confinement context on a synthetic behavioural reference model; not physical; no contract, timing or signal breach is detected by this path',limitations:['Declared synthetic fault on a synthetic behavioural reference model; not physical','No contract, timing or signal breach is detected by this application path','Confinement refuses host, network and real targets; no external device is addressed']});
+ }
+
  return {DYNAMICS_FIDELITY,DYNAMICS_MODELS:Object.freeze(Object.keys(DYNAMICS)),dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,
   SYNC_POLICIES:Object.freeze(SYNC_POLICIES),convertTimebase,createCoSimulation,
-  FAULT_CONTEXTS:Object.freeze(FAULT_CONTEXTS),validateFaultInjection};
+  FAULT_CONTEXTS:Object.freeze(FAULT_CONTEXTS),validateFaultInjection,faultInjectionStepInput,applyFaultInjection};
 }
-export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection}=createSimulationFidelity();
+export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection,faultInjectionStepInput,applyFaultInjection}=createSimulationFidelity();

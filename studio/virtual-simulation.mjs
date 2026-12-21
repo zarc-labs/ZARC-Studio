@@ -5,7 +5,8 @@
 // Brings engines that previously had no production consumer into the shipped
 // Studio graph:
 //   ../lab/scenario-document.mjs + ../lab/scenario-simulation.mjs  deterministic scenario run
-//   ../lab/simulation-fidelity.mjs                                 declarative dynamics + fault confinement
+//   ../lab/simulation-fidelity.mjs                                 declarative dynamics + fault confinement + fault application
+//   ../lab/simulation-reference.mjs                                 confined reference engine an applied fault steps (live, not replay)
 //   ./scenario-editor.mjs                                          editor panel adapter
 //
 // REACHABILITY (measured 2026-12-21): LIVE. studio/app.mjs imports
@@ -24,7 +25,8 @@
 // asset. tests/virtual-simulation.test.mjs pins deep equality against the committed
 // example, so the copy cannot drift silently.
 import {runScenario} from '../lab/scenario-simulation.mjs';
-import {evaluateDynamics,dynamicsCatalog,validateFaultInjection,FAULT_CONTEXTS} from '../lab/simulation-fidelity.mjs';
+import {evaluateDynamics,dynamicsCatalog,validateFaultInjection,FAULT_CONTEXTS,applyFaultInjection} from '../lab/simulation-fidelity.mjs';
+import {createReferenceSimulation} from '../lab/simulation-reference.mjs';
 import {createScenarioEditorPanel} from './scenario-editor.mjs';
 
 export const VIRTUAL_SIMULATION_SCHEMA='zarc-studio.virtual-simulation-panel/1';
@@ -313,10 +315,47 @@ export function mountVirtualSimulation(target,{ownerDocument}={}){
    throw error;
   }
  };
+ // Fault application: the button admits the declaration through the unchanged gate,
+ // then steps a live confined reference engine so the fault actually takes effect
+ // (live single-process fixed-step, not replay). The status stays ADMITTED — the
+ // gate's honest verdict — and the result carries the applied effect. Diagnostics
+ // history recording is wired headlessly in tests, because diagnostics/history.mjs
+ // is not on the browser server allowlist and desktop/ is out of scope.
+ const FAULT_SENSOR_SIGNAL={'speed-sensor':'speedSensor','temperature-sensor':'temperatureSensor','voltage-sensor':'voltageSensor'};
+ const describeFaultEffect=(decision,beforeModel,afterModel)=>{
+  const hwBefore=beforeModel.hardware,hwAfter=afterModel.hardware;
+  if(decision.kind==='stale'&&FAULT_SENSOR_SIGNAL[decision.target]){
+   const id=FAULT_SENSOR_SIGNAL[decision.target];
+   return {signal:id,qualityBefore:hwBefore.signals[id]?.quality??null,qualityAfter:hwAfter.signals[id]?.quality??null,valueAfter:hwAfter.signals[id]?.value??null};
+  }
+  if(decision.kind==='interruption')return {connection:decision.target,availabilityBefore:hwBefore.connections[decision.target]??null,availabilityAfter:hwAfter.connections[decision.target]??null};
+  if(decision.kind==='shutdown')return {component:decision.target,availabilityBefore:hwBefore.availability[decision.target]??null,availabilityAfter:hwAfter.availability[decision.target]??null};
+  return {activeFaultsAfter:hwAfter.faults??[]};
+ };
+ const applyCurrentFault=(declaration=JSON.parse(faultEditor.value),context=contextPicker.control.value)=>{
+  try{
+   const decision=validateFaultInjection(declaration,{context});
+   const engine=createReferenceSimulation();
+   engine.start();
+   engine.step({});
+   const beforeModel=engine.snapshot().model;
+   const report=applyFaultInjection(declaration,{context,engine,ticks:1});
+   const afterModel=engine.snapshot().model;
+   engine.close();
+   const effect=describeFaultEffect(decision,beforeModel,afterModel);
+   faultResult.textContent=JSON.stringify({decision,effect,interpretation:report.interpretation,limitations:report.limitations},null,2);
+   faultStatus.textContent='ADMITTED';
+   return {decision,effect,report};
+  }catch(error){
+   faultResult.textContent='NOT RUN';
+   faultStatus.textContent='REJECTED: '+String(error?.message??error);
+   throw error;
+  }
+ };
  modelPicker.control.addEventListener('change',rebuildFidelity);
  evaluateButton.addEventListener('click',()=>{try{evaluateCurrent();}catch{}});
- faultButton.addEventListener('click',()=>{try{validateCurrentFault();}catch{}});
+ faultButton.addEventListener('click',()=>{try{applyCurrentFault();}catch{}});
 
  return {element:wrap,labels:VIRTUAL_SIMULATION_LABELS,surface:describeVirtualSimulationSurface(),panel,
-  runFixture:runCurrent,evaluateFidelity:evaluateCurrent,validateFault:validateCurrentFault};
+  runFixture:runCurrent,evaluateFidelity:evaluateCurrent,validateFault:validateCurrentFault,applyFault:applyCurrentFault};
 }
