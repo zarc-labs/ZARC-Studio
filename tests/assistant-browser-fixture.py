@@ -22,9 +22,15 @@ def run():
         page.set_content(HTML)
         # No navigation or network access: actual module source is loaded from
         # local in-memory URLs. Only the relative import specifiers are rebound.
+        # The document is about:blank, so its origin is opaque and every blob URL is
+        # blob:null/<uuid>; a null blob base is not hierarchical, so a relative
+        # specifier left unrebanded fails to resolve. Each module in the graph is
+        # therefore rebound here, including core/assistant-engineering.mjs's own
+        # ./assistant-policy.mjs import (added by ab649670 after this fixture was
+        # written), which the graph below did not previously carry.
         page.evaluate('''async ({policy, context, engineering, i18n, catalogs, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
-            const p=url(policy),e=url(engineering),k=url(catalogs);
+            const p=url(policy),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p))),k=url(catalogs);
             const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
             const l=url(i18n.replace("'./i18n-catalogs.mjs'",JSON.stringify(k)));
             const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))

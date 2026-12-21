@@ -87,6 +87,29 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // claims are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         sameUpToSpdxHeader(b.toString('utf8'),'eefb16a9cea5e2b9c4bde2eda53392a569db3a4c',row.requirement_id+' '+a.path);
+      }else if(a.path==='lab/renderer.mjs'&&a.blob==='36d563f087974ff79be84fe9ee38d85131f5d141'){
+        // Six records (STU-3D-001/-002/-004/-005, STU-SIM-001, STU-SDV-003) share this
+        // pin, which is the tree state at b67174e6. The only commit since then that
+        // touched lab/renderer.mjs is 0779270d (pointer hover feedback): it adds the
+        // hoverEntityIdentity() resolver, the hoverFeedback viewport declaration and a
+        // clearHover() call in the topology rebuild. It does not touch the
+        // bundledStudioEnvironment declaration the anchors select, and that selector
+        // still resolves exactly once. Preserve the historical pin, re-assert it from
+        // history, and admit exactly this successor; no assertion is removed.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        sameUpToSpdxHeader(b.toString('utf8'),'88b1f324e3b11fda760613a9d94bf61ef21738c4',row.requirement_id+' '+a.path);
+      }else if(a.path==='lab/simulation-fidelity.mjs'&&a.blob==='35fc6933758a91c52895335c210e69d9d4e769d3'){
+        // Three records (STU-SIM-003, STU-SIM-005, STU-SIM-007) share this pin, which
+        // is the tree state at 5eab2d3f. Two commits touched the file since: 40154fe3
+        // changed SPDX header lines only, and 4e5f8da3 (apply admitted fault decisions
+        // to the live confined engine step) added faultInjectionStepInput() and
+        // applyFaultInjection() and extended the export declaration the anchors select,
+        // so the difference is no longer SPDX-only and the default branch cannot admit
+        // it. Preserve the historical pin, re-assert it from history, and admit exactly
+        // this successor; no assertion is removed. The selected declaration's selector
+        // successor is admitted separately below.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        sameUpToSpdxHeader(b.toString('utf8'),'b847b6f31bb69081a54641643b3b11d1a669f758',row.requirement_id+' '+a.path);
       }else if(a.path==='lab/domain.mjs'&&a.blob==='c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa'){
         // PRJ-008 adds duplicate prerequisite refusal; preserve original evidence and selectors.
         // The W1-SCENE scene-editor increment extends lab/domain.mjs with the
@@ -120,7 +143,20 @@ test('direct source trace pins and unique selectors resolve in current checkout'
           sameUpToSpdxHeader(b.toString('utf8'),a.blob,row.requirement_id+' '+a.path+' changed beyond SPDX header lines');
         }
       }
-      if(a.selector)assert.equal(b.toString('utf8').split(a.selector).length,2,row.requirement_id+' '+a.selector);
+      if(a.selector){
+        if(a.path==='lab/simulation-fidelity.mjs'&&a.blob==='35fc6933758a91c52895335c210e69d9d4e769d3'){
+          // 4e5f8da3 extended the selected export declaration with the two admitted
+          // fault-injection names, so the historical selector is no longer a substring
+          // of the current checkout. The uniqueness claim is not relaxed: re-assert it
+          // at its original end (exactly once in the pinned blob, which is still in
+          // history) and then require the successor to resolve exactly once in the
+          // current checkout. Both ends are now checked, where before only one was.
+          assert.equal(blobText(a.blob).split('export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection}=createSimulationFidelity();').length,2,row.requirement_id+' '+a.path+' historical selector is not unique in the pinned blob');
+          assert.equal(b.toString('utf8').split('export const {DYNAMICS_FIDELITY,DYNAMICS_MODELS,dynamicsCatalog,admitDynamicsSelection,evaluateDynamics,SYNC_POLICIES,convertTimebase,createCoSimulation,FAULT_CONTEXTS,validateFaultInjection,faultInjectionStepInput,applyFaultInjection}=createSimulationFidelity();').length,2,row.requirement_id+' '+a.selector+' selector successor is not unique in the current checkout');
+        }else{
+          assert.equal(b.toString('utf8').split(a.selector).length,2,row.requirement_id+' '+a.selector);
+        }
+      }
     }
     const w=read(t.workflow.path).toString('utf8');
     assert.ok(w.includes('  '+t.workflow.job+':')&&w.includes('bash tools/ci-gate.sh node_test_suite npm test'));

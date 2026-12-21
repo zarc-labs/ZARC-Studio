@@ -886,6 +886,18 @@
       "rationale": "Read bounded status from an explicitly selected trusted local Git worktree; no write, remote, renderer or runtime authority."
     },
     {
+      "id": "project-history",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/project-history.mjs"
+      ],
+      "tests": [
+        "tests/project-history.test.mjs"
+      ],
+      "rationale": "Adapter that reads bounded Git history from an explicitly selected trusted local worktree: revision resolution, the commits touching a path, and one requirement register materialised from the Git blob stored at that revision. Only rev-parse, rev-list, log, cat-file and show are reachable and every mutating subcommand is refused before git is invoked; no fetch, remote, working-tree or index authority, and an absent revision or path is reported absent rather than synthesised."
+    },
+    {
       "id": "portable-project-directory-paths",
       "decision": "reuse",
       "layer": "core",
