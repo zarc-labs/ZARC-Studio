@@ -2020,6 +2020,30 @@
         "tests/virtual-simulation.test.mjs"
       ],
       "rationale": "Reuse, not new execution: a DOM composition surface that brings already-admitted engines into the shipped Studio graph. It imports lab/scenario-simulation.mjs (deterministic scenario run), lab/simulation-fidelity.mjs (declarative dynamics evaluation and fault confinement) and studio/scenario-editor.mjs (the panel adapter whose outstanding orchestrator integration pass this performed), and is imported by studio/app.mjs and served by desktop/main.mjs. No runtime dependency was added and no engine was modified. Every rendered output is SIMULATED and VIRTUAL-ONLY, and the honesty prose is taken from the engines that own it (report.classification, report.limitations, dynamicsCatalog().interpretation, the fault decision interpretation) rather than restated here, so no UI literal can soften a limitation. REFERENCE_SCENARIO_FIXTURE is an inlined copy of examples/scenarios/w2-urban-intersection.json pinned by deep equality in its suite, so the browser needs no new served asset and the copy cannot drift silently. Nothing here is qualified: the panel labels acceptance NOT RUN, makes no conformance, certification or product-acceptance claim, and no reviewer, approver or review date is recorded."
+    },
+    {
+      "id": "wire-harness-model",
+      "decision": "retain-only",
+      "layer": "domain",
+      "paths": [
+        "lab/wire-harness.mjs"
+      ],
+      "tests": [
+        "tests/wire-harness.test.mjs"
+      ],
+      "rationale": "Retain the virtual-synthetic wire-harness engineering model (bundle, conductor, connector, routing-path declarations) as its own declarative surface: it publishes a versioned schema and a fail-closed refusal ledger, no consumer imports it yet, and no physical harness, pinout or routing path is claimed, so folding it into an existing reuse component would overstate its integration."
+    },
+    {
+      "id": "service-orchestration",
+      "decision": "adapter",
+      "layer": "services",
+      "paths": [
+        "services/service-orchestration.mjs"
+      ],
+      "tests": [
+        "tests/service-orchestration.test.mjs"
+      ],
+      "rationale": "Adapter that composes the existing service-allocation, ECU-update and fleet-management surfaces into loopback-synthetic coordinated campaigns with dependency ordering, authorization gates and rollback paths; it adds no new provider capability and claims no real fleet deployment or safety qualification."
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-21-BOUNDARIES-WAVE4",
+  "paths": [
+    "architecture/boundaries.json"
+  ],
+  "baseSha": "0c1751e02f92f65c8bb86b518c0e97cc093414a5",
+  "headSha": "7a259952147ede2daa6ef201d2f812e659ddd1fe",
+  "scopeNote": "Commit 7a259952 adds exactly two file declarations to architecture/boundaries.json: lab/wire-harness.mjs to the domain layer and services/service-orchestration.mjs to the services layer, so the D-19 modules from the sdv-production-grade-2026-12-21 campaign's wave4 lane can be classified by tools/architecture.py. The publication docs/architecture-boundaries.md is regenerated from the manifest; no import edge is relaxed, no layer permission changes, and the generated-surface drift gate passes 8/8 locally via its own command.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-21",
+  "evidenceRef": "sdv-oaif-gap-study-2026-12-21/WAVE2-STATUS.md",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-21",
+  "approvalBasis": "In-channel owner instruction of 2026-12-21, verbatim: \"Yes, take over the parallel campaign's two lanes with ancestry proofs and integrate them\". The two added declarations are the layering the integration of that lane requires; the owner directed the integration itself.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value; this record must not be read as naming a person who acted.",
+  "reviewAssertion": "None. This record transcribes an authorisation to proceed. It is not a code review, a dependency or licence assessment, a security assessment, a certification, an accreditation or a product acceptance.",
+  "staleness": "Bound to the commit that last modified the covered path. A later change to architecture/boundaries.json makes this record refuse itself (APPROVAL_REVISION_MISMATCH); re-measure with node tools/dependency-change-gate.mjs --base origin/main --head <tip> and author a new record."
+}
