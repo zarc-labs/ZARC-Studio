@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 491,
- "testCount": 3397,
+ "suiteCount": 492,
+ "testCount": 3400,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -519,6 +519,16 @@
     "consolidation retains manual linked execution and scopes deployment to main",
     "every checkout step in every workflow drops the job credential",
     "the consolidated verdict admits the designed release skip and refuses every other gap"
+   ]
+  },
+  {
+   "file": "tests/ci-provision-shared.test.mjs",
+   "bytes": 5748,
+   "sha256": "31791cd52d5dade7bd32744f35e5556877e0c01da478562760279ab232d39905",
+   "titles": [
+    "the shared provisioning scripts fail closed and pin the exact upstream identities",
+    "every workflow that provisions firmware routes through the shared scripts",
+    "only the shared scripts hand-roll the provisioning recipes"
    ]
   },
   {
