@@ -4984,8 +4984,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 10312,
-   "sha256": "b58e9450f863cc1f26d8b190dc28242460f99363df1f949969d1a8f58a8cdb3c",
+   "bytes": 11084,
+   "sha256": "2211fc9134da364fa76bbdf4feef2efcb1b6b20c46d7cef28f8a37b910f1b352",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
