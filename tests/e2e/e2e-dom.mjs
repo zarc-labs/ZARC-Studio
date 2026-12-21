@@ -195,23 +195,31 @@ class Fragment{
  append(...nodes){for(const node of nodes)this.appendChild(node);}
 }
 
-/** Supported selector subset: 'tag', '[attr]', '[attr=value]', 'tag[attr]'.
- * Enough for the stand-in mounts and the harness's own tree assertions; the
- * suites deliberately assert through data-* attributes like the shipped tests. */
+/** Supported selector subset: 'tag', '.class', '[attr]', '[attr=value]',
+ * 'tag[attr]', 'tag[attr="value"]'. Enough for the stand-in mounts and the
+ * harness's own tree assertions; the suites deliberately assert through
+ * data-* attributes like the shipped tests. Parsed by hand rather than by one
+ * fragile regex: a character class like [^]]* silently mis-parses in JS and
+ * made every '[attr=value]' selector match nothing. */
 function matchesSelector(node,selector){
  if(!(node instanceof Element))return false;
  const text=String(selector).trim();
- const attrMatch=text.match(/^([a-zA-Z][a-zA-Z0-9-]*)?\[([a-zA-Z-]+)(?:=("[^"]*"|[^]]*))?\]$/);
- if(attrMatch){
-  const [,tag,name,,value]=attrMatch;
-  if(tag&&node.tagName!==tag.toUpperCase())return false;
-  if(!node.hasAttribute(name))return false;
-  if(value===undefined)return true;
-  const wanted=value.startsWith('"')?value.slice(1,-1):value;
-  return node.getAttribute(name)===wanted;
- }
- if(/^[a-zA-Z][a-zA-Z0-9-]*$/.test(text))return node.tagName===text.toUpperCase();
- return false;
+ if(!text)return false;
+ if(text.startsWith('.')){const cls=text.slice(1);return cls.length>0&&node.classList.contains(cls);}
+ const open=text.indexOf('[');
+ if(open<0||!text.endsWith(']'))return /^[a-zA-Z][a-zA-Z0-9-]*$/.test(text)&&node.tagName===text.toUpperCase();
+ const tag=text.slice(0,open);
+ if(tag&&!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(tag))return false;
+ if(tag&&node.tagName!==tag.toUpperCase())return false;
+ const rest=text.slice(open+1,-1);
+ const eq=rest.indexOf('=');
+ const name=eq<0?rest:rest.slice(0,eq);
+ if(!/^[a-zA-Z_-][a-zA-Z0-9_-]*$/.test(name))return false;
+ if(!node.hasAttribute(name))return false;
+ if(eq<0)return true;
+ let value=rest.slice(eq+1);
+ if(value.length>1&&value.startsWith('"')&&value.endsWith('"'))value=value.slice(1,-1);
+ return node.getAttribute(name)===value;
 }
 
 /** A document stand-in with the factory surface the mounted modules use. */
