@@ -1,0 +1,21 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-21-BOUNDARIES-CLI-HISTORY",
+  "paths": [
+    "architecture/boundaries.json"
+  ],
+  "baseSha": "4e5f8da3511a67381ded3c3b240f183d674c9091",
+  "headSha": "6422be58e155984baae385ddc4479afef8cdb8e4",
+  "scopeNote": "Commit 6422be58e155984baae385ddc4479afef8cdb8e4 adds exactly one file declaration to the cli layer's exact file enumeration in architecture/boundaries.json: cli/project-history.mjs. The module arrived with the read-only CLI history reader (91e5847a on feat/cli-project-history-20261221), which adds the file and its test suite but cannot classify it, because a file in a covered tree that belongs to no layer is a failure by design (tools/architecture.py:381) and the cli layer declares exact paths with no wildcard. The registration is purely additive: no import edge is relaxed, no layer permission changes, no Node built-in permission changes (cli already permitted them), and no other layer is touched. The generated publication docs/architecture-boundaries.md was regenerated from the manifest by tools/architecture.py in the same commit; nothing is hand-edited. A sibling Studio integration lane (integration/features-20261221) landed the identical one-line registration as commit 55e0980be843ff02ee1bae97da569570bf3fb867 with its own record 2026-12-21-boundaries-cli-history.json bound to that range; that branch was superseded by the push of 2f1dea0e, so this record carries the same owner authorisation onto the range that is actually live.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-21",
+  "evidenceRef": "In-channel owner authorisation of 2026-12-21, transcribed. When asked how to handle the blocked cli-project-history lane, the owner selected \"Authorize the registration\", which stated that the agent would add the one-line cli entry to architecture/boundaries.json and author an OWNER record transcribing the instruction. The authorisation was given to the sibling Studio lane that prepared the same registration; it is transcribed here because this lane, not that one, published the change to main. No authorisation artefact file exists for the decision, because the decision was given in channel.",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-21",
+  "approvalBasis": "In-channel owner selection of 2026-12-21, verbatim: \"Authorize the registration\". The option the owner selected stated that the agent would add the one-line cli entry to architecture/boundaries.json and author this OWNER record transcribing the instruction, that the change is purely additive classification with no import edge relaxed and no layer permission changed, and that it overrides the wave brief's prohibition on touching architecture/boundaries.json. The owner's selection is the whole of the authorisation; no longer instruction was given and none is quoted here.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value; this record must not be read as naming a person who acted. The owner did act by selecting the option in channel, but their identity is not asserted here.",
+  "reviewAssertion": "None. This record transcribes an authorisation to proceed with a gated surface edit. It is not a code review, a dependency or licence assessment, a security assessment, a certification, an accreditation or a product acceptance.",
+  "staleness": "Bound to the commit that last modified the covered path. A later change to architecture/boundaries.json makes this record refuse itself (APPROVAL_REVISION_MISMATCH); re-measure with node tools/dependency-change-gate.mjs --base <before> --head <tip> and author a new record."
+}
