@@ -60,6 +60,12 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // Job names, ci-gate invocations and every linked source claim are
         // untouched. Preserve the historical pin; reproduce the original blob,
         // admit only this exact revision-line-only successor, then the successor.
+        // 2026-12-21 §6 governance audit (ci-workflow-duplication-audit):
+        // `retention-days: 14` is added to the two actions/upload-artifact steps,
+        // matching the value runtime-bridge.yml already declares. This extends the
+        // admitted chain by exactly those two lines; the f023ffc6 anchor is
+        // preserved, the abc58ee6 intermediate link is re-asserted against the
+        // revision successor, and no assertion is removed.
         const original=execFileSync('git',['cat-file','blob',a.blob]);
         assert.equal(gitBlob(original),a.blob);
         const revisionSuccessor=original.toString('utf8')
@@ -67,8 +73,11 @@ test('direct source trace pins and unique selectors resolve in current checkout'
           .replace('actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0','actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0')
           .replace('actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0','actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0')
           .split('actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0').join('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2');
-        assert.equal(stripSpdxHeaderLines(revisionSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision lines');
-        sameUpToSpdxHeader(b.toString('utf8'),'abc58ee622099980b013664978b5b44f6c89657c',row.requirement_id+' '+a.path);
+        // The Dependabot revision successor reproduces the previously admitted blob.
+        sameUpToSpdxHeader(revisionSuccessor,'abc58ee622099980b013664978b5b44f6c89657c',row.requirement_id+' '+a.path+' revision successor diverges from the admitted blob');
+        const retentionSuccessor=revisionSuccessor
+          .split('if-no-files-found: warn').join('if-no-files-found: warn\n          retention-days: 14');
+        assert.equal(stripSpdxHeaderLines(retentionSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision and retention lines');
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
         // Retain the historical pin; admit the blank-name validation successor,
         // then the W1-SCENE scene-persistence successor (scene document rides
