@@ -6,6 +6,7 @@ import {randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {brotliCompressSync,gzipSync} from 'node:zlib';
 import {createRuntimeRouter,RUNTIME_PROFILES,classifyHostCause} from './ipc.mjs';
 import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
@@ -17,6 +18,26 @@ import {configuredAssistant} from '../services/assistant-broker.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
 
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
+/* First-load transfer encoding. Negotiated per response from Accept-Encoding,
+   brotli before gzip, and only for text-shaped assets above a byte floor below
+   which compression costs more than it saves. Binary is deliberately excluded:
+   lab/renderer.mjs readBundledStudioEnvironment compares the response
+   content-length against the pinned HDRI byte count and consumes the raw body
+   stream, so an encoded .hdr would fail its length check. Cache-Control stays
+   'no-store' unchanged — that is the deliberate loopback isolation choice. */
+const ENCODE_FLOOR=1024,ENCODABLE=/\.(?:mjs|js|css|json|html|md)$/;
+const encodedAssets=new Map();
+function encodeStatic(path,bytes,acceptEncoding){
+ if(!ENCODABLE.test(path)||bytes.length<ENCODE_FLOOR)return {body:bytes,encoding:null};
+ const wanted=/\bbr\b/.test(acceptEncoding??'')?'br':/\bgzip\b/.test(acceptEncoding??'')?'gzip':null;
+ if(!wanted)return {body:bytes,encoding:null};
+ const key=path+':'+wanted;
+ if(encodedAssets.has(key)){const cached=encodedAssets.get(key);return cached?{body:cached,encoding:wanted}:{body:bytes,encoding:null};}
+ const encoded=wanted==='br'?brotliCompressSync(bytes):gzipSync(bytes);
+ // A text-shaped asset that does not shrink is served identity, once decided.
+ if(encoded.length>=bytes.length){encodedAssets.set(key,null);return {body:bytes,encoding:null};}
+ encodedAssets.set(key,encoded);return {body:encoded,encoding:wanted};
+}
 // Bounded shutdown drain: pending runtime operations get this long to finish
 // before the close is refused instead of hanging the shutdown forever.
 const CLOSE_DRAIN_TIMEOUT_MS=30000;
@@ -38,9 +59,9 @@ const headers={
  'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',
  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
 };
-function send(res,status,value,type='application/json; charset=utf-8'){
+function send(res,status,value,type='application/json; charset=utf-8',extra={}){
  const body=Buffer.isBuffer(value)?value:Buffer.from(type.startsWith('application/json')?JSON.stringify(value):value);
- res.writeHead(status,{...headers,'Content-Type':type,'Content-Length':body.length});res.end(body);
+ res.writeHead(status,{...headers,'Content-Type':type,'Content-Length':body.length,...extra});res.end(body);
 }
 // refusals caused by a caught error carry a machine-readable cause category in
 // the response body; the underlying detail goes to the operator log only.
@@ -206,7 +227,14 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    const path=assets.get(req.url),absolute=fileURLToPath(new URL('../'+path,import.meta.url));
    const info=await stat(absolute);if(!info.isFile()||info.size>MAX_STATIC)return reject(res,404,'Resource unavailable');
    const bytes=await readFile(absolute);if(bytes.length>MAX_STATIC)return reject(res,404,'Resource unavailable');
-   return send(res,200,bytes,mime(path));
+   // Vary is stated even on the identity path: the response depends on a
+   // request header, so any intermediary must not reuse it across clients.
+   // Named `encoded`, never `body`: `body` is this host's request parser and a
+   // shadowing const in this block puts every earlier body(req) call in its TDZ.
+   const encoded=encodeStatic(path,bytes,req.headers['accept-encoding']);
+   return send(res,200,encoded.body,mime(path),encoded.encoding
+    ?{'Content-Encoding':encoded.encoding,'Vary':'Accept-Encoding'}
+    :{'Vary':'Accept-Encoding'});
   }catch(error){
    // Last-resort handler: keep the cause like every other refusal path — the
    // stable cause category goes to the response, the detail to the operator log.
