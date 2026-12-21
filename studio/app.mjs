@@ -35,6 +35,7 @@ import {mountVirtualWindow} from './virtual-window.mjs';
 import {workspacePreset} from './workspace-presets.mjs';
 import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} from './w2-ux-completion.mjs';
 import {mountCockpit} from './w3-ux-cockpit.mjs';
+import {mountVirtualSimulation} from './virtual-simulation.mjs';
 import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
@@ -1799,6 +1800,10 @@ w2ux=mountW2UxCompletion($,{
  seedAssets:[{kind:'reference-geometry',name:'Reference geometry ('+project.snapshot().kind+')',provenance:{source:'built-in reference library',classification:'REFERENCE_GEOMETRY',licenseVerified:false}}],
 });
 w2UnitPrefs=w2ux.unitPreferences();
+// Virtual simulation composition: the deterministic scenario engine, the declarative
+// fidelity evaluators and the scenario editor panel, mounted as one surface. Every
+// output stays SIMULATED and VIRTUAL-ONLY; the honesty labels come from the engines.
+const virtualSimulation=mountVirtualSimulation($('virtualSimulationMount'));
 // D-20: one polite live region in the toolbar, hidden until the guard's oldest outstanding
 // operation crosses the announcement threshold. Attached here rather than at module scope so
 // the shell markup stays the single place that decides where shell-wide status is surfaced.

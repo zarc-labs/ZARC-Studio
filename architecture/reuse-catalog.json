@@ -2008,6 +2008,18 @@
         "tests/oaif2-canonical.test.mjs"
       ],
       "rationale": "Retained as a second, independent Node implementation of the candidate canonicalisation rules, not as Studio's consumer path. PR #820 relocated this tree from oaif2/*.mjs into the covered core layer as core/oaif2-*.mjs; the paths here are the live ones, measured by import search on this tree. No production module imports it: the only reader is its own suite, so it is review evidence of cross-implementation agreement and nothing more, and it stays inside core's environment-neutrality rule (no Node built-ins, no imports outside itself). Studio's live candidate consumption is core/oaif200-*.mjs (see core-oaif200-candidate-consumption), which is the pinned path. The vendored digest table this suite reads is tests/fixtures/oaif200/golden-vectors.json, which is NOT the byte-identical ZARC authority copy at tests/fixtures/oaif-200/vectors.json; the authority fixture is unchanged and remains the load-bearing one. Nothing here is authorized: CANDIDATE_NOT_AUTHORIZED, no normative admission, no consumer cutover, no conformance or qualification claim."
+    },
+    {
+      "id": "virtual-simulation-composition",
+      "decision": "reuse",
+      "layer": "studio",
+      "paths": [
+        "studio/virtual-simulation.mjs"
+      ],
+      "tests": [
+        "tests/virtual-simulation.test.mjs"
+      ],
+      "rationale": "Reuse, not new execution: a DOM composition surface that brings already-admitted engines into the shipped Studio graph. It imports lab/scenario-simulation.mjs (deterministic scenario run), lab/simulation-fidelity.mjs (declarative dynamics evaluation and fault confinement) and studio/scenario-editor.mjs (the panel adapter whose outstanding orchestrator integration pass this performed), and is imported by studio/app.mjs and served by desktop/main.mjs. No runtime dependency was added and no engine was modified. Every rendered output is SIMULATED and VIRTUAL-ONLY, and the honesty prose is taken from the engines that own it (report.classification, report.limitations, dynamicsCatalog().interpretation, the fault decision interpretation) rather than restated here, so no UI literal can soften a limitation. REFERENCE_SCENARIO_FIXTURE is an inlined copy of examples/scenarios/w2-urban-intersection.json pinned by deep equality in its suite, so the browser needs no new served asset and the copy cannot drift silently. Nothing here is qualified: the panel labels acceptance NOT RUN, makes no conformance, certification or product-acceptance claim, and no reviewer, approver or review date is recorded."
     }
   ]
 }
