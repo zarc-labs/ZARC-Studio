@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 496,
- "testCount": 3433,
+ "testCount": 3434,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1975,8 +1975,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 15362,
-   "sha256": "b745ffb45ab7b7cafbcd1318ffbe62056000ee5710b6a81acdca61cf3e0dc459",
+   "bytes": 17908,
+   "sha256": "00a640b1454cef0722262d4e17d467cb477ee05d88715ac35233de735faeffbf",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -1988,6 +1988,7 @@
     "a stale record bound to other revisions does not authorize the change",
     "a record bound to the commit that made the change satisfies the gate",
     "a record bound to a superseded change commit is refused, not reused",
+    "a stale record naming an already-authorized path is history, not a second failure",
     "change binding does not let one record cover a different sensitive path",
     "a DELEGATED_AGENT record bound to the change commit still cannot pass",
     "run passes the computed change bindings into the evaluation",
