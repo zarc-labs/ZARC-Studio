@@ -470,3 +470,22 @@ than deleting it. Nothing here is a human review.
 - Honesty: every output the composition surface renders is `SIMULATED` and `VIRTUAL-ONLY`, with the
   honesty labels taken from the engines that own them. No physical qualification, acceptance,
   conformance or certification claim is made. Reviewer / approver / review_date: NOT RUN.
+
+---
+
+## 2026-12-21 — wave4/D-19 added modules (append-only rows)
+
+Provenance: `DELEGATED_AGENT_DECISIONS_2026-12-21`. The graph facts above were measured at the
+published revisions and stay as published; the two modules below did not exist at those revisions.
+They arrived with the wave4 lane integration (content commit `6959b74f`, merged via PR #866 onto
+`f300ca50`, taken over under an explicit owner direction of 2026-12-21), so this record adjudicates
+them here rather than leaving the scanner-flagged modules unnamed.
+
+| Module | Scanner class | Consumer evidence | Disposition |
+|---|---|---|---|
+| `lab/wire-harness.mjs` | `test-only` | imported only by `tests/wire-harness.test.mjs`; declared in the `domain` layer of `architecture/boundaries.json` and as a `retain-only` component of `architecture/reuse-catalog.json` | RETAIN-TEST-GATED — virtual-synthetic wire-harness model whose sole consumer today is the suite proving it; no physical harness, connector pinout or routing path is claimed and no application wiring is implied |
+| `services/service-orchestration.mjs` | `test-only` | imported only by `tests/service-orchestration.test.mjs`; declared in the `services` layer and as an `adapter` component of `architecture/reuse-catalog.json` | RETAIN-TEST-GATED — adapter composing the existing service-allocation, ECU-update and fleet-management surfaces into loopback-synthetic campaigns; no real fleet deployment or safety qualification is claimed |
+
+Scanner classes measured on this tree with the committed scanner (`tools/module-usage.mjs`,
+`scanModuleUsage`): both `test-only`; no other module newly flagged. Reviewer / approver /
+review_date: NOT RUN.
