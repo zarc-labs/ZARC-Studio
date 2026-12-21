@@ -419,8 +419,8 @@
       "acceptance": "Run identical scenario with two admitted providers.",
       "verification_id": "V-STU-SIM-001",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-002",
@@ -429,8 +429,8 @@
       "acceptance": "Compare deterministic outputs against analytic reference cases.",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-003",
@@ -439,8 +439,8 @@
       "acceptance": "Run model-specific validation with published limits.",
       "verification_id": "V-STU-SIM-003",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-004",
@@ -449,8 +449,8 @@
       "acceptance": "Repeat seed and inputs; compare exact sample sequences.",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-005",
@@ -459,8 +459,8 @@
       "acceptance": "Test drift, reset, ordering and timebase conversion.",
       "verification_id": "V-STU-SIM-005",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-006",
@@ -469,8 +469,8 @@
       "acceptance": "Validate configured scenarios against reference fixtures.",
       "verification_id": "V-STU-SIM-006",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SIM-007",
@@ -479,8 +479,8 @@
       "acceptance": "Inspect isolation and demonstrate virtual-only controls.",
       "verification_id": "V-STU-SIM-007",
       "method": "test/review",
-      "status": "DRAFT",
-      "evidence": "NOT RUN"
+      "status": "TESTED",
+      "evidence": "INTERNAL TEST"
     },
     {
       "id": "STU-SDV-001",

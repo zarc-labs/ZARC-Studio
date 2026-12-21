@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 484,
- "testCount": 3306,
+ "suiteCount": 485,
+ "testCount": 3309,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4779,6 +4779,16 @@
     "STU-SIM-005 strict drift policy fails the run; reported policy keeps accounting; provider errors need reset",
     "STU-SIM-005 explicit timebase conversion is declared, exact and never inferred",
     "STU-SIM-007 failure injection is confined to virtual simulation or authorized isolated fixtures"
+   ]
+  },
+  {
+   "file": "tests/simulation-requirement-criteria.test.mjs",
+   "bytes": 13966,
+   "sha256": "6840407c6c1118c1dcded57d7438b8436f296df473ac20ca4150a287bcae51af",
+   "titles": [
+    "STU-SIM-001 replaceable provider contract: reset, step, time ownership and fidelity metadata for two admitted providers",
+    "STU-SIM-002 reference dynamics match hand-computed analytic reference cases within the declared discretization",
+    "STU-SIM-004 scenario controls, replay and deterministic fixed-step execution repeat exactly"
    ]
   },
   {
