@@ -1481,7 +1481,7 @@
       "requirement_id": "STU-SIM-001",
       "verification_id": "V-STU-SIM-001",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
@@ -1570,7 +1570,7 @@
       "requirement_id": "STU-SIM-002",
       "verification_id": "V-STU-SIM-002",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
@@ -1609,7 +1609,7 @@
       "requirement_id": "STU-SIM-003",
       "verification_id": "V-STU-SIM-003",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
@@ -1643,7 +1643,7 @@
       "requirement_id": "STU-SIM-004",
       "verification_id": "V-STU-SIM-004",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "45350bc9580ddf6674edfed45c86a8a702ab66e4",
@@ -1682,7 +1682,7 @@
       "requirement_id": "STU-SIM-005",
       "verification_id": "V-STU-SIM-005",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
@@ -1716,7 +1716,7 @@
       "requirement_id": "STU-SIM-006",
       "verification_id": "V-STU-SIM-006",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",
@@ -1750,7 +1750,7 @@
       "requirement_id": "STU-SIM-007",
       "verification_id": "V-STU-SIM-007",
       "method": "test/review",
-      "evidence": "NOT RUN",
+      "evidence": "INTERNAL TEST",
       "source_trace": {
         "state": "PARTIAL",
         "basis": "f6c2f0ad3eacfafa37ec74b0eb8666c30ae1e4e4",

@@ -2,11 +2,11 @@
   "schema": 1,
   "generated_by": "tools/maturity.py",
   "inputs": {
-    "requirements/register.json": "3cdcbf5b3368d177ecb80e682281b75ba0c247b18bf840dee8fe32ac915ecbe5",
-    "requirements/trace.json": "46aa7dc5c7d7df58ba7333b78b26cb4f3ceaa68ce5562b39db849f564cf3ad2c",
+    "requirements/register.json": "1cc76ea7320946332eea04aa1658079fe997dbf96e26c7256a53f71736231274",
+    "requirements/trace.json": "a4d366f9503d51a70ed6629f255bee53caec7381961098d1fa5e63d224c124fd",
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
     "requirements/tasks.json": "97a4161b01095065fa5837ace06be792149548b8187857f3a00cccf578449207",
-    "requirements/evidence.json": "ac5c2eb48645b6117d366037e37a354bd4900e8d17fa86aba091f34aa98978f9",
+    "requirements/evidence.json": "5771e4ef68ee9c02bff607fd8866748c560bf2b07ba8f0caad99dc2cd42684cf",
     "sdk/sdk-manifest.json": "5d5110b9bc8a59c8390450bc58ece90d15b1671c6a592c2398474c4b15f3111b"
   },
   "ladder": [
@@ -1852,15 +1852,16 @@
     {
       "id": "STU-SIM-001",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-017"
+        "L4: integration candidate through features STU-FEAT-017",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-017"
       ],
@@ -1879,28 +1880,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "MISSING",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-002",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017"
+        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-006",
         "STU-FEAT-017"
@@ -1915,28 +1916,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-003",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-038"
+        "L4: integration candidate through features STU-FEAT-038",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-038"
       ],
@@ -1950,28 +1951,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-004",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017"
+        "L4: integration candidate through features STU-FEAT-006, STU-FEAT-017",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-006",
         "STU-FEAT-017"
@@ -1998,28 +1999,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-005",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-038"
+        "L4: integration candidate through features STU-FEAT-038",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-038"
       ],
@@ -2035,28 +2036,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-006",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-039"
+        "L4: integration candidate through features STU-FEAT-039",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-039"
       ],
@@ -2070,28 +2071,28 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
     {
       "id": "STU-SIM-007",
       "domain": "Simulation",
-      "level": 4,
+      "level": 5,
       "basis": [
         "L1: register record with statement, acceptance and verification method",
         "L2: candidate design pin recorded in trace.json (Git identity not checked)",
         "L3: candidate source pins recorded in trace.json (Git identity not checked)",
-        "L4: integration candidate through features STU-FEAT-038"
+        "L4: integration candidate through features STU-FEAT-038",
+        "L5: INTERNAL TEST record admitted by the register evidence validator"
       ],
-      "evidence": "NOT RUN",
-      "register_status": "DRAFT",
+      "evidence": "INTERNAL TEST",
+      "register_status": "TESTED",
       "features": [
         "STU-FEAT-038"
       ],
@@ -2106,13 +2107,12 @@
         "source_code": "CANDIDATE_TRACE",
         "build_artifact": "CANDIDATE_TRACE",
         "test_case": "CANDIDATE_TRACE",
-        "test_execution": "MISSING",
-        "verification_evidence": "MISSING",
-        "result": "MISSING",
+        "test_execution": "LINKED",
+        "verification_evidence": "LINKED",
+        "result": "LINKED",
         "release_decision": "MISSING"
       },
       "blockers": [
-        "verification evidence NOT RUN",
         "chain gap: no build artifact, release decision or owner approval recorded"
       ]
     },
@@ -3281,15 +3281,15 @@
       "L1": 14,
       "L2": 0,
       "L3": 0,
-      "L4": 51,
-      "L5": 6,
+      "L4": 44,
+      "L5": 13,
       "L6": 0,
       "L7": 0
     },
     "evidence_counts": {
       "INTERNAL REVIEW": 3,
-      "INTERNAL TEST": 6,
-      "NOT RUN": 62
+      "INTERNAL TEST": 13,
+      "NOT RUN": 55
     },
     "chain": {
       "Requirement": {
@@ -3329,22 +3329,22 @@
         "MISSING": 3
       },
       "Test Execution": {
-        "LINKED": 6,
+        "LINKED": 13,
         "CANDIDATE_TRACE": 0,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 65
+        "MISSING": 58
       },
       "Verification Evidence": {
-        "LINKED": 9,
+        "LINKED": 16,
         "CANDIDATE_TRACE": 0,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 62
+        "MISSING": 55
       },
       "Result": {
-        "LINKED": 9,
+        "LINKED": 16,
         "CANDIDATE_TRACE": 0,
         "CANDIDATE_FEATURE": 0,
-        "MISSING": 62
+        "MISSING": 55
       },
       "Release Decision": {
         "LINKED": 0,
