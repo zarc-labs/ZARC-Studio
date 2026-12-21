@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 489,
- "testCount": 3354,
+ "suiteCount": 491,
+ "testCount": 3397,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2273,6 +2273,63 @@
     "every derived warning code in the vocabulary is reachable and correctly attributed",
     "a random design session survives the architecture snapshot export/import round-trip",
     "the snapshot schema refuses foreign or oversized payloads"
+   ]
+  },
+  {
+   "file": "tests/e2e/ui-features-e2e.test.mjs",
+   "bytes": 57898,
+   "sha256": "d528720cf3ea4fe9a19a2b6168c1950da8d792a5cbc817993697cdae8825c83d",
+   "titles": [
+    "A1 the editor model mutates immutably and keeps a rejected mutation off the document",
+    "A2 trigger, event and criterion edits cascade consistently through the model",
+    "A3 the editor panel runs through an injected executor and reports honest status lines",
+    "A4 inspectScenarioDocument and computeTimeline classify authored versus executed views",
+    "B1 the table window paints bounded rows with list semantics and honest status text",
+    "B2 the listbox window navigates by keyboard with full ARIA option semantics",
+    "B3 the virtual window refuses invalid sources and the range maths is bounded",
+    "C1 the declared topology journeys from project data through validation to deterministic layout",
+    "C2 timeline scrub plans are bounded and deterministic scrubbing replays from logical zero",
+    "C3 property search and the bounded selection model behave as documented",
+    "C4 the asset library persists honestly across reloads and never verifies licences",
+    "C5 unit conversions are exact and preferences persist with honest fallbacks",
+    "C6 the external stimulus feed validates strictly, bounds its queue and closes cleanly",
+    "C7 the mixed integration session deploys, starts, ticks and merges external quality",
+    "D1 the console log and notification center are bounded and honest",
+    "D2 the terminal dispatches registered commands with bounded history",
+    "D3 the menu bar model navigates by keyboard semantics and refuses disabled activation",
+    "D4 project problems derive only from declared data",
+    "D5 the test explorer records bounded runs with admitted statuses",
+    "D6 the real evidence manifest is admitted as a declared corpus and stays searchable",
+    "E1 every workspace perspective maps onto admitted pages with honest coverage notes",
+    "E2 workspace presets are presentation-only and refuse unknown ids",
+    "F1 the catalog is complete and consistent across all 13 locales",
+    "F2 resolveLocale picks the first admitted locale with zh script handling",
+    "F3 i18n translates, formats, persists preferences and notifies subscribers",
+    "F4 bindLocale translates, labels and directions the mounted shell",
+    "G1 declared ECU replacement validates the candidate and preserves topology",
+    "G2 declared service allocation moves one service with full dependency review",
+    "H1 the shipped application graph mounts and serves every UI surface under test"
+   ]
+  },
+  {
+   "file": "tests/e2e/ux-stability-modern.test.mjs",
+   "bytes": 28046,
+   "sha256": "2143ad892d9b6344f2e6492e2087e7a0cbaa1def6fb3cb5eaa42c8282817403b",
+   "titles": [
+    "a double mount of the virtual simulation panel is byte-stable",
+    "a double mount of a virtual window differs only by its session serial",
+    "the virtual simulation surface is an accessible control shell",
+    "the virtual window exposes list and landmark semantics",
+    "a fully exercised run never reuses the estate formal vocabulary on screen",
+    "a refused action marks the surface REJECTED, clears the stale result, then recovers",
+    "empty-state classification is exhaustive and refuses invalid input",
+    "only a load failure is an error among the empty-state contracts",
+    "the busy monitor announces only past the threshold, on an injected clock",
+    "empty states render with their contract roles and dismiss cleanly",
+    "the busy indicator paints only once the announcement threshold crosses",
+    "virtual window ranges stay bounded and deterministic under seeded randomness",
+    "the stylesheet cascade is token-driven and correctly ordered",
+    "the CSS surface carries modern adaptivity and accessibility features"
    ]
   },
   {
