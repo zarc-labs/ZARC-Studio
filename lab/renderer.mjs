@@ -14,7 +14,7 @@ import {configureParallax} from './w4-render-materials.mjs';
 import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
 import {configureMultiLobePaint} from './w2-render-paint.mjs';
 import {MATERIAL_FAMILY_IDS,MATERIAL_FAMILY_PROFILES} from './w2-render-material-families.mjs';
-import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease,solveCellVisibility} from './w2-perf-resources.mjs';
+import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease,solveCellVisibility,planTextureStreaming} from './w2-perf-resources.mjs';
 import {resolveHardwareScaling} from './w3-perf-scene.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
@@ -904,7 +904,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   cullingRefreshAt=now+CULLING_REFRESH_MS;
   return viewportCullingState;
  }
- const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
+ const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false,textureStreamingPlan=null;
  let qualityMode='auto',qualityBaseScaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  // S38-15: DPR-adaptive hardware scaling. The quality tier picks the base scaling; the
  // device pixel ratio (bounded to 2, matching the 2D chart cap in studio/app.mjs) divides it
@@ -1012,7 +1012,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }
  function disposeAsset(){
   for(const surface of assetSurfaces.values()){opacityTargets.delete(surface.material);assetAlphaModes.delete(surface.material);surface.material.dispose();}assetSurfaces.clear();
-  for(const texture of assetTextures.values())texture.dispose();assetTextures.clear();for(const url of assetTextureUrls)URL.revokeObjectURL(url);assetTextureUrls.clear();
+  for(const texture of assetTextures.values())texture.dispose();assetTextures.clear();for(const url of assetTextureUrls)URL.revokeObjectURL(url);assetTextureUrls.clear();textureStreamingPlan=null;
   if(assetRoot&&probeRig)for(const mesh of assetRoot.getChildMeshes())probeRig.removeMesh(mesh);
   if(assetRoot)for(const mesh of assetRoot.getChildMeshes()){shadows?.removeShadowCaster(mesh);shadowCasters.delete(mesh);mesh.dispose();}
   for(const wheel of assetWheels)wheel.pivot.dispose();assetWheels.length=0;
@@ -1040,6 +1040,14 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    groupFilter='';componentId='';componentIsolated=false;disposeAsset();
    assetRoot=new B.TransformNode('asset',scene);assetRoot.parent=shell;assetRoot.setEnabled(false);
    const bindings=parsed.texturePlan.bindings;onProgress('textures',bindings.length?0:1);
+   // S46-12: bounded texture-streaming reference plan over the declared bindings. Footprints
+   // come from the admitted source-image dimensions; access order is binding order. Stream
+   // identifiers are stable per-binding slugs (the stream primitive admits [a-z][a-z0-9-]*,
+   // not the JSON binding keys). The decode loop below stays eager for this import — the plan
+   // is the bounded LRU reference model (capacity, resident/eviction counts included) that an
+   // async upload scheduler would run against, never an upload-streaming claim by itself.
+   const streamId=(binding,index)=>'binding-'+index+'-source-'+binding.source;
+   textureStreamingPlan=bindings.length?planTextureStreaming({textures:bindings.map((binding,index)=>{const image=parsed.images[binding.source];return {id:streamId(binding,index),width:image.width,height:image.height};}),accessOrder:bindings.map(streamId)}):null;
    let decoded=0;const textureStart=performance.now();
    // Decode only admitted embedded images; do not make a remote request.
    for(const binding of bindings){
@@ -1628,7 +1636,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,materialFamilies:materialFamilyState(),instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,materialFamilies:materialFamilyState(),textureStreamingPlan,instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);

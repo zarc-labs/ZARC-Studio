@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
 
 class StubContext{
  constructor(){this.canvas=null;this.fillStyle='';this.strokeStyle='';this.globalAlpha=1;this.globalCompositeOperation='source-over';
@@ -202,3 +203,26 @@ test('authored material roles consume the S05-34 material family profiles',()=>w
  assert.equal(renderer.setMaterialFamily('interior',null),null,'clearing an unset role is a clean no-op');
  assert.deepEqual(renderer.materialFamilies().configured,{trim:'leather'});
 }));
+
+// S46-12: the bounded texture-streaming reference plan is wired into the asset import
+// path. The plan is a declared-geometry LRU reference model over the admitted bindings;
+// the import itself stays eager and the plan never claims upload streaming.
+test('asset import reports the bounded texture-streaming reference plan',async()=>{
+ const bytes=new Uint8Array(readFileSync(new URL('../examples/lab-asset.glb',import.meta.url)));
+ await withRenderer(renderer=>{
+  assert.equal(renderer.stats().textureStreamingPlan,null,'no plan before any asset import');
+  const file={name:'lab-asset.glb',size:bytes.byteLength,
+   arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+  return renderer.loadAsset(file).then(()=>{
+   const plan=renderer.stats().textureStreamingPlan;
+   assert.ok(plan,'the imported asset reports a streaming plan');
+   assert.ok(plan.capacity>=1);
+   assert.equal(plan.budgetBytes,64*1024*1024);
+   assert.ok(plan.loaded.length>=1,'the admitted fixture carries at least one texture binding');
+   assert.ok(plan.loaded.every(id=>Object.hasOwn(plan.footprints,id)));
+   assert.equal(plan.stats.resident,plan.loaded.length);
+   assert.equal(plan.stats.evictions,0,'the fixture fits the reference budget; no eviction is claimed');
+   assert.match(plan.note,/never claims upload streaming itself/);
+  });
+ });
+});
