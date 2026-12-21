@@ -13,6 +13,7 @@ import {createMotionBlurRig,createScreenSpaceReflectionRig} from './w4-render-pi
 import {configureParallax} from './w4-render-materials.mjs';
 import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
 import {configureMultiLobePaint} from './w2-render-paint.mjs';
+import {MATERIAL_FAMILY_IDS,MATERIAL_FAMILY_PROFILES} from './w2-render-material-families.mjs';
 import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease,solveCellVisibility} from './w2-perf-resources.mjs';
 import {resolveHardwareScaling} from './w3-perf-scene.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
@@ -826,10 +827,34 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const observedIndicationState=()=>({count:observedIndications.size,unobserved:observedUnobserved,
   entries:[...observedIndications.entries()].map(([id,indication])=>({id,value:indication.value,normalized:indication.normalized,quality:indication.quality,outOfRange:indication.outOfRange,clamped:indication.clamped})),
   classification:'OBSERVED_VALUES_ONLY'});
- let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
+ let authoredKind=null,authoredDetail=null,desiredDetail='standard',componentId='',componentIsolated=false,authoredParts=[],authoredMaterials=new Map(),roleFamily=new Map(),authoredTextures=[],topologyKey=null,groupFilter='',orbit=false,projection='perspective',userReduced=false;
  function setProjection(value){wake();if(!['perspective','orthographic'].includes(value))throw Error('Invalid projection');projection=value;camera.mode=value==='orthographic'?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;updateOrtho();}
  function updateOrtho(){if(projection!=='orthographic')return;const ratio=Math.max(.1,engine.getRenderWidth()/Math.max(1,engine.getRenderHeight())),height=camera.radius*.42;camera.orthoTop=height;camera.orthoBottom=-height;camera.orthoLeft=-height*ratio;camera.orthoRight=height*ratio;}
  function clearAuthored(){for(const p of authoredParts){shadows?.removeShadowCaster(p.mesh);p.mesh.dispose();}for(const m of authoredMaterials.values()){opacityTargets.delete(m.material);m.material.dispose();}for(const texture of authoredTextures)texture.dispose();authoredTextures=[];authoredParts=[];authoredMaterials.clear();authoredKind=null;authoredDetail=null;}
+ // S05-34: material families are consumed by the live authored material construction. The
+ // w2-render-material-families profiles supply authored (never measured) metallic-roughness
+ // coefficients; only the scalar coefficients are applied to the engine material
+ // (albedo/metallic/roughness/clearCoat/sheen). Anisotropy and parallax lobe fields stay
+ // kernel-level (the w2 module documents them) and are never claimed as rendered here.
+ const FAMILY_APPLIED_FIELDS=Object.freeze(['albedo','metallic','roughness','clearCoat','sheen']);
+ function applyMaterialFamily(material,family){
+  const profile=MATERIAL_FAMILY_PROFILES[family];
+  material.albedoColor=new B.Color3(...profile.albedoColor);
+  material.metallic=profile.metallic;
+  material.roughness=profile.roughness;
+  if(profile.clearCoat!==undefined){material.clearCoat.isEnabled=profile.clearCoat>0;material.clearCoat.intensity=profile.clearCoat;}
+  if(profile.sheenIntensity!==undefined&&material.sheen){material.sheen.isEnabled=true;material.sheen.intensity=profile.sheenIntensity;}
+ }
+ function restoreMaterialCoefficients(entry){
+  const spec=entry.spec;
+  entry.material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));
+  entry.material.metallic=spec.metallic;
+  entry.material.roughness=spec.roughness;
+ }
+ function materialFamilyState(){
+  return Object.freeze({configured:Object.freeze(Object.fromEntries(roleFamily)),available:[...MATERIAL_FAMILY_IDS],
+   basis:'authored coefficient profiles over the authored PBR materials; anisotropy/parallax lobe fields stay kernel-level; not measured material data; pixel realism is only observable in a verified browser runtime'});
+ }
  function buildAuthored(kind){
   if(!authoredGeometry||(kind===authoredKind&&desiredDetail===authoredDetail))return;
   const geometry=createVehicleGeometry(kind,{detail:desiredDetail}),sameKind=kind===authoredKind;
@@ -837,7 +862,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   if(!sameKind){groupFilter='';componentId='';componentIsolated=false;}
   if(!geometry.components.some(p=>p.id===componentId)){componentId='';componentIsolated=false;}
   if(!geometry.components.some(p=>p.group===groupFilter))groupFilter='';
-  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);const scaleBias=role==='paint'?[.008,.004]:role==='rubber'?[.03,.015]:[.015,.008];configureParallax(B,material,{enabled:true,occlusion:false,scaleBias});}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
+  for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);const scaleBias=role==='paint'?[.008,.004]:role==='rubber'?[.03,.015]:[.015,.008];configureParallax(B,material,{enabled:true,occlusion:false,scaleBias});}catch{}}const configuredFamily=roleFamily.get(role);if(configuredFamily)applyMaterialFamily(material,configuredFamily);authoredMaterials.set(role,{material,alpha:spec.baseColor[3],spec});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene);applyMirroredSurface(B,mesh,part);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;applyConfiguration();}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
  // S46-08: the declared-occluder cell visibility solver wired into live viewport culling.
@@ -1441,6 +1466,22 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles,visible:p.mesh.isVisible}));},
   setOcclusionCulling(enabled){occlusionCullingEnabled=Boolean(enabled);if(!occlusionCullingEnabled){for(const part of authoredParts)part.mesh.isVisible=true;viewportCullingState=null;}else{refreshViewportCulling({force:true});}wake();return occlusionCullingEnabled;},
   viewportCulling(){return occlusionCullingEnabled?refreshViewportCulling({force:true}):null;},
+  setMaterialFamily(role,family){
+   if(!authoredMaterials.has(role))throw Error('Unknown authored material role');
+   const entry=authoredMaterials.get(role);
+   if(family===null||family===undefined){if(!roleFamily.delete(role))return null;restoreMaterialCoefficients(entry);wake();return null;}
+   if(!Object.hasOwn(MATERIAL_FAMILY_PROFILES,family))throw Error('Unknown material family');
+   roleFamily.set(role,family);
+   applyMaterialFamily(entry.material,family);
+   wake();
+   const profile=MATERIAL_FAMILY_PROFILES[family];
+   return Object.freeze({role,family,albedo:profile.albedoColor,metallic:profile.metallic,roughness:profile.roughness,
+    applied:[...FAMILY_APPLIED_FIELDS],
+    lobeFieldsDeferred:Object.keys(profile).filter(key=>['anisotropy','parallax'].includes(key)&&Boolean(profile[key])),
+    note:profile.note,
+    basis:'authored coefficient profile applied to the live PBR material; not measured material data; pixel realism is only observable in a verified browser runtime'});
+  },
+  materialFamilies(){return materialFamilyState();},
   setComponent(id,isolate=false){
    if(typeof id!=='string'||(id!==''&&(asset||!authoredParts.some(p=>p.id===id))))throw Error('Unknown reference component');
    componentId=id;componentIsolated=Boolean(id&&isolate);
@@ -1587,7 +1628,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,materialFamilies:materialFamilyState(),instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);

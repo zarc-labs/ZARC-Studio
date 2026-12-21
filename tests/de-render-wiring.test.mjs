@@ -36,6 +36,7 @@ const B=require('babylonjs');
 globalThis.BABYLON=B;
 const {makeRenderer}=await import('../lab/renderer.mjs');
 const {RESOURCE_RELEASE_ORDER}=await import('../lab/w2-perf-resources.mjs');
+const {MATERIAL_FAMILY_IDS:W2_FAMILY_IDS,MATERIAL_FAMILY_PROFILES:W2_FAMILY_PROFILES}=await import('../lab/w2-render-material-families.mjs');
 
 const canvasStub=()=>({isConnected:true,clientWidth:960,clientHeight:600,width:960,height:600,style:{},
  addEventListener(){},removeEventListener(){},focus(){},setPointerCapture(){},releasePointerCapture(){},
@@ -168,4 +169,36 @@ test('cell visibility culling wires into the live viewport and stays honest by d
  assert.equal(renderer.setOcclusionCulling(false),false);
  assert.equal(renderer.viewportCulling(),null);
  assert.ok(renderer.geometryInventory().every(p=>p.visible!==false));
+}));
+
+// S05-34: the w2 material family profiles are consumed by the live authored material
+// construction. Only authored scalar coefficients are applied; the record states exactly
+// which fields were honoured and that pixel realism needs a verified browser runtime.
+test('authored material roles consume the S05-34 material family profiles',()=>withRenderer(renderer=>{
+ renderer.sync({kind:'EV',ecus:[{id:'ecu-1',xyz:[0,0,0],enabled:true,cpu:60}],links:[],services:[]},'ecu-1');
+ // Unknown roles and families are refused honestly before any state changes.
+ assert.throws(()=>renderer.setMaterialFamily('no-such-role','rubber'),/Unknown authored material role/);
+ assert.throws(()=>renderer.setMaterialFamily('rubber','suede'),/Unknown material family/);
+ assert.deepEqual(renderer.materialFamilies().configured,{});
+ const record=renderer.setMaterialFamily('interior','fabric');
+ const profile=W2_FAMILY_PROFILES.fabric;
+ assert.equal(record.role,'interior');
+ assert.equal(record.family,'fabric');
+ assert.equal(record.metallic,profile.metallic);
+ assert.equal(record.roughness,profile.roughness);
+ assert.deepEqual(record.albedo,profile.albedoColor);
+ assert.deepEqual(record.applied,['albedo','metallic','roughness','clearCoat','sheen']);
+ assert.deepEqual(record.lobeFieldsDeferred,[]);
+ assert.match(record.basis,/not measured material data/);
+ // The stats surface reports the same configured state, with the available family ids.
+ const stats=renderer.stats();
+ assert.equal(stats.materialFamilies.configured.interior,'fabric');
+ assert.deepEqual(stats.materialFamilies.available,[...W2_FAMILY_IDS]);
+ // A second role consumes a different family; clearing one role restores its coefficients.
+ const leather=renderer.setMaterialFamily('trim','leather');
+ assert.equal(leather.family,'leather');
+ assert.equal(renderer.materialFamilies().configured.trim,'leather');
+ assert.equal(renderer.setMaterialFamily('interior',null),null);
+ assert.equal(renderer.setMaterialFamily('interior',null),null,'clearing an unset role is a clean no-op');
+ assert.deepEqual(renderer.materialFamilies().configured,{trim:'leather'});
 }));
