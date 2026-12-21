@@ -4,8 +4,8 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2711,
-  "tracked_paths_total": 2987,
+  "tracked_paths_swept": 2716,
+  "tracked_paths_total": 2992,
   "rows_with_hits": 46,
   "not_swept": [
    {
