@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 475,
- "testCount": 3215,
+ "suiteCount": 480,
+ "testCount": 3237,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -683,6 +683,18 @@
    ]
   },
   {
+   "file": "tests/comm-end-to-end-workflow.test.mjs",
+   "bytes": 3436,
+   "sha256": "5fbe50ec935676561c06cd691ece92447a53cfa1747a85e41263bcc4392278a6",
+   "titles": [
+    "W2 bus stage: a deterministic fully delivered frame set with a matching ASC trace",
+    "W3 measurement stage: the injected comm-error degrades quality without dropping samples",
+    "W4 diagnostics stage: state-machine admissions and a self-validating bundle",
+    "W5 determinism: repeated runs produce byte-identical artifacts",
+    "W1 run log carries the honest basis and limits of the demonstration"
+   ]
+  },
+  {
    "file": "tests/comm-flexray.test.mjs",
    "bytes": 5650,
    "sha256": "624fbd2fdac661502dae715b576eaf0509191c8773793bd66ff956459ba614a0",
@@ -1002,6 +1014,17 @@
    ]
   },
   {
+   "file": "tests/de-dashboard-composition.test.mjs",
+   "bytes": 6899,
+   "sha256": "11ef1336227b6bd985d4078ce2a7a52ecc7bfe7850abae4898d7c810e2393c26",
+   "titles": [
+    "D1 a user-composed dashboard plans and renders over the declared catalog",
+    "D2 panels bound to undeclared sources are reported unbound, never invented",
+    "D3 compositions outside the admitted shape are refused",
+    "D4 planning is deterministic across repeated calls"
+   ]
+  },
+  {
    "file": "tests/de-delivery-examples.test.mjs",
    "bytes": 2240,
    "sha256": "99c0c4e34ab2fd5dd5cf6177e63357a751f3136989f72846e94139c23696ede0",
@@ -1228,6 +1251,17 @@
    ]
   },
   {
+   "file": "tests/de-multidimensional-telemetry.test.mjs",
+   "bytes": 6642,
+   "sha256": "81362be5f1b120fe0291be2f6fadb8eeb8ff7bbd920aa2d734e1a8097de14119",
+   "titles": [
+    "T1/T2/T3 group declared dimensions into domain-local aligned grid panels",
+    "T4 invalid samples stay explicit quality markers and are never interpolated",
+    "T5 bounded lookback window and grid truncation flags",
+    "T1/T6 refusals and identity/provenance preservation, deterministic output"
+   ]
+  },
+  {
    "file": "tests/de-object-tracking.test.mjs",
    "bytes": 5741,
    "sha256": "925db35ad563986455158968b516dc8b8db560bfdc1def36a12be94b86052d4e",
@@ -1398,10 +1432,11 @@
   },
   {
    "file": "tests/de-render-sky.test.mjs",
-   "bytes": 4432,
-   "sha256": "4452d06227d8440cff682ce2ca1989d19e8ec0e2eca658fd31d76bdf107c512a",
+   "bytes": 7570,
+   "sha256": "252c530a91c488bb8fbac84f423e4a631817e72e7f4cb84da84b75a065a1a2d8",
    "titles": [
-    "sky shader carries the bounded multiple-scatter approximation term",
+    "sky shader carries the multiple-scattering order expansion",
+    "reference reads back the series bounds, order structure and monotonicity",
     "createProceduralSky validates and binds the multi-scatter parameter"
    ]
   },
@@ -1455,6 +1490,15 @@
     "tag and metadata editing controls exist in the workspace markup",
     "every tag/metadata control is wired to a live handler in the scene editor",
     "tag and metadata operations validate, bound and round-trip through the scene model"
+   ]
+  },
+  {
+   "file": "tests/de-scene-manipulation-benchmark.test.mjs",
+   "bytes": 1697,
+   "sha256": "1ad7303fefcb49cbf9677c32d64fdc7559f0cb4dcbaa60892d92988c17524f8c",
+   "titles": [
+    "S03-13 benchmark: every declared criterion is met at the 256-entity limit",
+    "S03-13 benchmark: repeated runs keep the same operation-class structure"
    ]
   },
   {
@@ -1519,6 +1563,19 @@
     "non-loopback hosts and endpoints are refused",
     "a fired request timeout rejects the call, exactly as the documented contract states",
     "identical request sequences over the transport are byte-identical"
+   ]
+  },
+  {
+   "file": "tests/de-simulation-fidelity-qualification.test.mjs",
+   "bytes": 3476,
+   "sha256": "dc29b3231ca8729cc0ac5aa98eeb3af83a53405903ab61bb39f538f752849b03",
+   "titles": [
+    "S03-03 lockstep determinism: three consecutive runs of the locked scenario are byte-identical",
+    "S03-03 lockstep clock: every frame holds the 100 ms step with zero dropped or pending time",
+    "S03-03 seed sensitivity: a different seed yields a different result digest",
+    "S03-03 runtime performance: one locked 8-step replay finishes inside the declared budget",
+    "S03-03 fidelity labelling: the result keeps the honest behavioural-model ceiling",
+    "S03-03 sweep determinism: two runs of the locked sweep scenario are byte-identical"
    ]
   },
   {

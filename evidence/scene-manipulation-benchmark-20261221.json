@@ -1,0 +1,158 @@
+{
+  "schema": "studio.scene-manipulation-benchmark/1",
+  "date": "2026-12-21",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "item": "S03-13",
+  "basis": "in-repository scene-model operations through the Project transaction stack; the DOM panel mounts the same operations",
+  "host": {
+    "node": "v26.13.0",
+    "platform": "win32"
+  },
+  "declaredLimits": {
+    "entities": 256,
+    "layers": 16,
+    "tags": 32,
+    "metadataKeys": 64,
+    "collisionShapes": 8,
+    "depth": 16,
+    "position": 200,
+    "rotation": 1000,
+    "scalingMin": 0.01,
+    "scalingMax": 100,
+    "dimensionMin": 0.001,
+    "dimensionMax": 50,
+    "metadataValueLength": 200,
+    "tagLength": 40,
+    "nameLength": 100,
+    "layerNameLength": 60
+  },
+  "classes": [
+    {
+      "label": "B1 build-256-entities",
+      "ms": 279.78,
+      "result": {
+        "entities": 256,
+        "valid": true
+      }
+    },
+    {
+      "label": "B2 transform-all",
+      "ms": 376.76,
+      "result": {
+        "transformed": 256
+      }
+    },
+    {
+      "label": "B2 visibility-and-lock",
+      "ms": 269.75,
+      "result": {
+        "hidden": 128,
+        "locked": 32
+      }
+    },
+    {
+      "label": "B2 layers",
+      "ms": 211.07,
+      "result": {
+        "layers": [
+          "layer-default",
+          "layer-bench-b"
+        ]
+      }
+    },
+    {
+      "label": "B2 tags-and-metadata",
+      "ms": 153.29,
+      "result": {
+        "tagged": 26
+      }
+    },
+    {
+      "label": "B2 material-collision-pivot",
+      "ms": 159.71,
+      "result": {
+        "surfaced": 64
+      }
+    },
+    {
+      "label": "B2 group-and-ungroup",
+      "ms": 14.46,
+      "result": {
+        "freed": 8,
+        "grouped": 8,
+        "groupId": "group-1",
+        "ungrouped": true
+      }
+    },
+    {
+      "label": "B2 clipboard-and-delete",
+      "ms": 13.47,
+      "result": {
+        "copied": 4,
+        "pasted": 4,
+        "removed": 4,
+        "finalEntities": 248
+      }
+    },
+    {
+      "label": "B2 align-and-distribute",
+      "ms": 16.51,
+      "result": {
+        "aligned": 6
+      }
+    },
+    {
+      "label": "B2 search-bounds-snap-rename",
+      "ms": 17.54,
+      "result": {
+        "searchHits": 2,
+        "boundsComputed": 16,
+        "snapped": [
+          1,
+          0,
+          -1
+        ],
+        "rotation": [
+          10.471975511965976,
+          20.682151636132804,
+          30.10692959690218
+        ]
+      }
+    },
+    {
+      "label": "B3 undo-redo-integrity",
+      "ms": 0.07,
+      "result": {
+        "undoChangedDigest": true,
+        "redoRestoredDigest": true
+      }
+    },
+    {
+      "label": "B4 persistence-round-trip",
+      "ms": 0.08,
+      "result": {
+        "bytes": 172815,
+        "digestPreserved": true
+      }
+    }
+  ],
+  "budget": {
+    "batchMs": 1530.16,
+    "batchBudgetMs": 60000,
+    "classBudgetMs": 10000,
+    "overBudget": []
+  },
+  "criteria": {
+    "B1": "MET — 256 entities built transactionally and validated",
+    "B2": "MET — every editor operation class executed (see classes)",
+    "B3": "MET — undo changed the digest and redo restored the pre-undo digest",
+    "B4": "MET — serializeProject/parseProject preserved the scene digest",
+    "B5": "MET — measured 1530 ms total, no class over 10000 ms"
+  },
+  "limits": [
+    "Qualifies the in-repository manipulation depth of the scene editor model layer only.",
+    "Not a Blender-class manipulation-depth claim; no external format or toolchain equivalence is asserted.",
+    "Section 40 interchange-format decisions are recorded in docs/governance/interchange-format-dispositions-2026-12-21.md (FBX/STEP/IGES BLOCKED-EXTERNAL, USD bounded via the USDA reader).",
+    "No product acceptance is claimed; every artifact keeps acceptance NOT RUN."
+  ]
+}

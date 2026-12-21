@@ -1,0 +1,450 @@
+{
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "date": "2026-12-21",
+  "note": "Rendered output captured through the shipped DOM render path over a minimal document shim; structural output, not browser pixel evidence.",
+  "renderResult": {
+    "schema": "zarc-studio.dashboard-composition/1",
+    "name": "Bench dashboard",
+    "panelCount": 3,
+    "boundCount": 3
+  },
+  "renderedTree": {
+    "tag": "root",
+    "children": [
+      {
+        "tag": "fragment",
+        "children": [
+          {
+            "tag": "h2",
+            "children": [],
+            "attributes": {},
+            "textContent": "Bench dashboard"
+          },
+          {
+            "tag": "section",
+            "children": [
+              {
+                "tag": "h3",
+                "children": [],
+                "attributes": {},
+                "textContent": "Speed and steering"
+              },
+              {
+                "tag": "p",
+                "children": [],
+                "attributes": {},
+                "textContent": "multi-axis · 2 axes over simulation"
+              },
+              {
+                "tag": "div",
+                "children": [
+                  {
+                    "tag": "fragment",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "multi-axis view"
+                      },
+                      {
+                        "tag": "p",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "2 axes · simulation · shared source-time range; independent vertical scales."
+                      },
+                      {
+                        "tag": "section",
+                        "children": [
+                          {
+                            "tag": "h3",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "speed / ecu-1"
+                          },
+                          {
+                            "tag": "svg",
+                            "children": [
+                              {
+                                "tag": "polyline",
+                                "children": [],
+                                "attributes": {
+                                  "points": "10,90 70,74 130,58 190,42 250,26 310,10",
+                                  "fill": "none",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              }
+                            ],
+                            "attributes": {
+                              "viewBox": "0 0 320 100",
+                              "width": "320",
+                              "height": "100",
+                              "role": "img",
+                              "aria-label": "speed / ecu-1 sampled values m/s"
+                            },
+                            "textContent": ""
+                          },
+                          {
+                            "tag": "p",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "0 – 10 m/s · 6 valid of 6 retained"
+                          }
+                        ],
+                        "attributes": {},
+                        "textContent": ""
+                      },
+                      {
+                        "tag": "section",
+                        "children": [
+                          {
+                            "tag": "h3",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "steering / ecu-2"
+                          },
+                          {
+                            "tag": "svg",
+                            "children": [
+                              {
+                                "tag": "polyline",
+                                "children": [],
+                                "attributes": {
+                                  "points": "10,90 70,10 130,90 190,10 250,90 310,10",
+                                  "fill": "none",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              }
+                            ],
+                            "attributes": {
+                              "viewBox": "0 0 320 100",
+                              "width": "320",
+                              "height": "100",
+                              "role": "img",
+                              "aria-label": "steering / ecu-2 sampled values m/s"
+                            },
+                            "textContent": ""
+                          },
+                          {
+                            "tag": "p",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "-0.5 – 0.5 m/s · 6 valid of 6 retained"
+                          }
+                        ],
+                        "attributes": {},
+                        "textContent": ""
+                      }
+                    ],
+                    "attributes": {},
+                    "textContent": ""
+                  }
+                ],
+                "attributes": {},
+                "textContent": "",
+                "ownerDocument": {}
+              }
+            ],
+            "attributes": {},
+            "textContent": ""
+          },
+          {
+            "tag": "section",
+            "children": [
+              {
+                "tag": "h3",
+                "children": [],
+                "attributes": {},
+                "textContent": "Speed gauge"
+              },
+              {
+                "tag": "p",
+                "children": [],
+                "attributes": {},
+                "textContent": "gauge · speed · 10 m/s · valid"
+              },
+              {
+                "tag": "div",
+                "children": [
+                  {
+                    "tag": "fragment",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "gauge view"
+                      },
+                      {
+                        "tag": "p",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "speed · 10 m/s · valid · scale basis declared-range · in-range."
+                      },
+                      {
+                        "tag": "section",
+                        "children": [
+                          {
+                            "tag": "h3",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "speed / ecu-1"
+                          },
+                          {
+                            "tag": "svg",
+                            "children": [
+                              {
+                                "tag": "rect",
+                                "children": [],
+                                "attributes": {
+                                  "x": "10",
+                                  "y": "30",
+                                  "width": "300",
+                                  "height": "20",
+                                  "fill": "none",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              },
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "43.33333333333333",
+                                  "y1": "26",
+                                  "x2": "43.33333333333333",
+                                  "y2": "54",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              }
+                            ],
+                            "attributes": {
+                              "viewBox": "0 0 320 80",
+                              "width": "320",
+                              "height": "80",
+                              "role": "img",
+                              "aria-label": "Gauge for speed in m/s"
+                            },
+                            "textContent": ""
+                          },
+                          {
+                            "tag": "p",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "0 – 90 m/s (declared-range)"
+                          }
+                        ],
+                        "attributes": {},
+                        "textContent": ""
+                      }
+                    ],
+                    "attributes": {},
+                    "textContent": ""
+                  }
+                ],
+                "attributes": {},
+                "textContent": "",
+                "ownerDocument": {}
+              }
+            ],
+            "attributes": {},
+            "textContent": ""
+          },
+          {
+            "tag": "section",
+            "children": [
+              {
+                "tag": "h3",
+                "children": [],
+                "attributes": {},
+                "textContent": "Ready lane"
+              },
+              {
+                "tag": "p",
+                "children": [],
+                "attributes": {},
+                "textContent": "digital · 1 lanes · 6 admitted level changes"
+              },
+              {
+                "tag": "div",
+                "children": [
+                  {
+                    "tag": "fragment",
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "digital view"
+                      },
+                      {
+                        "tag": "p",
+                        "children": [],
+                        "attributes": {},
+                        "textContent": "1 lanes · 6 admitted level changes."
+                      },
+                      {
+                        "tag": "section",
+                        "children": [
+                          {
+                            "tag": "h3",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "ready / ecu-1"
+                          },
+                          {
+                            "tag": "svg",
+                            "children": [
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "10",
+                                  "y1": "46",
+                                  "x2": "70",
+                                  "y2": "14",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              },
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "70",
+                                  "y1": "14",
+                                  "x2": "130",
+                                  "y2": "46",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              },
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "130",
+                                  "y1": "46",
+                                  "x2": "190",
+                                  "y2": "14",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              },
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "190",
+                                  "y1": "14",
+                                  "x2": "250",
+                                  "y2": "46",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              },
+                              {
+                                "tag": "line",
+                                "children": [],
+                                "attributes": {
+                                  "x1": "250",
+                                  "y1": "46",
+                                  "x2": "310",
+                                  "y2": "14",
+                                  "stroke": "currentColor"
+                                },
+                                "textContent": ""
+                              }
+                            ],
+                            "attributes": {
+                              "viewBox": "0 0 320 60",
+                              "width": "320",
+                              "height": "60",
+                              "role": "img",
+                              "aria-label": "ready / ecu-1 digital levels"
+                            },
+                            "textContent": ""
+                          },
+                          {
+                            "tag": "p",
+                            "children": [],
+                            "attributes": {},
+                            "textContent": "3 high · 3 low · 0 unknown of 6 retained samples"
+                          }
+                        ],
+                        "attributes": {},
+                        "textContent": ""
+                      }
+                    ],
+                    "attributes": {},
+                    "textContent": ""
+                  }
+                ],
+                "attributes": {},
+                "textContent": "",
+                "ownerDocument": {}
+              }
+            ],
+            "attributes": {},
+            "textContent": ""
+          }
+        ],
+        "attributes": {},
+        "textContent": ""
+      }
+    ],
+    "attributes": {},
+    "textContent": "",
+    "ownerDocument": {}
+  },
+  "ghostRenderResult": {
+    "schema": "zarc-studio.dashboard-composition/1",
+    "name": "Ghost panel dashboard",
+    "panelCount": 1,
+    "boundCount": 0
+  },
+  "ghostRenderedTree": {
+    "tag": "root",
+    "children": [
+      {
+        "tag": "fragment",
+        "children": [
+          {
+            "tag": "h2",
+            "children": [],
+            "attributes": {},
+            "textContent": "Ghost panel dashboard"
+          },
+          {
+            "tag": "section",
+            "children": [
+              {
+                "tag": "h3",
+                "children": [],
+                "attributes": {},
+                "textContent": "Ghost source"
+              },
+              {
+                "tag": "p",
+                "children": [],
+                "attributes": {},
+                "textContent": "unbound: declared signal keys are not in the recording catalog: [\"zarc\",1,\"ghost\",\"ecu-9\",\"simulation\"]"
+              }
+            ],
+            "attributes": {},
+            "textContent": ""
+          }
+        ],
+        "attributes": {},
+        "textContent": ""
+      }
+    ],
+    "attributes": {},
+    "textContent": "",
+    "ownerDocument": {}
+  }
+}
+

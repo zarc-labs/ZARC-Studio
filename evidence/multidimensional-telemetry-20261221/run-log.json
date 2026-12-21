@@ -1,0 +1,39 @@
+{
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "generatedAt": "2026-12-21T00:14:03.208Z",
+  "node": "v26.13.0",
+  "platform": "win32",
+  "command": "node .scratch/make-telemetry-evidence.mjs",
+  "tests": "node --test tests/de-multidimensional-telemetry.test.mjs -> 4 pass 4 fail 0",
+  "viewPanels": [
+    {
+      "clockDomain": "simulation",
+      "gridCount": 9,
+      "rows": 9,
+      "truncated": false
+    },
+    {
+      "clockDomain": "logical",
+      "gridCount": 4,
+      "rows": 4,
+      "truncated": false
+    }
+  ],
+  "latest": [
+    {
+      "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+      "quality": "invalid",
+      "value": null
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+      "quality": "valid",
+      "value": 12
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+      "quality": "valid",
+      "value": 303
+    }
+  ]
+}

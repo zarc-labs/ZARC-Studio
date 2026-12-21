@@ -1,0 +1,341 @@
+{
+  "schema": "zarc-studio.multidimensional-telemetry/1",
+  "identity": {
+    "version": 1,
+    "workspaceId": "workspace",
+    "projectId": "project",
+    "sessionGeneration": 1,
+    "sessionId": "s03-17-demo",
+    "providerId": "synthetic-fixture",
+    "mode": "synthetic"
+  },
+  "provenance": {
+    "providerVersion": "1.0.0",
+    "sourceRevision": null,
+    "artifactSha256": null,
+    "origin": "Synthetic demonstration fixture; no native execution and no physical measurement claim"
+  },
+  "dimensions": [
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "speed",
+      "sourceId": "ecu-engine",
+      "clockDomain": "simulation",
+      "type": "number",
+      "unit": "m/s",
+      "min": 0,
+      "max": 200,
+      "staleAfterMs": 50
+    },
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "torque",
+      "sourceId": "ecu-engine",
+      "clockDomain": "simulation",
+      "type": "number",
+      "unit": "Nm",
+      "min": 0,
+      "max": 400,
+      "staleAfterMs": 50
+    },
+    {
+      "namespace": "zarc",
+      "schemaVersion": 1,
+      "localId": "coolant",
+      "sourceId": "ecu-coolant",
+      "clockDomain": "logical",
+      "type": "number",
+      "unit": "K",
+      "min": 200,
+      "max": 400,
+      "staleAfterMs": null
+    }
+  ],
+  "windowMs": null,
+  "lookbackFloorMs": -1,
+  "panels": [
+    {
+      "clockDomain": "simulation",
+      "gridCount": 9,
+      "truncated": false,
+      "rows": [
+        {
+          "timeMs": 0,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 0,
+              "quality": "valid",
+              "value": 10
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 1,
+              "quality": "valid",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "timeMs": 10,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 2,
+              "quality": "valid",
+              "value": 20
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 3,
+              "quality": "valid",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "timeMs": 20,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 4,
+              "quality": "valid",
+              "value": 30
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 5,
+              "quality": "valid",
+              "value": 7
+            }
+          ]
+        },
+        {
+          "timeMs": 30,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 6,
+              "quality": "valid",
+              "value": 40
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 7,
+              "quality": "valid",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "timeMs": 40,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 8,
+              "quality": "valid",
+              "value": 50
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 9,
+              "quality": "valid",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "timeMs": 50,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 10,
+              "quality": "valid",
+              "value": 60
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 11,
+              "quality": "valid",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "timeMs": 60,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 12,
+              "quality": "valid",
+              "value": 70
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 13,
+              "quality": "valid",
+              "value": 11
+            }
+          ]
+        },
+        {
+          "timeMs": 70,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 14,
+              "quality": "valid",
+              "value": 80
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 15,
+              "quality": "valid",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "timeMs": 80,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+              "sequence": 16,
+              "quality": "invalid",
+              "value": null
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "clockDomain": "logical",
+      "gridCount": 4,
+      "truncated": false,
+      "rows": [
+        {
+          "timeMs": 100,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+              "sequence": 17,
+              "quality": "valid",
+              "value": 300
+            }
+          ]
+        },
+        {
+          "timeMs": 125,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+              "sequence": 18,
+              "quality": "valid",
+              "value": 301
+            }
+          ]
+        },
+        {
+          "timeMs": 150,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+              "sequence": 19,
+              "quality": "valid",
+              "value": 302
+            }
+          ]
+        },
+        {
+          "timeMs": 175,
+          "samples": [
+            {
+              "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+              "sequence": 20,
+              "quality": "valid",
+              "value": 303
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "latest": [
+    {
+      "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+      "definition": {
+        "namespace": "zarc",
+        "schemaVersion": 1,
+        "localId": "speed",
+        "sourceId": "ecu-engine",
+        "clockDomain": "simulation",
+        "type": "number",
+        "unit": "m/s",
+        "min": 0,
+        "max": 200,
+        "staleAfterMs": 50
+      },
+      "latest": {
+        "sequence": 16,
+        "timestamp": {
+          "clockDomain": "simulation",
+          "timeMs": 80
+        },
+        "quality": "invalid",
+        "value": null
+      }
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+      "definition": {
+        "namespace": "zarc",
+        "schemaVersion": 1,
+        "localId": "torque",
+        "sourceId": "ecu-engine",
+        "clockDomain": "simulation",
+        "type": "number",
+        "unit": "Nm",
+        "min": 0,
+        "max": 400,
+        "staleAfterMs": 50
+      },
+      "latest": {
+        "sequence": 15,
+        "timestamp": {
+          "clockDomain": "simulation",
+          "timeMs": 70
+        },
+        "quality": "valid",
+        "value": 12
+      }
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+      "definition": {
+        "namespace": "zarc",
+        "schemaVersion": 1,
+        "localId": "coolant",
+        "sourceId": "ecu-coolant",
+        "clockDomain": "logical",
+        "type": "number",
+        "unit": "K",
+        "min": 200,
+        "max": 400,
+        "staleAfterMs": null
+      },
+      "latest": {
+        "sequence": 20,
+        "timestamp": {
+          "clockDomain": "logical",
+          "timeMs": 175
+        },
+        "quality": "valid",
+        "value": 303
+      }
+    }
+  ],
+  "interpretation": "Domain-local aligned grid panels per declared clock domain; cross-domain panels are juxtaposed only and no synchronization between domains is inferred; invalid samples stay explicit quality markers"
+}

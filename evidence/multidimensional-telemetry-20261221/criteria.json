@@ -1,0 +1,86 @@
+{
+  "schema": "zarc-studio.multidimensional-telemetry-criteria/1",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "item": "S03-17",
+  "criteria": [
+    {
+      "id": "T1",
+      "statement": "Every dimension is an explicitly selected retained signal key from the recording catalog; no synthetic or invented dimension.",
+      "sharedWith": [
+        "S30-02",
+        "S30-03"
+      ]
+    },
+    {
+      "id": "T2",
+      "statement": "Within one declared clock domain, selected dimensions are aligned onto a shared domain-local time grid; only exact same-domain timestamps join.",
+      "sharedWith": [
+        "S30-02",
+        "S30-21"
+      ]
+    },
+    {
+      "id": "T3",
+      "statement": "No cross-domain synchronization is invented: panels are grouped by each series own declared clockDomain and every timestamp stays domain-local.",
+      "sharedWith": [
+        "S30-21"
+      ]
+    },
+    {
+      "id": "T4",
+      "statement": "Invalid, missing, stale or unavailable samples remain explicit quality markers with a null value and are never interpolated.",
+      "sharedWith": [
+        "S30-02",
+        "S30-13"
+      ]
+    },
+    {
+      "id": "T5",
+      "statement": "Output is bounded: at most 8 dimensions, at most 256 grid positions per domain; the most recent retained positions are kept with an explicit truncation flag.",
+      "sharedWith": [
+        "S30-03"
+      ]
+    },
+    {
+      "id": "T6",
+      "statement": "Identity and provenance are carried through unchanged; this is a bounded read-only view model, not physical measurement or acceptance.",
+      "sharedWith": [
+        "S30-23",
+        "S30-25"
+      ]
+    }
+  ],
+  "dimensionsCovered": [
+    {
+      "signalKey": "[\"zarc\",1,\"speed\",\"ecu-engine\",\"simulation\"]",
+      "clockDomain": "simulation",
+      "unit": "m/s",
+      "criterionMapping": {
+        "T1": "explicit catalog key",
+        "T2": "aligned with torque on the simulation grid",
+        "T4": "invalid sample at t=80ms retained as a null quality marker"
+      }
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"torque\",\"ecu-engine\",\"simulation\"]",
+      "clockDomain": "simulation",
+      "unit": "Nm",
+      "criterionMapping": {
+        "T1": "explicit catalog key",
+        "T2": "aligned with speed on the simulation grid",
+        "T4": "absent at t=80ms; explicit null slot, never interpolated"
+      }
+    },
+    {
+      "signalKey": "[\"zarc\",1,\"coolant\",\"ecu-coolant\",\"logical\"]",
+      "clockDomain": "logical",
+      "unit": "K",
+      "criterionMapping": {
+        "T1": "explicit catalog key",
+        "T3": "own domain-local panel; no synchronization inferred against the simulation domain"
+      }
+    }
+  ],
+  "acceptance": "NOT RUN",
+  "note": "Synthetic demonstration against the declared criteria; not physical measurement, not acceptance."
+}

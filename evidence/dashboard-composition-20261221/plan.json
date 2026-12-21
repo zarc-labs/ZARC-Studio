@@ -1,0 +1,394 @@
+{
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "date": "2026-12-21",
+  "plan": {
+    "schema": "zarc-studio.dashboard-composition/1",
+    "name": "Bench dashboard",
+    "panelCount": 3,
+    "boundCount": 3,
+    "panels": [
+      {
+        "id": "panel-axes",
+        "title": "Speed and steering",
+        "view": "multi-axis",
+        "source": {
+          "clockDomain": "simulation",
+          "keys": [
+            "[\"zarc\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+            "[\"zarc\",1,\"steering\",\"ecu-2\",\"simulation\"]"
+          ],
+          "key": null
+        },
+        "status": "bound",
+        "summary": "2 axes over simulation",
+        "model": {
+          "schema": "zarc-studio.measurement-view/multi-axis/1",
+          "scope": "HISTORICAL_RETAINED_SAMPLES",
+          "identity": {
+            "version": 1,
+            "workspaceId": "workspace",
+            "projectId": "project",
+            "sessionGeneration": 1,
+            "sessionId": "dash-evidence-1",
+            "providerId": "synthetic-fixture",
+            "mode": "synthetic"
+          },
+          "provenance": {
+            "providerVersion": "1.0.0",
+            "sourceRevision": null,
+            "artifactSha256": null,
+            "origin": "Synthetic dashboard evidence fixture; not physical measurement"
+          },
+          "acceptance": "NOT RUN",
+          "view": "multi-axis",
+          "clockDomain": "simulation",
+          "window": null,
+          "axes": [
+            {
+              "signalKey": "[\"zarc\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+              "definition": {
+                "namespace": "zarc",
+                "schemaVersion": 1,
+                "localId": "speed",
+                "sourceId": "ecu-1",
+                "clockDomain": "simulation",
+                "type": "number",
+                "unit": "m/s",
+                "min": 0,
+                "max": 90,
+                "staleAfterMs": 10
+              },
+              "unit": "m/s",
+              "type": "number",
+              "scale": [
+                0,
+                10
+              ],
+              "points": [
+                {
+                  "sequence": 0,
+                  "timeMs": 0,
+                  "value": 0,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 3,
+                  "timeMs": 100,
+                  "value": 2,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 6,
+                  "timeMs": 200,
+                  "value": 4,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 9,
+                  "timeMs": 300,
+                  "value": 6,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 12,
+                  "timeMs": 400,
+                  "value": 8,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 15,
+                  "timeMs": 500,
+                  "value": 10,
+                  "quality": "valid"
+                }
+              ],
+              "sampleCount": 6,
+              "drawnCount": 6,
+              "truncated": false,
+              "validCount": 6
+            },
+            {
+              "signalKey": "[\"zarc\",1,\"steering\",\"ecu-2\",\"simulation\"]",
+              "definition": {
+                "namespace": "zarc",
+                "schemaVersion": 1,
+                "localId": "steering",
+                "sourceId": "ecu-2",
+                "clockDomain": "simulation",
+                "type": "number",
+                "unit": "m/s",
+                "min": -1,
+                "max": 1,
+                "staleAfterMs": 10
+              },
+              "unit": "m/s",
+              "type": "number",
+              "scale": [
+                -0.5,
+                0.5
+              ],
+              "points": [
+                {
+                  "sequence": 1,
+                  "timeMs": 0,
+                  "value": -0.5,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 4,
+                  "timeMs": 100,
+                  "value": 0.5,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 7,
+                  "timeMs": 200,
+                  "value": -0.5,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 10,
+                  "timeMs": 300,
+                  "value": 0.5,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 13,
+                  "timeMs": 400,
+                  "value": -0.5,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 16,
+                  "timeMs": 500,
+                  "value": 0.5,
+                  "quality": "valid"
+                }
+              ],
+              "sampleCount": 6,
+              "drawnCount": 6,
+              "truncated": false,
+              "validCount": 6
+            }
+          ],
+          "note": "Independent vertical scale per axis over one shared source-time range; invalid samples break every line and are never interpolated."
+        }
+      },
+      {
+        "id": "panel-gauge",
+        "title": "Speed gauge",
+        "view": "gauge",
+        "source": {
+          "clockDomain": "simulation",
+          "keys": null,
+          "key": "[\"zarc\",1,\"speed\",\"ecu-1\",\"simulation\"]"
+        },
+        "status": "bound",
+        "summary": "speed · 10 m/s · valid",
+        "model": {
+          "schema": "zarc-studio.measurement-view/gauge/1",
+          "scope": "HISTORICAL_RETAINED_SAMPLES",
+          "identity": {
+            "version": 1,
+            "workspaceId": "workspace",
+            "projectId": "project",
+            "sessionGeneration": 1,
+            "sessionId": "dash-evidence-1",
+            "providerId": "synthetic-fixture",
+            "mode": "synthetic"
+          },
+          "provenance": {
+            "providerVersion": "1.0.0",
+            "sourceRevision": null,
+            "artifactSha256": null,
+            "origin": "Synthetic dashboard evidence fixture; not physical measurement"
+          },
+          "acceptance": "NOT RUN",
+          "view": "gauge",
+          "definition": {
+            "namespace": "zarc",
+            "schemaVersion": 1,
+            "localId": "speed",
+            "sourceId": "ecu-1",
+            "clockDomain": "simulation",
+            "type": "number",
+            "unit": "m/s",
+            "min": 0,
+            "max": 90,
+            "staleAfterMs": 10
+          },
+          "unit": "m/s",
+          "value": 10,
+          "quality": "valid",
+          "stale": false,
+          "timestampMs": 500,
+          "sequence": 15,
+          "scale": [
+            0,
+            90
+          ],
+          "scaleBasis": "declared-range",
+          "fraction": 0.1111111111111111,
+          "status": "in-range",
+          "note": "Needle/bar gauge over the latest retained sample; the scale basis is declared or observed and an out-of-range value is reported explicitly."
+        }
+      },
+      {
+        "id": "panel-digital",
+        "title": "Ready lane",
+        "view": "digital",
+        "source": {
+          "clockDomain": "simulation",
+          "keys": [
+            "[\"zarc\",1,\"ready\",\"ecu-1\",\"simulation\"]"
+          ],
+          "key": null
+        },
+        "status": "bound",
+        "summary": "1 lanes · 6 admitted level changes",
+        "model": {
+          "schema": "zarc-studio.measurement-view/digital/1",
+          "scope": "HISTORICAL_RETAINED_SAMPLES",
+          "identity": {
+            "version": 1,
+            "workspaceId": "workspace",
+            "projectId": "project",
+            "sessionGeneration": 1,
+            "sessionId": "dash-evidence-1",
+            "providerId": "synthetic-fixture",
+            "mode": "synthetic"
+          },
+          "provenance": {
+            "providerVersion": "1.0.0",
+            "sourceRevision": null,
+            "artifactSha256": null,
+            "origin": "Synthetic dashboard evidence fixture; not physical measurement"
+          },
+          "acceptance": "NOT RUN",
+          "view": "digital",
+          "clockDomain": "simulation",
+          "window": null,
+          "lanes": [
+            {
+              "signalKey": "[\"zarc\",1,\"ready\",\"ecu-1\",\"simulation\"]",
+              "definition": {
+                "namespace": "zarc",
+                "schemaVersion": 1,
+                "localId": "ready",
+                "sourceId": "ecu-1",
+                "clockDomain": "simulation",
+                "type": "boolean",
+                "unit": "1",
+                "min": null,
+                "max": null,
+                "staleAfterMs": null
+              },
+              "unit": "1",
+              "transitions": [
+                {
+                  "timeMs": 0,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "timeMs": 100,
+                  "value": false,
+                  "quality": "valid"
+                },
+                {
+                  "timeMs": 200,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "timeMs": 300,
+                  "value": false,
+                  "quality": "valid"
+                },
+                {
+                  "timeMs": 400,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "timeMs": 500,
+                  "value": false,
+                  "quality": "valid"
+                }
+              ],
+              "highCount": 3,
+              "lowCount": 3,
+              "unknownCount": 0,
+              "points": [
+                {
+                  "sequence": 2,
+                  "timeMs": 0,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 5,
+                  "timeMs": 100,
+                  "value": false,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 8,
+                  "timeMs": 200,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 11,
+                  "timeMs": 300,
+                  "value": false,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 14,
+                  "timeMs": 400,
+                  "value": true,
+                  "quality": "valid"
+                },
+                {
+                  "sequence": 17,
+                  "timeMs": 500,
+                  "value": false,
+                  "quality": "valid"
+                }
+              ],
+              "sampleCount": 6,
+              "drawnCount": 6,
+              "truncated": false,
+              "validCount": 6
+            }
+          ],
+          "note": "Logic-analyser lanes over admitted boolean channels; unknown or non-valid samples are explicit markers, never a drawn level."
+        }
+      }
+    ]
+  },
+  "ghostPlan": {
+    "schema": "zarc-studio.dashboard-composition/1",
+    "name": "Ghost panel dashboard",
+    "panelCount": 1,
+    "boundCount": 0,
+    "panels": [
+      {
+        "id": "panel-ghost",
+        "title": "Ghost source",
+        "view": "numeric",
+        "source": {
+          "clockDomain": "simulation",
+          "keys": [
+            "[\"zarc\",1,\"ghost\",\"ecu-9\",\"simulation\"]"
+          ],
+          "key": null
+        },
+        "status": "unbound",
+        "reason": "declared signal keys are not in the recording catalog: [\"zarc\",1,\"ghost\",\"ecu-9\",\"simulation\"]"
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,110 @@
+TAP version 13
+# ..s...............
+# ----------------------------------------------------------------------
+# Ran 18 tests in 4.971s
+# OK (skipped=1)
+# Subtest: runtime supervisor negative and real process tests
+ok 1 - runtime supervisor negative and real process tests
+  ---
+  duration_ms: 5151.836894
+  type: 'test'
+  ...
+# Subtest: revision discovery and actual native runtime session
+ok 2 - revision discovery and actual native runtime session
+  ---
+  duration_ms: 3378.751342
+  type: 'test'
+  ...
+# Subtest: Demo C live runner executes pinned native-service
+ok 3 - Demo C live runner executes pinned native-service
+  ---
+  duration_ms: 5941.086411
+  type: 'test'
+  ...
+# Subtest: actual upstream host-vehicle
+ok 4 - actual upstream host-vehicle
+  ---
+  duration_ms: 2502.046353
+  type: 'test'
+  ...
+# Subtest: actual upstream host-socket
+ok 5 - actual upstream host-socket
+  ---
+  duration_ms: 2264.56451
+  type: 'test'
+  ...
+# Subtest: actual upstream host-guest-pair
+ok 6 - actual upstream host-guest-pair
+  ---
+  duration_ms: 3162.180879
+  type: 'test'
+  ...
+# Subtest: actual upstream host-guests
+ok 7 - actual upstream host-guests
+  ---
+  duration_ms: 12450.987219
+  type: 'test'
+  ...
+# Subtest: actual upstream native-core
+ok 8 - actual upstream native-core
+  ---
+  duration_ms: 18771.852115
+  type: 'test'
+  ...
+# Subtest: recorded Renode capture import and tamper rejection (generated parser fixture, not native evidence)
+ok 9 - recorded Renode capture import and tamper rejection (generated parser fixture, not native evidence)
+  ---
+  duration_ms: 3672.772825
+  type: 'test'
+  ...
+# Subtest: actual QEMU ARM and RV32 target vector execution
+ok 10 - actual QEMU ARM and RV32 target vector execution # SKIP
+  ---
+  duration_ms: 0.988767
+  type: 'test'
+  ...
+# Subtest: actual Renode four-role native firmware and recorded capture roundtrip
+ok 11 - actual Renode four-role native firmware and recorded capture roundtrip # SKIP
+  ---
+  duration_ms: 0.451918
+  type: 'test'
+  ...
+# Subtest: actual Zephyr QEMU firmware batch
+ok 12 - actual Zephyr QEMU firmware batch # SKIP
+  ---
+  duration_ms: 0.158216
+  type: 'test'
+  ...
+# Subtest: actual configurable core request and event queue (two distinct stimuli)
+ok 13 - actual configurable core request and event queue (two distinct stimuli)
+  ---
+  duration_ms: 13910.018938
+  type: 'test'
+  ...
+# Subtest: synchronized evidence inventory and retained artifact validation (synthetic fixture)
+ok 14 - synchronized evidence inventory and retained artifact validation (synthetic fixture)
+  ---
+  duration_ms: 248.572318
+  type: 'test'
+  ...
+# Subtest: ARM grant retained artifact and lifecycle verification (synthetic fixture)
+ok 15 - ARM grant retained artifact and lifecycle verification (synthetic fixture)
+  ---
+  duration_ms: 148.169729
+  type: 'test'
+  ...
+# Subtest: P01 completed session binds pinned project, campaign and every selected capture (fixture)
+ok 16 - P01 completed session binds pinned project, campaign and every selected capture (fixture)
+  ---
+  duration_ms: 125.37506
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 71889.042725
