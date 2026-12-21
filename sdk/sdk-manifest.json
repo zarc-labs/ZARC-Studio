@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "333478a0cad67b9bf65b94e6e876fa1c246b7b47",
+  "revision": "abeab66e3c018de86e43b42afc022ce53090639a",
   "generated": "2026-12-21",
-  "generatedFrom": "commit date of revision 333478a0cad67b9bf65b94e6e876fa1c246b7b47; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision abeab66e3c018de86e43b42afc022ce53090639a; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -1986,12 +1986,10 @@
         "FAULT_CONTEXTS",
         "SYNC_POLICIES",
         "admitDynamicsSelection",
-        "applyFaultInjection",
         "convertTimebase",
         "createCoSimulation",
         "dynamicsCatalog",
         "evaluateDynamics",
-        "faultInjectionStepInput",
         "validateFaultInjection"
       ]
     },
@@ -2976,7 +2974,6 @@
   "internalFiles": [
     "cli/cli-i18n.mjs",
     "cli/delivery-preview.mjs",
-    "cli/project-history.mjs",
     "diagnostics/dtc.mjs",
     "diagnostics/injection.mjs",
     "diagnostics/session.mjs",
@@ -2997,11 +2994,7 @@
     },
     {
       "path": "cli/main.mjs",
-      "sha256": "1421e33fca73efcc2ace3e00080211a81800713174b8dde8dab1fa6d034d2f47"
-    },
-    {
-      "path": "cli/project-history.mjs",
-      "sha256": "26938603c44a01043d04cd561b8b7992084ac1be5e51b5047e427f9e53b8ec18"
+      "sha256": "3ea4a5dd49bc301954c36f092a1ffb9d3f8eaa2bf1bbaebcc5e8c960525c7061"
     },
     {
       "path": "contracts/contract-package.mjs",
@@ -3621,7 +3614,7 @@
     },
     {
       "path": "lab/simulation-fidelity.mjs",
-      "sha256": "2d264c3e9cc08f2e138aec75a521e69679fe9cbee227ed05f8abd75754bd0327"
+      "sha256": "709a003886b36602ab8478c77ed8ef533aead2a5572e6ad478bd04edecc2f787"
     },
     {
       "path": "lab/simulation-reference.mjs",
@@ -3917,9 +3910,7 @@
     "node:crypto",
     "node:fs",
     "node:fs/promises",
-    "node:os",
     "node:path",
-    "node:process",
     "node:url",
     "node:util"
   ],

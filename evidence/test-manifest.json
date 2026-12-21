@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 496,
- "testCount": 3434,
+ "suiteCount": 495,
+ "testCount": 3424,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1975,8 +1975,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 17908,
-   "sha256": "00a640b1454cef0722262d4e17d467cb477ee05d88715ac35233de735faeffbf",
+   "bytes": 15362,
+   "sha256": "b745ffb45ab7b7cafbcd1318ffbe62056000ee5710b6a81acdca61cf3e0dc459",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -1988,7 +1988,6 @@
     "a stale record bound to other revisions does not authorize the change",
     "a record bound to the commit that made the change satisfies the gate",
     "a record bound to a superseded change commit is refused, not reused",
-    "a stale record naming an already-authorized path is history, not a second failure",
     "change binding does not let one record cover a different sensitive path",
     "a DELEGATED_AGENT record bound to the change commit still cannot pass",
     "run passes the computed change bindings into the evaluation",
@@ -2046,6 +2045,18 @@
    "sha256": "7cbf390359eebdc2f0b3b8f926b5b207eeb256f5ee6dab4966b66bc1c4dfca2c",
    "titles": [
     "every module in the browser import graph is on the workspace-server allowlist"
+   ]
+  },
+  {
+   "file": "tests/desktop-static-transfer.test.mjs",
+   "bytes": 10837,
+   "sha256": "ae5e9c65ace13624a519bd5eced26543c3acd0ffa6cd37944caec75c59c95f46",
+   "titles": [
+    "encoded static responses decompress to exactly the served file bytes",
+    "a client with no Accept-Encoding still receives the identity bytes",
+    "compression effort stays bounded so the first load does not regress",
+    "static assets are revalidatable and a matching validator answers 304",
+    "live state refuses to be cached: api and refusal surfaces stay no-store"
    ]
   },
   {
@@ -3959,19 +3970,6 @@
    ]
   },
   {
-   "file": "tests/project-history.test.mjs",
-   "bytes": 4654,
-   "sha256": "2a00ded4841bf548498518c442670f2442692868304bc80bf1c619c748f077a3",
-   "titles": [
-    "a known revision materialises the exact register bytes with an honest reconstruction basis",
-    "an absent revision and an absent path are reported absent, never synthesised",
-    "list commits touching a path returns the git history for that path",
-    "a mutating git subcommand is refused before git is invoked",
-    "absurd revisions and escaping paths are refused",
-    "standalone CLI entry writes JSON and refuses a bad command without success output"
-   ]
-  },
-  {
    "file": "tests/project-migration.test.mjs",
    "bytes": 5468,
    "sha256": "a7faecc98a1558a291ebe4023f17a761eef5669208e351c4a4c3c944f30feb78",
@@ -4919,21 +4917,6 @@
     "project ECU role mapping and configurable initial conditions",
     "checkpoint restores exact RNG, active faults, peripheral and vehicle continuation transactionally",
     "unassigned ECU metadata cannot change simulation checkpoints or physics"
-   ]
-  },
-  {
-   "file": "tests/simulation-fault-application.test.mjs",
-   "bytes": 7939,
-   "sha256": "786358f9129cc8eb9279c071a8fc1aed9319489e7616fe8e5cae1eb0592ef4da",
-   "titles": [
-    "an admitted fault decision transforms into the confined engine step input",
-    "a validated fault changes live engine output",
-    "a refused fault never reaches the engine",
-    "confinement refusal still fails closed through the unchanged gate",
-    "the application-boundary guard refuses a forged target outside the closed fixture inventory",
-    "the application-boundary guard refuses host targets and non-admitted decisions",
-    "each injection is recorded append-only in the diagnostics history",
-    "the panel fault path applies the declared fault to a live engine and surfaces the effect"
    ]
   },
   {

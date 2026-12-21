@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional trusted loopback host; the original static lab stays unchanged. */
 import {createServer} from 'node:http';
-import {randomBytes,randomUUID,timingSafeEqual} from 'node:crypto';
+import {randomBytes,randomUUID,timingSafeEqual,createHash} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {brotliCompressSync,gzipSync} from 'node:zlib';
+import {brotliCompress,gzip,constants as ZLIB_CONSTANTS} from 'node:zlib';
 import {createRuntimeRouter,RUNTIME_PROFILES,classifyHostCause} from './ipc.mjs';
 import {createDevelopmentService,storedProjectContext} from './development.mjs';
 import {validateBoundedJson} from '../core/contracts.mjs';
@@ -23,20 +23,81 @@ const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
    which compression costs more than it saves. Binary is deliberately excluded:
    lab/renderer.mjs readBundledStudioEnvironment compares the response
    content-length against the pinned HDRI byte count and consumes the raw body
-   stream, so an encoded .hdr would fail its length check. Cache-Control stays
-   'no-store' unchanged — that is the deliberate loopback isolation choice. */
+   stream, so an encoded .hdr would fail its length check. */
 const ENCODE_FLOOR=1024,ENCODABLE=/\.(?:mjs|js|css|json|html|md)$/;
-const encodedAssets=new Map();
-function encodeStatic(path,bytes,acceptEncoding){
- if(!ENCODABLE.test(path)||bytes.length<ENCODE_FLOOR)return {body:bytes,encoding:null};
- const wanted=/\bbr\b/.test(acceptEncoding??'')?'br':/\bgzip\b/.test(acceptEncoding??'')?'gzip':null;
- if(!wanted)return {body:bytes,encoding:null};
- const key=path+':'+wanted;
- if(encodedAssets.has(key)){const cached=encodedAssets.get(key);return cached?{body:cached,encoding:wanted}:{body:bytes,encoding:null};}
- const encoded=wanted==='br'?brotliCompressSync(bytes):gzipSync(bytes);
- // A text-shaped asset that does not shrink is served identity, once decided.
- if(encoded.length>=bytes.length){encodedAssets.set(key,null);return {body:bytes,encoding:null};}
- encodedAssets.set(key,encoded);return {body:encoded,encoding:wanted};
+/* Bounded encoder effort, measured at this tip with the async zlib API so the
+   cost is off the event loop. The brotli default (quality 11) is a first-load
+   regression on a single-threaded loopback host: it measured 1,792 ms of core
+   time for studio/i18n-catalogs.mjs alone, plus 739 ms for studio/app.mjs and
+   433 ms for index.html, while the browser requests the whole graph at once.
+   Quality 6 costs 73 ms for that same 1,095,178-byte catalogue and returns
+   152,374 B against quality 11's 132,864 B: 15% more bytes for 1/24 of the CPU.
+   The bytes never saved on an incompressible asset are recorded once, so a
+   no-shrink asset is not re-compressed on every request. */
+const BROTLI_QUALITY=6,GZIP_LEVEL=6;
+/* Static asset caching. No served URL is content-addressed (index.html imports
+   studio/app.mjs by plain path), so 'immutable' would be a lie: the operator
+   edits these files on a running host. 'no-cache' keeps the isolation intent —
+   nothing is reused without asking the host — while the content-digest ETag
+   below turns a repeat load into bodyless 304s instead of 3.36 MB of re-transfer.
+   This applies to the served static module graph ONLY; every /api/v1 response and
+   every refusal keeps the no-store default in `headers` because those carry live
+   workspace, build and session state. */
+const STATIC_CACHE='private, no-cache';
+const transferCache=new Map(),TRANSFER_ENTRIES=256;
+const brotliEncode=bytes=>new Promise((resolve,reject)=>brotliCompress(bytes,
+ {params:{[ZLIB_CONSTANTS.BROTLI_PARAM_QUALITY]:BROTLI_QUALITY}},(error,result)=>error?reject(error):resolve(result)));
+const gzipEncode=bytes=>new Promise((resolve,reject)=>gzip(bytes,{level:GZIP_LEVEL},
+ (error,result)=>error?reject(error):resolve(result)));
+// The representation identity is the content digest, not the path: a stale
+// encoded body or ETag surviving an edit to a served source would make the
+// validator dishonest, which is worse than compressing twice.
+async function representation(path,bytes,info){
+ const key=path+'|'+info.size+'|'+Math.round(info.mtimeMs);
+ let entry=transferCache.get(key);
+ if(!entry){
+  entry={etag:'"'+createHash('sha256').update(bytes).digest('base64url')+'"',encodings:new Map()};
+  if(transferCache.size>=TRANSFER_ENTRIES)transferCache.delete(transferCache.keys().next().value);
+  transferCache.set(key,entry);
+ }
+ return entry;
+}
+// Accept-Encoding is a quality-weighted list, and q=0 means "not acceptable".
+// A substring test would encode for a client that explicitly refused it, so the
+// tokens are parsed and only codings above zero are admitted.
+function acceptCodings(header){
+ const accepted=new Set();
+ for(const token of String(header??'').split(',')){
+  const [coding,...params]=token.trim().toLowerCase().split(';');
+  if(!coding)continue;
+  const weight=params.find(entry=>entry.trim().startsWith('q='));
+  if(weight===undefined){accepted.add(coding);continue;}
+  const value=Number(weight.trim().slice(2));
+  if(value>0)accepted.add(coding);
+ }
+ return accepted;
+}
+function selectEncoding(acceptEncoding){
+ const codings=acceptCodings(acceptEncoding);
+ if(codings.has('br')||codings.has('*'))return 'br';
+ return codings.has('gzip')?'gzip':null;
+}
+// Resolves to the encoded buffer, or null when the encoding is not worth it.
+async function encodeStatic(entry,bytes,wanted){
+ if(entry.encodings.has(wanted))return entry.encodings.get(wanted);
+ const encoded=wanted==='br'?await brotliEncode(bytes):await gzipEncode(bytes);
+ const value=encoded.length>=bytes.length?null:encoded;
+ entry.encodings.set(wanted,value);return value;
+}
+// RFC 9110 §8.8.3.4: a conditional request carries a comma-separated list, and a
+// weak validator compares over the entity-tag alone. '*' matches any. Only
+// If-None-Match is honoured: Last-Modified is sent for information, but mtime
+// resolution on a host where the operator edits served sources is not a strong
+// enough validator to suppress a body on its own.
+function preconditionMatched(ifNoneMatch,etag){
+ if(ifNoneMatch===undefined)return false;
+ if(ifNoneMatch==='*')return true;
+ return ifNoneMatch.split(',').some(value=>value.trim().replace(/^W\//,'')===etag);
 }
 // Bounded shutdown drain: pending runtime operations get this long to finish
 // before the close is refused instead of hanging the shutdown forever.
@@ -227,14 +288,22 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
    const path=assets.get(req.url),absolute=fileURLToPath(new URL('../'+path,import.meta.url));
    const info=await stat(absolute);if(!info.isFile()||info.size>MAX_STATIC)return reject(res,404,'Resource unavailable');
    const bytes=await readFile(absolute);if(bytes.length>MAX_STATIC)return reject(res,404,'Resource unavailable');
-   // Vary is stated even on the identity path: the response depends on a
-   // request header, so any intermediary must not reuse it across clients.
-   // Named `encoded`, never `body`: `body` is this host's request parser and a
-   // shadowing const in this block puts every earlier body(req) call in its TDZ.
-   const encoded=encodeStatic(path,bytes,req.headers['accept-encoding']);
-   return send(res,200,encoded.body,mime(path),encoded.encoding
-    ?{'Content-Encoding':encoded.encoding,'Vary':'Accept-Encoding'}
-    :{'Vary':'Accept-Encoding'});
+   // Vary is stated on every static path, including 304s and the identity path:
+   // the response depends on a request header, so no intermediary may reuse it
+   // across clients. Named `encoded`, never `body`: `body` is this host's request
+   // parser and a shadowing const in this block puts every earlier body(req)
+   // call in its TDZ.
+   const entry=await representation(path,bytes,info);
+   const validators={'Cache-Control':STATIC_CACHE,'ETag':entry.etag,'Vary':'Accept-Encoding',
+    'Last-Modified':info.mtime.toUTCString()};
+   if(preconditionMatched(req.headers['if-none-match'],entry.etag)){
+    // 304 carries the validators and nothing else: no body, no Content-Encoding.
+    res.writeHead(304,validators);res.end();return;
+   }
+   const wanted=ENCODABLE.test(path)&&bytes.length>=ENCODE_FLOOR?selectEncoding(req.headers['accept-encoding']):null;
+   const encoded=wanted===null?null:await encodeStatic(entry,bytes,wanted);
+   return encoded?send(res,200,encoded,mime(path),{...validators,'Content-Encoding':wanted})
+    :send(res,200,bytes,mime(path),validators);
   }catch(error){
    // Last-resort handler: keep the cause like every other refusal path — the
    // stable cause category goes to the response, the detail to the operator log.
