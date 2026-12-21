@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 475,
- "testCount": 3215,
+ "suiteCount": 476,
+ "testCount": 3225,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5815,6 +5815,23 @@
     "TAP parsing extracts real outcomes and summary counters",
     "slugs are deterministic and identifier-safe",
     "collectEvidence runs real tests and admits one record per outcome"
+   ]
+  },
+  {
+   "file": "tests/w3-graphical-campaign.test.mjs",
+   "bytes": 11692,
+   "sha256": "009048613668cd3a05ac0241d96a987e3e4d6497f8e1fd881f8c749f3f3393b4",
+   "titles": [
+    "the graphical descriptor carries the published units under the graphical kind",
+    "graphical case generation is deterministic and cannot collide with the headless campaign",
+    "probePayload and classifyProbe map a validator observation to a closed outcome",
+    "the graphical campaign reproduces the headless result through an injected validator executor",
+    "the graphical campaign accounts honest failures and execution errors",
+    "the graphical report carries the not-qualified label and never claims qualification",
+    "the graphical campaign writes report, JSON and evidence to an output directory",
+    "a graphical executor that omits or duplicates observations is refused",
+    "the graphical campaign report is deterministic across runs",
+    "the headless campaign keeps its unit kind and measured basis"
    ]
   },
   {

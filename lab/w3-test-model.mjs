@@ -37,10 +37,14 @@ export const LIMITS=Object.freeze({
 });
 
 /* The test kinds the campaign can classify. They mirror the mission §41 test
-   vocabulary; a kind is a classification, never a verdict about quality. */
+   vocabulary; a kind is a classification, never a verdict about quality. The
+   'graphical' kind classifies cases whose outcome was produced by a real
+   browser execution against the served workspace; it classifies how a case ran,
+   never what it proves. */
 export const TEST_KINDS=Object.freeze([
  'unit','integration','system','regression','virtual-fault','model',
  'communication','performance','rendering','data-format','compatibility','scenario',
+ 'graphical',
 ]);
 
 /* The basis of a claim a case or outcome carries. 'declared' is a plan that has

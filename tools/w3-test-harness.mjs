@@ -36,6 +36,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
 import {createTestCase,createTestSuite,createTestConfiguration,scheduleTestExecution} from '../lab/w3-test-model.mjs';
 import {recordExecution,collectEvidence,accountCoverage,visualizeResults} from '../lab/w3-test-execution.mjs';
 import {SimulationEngine,replayScenario} from '../lab/simulation-engine.mjs';
@@ -626,7 +627,19 @@ export async function runGraphicalExecution(){
   harnessCase(campaignId,'report-determinism','The campaign report replays identically','unit','tools/w3-test-run.mjs'),
   harnessCase(campaignId,'browser-path-honesty','The browser execution path is reported, never implied','unit','tools/browser-smoke.mjs'),
  ];
- const browserPath='NOT RUN: the graphical browser pass is delegated to the existing tools/browser-smoke.mjs runner and requires Playwright, which is not installed in this environment';
+ /* The harness never launches a browser itself; it reports the browser execution
+    path honestly instead of implying one ran. With Playwright installed the
+    graphical pass exists and is executed by tools/w3-test-run.mjs --graphical
+    (and tools/browser-smoke.mjs for the workspace smoke); without it the pass
+    cannot run and the report says so. Both branches keep the delegation and the
+    not-run-by-this-harness fact stated. */
+ let browserPath;
+ try{
+  createRequire(import.meta.url).resolve('playwright');
+  browserPath='NOT RUN by this harness: the graphical browser pass is executed by tools/w3-test-run.mjs --graphical and tools/browser-smoke.mjs against the served workspace, and Playwright is installed in this environment';
+ }catch{
+  browserPath='NOT RUN: the graphical browser pass is delegated to the existing tools/browser-smoke.mjs runner and requires Playwright, which is not installed in this environment';
+ }
  const result=await runHarness({campaignId,name:'Graphical test execution harness',kind:'unit',basis:'measured',cases,execute:async testCase=>{
   const suffix=testCase.id.split(':').pop();
   const campaign=runCampaign();
