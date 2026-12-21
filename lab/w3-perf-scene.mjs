@@ -200,6 +200,76 @@ export function screenSpaceLodPlan({ camera, entries, bands }) {
  return Object.freeze(plan.sort((a, b) => a.id < b.id ? -1 : 1));
 }
 
+/* Continuous LOD morphing weight: the crossfade scalar between the selected band and
+   its FINER declared neighbour. weight 0 means fully the selected band; weight 1 means
+   fully the finer neighbour, which selectLod admits exactly at the finer threshold — so
+   the blend is continuous across the band switch. weight 1 with morphToward null marks
+   the finest declared band (nothing finer to morph toward). Bands with equal thresholds
+   degenerate to a step (no division by zero). Deterministic over declared screen metrics;
+   never a measured transition and never a frame-budget claim. */
+export function lodMorphWeight({ projectedHeightPx, bands }) {
+ if (typeof projectedHeightPx !== 'number' || !Number.isFinite(projectedHeightPx) || projectedHeightPx < 0) fail('invalid projected height');
+ if (!Array.isArray(bands) || !bands.length || bands.length > SCENE_LIMITS.maxLodBands) fail('invalid LOD bands');
+ const ordered = bands.map(band => {
+  if (!plain(band) || typeof band.lod !== 'string' || !band.lod.length || band.lod.length > 64 || typeof band.minScreenHeightPx !== 'number' || !Number.isFinite(band.minScreenHeightPx) || band.minScreenHeightPx < 0) fail('invalid LOD band');
+  return band;
+ }).sort((a, b) => b.minScreenHeightPx - a.minScreenHeightPx);
+ let index = -1;
+ for (let i = 0; i < ordered.length; i++) {
+  if (projectedHeightPx >= ordered[i].minScreenHeightPx) { index = i; break; }
+ }
+ if (index < 0) index = ordered.length - 1; // below every threshold: coarsest band
+ const selected = ordered[index];
+ const finer = ordered[index - 1] ?? null;
+ if (!finer) return Object.freeze({ lod: selected.lod, morphToward: null, weight: 1,
+  basis: 'finest declared band; nothing finer to morph toward' });
+ const span = finer.minScreenHeightPx - selected.minScreenHeightPx;
+ const weight = span > 0
+  ? Math.min(1, Math.max(0, (projectedHeightPx - selected.minScreenHeightPx) / span))
+  : 1;
+ return Object.freeze({ lod: selected.lod, morphToward: finer.lod, weight,
+  basis: 'linear crossfade weight toward the finer adjacent band; deterministic planning scalar, never a measured transition' });
+}
+
+/* Per-mesh material LOD sets: every entry declares which material key it uses at each
+   LOD level, and the plan validates the declaration against the declared material list
+   and the band set, then resolves the material for the entry's selected band. This is
+   the material-selection layer over screen-space LOD — a deterministic planning result
+   over declared descriptors, never a measured draw decision. */
+export function planMaterialLod({ entries, bands, materials }) {
+ if (!Array.isArray(bands) || !bands.length || bands.length > SCENE_LIMITS.maxLodBands) fail('invalid LOD bands');
+ const bandLods = bands.map(band => {
+  if (!plain(band) || typeof band.lod !== 'string' || !band.lod.length || band.lod.length > 64) fail('invalid LOD band');
+  return band.lod;
+ });
+ if (!Array.isArray(materials) || !materials.length) fail('invalid material list');
+ const available = new Set();
+ for (const material of materials) {
+  if (typeof material !== 'string' || !material.length || material.length > 64) fail('invalid material key');
+  if (available.has(material)) fail('duplicate material key ' + material);
+  available.add(material);
+ }
+ if (!Array.isArray(entries) || !entries.length || entries.length > SCENE_LIMITS.maxItems) fail('invalid entry budget');
+ const seen = new Set();
+ const plan = [];
+ for (const entry of entries) {
+  if (!plain(entry)) fail('invalid entry');
+  const name = item(entry.id);
+  if (seen.has(name)) fail('duplicate entry id ' + name);
+  seen.add(name);
+  const sets = entry.lodMaterials;
+  if (!plain(sets)) fail('entry ' + name + ' lacks a material LOD set');
+  for (const lod of bandLods) {
+   const declared = Object.hasOwn(sets, lod) ? sets[lod] : undefined;
+   if (typeof declared !== 'string' || !available.has(declared)) fail('entry ' + name + ' does not declare an admitted material for LOD ' + lod);
+  }
+  const lod = selectLod({ projectedHeightPx: entry.projectedHeightPx, bands });
+  plan.push({ id: name, lod, material: sets[lod], lodMaterials: Object.freeze({ ...sets }),
+   basis: 'declared per-mesh material LOD set resolved over the selected band' });
+ }
+ return Object.freeze(plan.sort((a, b) => a.id < b.id ? -1 : 1));
+}
+
 /* Instancing batches: entries sharing a geometry key collapse into one batch.
    A planning primitive over declared descriptors; the renderer decides how to
    draw, this only computes the grouping. */
@@ -337,4 +407,16 @@ export function estimateOcclusion({ eye, target, occluders }) {
   if (enter <= exit && enter >= 0 && enter <= 1) { occludedBy = occluder.id ?? null; break; }
  }
  return Object.freeze({ occluded: occludedBy !== null, occludedBy, basis: 'declared-occluder segment estimate; not a hardware occlusion query' });
+}
+// S38-15: canvas DPR adaptivity. Babylon's hardware scaling level divides the
+// canvas backing-store resolution, so a device-pixel-ratio-aware level renders
+// the 3D canvas at the display's native density instead of one CSS pixel per
+// device pixel. The DPR is bounded (default 2, matching the 2D chart cap in
+// studio/app.mjs); absent/invalid DPR degrades to 1, so headless and Node runs
+// are unchanged. Pure arithmetic; a browser read-back remains the evidence gate.
+export function resolveHardwareScaling({baseScaling=1,devicePixelRatio=null,maxDpr=2}={}){
+ if(!Number.isFinite(baseScaling)||baseScaling<=0||baseScaling>4){throw new TypeError('Invalid base hardware scaling');}
+ if(!Number.isFinite(maxDpr)||maxDpr<1||maxDpr>4){throw new TypeError('Invalid DPR cap');}
+ const dpr=Number.isFinite(devicePixelRatio)&&devicePixelRatio>0?Math.min(devicePixelRatio,maxDpr):1;
+ return Object.freeze({scaling:baseScaling/dpr,dpr,devicePixelRatioClamped:Number.isFinite(devicePixelRatio)&&devicePixelRatio>maxDpr,basis:'quality scaling divided by the bounded device pixel ratio; pure arithmetic, browser read-back not claimed here'});
 }

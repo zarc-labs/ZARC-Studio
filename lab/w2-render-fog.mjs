@@ -142,3 +142,95 @@ export function createHeightFogRig(B,scene,{plan,camera}={}){
    reason:'height-fog post-process construction failed on this engine: '+e.message});
  }
 }
+// ---------------------------------------------------------------------------
+// S05-16 completion: true volumetric scattering integration along declared view rays.
+// The height-fog post-process above folds altitude into one per-frame factor; this kernel
+// instead integrates the density field SAMPLE BY SAMPLE along the ray (midpoint rule):
+// per-sample altitude h(t) drives an exponential height-falloff density, Beer–Lambert
+// transmittance accumulates per step, and single-scattering in-scattering accumulates with
+// a Henyey–Greenstein phase term toward the declared sun direction. Pure deterministic math
+// over declared descriptors — bounded sample counts, no GPU, no browser. Pixel output still
+// requires a verified browser runtime and is never claimed headlessly.
+// ---------------------------------------------------------------------------
+
+export const VOLUMETRIC_LIMITS=Object.freeze({
+ minSamples:8,maxSamples:256,maxRayLength:10000,
+ minAlbedo:0,maxAlbedo:1,minPhaseG:-0.9,maxPhaseG:0.9,
+});
+
+const vfinite=(name,value,min,max)=>{
+ if(!Number.isFinite(value)||value<min||value>max)throw Error('Invalid '+name);
+ return value;};
+const vvec3=(name,value)=>{
+ if(!Array.isArray(value)||value.length!==3||!value.every(c=>Number.isFinite(c)))throw Error('Invalid '+name);
+ return Object.freeze([...value]);};
+const vnorm3=(name,value)=>{
+ const v=vvec3(name,value);
+ const length=Math.hypot(v[0],v[1],v[2]);
+ if(!(length>1e-9))throw Error('Degenerate '+name);
+ return Object.freeze(v.map(c=>c/length));};
+
+// Henyey–Greenstein phase value for the cosine μ between the view direction and the sun.
+export function henyeyGreensteinPhase(mu,g){
+ vfinite('phase cosine',mu,-1,1);
+ vfinite('phase anisotropy',g,VOLUMETRIC_LIMITS.minPhaseG,VOLUMETRIC_LIMITS.maxPhaseG);
+ const denominator=1+g*g-2*g*mu;
+ if(denominator<=1e-9)return 1/(4*Math.PI);
+ return (1-g*g)/(4*Math.PI*Math.pow(denominator,1.5));
+}
+
+/**
+ * Integrate one declared view ray through the fog plan. Returns Beer–Lambert
+ * transmittance, accumulated single-scattering in-scatter (RGB) and the total optical
+ * depth. samples is the number of midpoint cells; the result converges to the exact
+ * integral as samples grows (the tests pin the convergence band, never exactness).
+ * The density field is the plan's exponential height falloff evaluated per sample
+ * altitude — a true per-sample integration, not the per-frame height factor of the
+ * post-process above. Authored atmospheric model; never a measured sky.
+ */
+export function traceVolumetricRay({plan,ray,samples=64,sunDirection=[0.3,0.8,0.2],sunIntensity=1,albedo=0.7,phaseG=0.6}={}){
+ if(!plan||!Object.hasOwn(plan,'extinctionPerM'))throw Error('A validated fog plan is required');
+ if(!ray||typeof ray!=='object')throw Error('A ray descriptor is required');
+ const origin=vvec3('ray origin',ray.origin);
+ const direction=vnorm3('ray direction',ray.direction);
+ const length=vfinite('ray length',ray.length,1e-6,VOLUMETRIC_LIMITS.maxRayLength);
+ vfinite('sample count',samples,VOLUMETRIC_LIMITS.minSamples,VOLUMETRIC_LIMITS.maxSamples);
+ if(!Number.isSafeInteger(samples))throw Error('Invalid sample count');
+ const sun=vnorm3('sun direction',sunDirection);
+ vfinite('sun intensity',sunIntensity,0,100);
+ vfinite('scattering albedo',albedo,VOLUMETRIC_LIMITS.minAlbedo,VOLUMETRIC_LIMITS.maxAlbedo);
+ vfinite('phase anisotropy',phaseG,VOLUMETRIC_LIMITS.minPhaseG,VOLUMETRIC_LIMITS.maxPhaseG);
+ const hex=plan.colorHex;
+ const fogRgb=[parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255];
+ const step=length/samples;
+ const phase=henyeyGreensteinPhase(direction[0]*sun[0]+direction[1]*sun[1]+direction[2]*sun[2],phaseG);
+ let opticalDepth=0,transmittance=1;
+ const inScatter=[0,0,0];
+ for(let i=0;i<samples;i++){
+  const t=(i+0.5)*step; // midpoint rule
+  const altitude=origin[1]+direction[1]*t;
+  const density=plan.extinctionPerM*Math.exp(-Math.max(altitude-plan.baseHeight,0)*plan.heightFallOff);
+  const segmentExtinction=density*step;
+  // Beer–Lambert: transmittance up to this segment's midpoint.
+  const scatterCoefficient=segmentExtinction*albedo*phase*sunIntensity;
+  for(let channel=0;channel<3;channel++)inScatter[channel]+=transmittance*scatterCoefficient*fogRgb[channel]*step;
+  opticalDepth+=segmentExtinction;
+  transmittance*=Math.exp(-segmentExtinction);
+ }
+ return Object.freeze({transmittance,inScatter:Object.freeze(inScatter.map(v=>v)),opticalDepth,samples,step,
+  basis:'midpoint-rule volumetric integration of the plan density field with Beer–Lambert '
+   +'transmittance and Henyey–Greenstein single scattering; deterministic, converges with samples'});
+}
+
+/**
+ * Integrate a declared set of rays (e.g. a viewport's corner and centre rays) through the
+ * same plan and summarise the fog response. Bounded ray count; pure planning math.
+ */
+export function integrateVolumetricView({plan,rays,samples=64,sunDirection,sunIntensity=1,albedo=0.7,phaseG=0.6}={}){
+ if(!Array.isArray(rays)||!rays.length||rays.length>64)throw Error('Invalid ray budget');
+ const traced=rays.map(ray=>traceVolumetricRay({plan,ray,samples,sunDirection,sunIntensity,albedo,phaseG}));
+ const meanTransmittance=traced.reduce((a,r)=>a+r.transmittance,0)/traced.length;
+ return Object.freeze({rays:traced,meanTransmittance,
+  basis:'bounded per-ray volumetric integration summary over declared rays; pixel output requires '
+   +'a verified browser runtime and is never claimed here'});
+}

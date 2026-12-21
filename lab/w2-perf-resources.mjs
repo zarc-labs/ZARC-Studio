@@ -171,6 +171,28 @@ export function planTextureStreaming({textures,accessOrder,budgetBytes=64*1024*1
 // S46-22: browser-runtime GPU usage probe (bounded, honest)
 // ---------------------------------------------------------------------------
 
+// Sample-backed utilisation arithmetic (S46-22 completion): turns collected
+// timer-query samples into a busy ratio against a DECLARED frame budget. With
+// zero samples the ratio stays null — a number is never invented without
+// samples, and a ratio is a planning figure, never a hardware measurement.
+export function sampledUtilisation({samples,frameBudgetNs=16_666_667}={}){
+ if(!Array.isArray(samples)||samples.length>64||samples.some(s=>!Number.isFinite(s)||s<0)){
+  throw new TypeError('Invalid timer sample set (finite non-negative nanoseconds, at most 64 samples)');}
+ if(!Number.isSafeInteger(frameBudgetNs)||frameBudgetNs<=0){
+  throw new TypeError('Invalid frame budget (positive integer nanoseconds)');}
+ const meanNs=samples.length?samples.reduce((a,b)=>a+b,0)/samples.length:null;
+ return Object.freeze({
+  sampleCount:samples.length,
+  meanNs,
+  maxNs:samples.length?Math.max(...samples):null,
+  frameBudgetNs,
+  utilisationRatio:samples.length?Math.min(1,Math.max(0,meanNs/frameBudgetNs)):null,
+  basis:samples.length
+   ?'sample-backed mean timer-query duration over a declared frame budget; a planning ratio, not a hardware measurement'
+   :'no samples collected; utilisation stays null and is never invented',
+  hardwareGpuQualification:'NOT ASSERTED'});
+}
+
 // Collect GPU capability + usage counters ONLY where a real browser GL context exposes them.
 // Priority: WEBGL_timer_query extensions (disjoint timer query webgl2 / webgl) when the context
 // supports them; otherwise engine instrumentation counters when a Babylon engine is supplied.
@@ -210,6 +232,7 @@ export function createGpuUsageProbe({gl=null,engine=null}={}){
     return Object.freeze({available:true,mode:timerQuery,pending:true,samples:[...results]});},
    summary(){return Object.freeze({available:true,mode:timerQuery,sampleCount:results.length,
     meanNs:results.length?results.reduce((a,b)=>a+b,0)/results.length:null,
+    utilisation:sampledUtilisation({samples:[...results]}),
     hardwareGpuQualification:'NOT ASSERTED'});},
    note:'browser GPU timer-query counters where the runtime exposes them; host-measured in this '
     +'environment, never a hardware qualification'});

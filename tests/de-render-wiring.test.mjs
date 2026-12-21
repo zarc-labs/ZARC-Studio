@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
 
 class StubContext{
  constructor(){this.canvas=null;this.fillStyle='';this.strokeStyle='';this.globalAlpha=1;this.globalCompositeOperation='source-over';
@@ -36,6 +37,7 @@ const B=require('babylonjs');
 globalThis.BABYLON=B;
 const {makeRenderer}=await import('../lab/renderer.mjs');
 const {RESOURCE_RELEASE_ORDER}=await import('../lab/w2-perf-resources.mjs');
+const {MATERIAL_FAMILY_IDS:W2_FAMILY_IDS,MATERIAL_FAMILY_PROFILES:W2_FAMILY_PROFILES}=await import('../lab/w2-render-material-families.mjs');
 
 const canvasStub=()=>({isConnected:true,clientWidth:960,clientHeight:600,width:960,height:600,style:{},
  addEventListener(){},removeEventListener(){},focus(){},setPointerCapture(){},releasePointerCapture(){},
@@ -106,3 +108,121 @@ test('ultra configuration falls back on WebGL1 and keeps every ceiling honest',(
  assert.equal(features.parallaxMapping.operational,false);
  assert.equal(features.cascadedShadowMaps.operational,false);
 }));
+// S38-15: DPR-adaptive hardware scaling on the real renderer graph (NullEngine).
+// globalThis.devicePixelRatio is scoped to this test and restored afterwards; the
+// headless default (absent DPR) must keep the historical scaling of 1.
+test('the renderer derives its hardware scaling from a bounded device pixel ratio',async()=>{
+ const previous=globalThis.devicePixelRatio;
+ try{
+  // Baseline without any DPR exposure (headless/Node behaviour, unchanged).
+  delete globalThis.devicePixelRatio;
+  let baseline;
+  await withRenderer(renderer=>{baseline=renderer.stats().scaling;});
+  // DPR 2 halves the effective hardware scaling level against the same tier.
+  globalThis.devicePixelRatio=2;
+  await withRenderer(renderer=>{
+   assert.equal(renderer.stats().scaling,baseline/2,'DPR 2 halves the hardware scaling level');
+  });
+  // A DPR above the cap of 2 clamps to the same halved level (not beyond it).
+  globalThis.devicePixelRatio=10;
+  await withRenderer(renderer=>{
+   assert.equal(renderer.stats().scaling,baseline/2,'DPR above the cap of 2 clamps to the cap');
+  });
+ }finally{
+  if(previous===undefined)delete globalThis.devicePixelRatio;else globalThis.devicePixelRatio=previous;
+ }
+});
+
+// S46-08: the declared-occluder cell visibility solver wired into live viewport culling.
+// Off by default (the estimate is coarse; browser read-back evidence is the remaining gate);
+// when enabled it hides exactly the groups the solver declares fully occluded.
+test('cell visibility culling wires into the live viewport and stays honest by default',()=>withRenderer(renderer=>{
+ // Default off: no solve, nothing hidden. The authored build is created through the
+ // public sync surface (the same path the studio app uses) before any culling assertion.
+ // The snapshot carries the same shape the studio app syncs (services present, cpu caps).
+ renderer.sync({kind:'EV',ecus:[{id:'ecu-1',xyz:[0,0,0],enabled:true,cpu:60}],links:[],services:[]},'ecu-1');
+ assert.equal(renderer.viewportCulling(),null);
+ assert.equal(renderer.stats().viewportCulling,null);
+ const inventory=renderer.geometryInventory();
+ assert.ok(inventory.length>0,'the authored studio build exposes parts');
+ assert.ok(inventory.every(p=>p.visible!==false),'nothing is hidden before culling is enabled');
+ assert.equal(renderer.setOcclusionCulling(true),true);
+ const state=renderer.viewportCulling();
+ assert.ok(state,'enabling the pass produces a solve');
+ assert.equal(state.enabled,true);
+ assert.match(state.basis,/not a hardware occlusion query/);
+ assert.equal(state.hardwareGpuQualification,'NOT ASSERTED');
+ assert.ok(state.groups.length>0);
+ assert.deepEqual(renderer.stats().viewportCulling.groups,state.groups,'stats report the same solve');
+ // Hidden groups hide exactly their parts; visible groups keep their parts visible.
+ const after=renderer.geometryInventory();
+ const hiddenGroups=new Set(state.groups.filter(g=>g.hidden).map(g=>g.group));
+ for(const part of after){
+  if(hiddenGroups.has(part.group))assert.equal(part.visible,false,'occluded group parts are hidden');
+  else assert.equal(part.visible,true,'unoccluded group parts stay visible');
+ }
+ for(const group of state.groups){
+  const members=after.filter(p=>p.group===group.group);
+  assert.equal(group.cells,members.length,'every group cell is a part of that group');
+  assert.ok(group.visibleCells>=0&&group.visibleCells<=group.cells);
+ }
+ // Disabling restores full visibility and clears the state.
+ assert.equal(renderer.setOcclusionCulling(false),false);
+ assert.equal(renderer.viewportCulling(),null);
+ assert.ok(renderer.geometryInventory().every(p=>p.visible!==false));
+}));
+
+// S05-34: the w2 material family profiles are consumed by the live authored material
+// construction. Only authored scalar coefficients are applied; the record states exactly
+// which fields were honoured and that pixel realism needs a verified browser runtime.
+test('authored material roles consume the S05-34 material family profiles',()=>withRenderer(renderer=>{
+ renderer.sync({kind:'EV',ecus:[{id:'ecu-1',xyz:[0,0,0],enabled:true,cpu:60}],links:[],services:[]},'ecu-1');
+ // Unknown roles and families are refused honestly before any state changes.
+ assert.throws(()=>renderer.setMaterialFamily('no-such-role','rubber'),/Unknown authored material role/);
+ assert.throws(()=>renderer.setMaterialFamily('rubber','suede'),/Unknown material family/);
+ assert.deepEqual(renderer.materialFamilies().configured,{});
+ const record=renderer.setMaterialFamily('interior','fabric');
+ const profile=W2_FAMILY_PROFILES.fabric;
+ assert.equal(record.role,'interior');
+ assert.equal(record.family,'fabric');
+ assert.equal(record.metallic,profile.metallic);
+ assert.equal(record.roughness,profile.roughness);
+ assert.deepEqual(record.albedo,profile.albedoColor);
+ assert.deepEqual(record.applied,['albedo','metallic','roughness','clearCoat','sheen']);
+ assert.deepEqual(record.lobeFieldsDeferred,[]);
+ assert.match(record.basis,/not measured material data/);
+ // The stats surface reports the same configured state, with the available family ids.
+ const stats=renderer.stats();
+ assert.equal(stats.materialFamilies.configured.interior,'fabric');
+ assert.deepEqual(stats.materialFamilies.available,[...W2_FAMILY_IDS]);
+ // A second role consumes a different family; clearing one role restores its coefficients.
+ const leather=renderer.setMaterialFamily('trim','leather');
+ assert.equal(leather.family,'leather');
+ assert.equal(renderer.materialFamilies().configured.trim,'leather');
+ assert.equal(renderer.setMaterialFamily('interior',null),null);
+ assert.equal(renderer.setMaterialFamily('interior',null),null,'clearing an unset role is a clean no-op');
+ assert.deepEqual(renderer.materialFamilies().configured,{trim:'leather'});
+}));
+
+// S46-12: the bounded texture-streaming reference plan is wired into the asset import
+// path. The plan is a declared-geometry LRU reference model over the admitted bindings;
+// the import itself stays eager and the plan never claims upload streaming.
+test('asset import reports the bounded texture-streaming reference plan',async()=>{
+ const bytes=new Uint8Array(readFileSync(new URL('../examples/lab-asset.glb',import.meta.url)));
+ await withRenderer(renderer=>{
+  assert.equal(renderer.stats().textureStreamingPlan,null,'no plan before any asset import');
+  const file={name:'lab-asset.glb',size:bytes.byteLength,
+   arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+  return renderer.loadAsset(file).then(()=>{
+   const plan=renderer.stats().textureStreamingPlan;
+   assert.ok(plan,'the imported asset reports a streaming plan');
+   assert.ok(plan.capacity>=1);
+   assert.equal(plan.budgetBytes,64*1024*1024);
+   assert.ok(plan.loaded.length>=1,'the admitted fixture carries at least one texture binding');
+   assert.ok(plan.loaded.every(id=>Object.hasOwn(plan.footprints,id)));
+   assert.equal(plan.stats.resident,plan.loaded.length);
+   assert.equal(plan.stats.evictions,0,'the fixture fits the reference budget; no eviction is claimed');
+   assert.match(plan.note,/never claims upload streaming itself/);
+  });
+ });
+});

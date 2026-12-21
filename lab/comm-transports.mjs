@@ -78,7 +78,7 @@ export const PROTOCOL_FEASIBILITY=Object.freeze([
  {name:'CAN FD',status:FEASIBILITY.IMPLEMENTED,notes:'CAN FD frame timing in can.mjs'},
  {name:'CAN XL',status:FEASIBILITY.FEASIBILITY_PENDING,notes:'Requires payload length and timing model verification'},
  {name:'LIN',status:FEASIBILITY.IMPLEMENTED,notes:'Virtual LIN schedule simulator in lab/comm-lin.mjs'},
- {name:'Automotive Ethernet',status:FEASIBILITY.PARTIAL,notes:'SOME/IP, DoIP, virtual learning switch, 802.1Q VLAN model, priority QoS scheduling and bounded TSN-style stream gating; certification-class AVB/TSN and MACsec stay pending'},
+ {name:'Automotive Ethernet',status:FEASIBILITY.PARTIAL,notes:'SOME/IP, DoIP, virtual learning switch, 802.1Q VLAN model, priority QoS scheduling, bounded TSN-style stream gating, a bounded MACsec SecY model with injected AES-GCM transform and 802.1AS two-way time-transfer arithmetic; certification-class AVB/TSN conformance is never claimed'},
  {name:'SOME/IP',status:FEASIBILITY.IMPLEMENTED,notes:'Codec and SD in lab/comm-someip.mjs'},
  {name:'Service Discovery',status:FEASIBILITY.PARTIAL,notes:'SOME/IP-SD and a bounded DNS-SD-style generic registry in lab/comm-someip.mjs; multicast mDNS wire behaviour stays out of virtual scope'},
  {name:'DoIP',status:FEASIBILITY.IMPLEMENTED,notes:'Entity identification and routing in lab/comm-doip.mjs'},
@@ -111,9 +111,13 @@ export function feasibilitySummary(){
 // VLAN tagging/filtering, priority-based QoS scheduling and a bounded
 // time-aware stream-gating (TSN-style) model over the virtual switch above.
 // These are deterministic in-process models only: no hardware claims, no
-// AVB/TSN certification-class conformance, and MACsec stays noted-but-unbuilt
-// (a bounded AES-GCM subset via Node crypto would require tooling-layer code;
-// it is deliberately not claimed here).
+// AVB/TSN certification-class conformance. The bounded MACsec SecY model and
+// 802.1AS time-transfer arithmetic below (S27-05 completion) keep the lab
+// layer free of Node built-ins by INJECTING the AES-GCM transform and the
+// key-agreement KDF from callers (tests inject node:crypto; a browser shell
+// may inject a WebCrypto adapter). Confidentiality is delegated to the
+// injected transform; nothing here is a wire-compatibility or certification
+// claim.
 // ---------------------------------------------------------------------------
 
 export const VLAN_LIMITS=Object.freeze({VID_MIN:1,VID_MAX:4094,PCP_MAX:7,PORTS_MAX:16});
@@ -324,4 +328,199 @@ export function createVirtualSwitch({portCount=4}){
   learnMac,forward,
   log:()=>copy(log),
  });
+}
+
+// ---------------------------------------------------------------------------
+// Bounded MACsec (IEEE 802.1AE) SecY model + 802.1AS two-way time-transfer
+// arithmetic (mission §27, S27-05 completion). The lab layer stays free of
+// Node built-ins: the AES-GCM transform and the key-agreement KDF are
+// INJECTED by callers (tests inject node:crypto; a browser shell may inject a
+// WebCrypto adapter). The model pins SecTAG framing, strictly increasing 64-bit
+// packet numbers with a bounded replay window, and two-way transfer
+// offset/path-delay arithmetic over declared timestamps. No wire-compatibility,
+// 802.1X, PTP-hardware or certification-class conformance claim is made.
+// ---------------------------------------------------------------------------
+
+export const MACSEC_LIMITS=Object.freeze({
+ AN_MAX:0xffff,
+ SALT_BYTES:12,        // 96-bit salt forming the GCM IV prefix (model choice)
+ PN_BITS:64,           // declared 64-bit packet-number field; JS numbers cannot pin it exactly
+ TAG_BYTES:16,         // GCM authentication-tag length assumed by the model
+ SCI_BYTES:6,          // opaque secure-channel identifier in the model
+ SEC_TAG_BYTES:12,     // AN(2) + PN(8) + LEN(2)
+ MAX_HEADER_BYTES:64,
+ MAX_UNIT_BYTES:65535,
+ KEY_LENGTHS:[16,32],  // AES-128 / AES-256
+ PEERS_MIN:2,
+ PEERS_MAX:8,
+ NONCE_MIN:16,
+ NONCE_MAX:64});
+export const PTP_LIMITS=Object.freeze({TIMESTAMP_MAX:Number.MAX_SAFE_INTEGER});
+
+const macsecPn=value=>{
+ let pn;
+ if(typeof value==='bigint'){pn=value;}
+ else{check(Number.isSafeInteger(value),'Packet number must be a safe integer or BigInt');pn=BigInt(value);}
+ check(pn>=0n&&pn<(1n<<BigInt(MACSEC_LIMITS.PN_BITS)),'Packet number out of the declared 64-bit range');
+ return pn;
+};
+
+/** Bounded MKA-style key agreement: peers declare nonces; the injected KDF
+ * derives one shared SAK from the CAK and a deterministic context (participants
+ * sorted by id, each followed by its declared nonce). Deterministic and
+ * in-process; no 802.1X/EAPOL wire behaviour is modelled or claimed. */
+export function runMacsecKeyAgreement({cak,peers,transform}){
+ check(cak instanceof Uint8Array&&MACSEC_LIMITS.KEY_LENGTHS.includes(cak.length),'Invalid CAK length (AES-128 or AES-256)');
+ check(transform&&typeof transform.derive==='function','Key-agreement transform must be injected');
+ check(Array.isArray(peers)&&peers.length>=MACSEC_LIMITS.PEERS_MIN&&peers.length<=MACSEC_LIMITS.PEERS_MAX,'Point-to-point model needs 2..8 peers');
+ const ids=new Set();
+ for(const peer of peers){
+  check(txt(peer.participantId,64),'Invalid participant id');
+  check(!ids.has(peer.participantId),'Duplicate participant id');
+  ids.add(peer.participantId);
+  check(peer.nonce instanceof Uint8Array&&peer.nonce.length>=MACSEC_LIMITS.NONCE_MIN&&peer.nonce.length<=MACSEC_LIMITS.NONCE_MAX,'Invalid peer nonce');
+ }
+ const sorted=[...peers].sort((a,b)=>a.participantId<b.participantId?-1:a.participantId>b.participantId?1:0);
+ const chunks=[];
+ for(const peer of sorted){
+  chunks.push(new TextEncoder().encode(peer.participantId),peer.nonce);
+ }
+ const contextBytes=new Uint8Array(chunks.reduce((n,c)=>n+c.length,0));
+ let cursor=0;
+ for(const chunk of chunks){contextBytes.set(chunk,cursor);cursor+=chunk.length;}
+ const sak=transform.derive({cak:cak.slice(),contextBytes});
+ check(sak instanceof Uint8Array&&MACSEC_LIMITS.KEY_LENGTHS.includes(sak.length),'Injected KDF must return a 16- or 32-byte SAK');
+ return Object.freeze({schema:'zarc-studio.macsec-mka/1',interpretation:'simulated bounded MACsec key agreement (MKA-style); no 802.1X wire claim',
+  cipherSuite:'AES-GCM (injected transform)',
+  sak:copy(Array.from(sak)),
+  peers:copy(sorted.map(p=>p.participantId)),
+  basis:'declared participant nonces + injected KDF over a CAK; deterministic, not a key-exchange certification'});
+}
+
+/** Bounded MACsec SecY: SecTAG framing (AN + 64-bit PN + LEN), a 96-bit salt
+ * prefix forming the per-packet GCM IV, and strictly increasing transmit packet
+ * numbers with a bounded replay window on receive. The AES-GCM confidentiality
+ * and authentication are DELEGATED to the injected cipher transform. */
+export function createMacsecSecy({cipher,key,salt=new Uint8Array(MACSEC_LIMITS.SALT_BYTES),sci=new Uint8Array(MACSEC_LIMITS.SCI_BYTES),an=1,pnStart=1n,replayWindow=1024n}){
+ check(cipher&&typeof cipher.encrypt==='function'&&typeof cipher.decrypt==='function','AES-GCM transform must be injected');
+ check(key instanceof Uint8Array&&MACSEC_LIMITS.KEY_LENGTHS.includes(key.length),'Invalid key length');
+ check(salt instanceof Uint8Array&&salt.length===MACSEC_LIMITS.SALT_BYTES,'Salt must be 12 bytes');
+ check(sci instanceof Uint8Array&&sci.length===MACSEC_LIMITS.SCI_BYTES,'SCI must be 6 bytes');
+ check(Number.isSafeInteger(an)&&an>=1&&an<=MACSEC_LIMITS.AN_MAX,'Invalid association number');
+ let transmitPn=macsecPn(pnStart);
+ const window=macsecPn(replayWindow);
+ check(window>0n,'Replay window must be positive');
+ let lastAcceptedPn=null;
+ const log=[];let sequence=0;
+
+ const ivOf=packetNumber=>{
+  const iv=new Uint8Array(MACSEC_LIMITS.SALT_BYTES+8);
+  iv.set(salt,0);
+  new DataView(iv.buffer).setBigUint64(MACSEC_LIMITS.SALT_BYTES,packetNumber);
+  return iv;
+ };
+
+ /** Protect one frame: assigns the next transmit packet number, builds the
+   * SecTAG, encrypts the payload over (SecTAG || header) as AAD and appends the
+   * injected transform's authentication tag. */
+ function protectFrame({header,payload}){
+  check(header instanceof Uint8Array&&header.length>0&&header.length<=MACSEC_LIMITS.MAX_HEADER_BYTES,'Invalid frame header');
+  check(payload instanceof Uint8Array&&payload.length<=MACSEC_LIMITS.MAX_UNIT_BYTES,'Invalid payload');
+  const secTag=new Uint8Array(MACSEC_LIMITS.SEC_TAG_BYTES);
+  const tv=new DataView(secTag.buffer);
+  tv.setUint16(0,an);
+  tv.setBigUint64(2,transmitPn);
+  tv.setUint16(10,header.length+payload.length);
+  const aad=new Uint8Array(secTag.length+header.length);
+  aad.set(secTag,0);
+  aad.set(header,secTag.length);
+  const encrypted=cipher.encrypt({key,iv:ivOf(transmitPn),aad,plaintext:payload});
+  check(encrypted&&encrypted.ciphertext instanceof Uint8Array&&encrypted.ciphertext.length===payload.length,'Cipher must preserve payload length');
+  check(encrypted.tag instanceof Uint8Array&&encrypted.tag.length===MACSEC_LIMITS.TAG_BYTES,'Cipher tag must be 16 bytes');
+  const frame=new Uint8Array(secTag.length+header.length+payload.length+MACSEC_LIMITS.TAG_BYTES);
+  frame.set(secTag,0);
+  frame.set(header,secTag.length);
+  frame.set(encrypted.ciphertext,secTag.length+header.length);
+  frame.set(encrypted.tag,secTag.length+header.length+payload.length);
+  const packetNumber=transmitPn;
+  transmitPn+=1n;
+  log.push(Object.freeze({schema:'zarc-studio.macsec-protect/1',interpretation:'simulated SecY protect',
+   sequence:sequence++,packetNumber:String(packetNumber),headerBytes:header.length,payloadBytes:payload.length}));
+  return Object.freeze({schema:'zarc-studio.macsec-frame/1',interpretation:'simulated MACsec SecY frame (injected AES-GCM transform)',
+   packetNumber:String(packetNumber),frame:copy(Array.from(frame)),
+   basis:'SecTAG framing over an injected AES-GCM transform; confidentiality delegated to the caller'});
+ }
+
+ /** Unprotect one frame: checks the association number and declared length,
+   * enforces the bounded replay window, verifies the header bytes and decrypts
+   * with the injected transform (authentication failures propagate). */
+ function unprotectFrame({frame,headerBytes}){
+  check(frame instanceof Uint8Array&&frame.length>=MACSEC_LIMITS.SEC_TAG_BYTES+MACSEC_LIMITS.TAG_BYTES,'Frame too short');
+  const tv=new DataView(frame.buffer,frame.byteOffset,frame.byteLength);
+  check(tv.getUint16(0)===an,'Association number mismatch');
+  const framePn=tv.getBigUint64(2);
+  const declaredLen=tv.getUint16(10);
+  check(MACSEC_LIMITS.SEC_TAG_BYTES+declaredLen+MACSEC_LIMITS.TAG_BYTES===frame.length,'Declared length does not match the frame');
+  if(lastAcceptedPn!==null){
+   if(framePn<=lastAcceptedPn){throw new TypeError('MACsec replay refused: packet number is not newer than the window leader');}
+   if(framePn-lastAcceptedPn>window){throw new TypeError('MACsec frame refused: packet number is outside the replay window');}
+  }
+  check(headerBytes instanceof Uint8Array&&headerBytes.length>0&&headerBytes.length<=declaredLen,'Invalid header bytes');
+  for(let i=0;i<headerBytes.length;i+=1){
+   check(frame[MACSEC_LIMITS.SEC_TAG_BYTES+i]===headerBytes[i],'Frame header does not match the declared header');
+  }
+  const payloadLen=declaredLen-headerBytes.length;
+  const ciphertextStart=MACSEC_LIMITS.SEC_TAG_BYTES+headerBytes.length;
+  const ciphertext=frame.slice(ciphertextStart,ciphertextStart+payloadLen);
+  const tag=frame.slice(ciphertextStart+payloadLen);
+  const plaintext=cipher.decrypt({key,iv:ivOf(framePn),aad:frame.slice(0,ciphertextStart),ciphertext,tag});
+  check(plaintext instanceof Uint8Array,'Cipher must return plaintext bytes');
+  lastAcceptedPn=framePn;
+  log.push(Object.freeze({schema:'zarc-studio.macsec-unprotect/1',interpretation:'simulated SecY unprotect',
+   sequence:sequence++,packetNumber:String(framePn),payloadBytes:plaintext.length}));
+  return Object.freeze({schema:'zarc-studio.macsec-plaintext/1',interpretation:'simulated MACsec SecY plaintext (injected AES-GCM transform)',
+   packetNumber:String(framePn),plaintext:copy(Array.from(plaintext)),
+   basis:'authentication and confidentiality delegated to the injected transform'});
+ }
+
+ return Object.freeze({protectFrame,unprotectFrame,
+  get lastAcceptedPn(){return lastAcceptedPn===null?null:String(lastAcceptedPn);},
+  log:()=>copy(log),
+  describe:()=>Object.freeze({schema:'zarc-studio.macsec-secy-config/1',interpretation:'simulated bounded SecY configuration',
+   an,sci:copy(Array.from(sci)),saltBytes:MACSEC_LIMITS.SALT_BYTES,replayWindow:String(window),
+   basis:BASIS,isolation:ISOLATION})});
+}
+
+/** 802.1AS-style two-way time-transfer arithmetic over DECLARED nanosecond
+ * timestamps (t1 Sync sent at master, t2 Sync received at slave, t3 Delay_Req
+ * sent at slave, t4 Delay_Resp received at master):
+ *   offset       = ((t2 - t1) - (t4 - t3)) / 2
+ *   meanDelay    = ((t2 - t1) + (t4 - t3)) / 2
+ * Pure arithmetic over declared values; no PTP hardware, measurement or
+ * conformance claim. */
+export function modelTimeTransfer({syncSentNs,syncReceivedNs,delayReqSentNs,delayRespReceivedNs,followUpReceivedNs=null}){
+ const readNs=(value,label)=>{
+  check(Number.isSafeInteger(value)&&value>=0&&value<=PTP_LIMITS.TIMESTAMP_MAX,'Invalid timestamp: '+label);
+  return value;
+ };
+ const t1=readNs(syncSentNs,'syncSentNs');
+ const t2=readNs(syncReceivedNs,'syncReceivedNs');
+ const t3=readNs(delayReqSentNs,'delayReqSentNs');
+ const t4=readNs(delayRespReceivedNs,'delayRespReceivedNs');
+ check(t2>=t1,'Sync received before it was sent');
+ check(t4>=t3,'Delay_Resp received before Delay_Req was sent');
+ const masterToSlave=t2-t1;
+ const slaveToMaster=t4-t3;
+ const offsetNs=Math.round((masterToSlave-slaveToMaster)/2);
+ const meanPathDelayNs=Math.round((masterToSlave+slaveToMaster)/2);
+ check(meanPathDelayNs>=0,'Timestamps are inconsistent: mean path delay came out negative');
+ let peerDelayNs=null;
+ if(followUpReceivedNs!==null){
+  const t2p=readNs(followUpReceivedNs,'followUpReceivedNs');
+  check(t2p>=t2,'Follow_Up precedes its Sync');
+  peerDelayNs=t2p-t2;
+ }
+ return Object.freeze({schema:'zarc-studio.ptp-time-transfer/1',interpretation:'simulated 802.1AS two-way time-transfer arithmetic over declared timestamps',
+  offsetNs,meanPathDelayNs,peerDelayNs,
+  basis:'declared nanosecond timestamps and two-way transfer arithmetic; no PTP hardware, measurement or conformance claim'});
 }

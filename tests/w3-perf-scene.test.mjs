@@ -2,7 +2,7 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, solveCellVisibility, estimateGpuMemoryBudget, projectedHeightPx, screenSpaceLodPlan, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
+import { createSpatialIndex, extractFrustum, cullAabbs, selectLod, instanceBatches, estimateOcclusion, solveCellVisibility, estimateGpuMemoryBudget, projectedHeightPx, screenSpaceLodPlan, lodMorphWeight, planMaterialLod, resolveHardwareScaling, SCENE_LIMITS } from '../lab/w3-perf-scene.mjs';
 
 const BOX = (x, y, z, s = 1) => ({ min: [x, y, z], max: [x + s, y + s, z + s] });
 const FRONT = { eye: [0, 0, 0], forward: [0, 0, 1], up: [0, 1, 0], fovYRad: Math.PI / 2, aspect: 1, near: 1, far: 100 };
@@ -156,4 +156,89 @@ test('screen-space LOD planning selects bands from the pinhole projection', () =
  assert.throws(() => projectedHeightPx({ worldHeight: 1, distance: 1, viewportHeightPx: 0, fovYRad: 1 }), /invalid viewport height/);
  assert.throws(() => screenSpaceLodPlan({ camera: { viewportHeightPx: 1080, fovYRad: 1 }, entries: [{ id: 'a', worldHeight: 1, distance: 1 }, { id: 'a', worldHeight: 1, distance: 2 }], bands }), /duplicate entry id/);
  assert.throws(() => screenSpaceLodPlan({ camera: { viewportHeightPx: 1080, fovYRad: 1 }, entries: [{ id: 'a', worldHeight: 1, distance: 1 }], bands: [] }), /invalid LOD bands/);
+});
+
+test('continuous LOD morph weight crossfades toward the finer adjacent band', () => {
+ const bands = [{ lod: 'high', minScreenHeightPx: 200 }, { lod: 'low', minScreenHeightPx: 50 }];
+ // Mid-band: selected 'low', morphing toward 'high' proportionally to the band span.
+ const mid = lodMorphWeight({ projectedHeightPx: 150, bands });
+ assert.equal(mid.lod, 'low');
+ assert.equal(mid.morphToward, 'high');
+ assert.ok(Math.abs(mid.weight - (150 - 50) / (200 - 50)) < 1e-12);
+ // At the band's own threshold the weight is exactly 0 (fully the selected band).
+ assert.equal(lodMorphWeight({ projectedHeightPx: 50, bands }).weight, 0);
+ // At the finer threshold the weight reaches 1 exactly where selectLod switches bands.
+ assert.equal(lodMorphWeight({ projectedHeightPx: 200, bands }).lod, 'high');
+ const atFiner = lodMorphWeight({ projectedHeightPx: 199, bands });
+ assert.equal(atFiner.lod, 'low');
+ assert.ok(atFiner.weight > 0.99);
+ // The finest band has nothing finer to morph toward.
+ const finest = lodMorphWeight({ projectedHeightPx: 500, bands });
+ assert.equal(finest.morphToward, null);
+ assert.equal(finest.weight, 1);
+ // Below every threshold the coarsest band wins with weight 0.
+ const coarsest = lodMorphWeight({ projectedHeightPx: 10, bands });
+ assert.equal(coarsest.lod, 'low');
+ assert.equal(coarsest.weight, 0);
+ // Equal thresholds degenerate to a bounded step, never a division by zero.
+ const flat = lodMorphWeight({ projectedHeightPx: 50, bands: [{ lod: 'a', minScreenHeightPx: 100 }, { lod: 'b', minScreenHeightPx: 100 }] });
+ assert.ok(flat.weight === 0 || flat.weight === 1);
+ assert.ok(Number.isFinite(flat.weight));
+ // Refusals.
+ assert.throws(() => lodMorphWeight({ projectedHeightPx: -1, bands }), /invalid projected height/);
+ assert.throws(() => lodMorphWeight({ projectedHeightPx: 10, bands: [] }), /invalid LOD bands/);
+ assert.throws(() => lodMorphWeight({ projectedHeightPx: 10, bands: [{ lod: 'a' }] }), /invalid LOD band/);
+});
+
+test('per-mesh material LOD sets resolve over the selected band and refuse gaps', () => {
+ const bands = [{ lod: 'high', minScreenHeightPx: 200 }, { lod: 'low', minScreenHeightPx: 50 }];
+ const materials = ['mat-high', 'mat-low', 'mat-mid'];
+ const plan = planMaterialLod({
+  bands, materials,
+  entries: [
+   { id: 'near', projectedHeightPx: 300, lodMaterials: { high: 'mat-high', low: 'mat-low' } },
+   { id: 'far', projectedHeightPx: 100, lodMaterials: { high: 'mat-mid', low: 'mat-low' } },
+  ],
+ });
+ assert.deepEqual(plan.map(entry => entry.id), ['far', 'near'], 'plan is sorted by id');
+ const near = plan.find(entry => entry.id === 'near');
+ assert.equal(near.lod, 'high');
+ assert.equal(near.material, 'mat-high');
+ const far = plan.find(entry => entry.id === 'far');
+ assert.equal(far.lod, 'low');
+ assert.equal(far.material, 'mat-low');
+ // A gap in the declared set is refused, never defaulted.
+ assert.throws(() => planMaterialLod({ bands, materials, entries: [{ id: 'a', projectedHeightPx: 300, lodMaterials: { high: 'mat-high' } }] }), /does not declare an admitted material for LOD low/);
+ // An unknown material key is refused.
+ assert.throws(() => planMaterialLod({ bands, materials, entries: [{ id: 'a', projectedHeightPx: 300, lodMaterials: { high: 'nope', low: 'mat-low' } }] }), /admitted material/);
+ // A missing set entirely is refused.
+ assert.throws(() => planMaterialLod({ bands, materials, entries: [{ id: 'a', projectedHeightPx: 300 }] }), /lacks a material LOD set/);
+ // Duplicate material keys and duplicate entry ids are refused.
+ assert.throws(() => planMaterialLod({ bands, materials: ['x', 'x'], entries: [{ id: 'a', projectedHeightPx: 300, lodMaterials: { high: 'x', low: 'x' } }] }), /duplicate material key/);
+ assert.throws(() => planMaterialLod({ bands, materials, entries: [{ id: 'a', projectedHeightPx: 300, lodMaterials: { high: 'mat-high', low: 'mat-low' } }, { id: 'a', projectedHeightPx: 100, lodMaterials: { high: 'mat-high', low: 'mat-low' } }] }), /duplicate entry id/);
+ assert.throws(() => planMaterialLod({ bands, materials: [], entries: [{ id: 'a', projectedHeightPx: 300, lodMaterials: { high: 'mat-high', low: 'mat-low' } }] }), /invalid material list/);
+});
+
+// S38-15: DPR-adaptive hardware scaling arithmetic.
+test('resolveHardwareScaling divides quality scaling by a bounded device pixel ratio', () => {
+ const absent = resolveHardwareScaling({});
+ assert.equal(absent.scaling, 1);
+ assert.equal(absent.dpr, 1);
+ assert.equal(absent.devicePixelRatioClamped, false);
+ assert.match(absent.basis, /pure arithmetic/);
+ assert.equal(resolveHardwareScaling({ baseScaling: 1, devicePixelRatio: 2 }).scaling, 0.5);
+ assert.equal(resolveHardwareScaling({ baseScaling: 1.5, devicePixelRatio: 2 }).scaling, 0.75);
+ // The DPR is bounded: 3 and 10 both clamp to the default cap of 2.
+ const clamped = resolveHardwareScaling({ devicePixelRatio: 10 });
+ assert.equal(clamped.scaling, 0.5);
+ assert.equal(clamped.dpr, 2);
+ assert.equal(clamped.devicePixelRatioClamped, true);
+ assert.equal(resolveHardwareScaling({ devicePixelRatio: 3, maxDpr: 3 }).scaling, 1 / 3);
+ // Invalid or non-positive DPR degrades to 1 (headless/Node behaviour is unchanged).
+ assert.equal(resolveHardwareScaling({ devicePixelRatio: 0 }).scaling, 1);
+ assert.equal(resolveHardwareScaling({ devicePixelRatio: -2 }).scaling, 1);
+ assert.equal(resolveHardwareScaling({ devicePixelRatio: Number.NaN }).scaling, 1);
+ assert.throws(() => resolveHardwareScaling({ baseScaling: 0 }), /Invalid base hardware scaling/);
+ assert.throws(() => resolveHardwareScaling({ baseScaling: 5 }), /Invalid base hardware scaling/);
+ assert.throws(() => resolveHardwareScaling({ maxDpr: 0 }), /Invalid DPR cap/);
 });

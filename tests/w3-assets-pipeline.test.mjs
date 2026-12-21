@@ -11,6 +11,7 @@ import {
  createAssetRegistry,registerAsset,registerMaterial,registerTexture,assignMaterial,
  setDependencies,deduplicateAssets,trackDependencies,validateAssetRegistry,
  renderThumbnailPNG,readAnimationTracks,createBlobStore,BLOB_LIMITS,
+ denoisePointCloud,registerPointClouds,compressPointCloud,decompressPointCloud,POINT_CLOUD_LIMITS,
 } from '../lab/w3-assets-pipeline.mjs';
 import {parseAsset} from '../lab/gltf.mjs';
 
@@ -594,4 +595,107 @@ test('blob store refusals fail closed on bad inputs and budgets',()=>{
  assert.equal(store.count(),2);
  assert.throws(()=>createBlobStore({maxBlobs:0}),/Invalid blob budget/);
  assert.throws(()=>createBlobStore({maxBlobBytes:BLOB_LIMITS.maxBlobBytes+1}),/Invalid blob byte budget/);
+});
+
+// ------------------------------------------------------------ point-cloud processing (S40-10)
+const gridCloud=(step=0.5,n=6)=>{
+ const points=[];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)points.push({x:i*step,y:j*step,z:k*step,intensity:(i*31+j*7+k*3)%65536});
+ return points;};
+
+test('statistical outlier denoising removes injected far points and keeps the cluster',()=>{
+ const base=gridCloud();
+ const noisy=[...base,{x:50,y:50,z:50,intensity:1},{x:-40,y:50,z:50,intensity:2}];
+ const result=denoisePointCloud({points:noisy,k:6,sigma:3});
+ assert.equal(result.removedCount,2);
+ assert.deepEqual(result.removedIndices,[base.length,base.length+1]);
+ assert.equal(result.vertexCount,base.length);
+ assert.ok(result.threshold>=0&&Number.isFinite(result.meanDistance));
+ assert.match(result.basis,/statistical outlier removal/);
+ // Deterministic: the same input yields the same kept set.
+ const again=denoisePointCloud({points:noisy,k:6,sigma:3});
+ assert.deepEqual(again.points,result.points);
+});
+
+test('denoising refuses degenerate clouds and invalid budgets',()=>{
+ assert.throws(()=>denoisePointCloud({points:[]}),/outside the admitted budget/);
+ assert.throws(()=>denoisePointCloud({points:[{x:0,y:0,z:'nan'}]}),/finite x\/y\/z/);
+ assert.throws(()=>denoisePointCloud({points:gridCloud(0.5,2),k:8}),/at least k\+1/);
+ assert.throws(()=>denoisePointCloud({points:gridCloud(),k:0}),/Invalid neighbour count/);
+ assert.throws(()=>denoisePointCloud({points:gridCloud(),sigma:99}),/Invalid denoise sigma/);
+});
+
+test('ICP registration recovers a known rigid transform and converges',()=>{
+ const target=gridCloud(0.5,7);
+ // A small known perturbation about the cloud centre stays inside the ICP capture
+ // range: 2 degrees about Z plus a short translation.
+ const angle=2*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ const centre=[1.5,1.5,1.5],shift=[0.05,-0.04,0.03];
+ const source=target.map(p=>{
+  const dx=p.x-centre[0],dy=p.y-centre[1];
+  const x=cos*dx-sin*dy+centre[0],y=sin*dx+cos*dy+centre[1],z=p.z;
+  return {x:x+shift[0],y:y+shift[1],z:z+shift[2],intensity:p.intensity};});
+ const result=registerPointClouds({source,target,maxIterations:48,tolerance:1e-7,correspondenceDistance:0.45});
+ assert.equal(result.converged,true);
+ assert.ok(result.iterations>=1&&result.iterations<=48);
+ assert.ok(result.rmsResidual<0.01,'residual after registration: '+result.rmsResidual);
+ // Every registered point must land within a small epsilon of its target partner.
+ let worst=0;
+ for(const p of result.points){
+  let best=Infinity;
+  for(const q of target){const d=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);if(d<best)best=d;}
+  worst=Math.max(worst,best);
+ }
+ assert.ok(worst<0.02,'worst nearest-target distance: '+worst);
+ const [w,x,y,z]=result.transform.quaternion;
+ assert.ok(Math.abs(Math.hypot(w,x,y,z)-1)<1e-9,'unit quaternion');
+ // The recovered rotation must equal the inverse of the applied rotation (about Z by -angle).
+ const expected=[[cos,sin,0],[-sin,cos,0],[0,0,1]];
+ result.transform.matrix.forEach((row,r)=>row.forEach((v,c)=>assert.ok(Math.abs(v-expected[r][c])<1e-6,'matrix entry '+r+','+c)));
+ assert.match(result.basis,/ICP/);
+});
+
+test('ICP registration refuses non-overlapping clouds and invalid budgets',()=>{
+ const target=gridCloud(0.5,4);
+ const far=target.map(p=>({x:p.x+100,y:p.y,z:p.z}));
+ assert.throws(()=>registerPointClouds({source:far,target,correspondenceDistance:1}),/fewer than three correspondences/);
+ assert.throws(()=>registerPointClouds({source:target,target,maxIterations:0}),/Invalid ICP iteration budget/);
+ assert.throws(()=>registerPointClouds({source:target,target,correspondenceDistance:-1}),/Invalid correspondence distance/);
+});
+
+test('ZPC1 compression round-trips within the declared quantisation step',()=>{
+ const points=gridCloud(0.5,6);
+ const compressed=compressPointCloud({points,bits:12,includeIntensity:true});
+ assert.equal(compressed.format,'zpc-1');
+ assert.equal(compressed.vertexCount,points.length);
+ assert.ok(compressed.byteLength===compressed.bytes.byteLength);
+ const decompressed=decompressPointCloud(compressed.bytes);
+ assert.equal(decompressed.vertexCount,points.length);
+ const step=compressed.quantisationStep;
+ points.forEach((p,i)=>{
+  const q=decompressed.points[i];
+  assert.ok(Math.abs(q.x-p.x)<=step[0]+1e-9,'x error');
+  assert.ok(Math.abs(q.y-p.y)<=step[1]+1e-9,'y error');
+  assert.ok(Math.abs(q.z-p.z)<=step[2]+1e-9,'z error');
+  assert.equal(q.intensity,p.intensity,'intensity is a lossless uint16 channel');
+ });
+ // Deterministic byte layout: the same cloud compresses to identical bytes.
+ const again=compressPointCloud({points,bits:12,includeIntensity:true});
+ assert.deepEqual(Array.from(again.bytes),Array.from(compressed.bytes));
+ // Lower bit depth trades precision for size, monotonically.
+ const coarse=compressPointCloud({points,bits:6,includeIntensity:false});
+ assert.ok(coarse.byteLength<compressed.byteLength);
+});
+
+test('ZPC1 decompression refuses malformed payloads fail-closed',()=>{
+ const compressed=compressPointCloud({points:gridCloud(0.5,4),bits:8});
+ assert.throws(()=>decompressPointCloud(new Uint8Array(10)),/full ZPC1 header/);
+ const broken=compressed.bytes.slice();broken[0]=0x5a;broken[1]=0x00;
+ assert.throws(()=>decompressPointCloud(broken),/Not a ZPC1/);
+ const badVersion=compressed.bytes.slice();badVersion[4]=2;
+ assert.throws(()=>decompressPointCloud(badVersion),/Unsupported ZPC1 version/);
+ const truncated=compressed.bytes.slice(0,compressed.bytes.byteLength-4);
+ assert.throws(()=>decompressPointCloud(truncated),/Truncated ZPC1 body/);
+ assert.throws(()=>compressPointCloud({points:[{x:0,y:0,z:0}],bits:3}),/Invalid quantisation bit depth/);
+ assert.ok(POINT_CLOUD_LIMITS.quantisationBits[0]===4&&POINT_CLOUD_LIMITS.quantisationBits[1]===16);
 });
