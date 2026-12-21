@@ -130,3 +130,42 @@ test('the renderer derives its hardware scaling from a bounded device pixel rati
   if(previous===undefined)delete globalThis.devicePixelRatio;else globalThis.devicePixelRatio=previous;
  }
 });
+
+// S46-08: the declared-occluder cell visibility solver wired into live viewport culling.
+// Off by default (the estimate is coarse; browser read-back evidence is the remaining gate);
+// when enabled it hides exactly the groups the solver declares fully occluded.
+test('cell visibility culling wires into the live viewport and stays honest by default',()=>withRenderer(renderer=>{
+ // Default off: no solve, nothing hidden. The authored build is created through the
+ // public sync surface (the same path the studio app uses) before any culling assertion.
+ // The snapshot carries the same shape the studio app syncs (services present, cpu caps).
+ renderer.sync({kind:'EV',ecus:[{id:'ecu-1',xyz:[0,0,0],enabled:true,cpu:60}],links:[],services:[]},'ecu-1');
+ assert.equal(renderer.viewportCulling(),null);
+ assert.equal(renderer.stats().viewportCulling,null);
+ const inventory=renderer.geometryInventory();
+ assert.ok(inventory.length>0,'the authored studio build exposes parts');
+ assert.ok(inventory.every(p=>p.visible!==false),'nothing is hidden before culling is enabled');
+ assert.equal(renderer.setOcclusionCulling(true),true);
+ const state=renderer.viewportCulling();
+ assert.ok(state,'enabling the pass produces a solve');
+ assert.equal(state.enabled,true);
+ assert.match(state.basis,/not a hardware occlusion query/);
+ assert.equal(state.hardwareGpuQualification,'NOT ASSERTED');
+ assert.ok(state.groups.length>0);
+ assert.deepEqual(renderer.stats().viewportCulling.groups,state.groups,'stats report the same solve');
+ // Hidden groups hide exactly their parts; visible groups keep their parts visible.
+ const after=renderer.geometryInventory();
+ const hiddenGroups=new Set(state.groups.filter(g=>g.hidden).map(g=>g.group));
+ for(const part of after){
+  if(hiddenGroups.has(part.group))assert.equal(part.visible,false,'occluded group parts are hidden');
+  else assert.equal(part.visible,true,'unoccluded group parts stay visible');
+ }
+ for(const group of state.groups){
+  const members=after.filter(p=>p.group===group.group);
+  assert.equal(group.cells,members.length,'every group cell is a part of that group');
+  assert.ok(group.visibleCells>=0&&group.visibleCells<=group.cells);
+ }
+ // Disabling restores full visibility and clears the state.
+ assert.equal(renderer.setOcclusionCulling(false),false);
+ assert.equal(renderer.viewportCulling(),null);
+ assert.ok(renderer.geometryInventory().every(p=>p.visible!==false));
+}));

@@ -13,7 +13,7 @@ import {createMotionBlurRig,createScreenSpaceReflectionRig} from './w4-render-pi
 import {configureParallax} from './w4-render-materials.mjs';
 import {planCascadeConfiguration,createCascadedShadowRig} from './w4-render-lighting.mjs';
 import {configureMultiLobePaint} from './w2-render-paint.mjs';
-import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease} from './w2-perf-resources.mjs';
+import {instanceBatches,planInstancingBatches,createGpuUsageProbe,estimateGpuMemoryBudget,planResourceRelease,solveCellVisibility} from './w2-perf-resources.mjs';
 import {resolveHardwareScaling} from './w3-perf-scene.mjs';
 import {buildEnvironmentView,signalPhaseAt} from './de-environment-view.mjs';
 // Pinned local photographic asset; licence is specific to these admitted bytes.
@@ -840,6 +840,45 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   for(const [role,spec] of Object.entries(geometry.materials)){const material=new B.PBRMaterial('authored-'+role,scene);material.albedoColor=new B.Color3(...spec.baseColor.slice(0,3));material.metallic=spec.metallic;material.roughness=spec.roughness;material.backFaceCulling=!spec.doubleSided;material.twoSidedLighting=spec.doubleSided;if(spec.emissive){material.emissiveColor=new B.Color3(...spec.emissive);material.emissiveIntensity=1;}if(role==='paint'){material.clearCoat.isEnabled=true;material.clearCoat.intensity=.7;material.clearCoat.roughness=.09;}if(['paint','rubber','interior','grille','trim'].includes(role)){try{const texture=authoredNormalTexture(B,scene,role);material.bumpTexture=texture;material.bumpTexture.level=role==='paint'?.12:role==='rubber'?.65:.35;authoredTextures.push(texture);const scaleBias=role==='paint'?[.008,.004]:role==='rubber'?[.03,.015]:[.015,.008];configureParallax(B,material,{enabled:true,occlusion:false,scaleBias});}catch{}}authoredMaterials.set(role,{material,alpha:spec.baseColor[3]});}
   for(const part of geometry.components){const mesh=new B.Mesh('authored-'+part.id,scene);applyMirroredSurface(B,mesh,part);const base=new B.Vector3(part.transform.translation[0],part.transform.translation[1],-part.transform.translation[2]),offset=new B.Vector3(part.explodeOffset[0],part.explodeOffset[1],-part.explodeOffset[2]);mesh.position.copyFrom(base);mesh.material=authoredMaterials.get(part.role).material;mesh.parent=part.wheel?root:shell;mesh.receiveShadows=true;mesh.isPickable=false;cast(mesh);authoredParts.push({mesh,base,offset,id:part.id,name:part.name,group:part.group,role:part.role,wheel:part.wheel??null,triangles:part.indices.length/3});}authoredKind=kind;authoredDetail=geometry.detail;applyConfiguration();}
  const opacityTargets=new Map();let walkthrough=false,videoSize=null,videoCapture=null;
+ // S46-08: the declared-occluder cell visibility solver wired into live viewport culling.
+ // Cells are the authored part groups; occluders are the other groups' merged world AABBs.
+ // A group whose every cell centre is occluded is hidden (mesh.isVisible=false). The estimate
+ // is coarse — a segment estimate, never a hardware occlusion query — so the pass stays OFF
+ // by default until browser read-back evidence is recorded; every solve carries its basis.
+ const CULLING_REFRESH_MS=500;
+ let occlusionCullingEnabled=false,viewportCullingState=null,cullingRefreshAt=0;
+ function refreshViewportCulling({force=false}={}){
+  if(!occlusionCullingEnabled||!authoredParts.length){viewportCullingState=null;return null;}
+  const now=performance.now();
+  if(!force&&viewportCullingState&&now<cullingRefreshAt)return viewportCullingState;
+  const groups=new Map();
+  for(const part of authoredParts){
+   part.mesh.computeWorldMatrix(true);
+   const bounds=part.mesh.getBoundingInfo().boundingBox;
+   const min=[bounds.minimumWorld.x,bounds.minimumWorld.y,bounds.minimumWorld.z];
+   const max=[bounds.maximumWorld.x,bounds.maximumWorld.y,bounds.maximumWorld.z];
+   const entry=groups.get(part.group)??{cells:[],min:min.slice(),max:max.slice()};
+   entry.cells.push({id:part.id,min,max});
+   for(let i=0;i<3;i++){entry.min[i]=Math.min(entry.min[i],min[i]);entry.max[i]=Math.max(entry.max[i],max[i]);}
+   groups.set(part.group,entry);
+  }
+  const groupIds=[...groups.keys()].sort();
+  const eye=camera.position.asArray();
+  const results=[];
+  for(const gid of groupIds){
+   const entry=groups.get(gid);
+   const occluders=groupIds.filter(o=>o!==gid).map(o=>({id:'group:'+o,min:groups.get(o).min.slice(),max:groups.get(o).max.slice()}));
+   const solved=solveCellVisibility({eye,cells:entry.cells,occluders});
+   const hidden=solved.total>0&&solved.results.every(r=>!r.visible);
+   for(const part of authoredParts){if(part.group===gid)part.mesh.isVisible=!hidden;}
+   results.push(Object.freeze({group:gid,cells:solved.total,visibleCells:solved.visibleCount,hidden}));
+  }
+  viewportCullingState=Object.freeze({enabled:true,groups:results,eye:[...eye],refreshMs:CULLING_REFRESH_MS,
+   basis:'cell-centre segment estimate over the other groups\' world AABBs; not a hardware occlusion query',
+   hardwareGpuQualification:'NOT ASSERTED'});
+  cullingRefreshAt=now+CULLING_REFRESH_MS;
+  return viewportCullingState;
+ }
  const assetSurfaces=new Map(),assetTextures=new Map(),assetWheels=[],defaultAssetSurface=Object.freeze({name:'default glTF',baseColor:[1,1,1,1],metallic:1,roughness:1,doubleSided:false,texture:null,alphaMode:'OPAQUE'});let assetJob=null,disposed=false;
  let qualityMode='auto',qualityBaseScaling=1,flowLimit=MAX_FLOWS,flows=true,reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
  // S38-15: DPR-adaptive hardware scaling. The quality tier picks the base scaling; the
@@ -1225,7 +1264,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   wake();
  }
  let firstProjectFrame=false;
- const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}scene.render();videoCapture?.submit(performance.now());if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
+ const frame=()=>{if(!visibleViewport()){lastFrame=null;loopController.suspend();return;}const animated=opacityTargets.size>0||orbit&&!reduced&&!userReduced||(['xray','network'].includes(view)&&flows&&!reduced&&!userReduced&&packets.length>0);const shouldRender=!idleEnabled||forcedContinuous||animated||assetJob!==null||videoSize!==null||pendingCaptures.size>0||performance.now()<wakeUntil;if(!shouldRender){if(!idle){idle=true;lastFrame=null;sinceCheck=0;frameCount=0;frameWindow.reset();intervalStats=frameWindow.stats();report(0);}loopController.suspend();return;}if(idle){idle=false;lastFrame=null;sinceCheck=0;frameCount=0;}if(authoredGeometry&&snapshot&&authoredDetail!==desiredDetail){buildAuthored(snapshot.kind);apply();report();}refreshViewportCulling();scene.render();videoCapture?.submit(performance.now());if(snapshot&&!firstProjectFrame){firstProjectFrame=true;performance.mark('studio-first-project-frame');}};
  loopController=createRenderLoopController(engine,frame);if(visibleViewport())loopController.resume();
  const visibility=()=>{lastFrame=null;sinceCheck=0;frameCount=0;lastFps=0;adaptive.reset();frameWindow.reset();intervalStats=frameWindow.stats();if(visibleViewport()){if(!videoSize)engine.resize();wake();}else loopController.suspend();};
  document.addEventListener('visibilitychange',visibility);
@@ -1399,7 +1438,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setView(v){if(!VEHICLE_VIEWS.includes(v))throw Error('Unknown view');view=v;apply()},
   setSelection(ids){if(!Array.isArray(ids)||ids.some(id=>!markers.has(id)))throw Error('Invalid ECU selection');additionalSelection=new Set(ids);apply();},
   focusEcu(id){wake();const marker=markers.get(id);if(!marker)throw Error('Unknown ECU');marker.computeWorldMatrix(true);camera.setTarget(marker.getAbsolutePosition().clone());camera.radius=2.1;updateOrtho();},
-  geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles}));},
+  geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles,visible:p.mesh.isVisible}));},
+  setOcclusionCulling(enabled){occlusionCullingEnabled=Boolean(enabled);if(!occlusionCullingEnabled){for(const part of authoredParts)part.mesh.isVisible=true;viewportCullingState=null;}else{refreshViewportCulling({force:true});}wake();return occlusionCullingEnabled;},
+  viewportCulling(){return occlusionCullingEnabled?refreshViewportCulling({force:true}):null;},
   setComponent(id,isolate=false){
    if(typeof id!=='string'||(id!==''&&(asset||!authoredParts.some(p=>p.id===id))))throw Error('Unknown reference component');
    componentId=id;componentIsolated=Boolean(id&&isolate);
@@ -1546,7 +1587,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
    globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
