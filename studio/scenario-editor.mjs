@@ -1,17 +1,23 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // W2 scenario editor surface. The core (validation, timeline computation,
-// edit operations) is DOM-free and testable in Node; createScenarioEditorPanel
-// is a thin browser adapter ready for the orchestrator's app.mjs integration
-// pass. This wave does not wire it into the Studio shell.
-// REACHABILITY (measured at 04b27c34): DEAD — no consumer at all. `grep -rn
-// "scenario-editor" --include=*.mjs --include=*.js --include=*.html` finds only this file and a
-// tests/i18n-lint.test.mjs ratchet entry: no module imports it, no test imports it, no HTML page loads
-// it, and it is absent from the desktop/main.mjs studio allowlist, so the browser cannot fetch it. The
-// app.mjs integration pass named above was never performed (studio/app.mjs wires scenarios through
-// scenario-worker.mjs and scenario-regression.mjs instead), so "ready for the orchestrator" is an
-// unimplemented claim rather than shipped surface. Retained under a recorded reuse decision:
-// architecture/reuse-catalog.json (studio-current, decision reuse) and RETAIN-CATALOG-RECORDED in
+// edit operations) is DOM-free and testable in Node; createScenarioEditorPanel is
+// the thin browser adapter, and the orchestrator integration pass it was written
+// for has now been performed.
+// REACHABILITY (measured 2026-12-21, worktree STUDIO-vsim-wiring off be099930):
+// LIVE. One production importer: studio/virtual-simulation.mjs, which
+// studio/app.mjs imports and desktop/main.mjs serves, so the browser graph walk in
+// tests/desktop-static-allowlist.test.mjs reaches it. Re-derive with
+// `node --test tests/desktop-static-allowlist.test.mjs`.
+// SUPERSEDED CLAIM, retained rather than deleted (append-only record rule): the
+// previous header, measured at 04b27c34, recorded this module as DEAD with "no
+// consumer at all", absent from the desktop/main.mjs studio allowlist, and the
+// app.mjs integration pass "never performed", so "ready for the orchestrator" was
+// an unimplemented claim rather than shipped surface. Every part of that was
+// accurate at that revision and is no longer true; the wiring pass named there is
+// the change that moved it.
+// Retained under a recorded reuse decision: architecture/reuse-catalog.json
+// (studio-current, decision reuse) and RETAIN-CATALOG-RECORDED in
 // docs/governance/module-graph-dead-code-disposition-2026-12-18.md. Do not delete without owner parity.
 import {validateScenarioDocument, SCENARIO_SCHEMA, SCENARIO_STEP_MS} from '../lab/scenario-document.mjs';
 import {runScenario} from '../lab/scenario-simulation.mjs';
