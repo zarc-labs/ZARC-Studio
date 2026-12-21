@@ -1,0 +1,70 @@
+{
+  "schema": "zarc-studio.dashboard-composition/1",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "date": "2026-12-21",
+  "note": "Panel composition definition: three user-composed panels bound to declared measurement signal keys, plus a deliberately undeclared ghost-source panel.",
+  "compositions": [
+    {
+      "version": 1,
+      "name": "Bench dashboard",
+      "panels": [
+        {
+          "id": "panel-axes",
+          "title": "Speed and steering",
+          "view": "multi-axis",
+          "source": {
+            "clockDomain": "simulation",
+            "keys": [
+              "[\"zarc\",1,\"speed\",\"ecu-1\",\"simulation\"]",
+              "[\"zarc\",1,\"steering\",\"ecu-2\",\"simulation\"]"
+            ]
+          }
+        },
+        {
+          "id": "panel-gauge",
+          "title": "Speed gauge",
+          "view": "gauge",
+          "source": {
+            "clockDomain": "simulation",
+            "key": "[\"zarc\",1,\"speed\",\"ecu-1\",\"simulation\"]"
+          },
+          "options": {
+            "nowMs": 500
+          }
+        },
+        {
+          "id": "panel-digital",
+          "title": "Ready lane",
+          "view": "digital",
+          "source": {
+            "clockDomain": "simulation",
+            "keys": [
+              "[\"zarc\",1,\"ready\",\"ecu-1\",\"simulation\"]"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "Ghost panel dashboard",
+      "panels": [
+        {
+          "id": "panel-ghost",
+          "title": "Ghost source",
+          "view": "numeric",
+          "source": {
+            "clockDomain": "simulation",
+            "keys": [
+              "[\"zarc\",1,\"ghost\",\"ecu-9\",\"simulation\"]"
+            ]
+          },
+          "options": {
+            "nowMs": 500
+          }
+        }
+      ]
+    }
+  ]
+}
+

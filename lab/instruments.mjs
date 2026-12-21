@@ -310,3 +310,130 @@ export function renderMeasurementViews(root,record,options={}){
  root.replaceChildren(fragment);
  return {view,status:status.textContent};
 }
+
+/* S03-16 user-composed dashboard layer: a declarative panel composition bound
+   to declared measurement signal sources. Composition is validated data; a
+   panel whose declared keys are absent from the recording catalog is reported
+   unbound with its reason — nothing is invented, and the composition never
+   introduces a data source the recording does not declare. */
+export const DASHBOARD_SCHEMA='zarc-studio.dashboard-composition/1';
+export const DASHBOARD_LIMITS=Object.freeze({maxPanels:16,maxTitleChars:120,maxIdChars:64,maxKeys:MEASUREMENT_VIEW_LIMITS.maxAxes});
+const DASHBOARD_ID=/^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+const CLOCK_DOMAIN_PATTERN=/^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
+const PANEL_OPTIONS=Object.freeze({
+ 'multi-axis':Object.freeze(['window','maxPoints']),
+ oscilloscope:Object.freeze(['windowMs','anchorMs','maxPoints']),
+ digital:Object.freeze(['windowMs','anchorMs','maxPoints']),
+ numeric:Object.freeze(['nowMs','connected']),
+ gauge:Object.freeze(['nowMs','connected'])
+});
+const SINGLE_KEY_VIEWS=Object.freeze(['oscilloscope','gauge']);
+
+function isSignalKey(x){
+ if(typeof x!=='string'||x.length>512)return false;
+ try{const parsed=JSON.parse(x);return Array.isArray(parsed)&&parsed.length===5&&parsed.every(v=>typeof v==='string'||typeof v==='number');}catch{return false;}
+}
+
+export function composeDashboard(composition){
+ if(!composition||typeof composition!=='object'||Array.isArray(composition))throw Error('Invalid dashboard composition');
+ if(composition.version!==1)throw Error('Unsupported dashboard composition version');
+ const name=typeof composition.name==='string'?composition.name.trim():'';
+ if(!name||name.length>DASHBOARD_LIMITS.maxTitleChars)throw Error('Dashboard name must be 1-'+DASHBOARD_LIMITS.maxTitleChars+' characters');
+ if(!Array.isArray(composition.panels)||!composition.panels.length||composition.panels.length>DASHBOARD_LIMITS.maxPanels)throw Error('Dashboard requires 1-'+DASHBOARD_LIMITS.maxPanels+' panels');
+ const seen=new Set();
+ const panels=composition.panels.map(panel=>{
+  if(!panel||typeof panel!=='object'||Array.isArray(panel))throw Error('Invalid dashboard panel');
+  const admitted=['id','title','view','source','options'];
+  for(const key of Object.keys(panel))if(!admitted.includes(key))throw Error('Unsupported dashboard panel field: '+key);
+  if(!DASHBOARD_ID.test(panel.id??''))throw Error('Invalid dashboard panel id');
+  if(seen.has(panel.id))throw Error('Duplicate dashboard panel id: '+panel.id);
+  seen.add(panel.id);
+  const title=typeof panel.title==='string'?panel.title.trim():'';
+  if(!title||title.length>DASHBOARD_LIMITS.maxTitleChars)throw Error('Panel title must be 1-'+DASHBOARD_LIMITS.maxTitleChars+' characters');
+  if(!MEASUREMENT_VIEWS.includes(panel.view))throw Error('Unknown dashboard panel view: '+panel.view);
+  const source=panel.source;
+  if(!source||typeof source!=='object'||Array.isArray(source))throw Error('Panel requires a declared source');
+  for(const key of Object.keys(source))if(!['clockDomain','keys','key'].includes(key))throw Error('Unsupported panel source field: '+key);
+  const clockDomain=source.clockDomain??null;
+  if(clockDomain!==null&&(typeof clockDomain!=='string'||clockDomain.length>96||!CLOCK_DOMAIN_PATTERN.test(clockDomain)))throw Error('Invalid panel clock domain');
+  let key=null,keys=null;
+  if(SINGLE_KEY_VIEWS.includes(panel.view)){
+   if(source.key!==undefined&&!isSignalKey(source.key))throw Error('Panel source key is not a signal key');
+   if(source.keys!==undefined)throw Error('Single-signal views refuse a keys array');
+   key=source.key??null;
+   if(key===null)throw Error('Single-signal views require a declared source key');
+  }else{
+   if(!Array.isArray(source.keys)||!source.keys.length||source.keys.length>DASHBOARD_LIMITS.maxKeys)throw Error('Panel requires 1-'+DASHBOARD_LIMITS.maxKeys+' declared signal keys');
+   if(source.key!==undefined)throw Error('Multi-signal views refuse a single key');
+   keys=[...source.keys];
+   for(const k of keys)if(!isSignalKey(k))throw Error('Panel source key is not a signal key');
+   if(new Set(keys).size!==keys.length)throw Error('Duplicate declared signal keys');
+  }
+  const options=panel.options??{};
+  if(!options||typeof options!=='object'||Array.isArray(options))throw Error('Invalid panel options');
+  const allowed=PANEL_OPTIONS[panel.view];
+  for(const opt of Object.keys(options))if(!allowed.includes(opt))throw Error('Unsupported panel option for view '+panel.view+': '+opt);
+  const normalizedOptions={};
+  for(const [opt,value] of Object.entries(options)){
+   if(opt==='connected'){if(typeof value!=='boolean')throw Error('Panel option connected must be boolean');normalizedOptions.connected=value;}
+   else if(opt==='maxPoints'){if(!Number.isInteger(value)||value<1||value>MEASUREMENT_VIEW_LIMITS.maxPoints)throw Error('Panel option maxPoints outside admitted bounds');normalizedOptions.maxPoints=value;}
+   else if(opt==='window'){if(value!==null&&(typeof value!=='number'||!Number.isFinite(value)||value<0))throw Error('Panel option window must be null or a finite number');normalizedOptions.window=value;}
+   else if(opt==='anchorMs'){if(value!==null&&(typeof value!=='number'||!Number.isFinite(value)||value<0))throw Error('Panel option anchorMs must be null or a finite number');normalizedOptions.anchorMs=value;}
+   else if(typeof value!=='number'||!Number.isFinite(value)||value<0)throw Error('Panel option '+opt+' must be a finite number');
+   else normalizedOptions[opt]=value;
+  }
+  return Object.freeze({id:panel.id,title,view:panel.view,source:Object.freeze({clockDomain,keys:keys?Object.freeze(keys):null,key}),options:Object.freeze(normalizedOptions)});
+ });
+ return Object.freeze({schema:DASHBOARD_SCHEMA,name,panels:Object.freeze(panels)});
+}
+
+export function dashboardPlan(composition,record){
+ const doc=composeDashboard(composition);
+ if(!record||!Array.isArray(record.catalog))throw Error('Dashboard plan requires a measurement recording');
+ const catalogKeys=new Set(record.catalog.map(signalKey));
+ const panels=doc.panels.map(panel=>{
+  const declared=panel.source.keys??(panel.source.key===null?[]:[panel.source.key]);
+  const missing=declared.filter(k=>!catalogKeys.has(k));
+  if(missing.length)return Object.freeze({id:panel.id,title:panel.title,view:panel.view,source:panel.source,status:'unbound',reason:'declared signal keys are not in the recording catalog: '+missing.join(', ')});
+  const viewOptions={clockDomain:panel.source.clockDomain,...panel.options};
+  if(panel.source.key!==null)viewOptions.key=panel.source.key;
+  if(panel.source.keys!==null)viewOptions.keys=panel.source.keys;
+  const model=panel.view==='multi-axis'?multiAxisView(record,viewOptions)
+   :panel.view==='oscilloscope'?oscilloscopeView(record,viewOptions)
+   :panel.view==='digital'?digitalView(record,viewOptions)
+   :panel.view==='numeric'?numericView(record,viewOptions)
+   :gaugeView(record,viewOptions);
+  const summary=panel.view==='multi-axis'?model.axes.length+' axes over '+model.clockDomain
+   :panel.view==='oscilloscope'?model.definition.localId+' · '+model.validCount+' valid of '+model.sampleCount+' samples'
+   :panel.view==='digital'?model.lanes.length+' lanes · '+model.lanes.reduce((n,l)=>n+l.transitions.length,0)+' admitted level changes'
+   :panel.view==='numeric'?model.tiles.length+' tiles at '+model.nowMs+' ms'
+   :model.definition.localId+' · '+(model.value??'no displayed value')+' '+model.unit+' · '+model.quality;
+  return Object.freeze({id:panel.id,title:panel.title,view:panel.view,source:panel.source,status:'bound',summary,model});
+ });
+ return Object.freeze({schema:DASHBOARD_SCHEMA,name:doc.name,panelCount:panels.length,boundCount:panels.filter(p=>p.status==='bound').length,panels});
+}
+
+export function renderDashboard(root,record,composition){
+ const doc=root.ownerDocument;
+ const plan=dashboardPlan(composition,record);
+ const node=(tag,content)=>{const e=doc.createElement(tag);if(content!==undefined)e.textContent=String(content);return e;};
+ const fragment=doc.createDocumentFragment();
+ fragment.append(node('h2',plan.name));
+ for(const panel of plan.panels){
+  const section=node('section');
+  section.append(node('h3',panel.title));
+  if(panel.status==='unbound'){
+   section.append(node('p','unbound: '+panel.reason));
+  }else{
+   section.append(node('p',panel.view+' · '+panel.summary));
+   const panelRoot=node('div');
+   panelRoot.ownerDocument=doc;
+   renderMeasurementViews(panelRoot,record,{view:panel.view,...(panel.source.key!==null?{key:panel.source.key}:{}),...(panel.source.keys!==null?{keys:panel.source.keys}:{}),clockDomain:panel.source.clockDomain,...panel.options});
+   section.append(panelRoot);
+  }
+  fragment.append(section);
+ }
+ root.replaceChildren(fragment);
+ return {schema:DASHBOARD_SCHEMA,name:plan.name,panelCount:plan.panelCount,boundCount:plan.boundCount};
+}
+

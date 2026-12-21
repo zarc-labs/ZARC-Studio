@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 478,
- "testCount": 3228,
+ "suiteCount": 479,
+ "testCount": 3232,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1011,6 +1011,17 @@
     "generic SD registry registers, browses and resolves instances deterministically",
     "retirement removes an instance from browse but keeps the record",
     "only the registering node retires its instance and invalid inputs are refused"
+   ]
+  },
+  {
+   "file": "tests/de-dashboard-composition.test.mjs",
+   "bytes": 6899,
+   "sha256": "11ef1336227b6bd985d4078ce2a7a52ecc7bfe7850abae4898d7c810e2393c26",
+   "titles": [
+    "D1 a user-composed dashboard plans and renders over the declared catalog",
+    "D2 panels bound to undeclared sources are reported unbound, never invented",
+    "D3 compositions outside the admitted shape are refused",
+    "D4 planning is deterministic across repeated calls"
    ]
   },
   {
