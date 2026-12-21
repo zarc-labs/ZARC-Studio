@@ -183,7 +183,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           },
           {
             "path": "lab/domain.mjs",
@@ -232,7 +232,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           },
           {
             "path": "lab/domain.mjs",
@@ -315,7 +315,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           },
           {
             "path": "lab/domain.mjs",
@@ -364,7 +364,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           },
           {
             "path": "lab/domain.mjs",
@@ -1098,7 +1098,7 @@
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "bc27265baab8fecd4bc3ef6faa13b10dc3f2bb7b"
+            "blob": "b0f81a8cf083a76e06815fe95bf430a5705477b5"
           },
           {
             "path": "lab/simulation-reference.mjs",
@@ -1113,7 +1113,7 @@
           {
             "path": "lab/measurement-analysis.mjs",
             "selector": "import {signalSeries,signalKey,importMeasurementJSON,exportMeasurementJSON} from './measurement.mjs';",
-            "blob": "d1caa0c1088aaaf2c1274284f01419bb5f12f21b"
+            "blob": "d50da83a8f506f0918007f2913a58318c374d37c"
           }
         ],
         "tests": [
@@ -1494,7 +1494,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           },
           {
             "path": "lab/domain.mjs",
@@ -1509,7 +1509,7 @@
           {
             "path": "lab/instruments.mjs",
             "selector": "export function mountInstrumentation(root,session){",
-            "blob": "bc27265baab8fecd4bc3ef6faa13b10dc3f2bb7b"
+            "blob": "b0f81a8cf083a76e06815fe95bf430a5705477b5"
           },
           {
             "path": "lab/simulation-reference.mjs",
@@ -1895,7 +1895,7 @@
           {
             "path": "lab/renderer.mjs",
             "selector": "export const bundledStudioEnvironment=Object.freeze({",
-            "blob": "ee78759dbef409337d10c2ccb5af8170543df246"
+            "blob": "36d563f087974ff79be84fe9ee38d85131f5d141"
           }
         ],
         "tests": [

@@ -5892,8 +5892,8 @@
   },
   {
    "file": "tests/w3-graphical-campaign.test.mjs",
-   "bytes": 11692,
-   "sha256": "009048613668cd3a05ac0241d96a987e3e4d6497f8e1fd881f8c749f3f3393b4",
+   "bytes": 11693,
+   "sha256": "f295a2192374b957cea066cf7be320825e63706627741b4b2da99505012df4fe",
    "titles": [
     "the graphical descriptor carries the published units under the graphical kind",
     "graphical case generation is deterministic and cannot collide with the headless campaign",
