@@ -489,3 +489,31 @@ them here rather than leaving the scanner-flagged modules unnamed.
 Scanner classes measured on this tree with the committed scanner (`tools/module-usage.mjs`,
 `scanModuleUsage`): both `test-only`; no other module newly flagged. Reviewer / approver /
 review_date: NOT RUN.
+
+## Correction — 2026-12-21 (append-only; the rows above stand as written)
+
+The section immediately above names the wave4 content commit as `6959b74f`. Measured against the
+published repository, that citation is wrong. It is corrected here as a dated section rather than
+rewritten in place, because a dated record is history: the conclusion it drew (the two
+`RETAIN-TEST-GATED` rows) does not depend on the identifier, and silently editing an id a reader may
+already have copied is worse than leaving the trail.
+
+- `6959b74f60e90b76cc06c5cdfb54e122d287e406` is **unreachable from any published ref**. The API
+  answers `GET /repos/zarc-labs/ZARC-Studio/commits/6959b74f` with HTTP 422 "No commit found",
+  `git for-each-ref --contains 6959b74f` returns no ref, and `git merge-base --is-ancestor 6959b74f
+  origin/main` is false. The object survives locally as a pre-rebase copy: same subject, parent
+  `c251bd465e`, authored `2026-12-21 12:34:49 +0100`.
+- The commit that actually introduced both modules is
+  `0c1751e02f92f65c8bb86b518c0e97cc093414a5` — subject "D-19: wire-harness model and service
+  orchestration layer", parent `f8910532d7` — reached through PR #866's merge
+  `f300ca501dc4f22536321964c52609d54660a4fb`. Re-derive with
+  `git log --diff-filter=A --format='%h %ad %s' --date=short origin/main -- lab/wire-harness.mjs services/service-orchestration.mjs`.
+- The two objects have different trees, so this is not a cosmetic re-identification: only
+  `0c1751e02f…` is the content that exists on `main`, and it is what a reader of this record should
+  fetch to see the modules as adjudicated here.
+- Nothing about either disposition changes. Both modules are still `test-only` by the committed
+  scanner at this revision, and both rows rest on the recorded `architecture/reuse-catalog.json`
+  decisions (`wire-harness-model` retain-only, `service-orchestration` adapter) rather than on the
+  citation being right.
+
+Reviewer / approver / review_date: NOT RUN. Provenance: `DELEGATED_AGENT_D19_CITATION_FIX_2026-12-21`.
