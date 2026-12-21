@@ -1,0 +1,448 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
+// UX stability and modernity suite for the virtual simulation lab surfaces.
+// Three stability guarantees are pinned here:
+//
+//  1. Deterministic mounting. Two mounts of the same module over the same
+//     stand-in document serialize byte-identically (the virtual window differs
+//     only by its session serial, which this suite normalizes before comparing).
+//     A UI that rebuilds differently between runs is a UX defect even when no
+//     test notices.
+//  2. Accessibility semantics. Every mounted surface carries the roles, labels,
+//     landmarks and focus affordances its module promises — buttons typed,
+//     statuses announced, listbox options positioned, help text linked.
+//  3. Refusal hygiene. A refused action marks the surface REJECTED and clears
+//     any stale result, so the operator is never shown an old verdict as new.
+//
+// Modernity is pinned against the shipped CSS: token-driven styling, focus
+// visibility, reduced-motion and forced-colors media support, theme variants,
+// responsive breakpoints and styled virtual-window classes. These are source
+// assertions over the committed stylesheets, not rendered-page verification.
+//
+// The loading-state module is exercised with an injected clock so the busy
+// announcement threshold is exact and deterministic.
+//
+// HONESTY: everything mounted here is a DOM stand-in. Passing these suites is
+// a synthetic end-to-end check in Node; it is not browser verification,
+// accessibility audit, physical qualification or acceptance. Product
+// acceptance: NOT RUN.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {installStandInDom,createRandom,walk,byAttribute,byText,byTag,serializeTree} from './e2e-dom.mjs';
+import {mountVirtualSimulation} from '../../studio/virtual-simulation.mjs';
+import {mountVirtualWindow,virtualRange} from '../../studio/virtual-window.mjs';
+import {classifyEmptyState,emptyStateContract,createBusyMonitor,buildEmptyState,renderEmptyState,clearEmptyState,createBusyIndicator,EMPTY_KINDS,EMPTY_PHASES,DEFAULT_ANNOUNCE_AFTER_MS} from '../../studio/w4-loading-states.mjs';
+import {FAULT_CONTEXTS,dynamicsCatalog} from '../../lab/simulation-fidelity.mjs';
+
+const ROOT=fileURLToPath(new URL('../../',import.meta.url));
+const read=path=>readFileSync(resolve(ROOT,path),'utf8');
+
+// The virtual window stamps a process-wide session serial into help ids and
+// row ids. Two mounts therefore differ only by that serial; normalize it so
+// the comparison pins structural stability, not the counter.
+const normalizeSerial=text=>String(text).replace(/wp09-window-\d+/g,'wp09-window-N');
+
+const COPY=Object.freeze({ready:'Rows are shown.',loading:'Loading rows…',failed:'Rows failed to load.',filtered:'All rows are filtered out.','no-data':'No rows exist yet.'});
+
+function rowsOf(count){return Array.from({length:count},(_,index)=>['Component '+index,'value '+index]);}
+function renderRow(row){const span=document.createElement('span');span.textContent=row[0];return span;}
+
+// --- deterministic mounting ---------------------------------------------------
+
+test('a double mount of the virtual simulation panel is byte-stable',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const a=mountVirtualSimulation(doc.createElement('div'),{ownerDocument:doc});
+  const b=mountVirtualSimulation(doc.createElement('div'),{ownerDocument:doc});
+  assert.equal(serializeTree(a.element),serializeTree(b.element),'two mounts of the same module serialize identically');
+  assert.equal(a.surface.schema,b.surface.schema);
+ }finally{restore();}
+});
+
+test('a double mount of a virtual window differs only by its session serial',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const source=rowsOf(12);
+  const mk=()=>mountVirtualWindow({count:source.length,read:(start,len)=>source.slice(start,start+len),renderRow,label:'Components',kind:'table',columns:['Component','Value']});
+  const table=mk();
+  const tableAgain=mk();
+  // Mount does not paint; refresh drives the first paint so the comparison covers rows.
+  table.refresh(0);
+  tableAgain.refresh(0);
+  assert.equal(normalizeSerial(serializeTree(table.root)),normalizeSerial(serializeTree(tableAgain.root)),'table mounts are structurally identical');
+  assert.notEqual(serializeTree(table.root),serializeTree(tableAgain.root),'the session serial is the only difference');
+  const mkList=()=>mountVirtualWindow({count:source.length,read:(start,len)=>source.slice(start,start+len),renderRow,label:'Components',kind:'listbox'});
+  const list=mkList();
+  const listAgain=mkList();
+  list.refresh(0);
+  listAgain.refresh(0);
+  assert.equal(normalizeSerial(serializeTree(list.root)),normalizeSerial(serializeTree(listAgain.root)),'listbox mounts are structurally identical');
+  assert.ok(doc,'the stand-in document was installed');
+ }finally{restore();}
+});
+
+// --- accessibility semantics ----------------------------------------------------
+
+test('the virtual simulation surface is an accessible control shell',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const handle=mountVirtualSimulation(doc.createElement('div'),{ownerDocument:doc});
+  const root=handle.element;
+  // Every button is typed or provably cannot submit: the scenario editor panel
+  // ships untyped buttons, which are inert because no <form> ancestor exists.
+  // A future form wrapper would make this assertion fail, which is the point.
+  const buttons=byTag(root,'BUTTON');
+  assert.ok(buttons.length>=3,'the surface exposes its action buttons');
+  for(const button of buttons){
+   const typed=button.getAttribute('type')==='button'||button.type==='button';
+   assert.ok(typed||button.closest('form')===null,'every button is typed=button or has no form ancestor to submit into');
+  }
+  // The virtual-simulation-owned action buttons are explicitly typed.
+  for(const name of ['evaluate','validate-fault'])
+   assert.equal(byAttribute(root,'data-vsim',name)[0].getAttribute('type'),'button',name+' button carries type=button');
+  // Three polite status regions, one per section.
+  const statuses=byAttribute(root,'role','status');
+  assert.equal(statuses.length,3,'scenario, fidelity and fault each announce through role=status');
+  for(const status of statuses)assert.match(status.getAttribute('data-vsim'),/-(status)$/);
+  // Result panes are keyboard-focusable and language-tagged for screen readers.
+  for(const name of ['scenario-report','fidelity-result','fault-result']){
+   const pane=byAttribute(root,'data-vsim',name)[0];
+   assert.ok(pane,name+' pane exists');
+   assert.equal(pane.getAttribute('tabindex'),'0',name+' pane is keyboard focusable');
+   assert.equal(pane.getAttribute('lang'),'en',name+' pane is language-tagged');
+  }
+  // The fault declaration is a raw JSON surface: no accidental spellcheck squiggles.
+  const editor=byAttribute(root,'data-vsim','fault-json')[0];
+  assert.equal(editor.getAttribute('spellcheck'),'false','the fault JSON editor disables spellcheck');
+  // Every select and input is wrapped in a label, so assistive tech can name it.
+  for(const control of [...byTag(root,'SELECT'),...byTag(root,'INPUT')])
+   assert.ok(control.closest('label'),control.getAttribute('data-vsim')+' is wrapped in a label');
+  // Fail-safe defaults: the confined fault context and the first published model.
+  assert.equal(byAttribute(root,'data-vsim','fault-context')[0].value,FAULT_CONTEXTS[0],'the fault picker defaults to the confined context');
+  assert.equal(byAttribute(root,'data-vsim','dynamics-model')[0].value,dynamicsCatalog().models[0].id,'the model picker is set explicitly, not left implicit');
+  // Section headings give the three journeys navigable structure.
+  const headings=byTag(root,'H3').map(node=>node.textContent);
+  assert.deepEqual(headings,['SCENARIO RUN','DYNAMICS','FAULT DECLARATION']);
+ }finally{restore();}
+});
+
+test('the virtual window exposes list and landmark semantics',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const source=rowsOf(30);
+  const table=mountVirtualWindow({count:source.length,read:(start,len)=>source.slice(start,start+len),renderRow,label:'Components',kind:'table',columns:['Component','Value']});
+  const listView=mountVirtualWindow({count:source.length,read:(start,len)=>source.slice(start,start+len),renderRow,label:'Components',kind:'listbox'});
+  table.refresh(0);
+  listView.refresh(0);
+  // Both viewports are focusable landmarks described by the help paragraph.
+  for(const handle of [table,listView]){
+   assert.equal(handle.viewport.tabIndex,0,'the viewport is keyboard focusable');
+   const help=byText(handle.root,handle===table?'Continuous visual preview. Scroll to browse; use the paginated native table for full headers and wrapping text.':'Use arrow keys, Home or End to browse; Enter or Space opens the focused component. Use the paginated view for full wrapping text.')[0];
+   assert.ok(help,'the help paragraph renders');
+   assert.equal(handle.viewport.getAttribute('aria-describedby'),help.id,'the viewport is described by the help paragraph');
+   assert.ok(handle.viewport.getAttribute('aria-label'),'the viewport carries an accessible name');
+  }
+  assert.equal(table.viewport.getAttribute('role'),'region','a table viewport is a region');
+  assert.equal(listView.viewport.getAttribute('role'),'listbox','a list viewport is a listbox');
+  // The decorative header is hidden from assistive tech; data rows carry labels.
+  const header=byAttribute(table.root,'aria-hidden','true')[0];
+  assert.ok(header&&header.className==='wp09-virtual-header','the table header is aria-hidden');
+  for(const row of byAttribute(table.root,'role','listitem'))
+   assert.match(row.getAttribute('aria-label'),/^Component: Component \d+; Value: value \d+$/,'every table row carries a column-labelled aria-label');
+  // Listbox rows are positioned options with exactly one selection state.
+  const options=byAttribute(listView.root,'role','option');
+  assert.ok(options.length>0,'listbox rows render as options');
+  for(const option of options){
+   assert.ok(option.id,'every option has an id');
+   assert.ok(Number.isInteger(Number.parseInt(option.getAttribute('aria-posinset'),10)),'posinset is an integer');
+   assert.equal(option.getAttribute('aria-setsize'),'30','setsize reflects the full source');
+  }
+  assert.equal(listView.viewport.getAttribute('aria-activedescendant'),options[0].id,'the initial active descendant is the first option');
+ }finally{restore();}
+});
+
+// --- vocabulary discipline ------------------------------------------------------
+
+test('a fully exercised run never reuses the estate formal vocabulary on screen',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const handle=mountVirtualSimulation(doc.createElement('div'),{ownerDocument:doc});
+  // Drive all three sections through their real buttons, the way an operator would.
+  byText(handle.element,'Run (simulated)')[0].click();
+  byAttribute(handle.element,'data-vsim','evaluate')[0].click();
+  byAttribute(handle.element,'data-vsim','validate-fault')[0].click();
+  const rendered=serializeTree(handle.element);
+  for(const claim of [/ACCEPTED/,/QUALIFIED/,/CERTIFIED/,/CONFORMANCE/])
+   assert.doesNotMatch(rendered,claim,'the UI must not assert '+claim);
+  // The honest statuses are the ones the engines own.
+  assert.equal(byAttribute(handle.element,'data-vsim','scenario-status')[0].textContent,'RUN COMPLETE');
+  assert.equal(byAttribute(handle.element,'data-vsim','fidelity-status')[0].textContent,'ADMITTED');
+  assert.equal(byAttribute(handle.element,'data-vsim','fault-status')[0].textContent,'ADMITTED');
+  const report=byAttribute(handle.element,'data-vsim','scenario-report')[0].textContent;
+  assert.match(report,/NOT PHYSICAL SIMULATION/,'the run renders the engine classification verbatim');
+  assert.match(report,/VERDICT: (PASS|FAIL|NOT RUN)/);
+  assert.equal(handle.labels.acceptance,'NOT RUN','the surface labels itself NOT RUN');
+ }finally{restore();}
+});
+
+test('a refused action marks the surface REJECTED, clears the stale result, then recovers',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const handle=mountVirtualSimulation(doc.createElement('div'),{ownerDocument:doc});
+  // Admit a good evaluation first so a later refusal must CLEAR it, not leave it.
+  byAttribute(handle.element,'data-vsim','evaluate')[0].click();
+  assert.equal(byAttribute(handle.element,'data-vsim','fidelity-status')[0].textContent,'ADMITTED');
+  // Push slipAngle out of the published range and press the real button.
+  const slip=byAttribute(handle.element,'data-vsim-input','slipAngle')[0];
+  slip.value='0.5';
+  byAttribute(handle.element,'data-vsim','evaluate')[0].click();
+  assert.match(byAttribute(handle.element,'data-vsim','fidelity-status')[0].textContent,/^REJECTED: .*slipAngle/,'the refusal names the offending input');
+  assert.equal(byAttribute(handle.element,'data-vsim','fidelity-result')[0].textContent,'NOT RUN','the stale admitted result is cleared');
+  // Recovery: valid input re-admits through the same button.
+  slip.value='0.1';
+  byAttribute(handle.element,'data-vsim','evaluate')[0].click();
+  assert.equal(byAttribute(handle.element,'data-vsim','fidelity-status')[0].textContent,'ADMITTED');
+  const result=JSON.parse(byAttribute(handle.element,'data-vsim','fidelity-result')[0].textContent);
+  assert.equal(result.fidelity,'declarative-educational','the recovered result is the honest declarative one');
+  // Same journey for the fault declaration: an out-of-inventory target is refused.
+  byAttribute(handle.element,'data-vsim','validate-fault')[0].click();
+  const faultEditor=byAttribute(handle.element,'data-vsim','fault-json')[0];
+  faultEditor.value='{"schema":"zarc-studio.fault-injection/1","target":"host-bridge","kind":"stale","durationTicks":10}';
+  byAttribute(handle.element,'data-vsim','validate-fault')[0].click();
+  assert.match(byAttribute(handle.element,'data-vsim','fault-status')[0].textContent,/^REJECTED: /,'the refused declaration is marked REJECTED');
+  assert.equal(byAttribute(handle.element,'data-vsim','fault-result')[0].textContent,'NOT RUN','the stale admitted decision is cleared');
+  faultEditor.value='{"schema":"zarc-studio.fault-injection/1","target":"speed-sensor","kind":"stale","durationTicks":10}';
+  byAttribute(handle.element,'data-vsim','validate-fault')[0].click();
+  assert.equal(byAttribute(handle.element,'data-vsim','fault-status')[0].textContent,'ADMITTED','a valid declaration re-admits');
+ }finally{restore();}
+});
+
+// --- loading states ---------------------------------------------------------------
+
+test('empty-state classification is exhaustive and refuses invalid input',()=>{
+ // Content on screen outranks every phase: never blank a populated region.
+ assert.equal(classifyEmptyState({visible:3,phase:'failed'}),'ready');
+ assert.equal(classifyEmptyState({visible:3,phase:'loading'}),'ready');
+ assert.equal(classifyEmptyState({visible:1,phase:'ready',total:9}),'ready');
+ // Empty regions follow the phase, then the filter, then the plain absence.
+ assert.equal(classifyEmptyState({visible:0,phase:'loading'}),'loading');
+ assert.equal(classifyEmptyState({visible:0,phase:'failed'}),'failed');
+ assert.equal(classifyEmptyState({visible:0,total:9,phase:'ready'}),'filtered');
+ assert.equal(classifyEmptyState({visible:0,total:null}),'no-data');
+ assert.equal(classifyEmptyState({visible:0,total:0}),'no-data');
+ assert.equal(classifyEmptyState(),'no-data','the default call classifies an empty ready region');
+ assert.deepEqual([...EMPTY_PHASES],['ready','loading','failed']);
+ assert.deepEqual([...EMPTY_KINDS],['ready','loading','failed','filtered','no-data']);
+ assert.throws(()=>classifyEmptyState({phase:'sleeping'}),/EMPTY_PHASE:sleeping/);
+ assert.throws(()=>classifyEmptyState({visible:-1}),/VISIBLE_NOT_INTEGER/);
+ assert.throws(()=>classifyEmptyState({visible:1.5}),/VISIBLE_NOT_INTEGER/);
+ assert.throws(()=>classifyEmptyState({visible:0,total:'9'}),/TOTAL_NOT_INTEGER/);
+ assert.throws(()=>classifyEmptyState({visible:5,total:2}),/TOTAL_BELOW_VISIBLE/);
+});
+
+test('only a load failure is an error among the empty-state contracts',()=>{
+ assert.equal(DEFAULT_ANNOUNCE_AFTER_MS,150,'the announcement threshold is the documented constant');
+ for(const kind of EMPTY_KINDS){
+  const contract=emptyStateContract(kind);
+  assert.equal(contract.kind,kind);
+  assert.equal(contract.isError,kind==='failed');
+  assert.equal(contract.role,kind==='failed'?'alert':'status');
+  assert.equal(contract.announce,kind!=='ready','a populated region is never announced');
+  assert.equal(contract.retryable,kind==='failed');
+ }
+ assert.throws(()=>emptyStateContract('mystery'),/EMPTY_KIND:mystery/);
+});
+
+test('the busy monitor announces only past the threshold, on an injected clock',async()=>{
+ let now=0;
+ const monitor=createBusyMonitor({announceAfterMs:150,now:()=>now});
+ assert.equal(monitor.depth,0);
+ assert.deepEqual(monitor.snapshot(),{depth:0,elapsedMs:0,announced:false,labels:[]});
+ const seen=[];
+ const unsubscribe=monitor.subscribe(state=>seen.push(state));
+ assert.throws(()=>monitor.subscribe('not-a-function'),/LISTENER_REQUIRED/);
+ const endLoad=monitor.begin('Load');
+ const endSave=monitor.begin();
+ assert.equal(monitor.depth,2,'two outstanding operations');
+ assert.equal(now,0,'the clock has not moved since construction');
+ assert.deepEqual(monitor.snapshot().labels,['Load'],'an unlabelled operation is omitted, not null-filled');
+ assert.equal(monitor.snapshot().announced,false);
+ now=149;
+ assert.equal(monitor.snapshot().announced,false,'149 ms is still instantaneous');
+ now=150;
+ const state=monitor.snapshot();
+ assert.equal(state.announced,true,'the threshold crossing announces');
+ assert.equal(state.elapsedMs,150,'elapsed is measured from the oldest outstanding start');
+ endLoad();
+ endLoad();
+ assert.equal(monitor.depth,1,'ending twice is idempotent');
+ endSave();
+ assert.equal(monitor.depth,0);
+ assert.equal(monitor.snapshot().announced,false,'an idle monitor never announces');
+ unsubscribe();
+ const before=seen.length;
+ monitor.begin('Ignored');
+ assert.equal(seen.length,before,'an unsubscribed listener hears nothing');
+ assert.equal(monitor.depth,1,'the ignored operation is still tracked');
+ const value=await monitor.run('Async task',async()=>{
+  assert.equal(monitor.depth,2,'the run is outstanding while its task works');
+  return 42;
+ });
+ assert.equal(value,42,'run resolves with the task result');
+ assert.equal(monitor.depth,1,'the run ended itself even through its finally path');
+ assert.throws(()=>createBusyMonitor({}),/CLOCK_INJECTION_REQUIRED/);
+ assert.throws(()=>createBusyMonitor({now:()=>0,announceAfterMs:-1}),/ANNOUNCE_AFTER_MS_INVALID/);
+ assert.throws(()=>createBusyMonitor({now:()=>0,announceAfterMs:NaN}),/ANNOUNCE_AFTER_MS_INVALID/);
+});
+
+test('empty states render with their contract roles and dismiss cleanly',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  assert.throws(()=>buildEmptyState({doc:null,kind:'no-data',copy:COPY}),/DOCUMENT_REQUIRED/);
+  assert.throws(()=>buildEmptyState({doc,kind:'ready',copy:COPY}),/EMPTY_STATE_READY:ready/,'a populated region never builds an empty-state block');
+  let retries=0;
+  const action={label:'Retry',run:()=>{retries+=1;}};
+  const failed=buildEmptyState({doc,kind:'failed',copy:COPY,action});
+  assert.equal(failed.contract.role,'alert');
+  assert.equal(failed.block.getAttribute('role'),'alert');
+  assert.equal(failed.block.getAttribute('aria-live'),'polite');
+  assert.equal(failed.block.dataset.emptyState,'failed');
+  const retryButton=byTag(failed.block,'BUTTON')[0];
+  assert.ok(retryButton,'the failed state offers its retry action');
+  assert.equal(retryButton.type,'button','the retry action is explicitly typed (property assignment, as the module writes it)');
+  // The module wires the action through the onclick property; the stand-in's
+  // dispatch does not emulate property handlers, so invoke the property directly.
+  assert.equal(typeof retryButton.onclick,'function','the retry action is wired through onclick');
+  retryButton.onclick();
+  assert.equal(retries,1,'the retry action runs through the DOM click');
+  const noData=buildEmptyState({doc,kind:'no-data',copy:COPY,action});
+  assert.equal(noData.block.getAttribute('role'),'status','an empty result set is polite status, not an error');
+  assert.equal(byTag(noData.block,'BUTTON').length,0,'a non-retryable kind never renders the action');
+  assert.equal(byText(noData.block,COPY['no-data']).length,1,'the translated copy renders verbatim');
+  const region=doc.createElement('div');
+  assert.throws(()=>renderEmptyState({doc,root:{},kind:'no-data',copy:COPY}),/REGION_REQUIRED/);
+  assert.throws(()=>clearEmptyState({root:{}}),/REGION_REQUIRED/);
+  renderEmptyState({doc,root:region,kind:'loading',copy:COPY});
+  assert.equal(region.children.length,1,'rendering replaces the region content');
+  renderEmptyState({doc,root:region,kind:'no-data',copy:COPY});
+  assert.equal(region.children.length,1,'a second render still leaves exactly one block');
+  clearEmptyState({root:region});
+  assert.equal(region.children.length,0,'clearing empties the region');
+ }finally{restore();}
+});
+
+test('the busy indicator paints only once the announcement threshold crosses',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  let now=0;
+  const monitor=createBusyMonitor({announceAfterMs:150,now:()=>now});
+  assert.throws(()=>createBusyIndicator({doc,monitor}),/LABEL_REQUIRED/);
+  assert.throws(()=>createBusyIndicator({doc:{},monitor,label:'Working'}),/DOCUMENT_REQUIRED/);
+  const indicator=createBusyIndicator({doc,monitor,label:'Working…'});
+  assert.equal(indicator.node.hidden,true,'an idle indicator is hidden');
+  assert.equal(indicator.node.getAttribute('role'),'status');
+  assert.equal(indicator.node.getAttribute('aria-live'),'polite');
+  const end=monitor.begin('Compute');
+  now=100;
+  indicator.paint();
+  assert.equal(indicator.node.hidden,true,'100 ms is still silent');
+  now=150;
+  indicator.paint();
+  assert.equal(indicator.node.hidden,false,'the crossing reveals the indicator');
+  assert.equal(indicator.node.textContent,'Working…');
+  indicator.paint();
+  assert.equal(indicator.node.textContent,'Working…','repainting an unchanged state is idempotent');
+  end();
+  indicator.paint();
+  assert.equal(indicator.node.hidden,true,'the end hides it again');
+  indicator.dispose();
+ }finally{restore();}
+});
+
+// --- virtual window range fuzz ------------------------------------------------------
+
+test('virtual window ranges stay bounded and deterministic under seeded randomness',()=>{
+ const random=createRandom(0x51d9);
+ for(let trial=0;trial<60;trial++){
+  const count=random.int(0,250);
+  const rowHeight=random.int(44,80);
+  const viewportHeight=random.int(0,900);
+  const scrollTop=random.float(-200,count*rowHeight+200);
+  const overscan=random.int(0,100);
+  const range=virtualRange(count,scrollTop,viewportHeight,rowHeight,overscan);
+  assert.equal(range.totalHeight,count*rowHeight);
+  assert.equal(range.offset,range.start*rowHeight,'the offset is the overscan-inclusive start');
+  assert.ok(range.start>=0&&range.start<=range.first,'start never precedes first and is never negative');
+  assert.ok(range.first<=range.last,'first never passes last');
+  assert.ok(range.last<=range.end,'last never passes end');
+  assert.ok(range.end<=count,'end never exceeds the source');
+  assert.ok(range.end-range.start<=count,'the window never exceeds the source');
+  if(count===0)assert.equal(range.end,0,'an empty source renders an empty window');
+  // Scrolling far past the bottom clamps to the full tail.
+  const clamped=virtualRange(count,count*rowHeight+1000,viewportHeight,rowHeight,overscan);
+  assert.ok(clamped.last<=count&&clamped.first<=clamped.last);
+  // A tiny viewport with a huge overscan still stays inside the source.
+  const tight=virtualRange(count,0,0,rowHeight,100);
+  assert.ok(tight.end<=count&&tight.start>=0);
+  // Determinism: the same inputs always produce the same range.
+  const again=virtualRange(count,scrollTop,viewportHeight,rowHeight,overscan);
+  assert.deepEqual(again,range,'the range is a pure function of its inputs');
+ }
+ // The fuzz bounds are enforced at the boundary too.
+ assert.throws(()=>virtualRange(-1,0,320,45),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(1.5,0,320,45),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(10,NaN,320,45),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(10,0,-1,45),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(10,0,320,0),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(10,0,320,45,101),/Invalid virtual window/);
+ assert.throws(()=>virtualRange(10,0,320,45,-1),/Invalid virtual window/);
+ // Known-answer control: the documented example from the shipped suite.
+ assert.equal(virtualRange(10,-5,100,45).start,0,'a negative scroll clamps to zero');
+ const middle=virtualRange(100,450,100,45,5);
+ assert.equal(middle.first,10,'450/45 floors to the tenth row');
+ assert.equal(middle.last,13,'the viewport spans rows 10 through 12 inclusive');
+ assert.equal(middle.start,5,'overscan extends the rendered window both ways');
+ assert.equal(middle.end,18);
+});
+
+// --- shipped CSS modernity -----------------------------------------------------------
+
+test('the stylesheet cascade is token-driven and correctly ordered',()=>{
+ const html=read('index.html');
+ const tokens=html.indexOf('lab/design-tokens.css');
+ const style=html.indexOf('studio/style.css');
+ const docking=html.indexOf('studio/nested-docking.css');
+ assert.ok(tokens>0&&style>0&&docking>0,'all three stylesheets are linked by the page');
+ assert.ok(tokens<style,'the design tokens load before the consuming stylesheet');
+ assert.ok(!/link[^>]*href="https?:/i.test(html),'no stylesheet is fetched from a remote origin');
+ assert.match(html,/<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="/,'the page ships a CSP');
+ assert.match(html,/<meta[^>]+name="viewport"/,'the page declares its viewport');
+ const master=read('lab/design-tokens.css');
+ for(const token of ['--bg','--surface','--raised','--line','--text','--muted','--accent','--select','--danger','--focus'])
+  assert.match(master,new RegExp('\\'+token+':#[0-9a-fA-F]{3,8}'),'the master token surface defines '+token);
+ const css=read('studio/style.css');
+ const usages=(css.match(/var\(--/g)??[]).length;
+ assert.ok(usages>=40,'the stylesheet consumes the token surface ('+usages+' var() usages), not hard-coded colour literals');
+});
+
+test('the CSS surface carries modern adaptivity and accessibility features',()=>{
+ const css=read('studio/style.css');
+ assert.match(css,/:focus-visible/,'keyboard focus is visually distinct');
+ assert.match(css,/forced-colors/,'forced-colors (Windows high contrast) is supported');
+ assert.match(css,/Highlight|CanvasText/,'forced-colors uses system colour roles');
+ assert.match(css,/prefers-reduced-motion/,'reduced motion is honoured');
+ assert.match(css,/data-motion=reduced/,'reduced motion can also be set by the application');
+ assert.match(css,/color-scheme/,'the colour scheme is declared for the UA');
+ for(const theme of ['data-theme=light','data-theme=contrast','data-theme=system'])
+  assert.ok(css.includes(theme),'the '+theme+' variant is styled');
+ assert.match(css,/prefers-color-scheme/,'the light preference is followed for the system theme');
+ assert.ok(css.includes('max-width:1100px')&&css.includes('max-width:740px'),'responsive breakpoints are present');
+ assert.match(css,/wp09-virtual-window/,'the virtual window classes are styled, not unstyled markup');
+ assert.match(css,/min-height:24px/,'touch targets keep a minimum hit size');
+ assert.match(css,/\bskip\b/,'a skip-link escape hatch exists');
+ const tokens=read('lab/design-tokens.css');
+ assert.match(tokens,/:root\{/,'the token master declares its :root surface');
+});
