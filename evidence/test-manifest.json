@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 485,
- "testCount": 3309,
+ "suiteCount": 487,
+ "testCount": 3330,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4700,6 +4700,23 @@
    ]
   },
   {
+   "file": "tests/service-orchestration.test.mjs",
+   "bytes": 9982,
+   "sha256": "58c1143a91e62f7f6551fd761af7f4a3fd560c8f0da5f158fceec5b31a5e8e5b",
+   "titles": [
+    "the orchestration schema is versioned and labelled loopback-synthetic",
+    "campaign planning validates identity, target ECUs and update sequence",
+    "campaign authorization requires administrator role",
+    "orchestration steps validate type, target ECU and dependency ordering",
+    "campaign execution validates dependency ordering and completes steps",
+    "dependency order violation is refused",
+    "campaign rollback requires administrator role and resets step status",
+    "inventory reports campaign counts and states",
+    "refusals are recorded in the orchestration ledger",
+    "the orchestrator never claims real fleet deployment or safety qualification"
+   ]
+  },
+  {
    "file": "tests/si-motion.test.mjs",
    "bytes": 2878,
    "sha256": "661724c9203b29826e90d612c38e3872d2b6213726ee6c96abbab28211d28421",
@@ -6378,6 +6395,24 @@
     "surface descriptors cover the six surfaces with honest statuses and gates",
     "wiring plan carries validated configurations and refuses unavailable modes",
     "applySurfaceWiring maps configurations onto real Babylon objects with honest status"
+   ]
+  },
+  {
+   "file": "tests/wire-harness.test.mjs",
+   "bytes": 11732,
+   "sha256": "999cd0210e31c3ca34f15a64668c6239a0245beb2ec144193bed20bb2ba37033",
+   "titles": [
+    "the wire-harness schema is versioned and labelled virtual-synthetic",
+    "connector registration validates identity, type, pin count and label",
+    "pin assignment validates signal type and prevents duplicate assignment",
+    "bundle registration validates protection, topology and conductor count",
+    "conductor addition validates gauge, signal type, shielding and length",
+    "attachment points validate connector reference and position bounds",
+    "routing paths validate attachment references and waypoint bounds",
+    "inventory reports bundle, connector and routing path counts",
+    "bundle, connector and routing path accessors return declared records",
+    "refusals are recorded in the decision ledger",
+    "the model never claims physical authority or measured connectivity"
    ]
   },
   {
