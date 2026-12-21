@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 491,
- "testCount": 3397,
+ "testCount": 3399,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5105,8 +5105,8 @@
   },
   {
    "file": "tests/tasks.test.mjs",
-   "bytes": 9274,
-   "sha256": "c626062ff30f3e562233b4666658799e49741aa7c5f5e803b7a8825fc252d66d",
+   "bytes": 11601,
+   "sha256": "d6bd65fd0172a984989360821245b726b27afd4693e49ef4722dbc023f4b6e5c",
    "titles": [
     "task register validates its publications",
     "validator rejects fabricated, unplanned or unverified task states",
@@ -5115,6 +5115,8 @@
     "re-import preserves recorded state and planning",
     "a task without a planned acceptance check is rejected",
     "planned evidence that does not name the task is rejected",
+    "planned evidence gaps are reported as a distinct, non-failing state",
+    "the evidence-gap report enumerates declared artefacts that are absent",
     "a disposition that drops a dimension is rejected",
     "a task that realises a whole feature must name it",
     "a requirement no controlled register states is rejected",

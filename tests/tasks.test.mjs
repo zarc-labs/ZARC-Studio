@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {execFileSync, spawnSync} from 'node:child_process';
-import {cpSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const python=process.env.PYTHON??'python';
@@ -62,7 +62,7 @@ test('task register validates its publications',()=>{
 });
 test('validator rejects fabricated, unplanned or unverified task states',()=>{
  const out=run('--self-test');
- assert.match(out,/33 negative cases rejected; 3 readiness cases enforced; task register enforced/);
+ assert.match(out,/33 negative cases rejected; 3 readiness cases enforced; evidence-gap control verified; task register enforced/);
 });
 test('publication generation is byte exact',()=>{
  const todo=readFileSync('docs/internal/master-todo.md','utf8');
@@ -102,6 +102,39 @@ test('planned evidence that does not name the task is rejected',()=>{
  const result=inRoot(root);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/RST-010 planned evidence .* does not name the task/);
+});
+// The gap report is the counterweight to shape validation: existence of a
+// declared expected_evidence path is a separate, reported state. The counts
+// are computed here from the register itself, so the assertion tracks the live
+// corpus instead of pinning a stale number, and a guard that stops reporting
+// gaps turns this test red.
+test('planned evidence gaps are reported as a distinct, non-failing state',()=>{
+ const document=readTasks('.');
+ const declared=document.tasks.flatMap(task=>task.expected_evidence??[]);
+ const missing=declared.filter(path=>!existsSync(path));
+ assert.ok(missing.length>0,'the live register must declare at least one planned, not recorded artefact');
+ const out=run();
+ assert.match(out,new RegExp(`evidence gaps: ${declared.length} expected_evidence artefacts declared; ${declared.length-missing.length} recorded on disk; ${missing.length} planned, not recorded`));
+ assert.match(out,/absence never fails the register/);
+});
+test('the evidence-gap report enumerates declared artefacts that are absent',()=>{
+ const root=fixture();
+ const declared=readTasks(root).tasks.flatMap(task=>task.expected_evidence);
+ // A bare fixture has no evidence/ tree, so every declared artefact must be
+ // enumerated as planned, not recorded, and the tool must still exit 0.
+ const result=inRoot(root,'--report-evidence-gaps');
+ assert.equal(result.status,0,'absence of a prospective artefact must never fail the tool');
+ const enumerated=result.stdout.split('\n').filter(line=>/planned, not recorded: /.test(line));
+ assert.equal(enumerated.length,declared.length);
+ assert.match(result.stdout,/EXEC-001 \[[A-Z_]+\] planned, not recorded: evidence\/tasks\/exec-001\.txt/);
+ // A declared artefact that exists drops out of the report: the fixture file
+ // lives only in the temp root and is never repository evidence.
+ mkdirSync(join(root,'evidence','tasks'),{recursive:true});
+ writeFileSync(join(root,'evidence','tasks','exec-001.txt'),'fixture control artefact; not repository evidence\n');
+ const again=inRoot(root,'--report-evidence-gaps');
+ assert.equal(again.status,0);
+ assert.doesNotMatch(again.stdout,/exec-001\.txt/);
+ assert.equal(again.stdout.split('\n').filter(line=>/planned, not recorded: /.test(line)).length,declared.length-1);
 });
 test('a disposition that drops a dimension is rejected',()=>{
  const root=fixture();

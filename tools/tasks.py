@@ -31,6 +31,14 @@ A task without a requirement must carry a disposition for both dimensions, so
 expected evidence are plans; they never satisfy the evidence rule, which still
 needs a recorded test command and a recorded result for TESTED or better.
 
+A declared `expected_evidence` path is also checked for existence, and an
+absent one is reported as its own state: "planned, not recorded". That is the
+field's own definition working as intended — the artefact a completed run must
+leave behind is not there because the run has not been recorded yet — so it is
+a report, never a shape defect and never a gate failure. The default run prints
+the counts; `--report-evidence-gaps` enumerates every declared path that is
+planned but absent from disk.
+
 Readiness is gated on verified foundations: a dependency that is only
 IMPLEMENTED (code written, nothing executed) does not unblock its dependants.
 
@@ -38,6 +46,9 @@ Usage:
   python tools/tasks.py --import      re-import the directive, keep statuses
   python tools/tasks.py --generate    rewrite the TODO and progress dashboard
   python tools/tasks.py --self-test   prove the validator rejects defects
+  python tools/tasks.py --report-evidence-gaps
+                                  enumerate expected_evidence paths that are
+                                  planned but absent from disk
   python tools/tasks.py               validate everything, publications included
 """
 import hashlib
@@ -462,6 +473,29 @@ def planning_summary(tasks):
     }
 
 
+def evidence_gaps(tasks):
+    """Declared `expected_evidence` artefacts that are not on disk yet.
+
+    The field is prospective by definition (module docstring): it names the
+    artefact a completed run must leave behind, so an absent path means only
+    that the run has not been recorded yet. The result is the distinct,
+    reportable state "planned, not recorded" — never a shape defect and never
+    a gate failure. Shape validation stays with check_planning.
+    """
+    gaps = []
+    for task in tasks:
+        for path in task.get('expected_evidence') or []:
+            if isinstance(path, str) and not (ROOT / path).is_file():
+                gaps.append({'task': task['id'], 'status': task.get('status'), 'path': path})
+    return gaps
+
+
+def evidence_gap_totals(tasks):
+    declared = sum(len(task.get('expected_evidence') or []) for task in tasks)
+    gaps = evidence_gaps(tasks)
+    return {'declared': declared, 'recorded': declared - len(gaps), 'gaps': gaps}
+
+
 def scope():
     """Controlled requirement and feature lists, read once for the publications."""
     requirements = load(REQUIREMENTS).get('requirements')
@@ -845,7 +879,18 @@ def self_test():
     if not ready(dependant, by_id):
         fail('Self-test: a verified prerequisite failed to unblock its dependant')
     gates.append('verified')
-    print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; task register enforced')
+
+    # Known-answer control for the gap report: one artefact that is on disk and
+    # one that cannot be, so the detector must flag exactly the absent one.
+    control = evidence_gaps([
+        {'id': 'CTL-000', 'status': 'NOT_STARTED', 'expected_evidence': ['requirements/register.json']},
+        {'id': 'CTL-001', 'status': 'NOT_STARTED',
+         'expected_evidence': ['evidence/tasks/ctl-001-known-absent-control.txt']},
+    ])
+    if [entry['path'] for entry in control] != ['evidence/tasks/ctl-001-known-absent-control.txt']:
+        fail('Self-test: the evidence-gap control mis-reported a known answer')
+    print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; '
+          'evidence-gap control verified; task register enforced')
 
 
 def main(argv):
@@ -864,6 +909,16 @@ def main(argv):
         generate(document)
         print(f'wrote {TODO.relative_to(ROOT)} and {PROGRESS.relative_to(ROOT)}')
         return 0
+    if '--report-evidence-gaps' in argv:
+        # Report only, by design: the shape gate stays with the default validate
+        # run, and an absent prospective artefact never fails this mode.
+        document = load(TASKS)
+        totals = evidence_gap_totals(document['tasks'])
+        for entry in sorted(totals['gaps'], key=lambda item: (item['task'], item['path'])):
+            print(f"{entry['task']} [{entry['status']}] planned, not recorded: {entry['path']}")
+        print(f"{len(totals['gaps'])} of {totals['declared']} planned evidence artefacts "
+              'are planned, not recorded')
+        return 0
     document = validate()
     stats = summarise(document['tasks'])
     by_id = {task['id']: task for task in document['tasks']}
@@ -876,6 +931,10 @@ def main(argv):
           f"{len(planning['referenced'])}/{len(requirements)} requirements and "
           f"{len(planning['featured'])}/{len(features)} features referenced, "
           f"{planning['acceptance']} planned checks, {planning['expected_evidence']} planned artefacts")
+    totals = evidence_gap_totals(document['tasks'])
+    print(f"evidence gaps: {totals['declared']} expected_evidence artefacts declared; "
+          f"{totals['recorded']} recorded on disk; {len(totals['gaps'])} planned, not recorded "
+          '(a prospective state, reported apart from the gates; absence never fails the register)')
     return 0
 
 
