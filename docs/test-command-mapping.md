@@ -77,7 +77,7 @@ Eighteen suites additionally have dedicated invocations in specialized workflows
 | `tests/integration/agent12-synthetic-exchange.test.mjs` | `node --test --test-reporter=tap tests/integration/agent12-synthetic-exchange.test.mjs` | `agent12-synthetic-integration.yml` (`synthetic-exchange`) |
 | `tests/wp09-renderer-frame.test.mjs`, `tests/vehicle-geometry.test.mjs`, `tests/gltf.test.mjs`, `tests/visualization-controls.test.mjs`, `tests/cinematic-visualization.test.mjs`, `tests/automotive-pbr.test.mjs`, `tests/photographic-studio-environment.test.mjs` | `node --test` over the seven files | `automotive-visualization.yml` (`render`) |
 | `tests/next-studio.test.mjs` | `ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 node --test tests/next-studio.test.mjs` | `zarc-browser-cutover.yml` (`verify-cutover`) |
-| `tests/generated-surface-drift.test.mjs`, `tests/ci-main-consolidation.test.mjs` | `node --test tests/generated-surface-drift.test.mjs tests/ci-main-consolidation.test.mjs` | `generated-surface-drift.yml` (`generated-surface-drift`) |
+| `tests/generated-surface-drift.test.mjs`, `tests/ci-main-consolidation.test.mjs`, `tests/design-tokens.test.mjs` | `node --test tests/generated-surface-drift.test.mjs tests/ci-main-consolidation.test.mjs tests/design-tokens.test.mjs` | `generated-surface-drift.yml` (`generated-surface-drift`) |
 
 ## Browser fixtures and harnesses (not `node:test` suites, not unittest suites)
 

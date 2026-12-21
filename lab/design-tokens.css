@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
+/* D-11 shared design token surface: the single master home for the Studio base
+   custom properties, extracted verbatim from the unqualified :root blocks of
+   studio/style.css. Provenance: DELEGATED_AGENT_DECISIONS_2026-12-21. No
+   reviewer, approver or review date is recorded here; none was supplied.
+
+   Values are byte-for-byte the declarations these blocks carried at
+   3794a70285053a047d16c262e9cd7ed6a9f2b40d. Declaration order preserves the
+   original cascade: the --line override below intentionally follows the base
+   --line, exactly as the later unqualified :root block did in studio/style.css.
+
+   Loaded by index.html before studio/style.css and studio/nested-docking.css,
+   and served by the trusted desktop host's asset allowlist, so cascade order
+   and resolution are unchanged.
+
+   Attribute-qualified variant overrides (:root[data-theme=...],
+   :root[data-motion=...], :root[data-density=...], :root[data-arrangement=...])
+   deliberately remain in studio/style.css: their selector specificity exceeds
+   plain :root, so their position relative to this file cannot change any
+   computed value.
+
+   collaboration/collaboration.css is a different page's local token surface
+   (linked only by collaboration/collaboration.html) and is out of scope.
+
+   This file is gated by tests/design-tokens.test.mjs: inline drift outside the
+   master, a removed or renamed token, or a value change without a dated record
+   under docs/governance/ fails that gate. The gate compares committed bytes;
+   it renders no page and is not an approval. */
+:root{--bg:#080f1d;--surface:#111d30;--raised:#18283d;--line:#34495e;--text:#eaf2ff;--muted:#a9bdd1;--accent:#22d3ee;--select:#163e55;--danger:#ffb1ad;--focus:#7de9ff}
+:root{--explorer-width:210px;--inspector-width:248px}
+:root{--monitor-height:150px}
+:root{--line:#8196ad}
+:root{--ux-space-2:8px;--ux-space-3:12px;--ux-space-4:16px;--ux-radius:10px}

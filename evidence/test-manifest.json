@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 481,
- "testCount": 3266,
+ "suiteCount": 482,
+ "testCount": 3271,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1982,6 +1982,18 @@
     "unit-safe single-signal and dimensionless operations, no fabricated samples",
     "reject invalid operations, incompatible units/clocks, duplicate times and oversized trees",
     "typed expression uses admitted recording adapter and original namespace"
+   ]
+  },
+  {
+   "file": "tests/design-tokens.test.mjs",
+   "bytes": 7454,
+   "sha256": "5f97b31867d2a1febb259265898636e69e340066e7641edd753bf515d67d984e",
+   "titles": [
+    "the master token surface exists and is a tracked file",
+    "the master surface holds exactly the pinned token inventory, name for name and value for value",
+    "no token is declared inline outside the master surface (drift back into a stylesheet fails)",
+    "index.html loads the token surface before the stylesheets that consume it",
+    "the trusted desktop host serves the token surface"
    ]
   },
   {
