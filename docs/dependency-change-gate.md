@@ -409,7 +409,7 @@ permissions:
   contents: read
 jobs:
   quality:
-    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@c274b6b43efcc26043f8bc4026ad30e547c53c19
+    uses: zarc-labs/.github/.github/workflows/shared-free-quality-review.yml@bdde780e70b84889f577b91e06fbb768715ab2cb
 ```
 
 Dispatch `50381958449` ("Consolidated main verification", event `workflow_dispatch`, branch
@@ -472,6 +472,13 @@ The pin was re-measured on the remote rather than inferred from a local clone: a
 and `compare/main…c274b6b4` returns status `behind` (`behind_by: 1`) against `main` at
 `01c4d647926e58850015604d4ac96a7f6fc44f86` — so the pinned object is an ancestor of `main` and
 survives any branch prune.
+
+2026-12-21 advance, recorded rather than silently applied: the wrapper now resolves
+`bdde780e70b84889f577b91e06fbb768715ab2cb`, because the organisation workflow changed its checkout
+step from `actions/checkout` v4.2.2 to v7.0.1 and the older pin meant that fix reached no execution.
+Measured `git diff c274b6b4..bdde780` on the reusable file is that single `uses:` line; the rest of
+the range is organisation documentation. The structural requirements above are unchanged at the new
+revision, and the paragraph before this one is left as the dated measurement it is.
 
 Measured controls (`node --test tests/ci-main-consolidation.test.mjs`, run then reverted):
 
