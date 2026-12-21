@@ -24,6 +24,7 @@ const TASK_GUIDANCE=Object.freeze({
  'measurement-interpretation':'Interpret supplied units, clock domains, quality and missing samples; do not invent samples.',
  'simulation-explanation':'Distinguish synthetic scenario outputs and unexecuted or incomplete scenarios from validated behavior.',
  'traceability':'Map supplied controlled IDs and evidence references; missing links remain gaps, not passing evidence.',
+ 'verification-gap-explanation':'Explain declared verification gaps behind requirement records from supplied trace data only; missing links remain gaps, not passing evidence; never issue a verdict that a requirement is verified or unverified.',
  'test-suggestions':'Suggest reviewable test ideas and expected observations; clearly label all as not executed.',
  'documentation':'Draft documentation with evidence boundaries; notes proposal only when applicable.',
  'review-summary':'Separate confirmed supplied observations, open questions and recommendations.',

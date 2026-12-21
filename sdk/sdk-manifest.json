@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "1.0.0",
-  "revision": "fd1aadc5e9608416c34bc18ce6d41bd92328064e",
+  "revision": "74e5ab807c3f9e55938121d001877e2974da4e40",
   "generated": "2026-12-21",
-  "generatedFrom": "commit date of revision fd1aadc5e9608416c34bc18ce6d41bd92328064e; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 74e5ab807c3f9e55938121d001877e2974da4e40; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -55,6 +55,8 @@
     {
       "path": "core/assistant-engineering.mjs",
       "exports": [
+        "VERIFICATION_GAP_DOES_NOT_CLAIM",
+        "VERIFICATION_GAP_LIMITATIONS",
         "createEngineeringProvider"
       ]
     },
@@ -69,6 +71,9 @@
     {
       "path": "core/assistant-policy.mjs",
       "exports": [
+        "ASSISTANCE_CLASSIFICATION",
+        "ASSISTANCE_CLASSIFICATION_DOES_NOT_CLAIM",
+        "ASSISTANCE_CLASSIFICATION_LIMITATIONS",
         "TASKS",
         "context",
         "createAssistant",
@@ -3005,7 +3010,7 @@
     },
     {
       "path": "core/assistant-engineering.mjs",
-      "sha256": "72c94a855115c7244e1c3ba9a974a1710e2ff75ae6fbe9dc12329701fe55c363"
+      "sha256": "71406fb08ce69be7831afc2508f57b2412e19422d18aac42ae76e2da3879fde1"
     },
     {
       "path": "core/assistant-model-admission.mjs",
@@ -3013,7 +3018,7 @@
     },
     {
       "path": "core/assistant-policy.mjs",
-      "sha256": "6db455c24576de4dcfae9b4d11ceb9cb2080481d018150013aa29d1990717410"
+      "sha256": "08abe1a551a320b0935af0290becc935fc399e54020da133885ac27f386cb4f8"
     },
     {
       "path": "core/bus.mjs",

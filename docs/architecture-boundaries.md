@@ -26,7 +26,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### core
 
 - `core/assistant-context.mjs` imports: core/assistant-policy.mjs
-- `core/assistant-engineering.mjs` imports: none
+- `core/assistant-engineering.mjs` imports: core/assistant-policy.mjs
 - `core/assistant-model-admission.mjs` imports: core/assistant-policy.mjs
 - `core/assistant-policy.mjs` imports: none
 - `core/bus.mjs` imports: core/errors.mjs
