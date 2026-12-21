@@ -1,0 +1,107 @@
+{
+  "schema": "studio.sky-multi-scatter-integration/1",
+  "date": "2026-12-21",
+  "provenance": "DELEGATED_AGENT_SDV_CAMPAIGN_2026-12-21",
+  "item": "S05-17",
+  "scope_note": "Agent-authored measurement record for the multiple-scattering integration increment. Not an independent human review; not a radiative-transfer solver. The expansion is truncated at order 4 and states its own ceiling. Accepting the bounded interpretation as the section 5 interpretation remains an owner decision; none was supplied for this record.",
+  "module": "lab/render-features.mjs (SKY_SHADERS.fragment order expansion + sampleSkyMultiScatter reference)",
+  "tests": "tests/de-render-sky.test.mjs (extended); consumer suites tests/w1-render-features-nullengine.test.mjs and tests/demo-render-daynight.test.mjs",
+  "host": {
+    "node": "v26.13.0",
+    "platform": "win32"
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "name": "bounded scattering albedo",
+      "statement": "albedo = min(0.92, 0.46*multiScatterStrength); at strength 2 the clamp saturates at 0.92 and never reaches 1, so the geometric order series is bounded by construction.",
+      "measured": {
+        "albedo_at_strength_2": 0.92
+      }
+    },
+    {
+      "id": "C2",
+      "name": "decaying order structure",
+      "statement": "Order weights a*d^2, a^2*d^3, a^3*d^4 with a<=0.92 and density<=1 give strictly decreasing orders; the truncated series is a decaying geometric expansion.",
+      "measured": {
+        "orders_at_worst": [
+          0.92,
+          0.8464,
+          0.778688
+        ]
+      }
+    },
+    {
+      "id": "C3",
+      "name": "monotonicity in strength",
+      "statement": "Per-channel totals are monotone non-decreasing in multiScatterStrength over {0,0.5,1,2} and strictly increasing between 0.5 and 1.",
+      "measured": {
+        "totals_by_strength": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7.431258326747042e-7,
+            8.261635605415293e-7,
+            0.0000010153686646881674
+          ],
+          [
+            0.0000015294437101113932,
+            0.0000017003454941749959,
+            0.0000020897527032024328
+          ],
+          [
+            0.0000032448669081229315,
+            0.0000036074520362848337,
+            0.0000044336181501496
+          ]
+        ]
+      }
+    },
+    {
+      "id": "C4",
+      "name": "closed-form bound",
+      "statement": "At worst-case parameters (strength 2, turbidity 0, rayleigh/mie strengths 10, view along the sun) each channel total stays within the closed-form bound built from the phase extrema (PR<=3/(16pi)*2, PM at g=0.78/sunCos=1) and the order-sum bound 0.92*(1+0.92+0.92^2).",
+      "measured": {
+        "worst_total": [
+          3.667523690265635,
+          3.9351417825735036,
+          4.599296981756153
+        ],
+        "coefficients": [
+          4.125,
+          4.426,
+          5.173
+        ],
+        "phase": 0.3493382752131198,
+        "wrap": 1,
+        "closed_form_bound": 4.5992969817561855
+      }
+    },
+    {
+      "id": "C5",
+      "name": "zero-strength zero",
+      "statement": "Strength 0 drives the albedo clamp to 0 and zeroes the whole expansion, preserving the previous null-term behaviour at zero strength.",
+      "measured": {
+        "total_at_strength_0": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "C6",
+      "name": "NullEngine uniform read-back",
+      "statement": "createProceduralSky binds multiScatterStrength=0.35 by default and accepts setParameter within 0..2, read back from the real material uniform store; out-of-range values are refused with the honest parameter name (pinned in tests/de-render-sky.test.mjs)."
+    }
+  ],
+  "limits": [
+    "NullEngine cannot execute GLSL: the shader side is pinned by source assertions and the math side by the deterministic reference; no pixel-level verification is claimed on this host.",
+    "The expansion is truncated at order 4; the remainder beyond order 4 (bounded by the albedo^4*density^5 term) is not integrated.",
+    "This is a repeated-scattering approximation for a procedural sky, not a full radiative-transfer atmospheric integration.",
+    "Consumer visual output (lab/demo-render-daynight.mjs, lab/renderer.mjs, tools/demo-e-live.mjs) changes with this term; no browser/WebGL benchmark was re-run for this increment."
+  ]
+}
