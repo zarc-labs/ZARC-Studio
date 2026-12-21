@@ -684,8 +684,8 @@
   },
   {
    "file": "tests/comm-end-to-end-workflow.test.mjs",
-   "bytes": 3435,
-   "sha256": "b82ee944a8077bdee551efa80030fcab24b5c75639c7571e3f5c1ea4a01a197e",
+   "bytes": 3436,
+   "sha256": "5fbe50ec935676561c06cd691ece92447a53cfa1747a85e41263bcc4392278a6",
    "titles": [
     "W2 bus stage: a deterministic fully delivered frame set with a matching ASC trace",
     "W3 measurement stage: the injected comm-error degrades quality without dropping samples",
@@ -1535,8 +1535,8 @@
   },
   {
    "file": "tests/de-simulation-fidelity-qualification.test.mjs",
-   "bytes": 3475,
-   "sha256": "e5de56e98f99e868217e41f367724a0884d5b5483a5a0e3d4ce377b6c90e2226",
+   "bytes": 3476,
+   "sha256": "dc29b3231ca8729cc0ac5aa98eeb3af83a53405903ab61bb39f538f752849b03",
    "titles": [
     "S03-03 lockstep determinism: three consecutive runs of the locked scenario are byte-identical",
     "S03-03 lockstep clock: every frame holds the 100 ms step with zero dropped or pending time",
