@@ -16,6 +16,11 @@ export function makeArchitectureViewport(canvas,onSelect){
   const light=new B.DirectionalLight('key',new B.Vector3(-1,-2,1),scene);light.intensity=2;
   const meshRoot=new B.TransformNode('authored-geometry',scene);
   let parts=[],materials=[],markers=[],links=[],kind=null,mode='xray',detail='standard',project=null,selected=null,home=null;
+  // Pointer hover feedback: a static outline on the hovered ECU marker. Selection stays
+  // a material swap, so the two feedback states never overwrite each other. The feedback
+  // contains no animation, so it is motion-free by construction.
+  let hoverMesh=null;
+  const hoverColor=new B.Color3(.36,.85,1);
   const markerMaterials={};
   for(const [name,color] of [['active',[.10,.75,.66]],['disabled',[.65,.18,.22]],['selected',[1,.74,.18]]]){
    const m=new B.StandardMaterial('ecu-'+name,scene);m.diffuseColor=new B.Color3(...color);m.emissiveColor=new B.Color3(...color).scale(.3);markerMaterials[name]=m;
@@ -56,6 +61,7 @@ export function makeArchitectureViewport(canvas,onSelect){
   function sync(p,id){
    project=p;selected=id;
    if(p.kind!==kind)build(p.kind);
+   if(hoverMesh){hoverMesh.renderOutline=false;hoverMesh=null;}
    clear(markers);clear(links);
    const positions=new Map();
    for(const e of p.ecus){
@@ -71,6 +77,16 @@ export function makeArchitectureViewport(canvas,onSelect){
    applyMode();
   }
   scene.onPointerObservable.add(info=>{
+   if(info.type===B.PointerEventTypes.POINTERMOVE){
+    // Babylon picks the mesh under the pointer for POINTERMOVE itself; consume that pick.
+    const mesh=info.pickInfo?.pickedMesh??null;
+    const id=mesh?.metadata?.ecuId;
+    const known=id&&project?.ecus.some(e=>e.id===id)?mesh:null;
+    if(hoverMesh&&hoverMesh!==known)hoverMesh.renderOutline=false;
+    hoverMesh=known;
+    if(hoverMesh){hoverMesh.renderOutline=true;hoverMesh.outlineColor=hoverColor;hoverMesh.outlineWidth=.006;}
+    return;
+   }
    if(info.type!==B.PointerEventTypes.POINTERPICK)return;
    const id=info.pickInfo?.pickedMesh?.metadata?.ecuId;
    if(id&&project?.ecus.some(e=>e.id===id)&&id!==selected)onSelect(id);
@@ -84,6 +100,6 @@ export function makeArchitectureViewport(canvas,onSelect){
     else if(next==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=home.radius*.8}
     else if(next==='cockpit'){camera.alpha=.08;camera.beta=1.45;camera.radius=1.2}
     else throw Error('Unknown camera preset')},
-   dispose(){globalThis.removeEventListener('resize',resize);engine.stopRenderLoop();scene.dispose();engine.dispose()}};
+   dispose(){globalThis.removeEventListener('resize',resize);engine.stopRenderLoop();hoverMesh=null;scene.dispose();engine.dispose()}};
  }catch(error){scene?.dispose();engine.dispose();throw error}
 }

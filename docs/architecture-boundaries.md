@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 131 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 490 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 491 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -879,6 +879,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/stu-3d-003-gltf-import.test.mjs` imports: lab/gltf.mjs, lab/twin-imports.mjs
 - `tests/stu-3d-006-adaptive-graphics.test.mjs` imports: lab/render-config.mjs, lab/renderer.mjs, lab/viewport-cameras.mjs
 - `tests/stu-3d-007-cameras.test.mjs` imports: lab/renderer.mjs, lab/sdv-bindings.mjs, lab/viewport-cameras.mjs
+- `tests/stu-3d-hover-feedback.test.mjs` imports: lab/architecture-viewport.mjs, lab/renderer.mjs
 - `tests/surface-honesty.test.mjs` imports: none
 - `tests/systemview-interop.test.mjs` imports: lab/interrupt-visualization.mjs, lab/systemview-interop.mjs
 - `tests/tasks.test.mjs` imports: none

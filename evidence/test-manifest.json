@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 491,
- "testCount": 3397,
+ "suiteCount": 492,
+ "testCount": 3404,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5077,6 +5077,20 @@
     "STU-3D-007: the interior cockpit eye position follows the vehicle kind",
     "STU-3D-007: XR is optional, explicitly declared and never claimed as qualified",
     "STU-3D-007: cockpit widgets bind declaratively and never invent values"
+   ]
+  },
+  {
+   "file": "tests/stu-3d-hover-feedback.test.mjs",
+   "bytes": 12797,
+   "sha256": "20e5e21d6746aed1bdccf73dbabd6813b707545f969f4332c23478aeb34353e3",
+   "titles": [
+    "hoverEntityIdentity resolves exactly the three declared entity metadata classes",
+    "hoverEntityIdentity refuses undeclared or malformed metadata",
+    "pointer-over highlights the hovered ECU marker and clears when the pointer moves away",
+    "pointer-over covers the engineering and scene-entity metadata classes",
+    "hover feedback never disturbs selection, flow budgets, reduced motion or the snapshot",
+    "the read-only architecture viewport outlines the hovered ECU marker and never selects on hover",
+    "disposal clears the hover identity and reports the highlight layer as off"
    ]
   },
   {

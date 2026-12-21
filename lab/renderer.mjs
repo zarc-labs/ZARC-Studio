@@ -452,6 +452,19 @@ export function createRenderedVideoCapture(source,size,createCanvas=()=>document
  });
 }
 
+// Resolve the hover identity of one picked mesh from its declared metadata. Only the
+// three admitted viewport entity classes carry hover feedback: scene editor entities,
+// engineering assembly parts and ECU markers. A mesh without declared entity metadata —
+// or with an empty or non-string identity — never receives hover feedback. Nothing here
+// joins a hover to requirements, evidence files or any engineering record.
+export function hoverEntityIdentity(metadata){
+ if(!metadata||typeof metadata!=='object'||Array.isArray(metadata))return null;
+ if(typeof metadata.sceneEntity==='string'&&metadata.sceneEntity)return {kind:'sceneEntity',id:metadata.sceneEntity};
+ if(typeof metadata.engineeringId==='string'&&metadata.engineeringId)return {kind:'engineering',id:metadata.engineeringId};
+ if(typeof metadata.ecu==='string'&&metadata.ecu)return {kind:'ecu',id:metadata.ecu};
+ return null;
+}
+
 // Authored and imported buffers use a right-handed mathematical normal convention.
  // After reflecting z and reversing the triangle, an outward-facing surface projects
  // clockwise through Babylon's left-handed camera. Its custom mesh default is CCW.
@@ -763,6 +776,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    subsurfaceScattering:Object.freeze({operational:[...authoredMaterials].some(([role,entry])=>role==='interior'&&entry.material.subSurface?.isTranslucencyEnabled===true),evidence:'pbr-sub-surface-translucency'}),
    refraction:Object.freeze({operational:glass.subSurface?.isRefractionEnabled===true&&Boolean(glass.subSurface?.refractionTexture),evidence:'pbr-sub-surface-refraction-against-environment'}),
    ambientOcclusion:Object.freeze({operational:aoState==='enabled',state:aoState}),
+   hoverFeedback:Object.freeze({operational:hoverLayer!==null,evidence:hoverLayerStatus,note:'static single-mesh additive highlight over the picked entity; no animation, so idle suspension and reduced motion are untouched; pixel appearance is browser-verification pending'}),
    automotivePaint:Object.freeze({mode:definition.paint,note:'clear coat plus sheen lobe approximation',
     multiLobe:multiLobePaintState?Object.freeze({configured:true,rendered:false,note:multiLobePaintState.note}):null})});
  }
@@ -794,6 +808,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function setEngineeringAssembly(spec){
   if(spec){if(walkthrough){walkthrough=false;camera.attachControl(canvas,true);}if(!engineeringAssembly)engineeringAssembly=mountAssemblyGeometry({B,scene,pbr,selectedMaterial:selectedMat,wake});if(!engineeringAssembly.active()){vehicleCamera={target:camera.target.clone(),radius:camera.radius,alpha:camera.alpha,beta:camera.beta};camera.setTarget(new B.Vector3(0,.35,0));camera.radius=2.3;camera.alpha=-Math.PI/3;camera.beta=.85;}engineeringAssembly.set(spec);root.setEnabled(false);}
   else if(engineeringAssembly?.active()){engineeringAssembly.set(null);root.setEnabled(true);if(vehicleCamera){camera.setTarget(vehicleCamera.target);camera.radius=vehicleCamera.radius;camera.alpha=vehicleCamera.alpha;camera.beta=vehicleCamera.beta;vehicleCamera=null;}}
+  // Assembly rebuilds dispose their meshes, so any hover highlight on them is stale.
+  clearHover();
   updateOrtho();apply();
  }
  function cast(mesh){if(!mesh)return;shadowCasters.add(mesh);
@@ -980,7 +996,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  function sync(p,id){
   const key=JSON.stringify([p.kind,p.ecus.map(e=>[e.id,e.xyz,e.enabled]),p.links]);snapshot=p;selected=id;if(authoredGeometry)buildAuthored(p.kind);
   if(key===topologyKey){for(const e of p.ecus){const m=markers.get(e.id);if(m)m.material=e.id===id?selectedMat:e.enabled?accent:offline;}apply();return;}
-  topologyKey=key;for(const m of markers.values()){shadows?.removeShadowCaster(m);shadowCasters.delete(m);m.dispose();}markers=new Map();
+  topologyKey=key;clearHover();for(const m of markers.values()){shadows?.removeShadowCaster(m);shadowCasters.delete(m);m.dispose();}markers=new Map();
   for(const batch of arcBatches)batch.mesh.dispose();arcCount=0;arcBatches=[];const arcs=[];
   for(const packet of packets)packet.mesh.dispose();packets=[];
   let markerPrototype=null,packetPrototype=null;
@@ -1139,7 +1155,37 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    report(fps);
   }
  });
+ // ---- Pointer hover feedback ---------------------------------------------------
+ // Babylon's additive HighlightLayer over the single picked mesh is the hover mechanism:
+ // it is independent of the selection material swap and the selection outline, so hover
+ // can never overwrite selection feedback, and it works for all three declared metadata
+ // classes without per-mesh action-manager wiring across rebuild lifecycles. The
+ // highlight is a static state, not an animation: no pulse, no per-frame clock and no
+ // entry in the frame loop's animated predicate, so a hovered marker cannot defeat idle
+ // suspension, and prefers-reduced-motion is respected by construction — the feedback
+ // contains no motion at all. Hover state changes only arrive with pointer movement,
+ // which already wakes the render loop; the highlight covers one mesh, so its cost stays
+ // inside every quality tier regardless of flowLimit or MAX_ARCS. Babylon picks the mesh
+ // under the pointer for POINTERMOVE events itself (skipPointerMovePicking stays false),
+ // so the handler consumes the engine's own pick and adds no extra ray. A runtime that
+ // cannot construct the layer records an honest status and simply offers no highlight.
+ let hoverLayer=null,hoverLayerStatus='off',hoverMesh=null,hovered=null;
+ try{hoverLayer=new B.HighlightLayer('pointer-hover',scene,{blurHorizontalSize:1,blurVerticalSize:1});hoverLayerStatus='enabled';}catch(e){hoverLayerStatus='unavailable: '+e.message;}
+ const hoverHighlightColor=new B.Color3(.36,.85,1);
+ function clearHover(){if(hoverMesh&&hoverLayer)try{hoverLayer.removeMesh(hoverMesh);}catch{}hoverMesh=null;hovered=null;}
+ function updateHover(mesh,identity){
+  if(mesh&&typeof mesh.isDisposed==='function'&&mesh.isDisposed())mesh=null;
+  if(mesh&&identity&&mesh===hoverMesh&&hovered&&hovered.kind===identity.kind&&hovered.id===identity.id)return;
+  clearHover();
+  if(!mesh||!identity||!hoverLayer)return;
+  try{hoverLayer.addMesh(mesh,hoverHighlightColor);hoverMesh=mesh;hovered=identity;wake();}catch{hoverLayerStatus='unavailable: highlight rejected';}
+ }
  scene.onPointerObservable.add(info=>{
+  if(info.type===B.PointerEventTypes.POINTERMOVE){
+   const mesh=info.pickInfo?.pickedMesh??null;
+   updateHover(mesh,mesh?hoverEntityIdentity(mesh.metadata):null);
+   return;
+  }
   if(info.type!==B.PointerEventTypes.POINTERPICK)return;
   const sceneEntityId=info.pickInfo?.pickedMesh?.metadata?.sceneEntity;
   if(sceneEntityId&&typeof onScenePick==='function'){onScenePick(sceneEntityId);return;}
@@ -1247,6 +1293,8 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  }
  function setSceneEditor(state){
   if(disposed)throw Error('Renderer disposed');
+  // Entity rebuilds dispose their meshes, so any hover highlight on them is stale.
+  clearHover();
   const sceneDocument=state?.scene;
   validateScene(sceneDocument);
   const selection=Array.isArray(state?.selection)?[...new Set(state.selection)]:[];
@@ -1470,6 +1518,9 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   setFlows(enabled){flows=Boolean(enabled);apply()},
   setView(v){if(!VEHICLE_VIEWS.includes(v))throw Error('Unknown view');view=v;apply()},
   setSelection(ids){if(!Array.isArray(ids)||ids.some(id=>!markers.has(id)))throw Error('Invalid ECU selection');additionalSelection=new Set(ids);apply();},
+  // Current pointer-over identity: {kind:'ecu'|'engineering'|'sceneEntity',id} or null.
+  // Hover feedback is view-local presentation state; it is never engineering state.
+  hovered(){return hovered?Object.freeze({kind:hovered.kind,id:hovered.id}):null;},
   focusEcu(id){wake();const marker=markers.get(id);if(!marker)throw Error('Unknown ECU');marker.computeWorldMatrix(true);camera.setTarget(marker.getAbsolutePosition().clone());camera.radius=2.1;updateOrtho();},
   geometryInventory(){return asset?[]:authoredParts.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.triangles,visible:p.mesh.isVisible}));},
   setOcclusionCulling(enabled){occlusionCullingEnabled=Boolean(enabled);if(!occlusionCullingEnabled){for(const part of authoredParts)part.mesh.isVisible=true;viewportCullingState=null;}else{refreshViewportCulling({force:true});}wake();return occlusionCullingEnabled;},
@@ -1662,6 +1713,7 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
    particles?.dispose();particles=null;particlesStatus='off';
    decalRig?.dispose();decalRig=null;
    studMesh?.dispose();studMesh=null;studStatus='off';
+   clearHover();try{hoverLayer?.dispose();}catch{}hoverLayer=null;hoverLayerStatus='off';
    try{scene.dispose()}catch(e){}
    engine.dispose();
   }
