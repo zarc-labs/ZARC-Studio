@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 10 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 131 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 491 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 492 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -377,6 +377,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
 - `tools/container-distribution.mjs` imports: none
 - `tools/de-arch-scale-benchmark.mjs` imports: lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/domain.mjs
+- `tools/de-assurance-graph.mjs` imports: tools/de-trace-source-links.mjs
 - `tools/de-generated-surface-drift.mjs` imports: none
 - `tools/de-issue-register.mjs` imports: none
 - `tools/de-leak-detect.mjs` imports: lab/extension-lifecycle.mjs, lab/w3-perf-stream.mjs, lab/w3-plugin-host.mjs, lab/w3-reliability-runtime.mjs
@@ -575,6 +576,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/credential-isolation-status.test.mjs` imports: cli/collaboration.mjs, services/assistant-broker.mjs, services/collaboration-credentials.mjs
 - `tests/dbc-arxml-profiles.test.mjs` imports: lab/dbc-profile.mjs, lab/network-observations.mjs
 - `tests/de-arxml-write.test.mjs` imports: lab/dbc-profile.mjs
+- `tests/de-assurance-graph.test.mjs` imports: tools/de-assurance-graph.mjs
 - `tests/de-climate.test.mjs` imports: lab/physics-climate.mjs
 - `tests/de-comm-can.test.mjs` imports: lab/comm-can.mjs
 - `tests/de-comm-compat.test.mjs` imports: lab/comm-compatibility.mjs

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 492,
- "testCount": 3400,
+ "suiteCount": 493,
+ "testCount": 3409,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
