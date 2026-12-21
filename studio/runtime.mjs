@@ -7,7 +7,15 @@ import {IPC} from '../core/contracts.mjs';
 import {createRuntimeClient,runtimeControls} from '../ui/runtime-client.mjs';
 import {createP01NativeProject,parseP01DemandSchedule} from '../lab/project.mjs';
 import {runtimeMeasurementViews} from '../lab/measurement.mjs';
-import {makeRenderer} from '../lab/renderer.mjs';
+/* The 3D renderer is loaded on the first native-twin open instead of statically.
+   A static edge here pulled the whole Babylon subgraph into the first-load
+   closure even though the twin starts closed; the call site below is already an
+   async handler that awaits makeRenderer, so deferring the module changes only
+   when the bytes arrive, not what happens. The binding keeps the name
+   `makeRenderer` because the twin composition-root slice is extracted and run
+   with an injected makeRenderer by tests/native-twin-topology.test.mjs and
+   tests/measurement.test.mjs: the identifier, not the module, is the seam. */
+const makeRenderer=async(...arguments_)=>(await import('../lab/renderer.mjs')).makeRenderer(...arguments_);
 import {inspectArchitecture} from '../lab/architecture-model.mjs';
 import {describeRuntimeCapabilities,runtimeResourceEvidence,createRuntimeReportView,filterRuntimeReportRows,inspectRuntimeMemorySummary,MAX_RUNTIME_MEMORY_BYTES,runtimeReportSeries,runtimeReportReplay,runtimeSeriesPlot,createProvisionalP01Series,inspectVirtualDeploymentObservation,compareVirtualDeploymentObservations,MAX_DEPLOYMENT_OBSERVATION_BYTES,inspectHostDomainObservations,MAX_HOST_DOMAIN_OBSERVATION_BYTES,inspectHostWorkloadEvidence,hostWorkloadPage,MAX_HOST_TIMING_EVIDENCE_BYTES,compareRuntimeReportViews,inspectDiagnosticClockEvidence,MAX_DIAGNOSTIC_CLOCK_EVIDENCE_BYTES,inspectHostProcessorEvidence,MAX_HOST_PROCESSOR_EVIDENCE_BYTES} from './runtime-observation.mjs';
 export function mountNativeRuntime($,notify,download,openMeasurement,t,nativeArchitecture){
