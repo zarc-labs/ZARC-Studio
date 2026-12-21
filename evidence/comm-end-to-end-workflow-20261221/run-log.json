@@ -1,0 +1,85 @@
+{
+  "schema": "studio.comm-end-to-end-workflow/1",
+  "date": "2026-12-21",
+  "provenance": "DELEGATED_AGENT_EXECUTED_2026-12-21",
+  "item": "S03-08",
+  "stages": [
+    "bus-simulation",
+    "measurement-capture",
+    "diagnostics-session"
+  ],
+  "basis": "simulated",
+  "isolation": "VIRTUAL-ONLY",
+  "bus": {
+    "frames": 15,
+    "droppedForBusOff": 0,
+    "ascFrames": 15
+  },
+  "measurement": {
+    "steps": 6,
+    "dropped": 0,
+    "fault": {
+      "id": "bus-comm-f1",
+      "kind": "comm-error",
+      "target": "ecu-engine"
+    },
+    "speedQualityBefore": "valid",
+    "speedQualityAfter": "unavailable",
+    "dtcRaised": [
+      {
+        "code": "P0100",
+        "channelId": "speed",
+        "reason": "comm-unavailable"
+      }
+    ],
+    "informationClass": "SIMULATED"
+  },
+  "diagnostics": {
+    "finalState": "offline",
+    "kind": "extended",
+    "responses": [
+      {
+        "service": "inspect-service-state",
+        "response": 0
+      },
+      {
+        "service": "session-control",
+        "response": 0
+      },
+      {
+        "service": "read-ecu-health",
+        "response": 0
+      },
+      {
+        "service": "read-fault-memory",
+        "response": 0
+      },
+      {
+        "service": "session-control",
+        "response": 0
+      },
+      {
+        "service": "clear-fault-memory",
+        "response": 0
+      },
+      {
+        "service": "session-control",
+        "response": 0
+      }
+    ],
+    "faultMemoryEntries": 1,
+    "informationClass": "SIMULATED",
+    "acceptance": "NOT RUN"
+  },
+  "artifactSha256": {
+    "bus-trace.asc": "4534034a683291b614b0bf37b85de4d5eb2bc0914846855162539de0628e6526",
+    "measurement-recording.json": "640d8c7323872a374959e6592d031a0af65ddc088798d60be95a65e270fd90d3",
+    "measurement-recording.csv": "c775127a3c8b69e31aca079c6f793d237a5e53bbf6e989f795bc1052a7ffda51",
+    "diagnostics-bundle.json": "a0272218ea5e93ce903632f110b093d46474c534dc908e494afaa374b984ad6d"
+  },
+  "limits": [
+    "Every stage runs on simulated/virtual modules; no physical measurement.",
+    "The workflow demonstrates one declared end-to-end chain; it is not a CANoe-class integration claim.",
+    "Acceptance of any product requirement remains owner-gated and is not claimed here."
+  ]
+}

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 476,
- "testCount": 3221,
+ "suiteCount": 477,
+ "testCount": 3226,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -680,6 +680,18 @@
     "dds: unknown topics, participants and duplicate declarations are refused",
     "dds: QoS policies are validated against the bounded vocabulary",
     "dds: domain and payload bounds are enforced"
+   ]
+  },
+  {
+   "file": "tests/comm-end-to-end-workflow.test.mjs",
+   "bytes": 3435,
+   "sha256": "b82ee944a8077bdee551efa80030fcab24b5c75639c7571e3f5c1ea4a01a197e",
+   "titles": [
+    "W2 bus stage: a deterministic fully delivered frame set with a matching ASC trace",
+    "W3 measurement stage: the injected comm-error degrades quality without dropping samples",
+    "W4 diagnostics stage: state-machine admissions and a self-validating bundle",
+    "W5 determinism: repeated runs produce byte-identical artifacts",
+    "W1 run log carries the honest basis and limits of the demonstration"
    ]
   },
   {
