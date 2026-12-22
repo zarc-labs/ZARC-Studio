@@ -1,0 +1,22 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-22-FIRST-RELEASE-VERSION",
+  "paths": [
+    "package.json",
+    "package-lock.json"
+  ],
+  "baseSha": "c252e049492168b8a2b5d5a8430c601c4bd9511e",
+  "headSha": "01c6e9da6abc76365331435be3a6eda4b14b9012",
+  "scopeNote": "Commit 01c6e9da moves the product version authority in package.json from 1.0.0 to 3.0.0 - a single line, the top-level \"version\" field - and makes 3.0.0 the first published release. package-lock.json follows mechanically through npm: its two root version fields move 1.0.0 -> 3.0.0 and npm re-emits the position of the \"license\" key inside the root package entry. The whole diff is 4 insertions and 4 deletions. No dependency entry, no version range, no integrity hash, no resolved URL and no lockfile structure changed. No wire-format token or contract namespace was touched. Binding is shape (2) of docs/dependency-change-gate.md section 10.1: headSha is the commit that last modified both covered paths inside the evaluated range and baseSha is that commit's first parent, exactly the two SHAs the gate prints on its \"author <path> <- commit <sha> (parent <sha>)\" report lines rather than guessed ones.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-22",
+  "evidenceRef": "01c6e9da6abc76365331435be3a6eda4b14b9012 - that commit's message records the owner directive verbatim and states that no dependency version, wire-format token or contract namespace was touched",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-22",
+  "approvalBasis": "The owner's directive in this session, verbatim: \"I just want to ignore all such non-sense and old versions for these files. Everything must be set to 3.0.0. This is our first release.\" together with \"Make sure to rebase and merge everything to main and make sure CI is green. After that make sure to create a release branch for each. TAG the first release with 3.0.0.\" The version move in package.json is that directive carried out, and the lockfile edit is npm's mechanical consequence of it that adds no dependency. decidedAt carries the date the directive was implemented (the author date of 01c6e9da); no separately recorded decision timestamp exists for the directive, so no earlier date is asserted.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value. This record must not be read as naming a person who acted, and it must not be read as evidence that a human reviewed the diff. committedBy is DELEGATED_AGENT because a delegated agent wrote the file; authority is OWNER because the authorisation it transcribes is the owner's, not the agent's.",
+  "reviewAssertion": "None. This record transcribes an authorisation to set the product version. It is not a code review, a dependency or licence assessment, a security assessment, a supply-chain verification, a certification, an accreditation or a product acceptance. This gate performs no cryptographic verification of the record and none is claimed.",
+  "staleness": "Bound to the commit that last modified the covered paths. A later change to package.json or package-lock.json makes this record refuse itself with APPROVAL_REVISION_MISMATCH; re-measure with node tools/dependency-change-gate.mjs --base <base> --head <tip> and author a new record."
+}
