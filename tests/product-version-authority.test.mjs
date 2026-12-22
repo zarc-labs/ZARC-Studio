@@ -8,16 +8,17 @@
    tools/w3-delivery-sbom.mjs) or state it (README badge, the CHANGELOG release
    heading).
 
-   3.0.0 is the FIRST and only product release of this estate. Earlier version
-   identities (0.1.0-draft, 0.3.0-draft, 0.3.0-rc.1, 0.3.0-candidate, 1.0.0)
-   were never product releases and are not carried forward as release history,
-   so this gate asserts a FIRST-RELEASE contract: exactly one release heading
-   exists, it equals the authority, and no other version is presented as a
-   release. It fails closed on disagreement between the authority and any
-   derived site, on a prerelease-suffixed authority, on a second release
-   heading, and on a derived artifact that no longer matches a rebuild from the
-   authority. The companion suite tests/version-single-source-guard.test.mjs
-   guards the path and hardcoding halves of the same contract. */
+   The product release identity is whatever the authority declares and this gate
+   never names one, so the contract survives a bump. Earlier version identities
+   (0.1.0-draft, 0.3.0-draft, 0.3.0-rc.1, 0.3.0-candidate, 1.0.0) were never
+   product releases and are not carried forward as release history, so this gate
+   asserts a SINGLE-RELEASE contract: exactly one release heading exists, it
+   equals the authority, and no other version is presented as a release. It fails
+   closed on disagreement between the authority and any derived site, on a
+   prerelease-suffixed authority, on a second release heading, and on a derived
+   artifact that no longer matches a rebuild from the authority. The companion
+   suite tests/version-single-source-guard.test.mjs guards the path and
+   hardcoding halves of the same contract. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';

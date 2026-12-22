@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 3.0.0](https://img.shields.io/badge/version-3.0.0-green)
+![Version: 3.0.1](https://img.shields.io/badge/version-3.0.1-green)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -66,9 +66,12 @@ are collected in [status and claims](docs/status-and-claims.md).
 
 ## Status, scope and claims
 
-ZARC Studio 3.0.0 is the first product release of the frozen engineering
-baseline recorded in this repository. Its version is declared in exactly one
-place — the top-level `version` field of
+ZARC Studio 3.0.1 is the product release of the frozen engineering baseline
+recorded in this repository. It re-declares the 3.0.0 authority recorded the
+same day: both are the same baseline, 3.0.1 adds no feature, no dependency and
+no qualification, and neither identity was ever tagged or published as a GitHub
+Release. Its version is declared in exactly one place — the top-level `version`
+field of
 [package.json](package.json) — and every other product-version site either
 derives from it (`package-lock.json`, `sdk/sdk-manifest.json`,
 `docs/software-bill-of-materials.json`) or is validated against it by

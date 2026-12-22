@@ -3958,8 +3958,8 @@
   },
   {
    "file": "tests/product-version-authority.test.mjs",
-   "bytes": 11680,
-   "sha256": "c6c0b8fdbc1b6b281a492f3eeefcd3fcfcf1cacdc2931b94f4be98f0119d417d",
+   "bytes": 11752,
+   "sha256": "86168d38f9137520559096442830739c6243d5e69be7813cd9c025e2d14a81e7",
    "titles": [
     "the authority is a plain release version, not a candidate suffix",
     "package-lock.json root version fields equal the authority",
