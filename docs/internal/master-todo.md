@@ -431,7 +431,7 @@ not renumbered here; they still gate every task they describe.
 - [x] HW-023 — Implement physical target authorization. — `IMPLEMENTED`
 - [x] HW-024 — Implement safe-state and emergency-stop integration where applicable. — `IMPLEMENTED`
 - [x] HW-025 — Implement hardware compatibility reporting. — `IMPLEMENTED`
-- [ ] HW-026 — Verify each claimed hardware platform physically before declaring physical support. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.)
+- [ ] HW-026 — Verify each claimed hardware platform physically before declaring physical support. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.)
 
 ## PHASE 12 — DEBUG AND TRACE STUDIO
 35 tasks, 34 implemented or better, 0 blocked, 6 requirement-linked, 29 dispositions
@@ -627,7 +627,7 @@ not renumbered here; they still gate every task they describe.
 - [x] SIM-034 — Implement distributed simulation interfaces. — `IMPLEMENTED`
 - [x] SIM-035 — Implement simulation result recording. — `IMPLEMENTED`
 - [x] SIM-036 — Implement simulation comparison. — `IMPLEMENTED`
-- [ ] SIM-037 — Implement virtual-to-physical correlation. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — Virtual-to-physical correlation requires recorded measurements from real hardware; physical qualification is out of scope per mission section 62 and no physical bench infrastructure exists in this repository (docs/virtual-ecu-review-phase-j.md sections 5.2 and 6.9 defer it explicitly; sibling task PRO-031 carries the same external gate). No implementation exists to record.)
+- [ ] SIM-037 — Implement virtual-to-physical correlation. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — Virtual-to-physical correlation requires recorded measurements from real hardware; physical qualification is out of scope per mission section 62 and no physical bench infrastructure exists in this repository (docs/virtual-ecu-review-phase-j.md sections 5.2 and 6.9 defer it explicitly; sibling task PRO-031 carries the same external gate). No implementation exists to record.)
 - [x] SIM-038 — Implement model validity and fidelity documentation. — `IMPLEMENTED`
 - [x] SIM-039 — Implement headless simulation execution. — `IMPLEMENTED`
 
@@ -652,7 +652,7 @@ not renumbered here; they still gate every task they describe.
 - [x] TST-016 — Implement endurance testing. — `IMPLEMENTED`
 - [x] TST-017 — Implement recovery testing. — `IMPLEMENTED`
 - [x] TST-018 — Implement simulation-based testing. — `IMPLEMENTED`
-- [ ] TST-019 — Implement physical hardware testing. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: physical hardware testing requires target hardware and a bench.)
+- [ ] TST-019 — Implement physical hardware testing. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: physical hardware testing requires target hardware and a bench.)
 - [x] TST-020 — Implement isolated fault simulation testing. — `IMPLEMENTED`
 - [x] TST-021 — Implement test dependencies. — `IMPLEMENTED`
 - [x] TST-022 — Implement test scheduling. — `IMPLEMENTED`
@@ -1220,7 +1220,7 @@ not renumbered here; they still gate every task they describe.
 - [x] PRO-014 — Prepare electrical safety and test-bench procedures. — `IMPLEMENTED`
 - [x] PRO-015 — Prepare virtual prototype first. — `IMPLEMENTED`
 - [x] PRO-016 — Build representative virtual ECUs. — `IMPLEMENTED`
-- [ ] PRO-017 — Build a representative zonal vehicle architecture. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: building a representative zonal architecture requires purchased modules and bench hardware.)
+- [ ] PRO-017 — Build a representative zonal vehicle architecture. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: building a representative zonal architecture requires purchased modules and bench hardware.)
 - [x] PRO-018 — Demonstrate application portability. — `IMPLEMENTED`
 - [x] PRO-019 — Demonstrate service communication. — `IMPLEMENTED`
 - [x] PRO-020 — Demonstrate source debugging. — `IMPLEMENTED`
@@ -1231,10 +1231,10 @@ not renumbered here; they still gate every task they describe.
 - [x] PRO-025 — Demonstrate requirements traceability. — `IMPLEMENTED`
 - [x] PRO-026 — Demonstrate evidence exchange. — `IMPLEMENTED`
 - [x] PRO-027 — Demonstrate authorized update and rollback workflows. — `IMPLEMENTED`
-- [ ] PRO-028 — Integrate actual physical hardware when available. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: integrating actual hardware requires the hardware to be procured and present.)
-- [ ] PRO-029 — Execute hardware verification. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.)
-- [ ] PRO-030 — Execute applicable hardware-in-the-loop testing. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.)
-- [ ] PRO-031 — Compare virtual and physical results. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: virtual-to-physical correlation requires recorded measurements from real hardware.)
+- [ ] PRO-028 — Integrate actual physical hardware when available. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: integrating actual hardware requires the hardware to be procured and present.)
+- [ ] PRO-029 — Execute hardware verification. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.)
+- [ ] PRO-030 — Execute applicable hardware-in-the-loop testing. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.)
+- [ ] PRO-031 — Compare virtual and physical results. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: virtual-to-physical correlation requires recorded measurements from real hardware.)
 - [x] PRO-032 — Record real measurements and evidence. — `IMPLEMENTED`
 - [x] PRO-033 — Document limitations. — `IMPLEMENTED`
 - [x] PRO-034 — Create a reproducible demonstration package. — `IMPLEMENTED`
@@ -1310,7 +1310,7 @@ not renumbered here; they still gate every task they describe.
 - [x] ACC-026 — Import it into another clean installation. — `IMPLEMENTED`
 - [x] ACC-027 — Reproduce the engineering workflow using the CLI. — `IMPLEMENTED`
 - [x] ACC-028 — Reproduce the engineering workflow in CI. — `IMPLEMENTED`
-- [ ] ACC-029 — Repeat applicable steps on physical hardware. — `BLOCKED` (blocked: DEFERRED FROM BASELINE 1.0.0 — External gate: repeating acceptance on hardware requires the physical system.)
+- [ ] ACC-029 — Repeat applicable steps on physical hardware. — `BLOCKED` (blocked: DEFERRED FROM BASELINE — External gate: repeating acceptance on hardware requires the physical system.)
 - [x] ACC-030 — Verify consistency between recorded results and actual execution. — `IMPLEMENTED`
 - [x] ACC-031 — Verify all applicable release gates. — `IMPLEMENTED`
 - [x] ACC-032 — Generate a final acceptance report. — `IMPLEMENTED`

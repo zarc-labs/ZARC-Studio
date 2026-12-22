@@ -14,7 +14,7 @@ SPEC.loader.exec_module(limits)
 
 TASKS = json.loads((ROOT / 'requirements' / 'tasks.json').read_text(encoding='utf-8'))
 BY_ID = {task['id']: task for task in TASKS['tasks']}
-DEFERRAL = 'DEFERRED FROM BASELINE 1.0.0'
+DEFERRAL = 'DEFERRED FROM BASELINE'
 
 
 def gap(statement, claims=()):

@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = "docs/requirements/5.0.0"
+UPSTREAM = "docs/requirements"
 REQUIRED = ("requirements.csv", "trace.csv", "clauses.csv", "manifest.json", "approval.json")
 METHODS = {
     "Analysis and Test": ("analysis", "test"),

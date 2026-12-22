@@ -68,9 +68,9 @@
 
 | Claim | Result | Evidence |
 |---|---|---|
-| 380 authoritative requirements | Verified: `requirements.csv` has 381 lines including header; `manifest.counts.requirements` is 380 | `docs/requirements/5.0.0/requirements.csv` |
-| 46 independently scoped clauses | Verified: `clauses.csv` has 47 lines; `manifest.counts.clauses` is 46 | `docs/requirements/5.0.0/clauses.csv` |
-| 54 stakeholder needs | Verified: `needs.csv` has 55 lines; `manifest.counts.needs` is 54 | `docs/requirements/5.0.0/needs.csv` |
+| 380 authoritative requirements | Verified: `requirements.csv` has 381 lines including header; `manifest.counts.requirements` is 380 | `docs/requirements/requirements.csv` |
+| 46 independently scoped clauses | Verified: `clauses.csv` has 47 lines; `manifest.counts.clauses` is 46 | `docs/requirements/clauses.csv` |
+| 54 stakeholder needs | Verified: `needs.csv` has 55 lines; `manifest.counts.needs` is 54 | `docs/requirements/needs.csv` |
 | 111 vocabulary entries | Verified: `manifest.counts.activation_conditions` 111 + 20 `scope_qualifiers` = 131 data rows of `vocabulary.csv` | `manifest.json`, `vocabulary.csv` |
 | 161 previously deferred files | Verified in meaning: 161 paths on excluded branch `fix/audit-register-batch-2` at `bebd0d1`, PR #768 closed in favour of five-file subset #774 | `docs/verification/historical-branch-reconciliation.md` |
 | 426 technical assessments | Partly verified: upstream issue #823 uses "426 technical assessment records"; `docs/verification/requirements-gap-analysis.md` defines 426 as 380 requirements + 46 clauses | `requirements-gap-analysis.md`, issue #823 |
@@ -545,9 +545,9 @@ All active. Cover: architecture verification, CAN/CANxl/FlexRay/ISOBus/J1939/TSN
 ### 4.4 Documentation (361 files)
 
 Organized into:
-- `docs/architecture/5.0.0/` — 30 architecture documents + 20 ADRs + 24 views (mmd+svg) + review records + traceability CSVs
+- `docs/architecture/` — 30 architecture documents + 20 ADRs + 24 views (mmd+svg) + review records + traceability CSVs
 - `docs/design/` — ~120 detailed design documents covering engineering services, local engineering, platform topics
-- `docs/requirements/5.0.0/` — Requirements CSVs, manifest, approval, trace, vocabulary
+- `docs/requirements/` — Requirements CSVs, manifest, approval, trace, vocabulary
 - `docs/verification/` — Qualification plans, release plans, measurement plans, dependency reviews
 - `docs/guides/` — Getting started, dependency maintenance, Python tooling
 - `docs/overview/` — Executive summary, project plan, development plan
@@ -637,7 +637,7 @@ Organized into:
 ZARC (upstream)                    ZARC-Studio (downstream)
 ────────────────                   ────────────────────────
 requirements v5.0.0 (380 req)  ──> requirements/register.json (71 Studio requirements)
-docs/architecture/5.0.0        ──> docs/architecture.md, architecture/boundaries.json
+docs/architecture        ──> docs/architecture.md, architecture/boundaries.json
 docs/verification/*            ──> evidence/*, docs/upstream-obligations.md
 interfaces/schemas/*           ──> schemas/extension.schema.json
 simulation/vehicle/*           ──> lab/simulation-reference.mjs (conceptual)

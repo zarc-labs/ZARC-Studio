@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 497,
- "testCount": 3439,
+ "suiteCount": 498,
+ "testCount": 3443,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -321,8 +321,8 @@
   },
   {
    "file": "tests/baseline.test.mjs",
-   "bytes": 11110,
-   "sha256": "e79c3820752f5fdc545b028110907abc3126406df719868e248e2c5981d30697",
+   "bytes": 11098,
+   "sha256": "e766ab8df078e462cba35ff03d90df8e6af12c04eaeefdd282865602ceaa7daa",
    "titles": [
     "self-test rejects every mutation class",
     "the recorded snapshot and report agree with this repository",
@@ -3915,18 +3915,17 @@
   },
   {
    "file": "tests/product-version-authority.test.mjs",
-   "bytes": 9733,
-   "sha256": "8c827dfb95937e6d21a1d801733d6cb31b43025f93eb7afbcb8751dab0c6d0dd",
+   "bytes": 11680,
+   "sha256": "c6c0b8fdbc1b6b281a492f3eeefcd3fcfcf1cacdc2931b94f4be98f0119d417d",
    "titles": [
     "the authority is a plain release version, not a candidate suffix",
     "package-lock.json root version fields equal the authority",
     "the generated SDK mirror carries the authority version",
     "the README badge states the authority and nothing older",
-    "the latest CHANGELOG release heading equals the authority",
+    "the changelog declares exactly one product release and it is the authority",
+    "no live product-version site states a version other than the authority",
     "the derived SBOM projection matches the authority and the lockfile bytes",
-    "no live product-version site still declares the superseded version",
-    "the superseded candidate and draft identities remain recorded in evidence/",
-    "the historical CHANGELOG and governance records stay verbatim"
+    "the version-agnostic upstream trees are the only cross-repository paths cited"
    ]
   },
   {
@@ -5411,6 +5410,18 @@
    "titles": [
     "vendor recording preserves namespace, unit, original identity, clock and unavailable samples",
     "unknown vendor, mismatched versions, unknown signals and out of order data rejected"
+   ]
+  },
+  {
+   "file": "tests/version-single-source-guard.test.mjs",
+   "bytes": 10209,
+   "sha256": "9ea70640fa6ed243a9028596c3f501bc04159f4d6226a9f0d9fc38e834d28c07",
+   "titles": [
+    "no tracked path names our own baseline with a version component",
+    "the external-upstream allowlist stays scoped to the vendored OAIF revision",
+    "the product version is declared in exactly one hand-authored place",
+    "every derived artifact reproduces from package.json alone",
+    "no live first-party document declares a product version outside the authority"
    ]
   },
   {

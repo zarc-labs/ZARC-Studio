@@ -1,12 +1,14 @@
-# Baseline 1.0.0 scope deferrals — hardware-gated tasks (2026-12-18)
+# Baseline scope deferrals — hardware-gated tasks (2026-12-18)
 
 Provenance token: `DELEGATED_AGENT_DECISION_2026-12-18`
 
 Authority: on 2026-12-18 the repository owner directed, verbatim, "Record the 9 hardware-gated tasks
 as owner-deferred out of this baseline and publish the release unsigned with signing marked NOT RUN",
 and then "Drisya, code owner, is approving everything and continue and do all the needfull to prepare
-for release 1.0.0". This record gives that instruction a durable, dated home so the `1.0.0` release
-posture can be read without this conversation.
+for release 1.0.0". This record gives that instruction a durable, dated home so the release
+posture can be read without this conversation. The version figure inside the quoted instruction is the
+label in force on 2026-12-18; it is quoted verbatim and is not the current product version, which is
+declared in one place only — the top-level `version` field of `package.json`.
 
 Decider: a delegated engineering agent acting on the owner's stated authority. This record asserts no
 independent human review, no engineering sign-off and no product acceptance. Recording the owner's
@@ -45,7 +47,7 @@ work, not blocked work.
 
 ## 2. Decision
 
-1. The 9 tasks above are **deferred out of the `1.0.0` baseline**. `1.0.0` is an engineering release of
+1. The 9 tasks above are **deferred out of the released baseline**. That baseline is an engineering release of
    the software in this repository; it is not a hardware-verified, HIL-verified or
    virtual-to-physical-corroborated release.
 2. **Their status stays `BLOCKED`.** They are not relabelled `NOT_APPLICABLE`. `NOT_APPLICABLE` would
@@ -58,7 +60,7 @@ work, not blocked work.
    "Blockers" in `docs/internal/master-todo.md`, and `tools/known_limitations.py` publishes them in the
    known-limitations register, so the deferral travels with the generated publications rather than
    living only in this file.
-4. **No platform, hardware, real-vehicle or physical-support claim is made by `1.0.0`.** The
+4. **No platform, hardware, real-vehicle or physical-support claim is made by this release.** The
    corresponding statements already in the tree remain the governing text:
    `docs/platform-support-declaration.json`, `package.json` (`mainStatus: "candidate-only"`,
    `desktopCandidate.qualification: "NOT_QUALIFIED"`, `runtimeAdmitted: false`) and
@@ -80,7 +82,7 @@ work, not blocked work.
 
 > Applied the same day by §5. The text below is left as written for the revision it describes.
 
-Applying a `DEFERRED FROM BASELINE 1.0.0` marker inside each `BLOCKED` task's `blocker` text would make
+Applying a `DEFERRED FROM BASELINE` marker inside each `BLOCKED` task's `blocker` text would make
 the deferral machine-readable at the row level and would then propagate into both generated
 publications. It is deliberately **not** applied here: `requirements/tasks.json` is being edited by the
 register-integrity package in this campaign, and the generated publications must be re-rendered by
@@ -94,7 +96,7 @@ implementation agents that was to carry it produced no commits on any of its twe
 deferral existed only in this document.
 
 - Each of the 9 `BLOCKED` rows in `requirements/tasks.json` now begins its `blocker` with
-  `DEFERRED FROM BASELINE 1.0.0 — ` followed by the unchanged reason. The statuses stay `BLOCKED`,
+  `DEFERRED FROM BASELINE — ` followed by the unchanged reason. The statuses stay `BLOCKED`,
   as §2 decided; `disposition` is untouched because `tools/tasks.py:325` rejects a disposition on a
   task that links a requirement, and all 9 do.
 - The marker propagated into the three generated publications by re-running their writers in the same

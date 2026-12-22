@@ -28,7 +28,7 @@ it mutates nothing that landed earlier. It:
 
 - changes no requirement-level verdict;
 - does not and cannot change any §30 baseline state: formal requirements signing remains NOT RECORDED,
-  `docs/requirements/5.0.0/approval.json` upstream remains unsigned and `PENDING`, product acceptance remains
+  `docs/requirements/approval.json` upstream remains unsigned and `PENDING`, product acceptance remains
   NOT RUN, conformance remains C0 and the requirements freeze remains unrecorded;
 - records no reviewer, approver or `review_date` disposition;
 - weakens no gate; every gate cited below is quoted or measured as it exists;

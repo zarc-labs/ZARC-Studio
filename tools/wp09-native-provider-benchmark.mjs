@@ -38,7 +38,7 @@ async function main(){
  const git=(root,...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:10000,maxBuffer:65536}).trim();
  const clean=(root,revision)=>git(root,'rev-parse','HEAD')===revision&&!git(root,'status','--porcelain','--untracked-files=no');
  const studioRevision=git(studio,'rev-parse','HEAD');if(!pin(studioRevision)||!clean(studio,studioRevision)||!clean(source,values.commit))throw Error('Exact clean source revisions required');
- const manifestPath=join(source,'docs/requirements/5.0.0/manifest.json'),manifestSha256=sha(readFileSync(manifestPath));
+ const manifestPath=join(source,'docs/requirements/manifest.json'),manifestSha256=sha(readFileSync(manifestPath));
  mkdirSync(output);const report={schema:'zarc-studio.wp09-native-provider/1',studioRevision,zarcRevision:values.commit,requirementsManifestSha256:manifestSha256,workloadVersion:1,scope:'Native synthetic host batch, including setup/build/IPC/evidence verification; not target ECU timing',acceptance:'NOT RUN',status:'INCOMPLETE',settings:{selected,repetitions,warmups,timeout},hardware:{cpu:os.cpus()[0]?.model,logical:os.cpus().length,memory:os.totalmem(),os:os.platform(),release:os.release(),arch:os.arch(),node:process.version},runs:[]};
  const save=()=>writeFileSync(join(output,'run.json'),JSON.stringify(report,null,2)+'\n');
  let active=null,cancelled=false;const cancel=()=>{cancelled=true;active?.cancel();};process.on('SIGINT',cancel);process.on('SIGTERM',cancel);

@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 496 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 497 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -905,6 +905,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/ux-accessibility.test.mjs` imports: lab/accessibility-model.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
+- `tests/version-single-source-guard.test.mjs` imports: none
 - `tests/viewport-cameras.test.mjs` imports: lab/viewport-cameras.mjs
 - `tests/virtual-hardware-deployment.test.mjs` imports: core/errors.mjs, lab/virtual-hardware.mjs
 - `tests/virtual-simulation.test.mjs` imports: lab/scenario-document.mjs, studio/virtual-simulation.mjs

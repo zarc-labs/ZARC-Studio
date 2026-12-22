@@ -435,7 +435,7 @@ A completed session reports:
 
 ### ZARC Architecture Alignment
 
-ZARC upstream (`docs/architecture/5.0.0/`) defines a layered, contract-centric embedded platform with 30 components (CMP-001 through CMP-030) and 28 interfaces (INT-001 through INT-028). The dependency direction is enforced: portable domain logic depends on contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support.
+ZARC upstream (`docs/architecture/`) defines a layered, contract-centric embedded platform with 30 components (CMP-001 through CMP-030) and 28 interfaces (INT-001 through INT-028). The dependency direction is enforced: portable domain logic depends on contracts; contracts depend on the runtime; the runtime depends on Zephyr and board support.
 
 The Studio bridge consumes ZARC through reviewed contracts only (CMP-024 Engineering Adapter, CMP-020 Virtual Backend). No direct access to private core internals (CMP-002 Contract Runtime, CMP-004 Scheduler) is exposed. The bridge profiles map to ZARC component capabilities:
 

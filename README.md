@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-green)
+![Version: 3.0.0](https://img.shields.io/badge/version-3.0.0-green)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -66,15 +66,16 @@ are collected in [status and claims](docs/status-and-claims.md).
 
 ## Status, scope and claims
 
-ZARC Studio 1.0.0 is the first product release of the frozen engineering
-baseline recorded in this repository. The release is the annotated tag `v1.0.0`
-at object `cd41a66e719867bf0ab287bfec2d82cb34292615`, peeling to release commit
-`ff791807d560bf997780f740a1fa5927b6fa16d4`, which is a strict ancestor of
-`main`; `main` is therefore not the released revision and the released revision
-is not the current tip. The distance between them grows with every merge, so it
-is published as a revision-pinned measurement in
-[docs/status-and-claims.md](docs/status-and-claims.md) and is deliberately not
-restated here. It is not an independently reviewed release (independent review
+ZARC Studio 3.0.0 is the first product release of the frozen engineering
+baseline recorded in this repository. Its version is declared in exactly one
+place — the top-level `version` field of
+[package.json](package.json) — and every other product-version site either
+derives from it (`package-lock.json`, `sdk/sdk-manifest.json`,
+`docs/software-bill-of-materials.json`) or is validated against it by
+[tests/product-version-authority.test.mjs](tests/product-version-authority.test.mjs).
+No release tag or GitHub Release is asserted here: tagging and publication are
+separate, owner-gated steps, and this repository claims none of them. It is not
+an independently reviewed release (independent review
 NOT RUN), carries no ZARC conformance or certification claim, and no hardware
 target or platform qualification is claimed by it. All status, qualification and
 claim-limiting statements are collected verbatim in

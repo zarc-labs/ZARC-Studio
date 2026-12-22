@@ -50,11 +50,11 @@ exit 0
 $ git -C build/upstream log -1 --format=%H %cI %s
 9800eea6666e158f48b291eda43d99078f0bb36e 2026-12-10T19:27:23-05:00 Merge pull request #904 from zarc-labs/fix/reconcile-portal-register-integrity
 
-docs/requirements/5.0.0/requirements.csv: 381 lines including header
-docs/requirements/5.0.0/clauses.csv: 47 lines including header
-docs/requirements/5.0.0/needs.csv: 55 lines including header
-docs/requirements/5.0.0/vocabulary.csv: 132 lines including header
-docs/requirements/5.0.0/trace.csv: 381 lines including header
+docs/requirements/requirements.csv: 381 lines including header
+docs/requirements/clauses.csv: 47 lines including header
+docs/requirements/needs.csv: 55 lines including header
+docs/requirements/vocabulary.csv: 132 lines including header
+docs/requirements/trace.csv: 381 lines including header
 manifest counts: {"activation_conditions":111,"clauses":46,"historical_mapping_rows":267,"needs":54,"requirements":380,"scope_qualifiers":20,"trace_rows":380}
 approval status: PENDING; signer: null; approved_at: null; signature: null
 pinned requirements README blob: 2f633bb46e5228bd8ceed03b6e11d1f61f384081

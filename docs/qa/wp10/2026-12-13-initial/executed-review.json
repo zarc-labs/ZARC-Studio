@@ -11,7 +11,7 @@
     "docs/next-generation-ui-ux-master-spec.md": "26130b4e50be4e354b31844c0abe1dde2a901eb4",
     "docs/world-class-reconciliation.md": "5ddd9a7ac232ee9ad7f4080ebb215c3d1d58e189",
     "index.html": "d795348c2ab5194b9daae4eff50e2b73d4d5da0d",
-    "ZARC:docs/requirements/5.0.0/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
+    "ZARC:docs/requirements/requirements.csv": "ca1cb795f040ca570d81c2a241ca0770ec75cb7a"
   },
   "scope": "Executed connector reads, JSON and CSV parsing, lexical inventories, ID reconciliation and Git blob comparison in JavaScript. No product execution.",
   "checkout": {

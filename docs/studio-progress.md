@@ -135,12 +135,12 @@ a task is not tested until a recorded command has passed.
 
 ## Blockers
 
-- HW-026 — DEFERRED FROM BASELINE 1.0.0 — External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.
-- SIM-037 — DEFERRED FROM BASELINE 1.0.0 — Virtual-to-physical correlation requires recorded measurements from real hardware; physical qualification is out of scope per mission section 62 and no physical bench infrastructure exists in this repository (docs/virtual-ecu-review-phase-j.md sections 5.2 and 6.9 defer it explicitly; sibling task PRO-031 carries the same external gate). No implementation exists to record.
-- TST-019 — DEFERRED FROM BASELINE 1.0.0 — External gate: physical hardware testing requires target hardware and a bench.
-- PRO-017 — DEFERRED FROM BASELINE 1.0.0 — External gate: building a representative zonal architecture requires purchased modules and bench hardware.
-- PRO-028 — DEFERRED FROM BASELINE 1.0.0 — External gate: integrating actual hardware requires the hardware to be procured and present.
-- PRO-029 — DEFERRED FROM BASELINE 1.0.0 — External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.
-- PRO-030 — DEFERRED FROM BASELINE 1.0.0 — External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.
-- PRO-031 — DEFERRED FROM BASELINE 1.0.0 — External gate: virtual-to-physical correlation requires recorded measurements from real hardware.
-- ACC-029 — DEFERRED FROM BASELINE 1.0.0 — External gate: repeating acceptance on hardware requires the physical system.
+- HW-026 — DEFERRED FROM BASELINE — External gate: requires physical hardware that is not present in this workspace; platform support stays unverified until a target is on a bench.
+- SIM-037 — DEFERRED FROM BASELINE — Virtual-to-physical correlation requires recorded measurements from real hardware; physical qualification is out of scope per mission section 62 and no physical bench infrastructure exists in this repository (docs/virtual-ecu-review-phase-j.md sections 5.2 and 6.9 defer it explicitly; sibling task PRO-031 carries the same external gate). No implementation exists to record.
+- TST-019 — DEFERRED FROM BASELINE — External gate: physical hardware testing requires target hardware and a bench.
+- PRO-017 — DEFERRED FROM BASELINE — External gate: building a representative zonal architecture requires purchased modules and bench hardware.
+- PRO-028 — DEFERRED FROM BASELINE — External gate: integrating actual hardware requires the hardware to be procured and present.
+- PRO-029 — DEFERRED FROM BASELINE — External gate: requires physical hardware that is not present in this workspace; hardware verification cannot be simulated.
+- PRO-030 — DEFERRED FROM BASELINE — External gate: hardware-in-the-loop testing requires HIL fixtures and vehicle-level hardware.
+- PRO-031 — DEFERRED FROM BASELINE — External gate: virtual-to-physical correlation requires recorded measurements from real hardware.
+- ACC-029 — DEFERRED FROM BASELINE — External gate: repeating acceptance on hardware requires the physical system.

@@ -23,7 +23,7 @@ The baseline is approved by nobody: `approval.json` is PENDING with a null
 signer. This tool reports that state and never upgrades it.
 
 Usage:
-  python tools/baseline.py --record build/upstream/docs/requirements/5.0.0
+  python tools/baseline.py --record build/upstream/docs/requirements
   python tools/baseline.py --generate    rewrite docs/upstream-baseline.md
   python tools/baseline.py --self-test   prove the checks reject defects
   python tools/baseline.py               validate snapshot, report and source
@@ -46,7 +46,7 @@ ROOT = pathlib.Path(os.environ.get('ZARC_STUDIO_BASELINE_ROOT') or DEFAULT_ROOT)
 SNAPSHOT = ROOT / 'requirements/upstream-baseline.json'
 REPORT = ROOT / 'docs/upstream-baseline.md'
 REPOSITORY = 'https://github.com/zarc-labs/ZARC'
-BASELINE_PATH = 'docs/requirements/5.0.0'
+BASELINE_PATH = 'docs/requirements'
 SOURCE_ENV = 'ZARC_UPSTREAM'
 
 SHA256 = re.compile(r'^[0-9a-f]{64}$')

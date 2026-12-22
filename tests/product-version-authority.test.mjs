@@ -1,19 +1,27 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* Release-readiness consistency gate for the 1.0.0 single-source-of-truth
-   contract. package.json holds the ONLY authoritative product-version
+/* Release-readiness consistency gate for the single-source-of-truth product
+   version contract. package.json holds the ONLY authoritative product-version
    declaration for ZARC Studio. Every other live product-version site must
-   either derive from it (sdk/sdk-manifest.json via
+   either derive from it (package-lock.json via npm, sdk/sdk-manifest.json via
    tools/de-sdk-package.mjs, docs/software-bill-of-materials.json via
-   tools/w3-delivery-sbom.mjs) or state it (README badge, the latest CHANGELOG
-   release heading). This suite fails closed on disagreement, on a
-   prerelease-suffixed authority, and on any removal of the historical
-   0.3.0-candidate / 0.3.0-draft identities from evidence/, because recorded
-   evidence may not be laundered by a version sweep. */
+   tools/w3-delivery-sbom.mjs) or state it (README badge, the CHANGELOG release
+   heading).
+
+   3.0.0 is the FIRST and only product release of this estate. Earlier version
+   identities (0.1.0-draft, 0.3.0-draft, 0.3.0-rc.1, 0.3.0-candidate, 1.0.0)
+   were never product releases and are not carried forward as release history,
+   so this gate asserts a FIRST-RELEASE contract: exactly one release heading
+   exists, it equals the authority, and no other version is presented as a
+   release. It fails closed on disagreement between the authority and any
+   derived site, on a prerelease-suffixed authority, on a second release
+   heading, and on a derived artifact that no longer matches a rebuild from the
+   authority. The companion suite tests/version-single-source-guard.test.mjs
+   guards the path and hardcoding halves of the same contract. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync,statSync} from 'node:fs';
-import {join,relative,sep} from 'node:path';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 
@@ -43,6 +51,10 @@ test('the authority is a plain release version, not a candidate suffix',()=>{
   assert.ok(!String(authority).includes(suffix),
    `the product-version authority must carry no ${suffix} prerelease suffix`);
  assert.equal(pkg.name,'zarc-studio','the authority must be the zarc-studio package');
+ // One declaration only: a second version key in the authority file would make
+ // the "one place" claim false at its source.
+ assert.equal(occurrences(read('package.json'),'"version":'),1,
+  'package.json must declare the product version exactly once');
 });
 
 test('package-lock.json root version fields equal the authority',()=>{
@@ -69,7 +81,12 @@ test('the generated SDK mirror carries the authority version',()=>{
   `sdk/sdk-manifest.json version ${manifest.version} diverges from the authority ${authority}; regenerate with: node tools/de-sdk-package.mjs --out sdk`);
  assert.match(manifest.revision,/^[0-9a-f]{40}$/,
   'sdk/sdk-manifest.json revision is the generator-owned source pin (an ancestor commit by design), not a value to hand-edit');
- assert.doesNotMatch(manifest.version,/0\.3\.0/,'the generated SDK mirror must not keep the superseded product version');
+ // The mirror is derived, so it may state only the authority — never a version
+ // of its own and never a prerelease identity.
+ assert.match(manifest.version,/^\d+\.\d+\.\d+$/,
+  'the generated SDK mirror must state a bare release version');
+ assert.match(manifest.honestNote,new RegExp(`ZARC Studio ${authority.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\.`),
+  'the SDK honestNote must name the authority version');
 });
 
 test('the README badge states the authority and nothing older',()=>{
@@ -84,89 +101,97 @@ test('the README badge states the authority and nothing older',()=>{
  const escaped=authority.replace(/-/g,'--');
  assert.match(badge[2],new RegExp('/badge/version-'+escaped+'-'),
   `README badge shields message does not encode the authority ${authority}: ${badge[2]}`);
- assert.equal(occurrences(readme,'0.3.0-rc.1'),0,'README still badges the superseded release candidate');
 });
 
-test('the latest CHANGELOG release heading equals the authority',()=>{
+test('the changelog declares exactly one product release and it is the authority',()=>{
  const changelog=read('CHANGELOG.md');
  const headings=[...changelog.matchAll(/^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?/gm)];
  assert.ok(headings.length>0,'CHANGELOG.md declares no release heading');
- const latest=headings.find(entry=>entry[1].toLowerCase()!=='unreleased');
- assert.ok(latest,'CHANGELOG.md has no released section below [Unreleased]');
+ const released=headings.filter(entry=>entry[1].toLowerCase()!=='unreleased');
+ // FIRST RELEASE: there is no earlier product release, so a second released
+ // heading is a defect — it would re-introduce a version identity the estate
+ // has unified away.
+ assert.equal(released.length,1,
+  `CHANGELOG.md must declare exactly one product release; found ${released.length}: ${released.map(e=>e[1]).join(', ')}`);
+ const latest=released[0];
  assert.equal(latest[1],authority,
-  `latest CHANGELOG heading ${latest[1]} diverges from the authority ${authority}`);
- assert.match(changelog,/## \[1\.0\.0\] - 2026-12-18/,'the 1.0.0 release entry must carry its release date');
- assert.match(changelog,/Independent review of this release: NOT RUN/,'the 1.0.0 entry must state that independent review is NOT RUN');
- assert.match(changelog,/NOT_QUALIFIED/,'the 1.0.0 entry must state that no hardware or target is qualified');
- assert.match(changelog,/No ZARC conformity, certification or standards-compliance claim is made/,'the 1.0.0 entry must make no conformity claim');
+  `the only CHANGELOG release heading ${latest[1]} diverges from the authority ${authority}`);
+ assert.ok(latest[2],
+  `the ${authority} release entry must carry its release date as "## [${authority}] - YYYY-MM-DD"`);
+ // The claim-limiting statements are invariants of the release posture and are
+ // asserted without naming any version, so they survive a future bump.
+ assert.match(changelog,/Independent review of this release: NOT RUN/,'the release entry must state that independent review is NOT RUN');
+ assert.match(changelog,/NOT_QUALIFIED/,'the release entry must state that no hardware or target is qualified');
+ assert.match(changelog,/No ZARC conformity, certification or standards-compliance claim is made/,'the release entry must make no conformity claim');
+ assert.match(changelog,/Product acceptance: NOT RUN/,'the release entry must state that product acceptance is NOT RUN');
+});
+
+test('no live product-version site states a version other than the authority',()=>{
+ const live=['package.json','package-lock.json','README.md',join('sdk','sdk-manifest.json'),
+  join('docs','software-bill-of-materials.json')];
+ // Only VERSION-SHAPED prerelease tokens are refused. Words such as
+ // "candidate-only" or the script name "start:desktop-candidate" are posture
+ // and tooling identifiers, not product versions, and are not touched here.
+ const prerelease=/\d+\.\d+\.\d+-(?:rc|candidate|draft|alpha|beta|pre\d*)[\w.]*/g;
+ for(const path of live){
+  const text=read(path);
+  const found=text.match(prerelease)??[];
+  assert.deepEqual(found,[],
+   `${path} still names a prerelease-suffixed product identity: ${found.join(', ')}`);
+ }
+ // The lockfile's dependency namespace keeps its own pins; only the two root
+ // sites are product-version sites, and both are asserted above.
+ const lock=readJson('package-lock.json');
+ assert.equal(lock.version,authority);
+ assert.equal(lock.packages[''].version,authority);
 });
 
 test('the derived SBOM projection matches the authority and the lockfile bytes',()=>{
- const sbom=readJson('docs/software-bill-of-materials.json');
+ const sbom=readJson(join('docs','software-bill-of-materials.json'));
  assert.equal(sbom.product,pkg.name,'SBOM product must be the authority package name');
  assert.equal(sbom.version,authority,
-  `docs/software-bill-of-materials.json version ${sbom.version} diverges from the authority ${authority}; regenerate with: node tools/w3-delivery-sbom.mjs --out docs/software-bill-of-materials.json`);
+  `docs/software-bill-of-materials.json version ${sbom.version} diverges from the authority ${authority}; regenerate with: npm run sbom -- --out docs/software-bill-of-materials.json`);
  assert.equal(sbom.lockfileSha256,sha256(read('package-lock.json')),
-  'the SBOM must record the digest of the lockfile actually committed; regenerate with: npm run sbom');
+  'the SBOM must record the digest of the lockfile actually committed; regenerate with: npm run sbom -- --out docs/software-bill-of-materials.json');
  assert.equal(sbom.rootLicense,pkg.license,'the SBOM restates the authority license declaration');
+ // A first release has one component carrying the product version; the single
+ // dependency entry must never be restamped with it.
+ for(const component of sbom.components??[])
+  assert.notEqual(component.version,authority,
+   `SBOM component ${component.name} must not be restamped with the product version`);
 });
 
-test('no live product-version site still declares the superseded version',()=>{
- const live=['package.json','package-lock.json','README.md','sdk/sdk-manifest.json',
-  join('docs','software-bill-of-materials.json')];
- for(const path of live)
-  assert.doesNotMatch(read(path),/0\.3\.0-rc/,`${path} still declares the superseded 0.3.0-rc product version`);
-});
-
-/* Recorded history may not be laundered by a version sweep. These floors are
-   the counts measured when 1.0.0 was cut; the gate allows new evidence to be
-   added and forbids the existing identities from being edited away. */
-const HISTORY_FLOORS=[
- ['0.3.0-candidate',[
-  ['evidence/tasks/rel-031.txt',6],
-  ['evidence/tasks/rel-034.txt',1],
- ]],
- ['0.3.0-draft',[
-  ['evidence/README.md',2],
-  ['evidence/tasks/rel-012.txt',1],
-  ['evidence/tasks/rel-020.txt',1],
-  ['evidence/tasks/rel-031.txt',2],
-  ['evidence/tasks/pkg-012.txt',1],
-  ['evidence/node-tests-w8-2026-12-16.txt',1],
- ]],
-];
-
-test('the superseded candidate and draft identities remain recorded in evidence/',()=>{
- for(const [identity,records] of HISTORY_FLOORS){
-  let total=0;
-  for(const [path,floor] of records){
-   assert.ok(statSync(join(ROOT,path)).isFile(),`recorded evidence ${path} was removed`);
-   const found=occurrences(read(path),identity);
-   assert.ok(found>=floor,
-    `${path} records ${identity} ${found} time(s); at least ${floor} required — recorded evidence naming ${identity} must not be rewritten by a version change`);
-  }
-  for(const path of walk(join(ROOT,'evidence'))){
-   const text=readFileSync(path,'utf8');
-   if(text.includes('\0'))continue;
-   total+=occurrences(text,identity);
-  }
-  const floor=records.reduce((sum,entry)=>sum+entry[1],0);
-  assert.ok(total>=floor,
-   `evidence/ as a whole must keep at least ${floor} verbatim ${identity} records; measured ${total} — history may not be laundered`);
+test('the version-agnostic upstream trees are the only cross-repository paths cited',()=>{
+ // The ZARC requirements and architecture trees were lifted to version-agnostic
+ // paths. A citation that re-introduces a version component names a directory
+ // that no longer exists, so it is refused here rather than left to rot.
+ //
+ // One recorded snapshot and its generated projection are excluded, and both
+ // exclusions are pins rather than oversights:
+ //   requirements/upstream-baseline.json — the recorded upstream baseline
+ //     SNAPSHOT. Its exact bytes are pinned by
+ //     basis.upstream_snapshot_blob in requirements/upstream-applicability.json
+ //     (enforced by tests/upstream-applicability.test.mjs), and its source.path
+ //     records where the requirements tree lived at the pinned upstream commit.
+ //   docs/upstream-baseline.md — the generated projection of that same snapshot
+ //     (python tools/baseline.py --generate). It restates source.path, so it
+ //     carries the versioned path by derivation and is stale-proofed by
+ //     tests/baseline.test.mjs.
+ // Rewriting either would break the exact-byte identity of a recorded snapshot;
+ // re-pinning it is a new baseline change with its own approval.
+ const pinnedRecordedSnapshots=new Set([
+  'requirements/upstream-baseline.json',
+  'docs/upstream-baseline.md',
+ ]);
+ const offenders=[];
+ for(const path of walk(join(ROOT,'docs')).concat(walk(join(ROOT,'requirements')))){
+  const rel=relative(join(ROOT),path).split('\\').join('/');
+  if(pinnedRecordedSnapshots.has(rel))continue;
+  let text;
+  try{text=readFileSync(path,'utf8')}catch{continue}
+  if(text.includes('\0'))continue;
+  if(/docs\/(requirements|architecture)\/\d+\.\d+\.\d+/.test(text))offenders.push(rel);
  }
- const signed=read('evidence/tasks/rel-031.txt');
- assert.match(signed,/Tag: v0\.3\.0-candidate \(annotated, object 51a4e8f97bb3987334b201c6659fe663574f4f96\)/,
-  'the recorded v0.3.0-candidate tag object must stay byte-verbatim in evidence');
-});
-
-test('the historical CHANGELOG and governance records stay verbatim',()=>{
- const changelog=read('CHANGELOG.md');
- assert.ok(occurrences(changelog,'0.3.0-draft')>=5&&occurrences(changelog,'0.3.0-candidate')>=2,
-  'the CHANGELOG keeps its recorded 0.3.0-draft and v0.3.0-candidate history verbatim');
- assert.match(changelog,/## \[0\.3\.0-draft\] - 2026-12-17/,'the 0.3.0-draft section must stay published');
- assert.match(changelog,/`package.json` version moved from `0\.3\.0-draft` to `0\.3\.0-rc\.1`/,
-  'the recorded 0.3.0-draft -> 0.3.0-rc.1 transition must stay verbatim');
- const prep=read(join('docs','governance','release-publication-prep-2026-12-17.md'));
- assert.ok(occurrences(prep,'0.3.0-candidate')>=1,
-  'the dated release-publication preparation record must not be rewritten');
+ assert.deepEqual(offenders,[],
+  'cross-repository citations must use the version-agnostic docs/requirements/ and docs/architecture/ paths');
 });

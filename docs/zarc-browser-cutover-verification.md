@@ -33,7 +33,7 @@ ZARC#1472 replaced tag-name resolution with a pinned commit **and** tree digest 
 historical baseline, which is a stronger immutability claim than a movable ref, so the
 pin had to move to a revision at or after that change.
 
-**How the new pair was chosen.** The `docs/requirements/5.0.0` and `src/runtime` trees
+**How the new pair was chosen.** The `docs/requirements` and `src/runtime` trees
 at `77aa0ca2` were compared against ZARC first-parent history and found byte-identical
 at `d17fce3d`, so the unchanged-requirements-and-runtime assertion keeps its original
 meaning at a one-step base instead of being widened or dropped. The retired editor paths
@@ -49,7 +49,7 @@ the `1.0.0` baseline, and `runtime/native-host-revision.txt` moved to the same c
 that this gate and the native host pairing agree on one tree. The base stays
 `d17fce3d5d81123957d68b63d05fc99b0854ee1d`, and the guard keeps its original meaning at
 that base: measured with `git rev-parse <revision>:<path>`, the tree for
-`docs/requirements/5.0.0` is `28377d144ee8b6de870078616f582d4309b20288` and the tree for
+`docs/requirements` is `28377d144ee8b6de870078616f582d4309b20288` and the tree for
 `src/runtime` is `a2ed89d0c81c1d85705996545b2f37a3bcc28295` at both the base and the new
 candidate, so `git diff --exit-code` over those paths is empty. The five retired editor
 paths are absent at the candidate, `docs/verify_requirements_5.py` and

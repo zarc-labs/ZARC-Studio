@@ -188,7 +188,7 @@ Provenance: `DELEGATED_AGENT_DECISIONS_2026-12-21`. This section records delegat
 
 - **The design direction of this specification is accepted** as the working frontend design direction for the next-generation UI/UX program. The decision was recorded 2026-12-21 by a delegated engineering agent acting under owner delegation. No human name is recorded as decider, reviewer or approver; none was supplied.
 - The accepted object is the **design direction only**. This is not a qualification, a certification, a conformance statement, an approval, or a product acceptance in the §30 sense, and it must not be read as any of them.
-- **No §30 baseline state changes and none is implied**: product acceptance remains NOT RUN, conformance remains C0, formal requirements signing remains NOT RECORDED, and `docs/requirements/5.0.0/approval.json` upstream remains unsigned `PENDING` — the same baseline statement carried by [delegated-decision-records-2026-12-19.md](governance/delegated-decision-records-2026-12-19.md).
+- **No §30 baseline state changes and none is implied**: product acceptance remains NOT RUN, conformance remains C0, formal requirements signing remains NOT RECORDED, and `docs/requirements/approval.json` upstream remains unsigned `PENDING` — the same baseline statement carried by [delegated-decision-records-2026-12-19.md](governance/delegated-decision-records-2026-12-19.md).
 - This specification remains a design proposal. The §10 targets are still proposed and must not be marked achieved before execution; the §11 "Pending" list and the cutover gates are unchanged by this decision.
 
 ### Factual correction — `lab/design-tokens.css` does not exist

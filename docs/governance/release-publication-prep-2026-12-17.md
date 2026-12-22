@@ -43,7 +43,7 @@ declaration (`npm run platform-support`, ubuntu-latest declared; all other targe
 ## 3. Tag creation (local, annotated, exact commit)
 
 ```sh
-git tag -a <tag-name> C -m "ZARC Studio 0.3.0-draft engineering release candidate at C"
+git tag -a <tag-name> C -m "ZARC Studio <version> engineering release candidate at C"
 ```
 
 - The only existing tag is the pre-1.0.0 placeholder `pre-1.0.0`; the candidate tag name follows
@@ -56,7 +56,7 @@ git tag -a <tag-name> C -m "ZARC Studio 0.3.0-draft engineering release candidat
 ```sh
 git push origin <tag-name>                     # publishes the tag
 gh release create <tag-name> dist/*.zip dist/*.manifest.json dist/*.SHA256SUMS.txt \
-  --title "ZARC Studio 0.3.0-draft candidate (<C-prefix12>)" \
+  --title "ZARC Studio <version> candidate (<C-prefix12>)" \
   --notes "Engineering release candidate. Unsigned; product acceptance NOT RUN."
 ```
 

@@ -18,7 +18,7 @@ was given in-channel; the agent did not review the change and does not claim tha
 Precedent for this transcription pattern, and for quoting an owner instruction without naming a human
 as decider: [delegated-decision-records-2026-12-18.md](delegated-decision-records-2026-12-18.md)
 ("No human name is recorded here as decider, reviewer or approver") and
-[baseline-1.0.0-scope-deferrals-2026-12-18.md](baseline-1.0.0-scope-deferrals-2026-12-18.md).
+[baseline-scope-deferrals-2026-12-18.md](baseline-scope-deferrals-2026-12-18.md).
 
 ## 1. What the machine-readable record covers
 

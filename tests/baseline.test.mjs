@@ -106,7 +106,7 @@ function fixture(directory) {
       'software-requirements.pdf': sha(Buffer.from(files['software-requirements.pdf'])),
     },
     controlled_file_git_blobs: Object.fromEntries(pinned.map(name =>
-      [`docs/requirements/5.0.0/${name}`, gitBlob(Buffer.from(files[name]))])),
+      [`docs/requirements/${name}`, gitBlob(Buffer.from(files[name]))])),
   };
   files['manifest.json'] = JSON.stringify(manifest, null, 2) + '\n';
   const approval = {
@@ -210,7 +210,7 @@ test('a baseline whose SRS omits a requirement is refused', () => {
   const docx = zipStore('word/document.xml', '<w:t>ZARC-ENG-001</w:t>');
   writeFileSync(join(source, 'software-requirements.docx'), docx);
   manifest.artifact_sha256['software-requirements.docx'] = sha(docx);
-  manifest.controlled_file_git_blobs['docs/requirements/5.0.0/software-requirements.docx'] = gitBlob(docx);
+  manifest.controlled_file_git_blobs['docs/requirements/software-requirements.docx'] = gitBlob(docx);
   writeFileSync(join(source, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const approval = JSON.parse(readFileSync(join(source, 'approval.json'), 'utf8'));
   approval.decision.artifact_sha256 = manifest.artifact_sha256;

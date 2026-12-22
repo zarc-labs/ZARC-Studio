@@ -20,8 +20,8 @@ STUDIO = Path(__file__).resolve().parents[1]
 
 def make_source(directory):
     source = directory / "zarc"
-    (source / "docs/requirements/5.0.0").mkdir(parents=True)
-    (source / "docs/requirements/5.0.0/manifest.json").write_text("{}\n", encoding="utf-8")
+    (source / "docs/requirements").mkdir(parents=True)
+    (source / "docs/requirements/manifest.json").write_text("{}\n", encoding="utf-8")
     (source / "README.md").write_text("# fixture\n", encoding="utf-8")
     for args in (["init", "-q"], ["config", "user.email", "c08@example.invalid"],
                  ["config", "user.name", "C08"], ["add", "."], ["commit", "-qm", "fixture"]):
