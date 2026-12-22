@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "3.0.0",
-  "revision": "c252e049492168b8a2b5d5a8430c601c4bd9511e",
+  "revision": "c220be4e3912456f0e803fb8e026ef544ae509bc",
   "generated": "2026-12-22",
-  "generatedFrom": "commit date of revision c252e049492168b8a2b5d5a8430c601c4bd9511e; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision c220be4e3912456f0e803fb8e026ef544ae509bc; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3221,7 +3221,7 @@
     },
     {
       "path": "lab/comm-doip.mjs",
-      "sha256": "29d5faf8f9d486a0098872e279beb846addb89f6f017a11cd9ae6e4e27814837"
+      "sha256": "d4f6516370734b92e269b28421d09052b3e28b77c0b269bf471eee6dd7b1568d"
     },
     {
       "path": "lab/comm-exporters.mjs",
@@ -3253,7 +3253,7 @@
     },
     {
       "path": "lab/comm-network.mjs",
-      "sha256": "c13f5e560e943a4889727b54ac4b4443dcffe73f55bfba9170d5032bace424d5"
+      "sha256": "8ff8c22c50815c3111679665f0a6a9e1008d1580153f5f492cf8ec5bb73822b7"
     },
     {
       "path": "lab/comm-pcap.mjs",
@@ -3277,7 +3277,7 @@
     },
     {
       "path": "lab/comm-uds.mjs",
-      "sha256": "0494b14a67195868794beb20402203c1c84f638fa0bcca2fe32d90607522e0bf"
+      "sha256": "1fc1f0756ce0432a4a6227eaabcdaa324131fb73d65ff538dcd803d95769f5a0"
     },
     {
       "path": "lab/comm-zarc-native.mjs",

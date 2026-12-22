@@ -81,7 +81,7 @@ export function encodeNegativeResponse(serviceId,nrc){
 
 /** Virtual UDS ECU simulator with session, security, and DTC state. */
 export function createVirtualEcu({
- vin='ZARC-VIRTUAL-00000000',
+ vin='ZARC-VIRTUAL-0001',
  supportedServices=[UDS_SERVICES.SESSION_CONTROL,UDS_SERVICES.SECURITY_ACCESS,
   UDS_SERVICES.TESTER_PRESENT,UDS_SERVICES.READ_DATA_BY_IDENTIFIER,
   UDS_SERVICES.CLEAR_DIAGNOSTIC_INFORMATION],

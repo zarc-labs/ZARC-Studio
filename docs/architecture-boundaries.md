@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 497 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 498 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -85,7 +85,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/comm-j1939.mjs` imports: none
 - `lab/comm-lin.mjs` imports: lab/comm-bus.mjs, lab/legacy-format-metadata.mjs
 - `lab/comm-mqtt.mjs` imports: none
-- `lab/comm-network.mjs` imports: lab/comm-bus.mjs, lab/comm-can.mjs, lab/comm-doip.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs
+- `lab/comm-network.mjs` imports: lab/comm-bus.mjs, lab/comm-can.mjs, lab/comm-doip.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-someip.mjs, lab/comm-uds.mjs
 - `lab/comm-pcap.mjs` imports: none
 - `lab/comm-playback.mjs` imports: lab/comm-asc.mjs, lab/comm-pcap.mjs
 - `lab/comm-protobuf.mjs` imports: none
@@ -375,7 +375,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/build-log-navigation.mjs` imports: none
 - `tools/comm-end-to-end-workflow.mjs` imports: diagnostics/export.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/comm-asc.mjs, lab/comm-can.mjs, lab/measurement.mjs
-- `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-can.mjs, lab/comm-compatibility.mjs, lab/comm-doip.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-lin.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-someip.mjs, lab/comm-transports.mjs, lab/comm-uds.mjs, lab/comm-zarc-native.mjs
+- `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-compatibility.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-transports.mjs, lab/comm-zarc-native.mjs
 - `tools/container-distribution.mjs` imports: none
 - `tools/de-arch-scale-benchmark.mjs` imports: lab/architecture-model.mjs, lab/architecture-topology.mjs, lab/domain.mjs
 - `tools/de-assurance-graph.mjs` imports: tools/de-trace-source-links.mjs
@@ -582,6 +582,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/de-comm-can.test.mjs` imports: lab/comm-can.mjs
 - `tests/de-comm-compat.test.mjs` imports: lab/comm-compatibility.mjs
 - `tests/de-comm-ethernet.test.mjs` imports: lab/comm-transports.mjs
+- `tests/de-comm-network.test.mjs` imports: lab/comm-can.mjs, lab/comm-doip.mjs, lab/comm-faults.mjs, lab/comm-mqtt.mjs, lab/comm-network.mjs, lab/comm-uds.mjs
 - `tests/de-comm-playback.test.mjs` imports: lab/comm-pcap.mjs, lab/comm-playback.mjs, lab/simulation-engine.mjs
 - `tests/de-comm-sd.test.mjs` imports: lab/comm-someip.mjs
 - `tests/de-dashboard-composition.test.mjs` imports: lab/instruments.mjs, lab/measurement.mjs

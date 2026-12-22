@@ -5,16 +5,14 @@
 // network with topology, scheduling, statistics, and fault observation.
 // All operations are in-process with simulated basis labels and virtual-only
 // isolation. No physical interfaces.
-import {createCanBus,simulateCanTraffic,packDbcMessage} from './comm-can.mjs';
+import {createCanBus,simulateCanTraffic} from './comm-can.mjs';
 import {createLinScheduleTable,runLinSchedule} from './comm-lin.mjs';
 import {createSomeIpFabric} from './comm-someip.mjs';
 import {createDoIpSession} from './comm-doip.mjs';
 import {createVirtualEcu} from './comm-uds.mjs';
-import {createVirtualBroker,createVirtualClient} from './comm-mqtt.mjs';
-import {createVirtualSwitch} from './comm-transports.mjs';
-import {createFaultInjector,FAULT_TYPES,SEVERITY,verifyIsolationAuthorization} from './comm-faults.mjs';
-import {createMessageSchedule,measureBusLoad,measureLatency,measureJitter,
- filterTraffic,modelTimeSynchronization,BASIS,ISOLATION} from './comm-bus.mjs';
+import {createVirtualBroker} from './comm-mqtt.mjs';
+import {createFaultInjector,verifyIsolationAuthorization} from './comm-faults.mjs';
+import {measureBusLoad,BASIS,ISOLATION} from './comm-bus.mjs';
 const check=(ok,msg)=>{if(!ok)throw new TypeError(msg);};
 const txt=(x,max=128)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -50,22 +48,34 @@ export function createNetworkOrchestrator({topology}){
  const observationLog=[];
  let sequence=0;
 
+ // The bus identity, protocol and node population all come from the declared
+ // topology channel: the orchestrator exists to bind declared topology to
+ // simulators, so a bus that is not declared, or declared as a non-CAN channel,
+ // is a design error rather than something to paper over with a default.
  function registerCanBus(busId,{bitrate=500000,dbcProfile=null}={}){
   check(txt(busId),'Invalid bus ID');
-  const bus=createCanBus({busId,bitrate});
+  const channel=topology.channelMap[busId];
+  check(channel,`Bus ${busId} is not a declared topology channel`);
+  check(channel.protocol==='can',`Declared channel ${busId} is not a CAN channel`);
+  const bus=createCanBus({channel:busId,arbitrationRateBps:bitrate,nodes:channel.connectedNodes??[]});
   simulators.set(`can:${busId}`,{type:'can',bus,dbcProfile});
   return bus;
  }
 
- function registerLinCluster(clusterId,{masterJitter=0}={}){
+ function registerLinCluster(clusterId,{profileText=null,profile=null,table=null}={}){
   check(txt(clusterId),'Invalid cluster ID');
-  simulators.set(`lin:${clusterId}`,{type:'lin',clusterId,masterJitter});
-  return clusterId;
+  // A LIN cluster is only real once its schedule table is built over the
+  // admitted LDF subset; the table carries the speed and jitter the run uses.
+  const built=createLinScheduleTable({profileText,profile,table});
+  simulators.set(`lin:${clusterId}`,{type:'lin',clusterId,table:built});
+  return built;
  }
 
  function registerSomeIpFabric(fabricId){
   check(txt(fabricId),'Invalid fabric ID');
-  const fabric=createSomeIpFabric();
+  // The declared topology nodes are the fabric's participant set; offerService
+  // and callMethod refuse a nodeId outside it.
+  const fabric=createSomeIpFabric({nodes:topology.nodes.map(node=>node.id)});
   simulators.set(`someip:${fabricId}`,{type:'someip',fabric});
   return fabric;
  }
@@ -100,24 +110,28 @@ export function createNetworkOrchestrator({topology}){
   return Object.freeze(copy([...simulators.keys()]));
  }
 
- /** Run a CAN traffic simulation and record observations. */
- function runCanObservation({busId,trafficConfig}){
+ /** Run a CAN traffic simulation and record observations.
+   *  durationNs is the declared observation window the bus load is measured
+   *  against; measureBusLoad refuses a window any frame outlives, and it takes
+   *  bare {startNs,endNs} intervals, so the traffic frames are projected onto
+   *  the bus rather than passed through whole. */
+ function runCanObservation({busId,plan,definitions=[],atOffsetNs=0,durationNs}){
   const sim=getSimulator(`can:${busId}`);
   check(sim.type==='can','Not a CAN simulator');
-  const result=simulateCanTraffic(sim.bus,trafficConfig);
+  const result=simulateCanTraffic({bus:sim.bus,plan,definitions,atOffsetNs});
   const observation=Object.freeze({schema:'zarc-studio.network-observation/1',interpretation:'virtual CAN observation',
    sequence:sequence++,busId,result,
-   busLoad:measureBusLoad(result.frames||[]),
+   busLoad:measureBusLoad({channel:busId,frames:result.frames.map(frame=>({startNs:frame.startNs,endNs:frame.endNs})),durationNs}),
    basis:BASIS,isolation:ISOLATION});
   observationLog.push(observation);
   return observation;
  }
 
  /** Run a LIN schedule and record observations. */
- function runLinObservation({clusterId,scheduleTable}){
+ function runLinObservation({clusterId,cycles,startNs=0}){
   const sim=getSimulator(`lin:${clusterId}`);
   check(sim.type==='lin','Not a LIN simulator');
-  const result=runLinSchedule(scheduleTable,{masterJitter:sim.masterJitter});
+  const result=runLinSchedule({table:sim.table,cycles,startNs});
   const observation=Object.freeze({schema:'zarc-studio.network-observation/1',interpretation:'virtual LIN observation',
    sequence:sequence++,clusterId,result,
    basis:BASIS,isolation:ISOLATION});

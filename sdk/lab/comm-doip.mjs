@@ -44,7 +44,7 @@ export function decodeDoIpHeader(bytes){
 // Virtual DoIP tester: identification then routing activation against a
 // declared vehicle entity. Deterministic state transitions; every exchange is
 // recorded with simulated basis labels.
-export function createDoIpSession({testerAddress=0x00E0,vehicleVin='ZARC-VIRTUAL-00000000',entityLogicalAddress=0x0001}){
+export function createDoIpSession({testerAddress=0x00E0,vehicleVin='ZARC-VIRTUAL-0001',entityLogicalAddress=0x0001}){
  check(txt(String(testerAddress))&&Number.isSafeInteger(testerAddress)&&testerAddress>0&&testerAddress<=0x0fff,'Invalid tester address');
  check(txt(vehicleVin,17)&&vehicleVin.length===17,'Invalid VIN');
  check(Number.isSafeInteger(entityLogicalAddress)&&entityLogicalAddress>0&&entityLogicalAddress<=0x0fff,'Invalid entity address');
