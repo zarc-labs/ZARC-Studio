@@ -24,6 +24,12 @@ TESTS = (
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
+def requirements_manifest(source):
+    # Declared by the baseline record so a ZARC re-layout is a one-field change.
+    record = Path(__file__).resolve().parents[1] / "requirements/upstream-baseline.json"
+    directory = json.loads(record.read_text(encoding="utf-8"))["source"]["path"]
+    return source / directory / "manifest.json"
+
 def assess(tap):
     """Require each selected test exactly once, passed and not skipped."""
     results = {}
@@ -45,7 +51,7 @@ def check(source, commit):
         raise ValueError("Use separate source and an external evidence directory")
     if git(source, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("Tracked source must be clean")
-    manifest = source / "docs/requirements/manifest.json"
+    manifest = requirements_manifest(source)
     report = {
         "schema": "zarc.studio.paired-native-host-check/1",
         "zarc_commit": commit, "studio_commit": git(studio, "rev-parse", "HEAD"),
@@ -69,7 +75,7 @@ def run(source, commit, output):
         if git(root, "status", "--porcelain", "--untracked-files=no"):
             raise ValueError("Tracked source must be clean")
     studio_revision = git(studio, "rev-parse", "HEAD")
-    manifest = source / "docs/requirements/manifest.json"
+    manifest = requirements_manifest(source)
     manifest_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     output.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, ZARC_SOURCE=str(source), ZARC_COMMIT=commit,

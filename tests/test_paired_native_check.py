@@ -20,8 +20,12 @@ STUDIO = Path(__file__).resolve().parents[1]
 
 def make_source(directory):
     source = directory / "zarc"
-    (source / "docs/requirements").mkdir(parents=True)
-    (source / "docs/requirements/manifest.json").write_text("{}\n", encoding="utf-8")
+    # Mirror the directory the baseline record declares, so the fixture tracks the
+    # record instead of repeating a version segment the tool no longer contains.
+    record = json.loads((STUDIO / "requirements/upstream-baseline.json").read_text(encoding="utf-8"))
+    register = source / record["source"]["path"]
+    register.mkdir(parents=True)
+    (register / "manifest.json").write_text("{}\n", encoding="utf-8")
     (source / "README.md").write_text("# fixture\n", encoding="utf-8")
     for args in (["init", "-q"], ["config", "user.email", "c08@example.invalid"],
                  ["config", "user.name", "C08"], ["add", "."], ["commit", "-qm", "fixture"]):

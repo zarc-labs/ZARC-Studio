@@ -15,7 +15,6 @@ import sys
 from upstream_obligations import read_pinned, require, git, ROOT
 
 LINKS = "docs/design/engineering-services/candidate-implementation-links.json"
-MANIFEST = "docs/requirements/manifest.json"
 SELECTOR = re.compile(r"tests(?:\.[A-Za-z_][A-Za-z0-9_]*){3,}")
 HEX = re.compile(r"[a-f0-9]{40}")
 

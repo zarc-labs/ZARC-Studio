@@ -14,7 +14,6 @@ import sys
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = "docs/requirements"
 REQUIRED = ("requirements.csv", "trace.csv", "clauses.csv", "manifest.json", "approval.json")
 METHODS = {
     "Analysis and Test": ("analysis", "test"),
@@ -43,10 +42,12 @@ def git(root, *args):
 def read_pinned(source, commit, snapshot):
     require(re.fullmatch(r"[a-f0-9]{40}", commit) is not None, "Exact Git commit required")
     require(git(source, "cat-file", "-t", commit).strip() == b"commit", "Not a commit")
+    # Declared by the baseline record so a ZARC re-layout is a one-field change.
+    upstream = snapshot["source"]["path"]
     pins = {f["path"]: f for f in snapshot["files"]}
     files = {}
     for name in REQUIRED:
-        data = git(source, "show", f"{commit}:{UPSTREAM}/{name}")
+        data = git(source, "show", f"{commit}:{upstream}/{name}")
         pin = pins[name]
         require(len(data) == pin["bytes"] and hashlib.sha256(data).hexdigest() == pin["sha256"],
                 f"Baseline changed: {name}; review/reconcile the snapshot")
