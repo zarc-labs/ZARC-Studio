@@ -119,7 +119,53 @@ number, which would rot on the next landing.
   `docs/architecture/` paths, matching the upstream lift; every referenced path
   was measured to resolve rather than being substituted blind.
 
-Neither entry records a review, an approval, a qualification or an acceptance. The organisation
+- **The OAIF conformance hook's sibling-layout record was re-measured, and its
+  corpus is now visible.** `tools/oaif-conformance-hook.mjs` carried a header
+  asserting that OAIF upstream main `ad1c3413` publishes no conformance corpus.
+  Measured 2026-12-23 against the git object store, `refs/heads/main` there is
+  `06a2948302943e924b780a64076124cd7983a967`, and it **does** publish one: 42
+  files under `conformance` at that revision, 35 of them vectors, plus a manifest
+  upstream itself marks `PROPOSED / REVIEW ONLY / NON-NORMATIVE`. It publishes no
+  `candidates` tree and no executable check script. `ad1c3413` is an ancestor of
+  that revision, so the sentence was accurate when it was written on 2026-12-19
+  and had simply decayed. Each claim now sits against a pinned revision together
+  with the exact `git ls-tree` / `git show` command that reproduces it, and the
+  frozen-candidate and legacy limbs were re-measured and still hold. Where the
+  measurement exposed the behaviour it was wrong: the hook reported a published
+  corpus as `UNRESOLVED` with the reason "publishes no check scripts" and
+  enumerated nothing, where it now reports `CORPUS_ONLY` with the corpus
+  documents, the vector files, upstream's own status and its disclaimer quoted
+  verbatim; its root resolution lacked the bounded sibling-search limb
+  `tools/oaif-consumer-source.mjs` gained on 2026-12-16
+  (docs/governance/realization-honesty-reconciliation-2026-12-16.md:29), so from a
+  checkout at `<parent>/<name>` the documented default specifier resolved to a
+  nonexistent path and the tool reported a missing sibling that was sitting one
+  level up; and `resolveCandidateAuthority` read the shipped candidate pin
+  document but reported consumer cutover as `null` for a document that says
+  `NOT_AUTHORIZED`, because it looked only for the older nested shape — it now
+  reads the flat top-level and gate-record shapes too. None of this changes what
+  the hook is allowed to say: it enumerates and optionally executes, grants no
+  admission, approval, qualification or cutover, and upstream still records
+  consumer cutover as `NOT_AUTHORIZED`. `tests/oaif2-upstream-conformance-facts.test.mjs`
+  re-measures the header against the object store — `ls-tree` and `show` only,
+  never a working tree — and carries one guarded omission site, so a clone with
+  no sibling reports named skips instead of failing and
+  `ZARC_REQUIRE_OAIF_SIBLING=1` turns those omissions into failures.
+
+- **The vendored contract package gained the on-disk half of its integrity gate.**
+  `contracts/integrity.json` pins every vendored interface file by git blob
+  SHA-1, SHA-256 and byte length, and `loadContractPackage` verifies each
+  recorded digest — but it only reads the files the manifest names, so an
+  unpinned file placed in the vendor tree loaded green (measured: with a ghost
+  schema added to a copy under `local-engineering`, the load still returned all
+  16 pins). `tests/zarc-contract-package.test.mjs` now enumerates the vendor tree
+  and refuses a missing file, an extra file and two pins claiming one path, with a
+  tamper control that proves each goes red on a copy in a temporary directory
+  while the committed bytes stay untouched, and it tampers **every** pinned file
+  once rather than three of sixteen, so no recorded digest is left unexercised.
+  The vendored-bytes guard reads only this repository, so it needs no sibling.
+
+No entry above records a review, an approval, a qualification or an acceptance. The organisation
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 

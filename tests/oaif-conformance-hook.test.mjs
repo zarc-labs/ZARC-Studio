@@ -7,11 +7,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,rm,mkdtemp} from 'node:fs/promises';
+import {mkdtempSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {listConformanceChecks,runConformanceHook,resolveOaifRoot,resolveCandidateAuthority,describeOaifCheckout,
- blockedReport,HOOK_SCHEMA,ROOT_ENVIRONMENT_VARIABLE,DEFAULT_ROOT_SPECIFIER,SIBLING_CHECKOUT_DEPENDENT,
- MEASURED_UPSTREAM_REVISIONS} from '../tools/oaif-conformance-hook.mjs';
+import {listConformanceChecks,enumerateConformanceCorpus,runConformanceHook,resolveOaifRoot,resolveCandidateAuthority,
+ describeOaifCheckout,blockedReport,HOOK_SCHEMA,ROOT_ENVIRONMENT_VARIABLE,DEFAULT_ROOT_SPECIFIER,
+ SIBLING_CHECKOUT_DEPENDENT,MEASURED_UPSTREAM_REVISIONS,MEASURED_UPSTREAM_FACTS,DISCOVERY_ANCESTOR_LIMIT,
+ discoverOaifSiblingCheckout,probeOaifCheckoutIdentity} from '../tools/oaif-conformance-hook.mjs';
 
 async function fixtureRoot(){
  const parent=await mkdtemp(join(tmpdir(),'oaif-hook-'));
@@ -106,17 +108,233 @@ test('an absent sibling checkout is an explicit UNRESOLVED state naming the fix'
  try{
   const studio=join(base,'workspace','studio');
   await mkdir(studio,{recursive:true});
-  const checkout=describeOaifCheckout({env:{},repositoryRoot:studio,revisionProbe:()=>({revision:null,detail:'not probed'})});
+  // Discovery is injected so this asserts the REPORT, not this machine's directory tree.
+  const checkout=describeOaifCheckout({env:{},repositoryRoot:studio,revisionProbe:()=>({revision:null,detail:'not probed'}),
+   siblingDiscovery:()=>({root:null,tried:[join(base,'workspace'),base],ambiguous:false})});
   assert.equal(checkout.state,'UNRESOLVED');
   assert.equal(checkout.revision,null);
   assert.equal(checkout.revision_verified,false);
   assert.match(checkout.reason,/OAIF checkout not found at/);
   assert.match(checkout.reason,new RegExp(ROOT_ENVIRONMENT_VARIABLE));
-  // The reason must name the measured upstream fact, not imply a local fault.
+  // The reason must name the re-measured upstream fact, not imply a local fault. It
+  // was rewritten 2026-12-23 because the previous sentence ("main publishes no
+  // conformance/ path") had decayed into a false statement: assert the CORRECTED
+  // fact and the command that re-derives it, so this assertion cannot go stale quietly.
   assert.match(checkout.reason,new RegExp(MEASURED_UPSTREAM_REVISIONS.main));
-  assert.match(checkout.reason,/publishes no conformance\/ path/);
+  assert.match(checkout.reason,/DOES publish a conformance\/ corpus of vectors and a manifest but no check-\*\.mjs script/);
+  assert.match(checkout.reason,/Re-measure with/);
+  // The ancestors actually tried are reported, so a reader can see discovery ran.
+  assert.match(checkout.reason,/Sibling discovery tried 2 ancestor directories/);
+  assert.deepEqual(checkout.discovery.tried,[join(base,'workspace'),base]);
+  assert.equal(checkout.discovery.default_exists,false);
+  assert.equal(checkout.checked,MEASURED_UPSTREAM_REVISIONS.measured_on);
  }finally{await rm(base,{recursive:true,force:true});}
 });
+
+// --- Corpus visibility (2026-12-23) ------------------------------------------
+// The hook used to report a published vector corpus as "publishes no check scripts"
+// and exit, which is the same invisibility this audit is hunting. A checkout that
+// publishes conformance/manifest.json and conformance/vectors/ but no check-*.mjs
+// script must now be enumerated and named, while still reporting nothing executed.
+
+async function corpusFixture({withScript=false,writeManifest=true}={}){
+ const parent=await mkdtemp(join(tmpdir(),'oaif-hook-corpus-'));
+ const conformance=join(parent,'conformance');
+ await mkdir(join(conformance,'vectors'),{recursive:true});
+ for(const name of ['OAIF-CAN-001.json','OAIF-CAN-002.json','OAIF-REF-001.json']){
+  await writeFile(join(conformance,'vectors',name),'{"vector":"'+name+'"}\n','utf8');
+ }
+ await writeFile(join(conformance,'README.md'),'# corpus\n','utf8');
+ if(writeManifest)await writeFile(join(conformance,'manifest.json'),JSON.stringify({
+  status:'PROPOSED / REVIEW ONLY / NON-NORMATIVE',profile:'oaif-canonical-json/1',
+  disclaimer:'not a qualification',counts:{accept:2,refuse:1,total:3},
+  vectors:[{vector:'OAIF-CAN-001'},{vector:'OAIF-CAN-002'},{vector:'OAIF-REF-001'}]}),'utf8');
+ if(withScript)await writeFile(join(conformance,'check-observations.mjs'),'// fixture\n','utf8');
+ return parent;
+}
+
+test('a published corpus with no executable script is CORPUS_ONLY, not an invisible block',async()=>{
+ const root=await corpusFixture();
+ try{
+  const corpus=enumerateConformanceCorpus(root);
+  assert.equal(corpus.published,true);
+  assert.equal(corpus.state,'PUBLISHED');
+  assert.deepEqual(corpus.vector_files,['OAIF-CAN-001.json','OAIF-CAN-002.json','OAIF-REF-001.json']);
+  assert.deepEqual(corpus.documents,['README.md','manifest.json']);
+  // The counts are measured against the disk, and cross-checked against what the
+  // manifest declares about itself, so neither side can rot silently.
+  assert.equal(corpus.vector_file_count,3);
+  assert.equal(corpus.declared_vector_count,3);
+  assert.equal(corpus.declared_total_matches_disk,true);
+  assert.equal(corpus.declared_rows_match_disk,true);
+  // Upstream's own non-normativity is quoted, not paraphrased into a claim.
+  assert.equal(corpus.upstream_status,'PROPOSED / REVIEW ONLY / NON-NORMATIVE');
+  assert.equal(corpus.upstream_disclaimer,'not a qualification');
+  assert.equal(corpus.normative,false);
+  assert.equal(corpus.executed,false);
+  assert.match(corpus.reason,/Enumerated, not executed/);
+
+  const listed=listConformanceChecks(root,corpus);
+  assert.equal(listed.available,false,'no script means nothing may be claimed as run');
+  assert.equal(listed.state,'CORPUS_ONLY');
+  assert.match(listed.reason,/DOES publish 2 document\(s\) and 3 vector file\(s\)/);
+  assert.match(listed.reason,/PROPOSED \/ REVIEW ONLY \/ NON-NORMATIVE/);
+
+  const blocked=blockedReport({checkout:{state:'RESOLVED',root},
+   candidateAuthority:{status:'RESOLVED'},listed,corpus,state:'CORPUS_ONLY',notExecuted:'not_run',
+   reason:listed.reason});
+  assert.equal(blocked.state,'CORPUS_ONLY');
+  assert.equal(blocked.acceptance,'NOT RUN');
+  assert.equal(blocked.summary.pass,0);
+  assert.equal(blocked.summary.not_run,1);
+  assert.equal(blocked.summary.unresolved,undefined);
+  assert.deepEqual(blocked.checks,[]);
+  assert.equal(blocked.conformance_corpus.vector_file_count,3);
+  assert.match(blocked.conformance_claim,/NONE/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('a corpus with no manifest is still enumerated and reports itself unmanifested',async()=>{
+ const root=await corpusFixture({writeManifest:false});
+ try{
+  const corpus=enumerateConformanceCorpus(root);
+  assert.equal(corpus.published,true);
+  assert.equal(corpus.vector_file_count,3);
+  assert.equal(corpus.declared_total_matches_disk,null,'no declared total to compare');
+  assert.equal(corpus.upstream_status,null);
+  assert.match(corpus.reason,/status not recorded/);
+  assert.equal(corpus.manifest_read.present,false);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('an unreadable conformance directory reports ABSENT and refuses to infer upstream layout',async()=>{
+ const parent=await mkdtemp(join(tmpdir(),'oaif-hook-nocorp-'));
+ try{
+  const corpus=enumerateConformanceCorpus(parent);
+  assert.equal(corpus.published,false);
+  assert.equal(corpus.state,'ABSENT');
+  assert.equal(corpus.detail,'ENOENT');
+  assert.equal(corpus.vector_file_count,0);
+  assert.match(corpus.reason,/'conformance\/' is not readable at/);
+  assert.match(corpus.reason,/re-measure with/);
+  assert.match(corpus.reason,/Nothing was executed/);
+  // The positive control: an empty-but-present directory is a different state.
+  await mkdir(join(parent,'conformance'),{recursive:true});
+  const empty=enumerateConformanceCorpus(parent);
+  assert.equal(empty.published,false);
+  assert.equal(listConformanceChecks(parent,empty).state,'UNRESOLVED');
+  assert.match(listConformanceChecks(parent,empty).reason,/no check scripts and no corpus files/);
+ }finally{await rm(parent,{recursive:true,force:true});}
+});
+
+test('a checkout that does publish scripts stays RESOLVED so the corpus limb is not a replacement',async()=>{
+ const root=await corpusFixture({withScript:true});
+ try{
+  const corpus=enumerateConformanceCorpus(root);
+  const listed=listConformanceChecks(root,corpus);
+  assert.equal(listed.available,true);
+  assert.equal(listed.state,'RESOLVED');
+  assert.deepEqual(listed.checks,['check-observations.mjs']);
+  // scripts present: the .mjs files are not counted as corpus documents
+  assert.deepEqual(corpus.documents,['README.md','manifest.json']);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('sibling discovery is a recorded fallback and never overrides an explicit root',async()=>{
+ const base=await mkdtemp(join(tmpdir(),'oaif-hook-discover-'));
+ try{
+  const studio=join(base,'group','studio-wt','w1');
+  await mkdir(studio,{recursive:true});
+  const found=join(base,'OAIF');
+  await mkdir(join(found,'conformance','vectors'),{recursive:true});
+  const checkout=describeOaifCheckout({env:{},repositoryRoot:studio,
+   revisionProbe:()=>({revision:MEASURED_UPSTREAM_REVISIONS.main,detail:null}),
+   siblingDiscovery:()=>({root:found,name:'OAIF',tried:[join(base,'group','studio-wt'),join(base,'group'),base]}),
+   identityProbe:()=>null});
+  assert.equal(checkout.state,'RESOLVED');
+  assert.equal(checkout.source,'sibling','a found sibling must be labelled, not passed off as configured');
+  assert.equal(checkout.root,found);
+  assert.equal(checkout.discovery.default_exists,false);
+  assert.equal(checkout.revision_verified,false);
+  assert.match(checkout.reason,/bounded sibling discovery/);
+  // An explicit environment root is used as given even when it does not exist.
+  const explicit=describeOaifCheckout({env:{[ROOT_ENVIRONMENT_VARIABLE]:join(base,'nowhere')},repositoryRoot:studio,
+   siblingDiscovery:()=>{throw new Error('discovery must not run for an explicit root');}});
+  assert.equal(explicit.state,'UNRESOLVED');
+  assert.equal(explicit.source,'environment');
+  assert.match(explicit.reason,/never replaced by sibling discovery/);
+ }finally{await rm(base,{recursive:true,force:true});}
+});
+
+test('ambiguous sibling discovery is refused rather than guessed',async()=>{
+ const base=await mkdtemp(join(tmpdir(),'oaif-hook-ambig-'));
+ try{
+  const studio=join(base,'workspace','studio');
+  await mkdir(studio,{recursive:true});
+  const checkout=describeOaifCheckout({env:{},repositoryRoot:studio,
+   siblingDiscovery:()=>({root:null,tried:[join(base,'workspace'),base],ambiguous:true}),identityProbe:()=>null});
+  assert.equal(checkout.state,'UNRESOLVED');
+  assert.equal(checkout.discovery.ambiguous,true);
+  assert.match(checkout.reason,/more than one verified OAIF checkout, which is refused rather than guessed/);
+ }finally{await rm(base,{recursive:true,force:true});}
+});
+
+test('the measured upstream facts are revision-pinned and carry their own commands',()=>{
+ // The header's whole purpose is that a reader can re-measure it. A fact without a
+ // command is the failure mode this change exists to remove, so it is asserted.
+ assert.ok(MEASURED_UPSTREAM_FACTS.length>=3,'at least main, the candidate and the legacy revision are recorded');
+ for(const fact of MEASURED_UPSTREAM_FACTS){
+  assert.match(fact.revision,/^[0-9a-f]{40}$/,fact.role+': a fact must be pinned to a full revision');
+  assert.match(fact.measured_on,/^\d{4}-\d{2}-\d{2}$/,fact.role+': a fact must be dated');
+  assert.match(fact.commands,/ls-tree --name-only/,fact.role+': a fact must carry its re-measurement command');
+ }
+ // The still-true limbs are recorded as still true, and the decayed one is labelled.
+ const candidate=MEASURED_UPSTREAM_FACTS.find(fact=>fact.revision===MEASURED_UPSTREAM_REVISIONS.candidate);
+ assert.equal(candidate.publishes_conformance,false);
+ assert.equal(candidate.publishes_candidates,false);
+ const legacy=MEASURED_UPSTREAM_FACTS.find(fact=>fact.revision===MEASURED_UPSTREAM_REVISIONS.legacy_pinned);
+ assert.equal(legacy.publishes_conformance,true);
+ assert.equal(legacy.publishes_candidates,true);
+ assert.equal(legacy.check_scripts,20,'20 top-level check-*.mjs is what the lister can see');
+ const superseded=MEASURED_UPSTREAM_FACTS.find(fact=>fact.revision===MEASURED_UPSTREAM_REVISIONS.previously_recorded_main);
+ assert.match(superseded.role,/ancestor of main/,'the old main must be recorded as decayed, not deleted');
+});
+
+test('automatic discovery refuses named impostors and its ancestor walk is bounded',()=>{
+ const base=mkdtempSync(join(tmpdir(),'oaif-hook-identity-'));
+ try{
+  const plain=join(base,'OAIF-not-a-checkout');
+  mkdirSync(plain,{recursive:true});
+  // A directory merely NAMED OAIF is not a checkout: the identity probe says null.
+  assert.equal(probeOaifCheckoutIdentity(plain),null);
+  assert.equal(probeOaifCheckoutIdentity(join(base,'does-not-exist')),null);
+  // The walk is bounded, so it cannot scan a whole drive on a machine that has no sibling.
+  assert.ok(Number.isSafeInteger(DISCOVERY_ANCESTOR_LIMIT)&&DISCOVERY_ANCESTOR_LIMIT>0&&DISCOVERY_ANCESTOR_LIMIT<=6,
+   'discovery must be bounded; measured limit '+DISCOVERY_ANCESTOR_LIMIT);
+  const deep=join(base,'a','b','c','d','e','f','g','studio');
+  mkdirSync(deep,{recursive:true});
+  const seen=discoverOaifSiblingCheckout({repositoryRoot:deep,identityProbe:()=>null});
+  assert.equal(seen.root,null);
+  assert.equal(seen.tried.length,DISCOVERY_ANCESTOR_LIMIT,'the walk tried '+seen.tried.length+' ancestors, limit is '+
+   DISCOVERY_ANCESTOR_LIMIT);
+ }finally{rmSync(base,{recursive:true,force:true});}
+});
+
+test('the candidate authority reports the gates the shipped pin document actually states',()=>{
+ // Measured 2026-12-23: docs/oaif-2.0.0-candidate-pin.json is tracked on this
+ // branch and records its gates flat at the top level. Before this file read that
+ // shape, the hook reported consumer_cutover null for a document that says
+ // NOT_AUTHORIZED — a refusal rendered as silence, which is fail-open in reading.
+ const authority=resolveCandidateAuthority();
+ assert.equal(authority.status,'RESOLVED','the pin document is tracked; ABSENT here would be a real regression');
+ assert.equal(authority.document,'docs/oaif-2.0.0-candidate-pin.json');
+ assert.equal(authority.consumer_cutover,'NOT_AUTHORIZED');
+ assert.equal(authority.release_authorization,'NOT_GRANTED');
+ assert.match(authority.reason,/A null here means the document does not state that gate, not that the gate is open/);
+ // Reading these gates authorises nothing.
+ assert.match(authority.reason,/not an approval/);
+});
+
 
 test('a present sibling reports its revision without claiming it was verified',async()=>{
  const root=await fixtureRoot();

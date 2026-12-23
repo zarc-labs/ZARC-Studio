@@ -13,7 +13,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
+import {mkdtemp, cp, rm, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import os from 'node:os';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {loadContractPackage, gitBlob, INTEGRITY_PATH, VENDOR_ROOT, COVERAGE_PATH} from '../contracts/contract-package.mjs';
@@ -121,6 +124,25 @@ test('a drifted vendored schema is refused by its integrity pin', async () => {
   }
 });
 
+/* The leg above samples three files. A pin that is never exercised is a pin that may be decorative,
+   so this loop tampers every recorded file exactly once and requires a refusal each time: it proves
+   `loadContractPackage` recomputes all sixteen digests from the vendored bytes, not a chosen subset.
+   Every mutation flips the final byte, so it is a distinct value rather than an idempotent replace. */
+test('every recorded digest is recomputed from its own bytes, so no pin is decorative', async () => {
+  const pins = Object.entries(integrity().files);
+  assert.equal(pins.length, 16, 'the pin inventory this loop must cover changed; re-read the count it asserts');
+  let refused = 0;
+  for (const [source, pin] of pins) {
+    const bytes = readFileSync(path.join(ROOT, pin.vendored_path));
+    assert.ok(bytes.length > 1, source + ': too small for the byte-flip control to be meaningful');
+    const mutated = Uint8Array.from(bytes, (byte, index) => (index === bytes.length - 1 ? byte ^ 0x01 : byte));
+    assert.notEqual(Buffer.compare(Buffer.from(mutated), bytes), 0, source + ': the tamper changed nothing');
+    await assert.rejects(load({[pin.vendored_path]: mutated}), /pinned SHA-256|pinned git blob/, source);
+    refused++;
+  }
+  assert.equal(refused, pins.length, 'only ' + refused + ' of ' + pins.length + ' pins were exercised');
+});
+
 test('a changed coverage manifest is refused by its own pin', async () => {
   const tampered = read(COVERAGE_PATH).replace('"ad-hoc-pending"', '"ad-hoc-done"');
   await assert.rejects(load({[COVERAGE_PATH]: tampered}), /pinned/);
@@ -134,6 +156,95 @@ test('a package file the manifest does not enumerate is refused', async () => {
   await assert.rejects(loadRePinned(manifestText((m) => {
     m.published_files.push({...m.published_files[0], path: 'interfaces/schemas/local-engineering/ghost.json'});
   })), /different package files|lists a package path twice/);
+});
+
+/* The pins enumerated above prove the RECORDED set is internally consistent with the coverage
+   manifest. They cannot prove that the bytes on disk are that set: `loadContractPackage` only reads
+   the files `contracts/integrity.json` names, so a vendored file added, renamed or deleted on disk
+   without a matching pin change is invisible to it, and two pins can even claim one path. That is the
+   direction this leg closes, and the tamper control after it proves the guard goes red rather than
+   being decoration. It reads only in-tree bytes: no sibling repository is consulted, so a clean clone
+   runs it identically. */
+const walkTree = (absolute, relative, collected) => {
+  for (const entry of readdirSync(absolute, {withFileTypes: true})) {
+    const rel = relative + entry.name;
+    if (entry.isDirectory()) walkTree(path.join(absolute, entry.name), rel + '/', collected);
+    else if (entry.isFile()) collected.push(rel);
+  }
+  return collected.sort();
+};
+const diskAgainstPins = (root) => {
+  const pins = JSON.parse(readFileSync(path.join(root, INTEGRITY_PATH), 'utf8'));
+  const recorded = Object.values(pins.files).map((pin) => pin.vendored_path);
+  const present = walkTree(path.join(root, VENDOR_ROOT), VENDOR_ROOT + '/', []);
+  return {recorded: [...recorded].sort(), present,
+    missing: recorded.filter((p) => !present.includes(p)),
+    extra: present.filter((p) => !recorded.includes(p)),
+    duplicate_vendored_path: recorded.length !== new Set(recorded).size};
+};
+
+test('the vendored bytes on disk are exactly the pinned file set, in both directions', () => {
+  const observed = diskAgainstPins(ROOT);
+  // Positive control: the walk really enumerated files, so an empty `extra` below is not the
+  // artifact of a silent traversal failure.
+  assert.ok(observed.present.length >= 16, 'the vendor walk found only ' + observed.present.length + ' files');
+  assert.ok(observed.present.includes(COVERAGE_PATH), 'the walk did not find the coverage manifest');
+  assert.equal(new Set(observed.recorded).size, observed.recorded.length,
+    'two integrity pins claim the same vendored path, so one file silently carries two digests');
+  assert.deepEqual(observed.missing, [], 'pinned by integrity.json but absent from the vendor tree');
+  assert.deepEqual(observed.extra, [], 'present in the vendor tree but pinned by nothing: unpinned bytes');
+  assert.equal(observed.present.length, observed.recorded.length, 'the vendor tree and the pins differ in size');
+});
+
+test('the on-disk enumeration guard goes red: tamper control on a copy, committed bytes untouched', async () => {
+  const staging = await mkdtemp(path.join(os.tmpdir(), 'contract-vendor-'));
+  const copy = path.join(staging, 'studio');
+  await cp(path.join(ROOT, 'contracts'), path.join(copy, 'contracts'), {recursive: true});
+  const vendor = path.join(copy, VENDOR_ROOT);
+  try {
+    // The copy is green before any tamper, so a red below is the tamper and not the fixture.
+    const baseline = diskAgainstPins(copy);
+    assert.deepEqual(baseline.missing, []);
+    assert.deepEqual(baseline.extra, []);
+
+    // An unpinned file dropped into the vendor tree.
+    const stray = path.join(vendor, 'local-engineering', 'unpinned.schema.json');
+    await writeFile(stray, '{"$id":"zarc.unpinned/1.0.0"}\n', 'utf8');
+    assert.deepEqual(diskAgainstPins(copy).extra, [VENDOR_ROOT + '/local-engineering/unpinned.schema.json'],
+      'an unpinned vendored file must be named, not ignored');
+
+    // A pinned file removed from disk.
+    await rm(stray);
+    const gone = VENDOR_ROOT + '/local-engineering/workspace.schema.json';
+    await rm(path.join(copy, gone));
+    assert.deepEqual(diskAgainstPins(copy).missing, [gone], 'a pinned file missing from disk must be named');
+
+    // A rename: the old path is missing and the new one is unpinned, simultaneously.
+    await cp(path.join(ROOT, VENDOR_ROOT, 'local-engineering', 'workspace.schema.json'), path.join(copy, gone));
+    await rm(path.join(vendor, 'local-engineering', 'needs.schema.json'));
+    const renamed = diskAgainstPins(copy);
+    assert.deepEqual(renamed.missing, [VENDOR_ROOT + '/local-engineering/needs.schema.json']);
+    await writeFile(path.join(vendor, 'local-engineering', 'needs.schema.json'), '{}', 'utf8');
+
+    // Two pins claiming one path: the collision is refused even though every digest still matches.
+    const collide = path.join(copy, INTEGRITY_PATH);
+    const document = JSON.parse(readFileSync(collide, 'utf8'));
+    const keys = Object.keys(document.files);
+    document.files[keys[1]].vendored_path = document.files[keys[0]].vendored_path;
+    await writeFile(collide, JSON.stringify(document), 'utf8');
+    assert.equal(diskAgainstPins(copy).duplicate_vendored_path, true,
+      'two pins on one vendored path silently reassign which bytes each digest covers');
+  } finally {
+    await rm(staging, {recursive: true, force: true});
+  }
+  // The tamper was confined to the copy: the committed contract bytes are untouched, which is the
+  // condition `contracts/` being an owner-authorized re-vendor area imposes on this test.
+  const untouched = diskAgainstPins(ROOT);
+  assert.deepEqual(untouched.missing, [], 'the real vendor tree was disturbed by the tamper control');
+  assert.deepEqual(untouched.extra, [], 'the real vendor tree was disturbed by the tamper control');
+  const status = spawnSync('git', ['-C', ROOT, 'status', '--porcelain', '--', 'contracts'],
+    {encoding: 'utf8', timeout: 60000, windowsHide: true});
+  assert.equal((status.stdout ?? '').trim(), '', 'contracts/ must not be modified by this test: ' + status.stdout);
 });
 
 test('an undocumented status, a consumer-less claim and bad manifest arithmetic are refused', async () => {
