@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2721,
-  "tracked_paths_total": 2998,
-  "rows_with_hits": 46,
+  "tracked_paths_swept": 2722,
+  "tracked_paths_total": 2999,
+  "rows_with_hits": 47,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,7 +111,7 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 27,
+  "MIGRATED_CANDIDATE": 28,
   "PRESERVE_AUTHORIZED_PATH": 2,
   "BLOCKED_PENDING_APPROVAL": 8,
   "HISTORICAL_IMMUTABLE": 9,
@@ -547,6 +547,19 @@
     "932cdee7"
    ],
    "retired_roots": [],
+   "disposition": {
+    "disposition": "MIGRATED_CANDIDATE",
+    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/oaif2-upstream-conformance-facts.test.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "candidates",
+    "conformance"
+   ],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
     "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 499,
- "testCount": 3479,
+ "suiteCount": 500,
+ "testCount": 3492,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3414,8 +3414,8 @@
   },
   {
    "file": "tests/oaif-conformance-hook.test.mjs",
-   "bytes": 14317,
-   "sha256": "3d3f890a8995836120d1306cd65567aba703995410d3c50a3049d885dc911f31",
+   "bytes": 27065,
+   "sha256": "8d3b32c59b1b285921af6e980f9efafd7e74627c9280fcb4f0bff7035fda5e5c",
    "titles": [
     "root resolution mirrors the documented OAIF_STUDIO_ROOT contract",
     "conformance checks are enumerated from the checkout itself",
@@ -3424,6 +3424,15 @@
     "runner errors and signals surface as error and timeout results",
     "this hook records its sibling-checkout dependency instead of leaving it implied",
     "an absent sibling checkout is an explicit UNRESOLVED state naming the fix",
+    "a published corpus with no executable script is CORPUS_ONLY, not an invisible block",
+    "a corpus with no manifest is still enumerated and reports itself unmanifested",
+    "an unreadable conformance directory reports ABSENT and refuses to infer upstream layout",
+    "a checkout that does publish scripts stays RESOLVED so the corpus limb is not a replacement",
+    "sibling discovery is a recorded fallback and never overrides an explicit root",
+    "ambiguous sibling discovery is refused rather than guessed",
+    "the measured upstream facts are revision-pinned and carry their own commands",
+    "automatic discovery refuses named impostors and its ancestor walk is bounded",
+    "the candidate authority reports the gates the shipped pin document actually states",
     "a present sibling reports its revision without claiming it was verified",
     "an absent conformance directory is distinguished from a local read fault",
     "a blocked report never reads as a pass",
@@ -3550,6 +3559,14 @@
     "yaml numeric tokens that are not structural integers are refused",
     "ambiguous yaml scalars stay strings rather than being coerced",
     "restricted yaml refuses structure outside the subset"
+   ]
+  },
+  {
+   "file": "tests/oaif2-upstream-conformance-facts.test.mjs",
+   "bytes": 13576,
+   "sha256": "d9e26981945436ef20c457af3017c73f842396ac50e0bd9ffc1071e023cc4fdc",
+   "titles": [
+    "the "
    ]
   },
   {
@@ -6881,14 +6898,17 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 22811,
-   "sha256": "7e63a5ace222359d2e777401bf64f099de923878c8478cd516000f4a2923482b",
+   "bytes": 29914,
+   "sha256": "b31bf653860375fec66015abbd69f2a78f05b86dc335e27e1e31e0739ca2861d",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
     "a drifted vendored schema is refused by its integrity pin",
+    "every recorded digest is recomputed from its own bytes, so no pin is decorative",
     "a changed coverage manifest is refused by its own pin",
     "a package file the manifest does not enumerate is refused",
+    "the vendored bytes on disk are exactly the pinned file set, in both directions",
+    "the on-disk enumeration guard goes red: tamper control on a copy, committed bytes untouched",
     "an undocumented status, a consumer-less claim and bad manifest arithmetic are refused",
     "a schema whose $id, registry entry or pins disagree with the manifest is refused",
     "a pin that points outside the vendor directory or at another package is refused",
