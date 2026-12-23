@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "product": "zarc-studio-sdk",
-  "version": "3.0.1",
-  "revision": "9d2ba59bff723613b5c2c098caac795b609a3f26",
+  "version": "4.0.0",
+  "revision": "2c2f0e1344e95c3869cbfe4859127544c7c69b78",
   "generated": "2026-12-22",
-  "generatedFrom": "commit date of revision 9d2ba59bff723613b5c2c098caac795b609a3f26; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 2c2f0e1344e95c3869cbfe4859127544c7c69b78; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3928,5 +3928,5 @@
     "Internal imports resolve inside the package; no repository file outside the listed paths is required.",
     "The API surface is the exported-symbol set per module; renames or removals are surface changes."
   ],
-  "honestNote": "Packaged SDK of ZARC Studio 3.0.1. This package is not signed, not independently reviewed and not qualified; it makes no conformity or certification claim, and it packages the tracked source base at the recorded revision."
+  "honestNote": "Packaged SDK of ZARC Studio 4.0.0. This package is not signed, not independently reviewed and not qualified; it makes no conformity or certification claim, and it packages the tracked source base at the recorded revision."
 }

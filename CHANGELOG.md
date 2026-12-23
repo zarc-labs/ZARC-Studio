@@ -2,11 +2,11 @@
 
 All deterministic, versioned artifacts of this repository are documented here.
 
-`3.0.1` (2026-12-22) is the product release of the frozen engineering baseline
-recorded in this repository. It re-declares the `3.0.0` authority recorded the
-same day: both name the same baseline, `3.0.1` adds no feature, no dependency
-and no qualification, and neither identity was ever tagged or published as a
-GitHub Release. There is no earlier product release: the `0.1.0-draft`,
+`4.0.0` (2026-12-23) is the product release of the frozen engineering baseline
+recorded in this repository. It supersedes the `3.0.0` and `3.0.1` declarations
+recorded on 2026-12-22: all three name the same baseline, `4.0.0` adds no feature,
+no dependency and no qualification, and none of them was ever tagged or published
+as a GitHub Release. There is no earlier published release: the `0.1.0-draft`,
 `0.3.0-draft`, `0.3.0-rc.1` and `0.3.0-candidate` identities that appear in
 dated task records under `evidence/` and in dated governance notes were never
 product releases, and they are not carried forward as release history here. This
@@ -169,15 +169,15 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [3.0.1] - 2026-12-22
+## [4.0.0] - 2026-12-23
 
-The product release of ZARC Studio, re-declaring the 3.0.0 authority recorded
-the same day. The baseline is identifiable through a single version authority;
-the release itself adds no feature, no dependency and no qualification beyond
-what the frozen engineering baseline already contains, and neither identity was
-ever tagged or published as a GitHub Release.
+The product release of ZARC Studio, superseding the 3.0.0 and 3.0.1 declarations
+recorded on 2026-12-22. The baseline is identifiable through a single version
+authority; the release itself adds no feature, no dependency and no qualification
+beyond what the frozen engineering baseline already contains, and no identity in
+that line was ever tagged or published as a GitHub Release.
 
-### Not claimed by 3.0.1
+### Not claimed by 4.0.0
 
 - Independent review of this release: NOT RUN. No reviewer name and no review
   date is recorded here or anywhere else in this repository for it.

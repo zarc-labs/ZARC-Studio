@@ -1,0 +1,23 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-23-VERSION-IDENTITY-400",
+  "paths": [
+    "package.json",
+    "package-lock.json"
+  ],
+  "baseSha": "2c2f0e1344e95c3869cbfe4859127544c7c69b78",
+  "headSha": "62599a8f36e7ff3bf663f2c867266318dd6071d5",
+  "scopeNote": "Commit 62599a8f moves the product version authority in package.json from 3.0.1 to 4.0.0 - a single line, the top-level version field - and declares 4.0.0 as the product release, superseding the 3.0.0 and 3.0.1 declarations of the same frozen baseline. package-lock.json follows mechanically: its two root version fields move 3.0.1 to 4.0.0 and no other lockfile content is touched. Across the two covered paths the whole diff is 3 insertions and 3 deletions. No dependency entry, no version range, no integrity hash, no resolved URL and no lockfile structure changed. No wire-format token or contract namespace was touched. The generated sdk/sdk-manifest.json and docs/software-bill-of-materials.json are derived from the authority by the repository's own tools and are not covered paths. Binding is shape (2) of docs/dependency-change-gate.md section 10.1: headSha is the commit that last modified both covered paths inside the evaluated range and baseSha is that commit's first parent, exactly the two SHAs the gate prints on its author-line report rather than guessed ones.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-23",
+  "evidenceRef": "62599a8f36e7ff3bf663f2c867266318dd6071d5 - that commit's message records the owner directive verbatim and states that no release tag or GitHub Release is asserted by it",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-23",
+  "approvalBasis": "The owner's directive in this session, verbatim: \"make sure we are 4.0.0\", given together with the owner's answers to two recorded questions about that directive: the scope answer \"All three repos\" (so ZARC, ZARC-Studio and OAIF are to carry the same declared identity) and the publication answer \"Declarations only\" (so no tag and no GitHub Release is authorised by it). decidedAt carries the date the directive was imparted. The version move in package.json is that directive carried out, and the lockfile edit is npm's mechanical consequence of it that adds no dependency. No agent chose this version identity and no agent claims the decision as its own.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value. This record must not be read as naming a person who acted, and it must not be read as evidence that a human reviewed the diff. committedBy is DELEGATED_AGENT because a delegated agent wrote the file; authority is OWNER because the authorisation it transcribes is the owner's, not the agent's.",
+  "reviewAssertion": "None. This record transcribes an authorisation to set the product version. It is not a code review, a dependency or licence assessment, a security assessment, a supply-chain verification, a certification, an accreditation or a product acceptance. This gate performs no cryptographic verification of the record and none is claimed.",
+  "supersedes": "2026-12-22-release-redeclaration.json, which authorises the 3.0.0 to 3.0.1 move bound to 9d2ba59b..999bcbc3. That record is retained as a dated sibling and is not edited: it remains the authorisation for the change it binds, and the gate reports it as unused history on runs where a newer record already covers the same paths.",
+  "staleness": "Bound to the commit that last modified the covered paths. A later change to package.json or package-lock.json makes this record refuse itself with APPROVAL_REVISION_MISMATCH on any run that would otherwise rely on it; re-measure with node tools/dependency-change-gate.mjs --base <base> --head <tip> and author a new record."
+}
