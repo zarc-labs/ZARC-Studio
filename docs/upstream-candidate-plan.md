@@ -4,4 +4,6 @@ Use the existing ZARC partial candidate implementation links rather than inventi
 
     python3 -B tools/upstream_candidate_plan.py --source /path/to/ZARC --commit EXACT_COMMIT --output /tmp/candidate-plan-new.json
 
-CI selects the adopted upstream revision `a5455760d7acac5d92ac1242a1e85c735e55a27f`. This is a reusable test planning artifact, not proof of Studio support, execution, hardware independence or acceptance. The linked upstream procedures are partial. Run admitted procedures using the existing Studio/native gates and review actual outcomes and remaining scope before changing evidence.
+CI selects the adopted upstream revision `5fb3c33e011c42ddf763127b75eff42d744ff9e6`, which
+`tests/upstream-pin-consistency.test.mjs` keeps identical to `source.commit` in
+`requirements/upstream-baseline.json`. This is a reusable test planning artifact, not proof of Studio support, execution, hardware independence or acceptance. The linked upstream procedures are partial. Run admitted procedures using the existing Studio/native gates and review actual outcomes and remaining scope before changing evidence.

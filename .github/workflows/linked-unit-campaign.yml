@@ -7,7 +7,7 @@ on:
       zarc_commit:
         type: string
         required: false
-        default: 'a5455760d7acac5d92ac1242a1e85c735e55a27f'
+        default: '5fb3c33e011c42ddf763127b75eff42d744ff9e6'
       execute:
         type: boolean
         default: false
@@ -16,7 +16,7 @@ on:
       zarc_commit:
         description: Exact trusted ZARC Git commit
         required: true
-        default: 'a5455760d7acac5d92ac1242a1e85c735e55a27f'
+        default: '5fb3c33e011c42ddf763127b75eff42d744ff9e6'
       execute:
         description: Provision tools and execute all upstream linked unit selectors
         type: boolean
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      ZARC_COMMIT: ${{ inputs.zarc_commit || 'a5455760d7acac5d92ac1242a1e85c735e55a27f' }}
+      ZARC_COMMIT: ${{ inputs.zarc_commit || '5fb3c33e011c42ddf763127b75eff42d744ff9e6' }}
       EXECUTE_CAMPAIGN: ${{ inputs.execute || false }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

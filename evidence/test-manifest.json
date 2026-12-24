@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 500,
- "testCount": 3492,
+ "suiteCount": 501,
+ "testCount": 3495,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -322,7 +322,7 @@
   {
    "file": "tests/baseline.test.mjs",
    "bytes": 11098,
-   "sha256": "e766ab8df078e462cba35ff03d90df8e6af12c04eaeefdd282865602ceaa7daa",
+   "sha256": "7f97dde8c4c8482d5d552b00cc5db3955ecd44a2aa53ccf59ca29e685e93145a",
    "titles": [
     "self-test rejects every mutation class",
     "the recorded snapshot and report agree with this repository",
@@ -5423,6 +5423,16 @@
     "candidate direct links and separate clauses",
     "refuse stale and malformed ledgers",
     "tracked upstream applicability artifacts form a complete exact-byte candidate set"
+   ]
+  },
+  {
+   "file": "tests/upstream-pin-consistency.test.mjs",
+   "bytes": 3946,
+   "sha256": "275f6f7d45d654e27237a0216bd5ce2bcdf5dc62ccaf1e86594cb14b0b47bf7b",
+   "titles": [
+    "the baseline record is a full commit at an unversioned path",
+    "every workflow ZARC-revision literal equals the baseline record",
+    "a stale binding is reported rather than passing vacuously"
    ]
   },
   {
