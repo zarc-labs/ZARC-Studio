@@ -27,7 +27,21 @@ jobs:
       # unchanged-requirements-and-runtime assertion keeps its original meaning, and all
       # five retired editor paths remain absent. See
       # docs/zarc-browser-cutover-verification.md for the measured history.
+      # Upstream-pin census 2026-12-24: docs/zarc-upstream-pin-census-2026-12-24.md (row X1::X1-017).
+      # Divergence reason for the value below: recorded in this file at lines 18-29 — retargeted
+      # 2026-12-18 to the ZARC revision certified for 1.0.0 so this gate and
+      # runtime/native-host-revision.txt agree on one tree, because any older pin cannot build the
+      # publication (the pre-1.0.0 tag namespace was retired estate-wide that day). Measured 805
+      # commits behind ZARC main as of 2026-12-24; it is a certified-baseline pin, not a lag to close.
+      # Re-anchor owner: repository owner, together with runtime/native-host-revision.txt.
       ZARC_COMMIT: 3892706850379f6778a637a692e417006647ab05
+      # Divergence reason for the value below: this is the pre-cutover comparison basis, not a
+      # checkout target — line 51 runs `git diff --exit-code` of this revision against the pin above
+      # over the requirements and runtime paths, so the assertion's meaning is the PAIR. Moving it
+      # alone changes what is proven. Measured 842 commits behind ZARC main as of 2026-12-24.
+      # Re-anchor owner: repository owner, as a pair with the line above. Census note: this
+      # ZARC_BASE coordinate was absent from the audit's site list, which reported five distinct
+      # revisions where this tree carries six.
       ZARC_BASE: d17fce3d5d81123957d68b63d05fc99b0854ee1d
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

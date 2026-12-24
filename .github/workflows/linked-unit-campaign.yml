@@ -28,6 +28,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
+      # Upstream-pin census 2026-12-24: docs/zarc-upstream-pin-census-2026-12-24.md (row X1::X1-017).
+      # NOT a divergence: this is the dispatch-default fallback for the same adopted baseline record,
+      # pinned to source.commit in requirements/upstream-baseline.json by
+      # tests/upstream-pin-consistency.test.mjs. Re-anchor owner: that record. No literal added here.
       ZARC_COMMIT: ${{ inputs.zarc_commit || '5fb3c33e011c42ddf763127b75eff42d744ff9e6' }}
       EXECUTE_CAMPAIGN: ${{ inputs.execute || false }}
     steps:

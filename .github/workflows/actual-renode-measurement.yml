@@ -10,6 +10,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
+      # Upstream-pin census 2026-12-24 (row X1::X1-017): docs/zarc-upstream-pin-census-2026-12-24.md.
+      # Divergence reason, as evidenced in this file: this leg re-validates retained native firmware
+      # evidence rather than a current tree — line 26 fetches run 48842832341 and line 27 requires its
+      # head_sha, so the measurement basis is that historical run. No reason for this specific revision
+      # was written in the repository before 2026-12-24. Measured 2564 commits behind ZARC main, the
+      # largest divergence in the census; the value appears only on this line, so it is consumed through
+      # the job environment. Re-anchor owner: repository owner, only together with the retained run.
       ZARC_COMMIT: 9800eea6666e158f48b291eda43d99078f0bb36e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
