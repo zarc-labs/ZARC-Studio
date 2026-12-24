@@ -1,0 +1,136 @@
+{
+  "schema": "zarc.studio.release-publication-register/1",
+  "provenance": "DELEGATED_AGENT_PUBLICATION_2026-12-24",
+  "date": "2026-12-24",
+  "repository": "zarc-labs/ZARC-Studio",
+  "role": "The committed release publication register. It is the single source the release narrative is checked against: tests/release-publication-narrative.test.mjs reads this file and refuses CHANGELOG.md, public-site/index.html or docs/feature-status.md text that contradicts it. Every value below is a remote measurement taken on the date above, not a restatement of prose.",
+  "limitations": [
+    "An agent-authored record is not an independent human review, approval, audit, certification or qualification, and it does not become one by being committed.",
+    "No reviewer, approver or review date is recorded here; none was supplied.",
+    "This register records publication state only. Product acceptance is NOT RUN, independent review is NOT RUN, signing is NOT RUN and no hardware or target qualification is claimed for any identity named here.",
+    "Remote state decays. Re-measure with the commands in measurements[] before restating any value here as current.",
+    "The release TITLE as published is recorded in docs/repository-audit.md section 12 rather than duplicated here, so that this register carries no product-version declaration outside the package.json authority."
+  ],
+  "measurements": [
+    {
+      "claim": "exactly one GitHub Release is published",
+      "command": "gh release list -R zarc-labs/ZARC-Studio",
+      "observed": "ZARC Studio 1.0.0 <em-dash> unsigned engineering candidate\\tLatest\\tv1.0.0\\t2026-12-18T19:50:15Z"
+    },
+    {
+      "claim": "the tag v1.0.0 exists as a git ref",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/tags --jq '.[].name'",
+      "observed": "first entry v1.0.0, followed by the archive/2026-12-18/studio-2026-12-18/* snapshot tags"
+    },
+    {
+      "claim": "the tag ref is an annotated tag object",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v1.0.0 --jq .object",
+      "observed": "{\"sha\":\"cd41a66e719867bf0ab287bfec2d82cb34292615\",\"type\":\"tag\"}"
+    },
+    {
+      "claim": "the annotated tag object resolves to the release commit",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/git/tags/cd41a66e719867bf0ab287bfec2d82cb34292615",
+      "observed": "object = {\"sha\":\"ff791807d560bf997780f740a1fa5927b6fa16d4\",\"type\":\"commit\"}; tagger date 2026-12-18T19:47:56Z"
+    },
+    {
+      "claim": "the release carries eight assets",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0 --jq '{id,prerelease,draft,published_at,assets:[.assets[]|{name,size}]}'",
+      "observed": "id 488400521, draft false, prerelease false, published_at 2026-12-18T19:50:15Z, 8 assets named below"
+    },
+    {
+      "claim": "the release commit is an ancestor of the current branch tip and trails it",
+      "command": "git rev-list --count v1.0.0..HEAD",
+      "observed": "285 at revision 0ae7930308a437a42ac9bb1716f83c4b0bed94cb; the count is re-derived, never restated as a standing number elsewhere"
+    }
+  ],
+  "publishedReleases": [
+    {
+      "tag": "v1.0.0",
+      "releaseId": 488400521,
+      "url": "https://github.com/zarc-labs/ZARC-Studio/releases/tag/v1.0.0",
+      "publishedAt": "2026-12-18T19:50:15Z",
+      "draft": false,
+      "prerelease": false,
+      "targetCommitish": "main",
+      "tagObject": "cd41a66e719867bf0ab287bfec2d82cb34292615",
+      "tagTargetCommit": "ff791807d560bf997780f740a1fa5927b6fa16d4",
+      "assetCount": 8,
+      "assets": [
+        { "name": "BUILD_SHA", "size": 41 },
+        { "name": "VERSION", "size": 6 },
+        { "name": "dependency-sbom.json", "size": 820 },
+        { "name": "distribution-SHA256SUMS.txt", "size": 360 },
+        { "name": "platform-support-declaration.json", "size": 2468 },
+        { "name": "zarc-studio-1.0.0-ff791807d560-source.SHA256SUMS.txt", "size": 226 },
+        { "name": "zarc-studio-1.0.0-ff791807d560-source.manifest.json", "size": 468282 },
+        { "name": "zarc-studio-1.0.0-ff791807d560-source.zip", "size": 37260180 }
+      ],
+      "builtByRun": 50375187471,
+      "contentClass": "unsigned SOURCE distribution only",
+      "qualification": "NOT_QUALIFIED",
+      "acceptance": "NOT RUN",
+      "signing": "NOT RUN"
+    }
+  ],
+  "verificationRuns": [
+    {
+      "id": 50373533717,
+      "workflow": "Consolidated main verification",
+      "event": "push",
+      "conclusion": "success",
+      "jobCount": 29,
+      "conclusions": { "success": 27, "skipped": 2 },
+      "skippedJobs": ["release-distribution / build", "public-information-site / publish"],
+      "command": "gh run view 50373533717 -R zarc-labs/ZARC-Studio --json jobs",
+      "usedAsReleaseBasis": true,
+      "basisClaimAsPublished": "29 jobs, 0 non-green",
+      "basisClaimVerdict": "FALSE AS PUBLISHED: a skipped job is not green. The run has 27 success and 2 skipped jobs, and the pilot's own summary prints STRUCTURAL_PASS with NOT_RUN for that state."
+    },
+    {
+      "id": 50375187471,
+      "workflow": "Release distribution build and reproduction",
+      "event": "workflow_dispatch",
+      "inputs": { "execute": true, "tag": "v1.0.0" },
+      "conclusion": "success",
+      "jobCount": 1,
+      "conclusions": { "success": 1 },
+      "command": "gh run view 50375187471 -R zarc-labs/ZARC-Studio --json jobs",
+      "usedAsReleaseBasis": true,
+      "role": "the only run that built the published assets and executed the tag-reproduction comparison"
+    },
+    {
+      "id": 51619342917,
+      "workflow": "Consolidated main verification",
+      "event": "push",
+      "headSha": "0ae7930308a437a42ac9bb1716f83c4b0bed94cb",
+      "status": "completed",
+      "conclusion": "success",
+      "jobCount": 30,
+      "conclusions": { "success": 28, "skipped": 2 },
+      "skippedJobs": ["release-distribution / build", "public-information-site / publish"],
+      "command": "gh run view 51619342917 -R zarc-labs/ZARC-Studio --json jobs",
+      "role": "the completed push run at the revision this register was written against; it shows the release-distribution leg is still skipped on push, so no push run may be cited as evidence that the distribution was built"
+    }
+  ],
+  "distributionLeg": {
+    "file": ".github/workflows/main-verification-pilot.yml",
+    "leg": "release-distribution",
+    "callInputs": { "execute": false },
+    "measuredStateOnPush": "skipped",
+    "meaning": "On a push the required pilot reaches the release-distribution leg for reachability only: the job is gated on inputs.execute, so build, package:verify, the SBOM leg and the tag-reproduction comparison do not run. The distribution is built and reproduced only by a workflow_dispatch of release-distribution.yml with execute: true.",
+    "notClaimed": "Nothing in this register claims the distribution was built by a push run, and no published document may claim it."
+  },
+  "productVersionLine": {
+    "authoritySource": "package.json top-level version field",
+    "authority": "4.0.0",
+    "identities": ["3.0.0", "3.0.1", "4.0.0"],
+    "tagged": false,
+    "published": false,
+    "note": "These identities name the same frozen engineering baseline and none of them was ever tagged or published as a GitHub Release. They are a separate line from the published v1.0.0 source distribution recorded above: publishing 4.0.0 is an owner-gated step that has not happened."
+  },
+  "supersededDraftIdentities": {
+    "identities": ["0.1.0-draft", "0.3.0-draft", "0.3.0-rc.1", "0.3.0-candidate"],
+    "published": false,
+    "note": "These appear in dated task records under evidence/ and in dated governance notes. None was a product release and none is carried forward as release history."
+  }
+}

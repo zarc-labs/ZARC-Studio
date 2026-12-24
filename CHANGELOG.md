@@ -6,12 +6,40 @@ All deterministic, versioned artifacts of this repository are documented here.
 recorded in this repository. It supersedes the `3.0.0` and `3.0.1` declarations
 recorded on 2026-12-22: all three name the same baseline, `4.0.0` adds no feature,
 no dependency and no qualification, and none of them was ever tagged or published
-as a GitHub Release. There is no earlier published release: the `0.1.0-draft`,
-`0.3.0-draft`, `0.3.0-rc.1` and `0.3.0-candidate` identities that appear in
-dated task records under `evidence/` and in dated governance notes were never
-product releases, and they are not carried forward as release history here. This
-entry states what the baseline actually is; it claims no qualification, no
-certification and no owner acceptance.
+as a GitHub Release. The draft identities that appear in dated task records under
+`evidence/` and in dated governance notes — `0.1.0-draft`, `0.3.0-draft`,
+`0.3.0-rc.1` and `0.3.0-candidate` — were never product releases, and they are not
+carried forward as release history here. This entry states what the baseline
+actually is; it claims no qualification, no certification and no owner acceptance.
+
+**Dated correction — 2026-12-24 (`DELEGATED_AGENT_PUBLICATION_2026-12-24`).** The
+paragraph above previously read "There is no earlier published release". Measured
+on the remote, that sentence was false. One GitHub Release is published: `v1.0.0`,
+`published_at` 2026-12-18T19:50:15Z, release id `488400521`,
+<https://github.com/zarc-labs/ZARC-Studio/releases/tag/v1.0.0>, `draft=false`,
+`prerelease=false`, from annotated tag object
+`cd41a66e719867bf0ab287bfec2d82cb34292615` resolving to commit
+`ff791807d560bf997780f740a1fa5927b6fa16d4`, carrying exactly eight assets:
+`BUILD_SHA`, `VERSION`, `dependency-sbom.json`, `distribution-SHA256SUMS.txt`,
+`platform-support-declaration.json`, `zarc-studio-1.0.0-ff791807d560-source.zip`,
+`zarc-studio-1.0.0-ff791807d560-source.manifest.json` and
+`zarc-studio-1.0.0-ff791807d560-source.SHA256SUMS.txt`. It was built by the
+"Release distribution build and reproduction" run `50375187471`
+(`workflow_dispatch`, `execute: true`, `tag: v1.0.0`). What the published artifact
+is: an **unsigned source distribution**. What it is not: an installer, a signed
+artifact, a package-registry entry, an update channel, or an accepted or qualified
+release — product acceptance is NOT RUN, independent review is NOT RUN and signing
+is NOT RUN. It is a separate line from the `3.0.0`/`3.0.1`/`4.0.0` baseline
+declaration above, and that line remains untagged and unpublished; publishing
+`4.0.0` is an owner-gated step that has not happened. The tag names a commit behind
+this branch tip; the gap is re-derived with
+`git rev-list --count "v1.0.0^{commit}..main"` rather than restated here as a
+number, which would rot on the next landing. The authoritative machine-readable
+record is `evidence/release-publication-register-2026-12-24.json`, and
+`tests/release-publication-narrative.test.mjs` refuses prose in this file,
+`public-site/index.html` or `docs/feature-status.md` that contradicts it. This
+correction adds a measurement; it records no review, approval or acceptance, and no
+reviewer, approver or review date is recorded here because none was supplied.
 
 The product version authority is the single top-level `version` field of
 `package.json`. Every other product-version site either derives from it —
@@ -26,10 +54,19 @@ fails closed on disagreement and
 component reappears in a tracked path under our own baseline or when a derived
 artifact stops matching a rebuild from the authority.
 
-No release tag or GitHub Release is asserted by this file. Tagging and
-publication are separate, owner-gated steps. Measured on the remote, no release
-tag for this product exists; `gh api
-repos/zarc-labs/ZARC-Studio/releases` returns an empty collection.
+Two different publication states must not be collapsed into one sentence, and this
+file previously did exactly that. **As measured on the remote on 2026-12-24: one
+GitHub Release is published** — `v1.0.0`, listed with its date, tag object, commit
+and eight assets in the dated correction above and in
+`evidence/release-publication-register-2026-12-24.json`. **No release tag or GitHub
+Release is asserted for the `4.0.0` product baseline described here**; tagging and
+publication are separate, owner-gated steps, and that step has not been taken for
+this baseline. The sentence this replaces read "Measured on the remote, no release
+tag for this product exists; `gh api repos/zarc-labs/ZARC-Studio/releases` returns
+an empty collection". That was committed on 2026-12-22, four days after
+`v1.0.0` was published on 2026-12-18, and it was already false when it was written.
+It is corrected here rather than deleted so the record stays readable; the register,
+not this prose, is the authority.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -42,6 +79,25 @@ current branch tips; the gap is measured with
 number, which would rot on the next landing.
 
 ### Added
+
+- `tools/desktop-candidate-preflight.mjs`: the candidate launch preflight. It probes
+  for an Electron runtime in the order an operator can supply one
+  (`ZARC_ELECTRON_PATH`, then `node_modules`, then `PATH`), launches
+  `desktop/native-shell.mjs` with the repository root as the app argument when a
+  runtime exists, and otherwise prints the blocker that `package.json` already records
+  (`desktopCandidate.blocker` / `.reason`, `launchableFromCleanClone: false`) and exits
+  1. Measured from a clean checkout at this revision: `node
+  tools/desktop-candidate-preflight.mjs` exits 1 and names the recorded blocker, where
+  the current `start:desktop-candidate` value `electron .` fails as a bare
+  command-not-found. `tests/desktop-candidate-preflight.test.mjs` pins the probe order,
+  the fail-closed exit, the argument pass-through, and that no process is spawned
+  without a runtime. **Retargeting the `package.json` script itself to this probe is an
+  owner action**: `package.json` is a `SENSITIVE_EXACT` surface in
+  `tools/dependency-change-gate.mjs`, which an agent record cannot satisfy, so the
+  one-line change is left for the owner rather than made here. No runtime was
+  installed, downloaded or admitted; the shell stays `candidate-only` and
+  NOT_QUALIFIED, and the stub-harness leg (`tests/native-shell-lifecycle.test.mjs`,
+  measured 7 pass) is unchanged. [PRD-281]
 
 - The shared zero-cost advisory quality review caller,
   `.github/workflows/shared-free-quality-review.yml` (blob
@@ -71,6 +127,22 @@ number, which would rot on the next landing.
   matching a rebuild produced from `package.json` alone.
 
 ### Changed
+
+- `tools/w3-delivery-package.mjs` now writes the source distribution with **deflate**
+  (ZIP method 8) at a fixed level instead of storing every entry. Store-only made the
+  published archive larger than the tree it carries: measured 37260180 bytes for the
+  `v1.0.0` asset against 36874376 content bytes, and rebuilt at this revision
+  39874650 archive bytes against 39491841 content bytes. The deflate build measures
+  17769603 bytes for the same tree (two independent rebuilds byte-identical), and an
+  entry whose deflated form is not smaller is still stored. The manifest now carries
+  `compression`, `deflateLevel` and `archiveBytes`, and `verifyDistribution` cross-checks
+  the recorded length while still accepting a manifest written before this change.
+  Residual risk, stated in the tool header: deflate bit-for-bit stability depends on the
+  zlib build, so the byte-identity claim is now conditioned on the pinned Node major the
+  build and reproduction legs use; content identity never depended on it, because
+  `treeSha256` and the per-entry digests are computed over decompressed bytes. No
+  published artifact was rebuilt, replaced, tagged or re-uploaded: the `v1.0.0` asset
+  stays as published, and re-publishing it is an owner-gated step. [PRD-372]
 
 - OAIF 2.0.0 canonical ordering and the strict-JSON nesting guard are separate
   changes to `core/oaif2-canonical.mjs`; the entry below is the ordering migration landed with #826.
@@ -289,7 +361,15 @@ that line was ever tagged or published as a GitHub Release.
 
 The repository began as a clean source-of-truth foundation and evolved through
 the mission closure waves; no intermediate version was ever tagged or published
-as a product release. Requirement status, evidence and acceptance live in
+as a product release. *(Corrected 2026-12-24, `DELEGATED_AGENT_PUBLICATION_2026-12-24`:
+the sentence covered the draft line it was written about but was wider than the
+truth — `v1.0.0` was tagged and published on 2026-12-18 as an unsigned source
+distribution with eight assets, and it is the artifact the estate distributes. See
+the dated correction near the head of this file and
+`evidence/release-publication-register-2026-12-24.json`. What remains true is that no
+identity in the `3.0.0`/`3.0.1`/`4.0.0` line was ever tagged or published, and that a
+published tag is not an accepted or qualified release.)* Requirement status, evidence
+and acceptance live in
 `requirements/` and `docs/maturity-ladder.json`, generated by the repository
 tooling — this file never claims requirement closure.
 
