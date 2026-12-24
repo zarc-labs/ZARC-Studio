@@ -55,6 +55,11 @@ export function createI18n({storage,preferredLanguages=[]}={}){
 export function bindLocale(root,i18n){
  root.documentElement.lang=i18n.locale;root.documentElement.dir=i18n.direction;
  for(const node of root.querySelectorAll('[data-i18n]'))node.textContent=i18n.t(node.dataset.i18n);
+ /* PRD-089: workspace eyebrows are "NN / <workspace name>". The name is already a catalog value, so the
+  eyebrow reuses its page key and only the ordinal is markup; binding it stops the eyebrow from staying
+  English while its own <h1> translates. text-transform:uppercase on the same selector keeps the display
+  convention without forcing a JS case fold on scripts that have none. */
+ for(const node of root.querySelectorAll('[data-i18n-ordinal]'))node.textContent=node.dataset.i18nOrdinal+' / '+i18n.t(node.dataset.i18n);
  for(const node of root.querySelectorAll('[data-i18n-aria]'))node.setAttribute('aria-label',i18n.t(node.dataset.i18nAria));
  for(const node of root.querySelectorAll('[data-i18n-title]'))node.setAttribute('title',i18n.t(node.dataset.i18nTitle));
  for(const node of root.querySelectorAll('[data-i18n-placeholder]'))node.setAttribute('placeholder',i18n.t(node.dataset.i18nPlaceholder));

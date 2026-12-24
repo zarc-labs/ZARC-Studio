@@ -144,9 +144,12 @@ test('one canonical workspace term across heading, eyebrow and document title', 
  assert.doesNotMatch(html,/<h1[^>]*>[^<]* Studio<\/h1>/,'a heading still carries the " Studio" brand suffix');
  const ordinals=[.../const pages=\[([^\]]+)\]/.exec(app)[1].matchAll(/'([a-z-]+)'/g)].map(m=>m[1]);
  assert.equal(ordinals.length,11,'eleven workspaces are ordered by the shell');
- const sections=[...html.matchAll(/<section data-page="([a-z-]+)"[\s\S]{0,400}?<p class="eyebrow">([^<]*)<\/p>\s*<h1([^>]*)>([^<]*)<\/h1>/g)];
+ const sections=[...html.matchAll(/<section data-page="([a-z-]+)"[\s\S]{0,400}?<p class="eyebrow"([^>]*)>([^<]*)<\/p>\s*<h1([^>]*)>([^<]*)<\/h1>/g)];
  assert.equal(sections.length,11,'every workspace section pairs an eyebrow with a bound heading');
- for(const [,page,eyebrow,h1Attrs,h1Text] of sections){
+ const i18n=read('studio/i18n.mjs');
+ assert.match(i18n,/querySelectorAll\('\[data-i18n-ordinal\]'\)/,
+  'bindLocale must rebuild the ordinal eyebrows, otherwise they stay English while their own heading translates');
+ for(const [,page,ebAttrs,eyebrow,h1Attrs,h1Text] of sections){
   const label=catalogs.en[page];
   assert.ok(/data-i18n="/.test(h1Attrs),page+': the heading must be catalog-bound');
   assert.equal(/data-i18n="([^"]+)"/.exec(h1Attrs)[1],page,page+': the heading binds its own workspace key');
@@ -154,10 +157,14 @@ test('one canonical workspace term across heading, eyebrow and document title', 
   const [ordinal,noun]=eyebrow.split(' / ');
   assert.equal(Number(ordinal),ordinals.indexOf(page)+1,page+': the eyebrow ordinal must be the shell workspace position, got '+ordinal);
   assert.equal(noun,label.toUpperCase(),page+': the eyebrow noun must be the canonical term, got '+noun);
+  // PRD-089: the eyebrow is the same canonical term, so it must resolve through the same catalog key
+  // instead of being a second hand-written English copy of it.
+  assert.equal(/data-i18n="([^"]+)"/.exec(ebAttrs)?.[1],page,page+': the eyebrow binds the same workspace key as its heading');
+  assert.equal(/data-i18n-ordinal="(\d\d)"/.exec(ebAttrs)?.[1],ordinal,page+': the eyebrow ordinal must be markup, not copy');
  }
  const assistant=sections.find(([,page])=>page==='assistant');
  assert.equal(ordinals.indexOf('assistant')+1,11,'the assistant sits in the last workflow slot');
- assert.match(assistant[2],/^\d\d \/ /,'the assistant eyebrow uses an ordinal like every other workspace, not a state word');
+ assert.match(assistant[3],/^\d\d \/ /,'the assistant eyebrow uses an ordinal like every other workspace, not a state word');
  assert.match(app,/document\.title=t\('studioTitle',\{name:pageLabel\(page\)\}\)/,
   'the brand pattern belongs to document.title so browser tabs and history entries differ per workspace');
  assert.ok(!read('studio/i18n.mjs').includes("querySelectorAll('[data-page] h1')"),

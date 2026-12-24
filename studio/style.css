@@ -195,3 +195,7 @@ th[aria-sort=ascending] .table-sort-mark,th[aria-sort=descending] .table-sort-ma
 /* Scoped by class so the pre-existing visible captions (oaif review panel, assembly primitives)
    keep their own heavier treatment. */
 caption.table-caption{color:var(--muted);font-size:.82rem;font-weight:600;text-align:start}
+/* PRD-089: the eyebrow noun is now the translated workspace label, so the uppercase display convention
+   moves from the markup to the presentation layer. Scoped to the ordinal eyebrows so every other
+   .eyebrow keeps its authored casing. */
+.eyebrow[data-i18n-ordinal]{text-transform:uppercase}
