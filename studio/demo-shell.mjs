@@ -81,8 +81,19 @@ if(typeof document!=='undefined'&&typeof window!=='undefined'){
    if(!globalThis.BABYLON){setStatus('3D unavailable · the admitted Babylon 7.54.3 UMD build did not load; deterministic snapshot shown without pixels (no fallback rendered)');return;}
    const engine=new globalThis.BABYLON.Engine(canvas,true,{doNotHandleContextLost:true});
    const handle=mountDemoShell(globalThis.BABYLON,{engine,viewModel});
+   // PRD-290: this engine asks Babylon NOT to handle context loss, and this module is import-free by
+   // design, so nothing on it could see a lost WebGL surface — the canvas stayed black forever and the
+   // 'context-lost' kind in lab/renderer.mjs had no emitter here. preventDefault() on webglcontextlost
+   // is what lets the browser fire webglcontextrestored at all, so the handler states the loss plainly
+   // and asks for a reload rather than claiming a repaint Babylon cannot honour (it never rebuilt its
+   // GPU resources after opting out).
+   const summary='SIMULATED · VIRTUAL-ONLY · acceptance NOT RUN · demo '+report.demo+' overall '+report.overall+' · legs '+viewModel.legs.length+' · seed '+report.seed+' · Babylon 7.54.3 scene graph (no pixel claims)';
+   let surfaceLost=false;
+   const reportStatus=()=>setStatus(surfaceLost?'WebGL drawing buffer lost · demo paused · '+summary:summary);
+   canvas?.addEventListener?.('webglcontextlost',event=>{event?.preventDefault?.();surfaceLost=true;reportStatus();});
+   canvas?.addEventListener?.('webglcontextrestored',()=>{surfaceLost=false;reportStatus();try{handle.renderOnce();}catch{setStatus('WebGL drawing buffer restored · reload this page to rebuild demo geometry');}});
    engine.runRenderLoop(()=>handle.renderOnce());
-   setStatus('SIMULATED · VIRTUAL-ONLY · acceptance NOT RUN · demo '+report.demo+' overall '+report.overall+' · legs '+viewModel.legs.length+' · seed '+report.seed+' · Babylon 7.54.3 scene graph (no pixel claims)');
+   reportStatus();
   }catch(error){setStatus('Demo shell failed to mount: '+String(error));}
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);

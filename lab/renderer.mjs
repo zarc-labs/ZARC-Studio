@@ -361,6 +361,54 @@ export function createRendererFailureRecovery({rendererId='studio-viewport',maxA
  });
 }
 
+/* PRD-290: RECOVERY_FAILURE_KINDS listed 'context-lost' and rejected every other kind, yet nothing
+   in the product could report it — a repo-wide search for context-loss handling found only the
+   taxonomy entry itself. attachContextLossRecovery gives that branch a real emitter: a loss is
+   recorded as 'context-lost' on the caller's recorder, a restore runs the restart attempt and
+   confirms it, and the host keeps its own wake/repaint behaviour through onLost/onRestored.
+   Two sources are supported on purpose. Babylon's Engine only fires its own observables when it
+   attached the canvas listeners itself, and studio/demo-shell.mjs constructs its engine with
+   {doNotHandleContextLost:true}, so that surface can only see the event on the canvas. The
+   webglcontextlost handler calls preventDefault(), which is what makes the browser fire
+   webglcontextrestored at all. Every handle is optional so a NullEngine or stub host cannot throw.
+   Honest scope: this is signal wiring, not a GPU-crash simulator — whether the browser ever fires
+   the event is unverified here (no local browser), and the recorder's own basis/measuredHere:false
+   labelling is unchanged. */
+export function attachContextLossRecovery({engine=null,canvas=null,recovery,clock=()=>Date.now(),onLost=null,onRestored=null}={}){
+ if(!recovery||typeof recovery.detectFailure!=='function'||typeof recovery.snapshot!=='function')throw RangeError('Context-loss attach needs a renderer failure recorder');
+ if(!engine?.onContextLostObservable?.add&&!canvas?.addEventListener)throw RangeError('Context-loss attach needs an engine observable or a canvas listener');
+ const time=()=>{const value=Number(clock());return Number.isFinite(value)&&value>=0?value:0;};
+ const state=()=>recovery.snapshot().state;
+ let lost=false,losses=0,restores=0;
+ const handleLost=()=>{
+  if(lost)return;lost=true;losses+=1;
+  // Only a healthy viewport can fail, so a second source for the same loss stays one record.
+  if(state()==='healthy')recovery.detectFailure(time(),'context-lost','WebGL context lost');
+  if(onLost)onLost(Object.freeze({losses,state:state()}));
+ };
+ const handleRestored=()=>{
+  if(!lost)return;lost=false;restores+=1;
+  const from=state();
+  // The recorder only restarts a loss it actually holds; an inherited failure state is left alone.
+  if(from==='failed'){const at=time();recovery.attemptRecovery(at);recovery.confirmRecovery(at);}
+  if(onRestored)onRestored(Object.freeze({restores,from,state:state()}));
+ };
+ const observers=[],listeners=[];
+ if(engine?.onContextLostObservable?.add&&engine?.onContextRestoredObservable?.add){
+  observers.push([engine.onContextLostObservable,engine.onContextLostObservable.add(handleLost)]);
+  observers.push([engine.onContextRestoredObservable,engine.onContextRestoredObservable.add(handleRestored)]);
+ }
+ if(canvas?.addEventListener){
+  const lostEvent=event=>{event?.preventDefault?.();handleLost();};
+  canvas.addEventListener('webglcontextlost',lostEvent);
+  canvas.addEventListener('webglcontextrestored',handleRestored);
+  listeners.push(['webglcontextlost',lostEvent],['webglcontextrestored',handleRestored]);
+ }
+ return Object.freeze({losses:()=>losses,restores:()=>restores,lost:()=>lost,
+  sources:Object.freeze(observers.length&&listeners.length?['engine-observables','canvas-listeners']:observers.length?['engine-observables']:['canvas-listeners']),
+  close(){for(const [observable,observer] of observers)observable?.remove?.(observer);for(const [name,listener] of listeners)canvas?.removeEventListener?.(name,listener);observers.length=0;listeners.length=0;}});
+}
+
 // Authored low-resolution procedural studio lighting. LDR approximation, not an HDR scan.
 function studioEnvironment(B,scene,hdr=false){
  const size=hdr?128:64,faces=[];
@@ -1352,7 +1400,13 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
  const resize=()=>{if(visibleViewport()){if(!videoSize){const effective=dprScaling().scaling;if(scaling!==effective){scaling=effective;engine.setHardwareScalingLevel(effective);}engine.resize();}updateOrtho();wake();}else loopController.suspend();};
  globalThis.addEventListener('resize',resize);
  const viewportObserver=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;viewportObserver?.observe(canvas);
- const restored=engine.onContextRestoredObservable?.add(()=>wake(1500));
+ // PRD-290: this subscription only woke the loop on restore, so the renderer could never report the
+ // loss its own taxonomy lists. The recorder now sees 'context-lost' from the engine observables and
+ // from the canvas events (the canvas path is the one that works when an engine opts out of Babylon's
+ // own context handling, as studio/demo-shell.mjs does), and the restart attempt is confirmed here so
+ // the loop wake stays the single recovery action on this path.
+ const contextRecovery=createRendererFailureRecovery({rendererId:'studio-viewport'});
+ const contextLoss=attachContextLossRecovery({engine,canvas,recovery:contextRecovery,onRestored:()=>wake(1500)});
  applyQuality(adaptive.settings());
  applyConfiguration();
  // ---- W1-ENV-WORLD: generated environment worlds. The environment document
@@ -1687,10 +1741,10 @@ export async function makeRenderer(canvas,onPick,onStats,{authoredGeometry=false
   },
   quality:setQuality,
   motion(state){if(state!==motionState)wake(700);motionState=state},
-  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,materialFamilies:materialFamilyState(),textureStreamingPlan,instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
+  stats(){const info=engine.getGlInfo?.()??{};return {backend,idle,renderLoopRunning:loopController.running,contextLoss:{losses:contextLoss.losses(),restores:contextLoss.restores(),state:contextRecovery.snapshot().state},mode:qualityMode,scaling,degraded,asset:asset?.title??null,detail:asset?null:authoredDetail,lighting,environmentMode,environmentWorld:envWorldReport?{...envWorldReport}:null,ambientOcclusion:aoState,walkthrough,videoResolution:videoSize?{width:videoSize.width,height:videoSize.height}:null,webGPUExposed:Boolean(globalThis.navigator?.gpu&&B.WebGPUEngine),webGPUProbe:{...webGPUProbe},triangles:asset?.triangles??authoredParts.reduce((n,p)=>n+p.triangles,0),materials:asset?.materials??authoredMaterials.size,proceduralNormalTextures:asset?0:authoredTextures.length,assetProcessing:asset?.assetProcessing??null,assetProcessingTimings:asset?.processingTimings?{...asset.processingTimings}:null,links:arcCount,linkDrawMeshes:arcBatches.length,flows:flows&&!reduced?Math.min(packets.length,flowLimit):0,renderedFrames:totalFrames,fps:lastFps,meanFrameIntervalMs:totalIntervals?visibleFrameMs/totalIntervals:null,maxFrameIntervalMs:totalIntervals?maxIntervalMs:null,recentFrameIntervals:intervalStats,recentFrameSamplesMs:frameWindow.samples(),renderWidth:engine.getRenderWidth(),renderHeight:engine.getRenderHeight(),hardwareHints:adaptive.hints,qualityTier:adaptive.settings().tier,graphics:{vendor:String(info.vendor??'unknown').slice(0,256),renderer:String(info.renderer??'unknown').slice(0,256),version:String(info.version??'unknown').slice(0,256)},hardwareGpuQualification:'NOT ASSERTED',gpuMemoryBudget:gpuBudgetReport(),gpuUsageProbe:gpuUsageProbe.summary(),resourceReleasePlan:releasePlan(),viewportCulling:viewportCullingState,materialFamilies:materialFamilyState(),textureStreamingPlan,instancingPlan:instancingPlan,observedIndications:observedIndicationState(),configuration:{...configuration,features:featureStatus()},engineFeatureSupport,capabilityClassification:capabilities.classification}},
   dispose(){
    disposed=true;videoCapture?.close();videoCapture=null;beginEnvironmentChange();opacityTargets.clear();observedIndications.clear();observedUnobserved=0;try{disposeNamedRenderPipeline(scene.postProcessRenderPipelineManager,'studio-ao',ao);}catch{}ao=null;loopController.dispose();viewportObserver?.disconnect();if(restored)engine.onContextRestoredObservable?.remove(restored);for(const cancel of [...pendingCaptures])cancel();
-   globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
+   contextLoss.close();globalThis.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);for(const name of ['pointerdown','pointermove','pointerup','wheel','keydown'])canvas.removeEventListener(name,cameraWake);
    assetJob?.abort();engineeringAssembly?.dispose();disposeAsset();clearAuthored();
    disposeEnvironmentWorld();envWorldReport=null;
    if(gizmoManager){try{gizmoManager.dispose();}catch{}gizmoManager=null;}
