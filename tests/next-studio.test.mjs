@@ -162,3 +162,32 @@ test('the shell puts main before the rails and gives every landmark region its o
    'the region heading must be the first element of its landmark');
  }
 });
+
+// PRD-277 (fix lane zarcstudio.ui-p2, 2026-12-24): undefined acronyms in primary labels.
+// The audit's regex census over the rendered body found DBC, ECU, CAN, EDA, CPU, JSON and ReqIF
+// on the first screen with 0 inline expansions — a user is asked to "Import CSV / ReqIF" and
+// nothing on the page says what ReqIF is. 38 of those labels now carry a title expansion, and
+// this assertion keeps new unexpanded ones out: it walks the committed markup, not a render.
+// Stated limit: a title is a mouse-hover affordance, so this establishes that an expansion is
+// present in the DOM for each labelled acronym, not that every operator can reach it.
+const AUDITED_ACRONYMS=['DBC','ECU','CAN','EDA','CPU','JSON','ReqIF'];
+const EXPANSIONS={CAN:'controller area network',DBC:'CAN database',ECU:'electronic control unit',
+ EDA:'electronic design automation',CPU:'central processing unit',JSON:'JavaScript Object Notation',
+ ReqIF:'Requirements Interchange Format'};
+
+test('every audited acronym in a button, label, heading or option has an expansion on that element',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ let checked=0;
+ for(const m of html.matchAll(/<(button|label|h1|h2|h3|summary|option)\b([^>]*)>([^<]+)/g)){
+  const [,tag,attrs,text]=m;
+  const present=AUDITED_ACRONYMS.filter(a=>new RegExp('(^|[^A-Za-z])'+a+'([^A-Za-z]|$)').test(text));
+  if(!present.length)continue;
+  checked+=1;
+  const title=/\btitle="([^"]*)"/.exec(attrs);
+  assert.ok(title,'<'+m[1]+'>'+text.trim().slice(0,60)+' uses '+present.join('/')+' with no title expansion');
+  for(const acronym of present)
+   assert.ok(title[1].includes(EXPANSIONS[acronym]),
+    '<'+m[1]+'>'+text.trim().slice(0,60)+' title must expand '+acronym+' as "'+EXPANSIONS[acronym]+'"');
+ }
+ assert.ok(checked>=27,'the audited acronym population measured 27 labelled elements, got '+checked);
+});
