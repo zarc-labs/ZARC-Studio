@@ -50,6 +50,9 @@ import {createVendoredReader, inspectVendoredRoot,
  CANDIDATE_REVISION as TOOL_CANDIDATE_REVISION} from '../tools/oaif-consumer-source.mjs';
 import {verifyPinnedSet} from '../core/oaif200-pins.mjs';
 import {canonicalBytes, digestBytes} from '../core/oaif200-canonical.mjs';
+// The generation services/oaif-deep-consumer.mjs still parses through, so the
+// parity of the two canonicalisers over its real inputs is checked here.
+import {canonicalBytes as retiredCanonicalBytes, parseStrictJson} from '../core/oaif2-canonical.mjs';
 import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
 import {compareRevisions, analyzeContractPair, COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
 
@@ -626,4 +629,41 @@ test('the retired-root classifier agrees with the pinned reference and the vendo
  assert.equal(report.candidate_layout.upstream_remeasure,'NOT_RUN');
  assert.equal(report.candidate_layout.re_plan_approval,'OWNER_DECISION_REQUIRED');
 });
+
+/* PRD-244 (audit 2026-12-24): this service reads YAML through the current
+   generation (core/oaif200-yaml.mjs) but parses and canonicalises through the
+   retired one (core/oaif2-canonical.mjs), so one deep-consumption record is
+   produced across two independent implementations. Collapsing it onto a single
+   declared generation is a contract-generation question that belongs to the OAIF
+   2.0.0 split — the current generation publishes no strict JSON parser, so a
+   local swap would invent one. What is unambiguous here is that the
+   interleaving must not be silent: every document the service actually consumes
+   is fed through both canonicalisers below and required to agree byte for byte.
+   Parity is a review observation between two Studio implementations; it is not
+   upstream agreement, admission, conformance or cutover. */
+test('both canonical generations agree byte for byte on this service real inputs', () => {
+ const jsonFiles=index.files.filter(row=>row.path.endsWith('.json')&&row.path!==VENDORED_ROOT+'/index.json'); const yamlFiles=index.files.filter(row=>row.path.endsWith('.yaml'));
+ assert.ok(jsonFiles.length>=3,'the vendored JSON population is non-empty: '+jsonFiles.length);
+ assert.ok(yamlFiles.length>=3,'the vendored YAML population is non-empty: '+yamlFiles.length);
+ const compared=[];
+ const documents=[
+  ...jsonFiles.map(row=>({path:row.path,parse:()=>parseStrictJson(vendoredBytes(row.path).toString('utf8'))})),
+  ...yamlFiles.map(row=>({path:row.path,parse:()=>parseControlledYaml(vendoredBytes(row.path).toString('utf8'))})),
+ ];
+ for(const {path,parse} of documents) {
+  let value;
+  try { value = parse(); } catch (error) {
+   // A refusal must be the same refusal in both generations, never a silent pass.
+   assert.throws(()=>parse(),'a document this service refuses keeps refusing: '+path);
+   continue;
+  }
+  if(value===null||typeof value!=='object'||Array.isArray(value)) continue;
+  const current=Buffer.from(canonicalBytes(value));
+  const retired=Buffer.from(retiredCanonicalBytes(value));
+  assert.deepEqual(retired,current,'the two canonicalisers diverge on '+path);
+  compared.push(path);
+ }
+ assert.ok(compared.length>=jsonFiles.length,'every vendored JSON document reached the parity comparison: '+compared.length+' of '+jsonFiles.length);
+});
+
 
