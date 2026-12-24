@@ -34,11 +34,11 @@
         {
           "kind": "ci-workflow",
           "workflow": ".github/workflows/verify.yml",
-          "sha256": "2659e1ae73ee436c9936b4eee51c1e6d2b53a78d51fd54337a7b7d7b462ca783",
-          "claim": "GitHub Actions ubuntu-latest (x86-64) runs the Foundation gate battery, including npm test, for every pull request (workflow on disk, pinned by SHA-256 above)."
+          "sha256": "e8eea74d48c8526f3e832742a33fc68712728c905d3fe47a97119dfa3e23f099",
+          "claim": "GitHub Actions ubuntu-latest (x86-64) runs the Foundation gate battery, including npm test; the workflow on disk, pinned by SHA-256 above, is invoked via its declared triggers workflow_call + workflow_dispatch, and no pull_request trigger exists, so a pull request runs nothing here."
         }
       ],
-      "notes": "Verified execution evidence only. Installation, signing, upgrade and qualification remain unassessed."
+      "notes": "Verified execution evidence only. Installation, signing, upgrade and qualification remain unassessed. Corrected 2026-12-24 [PRD-103]: the ci-workflow evidence carried the digest 2659e1ae73ee436c9936b4eee51c1e6d2b53a78d51fd54337a7b7d7b462ca783 recorded on 2026-12-16, which no longer matches .github/workflows/verify.yml at this revision, and its claim stated that the battery runs 'for every pull request' while verify.yml declares on: [workflow_call, workflow_dispatch] and the repository has no pull_request CI (AGENTS.md, tests/ci-main-consolidation.test.mjs). The claim is now derived from the workflow's own `on:` block by tools/w3-delivery-platform-support.mjs, and `node tools/w3-delivery-platform-support.mjs --check docs/platform-support-declaration.json` recomputes both the digest and the trigger sentence. The recordedAt probe timestamp and the windows-x64 local-probe evidence are left as recorded on 2026-12-16; nothing here restates them as current."
     },
     {
       "id": "linux-arm64",
