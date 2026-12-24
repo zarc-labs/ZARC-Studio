@@ -174,7 +174,10 @@ function table(root,headers,rows,emptyContext){
   control.append(text('span',h,'table-sort-label'));
   const mark=text('span',sortIndex===index?(active.direction==='descending'?'↓':'↑'):'↕','table-sort-mark');mark.setAttribute('aria-hidden','true');
   control.append(mark);
-  const help=t(sortIndex===index?(active.direction==='descending'?'sortDescending':'sortAscending'):'sortColumn',{column:h});
+  /* Each key is passed to t() as a literal, never as a computed expression: the repo's unused-key gate
+   (tests/i18n.test.mjs) recognises only the literal form, so a nested ternary inside one call leaves
+   sortColumn/sortAscending/sortDescending registered as dead catalog entries. */
+  const help=sortIndex!==index?t('sortColumn',{column:h}):active.direction==='descending'?t('sortDescending'):t('sortAscending');
   control.title=help;control.setAttribute('aria-label',help);control.dataset.tableSort=String(index);
   control.onclick=()=>guard(()=>{
    const next=sortIndex===index?(active.direction==='descending'?'ascending':'descending'):'ascending';
