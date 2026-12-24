@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {createVehicleGeometry} from './vehicle-geometry.mjs';
+import {createRenderLoopController} from './renderer.mjs';
 
 // A separate read-only view over authored geometry. Engineering state remains in Project.
 export function makeArchitectureViewport(canvas,onSelect){
@@ -92,7 +93,11 @@ export function makeArchitectureViewport(canvas,onSelect){
    if(id&&project?.ecus.some(e=>e.id===id)&&id!==selected)onSelect(id);
   });
   const resize=()=>engine.resize();globalThis.addEventListener('resize',resize);
-  engine.runRenderLoop(()=>scene.render());
+  /* S1-019: the loop is owned by the guarded controller rather than started on the engine
+     directly. resume() refuses a second start and dispose() stops exactly this frame callback,
+     so a viewport cannot accumulate render loops the way a bare runRenderLoop call does. */
+  const renderLoop=createRenderLoopController(engine,()=>scene.render());
+  renderLoop.resume();
   return {sync,setMode(next){if(!['solid','xray','exploded','network','isolated'].includes(next))throw Error('Unknown view');mode=next;applyMode()},
    setDetail(next){if(!['low','standard'].includes(next))throw Error('Unknown geometry detail');if(next===detail)return;detail=next;if(project){build(project.kind);applyMode()}},
    setCamera(next){if(!home)return;camera.setTarget(v(home.target));
@@ -100,6 +105,11 @@ export function makeArchitectureViewport(canvas,onSelect){
     else if(next==='chase'){camera.alpha=Math.PI;camera.beta=1.2;camera.radius=home.radius*.8}
     else if(next==='cockpit'){camera.alpha=.08;camera.beta=1.45;camera.radius=1.2}
     else throw Error('Unknown camera preset')},
-   dispose(){globalThis.removeEventListener('resize',resize);engine.stopRenderLoop();hoverMesh=null;scene.dispose();engine.dispose()}};
+   dispose(){globalThis.removeEventListener('resize',resize);renderLoop.dispose();hoverMesh=null;scene.dispose();engine.dispose()},
+   /* The controller surface the guard exists for: a second resume is refused while a
+      suspended loop can be resumed again until the viewport is disposed. */
+   get rendering(){return renderLoop.running},
+   pause(){return renderLoop.suspend()},
+   play(){return renderLoop.resume()}};
  }catch(error){scene?.dispose();engine.dispose();throw error}
 }
