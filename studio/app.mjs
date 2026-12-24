@@ -71,7 +71,30 @@ const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=S
 const button=(label,action)=>{const b=text('button',label);b.type='button';b.onclick=()=>guard(action);return b;};
 let cockpitBridge=null;
 let corpusDocumentPromise=null;
-const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;if(cockpitBridge)cockpitBridge.notify(value,level);};
+const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;pushToast(value,level);if(cockpitBridge)cockpitBridge.notify(value,level);};
+/* S2-19 (PRD-092): #notice lives in the <footer> at the end of a 3,133px document (measured box y=3123
+   against a 1,080px viewport at 1920x1080, inView:false), so a guard() failure — a malformed project
+   import, a rejected save — was written ~2,000px below the fold and never seen. #notice stays the
+   persistent log; every message is additionally mirrored into a fixed, in-viewport region. Errors use
+   role="alert" (assertive) and stay until dismissed; other levels carry role="status" and expire. The
+   region holds at most four toasts so a failing loop cannot fill the screen. */
+const TOAST_TTL={info:6000,success:6000,warning:9000,error:0};
+const MAX_TOASTS=4;
+function pushToast(message,level){
+ const region=$('actionFeedback');if(!region)return;
+ const toast=document.createElement('div');
+ toast.className='toast';toast.dataset.level=level;
+ toast.setAttribute('role',level==='error'?'alert':'status');
+ const text=document.createElement('span');text.className='toast-message';text.textContent=message;
+ const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='toast-dismiss';
+ dismiss.textContent=t('notificationsDismiss');dismiss.setAttribute('aria-label',t('notificationsDismiss'));
+ const remove=()=>{toast.remove();if(!region.children.length)region.hidden=true;};
+ dismiss.onclick=remove;
+ toast.append(text,dismiss);region.append(toast);region.hidden=false;
+ while(region.children.length>MAX_TOASTS)region.firstElementChild?.remove();
+ const ttl=Object.hasOwn(TOAST_TTL,level)?TOAST_TTL[level]:TOAST_TTL.info;
+ if(ttl)setTimeout(()=>{if(toast.isConnected)remove();},ttl);
+}
 // D-20: every guarded action is an outstanding operation. The monitor counts them and the
 // indicator only speaks once the oldest has been running past the announcement threshold, so
 // the trivial handlers below cannot flash a status line on every click. No percentage and no
@@ -94,12 +117,32 @@ function emptyStateBlock(kind,action=null){
 // Scene editor (W1-SCENE): every edit routes through mutate(), so scene
 // changes are transactional, undoable, workspace-persisted and digest-bound.
 let sceneEditor=null;
-sceneEditor=mountSceneEditor({getProject:()=>project,mutate,notify,getRenderer:()=>renderer});
+sceneEditor=mountSceneEditor({getProject:()=>project,mutate,notify,getRenderer:()=>renderer,t});
 const json=value=>JSON.stringify(value,null,2);
 function download(name,data,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap();
+let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap(),tableSortState=new WeakMap();
+// S2-20 (PRD-270): table() is the generator behind the great majority of the Studio's data tables
+// (ECU budgets, dependency edges, requirement records, signal catalogues). It labelled only the
+// scroll wrapper, so the <table> itself had no accessible name, and every header cell was a bare
+// <th>, so no column could be ordered from the keyboard. A column is offered sorting only when every
+// cell in it is a primitive; a column holding Node values (buttons, checkboxes) has no defined order.
+const columnSortable=(rows,index)=>rows.every(row=>!(row?.[index] instanceof Node)&&(row?.[index]===null||row?.[index]===undefined||typeof row[index]!=='object'));
+const sortCellValue=value=>{
+ if(value===null||value===undefined)return{key:'',text:''};
+ if(typeof value==='number')return Number.isFinite(value)?{key:value,text:String(value)}:{key:Number.NEGATIVE_INFINITY,text:String(value)};
+ return{key:'',text:String(value)};
+};
+function sortRows(rows,index,direction){
+ const factor=direction==='descending'?-1:1;
+ return rows.map((row,order)=>({row,order})).sort((a,b)=>{
+  const x=sortCellValue(a.row[index]),y=sortCellValue(b.row[index]);
+  if(typeof x.key==='number'&&typeof y.key==='number'&&x.key!==y.key)return (x.key<y.key?-1:1)*factor;
+  const byText=String(x.text).localeCompare(String(y.text),i18n.locale,{numeric:true,sensitivity:'base'});
+  return byText!==0?byText*factor:(a.order-b.order);
+ }).map(entry=>entry.row);
+}
 function table(root,headers,rows,emptyContext){
- const previous=document.activeElement,restore=previous===root.firstElementChild&&previous?.classList.contains('table-wrap'),scroll=restore?[previous.scrollLeft,previous.scrollTop]:null,pagingFocus=root.contains(previous)?previous.matches('[data-table-previous]')?'[data-table-previous]':previous.matches('[data-table-next]')?'[data-table-next]':null:null;
+ const previous=document.activeElement,restore=previous===root.firstElementChild&&previous?.classList.contains('table-wrap'),scroll=restore?[previous.scrollLeft,previous.scrollTop]:null,pagingFocus=root.contains(previous)?previous.matches('[data-table-previous]')?'[data-table-previous]':previous.matches('[data-table-next]')?'[data-table-next]':previous.matches('[data-table-sort]')?'[data-table-sort="'+previous.dataset.tableSort+'"]':null:null;
  const oldVirtual=tableVirtualViews.get(root),eligible=rows.length>200&&rows.every(row=>row.every(value=>!(value instanceof Node)));
  if(!eligible)tableVirtualModes.delete(root);
  if(eligible&&tableVirtualModes.has(root)){
@@ -109,9 +152,44 @@ function table(root,headers,rows,emptyContext){
   tableVirtualViews.set(root,view);root.replaceChildren(mode,view.root);view.refresh();if(wasFocused)view.viewport.focus({preventScroll:true});return;
  }
  tableVirtualViews.delete(root);
- const window=accessibleSamplePage(rows,tablePages.get(root)??0,200);tablePages.set(root,window.page);
- const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table');
- const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
+ const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');
+ const tableLabel=(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table';
+ wrap.setAttribute('aria-label',tableLabel);
+ // S2-20 (PRD-270): the accessible name belongs on the table, not only on the scroll wrapper.
+ // A previous sort is kept across re-renders of the same region, and dropped when the column stops
+ // being sortable or the row set no longer has that column.
+ const active=headers.length?tableSortState.get(root):null;
+ const sortIndex=active&&active.index<headers.length&&columnSortable(rows,active.index)?active.index:null;
+ const ordered=sortIndex===null?rows:sortRows(rows,sortIndex,active.direction);
+ const window=accessibleSamplePage(ordered,tablePages.get(root)??0,200);tablePages.set(root,window.page);
+ const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();
+ // createCaption keeps the caption in the table's required first position; append() would follow thead.
+ const captionNode=grid.createCaption();captionNode.className='table-caption';captionNode.textContent=tableLabel;
+ for(const [index,h] of headers.entries()){
+  const cell=text('th',h);cell.scope='col';
+  if(!columnSortable(rows,index)){r.append(cell);continue;}
+  // Real button inside the header cell, so the ordering is reachable by keyboard and announced
+  // with its state; aria-sort reports the column's direction and 'none' for every other column.
+  cell.replaceChildren();
+  const control=document.createElement('button');control.type='button';control.className='table-sort';
+  control.append(text('span',h,'table-sort-label'));
+  const mark=text('span',sortIndex===index?(active.direction==='descending'?'↓':'↑'):'↕','table-sort-mark');mark.setAttribute('aria-hidden','true');
+  control.append(mark);
+  /* Each key is passed to t() as a literal, never as a computed expression: the repo's unused-key gate
+   (tests/i18n.test.mjs) recognises only the literal form, so a nested ternary inside one call leaves
+   sortColumn/sortAscending/sortDescending registered as dead catalog entries. */
+  const help=sortIndex!==index?t('sortColumn',{column:h}):active.direction==='descending'?t('sortDescending'):t('sortAscending');
+  control.title=help;control.setAttribute('aria-label',help);control.dataset.tableSort=String(index);
+  control.onclick=()=>guard(()=>{
+   const next=sortIndex===index?(active.direction==='descending'?'ascending':'descending'):'ascending';
+   tableSortState.set(root,{index,direction:next});
+   tablePages.set(root,0);
+   table(root,headers,rows,emptyContext);
+   root.querySelector('[data-table-sort="'+index+'"]')?.focus({preventScroll:true});
+  });
+  if(sortIndex===index)cell.setAttribute('aria-sort',active.direction);else cell.setAttribute('aria-sort','none');
+  cell.append(control);r.append(cell);
+ }
  const body=grid.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
  wrap.append(grid);root.replaceChildren(wrap);
  if(window.count>200){
@@ -136,7 +214,7 @@ const nestedDock=createNestedDock({deck:$('pageDeck'),label:pageLabel,translate:
 function syncNestedDock(){page=nestedDock.active;openPages=nestedDock.tabs();secondaryPage=null;if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);}
 const visiblePage=id=>nestedDock.enabled?nestedDock.visible(id):page===id||secondaryPage===id;
 $('nestedDockToggle').onclick=()=>guard(()=>{if(nestedDock.enabled){nestedDock.disable();secondaryPage=null;}else{nestedDock.enable(initialNestedDock({tabs:openPages,page,secondary:secondaryPage,direction:$('splitDirection').value,ratio:Number($('splitRatio').value)}),page);syncNestedDock();}renderPages();});
-function renderTabs(){const root=$('workspaceTabs'),focused=root.contains(document.activeElement)?document.activeElement.id:null;root.replaceChildren(...openPages.map(id=>{const tab=button(pageLabel(id),()=>{navigate(id);$('tab-'+id)?.focus();});tab.id='tab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(page===id));tab.setAttribute('aria-controls','panel-'+id);tab.tabIndex=page===id?0:-1;tab.draggable=true;tab.addEventListener('dragstart',e=>{draggedTab=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';});tab.addEventListener('dragend',()=>{draggedTab=null;});tab.addEventListener('dragover',e=>{if(draggedTab&&draggedTab!==id)e.preventDefault();});tab.addEventListener('drop',e=>{if(!draggedTab||!openPages.includes(draggedTab)||draggedTab===id)return;e.preventDefault();const moving=draggedTab;draggedTab=null;openPages=openPages.filter(x=>x!==moving);openPages.splice(openPages.indexOf(id),0,moving);renderTabs();});if(secondaryPage===id){tab.classList.add('secondary-tab');tab.setAttribute('aria-description','Also visible in split workspace');}tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=openPages.indexOf(id),next=e.key==='Home'?0:e.key==='End'?openPages.length-1:(n+(e.key==='ArrowRight'?1:-1)*(i18n.direction==='rtl'?-1:1)+openPages.length)%openPages.length;const nextId=openPages[next];navigate(nextId);$('tab-'+nextId)?.focus();});return tab;}));const n=openPages.indexOf(page);$('tabEarlier').disabled=n<=0;$('tabLater').disabled=n<0||n===openPages.length-1;$('tabClose').disabled=openPages.length<=1;$('tabClose').setAttribute('aria-label',t('closeTab',{name:pageLabel(page)}));if(focused)($(focused)??$('tab-'+page))?.focus({preventScroll:true});}
+function renderTabs(){const root=$('workspaceTabs'),focused=root.contains(document.activeElement)?document.activeElement.id:null;root.replaceChildren(...openPages.map(id=>{const tab=button(pageLabel(id),()=>{navigate(id);$('tab-'+id)?.focus();});tab.id='tab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(page===id));tab.setAttribute('aria-controls','panel-'+id);tab.tabIndex=page===id?0:-1;tab.draggable=true;tab.addEventListener('dragstart',e=>{draggedTab=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';});tab.addEventListener('dragend',()=>{draggedTab=null;});tab.addEventListener('dragover',e=>{if(draggedTab&&draggedTab!==id)e.preventDefault();});tab.addEventListener('drop',e=>{if(!draggedTab||!openPages.includes(draggedTab)||draggedTab===id)return;e.preventDefault();const moving=draggedTab;draggedTab=null;openPages=openPages.filter(x=>x!==moving);openPages.splice(openPages.indexOf(id),0,moving);renderTabs();});if(secondaryPage===id){tab.classList.add('secondary-tab');tab.setAttribute('aria-description','Also visible in split workspace');}tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=openPages.indexOf(id),next=e.key==='Home'?0:e.key==='End'?openPages.length-1:(n+(e.key==='ArrowRight'?1:-1)*(i18n.direction==='rtl'?-1:1)+openPages.length)%openPages.length;const nextId=openPages[next];navigate(nextId);$('tab-'+nextId)?.focus();});return tab;}));const n=openPages.indexOf(page);$('tabEarlier').disabled=n<=0;$('tabLater').disabled=n<0||n===openPages.length-1;$('tabClose').disabled=openPages.length<=1;$('tabClose').setAttribute('aria-label',t('closeTab',{name:pageLabel(page)}));if(focused)($(focused)??$('tab-'+page))?.focus({preventScroll:true});syncTabStripAffordances();}
 function moveActiveTab(delta){const n=openPages.indexOf(page),target=n+delta;if(n<0||target<0||target>=openPages.length)return;[openPages[n],openPages[target]]=[openPages[target],openPages[n]];renderTabs();$('tab-'+page)?.focus();notify(t('a11yTabMoved',{position:i18n.number(target+1),count:i18n.number(openPages.length)}));}
 $('tabEarlier').onclick=()=>moveActiveTab(-1);$('tabLater').onclick=()=>moveActiveTab(1);
 $('tabClose').onclick=()=>{if(openPages.length<=1)return;const n=openPages.indexOf(page);openPages.splice(n,1);page=openPages[Math.min(n,openPages.length-1)];if(secondaryPage===page)secondaryPage=null;renderPages();$('tab-'+page)?.focus();notify(t('a11yTabClosed'));};
@@ -189,7 +267,65 @@ function explainDisabledControls(){
 // vehicle-scoped name. Runs from renderPages because bindLocale rewrites every [data-i18n] node on
 // a language change and this must be re-applied after it.
 function syncExplorerIdentity(){const heading=$('explorerHeading');if(heading)heading.textContent=page==='vehicle'?t('vehicleExplorer'):t('componentExplorerShared');}
-function renderPages(){syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();
+/* S2-33 (PRD-094): #workspaceTabs is a scroll container, so with every workspace open the tabs past
+   the first sit outside its box with only a thin thumb as affordance. Expose real controls instead:
+   two direction buttons that page the strip and a select that activates any open tab. All three stay
+   hidden while nothing is clipped, so a short strip is unchanged. */
+function syncTabStripAffordances(){
+ const root=$('workspaceTabs');if(!root)return;
+ const clipped=root.scrollWidth>root.clientWidth+1;
+ root.dataset.clipped=String(clipped);
+ for(const id of ['tabsScrollBack','tabsScrollForward','tabOverflow'])$(id).hidden=!clipped;
+ if(!clipped)return;
+ $('tabOverflow').replaceChildren(...openPages.map(id=>{const option=document.createElement('option');option.value=id;option.textContent=pageLabel(id);return option;}));
+ $('tabOverflow').value=page;
+ $('tabsScrollBack').disabled=root.scrollLeft<=1;
+ $('tabsScrollForward').disabled=root.scrollLeft+root.clientWidth>=root.scrollWidth-1;
+}
+const scrollTabStrip=direction=>{const root=$('workspaceTabs');root.scrollBy({left:direction*Math.max(120,Math.round(root.clientWidth*0.8))});syncTabStripAffordances();};
+$('tabsScrollBack').onclick=()=>scrollTabStrip(-1);
+$('tabsScrollForward').onclick=()=>scrollTabStrip(1);
+$('tabOverflow').onchange=event=>{const target=event.target.value;if(!openPages.includes(target))return;navigate(target);$('tab-'+target)?.focus({preventScroll:true});};
+$('workspaceTabs').addEventListener('scroll',()=>syncTabStripAffordances(),{passive:true});
+window.addEventListener('resize',()=>syncTabStripAffordances());
+/* PRD-095: each workspace is a long single-column scroll with no way to reach a named section except
+   scrolling. Build a visible section index from the LIVE headings of each shown panel, so sections created
+   at runtime by the render functions are indexed too. Anchors are real <a href="#id"> controls, so they are
+   keyboard-reachable and appear in the browser's own in-page find; the nav takes its accessible name from
+   its own visible title instead of duplicating it in aria-label. Rebuilt from renderPages(), which
+   refreshLanguage() already calls, so the entries follow the active locale without new copy. */
+function paintPageIndex(section){
+ const existing=section.querySelector(':scope > .page-index');if(existing)existing.remove();
+ /* the named groups of these workspaces are headings, fieldset legends and details summaries; the audit's
+  Requirements page carries one heading but several legend/summary groups, so all three are indexed.
+  Headings inside a generated table describe a column, not a section, so they stay out of the index. */
+ const heads=[...section.querySelectorAll('h2,h3,legend,details>summary')].filter(h=>!h.closest('.page-index')&&!h.closest('table')&&!h.closest('dialog'));
+ if(heads.length<2)return;
+ const page=section.dataset.page,taken=new Set();
+ for(const h of heads){
+  let id=h.id;
+  if(!id){
+   id='sec-'+page+'-'+(h.textContent||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'sec-'+page;
+   for(let n=2;document.getElementById(id)||taken.has(id);n++)id='sec-'+page+'-'+(h.textContent||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)+'-'+n;
+   h.id=id;
+  }
+  taken.add(id);h.classList.add('index-target');
+  /* an anchor only moves focus if the target is focusable; -1 keeps it out of the tab order */
+  if(!/^(SUMMARY|A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(h.tagName))h.tabIndex=-1;
+ }
+ const nav=document.createElement('nav');nav.className='page-index';
+ const titleId='page-index-title-'+page;
+ const title=document.createElement('p');title.className='page-index-title';title.id=titleId;title.textContent=t('sectionIndex');
+ const list=document.createElement('ul');
+ for(const h of heads){
+  const a=document.createElement('a');a.href='#'+h.id;a.textContent=(h.textContent||'').replace(/\s+/g,' ').trim();
+  const li=document.createElement('li');li.append(a);list.append(li);
+ }
+ nav.setAttribute('aria-labelledby',titleId);
+ nav.append(title,list);
+ section.insertAdjacentElement('afterbegin',nav);
+}
+function renderPages(){syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
@@ -344,7 +480,7 @@ $('scratchCheckpoint').onclick=()=>{checkpointScratch();if(scratchRecovery.enabl
 $('scratchStop').onclick=()=>{checkpointScratch();scratchRecovery.stop();scratchControls();};
 $('scratchDiscard').onclick=()=>guard(()=>{const raw=scratchRecovery.retained();if(raw!==null&&confirm('Permanently remove the retained local scratch checkpoint?'))scratchRecovery.discard(raw);scratchControls();});
 let scratchCandidate=null;
-$('scratchRestore').onclick=()=>guard(()=>{const raw=scratchRecovery.retained();if(raw===null)return;const saved=scratchRecovery.restore(raw),w=createProjectWorkspace();w.restore(saved.workspace);scratchCandidate={raw,owner:projectId,revision:generation};const rows=summarizeScratchCheckpoint(saved,w.list());table($('scratchReviewRows'),['Project','Vehicle','Architecture','Source documents','Modified documents','Notes characters','Notes modified'],rows.map(p=>[p.name,p.kind,p.architecture,p.documents,p.dirtyDocuments,p.notesCharacters,p.notesDirty?'Yes':'No']));$('scratchReviewError').textContent='';$('scratchReview').showModal();$('scratchReviewCancel').focus();});
+$('scratchRestore').onclick=()=>guard(()=>{const raw=scratchRecovery.retained();if(raw===null)return;const saved=scratchRecovery.restore(raw),w=createProjectWorkspace();w.restore(saved.workspace);scratchCandidate={raw,owner:projectId,revision:generation};const rows=summarizeScratchCheckpoint(saved,w.list());table($('scratchReviewRows'),[t('project'),t('vehicle'),t('architecture'),'Source documents','Modified documents','Notes characters','Notes modified'],rows.map(p=>[p.name,p.kind,p.architecture,p.documents,p.dirtyDocuments,p.notesCharacters,p.notesDirty?'Yes':'No']));$('scratchReviewError').textContent='';$('scratchReview').showModal();$('scratchReviewCancel').focus();});
 $('scratchReviewCancel').onclick=()=>$('scratchReview').close();
 $('scratchReview').addEventListener('close',()=>{
  scratchCandidate=null;$('scratchReviewRows').replaceChildren();$('scratchReviewError').textContent='';
@@ -463,7 +599,7 @@ onFile('portableSessionImport',PORTABLE_SESSION_LIMIT,data=>{
  clearPortableSession();if(new TextEncoder().encode(data).length>PORTABLE_SESSION_LIMIT)throw Error('Session exceeds 32 MB.');
  const next=admitPortableSession(data);
  portableSessionCandidate={...next,owner:projectId,revision:generation,before:JSON.stringify(portableSessionDocument())};
- table($('portableSessionRows'),['Project','Source documents','Requirements','Scenario profiles','Evidence references','Diagnostic reviews','Recording','Twin'],next.w.list().map((p,i)=>{const a=next.artifacts[i];return [p.name,a.sourceDocs?.length??0,a.draft?.draft.records.length??0,a.scenarioProfiles.length,a.evidenceReferences.length,a.diagnosticInventory.length,a.recording?'Present':'None',a.twin?'Present':'None'];}));
+ table($('portableSessionRows'),[t('project'),'Source documents',t('requirements'),'Scenario profiles','Evidence references','Diagnostic reviews','Recording','Twin'],next.w.list().map((p,i)=>{const a=next.artifacts[i];return [p.name,a.sourceDocs?.length??0,a.draft?.draft.records.length??0,a.scenarioProfiles.length,a.evidenceReferences.length,a.diagnosticInventory.length,a.recording?'Present':'None',a.twin?'Present':'None'];}));
  $('portableSessionStatus').textContent='Validated supported portable records. Restore replaces current open projects; unsupported state is excluded.';
  $('portableSessionApply').disabled=$('portableSessionCancel').disabled=false;
 });
@@ -509,7 +645,7 @@ function activateWorkspace(next,ids,{stored=false,retainCurrent=true,replaceAll=
 function workspaceClone(){const w=createProjectWorkspace();w.restore(workspace.exportText());return w;}
 function switchProject(next,{stored=false}={}){const w=workspaceClone(),ids=projectIds.slice();if(stored){if(hasScratch(currentArtifacts())&&!confirm(t('confirmReplaceProject')+' '+sessionRiskNotice()))throw Error('Stored project replacement declined.');w.replace(serializeProject(next));const old=projectId;ids[w.selected()]=crypto.randomUUID();return activateWorkspace(w,ids,{stored:true,retainCurrent:false,removeId:old});}w.add(serializeProject(next));ids.push(crypto.randomUUID());return activateWorkspace(w,ids);}
 function selectProject(index){if(index===workspace.selected())return true;const w=workspaceClone();w.select(index);return activateWorkspace(w,projectIds.slice());}
-function renderWorkspace(){const list=workspace.list();opts('activeProject',list.map(p=>[String(p.index),p.name+' · '+p.kind]));$('activeProject').value=String(workspace.selected());$('projectClose').disabled=list.length<=1;table($('workspaceList'),['Project','Vehicle','Architecture','State'],list.map(p=>[p.index===workspace.selected()?p.name:button(p.name,()=>selectProject(p.index)),p.kind,p.architecture,(p.index===workspace.selected()?'Active · ':'')+(savedIds.has(projectIds[p.index])?'Configuration retained':'Not exported')]));}
+function renderWorkspace(){const list=workspace.list();opts('activeProject',list.map(p=>[String(p.index),p.name+' · '+p.kind]));$('activeProject').value=String(workspace.selected());$('projectClose').disabled=list.length<=1;table($('workspaceList'),[t('project'),t('vehicle'),t('architecture'),'State'],list.map(p=>[p.index===workspace.selected()?p.name:button(p.name,()=>selectProject(p.index)),p.kind,p.architecture,(p.index===workspace.selected()?'Active · ':'')+(savedIds.has(projectIds[p.index])?'Configuration retained':'Not exported')]));}
 function recoveryControls(message){try{const enabled=recovery.enabled(),retained=recovery.retained()!==null;$('recoveryEnable').disabled=enabled||retained;$('recoveryStop').disabled=!enabled;$('recoveryRestore').disabled=enabled||!retained;$('recoveryDiscard').disabled=enabled||!retained;$('recoveryStatus').textContent=message??(enabled?'Recovery on · configurations only.':retained?'Retained configuration copy available.':'Recovery off.');}catch(e){for(const id of ['recoveryEnable','recoveryStop','recoveryRestore','recoveryDiscard'])$(id).disabled=true;$('recoveryStatus').textContent='Local recovery unavailable: '+e.message;}}
 function persistRecovery(){try{if(recovery.enabled())recovery.save(workspace.exportText());recoveryControls();}catch(e){recoveryControls('Recovery stopped: '+e.message);}checkpointScratch();}
 const REVISION_HISTORY_KEY='zarc.studio.configuration-history/1',REVISION_HISTORY_LIMIT=2000000;
@@ -664,8 +800,8 @@ function renderProject(){assistant?.refreshScope();w2ux?.refresh();const p=proje
  twin.refresh(p,projectId,generation,selected);
  const ecus=p.ecus.map(x=>[x.id,x.name]);for(const id of ['linkFrom','linkTo','hostChoice','anchorA','anchorB'])opts(id,ecus);opts('serviceChoice',p.services.map(x=>[x.id,x.name]));renderAllocationPreview();
  renderGraph(p);$('architectureComponents').replaceChildren(...p.ecus.map(x=>{const b=button(x.name+' · '+x.id+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}));
- table($('connectionList'),['From','To','Type','Action'],p.links.map(l=>[l.from,l.to,l.kind,button('Remove',()=>mutate(()=>editConnection(project,{action:'remove',...l})))]));
- table($('serviceList'),['Service','Host','Signal','Availability'],p.services.map(s=>[s.name,s.ecu,s.signal+' ('+s.unit+')',av[s.id]?'Available':'Unavailable']));
+ table($('connectionList'),[t('from'),t('to'),t('type'),'Action'],p.links.map(l=>[l.from,l.to,l.kind,button(t('remove'),()=>mutate(()=>editConnection(project,{action:'remove',...l})))]));
+ table($('serviceList'),[t('service'),'Host',t('signal'),'Availability'],p.services.map(s=>[s.name,s.ecu,s.signal+' ('+s.unit+')',av[s.id]?'Available':'Unavailable']));
  const architectureInspection=inspectArchitecture(p);$('architectureReport').textContent=json(architectureInspection);renderComponentDependencyView(architectureInspection);refreshArchitectureSnapshot(p);renderTradeoff(p);renderReferenceArchitectureReview(p);table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent=pendingAssembly?.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
@@ -712,7 +848,7 @@ function renderSelectedReferenceReview(){
 function renderReferenceArchitectureReview(p){
  referenceReviewRows=referenceArchitectureReview(p);
  opts('referenceArchitectureChoice',referenceReviewRows.map(r=>[r.architecture,r.architecture]));
- table($('referenceArchitectureSemantics'),['Architecture','ECUs','Network links','Power links','Same-host dependencies','Cross-host dependencies','Unreachable dependencies','Changed service placements'],referenceReviewRows.map(r=>[r.architecture,r.ecus,r.networkLinks,r.powerLinks,r.sameHostDependencies,r.crossHostDependencies,r.unreachableDependencies,r.placementChanges.join(', ')||'None']));
+ table($('referenceArchitectureSemantics'),[t('architecture'),'ECUs',t('networkLinks'),'Power links','Same-host dependencies','Cross-host dependencies','Unreachable dependencies','Changed service placements'],referenceReviewRows.map(r=>[r.architecture,r.ecus,r.networkLinks,r.powerLinks,r.sameHostDependencies,r.crossHostDependencies,r.unreachableDependencies,r.placementChanges.join(', ')||'None']));
  renderSelectedReferenceReview();
 }
 $('referenceArchitectureChoice').onchange=renderSelectedReferenceReview;
@@ -724,7 +860,7 @@ function tradeoffReport(p){
 function renderTradeoff(p){
  const root=$('tradeoffRows'),status=$('tradeoffStatus'),exportButton=$('tradeoffExport');try{
  const rows=tradeoffReport(p),fmt=v=>v===null?'Unknown':displayNumber(v,{maximumFractionDigits:4}),fmtDist=v=>v===null?'Unknown':displayNumber(convertDistance(v,w2UnitPrefs.distance),{maximumFractionDigits:4});
- table(root,['Configuration','Configured / enabled ECUs','Services','Declared / allocated CPU','Network / power links','Anchor network / power ('+DISTANCE_UNITS[w2UnitPrefs.distance].symbol+')','Estimated wire ('+DISTANCE_UNITS[w2UnitPrefs.distance].symbol+')','ECU cost units','Wire cost units','Total cost units','Assumed ECU power (W)','Assumed ECU energy (kWh)'],rows.map((r,i)=>[i===0?'Active: '+r.name:r.architecture,r.configuredEcus+' / '+r.enabledEcus,r.services,fmt(r.declaredCpu)+' / '+fmt(r.allocatedCpu),r.networkLinks+' / '+r.powerLinks,fmtDist(r.anchorNetworkM)+' / '+fmtDist(r.anchorPowerM),fmtDist(r.estimatedWireM),fmt(r.ecuCost),fmt(r.wireCost),fmt(r.totalIllustrativeCost),fmt(r.enabledPowerW),fmt(r.energyKWh)]));
+ table(root,[t('configuration'),'Configured / enabled ECUs','Services','Declared / allocated CPU','Network / power links','Anchor network / power ('+DISTANCE_UNITS[w2UnitPrefs.distance].symbol+')','Estimated wire ('+DISTANCE_UNITS[w2UnitPrefs.distance].symbol+')','ECU cost units','Wire cost units','Total cost units','Assumed ECU power (W)','Assumed ECU energy (kWh)'],rows.map((r,i)=>[i===0?'Active: '+r.name:r.architecture,r.configuredEcus+' / '+r.enabledEcus,r.services,fmt(r.declaredCpu)+' / '+fmt(r.allocatedCpu),r.networkLinks+' / '+r.powerLinks,fmtDist(r.anchorNetworkM)+' / '+fmtDist(r.anchorPowerM),fmtDist(r.estimatedWireM),fmt(r.ecuCost),fmt(r.wireCost),fmt(r.totalIllustrativeCost),fmt(r.enabledPowerW),fmt(r.energyKWh)]));
  const bom=rows[0].bom;table($('tradeoffBomRows'),['ECU ID','Declared name','Quantity','Configured state','Illustrative cost units'],bom.map(e=>[e.id,e.name,e.quantity,e.enabled?'Enabled':'Disabled',fmt(e.declaredCost)]));
  const message='Declared comparison only; blank assumptions remain unknown. Export includes configured ECU inventory and assumptions.';if(status.textContent!==message)status.textContent=message;exportButton.disabled=false;
  }catch(error){root.replaceChildren();$('tradeoffBomRows').replaceChildren();if(status.textContent!==error.message)status.textContent=error.message;exportButton.disabled=true;}
@@ -740,7 +876,7 @@ for(const id of ['serviceChoice','hostChoice'])$(id).onchange=renderAllocationPr
 $('assignForm').onsubmit=e=>{e.preventDefault();guard(()=>{const plan=currentAllocationPlan();if(!confirm('Apply virtual service allocation? '+describeAllocation(plan)))return;mutate(()=>project.load(plan.candidate));});};
 $('notes').oninput=()=>{notesDirty=true;};$('notesExport').onclick=()=>{download('zarc-notes.txt',$('notes').value,'text/plain');notesDirty=false;};
 
-function renderVendorPackages(p){table($('vendorPackages'),['Definition','Version','Signals','Action'],p.packages.map(m=>[m.id,m.version,m.signals.length,button('Remove',()=>{if(confirm('Remove declarative definition '+m.id+' from this configuration?'))mutate(()=>project.uninstall(m.id));})]));}
+function renderVendorPackages(p){table($('vendorPackages'),['Definition','Version','Signals','Action'],p.packages.map(m=>[m.id,m.version,m.signals.length,button(t('remove'),()=>{if(confirm('Remove declarative definition '+m.id+' from this configuration?'))mutate(()=>project.uninstall(m.id));})]));}
 onFile('vendorPackageOpen',1000000,data=>{const definition=JSON.parse(data);mutate(()=>project.install(definition));notify('Validated declarative signal definition installed.');});
 onFile('vendorRecordingOpen',8000000,data=>{const record=JSON.parse(data),p=project.snapshot();const session=importVendorMeasurement(p.packages,record,{version:1,workspaceId,projectId,sessionGeneration:generation,sessionId:crypto.randomUUID(),providerId:record.packageId,mode:'recorded'});installRecording(session.export());navigate('measurement');});
 function renderResources(p){const root=$('resourceBars');root.replaceChildren(...declaredResources(p).map(v=>{const box=text('div','','resource-row'),meter=document.createElement('progress');meter.max=Math.max(1,v.budget,v.allocated);meter.value=v.allocated;meter.setAttribute('aria-label',v.name+' allocated declared CPU budget');box.append(text('strong',v.name),meter,text('span',v.allocated+' / '+v.budget+' · '+(v.ratio===null?'no positive budget':(v.ratio*100).toFixed(1)+'% allocated')+(v.remaining<0?' · exceeds declared budget':'')));return box;}));}
@@ -752,7 +888,7 @@ function chart(canvas,points,cursors=[],range=null,prepared=null){if(canvas.offs
  for(const [i,t] of cursors.entries()){const u=timeAxis(t);if(u===null)continue;const at=x(u);c.strokeStyle=i===0?'#fbbf24':'#a78bfa';c.beginPath();c.moveTo(at,12);c.lineTo(at,h-23);c.stroke();c.fillStyle=c.strokeStyle;c.fillText(i===0?'A':'B',at+3,18);}c.fillStyle='#b4c6d9';c.font='11px system-ui';c.fillText(displayNumber(hi,{maximumSignificantDigits:3,useGrouping:false}),2,12);c.fillText(displayNumber(lo,{maximumSignificantDigits:3,useGrouping:false}),2,h-23);c.fillText(displayUnit(t0/1000,'second',{maximumFractionDigits:1,minimumFractionDigits:1,useGrouping:false}),pad,h-5);c.fillText(displayUnit(t1/1000,'second',{maximumFractionDigits:1,minimumFractionDigits:1,useGrouping:false}),Math.max(pad,w-48),h-5);}
 function livePlot(){const canvas=$('livePlot');if(!canvas.offsetWidth)return;const key=$('liveSignal').value;chart(canvas,displayedReference().trend.map(f=>{const s=f.find(x=>x.id===key);return {time:s?.timestampMs,value:s?.quality==='valid'?s.value:null};}));}
 let metricNodes=new Map(),metricKey='';
-function renderTelemetry(){const shown=displayedReference(),model=shown.observation.model,samples=model.projectSamples;opts('liveSignal',samples.map(s=>[s.id,s.id+' ('+s.unit+')']));const signature=json(samples.map(s=>[s.id,s.unit]));if(signature!==metricKey){metricKey=signature;metricNodes.clear();$('metrics').replaceChildren(...samples.map(s=>{const n=text('div','','metric'),value=text('strong','');n.append(text('small',s.id),value);metricNodes.set(s.id,value);return n;}));}for(const s of samples){const value=s.quality==='valid'&&Number.isFinite(s.value)?displayNumber(s.value,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+s.unit:s.quality;const node=metricNodes.get(s.id);if(node&&node.textContent!==value)node.textContent=value;}const speed=samples.find(s=>s.id==='speed'),unit=$('speedUnit').value;const displayedSpeed=speed?.quality==='valid'?displayUnit(speed.value*(unit==='mph'?2.236936:unit==='ms'?1:3.6),unit==='mph'?'mile-per-hour':unit==='ms'?'meter-per-second':'kilometer-per-hour',{maximumFractionDigits:1,minimumFractionDigits:1})+' · '+t('synthetic'):t('speedUnavailable');$('hudSpeed').textContent=displayedSpeed+(referenceDisplay.paused()?' · '+t('frozenAt',{time:displayUnit(shown.observation.clock.elapsedMs,'millisecond')}):'');$('simClock').textContent=t('logicalTime',{value:displayNumber(observation.clock.elapsedMs/1000,{maximumFractionDigits:1,minimumFractionDigits:1})});w2ux?.refreshTimeline(observation.clock.ticks);const status=engine.status+' · '+model.metadata.fidelity;if($('simulationStatus').textContent!==status)$('simulationStatus').textContent=status;$('simRun').textContent=engine.status==='running'?t('pauseReference'):t('runReference');$('simRun').disabled=!['ready','running','paused','stopped'].includes(engine.status);$('simStop').disabled=!['running','paused'].includes(engine.status);$('simStep').disabled=!['ready','paused','stopped'].includes(engine.status);$('capture').textContent=capturing?t('stopRecording'):t('record');$('capture').disabled=!capturing&&observation.clock.ticks!==0;$('capture').title=$('capture').disabled?t('recordResetHint'):'';renderTrigger();$('captureExport').disabled=!lastCapture&&!capturing;$('inspectCapture').disabled=!lastCapture&&!capturing;if(visiblePage('hardware')){const hardware=[...model.hardwareSamples,...model.peripheralSamples];table($('observedHardwareSignals'),['Signal','Source','Value','Quality','Source time (ms)'],hardware.map(s=>[s.id,s.source,s.quality==='valid'?String(s.value)+' '+s.unit:'Unavailable',s.quality,s.timestampMs]));$('hardwareObserved').textContent=json({hardware:model.hardware,peripherals:model.peripherals});}renderer?.motion(model.vehicle);livePlot();refreshDetached();}
+function renderTelemetry(){const shown=displayedReference(),model=shown.observation.model,samples=model.projectSamples;opts('liveSignal',samples.map(s=>[s.id,s.id+' ('+s.unit+')']));const signature=json(samples.map(s=>[s.id,s.unit]));if(signature!==metricKey){metricKey=signature;metricNodes.clear();$('metrics').replaceChildren(...samples.map(s=>{const n=text('div','','metric'),value=text('strong','');n.append(text('small',s.id),value);metricNodes.set(s.id,value);return n;}));}for(const s of samples){const value=s.quality==='valid'&&Number.isFinite(s.value)?displayNumber(s.value,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+s.unit:s.quality;const node=metricNodes.get(s.id);if(node&&node.textContent!==value)node.textContent=value;}const speed=samples.find(s=>s.id==='speed'),unit=$('speedUnit').value;const displayedSpeed=speed?.quality==='valid'?displayUnit(speed.value*(unit==='mph'?2.236936:unit==='ms'?1:3.6),unit==='mph'?'mile-per-hour':unit==='ms'?'meter-per-second':'kilometer-per-hour',{maximumFractionDigits:1,minimumFractionDigits:1})+' · '+t('synthetic'):t('speedUnavailable');$('hudSpeed').textContent=displayedSpeed+(referenceDisplay.paused()?' · '+t('frozenAt',{time:displayUnit(shown.observation.clock.elapsedMs,'millisecond')}):'');$('simClock').textContent=t('logicalTime',{value:displayNumber(observation.clock.elapsedMs/1000,{maximumFractionDigits:1,minimumFractionDigits:1})});w2ux?.refreshTimeline(observation.clock.ticks);const status=engine.status+' · '+model.metadata.fidelity;if($('simulationStatus').textContent!==status)$('simulationStatus').textContent=status;$('simRun').textContent=engine.status==='running'?t('pauseReference'):t('runReference');$('simRun').disabled=!['ready','running','paused','stopped'].includes(engine.status);$('simStop').disabled=!['running','paused'].includes(engine.status);$('simStep').disabled=!['ready','paused','stopped'].includes(engine.status);$('capture').textContent=capturing?t('stopRecording'):t('record');$('capture').disabled=!capturing&&observation.clock.ticks!==0;$('capture').title=$('capture').disabled?t('recordResetHint'):'';renderTrigger();$('captureExport').disabled=!lastCapture&&!capturing;$('inspectCapture').disabled=!lastCapture&&!capturing;if(visiblePage('hardware')){const hardware=[...model.hardwareSamples,...model.peripheralSamples];table($('observedHardwareSignals'),[t('signal'),'Source','Value','Quality','Source time (ms)'],hardware.map(s=>[s.id,s.source,s.quality==='valid'?String(s.value)+' '+s.unit:'Unavailable',s.quality,s.timestampMs]));$('hardwareObserved').textContent=json({hardware:model.hardware,peripherals:model.peripherals});}renderer?.motion(model.vehicle);livePlot();refreshDetached();}
 function clearVirtualEcuInventory(){
  $('virtualEcuRows').replaceChildren();$('virtualEcuStatus').textContent='Configuration changed; refresh virtual ECU inventory.';
 }
@@ -839,7 +975,7 @@ function tick(){try{accept(engine.step(input()));}catch(e){stop();notify(e.messa
 $('simRun').onclick=()=>guard(()=>{if(engine.status==='running'){clearInterval(timer);timer=null;observation=engine.pause();}else{observation=engine.status==='paused'?engine.resume():engine.start();timer=setInterval(tick,100);}renderTelemetry();});
 $('simStop').onclick=()=>guard(stop);$('simStep').onclick=()=>guard(()=>{if(engine.status==='stopped'){engine.start();engine.pause();}accept(engine.singleStep(input()));});
 $('simReset').onclick=()=>guard(()=>{$('simCheckpointStatus').textContent='Reference reset; checkpoint not attached.';cancelScenario('Reference reset');stop();finishCapture();observation=engine.reset();trend=[];referenceDisplay.invalidate();referenceDisplayControls();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Reference reset. Request a new sample table.';generation++;clearScenarioPackageReview();assistant?.refreshScope();triggerCatalogGeneration=null;renderTelemetry();});
-$('liveSignal').onchange=()=>{livePlot();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Signal changed. Request a new sample table.';};$('liveTableRefresh').onclick=()=>{const key=$('liveSignal').value,rows=displayedReference().trend.map(frame=>frame.find(s=>s.id===key)).filter(Boolean);table($('liveSampleTable'),['Time (ms)','Signal','Value','Unit','Quality'],rows.map(s=>[s.timestampMs,s.id,s.quality==='valid'&&Number.isFinite(s.value)?s.value:'Unavailable',s.unit,s.quality]));$('liveTableStatus').textContent='Snapshot of '+rows.length+' retained samples for '+key+(referenceDisplay.paused()?'; frozen display snapshot.':'; refresh for new observations.');};
+$('liveSignal').onchange=()=>{livePlot();$('liveSampleTable').replaceChildren();$('liveTableStatus').textContent='Signal changed. Request a new sample table.';};$('liveTableRefresh').onclick=()=>{const key=$('liveSignal').value,rows=displayedReference().trend.map(frame=>frame.find(s=>s.id===key)).filter(Boolean);table($('liveSampleTable'),['Time (ms)',t('signal'),'Value','Unit','Quality'],rows.map(s=>[s.timestampMs,s.id,s.quality==='valid'&&Number.isFinite(s.value)?s.value:'Unavailable',s.unit,s.quality]));$('liveTableStatus').textContent='Snapshot of '+rows.length+' retained samples for '+key+(referenceDisplay.paused()?'; frozen display snapshot.':'; refresh for new observations.');};
 function referenceIdentity(){return {version:1,workspaceId,projectId,sessionGeneration:generation,sessionId:crypto.randomUUID(),providerId:REFERENCE_DESCRIPTOR.id,mode:'synthetic'};}
 function readTriggerProfile(){
  const pre=Number($('triggerPre').value),post=Number($('triggerPost').value),threshold=Number($('triggerThreshold').value),signal=$('triggerSignal').value,operator=$('triggerOperator').value;
@@ -1015,7 +1151,7 @@ function filteredMeasurementCatalog(){
 }
 function renderMeasurementCatalog(){
  const rows=filteredMeasurementCatalog(),owner=recording;
- table($('measurementCatalogRows'),['Signal','Source','Clock domain','Unit','Type','Action'],rows.slice(0,500).map(d=>[d.localId,d.sourceId,d.clockDomain,d.unit,d.type,button('Inspect signal',()=>guard(()=>{
+ table($('measurementCatalogRows'),[t('signal'),'Source',t('clockDomain'),'Unit',t('type'),'Action'],rows.slice(0,500).map(d=>[d.localId,d.sourceId,d.clockDomain,d.unit,d.type,button('Inspect signal',()=>guard(()=>{
   if(recording!==owner||!recording.catalog.some(x=>signalKey(x)===signalKey(d)))throw Error('Recording changed; refresh catalog.');
   stopReplay();$('recordedSignal').value=signalKey(d);drawRecorded();
  }))]));
@@ -1067,7 +1203,7 @@ $('replayPlay').onclick=()=>guard(()=>{
 let eventReplay=null,eventRecording=null,campaign=null,campaignEpoch=0;
 function clearEventReplay(){eventReplay=null;eventRecording=null;opts('eventClock',[]);$('eventPosition').value='0';$('eventPosition').max='0';for(const id of ['eventFirst','eventPrevious','eventNext','eventLast','eventPosition'])$(id).disabled=true;$('eventRetention').textContent='No recording.';$('eventSignals').replaceChildren();$('eventRows').replaceChildren();}
 function installEventReplay(r){eventRecording=r;eventReplay=playback(r);opts('eventClock',[...new Set([...r.catalog.map(d=>d.clockDomain),...r.events.map(e=>e.timestamp.clockDomain)])].sort().map(d=>[d,d]));$('eventPosition').max=String(eventReplay.length);renderEventReplay();}
-function renderEventReplay(){if(!eventReplay||!$('eventClock').value)return;const pos=eventReplay.position,domain=$('eventClock').value;const now=eventReplay.clockTime(domain),v=eventReplay.inspect({clockDomain:domain,nowMs:now,eventLimit:256});$('eventPosition').value=String(pos);$('eventPosition').disabled=!eventReplay.length;$('eventFirst').disabled=$('eventPrevious').disabled=pos===0;$('eventNext').disabled=$('eventLast').disabled=pos===eventReplay.length;$('eventRetention').textContent=pos+' / '+v.length+' retained events consumed · evicted events: '+v.dropped+' · evicted signal samples: '+v.droppedSignals+' · '+domain+' · '+now+' ms';table($('eventSignals'),['Signal','Source','Value','Quality','Time (ms)','Sequence'],v.rows.map(x=>[x.definition.localId,x.definition.sourceId,x.quality==='valid'?x.value+' '+x.definition.unit:null,x.quality,x.timestamp?.timeMs,x.sequence]));table($('eventRows'),['Sequence','Time (ms)','Type','Observation'],v.events.slice(-256).map(e=>[e.sequence,e.timestamp.timeMs,e.type,json(e.payload)]));}
+function renderEventReplay(){if(!eventReplay||!$('eventClock').value)return;const pos=eventReplay.position,domain=$('eventClock').value;const now=eventReplay.clockTime(domain),v=eventReplay.inspect({clockDomain:domain,nowMs:now,eventLimit:256});$('eventPosition').value=String(pos);$('eventPosition').disabled=!eventReplay.length;$('eventFirst').disabled=$('eventPrevious').disabled=pos===0;$('eventNext').disabled=$('eventLast').disabled=pos===eventReplay.length;$('eventRetention').textContent=pos+' / '+v.length+' retained events consumed · evicted events: '+v.dropped+' · evicted signal samples: '+v.droppedSignals+' · '+domain+' · '+now+' ms';table($('eventSignals'),[t('signal'),'Source','Value','Quality','Time (ms)','Sequence'],v.rows.map(x=>[x.definition.localId,x.definition.sourceId,x.quality==='valid'?x.value+' '+x.definition.unit:null,x.quality,x.timestamp?.timeMs,x.sequence]));table($('eventRows'),['Sequence','Time (ms)',t('type'),'Observation'],v.events.slice(-256).map(e=>[e.sequence,e.timestamp.timeMs,e.type,json(e.payload)]));}
 function moveEvent(pos){if(!eventReplay)return;eventReplay.seek(pos);renderEventReplay();}
 $('eventClock').onchange=()=>guard(renderEventReplay);$('eventPosition').oninput=()=>guard(()=>moveEvent(Number($('eventPosition').value)));$('eventFirst').onclick=()=>guard(()=>moveEvent(0));$('eventPrevious').onclick=()=>guard(()=>moveEvent(eventReplay.position-1));$('eventNext').onclick=()=>guard(()=>moveEvent(eventReplay.position+1));$('eventLast').onclick=()=>guard(()=>moveEvent(eventReplay.length));
 function clearCampaign(){campaign=null;campaignEpoch++;$('campaignFrame').disabled=true;$('campaignNodes').replaceChildren();$('campaignEvidence').textContent='';$('campaignStatus').textContent='No campaign admitted.';}
@@ -1097,7 +1233,7 @@ function drawRecorded(){const key=$('recordedSignal').value;if(!recording||!key)
 // retained recording (multi-axis, oscilloscope, digital, numeric, gauge).
 function redrawMeasurementViews(){
  const host=$('measurementViews'),status=$('measurementViewStatus');
- if(!recording){host.replaceChildren();status.textContent='No recording loaded.';return;}
+ if(!recording){host.replaceChildren();status.textContent=t('noRecording');return;}
  const view=$('measurementView').value,primary=$('recordedSignal').value;
  const keys=[...$('measurementViewSignals').selectedOptions].map(o=>o.value);
  if(!keys.length&&primary)keys.push(primary);
@@ -1132,7 +1268,7 @@ function setupMeasurementViews(next){
 function clearMeasurementViews(){
  $('measurementViews').replaceChildren();
  const select=$('measurementViewSignals');select.replaceChildren();select.disabled=true;
- $('measurementViewApply').disabled=true;$('measurementViewStatus').textContent='No recording loaded.';
+ $('measurementViewApply').disabled=true;$('measurementViewStatus').textContent=t('noRecording');
 }
 function renderOverlay(s,a,b){if(!$('overlayPlot').offsetWidth)return;const key=$('overlaySignal').value;const clear=()=>{$('overlaySampleTable').replaceChildren();$('overlayPrev').disabled=$('overlayNext').disabled=true;$('overlaySampleStatus').textContent='No comparison samples.';overlaySampleKey='';};if(!key){$('overlaySummary').textContent='No comparison selected.';chart($('overlayPlot'),[]);clear();return;}const o=recordedSeries.get(recording,key);if(o.definition.clockDomain!==s.definition.clockDomain){$('overlaySummary').textContent='Different source clock domains — comparison refused.';chart($('overlayPlot'),[]);clear();return;}const prepared=o.plotWindow(windowRange),retained=prepared.retained,points=prepared.points;chart($('overlayPlot'),points,[a,b],windowRange,prepared);const pageKey=JSON.stringify([key,windowRange]);if(pageKey!==overlaySampleKey){overlaySampleKey=pageKey;overlaySamplePage=0;}overlaySamplePage=showSamplePage('overlaySampleTable','overlaySampleStatus','overlayPrev','overlayNext',retained,overlaySamplePage,o.definition);const p=prepared.plot();$('overlaySummary').textContent=o.definition.localId+' · '+o.definition.unit+' · '+o.definition.clockDomain+' · '+p.validCount+' valid samples; independent vertical scale.';}
 $('overlaySignal').onchange=()=>guard(drawRecorded);for(const d of $('overlayPlot').closest('details')?[ $('overlayPlot').closest('details') ]:[])d.addEventListener('toggle',()=>{if(d.open)guard(drawRecorded);});
@@ -1218,7 +1354,7 @@ function renderDiagnosticSession(){
  status.textContent='Session '+diagSession.state+' · kind '+diagSession.kind+' · '+diagSession.requestLog.length+' logged requests · SIMULATED, acceptance NOT RUN';
  const log=$('diagSessionLog');log.replaceChildren();
  const entries=diagSession.requestLog.slice(-25);
- if(entries.length)table(log,['Sequence','Service','Declared clock (ms)'],entries.map(e=>[String(e.request.sequence),e.request.service,String(e.request.timeMs)]));
+ if(entries.length)table(log,['Sequence',t('service'),'Declared clock (ms)'],entries.map(e=>[String(e.request.sequence),e.request.service,String(e.request.timeMs)]));
  else log.append(text('p','No requests logged yet.','hint'));
 }
 function diagnosticRequest(service,params){
@@ -1273,7 +1409,7 @@ function checkedWorkflow(){
 $('workflowRefresh').onclick=()=>guard(()=>{
  clearWorkflowReview();const data=workflowSnapshot();
  workflowReview={owner:projectId,generation,stamp:JSON.stringify(data),data};
- table($('workflowRows'),['Stage','Recorded state','Review detail','Workspace'],data.rows.map(r=>[r.stage,r.state,r.detail,button('Open',()=>{checkedWorkflow();navigate(r.page);})]));
+ table($('workflowRows'),['Stage','Recorded state','Review detail',t('menuWorkspace')],data.rows.map(r=>[r.stage,r.state,r.detail,button('Open',()=>{checkedWorkflow();navigate(r.page);})]));
  $('workflowNext').disabled=data.activeOperations||data.rows.every(r=>r.ready);
  $('workflowExport').disabled=false;
  $('workflowStatus').textContent=data.rows.filter(r=>r.ready).length+' / '+data.rows.length+' local readiness indicators present · '+(data.activeOperations?'active operation; next stage recommendation paused · ':'')+'not implementation coverage or qualification.';
@@ -1367,7 +1503,7 @@ $('diagnosticCompare').onclick=()=>guard(()=>{
  }
  const report={schema:'zarc.studio.diagnostic-record-comparison/1',scope:'SYNTHETIC_OFFLINE_RECORD_DIFFERENCES',left:left.datasetId,right:right.datasetId,summary:Object.fromEntries(['inventory','definitions','faults','freezeFrames','messages'].map(k=>[k,changes.filter(c=>c.section===k).length])),changes,limitations:'Record keys and message sequence positions only; no common clock, causal relationship or physical state inferred.',acceptance:'NOT RUN'};
  diagnosticComparison={left,right,entryId:entry.id,owner:projectId,report};
- table($('diagnosticCompareRows'),['Section','Record key','Difference','Open review','Comparison review'],changes.map(c=>[c.section,c.id,c.kind,JSON.stringify(c.before),JSON.stringify(c.after)]));
+ table($('diagnosticCompareRows'),[t('section'),'Record key','Difference','Open review','Comparison review'],changes.map(c=>[c.section,c.id,c.kind,JSON.stringify(c.before),JSON.stringify(c.after)]));
  $('diagnosticCompareStatus').textContent=changes.length+' different records · documentary comparison only · acceptance NOT RUN.';
  $('diagnosticCompareExport').disabled=false;
 });
@@ -1542,7 +1678,7 @@ $('workspaceSymbolIndex').onclick=()=>guard(()=>{
    })]);
   }
  }
- table($('workspaceSymbolRows'),['Symbol','Kind','Document','Line','Action'],rows.slice(0,500));
+ table($('workspaceSymbolRows'),[t('symbol'),t('kind'),'Document','Line','Action'],rows.slice(0,500));
  $('workspaceSymbolStatus').textContent=rows.length+' approximate declarations · first 500 displayed · no semantic resolution.';
 });
 function suggestSource(atCursor){
@@ -1600,7 +1736,7 @@ function renderTrace(){
  const status=$('traceStatus'),message=rows.length+' of '+trace.rows.length+' controlled rows · '+trace.traceStatus+' · upstream '+trace.upstreamApproval+' · evidence integrity not independently checked';if(status.textContent!==message)status.textContent=message;
  const range=$('tracePageStatus'),rangeMessage=window.count?'Rows '+(window.start+1)+'–'+window.end+' of '+window.count:'No matching controlled rows.';if(range.textContent!==rangeMessage)range.textContent=rangeMessage;$('tracePrevious').disabled=!window.hasPrevious;$('traceNext').disabled=!window.hasNext;$('tracePageControls').hidden=false;
  const focused=document.activeElement,focusId=$('traceRows').contains(focused)?focused.dataset.traceId:null;
- table($('traceRows'),['ID','Statement','Recorded state','Details'],window.rows.map(r=>{const inspect=button('Inspect',()=>{const d=document.createElement('dialog'),pre=text('pre',json(r)),close=button(t('close'),()=>d.close());const heading=text('h2',r.id);heading.id='traceDialogTitle';d.setAttribute('aria-labelledby',heading.id);d.lang='en';pre.tabIndex=0;pre.setAttribute('role','region');pre.setAttribute('aria-label','Complete controlled record '+r.id);close.lang=i18n.locale;const raw=document.createElement('details');raw.append(text('summary','Show raw record'),pre);d.append(heading,traceFieldList(r),raw,close);d.onclose=()=>{d.remove();const replacement=[...$('traceRows').querySelectorAll('[data-trace-id]')].find(b=>b.dataset.traceId===r.id);(replacement??$('traceFilter')).focus({preventScroll:true});};document.body.append(d);d.showModal();close.focus();});inspect.dataset.traceId=r.id;inspect.setAttribute('aria-label','Inspect '+r.id);return [r.id,r.statement,r.status,inspect];}));
+ table($('traceRows'),['ID',t('statement'),'Recorded state','Details'],window.rows.map(r=>{const inspect=button('Inspect',()=>{const d=document.createElement('dialog'),pre=text('pre',json(r)),close=button(t('close'),()=>d.close());const heading=text('h2',r.id);heading.id='traceDialogTitle';d.setAttribute('aria-labelledby',heading.id);d.lang='en';pre.tabIndex=0;pre.setAttribute('role','region');pre.setAttribute('aria-label','Complete controlled record '+r.id);close.lang=i18n.locale;const raw=document.createElement('details');raw.append(text('summary','Show raw record'),pre);d.append(heading,traceFieldList(r),raw,close);d.onclose=()=>{d.remove();const replacement=[...$('traceRows').querySelectorAll('[data-trace-id]')].find(b=>b.dataset.traceId===r.id);(replacement??$('traceFilter')).focus({preventScroll:true});};document.body.append(d);d.showModal();close.focus();});inspect.dataset.traceId=r.id;inspect.setAttribute('aria-label','Inspect '+r.id);return [r.id,r.statement,r.status,inspect];}));
  if(focusId){const replacement=[...$('traceRows').querySelectorAll('[data-trace-id]')].find(b=>b.dataset.traceId===focusId);(replacement??$('traceRows').firstElementChild??$('traceFilter')).focus({preventScroll:true});}
 }
 for(const [id,delta] of [['tracePrevious',-1],['traceNext',1]])$(id).onclick=()=>{tracePage+=delta;renderTrace();if($(id).disabled){const alternative=$(delta<0?'traceNext':'tracePrevious');(alternative.disabled?$('traceFilter'):alternative).focus({preventScroll:true});}};
@@ -1615,7 +1751,7 @@ const measurementTools=mountMeasurementTools($,{table,button,guard,download,onFi
 const engineering=mountEngineering($,{onSafetyChange:value=>{allocationSafetyReview=value;renderAllocationPreview();},snapshot:()=>project.snapshot(),projectIdentity:()=>projectId+':'+generation,configurationText:()=>serializeProject(project.snapshot()),draft:()=>draft.snapshot().draft,recording:()=>recording,segments:scenarioSegments,onFile,guard,download,table,notify,t,displayDate:(value,options)=>i18n.date(value,options)});
 function refreshViewpoints(){opts('savedView',viewpoints.map((v,i)=>[String(i),v.name]));$('saveView').disabled=!renderer;$('loadView').disabled=!renderer||!viewpoints.length;$('removeView').disabled=!viewpoints.length;}
 $('isolateSelected').onclick=()=>guard(()=>{if(!renderer||!selected)throw Error('Select an ECU and initialize the viewport');navigate('vehicle');$('vehicleView').value='isolated';renderer.setView('isolated');});$('inspectSelectedHardware').onclick=()=>navigate('hardware');
-function renderTwinOverlay(p){const rows=overlayRows(p,availability(p));additionalEcus=additionalEcus.filter(id=>p.ecus.some(e=>e.id===id));const root=$('multiEcu');const prior=[...root.options].map(o=>o.value);if(JSON.stringify(prior)!==JSON.stringify(p.ecus.map(e=>e.id)))root.replaceChildren(...p.ecus.map(e=>new Option(e.name+' · '+e.id,e.id)));for(const o of root.options)o.selected=additionalEcus.includes(o.value);renderer?.setSelection(additionalEcus);const mode=$('vehicleView').value;$('twinModeLegend').textContent=({power:'Declared power links only; no power-flow measurement.',allocation:'Declared budget ratio: green <50%, cyan 50–79%, amber 80–100%, red >100%, dark no positive budget. Selected anchors highlighted amber. Not CPU utilization.',services:'Configured service availability: green all, amber mixed, red none, dark no services or disabled. Selected anchors highlighted amber. Not deployment or runtime health.',network:'Configured links and illustrative flow animation; no measured traffic.',xray:'Illustrative transparent reference with configured engineering anchors.',solid:'Exterior reference geometry, not an OEM model.',wireframe:'Reference mesh edges; not certified CAD topology.',transparent:'Transparent illustrative geometry; no physical material calibration.',photorealistic:'Photorealistic candidate stack: real-time rasterizer approximation, not certified photoreal imagery.',exploded:'Illustrative exploded view, not assembly instructions.',isolated:'Configured selection only.'})[mode]??'';table($('twinOverlay'),['ECU','Enabled','Declared allocation','Services available / total','Power links'],rows.map(x=>[x.name,x.enabled?'Enabled':'Disabled',x.allocated+' / '+x.budget,x.available+' / '+x.services,x.powerLinks]));$('focusEcu').disabled=!renderer||!selected;}
+function renderTwinOverlay(p){const rows=overlayRows(p,availability(p));additionalEcus=additionalEcus.filter(id=>p.ecus.some(e=>e.id===id));const root=$('multiEcu');const prior=[...root.options].map(o=>o.value);if(JSON.stringify(prior)!==JSON.stringify(p.ecus.map(e=>e.id)))root.replaceChildren(...p.ecus.map(e=>new Option(e.name+' · '+e.id,e.id)));for(const o of root.options)o.selected=additionalEcus.includes(o.value);renderer?.setSelection(additionalEcus);const mode=$('vehicleView').value;$('twinModeLegend').textContent=({power:'Declared power links only; no power-flow measurement.',allocation:'Declared budget ratio: green <50%, cyan 50–79%, amber 80–100%, red >100%, dark no positive budget. Selected anchors highlighted amber. Not CPU utilization.',services:'Configured service availability: green all, amber mixed, red none, dark no services or disabled. Selected anchors highlighted amber. Not deployment or runtime health.',network:'Configured links and illustrative flow animation; no measured traffic.',xray:'Illustrative transparent reference with configured engineering anchors.',solid:'Exterior reference geometry, not an OEM model.',wireframe:'Reference mesh edges; not certified CAD topology.',transparent:'Transparent illustrative geometry; no physical material calibration.',photorealistic:'Photorealistic candidate stack: real-time rasterizer approximation, not certified photoreal imagery.',exploded:'Illustrative exploded view, not assembly instructions.',isolated:'Configured selection only.'})[mode]??'';table($('twinOverlay'),['ECU','Enabled',t('declaredAllocation'),'Services available / total','Power links'],rows.map(x=>[x.name,x.enabled?'Enabled':'Disabled',x.allocated+' / '+x.budget,x.available+' / '+x.services,x.powerLinks]));$('focusEcu').disabled=!renderer||!selected;}
 $('multiApply').onclick=()=>guard(()=>{additionalEcus=[...$('multiEcu').selectedOptions].map(o=>o.value);renderTwinOverlay(project.snapshot());});$('multiClear').onclick=()=>guard(()=>{additionalEcus=[];renderTwinOverlay(project.snapshot());});$('focusEcu').onclick=()=>guard(()=>renderer?.focusEcu(selected));
 function closeDetached(){if(detached){try{detached.win.close();}catch{}detached=null;}$('detachMonitor').textContent=t('detachMonitor');}
 function refreshDetached(force=false){if(!detached)return;const now=performance.now();if(!force&&now-detachedLast<250)return;detachedLast=now;try{if(detached.win.closed){detached=null;$('detachMonitor').textContent=t('detachMonitor');return;}const p=project.snapshot();const d=detached.win.document;d.documentElement.lang=i18n.locale;d.documentElement.dir=i18n.direction;d.title='ZARC Studio — '+t('observationMonitor');detached.title.textContent=p.name+' / '+t('observationMonitor');detached.hint.textContent=t('monitorReadOnly');detached.close.textContent=t('returnMain');const shown=displayedReference().observation;detached.source.textContent=t('monitorSource',{time:displayUnit(shown.clock.elapsedMs,'millisecond'),state:engine.status});detached.hold.setAttribute('aria-pressed',String(referenceDisplay.paused()));detached.hold.textContent=t('a11yFreezeReference');const displayMessage=referenceDisplay.paused()?t('a11yReferenceFrozen',{time:displayNumber(shown.clock.elapsedMs)}):t('a11yReferenceLive');if(detached.displayStatus.textContent!==displayMessage)detached.displayStatus.textContent=displayMessage;detached.body.replaceChildren(...shown.model.projectSamples.map(s=>{const row=detached.win.document.createElement('p');row.textContent=s.id+' — '+(s.quality==='valid'?displayNumber(s.value)+' '+s.unit:s.quality);return row;}));}catch{detached=null;$('detachMonitor').textContent=t('detachMonitor');}}
@@ -1650,7 +1786,7 @@ $('assetTextClear').onclick=clearInspectedGeometry;$('assetTextDownload').onclic
 $('assetTextFile').onchange=()=>{const f=$('assetTextFile').files[0];$('assetTextFile').value='';if(!f)return;assetTextJob?.abort();const controller=new AbortController();assetTextJob=controller;const epoch=++assetTextEpoch,owner=projectId;guard(async()=>{inspectedGeometry=null;renderInspectedGeometry();$('assetTextStatus').textContent='Inspecting local geometry.';try{if(f.size>assetLimits.bytes)throw Error('Asset exceeds the admitted size limit');const bytes=new Uint8Array(await f.arrayBuffer());if(epoch!==assetTextEpoch||owner!==projectId)return;if(bytes.byteLength!==f.size)throw Error('Asset length changed');const {value:description,sha256,decodedSha256,compression,decodedBytes,execution:assetProcessing}=await processLocalAsset(bytes,{signal:controller.signal,describeOnly:true});if(epoch!==assetTextEpoch||owner!==projectId)return;inspectedGeometry={schema:'zarc-studio.inspected-geometry/1',file:f.name,sha256,decodedSha256,compression,decodedBytes,description,assetProcessing};w2ux?.registerAsset({kind:'inspected-geometry',name:f.name,provenance:{file:f.name,sha256,bytes:decodedBytes??null,classification:'INSPECTED_GEOMETRY',licenseVerified:false}});renderInspectedGeometry();$('assetTextStatus').textContent='Inspection complete: '+description.meshes.length+' mesh primitives; no visual model changed.';}catch(e){if(epoch===assetTextEpoch&&owner===projectId){$('assetTextStatus').textContent='Inspection failed: '+e.message;throw e;}}finally{if(assetTextJob===controller){assetTextJob=null;$('assetTextClear').disabled=!inspectedGeometry;}}});};
 let referenceTextInventory=null;
 function textGeometryInventory(){const kind=project.snapshot().kind;if(referenceTextInventory?.kind!==kind){const geometry=createVehicleGeometry(kind,{detail:'low'});referenceTextInventory={kind,rows:geometry.components.map(p=>({id:p.id,name:p.name,group:p.group,material:p.role,triangles:p.indices.length/3,referencePosition:p.transform.translation}))};}return referenceTextInventory.rows;}
-function refreshGeometryGroups(){const inventory=renderer?.geometryInventory()??textGeometryInventory();table($('geometryInventory'),['Reference component','Group','Material','Triangles'],inventory.map(x=>[x.name,x.group,x.material,x.triangles]));opts('geometryGroup',[['','All groups'],...(renderer?.groups()??[]).map(v=>[v,v])]);$('geometryGroup').value=renderer?.groupSelection()??'';$('geometryGroup').disabled=!renderer||renderer.groups().length===0;const selection=renderer?.componentSelection()??{id:'',isolated:false};opts('geometryComponent',[['','All components'],...inventory.map(p=>[p.id,p.name])]);$('geometryComponent').value=selection.id;$('geometryComponent').disabled=!renderer||!inventory.length;$('isolateComponent').checked=selection.isolated;$('isolateComponent').disabled=!selection.id;}
+function refreshGeometryGroups(){const inventory=renderer?.geometryInventory()??textGeometryInventory();table($('geometryInventory'),[t('referenceComponent'),'Group','Material','Triangles'],inventory.map(x=>[x.name,x.group,x.material,x.triangles]));opts('geometryGroup',[['','All groups'],...(renderer?.groups()??[]).map(v=>[v,v])]);$('geometryGroup').value=renderer?.groupSelection()??'';$('geometryGroup').disabled=!renderer||renderer.groups().length===0;const selection=renderer?.componentSelection()??{id:'',isolated:false};opts('geometryComponent',[['','All components'],...inventory.map(p=>[p.id,p.name])]);$('geometryComponent').value=selection.id;$('geometryComponent').disabled=!renderer||!inventory.length;$('isolateComponent').checked=selection.isolated;$('isolateComponent').disabled=!selection.id;}
 function graphicsControls(){const hidden=$('vehicleViewport').hidden;$('cameraRead').disabled=$('cameraApply').disabled=!renderer;$('focusEcu').disabled=$('isolateSelected').disabled=!renderer||!selected;$('videoStart').disabled=hidden||!renderer||typeof MediaRecorder==='undefined'||typeof $('vehicleCanvas').captureStream!=='function'||!!video;$('videoStop').disabled=!video;$('videoResolution').disabled=!!video||!renderer;$('hdriFile').disabled=hdriBusy||!renderer;for(const id of ['projection','sectionAxis','sectionOffset','geometryGroup','studioLighting','environmentMode','walkthrough','ambientOcclusion','exposure','orbitCamera','captureImage','graphicsReport','probeWebGPU'])$(id).disabled=!renderer||hidden&&['orbitCamera','captureImage','walkthrough'].includes(id);$('fullVehicle').disabled=hidden;$('projection').disabled=!renderer||$('walkthrough').checked;refreshViewpoints();refreshGeometryGroups();}
 const cameraFields=['cameraAlpha','cameraBeta','cameraRadius','cameraX','cameraY','cameraZ'];
 function readCamera(){if(!renderer)throw Error('Renderer unavailable');const v=renderer.viewpoint();[v.alpha,v.beta,v.radius,...v.target].forEach((n,i)=>{$(cameraFields[i]).value=String(n);$(cameraFields[i]).removeAttribute('aria-invalid');});$('cameraStatus').textContent='Current camera values read.';return v;}
@@ -1765,7 +1901,7 @@ window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratc
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
-function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);decorateIcons();applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
+function refreshLanguage(){bindLocale(document,i18n);paintRenderState();referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);decorateIcons();applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
 let assistantMetadataUndo=null;
@@ -1798,7 +1934,7 @@ graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();a
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.
 const graphicsEnginePath='../node_modules/babylonjs/babylon.js',graphicsInstallCommand='npm ci --ignore-scripts';
 function graphicsEngineMessage(path){return 'The admitted 3D engine is not installed, so the digital twin cannot render. '+path+' could not be fetched, and a clean checkout does not carry it: it comes from the single declared dependency. Run `'+graphicsInstallCommand+'` in the repository root (README, "Run the new ZARC Studio") and reload. This is a missing dependency, not a degraded graphics mode. The explorer, inspector and every other engineering workspace remain available.';}
-function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;$('renderState').textContent=error.engineMissing?'3D unavailable · '+graphicsInstallCommand:'3D unavailable';}
+function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;rendererStatus=null;graphicsUnavailable=true;$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;}
 function loadBabylon(){
  if(globalThis.BABYLON)return Promise.resolve();
  return new Promise((resolve,reject)=>{
@@ -1810,15 +1946,41 @@ function loadBabylon(){
   document.head.append(script);
  });
 }
+/* S2-39 (PRD-258): the renderer callback wrote its telemetry record straight onto the page heading —
+   "WebGL2 · Idle · no GPU frames · 2 · software-minimum · authored reference geometry · low" — where
+   two fields are bare integers and three are internal tier identifiers that no label or tooltip in the
+   UI defines. #renderState now carries one human sentence built from catalog keys, with the quality
+   tier named by the tier label the catalog already ships; the raw record moves into the adjacent,
+   labelled disclosure so the engineering detail stays reachable without being the hero copy. */
+const RENDER_TIER_KEYS={'software-minimum':'qualitySoftware','standard-engineering':'qualityEngineering','ultra-photorealistic':'qualityUltra','offline-cinematic':'qualityCinematic'};
+let rendererStatus=null,graphicsUnavailable=false;
+function renderStatusLine(s=rendererStatus){
+ if(!s)return null;
+ const fps=Number.isFinite(s.fps)?i18n.number(Math.round(s.fps)):i18n.number(0);
+ const tier=Object.hasOwn(RENDER_TIER_KEYS,s.qualityTier)?t(RENDER_TIER_KEYS[s.qualityTier]):null;
+ return s.idle?t('renderStatusIdle'):t('renderStatusRunning',{fps})+(tier?' · '+tier:'');
+}
+function renderTelemetryLine(s=rendererStatus){
+ if(!s)return '';
+ return [s.backend,s.qualityTier,s.configuration,s.requestedAvailable?null:'fallback',s.asset??('authored reference geometry · '+(s.detail??'initializing'))].filter(Boolean).join(' · ');
+}
+function paintRenderState(){
+ if(graphicsUnavailable){$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;return;}
+ const line=renderStatusLine();if(line===null)return;$('renderState').textContent=line;$('renderTelemetry').textContent=renderTelemetryLine();$('renderDetails').hidden=false;}
+function reportRenderStatus(s){
+ if(!s)return;
+ rendererStatus=s;
+ paintRenderState();
+}
 function ensureGraphics(){
  if(appClosed||renderer||graphicsStartup||!visiblePage('vehicle')||$('vehicleViewport').hidden)return;
- $('renderState').textContent='Initializing renderer';performance.mark('studio-renderer-load-start');
+ graphicsUnavailable=false;rendererStatus=null;$('renderState').textContent=t('renderInitializing');$('renderDetails').hidden=true;performance.mark('studio-renderer-load-start');
  // Schedule after shell readiness; loading is local, never a remote CDN request.
  graphicsStartup=guard(async()=>{
   try{
    await loadBabylon();if(appClosed)return;
    const {makeRenderer}=await import('../lab/renderer.mjs');if(appClosed)return;
-   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{$('renderState').textContent=s.backend+' · '+(s.idle?'Idle · no GPU frames':s.fps+' FPS')+' · '+s.qualityTier+' · '+s.configuration+(s.requestedAvailable?'':' · fallback')+' · '+(s.asset??('authored reference geometry · '+(s.detail??'initializing')));$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id)),onScenePick:id=>guard(()=>sceneEditor.pickFromViewport(id)),onSceneTransform:(id,transform)=>guard(()=>sceneEditor.commitTransform(id,transform))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
+   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{reportRenderStatus(s);$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id)),onScenePick:id=>guard(()=>sceneEditor.pickFromViewport(id)),onSceneTransform:(id,transform)=>guard(()=>sceneEditor.commitTransform(id,transform))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');graphicsDegraded(e);$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }
@@ -1860,7 +2022,7 @@ cockpitBridge=mountCockpit({t,i18n,hooks:{
 // W2-CLOSURE interaction-quality surfaces: property search, multi-selection, asset
 // library, topology visualization, timeline scrub, mixed integration, tooltips, units.
 w2ux=mountW2UxCompletion($,{
- notify,pick,table,
+ notify,pick,table,t,
  snapshot:()=>project.snapshot(),
  getEngine:()=>engine,
  input,accept,
@@ -1897,6 +2059,6 @@ if(window.zarcNativeDocument&&typeof window.zarcNativeDocument.take==='function'
  if(v.kind==='project'){parsed=parseProject(v.text);rows=[['New project',parsed.name,parsed.kind,parsed.architecture]];}else{const draftWorkspace=createProjectWorkspace();draftWorkspace.restore(v.text);if(!draftWorkspace.active())throw Error('Imported workspace has no active project');rows=draftWorkspace.list().map(p=>[p.index===draftWorkspace.selected()?'Active':'Retained',p.name,p.kind,p.architecture]);}
  nativeDocumentCandidate={kind:v.kind,project:parsed,text:v.text,owner,generation:revision};
  $('nativeDocumentSummary').textContent=v.kind==='project'?'Open a separate configuration in the current window; existing projects are retained.':'Replace the window’s open configurations with '+rows.length+' reviewed project(s).';
- table($('nativeDocumentRows'),['Import state','Project name','Vehicle','Architecture'],rows);$('nativeDocumentRows').querySelector('table')?.setAttribute('lang','en');
+ table($('nativeDocumentRows'),['Import state',t('projectName'),t('vehicle'),t('architecture')],rows);$('nativeDocumentRows').querySelector('table')?.setAttribute('lang','en');
  nativeReview.showModal();$('nativeDocumentCancel').focus();
 });

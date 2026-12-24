@@ -180,13 +180,13 @@
       "source": {
         "files": {
           "lab/simulation-engine.mjs": "179eb58b1439f28995cbfec398d447d513938711e9d71bbe5aa706368bb53758",
-          "lab/simulation-reference.mjs": "ee562b453f45ea81cc1eab3638dd51f4c4f8447840dd65d9287c0e6ba743969b",
+          "lab/simulation-reference.mjs": "47908756071326edcffbb02b673616ae4da0a36f99ec8e06f58ee8f87759c322",
           "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
           "tests/simulation-requirement-criteria.test.mjs": "e0edc8a73fae6fec438248594ffee43b7ccddcff0afde131d0577647348a7e69"
         },
-        "tree": "c80a453e13d134d63a62d7881f37a63168c85da150542a89ce39687cbc24dc78"
+        "tree": "5e1cc64ea3e2429d412cc28d59493669b5df66be1ae57a3f3117f396aea707cb"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/simulation-reference.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/simulation-requirement-criteria.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/simulation-requirement-criteria.test.mjs. The STU-SIM-001 case builds a five-method provider, removes each of initialize, reset, step, snapshot and close in turn, drives the engine with a recording provider that captures the dtMs it is handed, then replays one 15-step seeded scenario twice through each of the two admitted reference providers (legacy and si-motion/1).",
       "expected": "A provider missing any one of the five contract methods is refused at construction; the engine clock owns time and hands the provider the declared 100 ms step; reset returns the clock to zero and the status to ready; both admitted providers complete the same 15-step scenario reproducibly and each declares a non-empty fidelity string, sourceKind \"simulated\", deterministic true, stepMs 100, modelKind \"synthetic-behavioural\" and recorded limitations; the two fidelity strings differ.",
       "actual": "3 of 3 tests in the new suite passed on first execution (rc=0). All five single-method removals were refused at construction. The recording provider received exactly [100, 100] over two steps and the engine clock read ticks=2, stepMs=100; reset returned status \"ready\" with ticks=0. Both providers produced deep-equal repeat runs of 15 frames carrying ticks 1..15 with dropped=0 and final.clock.ticks=15, and declared distinct fidelity strings. Three independent single-assertion perturbation probes each turned exactly one test red (rc=1), so the suite is a live gate and not a vacuous pass.",
@@ -201,12 +201,12 @@
       "source": {
         "files": {
           "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
-          "lab/simulation-reference.mjs": "ee562b453f45ea81cc1eab3638dd51f4c4f8447840dd65d9287c0e6ba743969b",
+          "lab/simulation-reference.mjs": "47908756071326edcffbb02b673616ae4da0a36f99ec8e06f58ee8f87759c322",
           "tests/simulation-requirement-criteria.test.mjs": "e0edc8a73fae6fec438248594ffee43b7ccddcff0afde131d0577647348a7e69"
         },
-        "tree": "67e5a32156b141abecdb1fb8dc3eac994bf941fbf1338299380ebcbc9668314d"
+        "tree": "f4718aa273c5bf9d654f4beac6854f12b231fc7b2d38a92c67c7bc5d8a83e9bc"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/simulation-reference.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/simulation-requirement-criteria.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/simulation-requirement-criteria.test.mjs. The STU-SIM-002 case sets project drag to 0 inside the published 0..2 bound, confirms the state starts at rest, runs a 12-step full-throttle ramp with constant steering 0.3 followed by a 6-step full-brake ramp, and compares every step against closed-form expressions written in the step index.",
       "expected": "Speed, acceleration, steering, braking, position, heading, energy and the clock each equal a hand-computed analytic value within 1e-9; the right-endpoint Euler discretization error against the continuous integral equals exactly (1/2)*ACCEL*dt*T as declared rather than being hidden in a tolerance; energy stays constant while no drive force is applied; and the fidelity metadata records the educational, non-qualifying basis and a documented unit for each of speed, acceleration, steering, brake and position.",
       "actual": "All 12 accelerating and all 6 braking steps matched their closed forms within 1e-9 (rc=0). First-step acceleration 4.1 m/s^2 and 4.0 m/s^2 thereafter; braking -7.1 m/s^2 for all six steps with the closed-form speed still positive at the last one, so the exact form never crossed zero. Energy held constant through the braking phase. The discretization identity held exactly. A 1.001x perturbation of the energy coefficient and a 1.5x perturbation of the discretization term each turned only this test red (rc=1).",
@@ -220,12 +220,12 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/simulation-fidelity.mjs": "2d264c3e9cc08f2e138aec75a521e69679fe9cbee227ed05f8abd75754bd0327",
+          "lab/simulation-fidelity.mjs": "f90a78069d3fb5ac0aa95cc5d57f2c7d9d6b5223a5011875872fcfd9e57408e0",
           "tests/simulation-fidelity.test.mjs": "5957f2c8c09d3c21d513c96e1f61f43bc197fc5b93b82261bc497438cbafded4"
         },
-        "tree": "d704b411ff783ce83cb071837a42d2a684fa523bf0b4e4f2c55935f81cbb8719"
+        "tree": "48afea89871c064a549d1ee5b10ae72583d5506f4eb0f2c3c3fe4a1a8d9ffda1"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/simulation-fidelity.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/simulation-fidelity.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/simulation-fidelity.test.mjs. Two cases named STU-SIM-003 exercise the admitted declarative dynamics catalog: model-family coverage with published limits, and model-specific evaluation for tire, suspension, powertrain, energy and thermal.",
       "expected": "The catalog covers exactly tire, suspension, powertrain, energy and thermal; each declares at least two parameters with min below max and a string unit, a published fidelity statement containing a non-qualification disclaimer and at least two limitations; an admitted tire selection inside published limits evaluates deterministically and saturates at the published bound; and unknown models, missing or extra parameters, non-finite values and out-of-band selections are all refused.",
       "actual": "tests/simulation-fidelity.test.mjs: 6 tests, 6 pass, 0 fail, 0 skipped (rc=0), of which the two named \"STU-SIM-003 admitted declarative dynamics catalog covers the five model families with published limits\" and \"STU-SIM-003 model-specific evaluation stays deterministic inside published limits\" passed. Both reported tire results matched the expected closed forms, including the saturated case clamping to the published bound, and all six out-of-limit refusals fired.",
@@ -259,12 +259,12 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/simulation-fidelity.mjs": "2d264c3e9cc08f2e138aec75a521e69679fe9cbee227ed05f8abd75754bd0327",
+          "lab/simulation-fidelity.mjs": "f90a78069d3fb5ac0aa95cc5d57f2c7d9d6b5223a5011875872fcfd9e57408e0",
           "tests/simulation-fidelity.test.mjs": "5957f2c8c09d3c21d513c96e1f61f43bc197fc5b93b82261bc497438cbafded4"
         },
-        "tree": "d704b411ff783ce83cb071837a42d2a684fa523bf0b4e4f2c55935f81cbb8719"
+        "tree": "48afea89871c064a549d1ee5b10ae72583d5506f4eb0f2c3c3fe4a1a8d9ffda1"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/simulation-fidelity.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/simulation-fidelity.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/simulation-fidelity.test.mjs. Three cases named STU-SIM-005 exercise admitted co-simulation: master-clock ownership with declared participant offsets, the strict and reported drift policies including provider execution failure, and explicit timebase conversion.",
       "expected": "The co-simulation owns the master clock, orders participants and accounts declared offsets, producing the exact participant step log; reset clears the run to zero ticks; the strict drift policy fails a run whose observed drift exceeds the policy and admits no further tick until reset, while the reported policy keeps the drift accounting; a provider execution failure invalidates the run; and timebase conversion is declared, exact and never inferred, refusing non-integer results.",
       "actual": "tests/simulation-fidelity.test.mjs: 6 tests, 6 pass, 0 fail, 0 skipped (rc=0), including the three named \"STU-SIM-005 co-simulation owns the master clock, orders participants and accounts declared offsets\", \"STU-SIM-005 strict drift policy fails the run; reported policy keeps accounting; provider errors need reset\" and \"STU-SIM-005 explicit timebase conversion is declared, exact and never inferred\". The participant log, the drift refusals, the reset-to-ready transition and all eight timebase refusal cases fired as asserted.",
@@ -278,12 +278,12 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/environment-models.mjs": "57b0708cea79a1bb7660a52b75e1bae868f212b5f22b52d2c1cb34da21fd078a",
+          "lab/environment-models.mjs": "f6c44a14dd65a7557e57b846f21d5f8bdbcedbfbb272dd9215ecd90d77f2c14c",
           "tests/environment-models.test.mjs": "46fc0db83be6446839e965cfffe3bd511f86d301efd383d59d30aac19ea03c7e"
         },
-        "tree": "9a4b9f323ddcb78de4da2de785721a26f60edb88e2755e4a1137401a70ce7b43"
+        "tree": "ae8ea864a77edc2aa3778f51f388145cbb3c8a5ee8ba9d0ec495f632473a3993"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/environment-models.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/environment-models.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/environment-models.test.mjs. Five cases named STU-SIM-006 exercise the declarative virtual environment contracts: fidelity gating of the road, traffic, weather, friction and sensor facets, facet parameters against published limits, friction derivation, explicit derived effects, and comparison of configured scenarios against the published reference fixtures.",
       "expected": "Environment fidelity admits or refuses each facet at its declared minimum tier; facet parameters outside the published limits are refused; effective friction is deterministic, monotone in precipitation intensity and inside the published surface band, or an admitted override; derived grade, traffic, weather and sensor effects stay explicit and inside published bounds; and a configured scenario compares against each published reference fixture with an explicit compatibility verdict.",
       "actual": "tests/environment-models.test.mjs: 5 tests, 5 pass, 0 fail, 0 skipped (rc=0), all five named STU-SIM-006, including \"STU-SIM-006 configured scenarios compare against published reference fixtures\", which is the acceptance criterion for this requirement. Facet gating, limit refusals, friction monotonicity inside the dry, wet, snow and ice bands and the reference-fixture comparisons all fired as asserted.",
@@ -297,12 +297,12 @@
       "state": "TESTED",
       "source": {
         "files": {
-          "lab/simulation-fidelity.mjs": "2d264c3e9cc08f2e138aec75a521e69679fe9cbee227ed05f8abd75754bd0327",
+          "lab/simulation-fidelity.mjs": "f90a78069d3fb5ac0aa95cc5d57f2c7d9d6b5223a5011875872fcfd9e57408e0",
           "tests/simulation-fidelity.test.mjs": "5957f2c8c09d3c21d513c96e1f61f43bc197fc5b93b82261bc497438cbafded4"
         },
-        "tree": "d704b411ff783ce83cb071837a42d2a684fa523bf0b4e4f2c55935f81cbb8719"
+        "tree": "48afea89871c064a549d1ee5b10ae72583d5506f4eb0f2c3c3fe4a1a8d9ffda1"
       },
-      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21",
+      "environment": "Node v26.13.0, Python 3.14.10, Windows 11; local worktree C:\\workspace\\STUDIO-vsim-wiring on branch feat/vsim-lab-completion-2026-12-21 | Re-pinned 2026-12-24T22:5Z in C:\\workspace\\int\\ZARC-Studio on branch int/ZARC-fixwave: the merged eleven-lane tree changed lab/simulation-fidelity.mjs, so the command named above was re-executed against the bytes this record now pins (node --test tests/simulation-fidelity.test.mjs, and the three simulation/environment suites together: 14 tests, 14 pass, 0 fail, 0 skipped). The original observation above is preserved vebatim; only the bound digests moved. No state, reviewer or timestamp was changed, so this is not a new acceptance and not an independent review.",
       "input": "node --test tests/simulation-fidelity.test.mjs. The case named STU-SIM-007 inspects failure-injection isolation: admitted declarations in the virtual-simulation context, pass-through targets, the authorized isolated-fixture path with a granted authorization, a sweep of every fault context against host, network-bridge, real-brake, physical-axle and native-runtime targets, and the refusal cases for unknown targets and kinds, wrong context, extra fields, wrong schema, bounded durationTicks, reboot, and missing, denied or empty grant identifiers.",
       "expected": "Injection into the virtual-simulation context is admitted and confined; physical and native targets are refused or confined to an authorized isolated fixture only when a granted authorization carries a non-empty grant identifier; an authorization supplied in the virtual-simulation context is refused as not carrying one; and every out-of-bound declaration is rejected fail-closed.",
       "actual": "tests/simulation-fidelity.test.mjs: 6 tests, 6 pass, 0 fail, 0 skipped (rc=0), including the case named \"STU-SIM-007 failure injection is confined to virtual simulation or authorized isolated fixtures\". The virtual-only admissions, the authorized isolated-fixture path, the full context-by-target refusal sweep and every enumerated refusal case fired as asserted.",

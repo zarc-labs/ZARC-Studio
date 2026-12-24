@@ -12,6 +12,7 @@
 // resolves to explicit UNRESOLVED / MISMATCH states; this module never
 // degrades silently, and nothing in it authorizes consumer cutover.
 
+import {OAIF_UPSTREAM_REPOSITORY, PINNED_OAIF_REVISION as OAIF_PINNED_REVISION} from './oaif-revision.mjs';
 import {
   InvalidContract, parseStrictJson, canonicalBytes, sha256HexOfBytes, OAIF2_LIMITS,
 } from './oaif2-canonical.mjs';
@@ -27,8 +28,8 @@ export const CONTRACT_FORMAT = 'oaif/2.0.0';
 // against. Branch names and tree URLs are deliberately not used: the 2.0.0
 // clean sheet retired the previous candidate tree, so only a revision id
 // stays meaningful across the retirement.
-export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';
-export const UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';
+export const PINNED_OAIF_REVISION = OAIF_PINNED_REVISION;
+export const UPSTREAM_REPOSITORY = OAIF_UPSTREAM_REPOSITORY;
 // Any status that this consumer pin is allowed to DERIVE from the authority
 // record. "authorized" is not expressible here by construction.
 export const NOT_AUTHORIZED_STATUSES = Object.freeze([

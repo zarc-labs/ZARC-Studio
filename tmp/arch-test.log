@@ -1,0 +1,50 @@
+✔ self-test rejects every mutation class (61.0884ms)
+✖ the manifest, the import graph and the publication agree with this repository (362.4268ms)
+✔ a concrete file a layer declares but the tree does not have is rejected (13136.8705ms)
+✔ a wildcard layer pattern with no file behind it is rejected (13028.5558ms)
+✔ a planned file that has appeared on disk is rejected (13358.145ms)
+✔ a relative import the source layer does not declare is rejected (13567.9801ms)
+✔ a file added to a covered tree without a layer is rejected (13314.7373ms)
+✔ a Node built-in imported outside the tooling layers is rejected (13703.6513ms)
+✔ a bare specifier admitted for another file is rejected here (13659.0023ms)
+✔ an import cycle is rejected (13667.9176ms)
+✔ a hand-edited publication is rejected as stale (13754.4075ms)
+✔ generating the publication from an invalid graph is refused (13770.9214ms)
+✔ ARC-002 reuse catalog classifies all production modules deterministically (1135.9857ms)
+✔ ARC-003 and ARC-004 review is reproducible and does not qualify a native platform (252.0034ms)
+✔ standards applicability registry covers the directive and refuses unsupported claims (523.9757ms)
+✔ the layering gate states its depth-1 scope and the modules it does not reach (81.9578ms)
+✔ the scope report is a live census and grows the moment a nested module appears (798.8303ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138237.6998
+
+✖ failing tests:
+
+test at tests\architecture.test.mjs:43:1
+✖ the manifest, the import graph and the publication agree with this repository (362.4268ms)
+  AssertionError [ERR_ASSERTION]: architecture check failed:
+    docs/architecture-boundaries.md is stale: run python tools/architecture.py --generate
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/workspace/int/ZARC-Studio/tests/architecture.test.mjs:45:9)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

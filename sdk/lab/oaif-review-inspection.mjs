@@ -14,6 +14,7 @@
 // (ad1c341323eaf854df4a1cf79b1de8c37c2505f1) and the frozen candidate
 // (932cdee7d47ff94adbf844ca27daca90bb932a30), measured 2026-12-19. Exported so a
 // presentation layer can state the epoch instead of leaving a reader to infer it.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const ENFORCED_TARGET=Object.freeze({
  repository:"zarc-labs/OAIF",
  commit:"0741c52b534628dc2db5bd291031c0db177e5a1f",
@@ -39,7 +40,7 @@ export const OAIF_2_0_0_DISPOSITION=Object.freeze({
 });
 
 export function inspectReviewRecord(report) {
- const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+ const obj = isStrictPlainObject;
  const keys=(x,fields)=>obj(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
  const require=ok=>{if(!ok)throw new TypeError("invalid OAIF review record");};
  const id=x=>typeof x==="string"&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x)&&!/\s/.test(x);

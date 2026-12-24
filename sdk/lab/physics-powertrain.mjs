@@ -26,6 +26,7 @@
    - SoH is a linear empirical fade model (cycle throughput + calendar hours);
      it is an estimate, never a measurement. */
 
+import {isPlainObject} from '../core/contracts.mjs';
 import { evaluateDynamics } from './simulation-fidelity.mjs';
 
 export const POWERTRAIN_TYPES = Object.freeze(['ev', 'ice', 'hybrid']);
@@ -95,7 +96,7 @@ export const DEFAULT_POWERTRAIN_CONFIG = Object.freeze({
 const fail = m => { throw new Error(m); };
 const finite = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && [Object.prototype, null].includes(Object.getPrototypeOf(x));
+const plain = isPlainObject;
 
 function validateConfig(config) {
   if (!plain(config)) fail('Powertrain config must be a plain object');

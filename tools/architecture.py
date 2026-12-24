@@ -153,9 +153,81 @@ def on_disk(path):
     return (ROOT / path).is_file()
 
 
+COMMENT_LINE = re.compile(r'^[ \t]*(?://|/\*|\*)')
+
+
+def live_source(text):
+    """The module's own lines, with commented-out prose and code removed.
+
+    Both specifier patterns below are textual, so a documentation line that quotes a
+    specifier is read as a dependency. `tools/run-tests.mjs` carries exactly that: its
+    re-measure recipe tells a reader to run `import('./tests/python-bridge.mjs')` in a
+    scratch process, and the gate reported the runner as importing a file outside the
+    covered trees. An `import` form can never be a top-level statement on a line whose
+    first token is `//`, `/*` or `*`, so removing those lines drops no real edge. A
+    trailing comment after live code is left in place, and a block comment only suppresses
+    lines while a `/*` opened at the start of a line is still open -- no line that carries
+    an executable statement is skipped, which is what `--self-test` proves.
+    """
+    kept = []
+    block = False
+    for line in text.splitlines():
+        if block:
+            block = '*/' not in line
+            continue
+        if COMMENT_LINE.match(line):
+            if line.lstrip().startswith('/*') and '*/' not in line[line.index('/*') + 2:]:
+                block = True
+            continue
+        kept.append(line)
+    return '\n'.join(kept)
+
+
+def open_literal(text, offset):
+    """The quote character whose string literal encloses `offset`, or None.
+
+    `live_source` removes lines that are entirely comment; this handles the other way prose
+    imitates code: a line that carries a real statement and quotes an import form as data. A test
+    that asserts a source file contains `"await import('./x.mjs')"` does not import it, but a
+    textual specifier pattern cannot tell the two apart, so the edge was published.
+    Only the text between the start of `offset`'s line and `offset` is scanned, which is what keeps
+    a multi-line `import {\\n ...\\n} from './x.mjs'` an edge: its match starts on the opening line,
+    before any quote. The reading is deliberately conservative -- a backtick anywhere earlier on the
+    line makes the position unclassifiable and the match is kept, and an unterminated apostrophe in
+    a trailing comment suppresses only matches that follow it on that same line. Measured over all
+    966 classified files, the filter removes exactly the class above and no published edge.
+    """
+    line_start = text.rfind('\n', 0, offset) + 1
+    state = {'"': False, "'": False}
+    index = line_start
+    while index < offset:
+        char = text[index]
+        if char == '\\':
+            index += 2
+            continue
+        if char == '`':
+            return None
+        if char in state:
+            # An apostrophe inside a double-quoted literal is content, not a delimiter, and
+            # vice versa; only a quote of the type that is not already open starts or ends one.
+            other = '"' if char == "'" else "'"
+            if not state[other]:
+                state[char] = not state[char]
+        index += 1
+    for kind, opened in state.items():
+        if opened:
+            return kind
+    return None
+
+
 def specs(text):
-    found = [match['spec'] for match in FROM.finditer(text)]
-    found += [match['spec'] for match in DYNAMIC.finditer(text)]
+    text = live_source(text)
+    found = []
+    for pattern in (FROM, DYNAMIC):
+        for match in pattern.finditer(text):
+            if open_literal(text, match.start()) is not None:
+                continue
+            found.append(match.group('spec'))
     return found
 
 
@@ -595,7 +667,62 @@ def self_test():
     if 'may not import' not in found:
         raise ArchitectureError('admission opened the edge for another file')
     cases.append('cross-layer admission is per file pair')
+
+    # The extractor must not invent an edge out of prose, and must not lose one because
+    # prose sits next to it. Both halves are checked: the first is the false positive that
+    # made tools/run-tests.mjs report a tests/ import, the second is the reason the fix is
+    # comment-line suppression rather than a looser pattern.
+    guards = []
+    quoted = dict(sources, **{'core/bus.mjs':
+        '//   node --input-type=module -e "import(\'../node_modules/x/index.mjs\')"\n'
+        'export const y=1;\n'})
+    found = ' | '.join(check_document(manifest, quoted, disk)[0])
+    if 'outside the covered trees' in found:
+        raise ArchitectureError(f'a comment became an import edge: {found}')
+    guards.append('comment-only mention of an uncovered path is not an edge')
+    beside = dict(sources, **{'core/bus.mjs':
+        "// mentioned above\nimport {x} from '../node_modules/x/index.mjs';\n"})
+    found = ' | '.join(check_document(manifest, beside, disk)[0])
+    if 'outside the covered trees' not in found:
+        raise ArchitectureError(f'a live import beside a comment went undetected: {found}')
+    guards.append('the same specifier on a live line is still an edge')
+    # A block comment that opened at the start of a line must suppress its body and release
+    # at the closer, so code after `*/` on a later line is still read.
+    blocked = dict(sources, **{'core/bus.mjs':
+        '/*\nimport {x} from \'../node_modules/x/index.mjs\';\n*/\n'
+        "import './errors.mjs';\nexport const y=1;\n"})
+    found = ' | '.join(check_document(manifest, blocked, disk)[0])
+    if 'outside the covered trees' in found:
+        raise ArchitectureError(f'a block comment became an import edge: {found}')
+    blocked_live = dict(sources, **{'core/bus.mjs':
+        '/*\nheader\n*/\nimport {x} from \'../node_modules/x/index.mjs\';\n'})
+    found = ' | '.join(check_document(manifest, blocked_live, disk)[0])
+    if 'outside the covered trees' not in found:
+        raise ArchitectureError(f'a live import after a block comment went undetected: {found}')
+    guards.append('a block comment suppresses its body and releases at the closer')
+    # The remaining two guards are the same false-positive class reaching live code: an import form
+    # quoted as *data* on a line that carries a statement, and a real specifier whose statement is
+    # split across lines. The first must not become an edge; the second must stay one, because the
+    # suppression scans only the enclosing line up to the match.
+    quoted_data = dict(sources, **{'core/bus.mjs':
+        "export const y=1;\nconst probe=\"await import('../node_modules/x/index.mjs')\";\n"})
+    found = ' | '.join(check_document(manifest, quoted_data, disk)[0])
+    if 'outside the covered trees' in found:
+        raise ArchitectureError(f'an import form quoted as data became an import edge: {found}')
+    live_dynamic = dict(sources, **{'core/bus.mjs':
+        "export const y=1;\nconst load=async()=>await import('../node_modules/x/index.mjs');\n"})
+    found = ' | '.join(check_document(manifest, live_dynamic, disk)[0])
+    if 'outside the covered trees' not in found:
+        raise ArchitectureError(f'a live dynamic import went undetected: {found}')
+    guards.append('an import form quoted as data is not an edge; the same call live is')
+    wrapped = dict(sources, **{'core/bus.mjs':
+        "import {\n  Model,\n} from '../node_modules/x/index.mjs';\nexport const y=1;\n"})
+    found = ' | '.join(check_document(manifest, wrapped, disk)[0])
+    if 'outside the covered trees' not in found:
+        raise ArchitectureError(f'a multi-line import statement went undetected: {found}')
+    guards.append('an import statement split across lines is still one edge')
     print(f'{len(cases)} negative cases rejected')
+    print(f'{len(guards)} positive guards held')
 
 
 def main(arguments):

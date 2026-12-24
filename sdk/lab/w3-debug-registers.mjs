@@ -7,10 +7,11 @@
  * 'simulated'. This is never a physical CPU register state and never claims
  * hardware qualification. Registers are read-only here; write paths are
  * refused by absence (fail closed). */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 
 export const REGISTER_SET = Object.freeze({
   name: 'virtual-core-32',

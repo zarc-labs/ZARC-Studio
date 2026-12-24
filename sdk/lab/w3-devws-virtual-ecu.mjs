@@ -9,11 +9,12 @@
  * that transport itself (real external integration belongs to the trusted
  * runtime bridge). Faults, diagnostics, budgets and resets are simulated
  * planning surfaces, never physical qualification. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
 const limit = m => expect(false, CODES.LIMIT_EXCEEDED, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const finite = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const safeInt = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 const shape = (v, keys, required = keys) =>

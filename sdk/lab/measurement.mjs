@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-import {createExecutionIdentity,createExecutionEvent,createExecutionCursor} from '../core/contracts.mjs';
+import {createExecutionIdentity,createExecutionEvent,createExecutionCursor,isStrictPlainObject} from '../core/contracts.mjs';
 import {importVendorCapture} from './vendor.mjs';
 import {REFERENCE_DESCRIPTOR,REFERENCE_METADATA} from './simulation-reference.mjs';
 import {validateMapParameter} from './calibration-maps.mjs';
@@ -12,7 +12,7 @@ export const MAX_EVENTS=10000;
 const MAX_SIGNALS=256, MAX_FILE=16000000;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const check=(ok,msg)=>{if(!ok)throw new TypeError(msg);};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const txt=(x,max=256)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
 const counter=x=>Number.isSafeInteger(x)&&x>=0;

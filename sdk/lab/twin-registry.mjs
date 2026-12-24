@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Portable operator-maintained cross-dataset identity registry.
 // Identity association is explicit and never evidence of physical equivalence.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const REGISTRY_SCHEMA='studio.twin-asset-registry/1';
 export const MAX_REGISTRY_BYTES=2097152;
 const MAX_BINDINGS=10000;
@@ -9,7 +10,7 @@ const need=(ok,msg)=>{if(!ok)throw Error(msg);};
 const id=v=>typeof v==='string'&&v.length>0&&v.length<=512&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
 const word=(v,n)=>typeof v==='string'&&v.length>0&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
-const fields=(v,ks)=>v&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
+const fields=(v,ks)=>isStrictPlainObject(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
 const key=b=>JSON.stringify([b.datasetId,b.revision,b.nodeId]);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const size=s=>new TextEncoder().encode(s).length;

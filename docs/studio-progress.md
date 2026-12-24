@@ -18,6 +18,30 @@ different claims; blocked and not-applicable work is excluded from both.
 | Blocked | 9 |
 | Not applicable | 1 |
 
+## What each status count is backed by
+
+The three populations below are different questions, and the register answers
+them differently. A status is a recorded claim; a revision is an addressable
+commit; a recorded path is an `evidence` entry that resolves to a file in this
+checkout. Read the row label, not the status name, to know what is being claimed.
+
+| Population | Tasks | with a full 40-hex revision | with a recorded evidence entry on disk | with its planned artefact on disk |
+|---|---|---|---|---|
+| At `IMPLEMENTED` | 1111 | 908 | 0 (none permitted) | 1050 |
+| At `TESTED` | 82 | 14 | 79 | 10 |
+
+**Known inconsistency (recorded, not resolved).** A `TESTED` status is a stronger
+claim than `IMPLEMENTED`, yet it is the weaker-evidenced population in this register:
+most `TESTED` rows name no full commit revision, while the majority of `IMPLEMENTED`
+rows already have their planned artefact on disk. `IMPLEMENTED` carries no recorded
+evidence at all by rule — the validator refuses evidence on a status that claims
+nothing was executed — so the comparison is between a planned artefact that exists
+and a recorded result that is not pinned to a revision. `docs/governance.md` states
+this openly rather than presenting either column as readiness. The gap is not closed
+by re-labelling rows: it needs the actual revisions and evidence runs recorded by the
+people who performed them, and no agent may invent them. Until then, readiness figures
+quoted from this page name which of the three populations they use.
+
 ## By phase
 
 | Phase | Tasks | Implemented or better | Blocked | Not started |

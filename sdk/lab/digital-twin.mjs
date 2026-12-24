@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {parseDbcProfile} from './dbc-profile.mjs';
 import {compareCodePoints,sortedMemberNames} from '../core/canonical-order.mjs';
 // Versioned portable hierarchy. No provider authentication or runtime inference.
@@ -10,7 +11,7 @@ function createTwinAPI(){
  const fail=m=>{throw Error(m)},copy=v=>JSON.parse(JSON.stringify(v));
  const str=(v,max=256)=>typeof v==='string'&&v.length>0&&v.length<=max;
  const ident=v=>str(v,512)&&/^[A-Za-z0-9][A-Za-z0-9._:%/-]*$/.test(v);
- const object=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+ const object = isStrictPlainObject;
  const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':object(v)?'{'+sortedMemberNames(v).map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
  const byteLength=s=>{let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;if(n>MAX_BYTES)return n;}return n;};
  const keys=(v,allowed)=>object(v)&&Object.keys(v).every(k=>allowed.includes(k));

@@ -47,6 +47,11 @@ export const TEST_KINDS=Object.freeze([
  'graphical',
 ]);
 
+// The plain-object rule is the shared contract rule, not a local restatement: it is
+// imported here and re-exported below so existing consumers keep the same name and the
+// same semantics while one implementation stays in core/contracts.mjs.
+import {isPlainObject} from '../core/contracts.mjs';
+
 /* The basis of a claim a case or outcome carries. 'declared' is a plan that has
    not run; 'measured' is a result that was actually produced; 'simulated' is a
    modelled result that is not a physical measurement. Nothing here is a
@@ -56,11 +61,7 @@ export const BASES=Object.freeze(['declared','measured','simulated']);
 const ID_PATTERN=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
 const FORBIDDEN_KEYS=new Set(['__proto__','constructor','prototype']);
 
-export const isPlainObject=value=>{
- if(value===null||typeof value!=='object'||Array.isArray(value))return false;
- const prototype=Object.getPrototypeOf(value);
- return prototype===Object.prototype||prototype===null;
-};
+export {isPlainObject};
 
 const has=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 

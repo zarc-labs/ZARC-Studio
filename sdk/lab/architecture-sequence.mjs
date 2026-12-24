@@ -5,13 +5,13 @@
 // rows produced by eventTimeline (communication/simulation traces) or from
 // compareRuns rows. Projection only: no inferred network route, no execution
 // and no physical qualification is claimed.
-import {EXECUTION_EVENT_TYPES} from '../core/contracts.mjs';
+import {EXECUTION_EVENT_TYPES,isStrictPlainObject} from '../core/contracts.mjs';
 
 const SEQUENCE_SCHEMA='zarc-studio.sequence-diagram/1';
 const MAX_PARTICIPANTS=64,MAX_MESSAGES=4096;
 const OBSERVED_EVENT_SCHEMA='zarc-studio.observed-event/1';
 const ORDERED_KINDS=Object.freeze(['communication','task','service','runtime']);
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const order=(a,b)=>a<b?-1:a>b?1:0;
 const fail=message=>{throw new TypeError(message)};
 

@@ -1,0 +1,2 @@
+architecture check failed:
+  docs/architecture-boundaries.md is stale: run python tools/architecture.py --generate

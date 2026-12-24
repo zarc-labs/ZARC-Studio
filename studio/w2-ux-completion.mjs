@@ -330,6 +330,9 @@ export function mountW2UxCompletion($,hooks={}){
  const {
   notify=()=>{},guard=fn=>{try{return fn();}catch(e){notify(String(e?.message??e),'error');}},
   table=()=>{},pick=()=>{},snapshot=()=>({ecus:[],links:[]}),
+  /* t is injected by the shell (app.mjs passes the live catalog accessor); the identity default
+     keeps a bare mount readable rather than throwing. */
+  t=(key)=>key,
   getEngine=null,input=null,accept=null,settle=null,resetTrend=null,bumpGeneration=null,invalidateDisplay=null,
   busy=()=>false,
   onApplyOverlay=()=>{},onUnitsChanged=()=>{},
@@ -395,7 +398,7 @@ export function mountW2UxCompletion($,hooks={}){
    const digest=e.provenance?.sha256?String(e.provenance.sha256).slice(0,12)+'…':'—';
    return [e.name,e.kind,e.provenance?.license??'Not declared',digest,e.id];
   });
-  table($('w2AssetRows'),['Asset','Kind','Declared licence','SHA-256','Entry'],rows.map(r=>[r[0],r[1],r[2],r[3],r[4]]));
+  table($('w2AssetRows'),['Asset',t('kind'),'Declared licence','SHA-256','Entry'],rows.map(r=>[r[0],r[1],r[2],r[3],r[4]]));
   const details=$('w2AssetDetails');
   const selected=assetSelected?library.entry(assetSelected):null;
   if(selected)details.replaceChildren(Object.assign(document.createElement('p'),{textContent:'Selected entry '+selected.id+'. Provenance is user-declared and unverified; the library records assets handled in this session and makes no physical-accuracy claim (physicalAccuracy: NOT ASSERTED).'}),Object.assign(document.createElement('pre'),{textContent:JSON.stringify(selected,null,2)}));

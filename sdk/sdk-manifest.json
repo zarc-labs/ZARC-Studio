@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "ebbfd34f2a8071c48c30814665f947a9c2bfac72",
+  "revision": "a09d8c2d76866f27589db5c4e8dac21f3fe45e23",
   "generated": "2026-12-24",
-  "generatedFrom": "commit date of revision ebbfd34f2a8071c48c30814665f947a9c2bfac72; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision a09d8c2d76866f27589db5c4e8dac21f3fe45e23; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -167,6 +167,7 @@
         "errorResponse",
         "executionAvailability",
         "isPlainObject",
+        "isStrictPlainObject",
         "okResponse",
         "okResult",
         "projectReferenceHostFrames",
@@ -216,6 +217,13 @@
         "expect",
         "fail",
         "isStudioError"
+      ]
+    },
+    {
+      "path": "core/oaif-revision.mjs",
+      "exports": [
+        "OAIF_UPSTREAM_REPOSITORY",
+        "PINNED_OAIF_REVISION"
       ]
     },
     {
@@ -3021,11 +3029,11 @@
     },
     {
       "path": "core/assistant-model-admission.mjs",
-      "sha256": "95facb9cea9cc34d2fa29bac5b3700d15a96a90681af8bc56ad2baa70dd0ca0e"
+      "sha256": "4322596dddbbefbae5a025ae49f0e188e78343a8c596c83f24b283066b5a1a1f"
     },
     {
       "path": "core/assistant-policy.mjs",
-      "sha256": "08abe1a551a320b0935af0290becc935fc399e54020da133885ac27f386cb4f8"
+      "sha256": "0608267c9d8c0c89fc6439414ef4cdd284181ef978ab7af25abcd264570bd8cc"
     },
     {
       "path": "core/bus.mjs",
@@ -3041,7 +3049,7 @@
     },
     {
       "path": "core/contracts.mjs",
-      "sha256": "675eac4b846fb10df6a01a5ca343b67d57dc609b7b2dfab7c7a1e62abcb3efdc"
+      "sha256": "2d5bc94c3275315a08205df2807e0517f334b807b2e2826f2c52b8d6ab878e6b"
     },
     {
       "path": "core/desktop-layout.mjs",
@@ -3052,12 +3060,16 @@
       "sha256": "694e16d50cb63f30bd3582da6bf0cecae2e65cef478f4cea1062877964f3ac28"
     },
     {
+      "path": "core/oaif-revision.mjs",
+      "sha256": "8d4375caf03c17768477253c1866fd0d8dc22b0360d6814b3eac37b24d8b74dc"
+    },
+    {
       "path": "core/oaif2-canonical.mjs",
       "sha256": "d647cfc766608f2c99989b53a6e8cca5b44aa4ef023e4ae1d1e41486acb2d4c2"
     },
     {
       "path": "core/oaif2-pin.mjs",
-      "sha256": "603560bbef60628dda17367ec86c5d6e4c8193811dac8ab6b7050d78d58ad7c3"
+      "sha256": "a4a75bffa918e4352854e0ba1814f4ef34b086e3a2ef02739975f49f89efbf0b"
     },
     {
       "path": "core/oaif2-validate.mjs",
@@ -3069,19 +3081,19 @@
     },
     {
       "path": "core/oaif200-canonical.mjs",
-      "sha256": "ff2e07a390891af1407d0e004586f3a5ba100c8fc2fad962df7a2a0a7f6e72f1"
+      "sha256": "e98c0795130ea503ed524bb0b9bb8ac6253c48baeb395d86444b69ecbf2a5745"
     },
     {
       "path": "core/oaif200-model.mjs",
-      "sha256": "5ad7ffc4b15400f6f7c3fc561df2e9e3b21f3b59d3364652045d9a986a1fc3b6"
+      "sha256": "faadd28386345ebe5da661850bae80320ef18772189d57a241c37849c283b1b9"
     },
     {
       "path": "core/oaif200-pins.mjs",
-      "sha256": "22c81647d6f0ad5ea4f7a15d17789c00edbd7511e11a878f26138e3af02133ca"
+      "sha256": "8ef69f2b8a568bd950e609fcc2109f9359367988a5037b8b7de31a51a28ba2d7"
     },
     {
       "path": "core/oaif200-validate.mjs",
-      "sha256": "4f178a8a2edf949a0fe01604ce166512e20606b1e4aeb0a753271982dca3aa48"
+      "sha256": "593f73ce3ae19e4ae42e926e9688c5fc0177c4f863ebcde2fba40f8980418bca"
     },
     {
       "path": "core/oaif200-yaml.mjs",
@@ -3149,7 +3161,7 @@
     },
     {
       "path": "lab/architecture-control-flow.mjs",
-      "sha256": "6ab6e541c5c3f3dca6ff69d456d2aac2eff0966579c9b5d37ff1bb0c8b2fb68b"
+      "sha256": "dbc9c2fca7c4eea52cbee6b2e8fa64d71cfda56f6233718b3f494687535dcb9e"
     },
     {
       "path": "lab/architecture-model.mjs",
@@ -3157,7 +3169,7 @@
     },
     {
       "path": "lab/architecture-sequence.mjs",
-      "sha256": "c7deff6d88472bce4d88935801e9f1d09d3c96b7e8d735f582e8be3aa3cc1799"
+      "sha256": "9e04c2388102c59c08b23ef0578a540cf1137f5b0d4950a91b4cd732f0ab74d8"
     },
     {
       "path": "lab/architecture-topology.mjs",
@@ -3173,19 +3185,19 @@
     },
     {
       "path": "lab/calibration-datasets.mjs",
-      "sha256": "fe8ed028aaf2ade52e8af63213ea33bf336f02979ebfea10a011ffc3d9ce2e13"
+      "sha256": "52a97acf735febeaccaec8f84e839b1756d401562881c41ade991a5bc6963d89"
     },
     {
       "path": "lab/calibration-external.mjs",
-      "sha256": "b28bacc3581f5732933d5a36f07df83ebe421534e8480a1158efba3ed4d636d1"
+      "sha256": "f96605a7aa5d2a41df5feb717631df894caa6bc069822b2f36c3ea96596f873f"
     },
     {
       "path": "lab/calibration-maps.mjs",
-      "sha256": "7c76dbb39c4bb150817e5c0200562c06dcbc6566daf269faf3ad293cec1ad434"
+      "sha256": "ae00dc4d2f6d44065f48d54e601d1004b3e9368c9de318846fa01b34e8f92e76"
     },
     {
       "path": "lab/calibration-parameters.mjs",
-      "sha256": "1b80bd1f7a64d09aed44c0bd8ac441cc7695d0e39c70a061ae334ceab238f875"
+      "sha256": "80aedda12f8ef06f4745fb99d54b74e7ad1113cc511aedab166511f7afc2e906"
     },
     {
       "path": "lab/calibration-simulation.mjs",
@@ -3205,7 +3217,7 @@
     },
     {
       "path": "lab/comm-bus.mjs",
-      "sha256": "81eb4381b0a819846d7daa2be6b1fd8022d8f0fd521c0ad274e898493440f8a7"
+      "sha256": "b42d994a60ec250112ec965b0805baa22dd9bdff1c883452efd770041548aaef"
     },
     {
       "path": "lab/comm-can.mjs",
@@ -3293,7 +3305,7 @@
     },
     {
       "path": "lab/dbc-profile.mjs",
-      "sha256": "e32ba962aa18abc2a27486f9f700894c4729a3f2ea1b4caf8ba05c1d22d3df8c"
+      "sha256": "e9aedc8896de2c2637b9f2b4406b6c31d52d5406fc7014358a6ff57ae0fd634c"
     },
     {
       "path": "lab/de-environment-view.mjs",
@@ -3329,7 +3341,7 @@
     },
     {
       "path": "lab/digital-twin.mjs",
-      "sha256": "ec396f3521a9e07b87d23221da3cf56ece2e2c0823beb8c15e99ffc1b307e550"
+      "sha256": "0238f566545f8e382299c7d8d930127d6ba20ac6b076dab4496c95ee277446d4"
     },
     {
       "path": "lab/domain.mjs",
@@ -3345,7 +3357,7 @@
     },
     {
       "path": "lab/environment-models.mjs",
-      "sha256": "57b0708cea79a1bb7660a52b75e1bae868f212b5f22b52d2c1cb34da21fd078a"
+      "sha256": "f6c44a14dd65a7557e57b846f21d5f8bdbcedbfbb272dd9215ecd90d77f2c14c"
     },
     {
       "path": "lab/environment-random.mjs",
@@ -3381,35 +3393,35 @@
     },
     {
       "path": "lab/hw-board-registry.mjs",
-      "sha256": "b8ae5fd487e82fd6d20a3c72c9145074d198481ca5d5b1eb4c19fcac94da3197"
+      "sha256": "0da1307a459a06eaacef9b64caa660bbfc2089c142be54321f014b0afdcf16f5"
     },
     {
       "path": "lab/hw-device-discovery.mjs",
-      "sha256": "d7c037afdf88c7179cdd43bb4b05ff64d7a92c5f3c886b7a041318d79074c33c"
+      "sha256": "a30f0c99767e3fda566e1eb7c9cda67432475d1d1cefc34e05be22869e5f12e3"
     },
     {
       "path": "lab/hw-linux-vehicle-computer.mjs",
-      "sha256": "4fe72676ed89f7b01d2642c2a632383b4a374bc4bfba775f5e4f7717921b8064"
+      "sha256": "7538fb3da10cfb8b163c1b580c78417973e32b9e430fd9df9d4a35ba14b14c05"
     },
     {
       "path": "lab/hw-physical-authorization.mjs",
-      "sha256": "085c6af7dedc2484e9d2265a6fa40dd4e87d58023df818e2ce310b1096533c99"
+      "sha256": "b2f598dfacfe891a0a985950c5ea60b5f0b2cd6755fe33d2f68e113e0091937c"
     },
     {
       "path": "lab/hw-safe-state.mjs",
-      "sha256": "357c986d59cbeb582a29a5d80b037d553bf003b1d5ea4e95e4bb47ef814d8821"
+      "sha256": "1ccc6352c744465488e73af8a80b9cd2707dc29fcb52c252fd61c2c535841f3b"
     },
     {
       "path": "lab/hw-serial-console.mjs",
-      "sha256": "f7f04cc43b9405e79b2d169681f6e01f7fd9c6968ef3aba2941cd4463deb1591"
+      "sha256": "b8de92a973c8c04c1796af6ea891da6112ba382b7cb9b2a6ea4dd5e214c17a3f"
     },
     {
       "path": "lab/hw-target-adapters.mjs",
-      "sha256": "1941dc86a4c34a5e3fe85d00c420fc7a171923eb77aaaa8290caad4d98907d7e"
+      "sha256": "e51faddd1904db23959ecd7dada152dcb8d0b68a0bb4cd32462b3236c14828e8"
     },
     {
       "path": "lab/hw-target-recovery.mjs",
-      "sha256": "39a9465ec847f3d0485a0d53212cf49d53aa02c7848c0ab7f923b4f6b470b5ca"
+      "sha256": "2bdf6971339d3c4ef12c6d97acc404e6736f3adddc21d3e1d5596b4198593efb"
     },
     {
       "path": "lab/interaction-budget.mjs",
@@ -3437,7 +3449,7 @@
     },
     {
       "path": "lab/measurement.mjs",
-      "sha256": "161ae225906e9cfe20b9ad8776acbcfab26be7459f37881a0cd7c9e83bc16ffb"
+      "sha256": "4289d9da95218b10d1c22ec6ce34be437b71ea2aab8d46ec059ae357bf66eb33"
     },
     {
       "path": "lab/native-twin-observations.mjs",
@@ -3445,11 +3457,11 @@
     },
     {
       "path": "lab/network-observations.mjs",
-      "sha256": "368fd6ee087745f4e0f7d8e4f8fa9fc30182dc2f13b118b2409016bd43b91c0d"
+      "sha256": "2cc676d0672881909e11c314410f90da5fa6d133f6bbb3e459aa235225d202a1"
     },
     {
       "path": "lab/oaif-review-inspection.mjs",
-      "sha256": "e32b58deb48cc8aa6131dff75e196e0bf76109ee2a244fade075e30ba68c1f08"
+      "sha256": "494bdd9b354ff6e52029fdc68bf2f699628685692e9abb8400a249a011e6f0a1"
     },
     {
       "path": "lab/physics-climate.mjs",
@@ -3461,7 +3473,7 @@
     },
     {
       "path": "lab/physics-powertrain.mjs",
-      "sha256": "363b5b6689294d6510259d2d0785db71f4cf895f97a3ff87166178ac7c654e44"
+      "sha256": "aa583ddccd79c1c32cdc0f3977e7ea2fd43291d3dc9a494a0136d4f6fa3f40dd"
     },
     {
       "path": "lab/physics-suspension.mjs",
@@ -3473,7 +3485,7 @@
     },
     {
       "path": "lab/physics-vehicle.mjs",
-      "sha256": "572dc024cf724ff5cfb49a00c6046a2bb4b4cc6d07b0dc31239d333e4d6a01b8"
+      "sha256": "adf9e491db512cde98f1bf6046a244ecc89a1f961e7575a69e0f5517e1fd17ab"
     },
     {
       "path": "lab/project.mjs",
@@ -3481,7 +3493,7 @@
     },
     {
       "path": "lab/release-record.mjs",
-      "sha256": "efb4963f6eba7353b1e2290809e7fd3e26cec0a8f929ae59a8ac7fd9d6d2c931"
+      "sha256": "7a0a3d9cec9613afb49b2eed91f6837949049a74091206abbddc38afd590f142"
     },
     {
       "path": "lab/render-config.mjs",
@@ -3501,31 +3513,31 @@
     },
     {
       "path": "lab/safety-case.mjs",
-      "sha256": "e18e358683f43cb872c6520ac996cdddbd15abbc22229964743f2bce0ab44310"
+      "sha256": "bb28292d4cdb5d2b6e3ee9e60018724716fac19252d033532d466055ac72bc14"
     },
     {
       "path": "lab/safety-dependent-failure.mjs",
-      "sha256": "2d2b162440ce6887b5f895bcbe044b45e909ca5488cf93b6f90e617eb6141356"
+      "sha256": "52fa34fe10a2ad7f57ed154d9c16af49dfda0635c366f576445efa56a624a423"
     },
     {
       "path": "lab/safety-fmea.mjs",
-      "sha256": "57cce2550964b41ea05d09960806e80bd08db0af09a2f17e8a1180ea9775dd78"
+      "sha256": "be16fe4cc42c770ef0f58ecbfc1f422be13669059c9d1c2df75343be19e25f31"
     },
     {
       "path": "lab/safety-fmeda.mjs",
-      "sha256": "a4ef0782cd68a1ff5ac150367e8accd185b83cabff5bc91204f86b291a06e77b"
+      "sha256": "06fa909749d61aa601092801a218ba61d8884608f0687e9a6b42010cf0ff05a3"
     },
     {
       "path": "lab/safety-mechanisms.mjs",
-      "sha256": "041efc3c9a76704ecfa5674788d823241fa72713e07a76cd27b7cbe1b6a0fd02"
+      "sha256": "49876a4de3c71c735399fc104918b891fc5324106e566a5176945ab93def76cd"
     },
     {
       "path": "lab/safety-metrics.mjs",
-      "sha256": "fdcd9b011360709fd35256e972799c9eefba7d248da0245e1ce6a1e516a6761c"
+      "sha256": "63e94de8281bba04b6433c5d5113530d3f129e4b67f1e59150f11fe44a378e87"
     },
     {
       "path": "lab/safety-project.mjs",
-      "sha256": "7116e0863f5c8bc2e89ee52f43f299c6a154b5633b1dbeaee746f6199be68966"
+      "sha256": "da4e4cc58d81a58b46914524eb895bbefe2b50996309ff0d30a77a9566985a81"
     },
     {
       "path": "lab/safety-reference-cases.mjs",
@@ -3533,7 +3545,7 @@
     },
     {
       "path": "lab/safety-sotif.mjs",
-      "sha256": "fbc0f75c30863c6ab5a7f30be937016e5db79efeb781df803a572eb484e08c62"
+      "sha256": "9fc8de8ac1da1ec2fc2fb05f958d8b2cbf7acff08c2fa029752b417aac136cf5"
     },
     {
       "path": "lab/scenario-batch.mjs",
@@ -3565,15 +3577,15 @@
     },
     {
       "path": "lab/sdv-bindings.mjs",
-      "sha256": "8dffde4630a77b378c2aed80b3e2c51782c0ec2684f568e72c2502b03d33a188"
+      "sha256": "6eab581eedf4209bbf45e72e982fcae4554f38a23477bda951b34495edb673a5"
     },
     {
       "path": "lab/security-events.mjs",
-      "sha256": "c1630117ec5fb76c455f579b667c3c10f087a29905525d376d7d122c125870c2"
+      "sha256": "72896bab4eceb62d29647e225785556e34aa03e734316e4f1e8a9e01ba935921"
     },
     {
       "path": "lab/security-store.mjs",
-      "sha256": "0464083bb76f45bbdda2565d727b4b6ef1a9f723fb3d6ecc2d36eca6bc398f60"
+      "sha256": "afddf63f0c0ac89d0020395a0f4ef7141fc1e8588045e5efc9589f61a42628ab"
     },
     {
       "path": "lab/sensor-models.mjs",
@@ -3593,7 +3605,7 @@
     },
     {
       "path": "lab/sensor-schema.mjs",
-      "sha256": "f28ec892ff713ce18c25093e105cc0acece577737d85ce75a008f12e48f441ca"
+      "sha256": "13c4dcd5af27fa895c1c1a1b0f345a39755016de0cd8c976bbae00aec8ac7c8b"
     },
     {
       "path": "lab/sensor-tracker.mjs",
@@ -3621,27 +3633,27 @@
     },
     {
       "path": "lab/simulation-fidelity.mjs",
-      "sha256": "2d264c3e9cc08f2e138aec75a521e69679fe9cbee227ed05f8abd75754bd0327"
+      "sha256": "f90a78069d3fb5ac0aa95cc5d57f2c7d9d6b5223a5011875872fcfd9e57408e0"
     },
     {
       "path": "lab/simulation-reference.mjs",
-      "sha256": "ee562b453f45ea81cc1eab3638dd51f4c4f8447840dd65d9287c0e6ba743969b"
+      "sha256": "47908756071326edcffbb02b673616ae4da0a36f99ec8e06f58ee8f87759c322"
     },
     {
       "path": "lab/simulation-sweep.mjs",
-      "sha256": "414901f69b56a7f8a6fce620b5238a4cf2c68414daf74e2e70147b5162c429bc"
+      "sha256": "6354457dc8cb0ee0bcfb6724614d80276a88b0d64ebf7b70b32265e5422d292e"
     },
     {
       "path": "lab/source-folding.mjs",
-      "sha256": "99f072b2331794555acaac6d7a61797034cb18ca3aca00be85f34b0bafb5784a"
+      "sha256": "aee9f013715d08d0e5b4abc92ee805fef157929a04b35ee9f731d5bc31a9b936"
     },
     {
       "path": "lab/source-history.mjs",
-      "sha256": "029a26ee267148da1817369326b7768bab6515586c9e22f141429eebb89549e7"
+      "sha256": "d2673d007b8ae74a573971d8f7f30d0f23085a862b8569d896deb9293b353cbf"
     },
     {
       "path": "lab/standards-inventory.mjs",
-      "sha256": "203145eebf56da36ae2c3a115aa5e84c6b81a86c4fa1e0db9e65268205bb083f"
+      "sha256": "1f5dd700e3c18eb7b5d8585cdfa0b4a04ed717415082670ed4cc804043e6a003"
     },
     {
       "path": "lab/systemview-interop.mjs",
@@ -3685,7 +3697,7 @@
     },
     {
       "path": "lab/twin-registry.mjs",
-      "sha256": "b518be2ce50eb1aacd062f4f4a60d7ed59a032ee2c448477037ae687bf2ed4c0"
+      "sha256": "0a268cfc6d7dccc54e65b2a43d5ed6c7e0f382dfbb1c51fa8413a5f8e9ffc570"
     },
     {
       "path": "lab/twin-vehicle-classes.mjs",
@@ -3709,7 +3721,7 @@
     },
     {
       "path": "lab/virtual-hardware.mjs",
-      "sha256": "0c8d03d8a723a3f72a75fc84c80769dbcbefa0a940fc6109299815f22e8e502e"
+      "sha256": "a27b2b2404047664b09d02ead92a253e163a5ff94bc8df93babda23b60a6d38b"
     },
     {
       "path": "lab/w2-perf-resources.mjs",
@@ -3749,39 +3761,39 @@
     },
     {
       "path": "lab/w3-debug-adapters.mjs",
-      "sha256": "2678f33433c94faa2230245b4acaf7da0eef404eb5963d9855d46c96e04d0a66"
+      "sha256": "7edec334ec0b522e58fc71307621d274727ddc0cc718d8a841f28c835e0cf5fe"
     },
     {
       "path": "lab/w3-debug-dap.mjs",
-      "sha256": "95014e8e230f0daa55c85fe78516ac818a2ea023da9464bd177de1b23f051e71"
+      "sha256": "094228891beeea1cc91a4ff1c74e24761e5d849aa580aaa17444da7ccb3f9234"
     },
     {
       "path": "lab/w3-debug-disassembly.mjs",
-      "sha256": "a7ead2a927e90d5035c676d5a1b8576cda4ae6a9819d355ca979a3d34e61f68a"
+      "sha256": "93e197c4d8b022ad26d9a526bf2763e5a4925156a925a3dbbb10a5027934638b"
     },
     {
       "path": "lab/w3-debug-memory.mjs",
-      "sha256": "3499fcc9143f39e3c3845b59f5fec34dbdd8bdda7a53264da8cc1e5f3aeacc16"
+      "sha256": "3e26de7bf4bf925b79155e64307da60d007a3abdc935047ca8f66cc4c32c8e35"
     },
     {
       "path": "lab/w3-debug-registers.mjs",
-      "sha256": "e337614a1dca503c0a5428ea2ef97266b1edbc454fa960be227493e1bed04d4a"
+      "sha256": "8055441e8343e5053a09d37a2d0195e082f2ac65202c91b5de07863328b82c64"
     },
     {
       "path": "lab/w3-debug-target-limits.mjs",
-      "sha256": "b07f367417484a1ed85f25cd9031dc5d0bf300c171b7706daa31ecc791a84ce1"
+      "sha256": "e61eeab8fea42cfabd425400ca1667278c1f91a6a92be27d0725434b19e0e571"
     },
     {
       "path": "lab/w3-devws-codegen.mjs",
-      "sha256": "0cc4254f8270827d2f0a98d8f1bc26f5cdf201fbb5a3ca5ee9c177438fc30cf2"
+      "sha256": "c5039c2765ef6916d2a74d209f3714dd257f3717be4071e0dba76d93792d6020"
     },
     {
       "path": "lab/w3-devws-virtual-ecu.mjs",
-      "sha256": "fabdc1fd6d785b2b1e952b3b0ad9478f876d94ad07149a5a0fe3935a536a357a"
+      "sha256": "454adcae018069abe7a0cf2213477743a3c9db1460fc688d17ec18b3781c15bc"
     },
     {
       "path": "lab/w3-devws-workspace.mjs",
-      "sha256": "0e9f35d808c23dff17ddfea489727d0c740b4b716b50128b64f4f5cefa7088a2"
+      "sha256": "b515c7a2ceab5a2d572c7ee2e7087df2ae603c3f8220487cd9e79dbce4ba546d"
     },
     {
       "path": "lab/w3-ee-architectures.mjs",
@@ -3817,7 +3829,7 @@
     },
     {
       "path": "lab/w3-sim-execution.mjs",
-      "sha256": "3af0956fecb4247e1629265d3ed2909577461f3bad4d4b1b68f0dfba4af09d0c"
+      "sha256": "dcbb2901e8fe2e6e9d6f321480c4beec6cb6a9ed48014a95db81b8a8fc732e8d"
     },
     {
       "path": "lab/w3-swa-model.mjs",
@@ -3829,7 +3841,7 @@
     },
     {
       "path": "lab/w3-test-model.mjs",
-      "sha256": "7927dba7673fdf738612920578eebf24e0ad3d3e63aeeab28d4262008db00c86"
+      "sha256": "9a8806f41051cc43b7779a16703d60dcd5f59025848d632b000abc6145a2d1a7"
     },
     {
       "path": "lab/w3-test-report.mjs",
@@ -3901,15 +3913,15 @@
     },
     {
       "path": "services/runtime-session-manager.mjs",
-      "sha256": "bc701101ec4a4aaf7072fb6dc7f8d5bcee08fb87c273ba87e1bb2ca8fa24584e"
+      "sha256": "7a98bb220f6be37121d418e6b3b894e84e7d78ca92fbf622d8f84f9cbbc47601"
     },
     {
       "path": "studio/i18n-catalogs.mjs",
-      "sha256": "a17b031688f3a7aae34616987745e13536cd3a1a53cb81eb342de939cdfc9bd1"
+      "sha256": "2ff047cc13a4e5392844239c84801d613cec7045afd66d21c99762a5cc990a18"
     },
     {
       "path": "studio/i18n.mjs",
-      "sha256": "70a0363a5190d02d7f7f156324f8a498df23d45165d74558376ba71806555c5e"
+      "sha256": "1353aef199ea60aed40c29479128d09e15545f91239aba38b784b1c890190411"
     }
   ],
   "bareSpecifiers": [

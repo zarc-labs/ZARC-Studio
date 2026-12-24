@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Protocol-neutral, offline observation adapter. No sockets or physical bus API.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {MeasurementSession, importMeasurementJSON, exportMeasurementJSON, exportMeasurementCSV, QUALITY} from './measurement.mjs';
 import {parseDbcProfile} from './dbc-profile.mjs';
 
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=96)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
 const domain=x=>text(x)&&/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(x);

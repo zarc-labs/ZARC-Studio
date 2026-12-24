@@ -10,6 +10,9 @@ a requirement: a task that claims TESTED must name requirements that are already
 TESTED, and ACCEPTED needs a named owner approval. The agent never signs acceptance.
 
 Progress: 1207 tasks; 1193 implemented or better; 82 tested or better; 9 blocked; 4 not started.
+Both progress counts name a recorded status only. Recorded evidence is a separate
+population and the two disagree: of the tasks at `TESTED`, 14 carry a full revision and 79 an evidence entry that resolves on disk, while `IMPLEMENTED` — which the rules forbid from claiming recorded evidence — has 1050 tasks whose planned artefact is already on disk. Readiness figures therefore name their population; see "What each status count is backed by" in `docs/studio-progress.md`.
+
 Blocked and not-applicable tasks are never counted as implemented features.
 
 Planning: 763 tasks name a controlled requirement, 444 argue a disposition for a dimension no requirement covers, 1207 carry a planned acceptance check and 1207 planned evidence artefacts. Planning is prospective:

@@ -22,7 +22,7 @@
 const KIND_DIMENSIONS={box:{width:1,height:1,depth:1},sphere:{diameter:1},cylinder:{diameter:1,height:1},torus:{diameter:1,thickness:.25}};
 const ALIGN_OPTIONS=[['minX','Align left faces (min X)'],['maxX','Align right faces (max X)'],['minY','Align bottoms (min Y)'],['maxY','Align tops (max Y)'],['minZ','Align front faces (min Z)'],['maxZ','Align back faces (max Z)'],['centerX','Center on X'],['centerY','Center on Y'],['centerZ','Center on Z']];
 
-export function mountSceneEditor({getProject,mutate,notify,getRenderer}){
+export function mountSceneEditor({getProject,mutate,notify,getRenderer,t}){
  const $=id=>document.getElementById(id);
  let selection=new Set(),clipboard=null,searchQuery='';
  const view={gizmoTool:'none',gizmoSpace:'world',snapStep:.5,snapGround:false,snapRotation:null,showBounds:false,showCollision:false};
@@ -76,7 +76,7 @@ export function mountSceneEditor({getProject,mutate,notify,getRenderer}){
   if(!(visibleLayers.get(entity.layerId)??true))markers.push('layer hidden');
   if(markers.length){const span=document.createElement('span');span.className='hint';span.textContent=' — '+markers.join(', ');row.append(span);}
   const focus=document.createElement('button');
-  focus.type='button';focus.textContent='Focus';focus.setAttribute('aria-label','Focus camera on '+entity.name);
+  focus.type='button';focus.textContent=t('focus');focus.setAttribute('aria-label','Focus camera on '+entity.name);
   focus.onclick=()=>{const renderer=getRenderer();if(!renderer?.focusSceneEntity)throw Error('Renderer unavailable');renderer.focusSceneEntity(entity.id);};
   row.append(focus);
   return row;

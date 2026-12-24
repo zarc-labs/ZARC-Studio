@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 501,
- "testCount": 3505,
+ "suiteCount": 508,
+ "testCount": 3619,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -153,8 +153,8 @@
   },
   {
    "file": "tests/architecture.test.mjs",
-   "bytes": 10340,
-   "sha256": "7b62c4ba1e0d4d6269d67ba416cf95649af5ffe4ac62540d0dabb264a39785ae",
+   "bytes": 14721,
+   "sha256": "9626e3304726f8e1ee51b6174b230b815bd2799e551c0d9ea2b993bede96870f",
    "titles": [
     "self-test rejects every mutation class",
     "the manifest, the import graph and the publication agree with this repository",
@@ -170,7 +170,9 @@
     "generating the publication from an invalid graph is refused",
     "ARC-002 reuse catalog classifies all production modules deterministically",
     "ARC-003 and ARC-004 review is reproducible and does not qualify a native platform",
-    "standards applicability registry covers the directive and refuses unsupported claims"
+    "standards applicability registry covers the directive and refuses unsupported claims",
+    "the layering gate states its depth-1 scope and the modules it does not reach",
+    "the scope report is a live census and grows the moment a nested module appears"
    ]
   },
   {
@@ -515,11 +517,13 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 16667,
-   "sha256": "3cef92884a7b09fb45789531d35e7fe5f1df999ec8b355f3d9e3e7ff2d5b3998",
+   "bytes": 23187,
+   "sha256": "712d11d342a628b2e41185b02a36f4b30daab63be2d86a40f705a1f2b5f7df43",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
+    "every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk",
+    "the admitted drift leg carries the committed-metadata freshness checks the release leg cannot",
     "every checkout step in every workflow drops the job credential",
     "the consolidated verdict admits the designed release skip and refuses every other gap"
    ]
@@ -818,8 +822,8 @@
   },
   {
    "file": "tests/contracts.test.mjs",
-   "bytes": 49582,
-   "sha256": "d6a2516bf49abd770feba7f502cad3c59f6e418ce25dab308c945cf184556d7b",
+   "bytes": 54620,
+   "sha256": "2b8dde7b9009ecf1b44474fc694523119222fa7939ccad2647beb23b23ca6a89",
    "titles": [
     "operation runner reports progress, completion and isolated subscriber failures",
     "operation cancellation is an adapter request until terminal confirmation",
@@ -856,7 +860,9 @@
     "execution cursor refuses stale, foreign, skipped and backwards events without consuming sequence",
     "published execution v1 fixture admits all four declared modes and deterministic event order",
     "sustained host resource counters preserve scope and reject physical claims",
-    "grant timing distinguishes logical hours from actual producer windows"
+    "grant timing distinguishes logical hours from actual producer windows",
+    "the strict and permissive plain-object rules differ only on a null prototype",
+    "no module that may import core/ restates the plain-object predicate"
    ]
   },
   {
@@ -954,8 +960,8 @@
   },
   {
    "file": "tests/de-assurance-graph.test.mjs",
-   "bytes": 7698,
-   "sha256": "df09a325b55b76eccf50624e2f0153a2852e5229d2e3d91ab6d5c449b88f129d",
+   "bytes": 10514,
+   "sha256": "81708d7c7f13f6de6ff3453f16ba3c132bf7c49c0840c572b397def0b19cb5e6",
    "titles": [
     "assurance graph builds from real register data",
     "assurance graph represents planned-but-unrecorded evidence",
@@ -963,7 +969,8 @@
     "perturbed status changes the weakest-branch answer",
     "guard: removing the PLANNED_NOT_RECORDED detection turns this test red",
     "weakest-branch query works for any node type",
-    "assurance-strength ordering is documented and consistent"
+    "assurance-strength ordering is documented and consistent",
+    "assurance graph states its test-corpus denominator and its unmapped backlog"
    ]
   },
   {
@@ -1541,11 +1548,15 @@
   },
   {
    "file": "tests/de-renderer-recovery.test.mjs",
-   "bytes": 3637,
-   "sha256": "e2ab8ed7667c814dfe0b62b5b4bd186f9cff6f9ac4b938c29968eb498b800fb5",
+   "bytes": 11206,
+   "sha256": "4efe21ebcf6fb023039a10e691a5e697796b405e637ee99439b4d6ebfedcad92",
    "titles": [
     "renderer failure detection and bounded recovery follow the declared state machine",
-    "renderer recovery exhausts into a loud fallback, never a silent drop"
+    "renderer recovery exhausts into a loud fallback, never a silent drop",
+    "context loss reaches the recovery recorder as context-lost and recovery returns to healthy",
+    "a canvas listener is enough, it prevents the default, and one loss stays one record",
+    "the wiring refuses to pretend it is attached to nothing",
+    "the demo shell handles the context loss its engine opts out of"
    ]
   },
   {
@@ -1994,15 +2005,16 @@
   },
   {
    "file": "tests/demo-runtime-interop.test.mjs",
-   "bytes": 5813,
-   "sha256": "34dcb5f17147c238a9a4909dd9aaaf5b8646120cb447bfcec225fc053b04ea58",
+   "bytes": 10763,
+   "sha256": "7f6e8f1810b30846a45afa603a4725da98162d4a2239933a0922dba854962936",
    "titles": [
     "the PYTHONPATH=src hazard is explicit and the ZARC root resolution is deterministic",
     "the mailbox peer fails closed without a ZARC root and with an absent checkout",
     "the MDF leg refuses without a studio root and never claims a written MDF",
     "the combined interop report is deterministic and honest on an unusable host surface",
     "the python probe reports a version or null without throwing",
-    "a real ZARC peer exchange is attempted when the checkout exists and stays honest either way"
+    "a real ZARC peer exchange is attempted when the checkout exists and stays honest either way",
+    "the absent-estate leg cannot report a pass: the gate keys on the bridge and escalates on demand"
    ]
   },
   {
@@ -2018,8 +2030,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 17908,
-   "sha256": "00a640b1454cef0722262d4e17d467cb477ee05d88715ac35233de735faeffbf",
+   "bytes": 20429,
+   "sha256": "2fdf86d06e1556fcaa2f54562d2daa5bfbcc75b685b95cb22b2084d8716ede82",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -2041,7 +2053,8 @@
     "a stale record that addresses no sensitive change in this run is unused, not a finding",
     "an unrelated stale record does not mask the missing record for a sensitive change",
     "a stale record that DOES address the changed sensitive path still refuses to authorize",
-    "a current owner record passes while an unrelated stale record is reported"
+    "a current owner record passes while an unrelated stale record is reported",
+    "CODEOWNERS reaches every tracked file and its owners are real org teams"
    ]
   },
   {
@@ -2057,14 +2070,35 @@
   },
   {
    "file": "tests/design-tokens.test.mjs",
-   "bytes": 7454,
-   "sha256": "5f97b31867d2a1febb259265898636e69e340066e7641edd753bf515d67d984e",
+   "bytes": 16258,
+   "sha256": "2e4ecd996a18b15f2ba4a03d8856bb446b945de2f8c7050e0a60b599a80372f6",
    "titles": [
     "the master token surface exists and is a tracked file",
     "the master surface holds exactly the pinned token inventory, name for name and value for value",
     "no token is declared inline outside the master surface (drift back into a stylesheet fails)",
     "index.html loads the token surface before the stylesheets that consume it",
-    "the trusted desktop host serves the token surface"
+    "the trusted desktop host serves the token surface",
+    "the type scale exists as tokens and holds no more than eight steps",
+    "every font-size in the Studio stylesheets consumes a --text-* token (an ad-hoc rem/pt/px literal fails here)",
+    "no tokenised font-size computes below the legibility floor at the default text scale",
+    "the synthetic-mode badge is styled as a surface and clears 12px",
+    "the --ux-* scale is the documented grid, not a grab-bag",
+    "raw px literals in padding/margin/gap/radius do not grow past the recorded ceiling"
+   ]
+  },
+  {
+   "file": "tests/desktop-candidate-preflight.test.mjs",
+   "bytes": 7401,
+   "sha256": "57e3c8583b87e7aa17d7f15ff9a06023d10c3af3a473a8218b1a58f0c1abc02c",
+   "titles": [
+    "the probe reports the recorded candidate posture from package.json, not from prose",
+    "the probe walks operator override, then node_modules, then PATH, and stops at the first hit",
+    "the refusal prints the blocker, the probe order, and the paths that do work",
+    "main exits 1 with the blocker when no runtime is present, and never spawns",
+    "main launches the shell with the repository root when a runtime is found, and passes arguments through",
+    "main reports a spawn failure and an unknown status instead of claiming success",
+    "--help explains the probe and does not launch anything",
+    "invoking the preflight from this checkout fails closed with the recorded blocker"
    ]
   },
   {
@@ -2085,21 +2119,23 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 3143,
-   "sha256": "7cbf390359eebdc2f0b3b8f926b5b207eeb256f5ee6dab4966b66bc1c4dfca2c",
+   "bytes": 6018,
+   "sha256": "ff8ffba794565c3b626bcabad4e149f481138cafda6ba49d4004309a938cbeb2",
    "titles": [
-    "every module in the browser import graph is on the workspace-server allowlist"
+    "every module in the browser import graph is on the workspace-server allowlist",
+    "every served module route is graph-reachable or carries its own recorded reason"
    ]
   },
   {
    "file": "tests/desktop-static-transfer.test.mjs",
-   "bytes": 10837,
-   "sha256": "ae5e9c65ace13624a519bd5eced26543c3acd0ffa6cd37944caec75c59c95f46",
+   "bytes": 13351,
+   "sha256": "7cb17e732f2cadc82ba80b3ab5b523e25580cc601a1159859932b7d0cab82c04",
    "titles": [
     "encoded static responses decompress to exactly the served file bytes",
     "a client with no Accept-Encoding still receives the identity bytes",
     "compression effort stays bounded so the first load does not regress",
     "static assets are revalidatable and a matching validator answers 304",
+    "the corpus manifest revalidates instead of retransferring, and the client keeps that path",
     "live state refuses to be cached: api and refusal surfaces stay no-store"
    ]
   },
@@ -2182,8 +2218,8 @@
   },
   {
    "file": "tests/diagnostic-odx.test.mjs",
-   "bytes": 488,
-   "sha256": "54cef451f1487506d7638998b6be7e3da512fff390f4cea1d6cd3bd34839e7de",
+   "bytes": 834,
+   "sha256": "2c3002574e68ce35e548e2e31391a407e527dc7d9650a09366661ac22c97a885",
    "titles": [
     "offline ODX/PDX metadata subset and negative fixtures"
    ]
@@ -2238,8 +2274,8 @@
   },
   {
    "file": "tests/digital-twin.test.mjs",
-   "bytes": 10772,
-   "sha256": "5a69276a801f614b566071f6f8911051342c7b175461046eb7b9f8ec39896df0",
+   "bytes": 14676,
+   "sha256": "a99875b26a2260b61f2072a63b5ae27c9c7ce781d7b56ddfaeface42e79706ec",
    "titles": [
     "reference path reaches task and signal; source classifications never assert runtime",
     "reject malformed hierarchy, duplicate identities and dangling or duplicate edges",
@@ -2252,7 +2288,8 @@
     "relationship graph is paginated, directed and includes containment and allocation",
     "DBC import preserves declared fields and never assigns physical hardware or measurements",
     "strict portable byte cap applies to generated datasets as well as input",
-    "large immutable hierarchy search and sibling windows preserve order and isolation"
+    "large immutable hierarchy search and sibling windows preserve order and isolation",
+    "the selected-component inspector shows labelled fields with the raw record collapsed"
    ]
   },
   {
@@ -2314,8 +2351,8 @@
   },
   {
    "file": "tests/e03-oaif-consumer.test.mjs",
-   "bytes": 31086,
-   "sha256": "dda3780a08b15e37a41762145f13fa7ca081b160e73764379e94de131c7f619a",
+   "bytes": 33728,
+   "sha256": "b2a914c23526c206fcce605b041f67825e36fda6b4e2d299a87a3c37f0f147fa",
    "titles": [
     "the consumption plan covers the six plan 7.3 areas over draft artifacts only",
     "a complete draft surface is consumed read-only with no admission claim",
@@ -2331,7 +2368,8 @@
     "a cache row whose bytes moved is reported as a digest mismatch, never consumed",
     "an absent pin is the named pre-main state and never degrades into coverage",
     "an unpinned run still names the pin state on every artifact it consumes",
-    "the compatibility service reports a named pin disposition and refuses an unresolved one"
+    "the compatibility service reports a named pin disposition and refuses an unresolved one",
+    "the OAIF revision has one home and it matches the pin records"
    ]
   },
   {
@@ -2360,8 +2398,8 @@
   },
   {
    "file": "tests/e2e/ui-features-e2e.test.mjs",
-   "bytes": 57898,
-   "sha256": "d528720cf3ea4fe9a19a2b6168c1950da8d792a5cbc817993697cdae8825c83d",
+   "bytes": 61487,
+   "sha256": "b687cd8f6a2c3bd729e31bd20f5a999eee579a9483fee16407e7599c6ff4b347",
    "titles": [
     "A1 the editor model mutates immutably and keeps a rejected mutation off the document",
     "A2 trigger, event and criterion edits cascade consistently through the model",
@@ -2391,13 +2429,14 @@
     "F4 bindLocale translates, labels and directions the mounted shell",
     "G1 declared ECU replacement validates the candidate and preserves topology",
     "G2 declared service allocation moves one service with full dependency review",
-    "H1 the shipped application graph mounts and serves every UI surface under test"
+    "H1 the shipped application graph mounts and serves every UI surface under test",
+    "H2 the top-bar search control exposes its shortcut as semantics, not as label text"
    ]
   },
   {
    "file": "tests/e2e/ux-stability-modern.test.mjs",
-   "bytes": 28046,
-   "sha256": "2143ad892d9b6344f2e6492e2087e7a0cbaa1def6fb3cb5eaa42c8282817403b",
+   "bytes": 36503,
+   "sha256": "71076426e598982698b94e719c5d9403105295214a9c43d8e6fdd6950868cf95",
    "titles": [
     "a double mount of the virtual simulation panel is byte-stable",
     "a double mount of a virtual window differs only by its session serial",
@@ -2412,7 +2451,10 @@
     "the busy indicator paints only once the announcement threshold crosses",
     "virtual window ranges stay bounded and deterministic under seeded randomness",
     "the stylesheet cascade is token-driven and correctly ordered",
-    "the CSS surface carries modern adaptivity and accessibility features"
+    "the CSS surface carries modern adaptivity and accessibility features",
+    "a pressed toggle and the current-page marker are distinct visual states",
+    "reduced motion is decided once and both mechanisms declare the same values",
+    "every progress bar renders on the token surface, determinate or not"
    ]
   },
   {
@@ -2837,10 +2879,13 @@
   },
   {
    "file": "tests/i18n-usage.test.mjs",
-   "bytes": 1340,
-   "sha256": "d44066226b61a7b49168e0e8be71083190b2eaf244081311e030a4b0857412d7",
+   "bytes": 9117,
+   "sha256": "2a6f019809aef93f7b3ecf4e4a0bd5d5ce146728d9f094932d2a0e26ebdba0e8",
    "titles": [
-    "every literal t(key) call site resolves in the English catalog"
+    "every literal t(key) call site resolves in the English catalog",
+    "no hardcoded visible string duplicates a value the catalog already owns (studio and ui sources)",
+    "no static markup string duplicates a value the catalog already owns (index.html)",
+    "unbound visible copy does not grow beyond the recorded debt (ratchet)"
    ]
   },
   {
@@ -3294,8 +3339,8 @@
   },
   {
    "file": "tests/native-shell-lifecycle.test.mjs",
-   "bytes": 13265,
-   "sha256": "e8f772993c82c7ff3239f2e53da30b9fed5ef0070cb4158871ce0f593349d275",
+   "bytes": 16103,
+   "sha256": "7c4b545dd71c43633fd1c06dbddb67550a142cd7151c59921f42cb2979059b03",
    "titles": [
     "owned-host shell grants combined workspace and dock authority to every window",
     "menu reflects host capability, page catalog and diagnostics opt-in",
@@ -3303,6 +3348,7 @@
     "will-quit closes admissions before host and store shutdown, then quits exactly once",
     "a rejected shutdown close is surfaced instead of swallowed",
     "host-free studio URL shell reports no combined authority and skips teardown",
+    "native window close keeps the unsaved-work veto and keeping editing resumes layout persistence",
     "refused launches quit the app without opening a shell"
    ]
   },
@@ -3405,10 +3451,17 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 18467,
-   "sha256": "27baeb00f409b7a5830dc8a92faeaf0ae01c027e97b05ba07bd38bce02a4a823",
+   "bytes": 59748,
+   "sha256": "c34589552671cd8d81e746a84ddc60d00451eb58ed0e4c87939c32642f3d6b7d",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
+    "the workspace rail button rules stay scoped away from the menu bar",
+    "the tab strip keeps a flex basis and declares scroll affordances",
+    "guard() failures reach a viewport-anchored feedback region",
+    "one canonical workspace term across heading, eyebrow and document title",
+    "the renderer status line is human copy with a labelled telemetry disclosure",
+    "generated data tables carry an accessible name and keyboard sort",
+    "the table sort labels exist in all thirteen locales",
     "new entrypoint and module assets are served by trusted host without old foundation renderer",
     "new shell browser journey: graph, simulation, recording, drafts and display preferences",
     "presentation calculations preserve declared provenance and bounded plot extrema",
@@ -3416,7 +3469,13 @@
     "layout exchange validates tab identity, panel ranges and strips unrelated data",
     "communication channel inventory does not merge independent clock domains",
     "declared twin overlay uses configured allocation and actual service availability",
-    "all role presets satisfy the actual Studio layout validator"
+    "all role presets satisfy the actual Studio layout validator",
+    "the shell puts main before the rails and gives every landmark region its own heading",
+    "every audited acronym in a button, label, heading or option has an expansion on that element",
+    "index.html keeps one page-level polite live region",
+    "the explorer rail heading declares its cross-workspace scope",
+    "the vehicle workspace puts the 3D viewport before its secondary actions",
+    "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index"
    ]
   },
   {
@@ -3450,8 +3509,8 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 39970,
-   "sha256": "94ce091766af166f692119686d5b0b1acd403a2b0ccb884f4a2aa4cc6e02bdfc",
+   "bytes": 42534,
+   "sha256": "1aebf16e23ecdffcb39b4bd947a9fe334a49a1a73a8b61203194332c3920d095",
    "titles": [
     "the extended plan covers seven 2.0.0 areas over vendored bytes only",
     "every planned artifact is a tracked file named by the candidate pin",
@@ -3468,7 +3527,8 @@
     "an empty or oversized artifact body is unavailable, never consumed",
     "Studio-side revision comparison is non-normative Studio logic",
     "this suite depends on no sibling checkout, no ambient root and no skip",
-    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired"
+    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired",
+    "both canonical generations agree byte for byte on this service real inputs"
    ]
   },
   {
@@ -3651,8 +3711,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 18602,
-   "sha256": "80eb062636a45903be5c49a104b70a8473423adde79e03df097db9693bb571b7",
+   "bytes": 21220,
+   "sha256": "1df1001ec6282e33f80890034e7600a1c9fdf8d9df148b2306008dcbb565d7e7",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3666,6 +3726,20 @@
     "the register references the cross-repo authority instead of duplicating it",
     "a live path that names an OAIF revision is never absorbed by a catch-all",
     "the explicitly adjudicated rows are the known set and their citations still hold"
+   ]
+  },
+  {
+   "file": "tests/oaif200-vocabulary-parity.test.mjs",
+   "bytes": 10256,
+   "sha256": "10e78825116421c64f301f9f7188fa2b4dfb274986260ce8656f9e19d99b1b8d",
+   "titles": [
+    "the five member kinds are the schema branches, in neither direction more nor less",
+    "the twelve named-type kinds are the schema branches, in neither direction more nor less",
+    "the primitives are derived from the schema except the one declared divergence",
+    "NUMERIC is exactly PRIMITIVES minus bool and unit, as the validator documents",
+    "the copied patterns equal the schema patterns after anchor normalisation",
+    "the stated length bounds are the schema maxLength values",
+    "the parity gate is live: it refuses a vocabulary the schema does not state"
    ]
   },
   {
@@ -4142,6 +4216,17 @@
    ]
   },
   {
+   "file": "tests/python-bridge.test.mjs",
+   "bytes": 4307,
+   "sha256": "87724fef34df190de056be229c28a378d8cfe2fcc446d7783320dc507dab0119",
+   "titles": [
+    "the runner honesty note states the bridging suites that actually execute Python",
+    "each named bridge probes its interpreter instead of throwing a raw ENOENT",
+    "requirePython fails closed with an actionable message and never a skip",
+    "interpreter resolution honours PYTHON then the platform convention"
+   ]
+  },
+  {
    "file": "tests/python-naming-exceptions.test.mjs",
    "bytes": 5313,
    "sha256": "034c589a854ea5450dac61b9a6e7af1c345c573b83611a7d23e467368aca78fe",
@@ -4238,8 +4323,8 @@
   },
   {
    "file": "tests/register-provenance.test.mjs",
-   "bytes": 399,
-   "sha256": "237e7e5627e5eb5e3b980b24e3d30e5cf6ef46844d88b4882d12143b8b5ce431",
+   "bytes": 792,
+   "sha256": "4ec499a40ac404f4c12897b118869043e04a9a89647d4590d292e8383ccae85d",
    "titles": [
     "criterion and record provenance validation on isolated fixtures"
    ]
@@ -4252,6 +4337,20 @@
     "signed manifest verifies, detects tampering and refuses the wrong key",
     "identical inputs reproduce the signed manifest byte for byte",
     "keygen, sign-artifact and verify-artifact CLI round trip, with tamper refusal"
+   ]
+  },
+  {
+   "file": "tests/release-publication-narrative.test.mjs",
+   "bytes": 13304,
+   "sha256": "20d98546d6b05562e3ff1da916f22704672867796d9586777e50539548a006bb",
+   "titles": [
+    "the register is internally consistent, self-limiting and names exactly one published release",
+    "every register run record states its measured job counts and never calls a skip green",
+    "the CHANGELOG records the published release with its date, tag object, commit and asset set",
+    "the published site names the live release, links it, and no longer denies publication",
+    "feature-status and the site agree with the register instead of with each other",
+    "no live document claims the release-distribution leg builds the distribution on push",
+    "the dated release basis carries a dated correction that names both counts and both runs"
    ]
   },
   {
@@ -4523,8 +4622,8 @@
   },
   {
    "file": "tests/runtime-session-manager.test.mjs",
-   "bytes": 14707,
-   "sha256": "b3b76853f69c5aedcd1493b0dafc415bf3be1622c2061b679135a1d8562c1ee1",
+   "bytes": 17539,
+   "sha256": "6cc09ee00b0bf8023f46ff66b2c2ce1eacf7b134e14372e5416e9528094c1449",
    "titles": [
     "the full discover-configure-deploy-start-observe-stop lifecycle runs over the fixture transport",
     "discovery registers only advertised providers and refuses interactive capabilities",
@@ -4537,7 +4636,8 @@
     "a FAILED or CANCELLED session never claims real interop even on a transport that declares it",
     "the deployment digest is the manager-computed configuration hash and cannot be overwritten by the transport",
     "cancellation interrupts a running loopback execute between frames",
-    "retained event ordinals stay absolute and unique once the bounded ring wraps"
+    "retained event ordinals stay absolute and unique once the bounded ring wraps",
+    "the hash-chained ledger refuses records whose visible fields are not own data"
    ]
   },
   {
@@ -5181,8 +5281,8 @@
   },
   {
    "file": "tests/stu-3d-003-gltf-import.test.mjs",
-   "bytes": 8468,
-   "sha256": "87ab3f0e7b26cefea6c39bb38d74917f304508ac123ba510116b509dd000503c",
+   "bytes": 9740,
+   "sha256": "40d80be2661d7005d2df97b9c3997c96fa88627e7a9ebd0a83222a3bb8edb4df",
    "titles": [
     "STU-3D-003: a valid admitted asset imports with units and component mappings",
     "STU-3D-003: declared source units are converted to metres, including anchors",
@@ -5231,6 +5331,60 @@
    ]
   },
   {
+   "file": "tests/studio-app-seams.test.mjs",
+   "bytes": 8195,
+   "sha256": "2b48089e3bd1e4aef748724bb2965e898c1b84da3f00afda41feab9425551987",
+   "titles": [
+    "the composition-root seams import in bare Node with no document present",
+    "studio/app.mjs keeps one home for each seam and imports it from the seam module",
+    "hasScratch is true only for a flag the running application actually observes",
+    "componentMatches filters the explorer inventory over the selected ECU services only",
+    "describeEcuImpact states declared availability loss and nothing more",
+    "describeAllocation renders the declared CPU plan without asserting enforcement",
+    "sameDock compares the retained binding identity and keeps its falsy operand"
+   ]
+  },
+  {
+   "file": "tests/studio-shell-ux.test.mjs",
+   "bytes": 22075,
+   "sha256": "36a0f145fadca6c1de5cfdec3a3f9fb41544f5206113a9b5c1ffba9fac012d91",
+   "titles": [
+    "the motion system carries deliberate duration and easing tokens",
+    "interactive, pressed, panel-collapse and dialog surfaces each transition on a token",
+    "the dialog fade lands inside the 120-160ms band the finding asked for",
+    "the reduced-motion kill-switch is untouched and still wins",
+    "the shell grid changes at an intermediate breakpoint as well as the two originals",
+    "the narrow-shell rules keep a floor on the workbench instead of clipping it",
+    "number inputs in the coordinate row cannot overflow their grid track at narrow widths",
+    "the cockpit notification badge owns a stacking context",
+    "the workspace rail reflows with the text scale instead of only growing taller",
+    "the palette dialog orders query, filter, results and Close last",
+    "the result list exposes one roving tab stop, not one per row",
+    "each palette row separates its title from its kind and groups by kind",
+    "the standing maturity disclaimer lives in the header, not in the transient notice",
+    "the topology status names the precondition and the real control that clears it",
+    "gated controls state their precondition instead of only greying out",
+    "the explainer wires title, aria-describedby and a visible chip, and cleans up when enabled",
+    "every stated requirement matches the expression that actually gates the control",
+    "PRD-359 the glyphs are authored in this repository, not fetched or packaged",
+    "PRD-359 every decorated kind renders at least one real stroke and stays decorative",
+    "PRD-359 an unknown kind returns null instead of an empty shape",
+    "PRD-359 decoration is prepended so every control keeps its text accessible name"
+   ]
+  },
+  {
+   "file": "tests/studio-theme-contrast.test.mjs",
+   "bytes": 5214,
+   "sha256": "4be4b357d941ee787d4a5f847f3cbb4b9ee6dab79caa8bac3e470a3927c23bb0",
+   "titles": [
+    "the contrast theme keeps --muted distinct from --text",
+    "every theme renders at least two distinct foreground levels",
+    "every contrast-theme foreground/background pair reaches 7:1 (WCAG 2.1 AAA)",
+    "the contrast danger colour is distinct from every neutral foreground",
+    "the dark, light and system themes keep text and muted AA-readable on their own surfaces"
+   ]
+  },
+  {
    "file": "tests/surface-honesty.test.mjs",
    "bytes": 9650,
    "sha256": "56c30287bbef1cc72717d6f8b742f9c7481ca1aad0972f4b4b26a8fa945bd98d",
@@ -5256,8 +5410,8 @@
   },
   {
    "file": "tests/tasks.test.mjs",
-   "bytes": 11601,
-   "sha256": "d6bd65fd0172a984989360821245b726b27afd4693e49ef4722dbc023f4b6e5c",
+   "bytes": 11641,
+   "sha256": "e746ee4dc4f311102c61c16adfe50849e9540661296ee847fee9389a307e16cc",
    "titles": [
     "task register validates its publications",
     "validator rejects fabricated, unplanned or unverified task states",
@@ -5305,8 +5459,8 @@
   },
   {
    "file": "tests/test-skip-disclosure.test.mjs",
-   "bytes": 14697,
-   "sha256": "0fac33d747a3f4b53b10662942ce6f9c7e021a15ec85e9f075c65bac5195362b",
+   "bytes": 15037,
+   "sha256": "3b475d896047d9bd9b9ce0af03b6567deb9e6d23f9d6b6eb5b1ad15391813c8f",
    "titles": [
     "the skip-disclosure register describes itself consistently",
     "every recorded skip site discloses a non-empty reason",
@@ -5437,12 +5591,13 @@
   },
   {
    "file": "tests/upstream-pin-consistency.test.mjs",
-   "bytes": 3946,
-   "sha256": "275f6f7d45d654e27237a0216bd5ce2bcdf5dc62ccaf1e86594cb14b0b47bf7b",
+   "bytes": 8123,
+   "sha256": "f0b42bdedf2ab5ed257c6cb89c87a87b6158cab7d31dc727145ba1f1e8e7905b",
    "titles": [
     "the baseline record is a full commit at an unversioned path",
     "every workflow ZARC-revision literal equals the baseline record",
-    "a stale binding is reported rather than passing vacuously"
+    "a stale binding is reported rather than passing vacuously",
+    "the upstream lag is a re-derivation and the record claims no currency"
    ]
   },
   {
@@ -6017,11 +6172,15 @@
   },
   {
    "file": "tests/w3-delivery-package.test.mjs",
-   "bytes": 11269,
-   "sha256": "59a2e34cdbe314cb8d57ed8546d012050351db90833d34d903dc500fd3b811c5",
+   "bytes": 15554,
+   "sha256": "8fbac286f15b9a72f4bc4b25ecc11d6262069fd5316f2470655636cd9bc70016",
    "titles": [
     "normalizeEntryPath converts Windows separators and refuses unsafe names",
     "crc32 matches the standard check value",
+    "buildZip deflates compressible entries and the archive is smaller than its content",
+    "an entry that cannot shrink falls back to store and still round-trips",
+    "readZip refuses a method it does not implement and a local header that lies",
+    "the manifest states the compression it used and verify cross-checks the archive length",
     "buildZip round-trips entries and never emits backslash names",
     "buildDistribution is deterministic for identical inputs",
     "a different revision changes the manifest and sums but not the file payload",
@@ -6038,14 +6197,18 @@
   },
   {
    "file": "tests/w3-delivery-platform-support.test.mjs",
-   "bytes": 4088,
-   "sha256": "5787e4e51478b8150480ed003d5d2dc2bad2853f80ef59074554bda459e36e25",
+   "bytes": 9334,
+   "sha256": "fa64a40bd47bae04d23e79630f5b21a357dcbafc5c22d6edd376b1c969327394",
    "titles": [
     "probeTarget maps hosts onto declared targets and refuses others",
     "a local probe verifies only the running target",
     "without any evidence every target stays pending",
     "CI evidence must name a real workflow hash and claim",
-    "the declaration never claims qualification and is deterministic"
+    "the declaration never claims qualification and is deterministic",
+    "the committed declaration recomputes against the workflows it cites",
+    "readWorkflowTriggers reads the two on: shapes this repository uses",
+    "verifyDeclaration refuses a stale digest and a trigger the workflow does not declare",
+    "the --check command is runnable as a CI leg and reports its own verdict"
    ]
   },
   {

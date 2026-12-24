@@ -34,6 +34,11 @@ test('self-test rejects every mutation class',()=>{
  const result=run(repo,'--self-test');
  assert.equal(result.status,0,result.stderr);
  assert.match(result.stdout,/^27 negative cases rejected$/m);
+ /* The extractor also has to refuse to invent an edge out of text that only quotes an import form.
+    Five positive guards back that -- comment lines, a live import beside a comment, block-comment
+    release, an import quoted as data, and a statement split across lines -- and the count is pinned
+    so a guard cannot be dropped while the negative half stays green. */
+ assert.match(result.stdout,/^5 positive guards held$/m);
 });
 
 test('the manifest, the import graph and the publication agree with this repository',()=>{

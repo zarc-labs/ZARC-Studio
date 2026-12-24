@@ -14,11 +14,12 @@
 //   lambda_detected   = sum(lambda_i * DC_i)
 //   lambda_residual   = sum(lambda_i * (1 - DC_i))
 //   coverage_fraction = lambda_detected / lambda_total, 0 when lambda_total = 0
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {validateSafetyFmea,createSafetyFmea,addFailureMode,LIMITATIONS as FMEA_LIMITATIONS} from './safety-fmea.mjs';
 const SCHEMA='zarc-studio.safety-fmeda/1';
 export const LIMITATIONS='Internal bounded FMEDA exercise on virtual data only. Not certification, not ISO 26262 conformance; coverage classes and formulas are an internal documented convention, not the standard metric definitions. Physical qualification is out of scope.';
 export const DC_CLASSES=Object.freeze({LOW:0.6,MEDIUM:0.9,HIGH:0.99});
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

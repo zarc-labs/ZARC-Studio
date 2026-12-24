@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2727,
-  "tracked_paths_total": 3004,
-  "rows_with_hits": 47,
+  "tracked_paths_swept": 2742,
+  "tracked_paths_total": 3019,
+  "rows_with_hits": 46,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,7 +111,7 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 28,
+  "MIGRATED_CANDIDATE": 27,
   "PRESERVE_AUTHORIZED_PATH": 2,
   "BLOCKED_PENDING_APPROVAL": 8,
   "HISTORICAL_IMMUTABLE": 9,
@@ -132,19 +132,19 @@
    }
   },
   {
-   "path": "core/oaif2-canonical.mjs",
+   "path": "core/oaif-revision.mjs",
    "revisions": [
     "932cdee7"
    ],
    "retired_roots": [],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
-    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
-    "basis": "rule"
+    "reason": "the single textual home of the pinned candidate revision, added by 23240210 after this register was cut: it exports OAIF_UPSTREAM_REPOSITORY and PINNED_OAIF_REVISION=932cdee7d47ff94adbf844ca27daca90bb932a30 and nothing that decides anything, names no retired root, is imported by a from-edge from 9 tracked non-test modules (core/oaif2-pin, services/oaif-deep-consumer, studio/oaif-consumer, tools/oaif-200-rule, tools/oaif-conformance-hook, tools/oaif-consumer-source, tools/oaif-model-map, tools/oaif200-pin, tools/xrepo-sdk-bindings), and tests/e03-oaif-consumer.test.mjs:573 is the single-home test whose :593 scan exempts this path by name",
+    "basis": "explicit adjudication"
    }
   },
   {
-   "path": "core/oaif2-pin.mjs",
+   "path": "core/oaif2-canonical.mjs",
    "revisions": [
     "932cdee7"
    ],
@@ -725,26 +725,13 @@
   {
    "path": "tools/oaif-model-map.mjs",
    "revisions": [
-    "69285762",
-    "932cdee7"
+    "69285762"
    ],
    "retired_roots": [],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
-    "reason": "live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=932cdee7... at line 40, and its header (line 34) states it projects onto \"the vendored 2.0.0 candidate\" tree 69285762. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked",
+    "reason": "live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=PINNED_OAIF_REVISION at line 42, the revision arriving by import from ../core/oaif-revision.mjs at line 16 rather than as its own literal, and its LAYOUT STATUS block (line 36) names the candidate tree 69285762 as the reference the plan was retargeted onto. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked",
     "basis": "explicit adjudication"
-   }
-  },
-  {
-   "path": "tools/oaif200-pin.mjs",
-   "revisions": [
-    "932cdee7"
-   ],
-   "retired_roots": [],
-   "disposition": {
-    "disposition": "MIGRATED_CANDIDATE",
-    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
-    "basis": "rule"
    }
   },
   {

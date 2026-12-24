@@ -13,13 +13,14 @@
    against independently authorized isolated test fixtures; an admitted
    decision is applyable to the confined engine step input under a re-asserted
    confinement guard that fails closed. Breach detection is out of scope. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {Clock} from '../core/clock.mjs';
 import {COMPONENTS,CONNECTIONS,FAULT_LIMITS} from './virtual-hardware.mjs';
 
 function createSimulationFidelity(){
  const cp=x=>JSON.parse(JSON.stringify(x));
  const fail=m=>{throw new Error(m)};
- const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+ const plain = isPlainObject;
  const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
  const finite=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)&&x>=lo&&x<=hi;
  const text=x=>typeof x==='string'&&x.length>0&&x.length<=96;

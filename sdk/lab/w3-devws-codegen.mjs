@@ -7,12 +7,13 @@
  * compilation, simulation or acceptance: those fields stay NOT RUN. Overwriting
  * manually maintained content is refused unless an explicit conflict resolution
  * is supplied (mission §34). */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
 const limit = m => expect(false, CODES.LIMIT_EXCEEDED, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const safeInt = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 const shape = (v, keys, required = keys) =>
   plain(v) && Object.keys(v).every(k => keys.includes(k)) && required.every(k => Object.hasOwn(v, k));

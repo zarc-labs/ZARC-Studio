@@ -94,7 +94,7 @@ const ADJUDICED={
  'docs/oaif-2-0-0-consumer-pin.json':{disposition:'MIGRATED_CANDIDATE',reason:'Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. core/oaif2-pin.mjs (relocated from oaif2/pin.mjs by PR #820 into the covered core layer) records it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority. The supersession of record-keeping is stated in docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by, NOT by editing docs/oaif-review-pin.json: that file is listed under pre_existing_audited in docs/governance/prog-c/C10-ownership.json, its sha256 02e6bb82 is pinned by four in-repo sites, and an intermediate revision of PR #810 added a superseded_by key to it that made the audit record and the authority file contradict each other. Reverted 2026-12-19, so this row names no admission and no authorized cutover'},
  /* These four were absorbed as HISTORICAL_IMMUTABLE by the old revision-only catch-all
     even though none of them is a dated capture; the citations are what the files say. */
- 'tools/oaif-model-map.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=932cdee7... at line 40, and its header (line 34) states it projects onto "the vendored 2.0.0 candidate" tree 69285762. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked'},
+ 'tools/oaif-model-map.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'live mapping tool that pins the candidate on purpose: export const PINNED_CANDIDATE_COMMIT=PINNED_OAIF_REVISION at line 42, the revision arriving by import from ../core/oaif-revision.mjs at line 16 rather than as its own literal, and its LAYOUT STATUS block (line 36) names the candidate tree 69285762 as the reference the plan was retargeted onto. It plans no retired path, which the register test pins separately, so it is neither historical nor blocked'},
  'tools/oaif-200-rule.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'implements the two OAIF 2.0.0 candidate rules the shared vector set exercises; its header declares the authority of the rule text as upstream zarc-labs/OAIF commit 932cdee7 / tree 69285762 and specification/core.md:26. Candidate-path code by both name and cited authority'},
  /* core/canonical-order.mjs was untracked when this register was cut (it entered the tree from PR
     #826, added by 15419343), so it was never classified. It is not covered by the isCandidate rule:
@@ -112,6 +112,28 @@ const ADJUDICED={
  'core/canonical-order.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'shared implementation of specification/core.md:26 for every Studio canonical serialiser that emits digest-bearing bytes; names 932cdee7 / tree 69285762 in its header authority block (lines 8-9) as recorded by docs/oaif-2.0.0-candidate-pin.json, reads no retired root, and is imported by a from-edge from 11 tracked non-test modules in lab/, runtime/, services/, studio/ and tools/'},
  'tests/oaif-model-map.test.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'tests the candidate path itself: line 67 asserts the candidate reference document records candidate_commit 932cdee7d47ff94adbf844ca27daca90bb932a30, so the revision appears as the value under test rather than as a stale pin'},
  'tests/zarc-oaif-200-format-tokens.test.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'the Studio consumer leg of the shared D-15 format-token fixture: CANDIDATE_COMMIT=932cdee7d47ff94adbf844ca27daca90bb932a30 at line 51 is the revision it copies the steward fixture from, and line 71 asserts the fixture authority tree 69285762bd0720a38ba51d8f2b89a501153d3cf2, so both revisions appear as the values under test rather than as stale pins. It reads no retired root; the coverage record it derives stays CANDIDATE_NOT_AUTHORIZED'},
+ /* core/oaif-revision.mjs entered the tree from 23240210 (PRD-351, "give the pinned OAIF revision one
+    textual home") in this fix wave, so it was unclassified when this register was cut. The
+    isCandidate prefix rule does not reach it: the module is named for what it holds rather than for
+    the revision, which is the same shape core/canonical-order.mjs records above, and widening that
+    rule to "any core/ module that cites a revision" would admit a future stale core pin -- the exact
+    case this fail-closed path exists to catch. Measured 2026-12-24 at this revision: it exports only
+    OAIF_UPSTREAM_REPOSITORY and PINNED_OAIF_REVISION (932cdee7d47ff94adbf844ca27daca90bb932a30, which
+    revisionSet() already carries as the frozen 2.0.0 candidate), names no retired root (its row reads
+    retired_roots: []), and is imported by a from-edge from 9 tracked non-test modules
+    (core/oaif2-pin, services/oaif-deep-consumer, studio/oaif-consumer, tools/oaif-200-rule,
+    tools/oaif-conformance-hook, tools/oaif-consumer-source, tools/oaif-model-map, tools/oaif200-pin,
+    tools/xrepo-sdk-bindings); tests/e03-oaif-consumer.test.mjs:573
+    reads both constants and :593 names the path explicitly inside its own scan, so the single home is
+    held from both directions. The same commit moved the literal out of core/oaif2-pin.mjs,
+    tools/oaif200-pin.mjs and tools/oaif-model-map.mjs, which is why this sweep now finds 46 rows where
+    the register cut found 47: the first two dropped off it entirely and the third now matches only the
+    candidate tree 69285762 it names in prose, so this module is the sole path that states the revision.
+    The reading therefore matches tools/oaif-model-map.mjs: live code that
+    pins the candidate on purpose, not a stale pin to retire. Adjudicating it claims no admission --
+    authority stays with zarc-labs/ZARC docs/governance/oaif-2-0-0-candidate-pin.json, the module
+    carries no status, verdict or reviewer, and cutover remains unauthorized. */
+ 'core/oaif-revision.mjs':{disposition:'MIGRATED_CANDIDATE',reason:'the single textual home of the pinned candidate revision, added by 23240210 after this register was cut: it exports OAIF_UPSTREAM_REPOSITORY and PINNED_OAIF_REVISION=932cdee7d47ff94adbf844ca27daca90bb932a30 and nothing that decides anything, names no retired root, is imported by a from-edge from 9 tracked non-test modules (core/oaif2-pin, services/oaif-deep-consumer, studio/oaif-consumer, tools/oaif-200-rule, tools/oaif-conformance-hook, tools/oaif-consumer-source, tools/oaif-model-map, tools/oaif200-pin, tools/xrepo-sdk-bindings), and tests/e03-oaif-consumer.test.mjs:573 is the single-home test whose :593 scan exempts this path by name'},
  'docs/vendor-neutrality-assessment.md':{disposition:'HISTORICAL_IMMUTABLE',reason:'a dated capture kept verbatim: its opening line is "Formal assessment produced 2026-12-16" and it states it is an assessment of the current tree, not a certification, and makes no owner-acceptance claim. It lives outside docs/governance/, so it is adjudicated here rather than folded into the record-path rule'},
 };
 

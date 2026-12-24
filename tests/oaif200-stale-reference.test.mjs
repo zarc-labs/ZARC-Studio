@@ -218,6 +218,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   .map(row=>row.path).sort();
  assert.deepEqual(adjudicated,[
   'core/canonical-order.mjs',
+  'core/oaif-revision.mjs',
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
@@ -232,7 +233,8 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'core/canonical-order.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
    '69285762bd0720a38ba51d8f2b89a501153d3cf2','`docs/oaif-2.0.0-candidate-pin.json`'],
   'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
-  'tools/oaif-model-map.mjs':["PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30'"],
+  'tools/oaif-model-map.mjs':["export const PINNED_CANDIDATE_COMMIT=PINNED_OAIF_REVISION;",
+   "import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';"],
   'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
   'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
   'tests/zarc-oaif-200-format-tokens.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
@@ -245,6 +247,12 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'core/canonical-order.mjs':['zarc-labs/OAIF commit 932cdee7d47ff94adbf844ca27daca90bb932a30 (tree',
    '69285762bd0720a38ba51d8f2b89a501153d3cf2), as recorded by',
    '`docs/oaif-2.0.0-candidate-pin.json`','specification/core.md:26'],
+  /* The oaif-revision row is the newest adjudication and the one most exposed to drift: it exists
+     because the module is the single textual home, so its reason claims exactly two exports, no
+     retired root, 9 non-test importers, and that the e03 suite both reads it and exempts it by name.
+     Each claim is pinned here, so the row cannot survive as an assertion the tree no longer supports. */
+  'core/oaif-revision.mjs':["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
+   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
  };
  const orderRow=register().rows.find(row=>row.path==='core/canonical-order.mjs');
  assert.ok(orderRow,'core/canonical-order.mjs must be a row: it names the frozen candidate in its header');
@@ -256,6 +264,36 @@ test('the explicitly adjudicated rows are the known set and their citations stil
  assert.equal(orderImporters.length,11,
   'the row states 11 non-test modules import core/canonical-order.mjs by a from-edge, measured '
    +orderImporters.length);
+ /* Same shape for the single home: the row's whole justification is that exactly one module states
+    the revision and the rest import it, so both halves of that sentence are measured here rather than
+    asserted in prose. The importer regex is line-anchored on `import` because the scan tool's own
+    adjudication reasons quote import statements as text. */
+ const revisionRow=register().rows.find(row=>row.path==='core/oaif-revision.mjs');
+ assert.ok(revisionRow,'core/oaif-revision.mjs must be a row: it is the path that states the revision');
+ assert.deepEqual(revisionRow.retired_roots,[],
+  'the single-home row claims it reads no retired root; if that changes the adjudication must be re-read');
+ assert.deepEqual([...revisionRow.revisions],['932cdee7'],
+  'the single-home row states the revision once; a second literal means the home split');
+ const revisionSource=read('core/oaif-revision.mjs');
+ assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()),
+  ["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
+   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
+  'the row says the module exports the two identifiers and nothing that decides anything');
+ const revisionImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
+  &&!file.startsWith('tests/')
+  &&/^import[^\n]*from\s*['"]\.\.?\/[^'"]*oaif-revision\.mjs['"]/m.test(read(file)));
+ assert.equal(revisionImporters.length,9,
+  'the row states 9 non-test modules import core/oaif-revision.mjs by a from-edge, measured '
+   +revisionImporters.length);
+ /* The census excludes tests/ and sdk/, so the e03 suite is not part of that nine; it is checked
+    separately because it is the suite that enforces the single-home rule, in both directions. The
+    nine themselves are the regex's positive control: a pattern that could not match would report 0. */
+ const e03=read('tests/e03-oaif-consumer.test.mjs');
+ assert.ok(/await import\(['"]\.\.\/core\/oaif-revision\.mjs['"]\)/.test(e03),
+  'the row cites tests/e03-oaif-consumer.test.mjs:573 as the test that reads both constants from the home');
+ assert.ok(/rel === 'core\/oaif-revision\.mjs'/.test(e03),
+  'the row states that the e03 single-home scan names this path in its own exemption; without it the '
+   +'module would fail the no-restated-literal rule it is cited as satisfying');
  for(const [path,needles] of Object.entries(citations)){
   const source=read(path);
   for(const needle of needles)assert.ok(source.includes(needle),path+' no longer contains the cited text: '+needle);

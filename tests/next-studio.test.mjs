@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconcileWorkspaces} from '../tools/qa-workspace-coverage.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
@@ -18,6 +18,291 @@ test('new shell has unique controls, required perspectives and no embedded legac
  for(const file of modules)for(const m of read(file).matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),file+': '+m[1]);
  for(const file of [...modules,'studio/style.css'])assert.ok(existsSync(new URL('../'+file,import.meta.url)));
  for(const file of modules)assert.doesNotMatch(read(file),/from ['"][^'"]*(?:legacy\/|lab\/app\.mjs|lab\/workspace\.mjs|src\/app\.mjs)/);
+});
+// S2-001 / S2-003 (PRD-091, PRD-093): the workspace-rail button rules must not leak into the
+// horizontal #menubar, and rail labels must not be broken inside a word. Cascade position decides
+// the effective value, so this gate parses studio/style.css rule-by-rule instead of grepping.
+// Stated limits: this reads committed CSS bytes only. It renders no page, measures no computed
+// style and is not a visual approval; product acceptance NOT RUN.
+test('the workspace rail button rules stay scoped away from the menu bar', () => {
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
+ const selectorParts = sel => sel.split(',').map(s => s.trim());
+ const isBareNavLink = part => /(^|[\s>+~])nav button(?![-\w])/.test(part)
+  && !/#nav\b/.test(part) && !/\.shell>nav\b/.test(part);
+ // Every <nav> in index.html is either #nav (the rail) or #menubar (index.html:5), so an unscoped
+ // `nav button` rule also sizes the five .cockpit-menu-button entries. None may set a percentage
+ // width: that is what turned the menu bar into five full-width stacked rows.
+ for (const [sel, body] of rules) {
+  for (const part of selectorParts(sel)) {
+   if (isBareNavLink(part)) {
+    assert.ok(!/(?<![-\w])width\s*:\s*[^;]*\d+%/.test(body),
+     'unscoped "nav button" rule sets a percentage width and leaks into #menubar: ' + part + ' { ' + body.slice(0, 90) + ' }');
+   }
+  }
+ }
+ const declarations = selector => rules.flatMap(([sel, body], index) => selectorParts(sel).join(',') === selector
+  ? [...body.matchAll(/([a-z-]+)\s*:\s*([^;}]+)/g)].map(m => [index, m[1], m[2].trim()]) : []);
+ const railWidth = declarations('#nav button,#componentList button').filter(([, k]) => k === 'width').pop();
+ assert.ok(railWidth && railWidth[2] === '100%',
+  'the rail sizing rule must be scoped to #nav button,#componentList button, got ' + railWidth);
+ assert.ok(rules.some(([sel, body]) => selectorParts(sel).includes('.menubar') && /display\s*:\s*flex/.test(body)),
+  '.menubar must remain a flex row');
+ // The rail column of every .shell grid declaration must fit the longest one-word label
+ // (Architecture / Requirements / Verification). Measured at 126px the label broke mid-word.
+ const railColumns = rules.flatMap(([, body]) => [...body.matchAll(/grid-template-columns\s*:\s*([^;}]+)/g)])
+  .map(m => /^\s*(\d+)px\b/.exec(m[1]))
+  .filter(Boolean).map(m => Number(m[1]));
+ assert.ok(railColumns.length >= 5, 'the shell grid declarations must carry a nav rail column');
+ assert.ok(Math.min(...railColumns) >= 150,
+  'nav rail column is ' + Math.min(...railColumns) + 'px; below 150px workspace labels break mid-word');
+ // Later rule wins at equal specificity, so take the overflow-wrap of the last matching declaration.
+ const matches = declarations('#nav button').concat(declarations('#nav button,#componentList button'))
+  .filter(([, k]) => k === 'overflow-wrap').sort((a, b) => a[0] - b[0]);
+ const winningWrap = matches.pop();
+ assert.ok(winningWrap && /break-word|normal/.test(winningWrap[2]),
+  'the last #nav button overflow-wrap must not be "anywhere", got ' + winningWrap);
+ assert.ok(rules.some(([sel, body]) => /(^|,)\s*#nav\s*$/.test(sel) && /overflow-x\s*:\s*auto/.test(body)),
+  'the rail needs overflow-x:auto as the escape hatch at narrow widths');
+});
+// S2-33 (PRD-094): #workspaceTabs collapsed to 45px of a 1,089px scrollWidth because it shared one
+// wrapping flex line with the tab tools at flex-basis 0. The strip needs a real basis and the tools
+// must not shrink it; the clipped state needs a declared affordance in the shipped markup.
+// Stated limits: committed bytes only — no rendering, no measured pixel boxes; product acceptance NOT RUN.
+test('the tab strip keeps a flex basis and declares scroll affordances', () => {
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ // Cascade order decides the winner, but only within the same condition: strip the @media blocks so
+ // the "last rule wins" scan below sees the unconditional declarations. Media blocks are asserted
+ // separately.
+ const base = css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+ const rules = [...base.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
+ const strip = rules.filter(([sel]) => sel === '.tab-bar .workspace-tabs');
+ assert.ok(strip.length >= 1, 'the tab strip needs a rule inside .tab-bar');
+ const winner = strip[strip.length - 1][1];
+ const basis = /flex\s*:\s*[^;}]*?(\d+)px/.exec(winner) ?? /flex-basis\s*:\s*(\d+)px/.exec(winner);
+ assert.ok(basis && Number(basis[1]) >= 320, 'tab strip flex basis must reserve >=320px, got: ' + winner);
+ const min = /min-width\s*:\s*(\d+)px/.exec(winner);
+ assert.ok(min && Number(min[1]) >= 240, 'tab strip needs a min-width floor, got: ' + winner);
+ const tools = rules.filter(([sel]) => /^\.tab-bar>(\.tab-actions|label|button|\.tab-scroll-group)(,|, )*/.test(sel)).map(([, b]) => b);
+ assert.ok(tools.some(b => /flex\s*:\s*0 0 auto/.test(b)), 'tab tools must be flex:0 0 auto so they cannot squeeze the strip');
+ assert.ok(/@media\(max-width:740px\)\{[^@]*\.tab-bar \.workspace-tabs\{flex:1 0 100%/.test(css),
+  'the narrow single-column rule must still put the strip on its own full-width line');
+ const html = read('index.html');
+ const bar = /<div class="tab-bar">[\s\S]*?<\/div><div id="pageDeck"/.exec(html);
+ assert.ok(bar, 'the tab bar markup region is present');
+ for (const id of ['tabsScrollBack', 'tabsScrollForward', 'tabOverflow']) {
+  assert.ok(html.includes('id="' + id + '"'), 'the strip needs a real affordance control: #' + id);
+  assert.ok(bar[0].includes('id="' + id + '"'), '#' + id + ' belongs inside the tab bar');
+  const tag = new RegExp('<(button|select)[^>]*\\bid="' + id + '"[^>]*>').exec(bar[0]);
+  assert.ok(tag && /data-i18n-aria="([A-Za-z0-9_]+)"/.test(tag[0]),
+   '#' + id + ' must carry a translated accessible name via data-i18n-aria');
+ }
+ const app = read('studio/app.mjs');
+ assert.ok(app.includes('function syncTabStripAffordances'), 'the affordances are synced from renderTabs');
+ const renderTabs = /^function renderTabs\(\)\{.*$/m.exec(app)?.[0] ?? '';
+ assert.ok(renderTabs.includes('syncTabStripAffordances();'), 'renderTabs updates the affordances');
+ assert.ok(app.includes("for(const id of ['tabsScrollBack','tabsScrollForward','tabOverflow'])$(id).hidden=!clipped"),
+  'the affordances stay hidden while the strip is not clipped');
+});
+// S2-19 (PRD-092): #notice sits in the <footer> at the end of a 3,133px document, so guard() failures
+// were written ~2,000px below the fold (measured box y=3123 vs clientH 1080 at 1920x1080). The shell
+// must mirror every notify() message into a viewport-anchored region while keeping #notice as the
+// persistent log. Stated limits: committed bytes only — no rendering, no measured inView flag; a PASS
+// is not a visual approval and product acceptance NOT RUN.
+test('guard() failures reach a viewport-anchored feedback region', () => {
+ const html = read('index.html'), app = read('studio/app.mjs');
+ const region = /<div id="actionFeedback"[^>]*><\/div>/.exec(html);
+ assert.ok(region, 'the workbench needs an #actionFeedback region element');
+ const tag = region[0];
+ assert.match(tag, /class="action-feedback"/, 'the region needs its stylesheet hook');
+ assert.match(tag, /role="region"/, 'the region is landmark-addressable');
+ assert.match(tag, /data-i18n-aria="[A-Za-z0-9_]+"/, 'the region label is catalog-bound, not a bare English literal');
+ assert.match(tag, /hidden/, 'the region stays out of the layout until the first message');
+ const workbench = /<main id="workbench"[^>]*>([\s\S]{0,240})/.exec(html);
+ assert.ok(workbench && workbench[1].includes('id="actionFeedback"'), 'the region is anchored inside #workbench, not in the footer');
+ assert.match(html, /<footer><span id="notice" role="status" aria-live="polite">/, '#notice stays the persistent footer log');
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const regionRule = /\.action-feedback\{[^}]*\}/.exec(css);
+ assert.ok(regionRule && /position:fixed/.test(regionRule[0]), 'the region must be fixed so it cannot fall below the fold');
+ const errorRule = /\.action-feedback \.toast\[data-level=error\]\{[^}]*\}/.exec(css);
+ assert.ok(errorRule && /var\(--danger\)/.test(errorRule[0]), 'error toasts carry a non-colour-dependent border token');
+ assert.ok(app.includes('function pushToast'), 'the toast builder exists');
+ const notify = /const notify=\(message,level='info'\)=>\{[^\n]*\n?/.exec(app)[0];
+ assert.ok(/pushToast\(value,level\)/.test(notify), 'notify() mirrors every message, so guard() cannot miss it');
+ assert.ok(notify.includes("$('notice')") && /n\.textContent=value/.test(notify), 'notify() still writes the persistent #notice log');
+ assert.match(app, /toast\.setAttribute\('role',level==='error'\?'alert':'status'\)/, 'errors are announced assertively');
+ assert.match(app, /while\(region\.children\.length>MAX_TOASTS\)/, 'the region is bounded');
+ assert.match(app, /const TOAST_TTL=\{[^}]*error:0/, 'an error stays until dismissed');
+});
+// S1-015 / S2-12 (PRD-266, PRD-267): every heading used the "<name> Studio" brand pattern — including
+// the ungrammatical "Engineering assistant Studio" — and each eyebrow renamed its own workspace again
+// ("04 / DEVELOPMENT" over nav "Software" and h1 "Software Studio"). One canonical term per workspace
+// now binds the heading through the catalog, the ordinal carries the workflow position and the brand
+// pattern moves to document.title, which renderPages sets per active workspace.
+// Stated limits: committed bytes only; no rendered text was measured. Product acceptance NOT RUN.
+test('one canonical workspace term across heading, eyebrow and document title', async () => {
+ const {catalogs}=await import('../studio/i18n-catalogs.mjs');
+ const html=read('index.html'), app=read('studio/app.mjs');
+ assert.doesNotMatch(html,/<h1[^>]*>[^<]* Studio<\/h1>/,'a heading still carries the " Studio" brand suffix');
+ const ordinals=[.../const pages=\[([^\]]+)\]/.exec(app)[1].matchAll(/'([a-z-]+)'/g)].map(m=>m[1]);
+ assert.equal(ordinals.length,11,'eleven workspaces are ordered by the shell');
+ const sections=[...html.matchAll(/<section data-page="([a-z-]+)"[\s\S]{0,400}?<p class="eyebrow"([^>]*)>([^<]*)<\/p>\s*<h1([^>]*)>([^<]*)<\/h1>/g)];
+ assert.equal(sections.length,11,'every workspace section pairs an eyebrow with a bound heading');
+ const i18n=read('studio/i18n.mjs');
+ assert.match(i18n,/querySelectorAll\('\[data-i18n-ordinal\]'\)/,
+  'bindLocale must rebuild the ordinal eyebrows, otherwise they stay English while their own heading translates');
+ for(const [,page,ebAttrs,eyebrow,h1Attrs,h1Text] of sections){
+  const label=catalogs.en[page];
+  assert.ok(/data-i18n="/.test(h1Attrs),page+': the heading must be catalog-bound');
+  assert.equal(/data-i18n="([^"]+)"/.exec(h1Attrs)[1],page,page+': the heading binds its own workspace key');
+  assert.equal(h1Text.trim(),label,page+': heading text must equal the canonical nav label');
+  const [ordinal,noun]=eyebrow.split(' / ');
+  assert.equal(Number(ordinal),ordinals.indexOf(page)+1,page+': the eyebrow ordinal must be the shell workspace position, got '+ordinal);
+  assert.equal(noun,label.toUpperCase(),page+': the eyebrow noun must be the canonical term, got '+noun);
+  // PRD-089: the eyebrow is the same canonical term, so it must resolve through the same catalog key
+  // instead of being a second hand-written English copy of it.
+  assert.equal(/data-i18n="([^"]+)"/.exec(ebAttrs)?.[1],page,page+': the eyebrow binds the same workspace key as its heading');
+  assert.equal(/data-i18n-ordinal="(\d\d)"/.exec(ebAttrs)?.[1],ordinal,page+': the eyebrow ordinal must be markup, not copy');
+ }
+ const assistant=sections.find(([,page])=>page==='assistant');
+ assert.equal(ordinals.indexOf('assistant')+1,11,'the assistant sits in the last workflow slot');
+ assert.match(assistant[3],/^\d\d \/ /,'the assistant eyebrow uses an ordinal like every other workspace, not a state word');
+ assert.match(app,/document\.title=t\('studioTitle',\{name:pageLabel\(page\)\}\)/,
+  'the brand pattern belongs to document.title so browser tabs and history entries differ per workspace');
+ assert.ok(!read('studio/i18n.mjs').includes("querySelectorAll('[data-page] h1')"),
+  'bindLocale must not overwrite the canonical heading with the brand pattern');
+});
+// S2-39 (PRD-258): #renderState carried the engine telemetry record verbatim — "WebGL2 · Idle · no GPU
+// frames · 2 · software-minimum · authored reference geometry · low" — two bare integers and three
+// internal tier tokens with no label anywhere. The hero line must be human copy, with the telemetry
+// record moved into an adjacent labelled disclosure.
+// Stated limits: committed bytes only; the rendered string was not measured in a browser. NOT RUN.
+test('the renderer status line is human copy with a labelled telemetry disclosure', async () => {
+ const html = read('index.html'), app = read('studio/app.mjs');
+ assert.match(html, /<span id="renderState" class="state" data-i18n="renderInitializing">/, 'the status line is catalog-bound');
+ const pair = /<span id="renderState"[\s\S]{0,320}?<details id="renderDetails"[\s\S]{0,220}?id="renderTelemetry"/.exec(html);
+ assert.ok(pair, '#renderTelemetry must sit inside a disclosure adjacent to #renderState');
+ assert.match(html, /<details id="renderDetails"[^>]*hidden><summary data-i18n="renderTechnicalDetails">/, 'the disclosure label is catalog-bound and collapsed by default');
+ const fn = /function renderStatusLine\(s=rendererStatus\)\{[\s\S]*?\n\}/.exec(app);
+ assert.ok(fn, 'the visible status sentence is built by renderStatusLine');
+ const body = fn[0];
+ assert.match(app, /function reportRenderStatus\(s\)\{[\s\S]*?rendererStatus=s;[\s\S]*?paintRenderState\(\);/, 'the renderer callback records the status and repaints');
+ assert.doesNotMatch(body, /s\.backend|s\.configuration/,
+  'raw backend and configuration identifiers must not be composed into the visible status line');
+ // s.qualityTier may only appear as a catalog-key lookup whose miss yields null, never as the raw token.
+ assert.match(body, /Object\.hasOwn\(RENDER_TIER_KEYS,s\.qualityTier\)\?t\(RENDER_TIER_KEYS\[s\.qualityTier\]\):null/,
+  'an unrecognised quality tier must be dropped from the sentence, not printed verbatim');
+ assert.match(body, /t\('renderStatusIdle'\)/, 'the idle state is a sentence, not "Idle · no GPU frames"');
+ assert.match(body, /t\('renderStatusRunning',\{fps\}\)/, 'the frame rate is labelled by the catalog pattern');
+ assert.match(body, /RENDER_TIER_KEYS/, 'a known quality tier is named by the existing quality* label');
+ // The tier mapping must cover every tier the renderer can report, or an unknown tier silently drops
+ // out of the sentence while the raw token stays visible in the disclosure.
+ const tiers = /const RENDER_TIER_KEYS=(\{[^}]*\})/.exec(app)?.[1] ?? '';
+ const mapped = [...tiers.matchAll(/'([^']+)':\s*'(quality[A-Za-z]+)'/g)].map(m => m[1]).sort();
+ assert.deepEqual(mapped, ['offline-cinematic', 'software-minimum', 'standard-engineering', 'ultra-photorealistic'],
+  'every advertised quality tier maps to a catalog label');
+ for (const [, key] of [...tiers.matchAll(/:\s*'(quality[A-Za-z]+)'/g)]) {
+  const {catalogs: c} = await import('../studio/i18n-catalogs.mjs');
+  assert.ok(typeof c.en[key] === 'string' && c.en[key].trim(), key + ': the tier label must exist in the catalog');
+ }
+ const paint = /function paintRenderState\(\)\{[\s\S]*?\n\}/.exec(app)?.[0] ?? '';
+ assert.match(paint, /\$\('renderTelemetry'\)\.textContent=/, 'the raw record stays reachable in the disclosure');
+ assert.match(app, /await makeRenderer\([\s\S]{0,60}?s=>\{reportRenderStatus\(s\)/, 'the renderer callback uses the helper');
+ // #renderState carries data-i18n so the un-scripted first paint is localized, which means bindLocale
+ // rewrites it on every locale switch. The live sentence must be re-painted afterwards, or switching
+ // language while the renderer runs silently reverts the hero line to "Starting the 3D preview".
+ const repaint = /function refreshLanguage\(\)\{[\s\S]{0,80}/.exec(app)?.[0] ?? '';
+ assert.match(repaint, /bindLocale\(document,i18n\);\s*paintRenderState\(\)/,
+  'refreshLanguage must re-paint the live renderer status after bindLocale rewrites the bound node');
+ // The degraded path is user-facing copy too, so it must not write an English literal.
+ const degraded = /function graphicsDegraded\(error\)\{[\s\S]*?\n\}/.exec(app)?.[0] ?? '';
+ assert.ok(degraded, 'graphicsDegraded is present');
+ assert.match(degraded, /t\('renderUnavailable'\)/, 'the degraded status line is catalog-bound');
+ assert.doesNotMatch(degraded, /textContent='3D unavailable|'3D unavailable · '/,
+  'the degraded status line must not be a hardcoded English literal');
+ const {catalogs} = await import('../studio/i18n-catalogs.mjs');
+ for (const locale of Object.keys(catalogs)) {
+  const value = catalogs[locale].renderStatusRunning;
+  assert.ok(typeof value === 'string' && /\{fps\}/.test(value), locale + ': the running pattern must keep the {fps} placeholder');
+  // English is the source of the pattern, so only the twelve derived locales can be caught copying it.
+  if(locale!=='en')assert.notEqual(value, catalogs.en.renderStatusRunning, locale + ': the status sentence must actually be translated');
+ }
+ assert.notEqual(catalogs.en.renderStatusIdle, 'Idle · no GPU frames', 'the telemetry string is not the user-facing copy');
+});
+// S2-20 (PRD-270): studio/app.mjs's table() is the generator behind the great majority of the Studio's
+// data tables. It labelled only the scroll wrapper, so the <table> element itself had no accessible
+// name, and every header was a bare <th>, so no engineering column could be ordered from the keyboard.
+// Stated limits: no browser here (playwright absent, node_modules absent), so this reads generator
+// source and does not render a table. A computed-style or DOM-count claim is NOT RUN.
+test('generated data tables carry an accessible name and keyboard sort', () => {
+ const app = read('studio/app.mjs'), css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const fn = /\nfunction table\(root,headers,rows,emptyContext\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(fn, 'table() is present');
+ const body = fn[0];
+ // Accessible name on the table element, in the position HTML requires for a caption.
+ assert.match(body, /grid\.createCaption\(\)/,
+  'the generated table names itself with a caption, not only the scroll wrapper');
+ assert.match(body, /captionNode\.className='table-caption'/, 'the caption is class-scoped so existing visible captions keep their own style');
+ assert.match(body, /captionNode\.textContent=tableLabel/, 'the caption carries the derived table name');
+ assert.ok(/wrap\.setAttribute\('aria-label',tableLabel\)/.test(body), 'the scroll region keeps its label');
+ // Sortable headers are real buttons that report their direction.
+ assert.match(body, /cell\.setAttribute\('aria-sort',active\.direction\)/, 'the ordered column reports its direction');
+ assert.match(body, /cell\.setAttribute\('aria-sort','none'\)/, 'every other column says none');
+ assert.match(body, /control\.type='button'/, 'the sort control is a real button, so it is reachable by keyboard');
+ assert.match(body, /control\.className='table-sort'/, 'the sort control is styled as a header, not a raised control');
+ // A column holding DOM nodes has no defined order, so it must be left alone rather than given a
+ // sort button that would silently reorder rows containing live controls.
+ assert.match(body, /if\(!columnSortable\(rows,index\)\)\{r\.append\(cell\);continue;\}/,
+  'a column of Node values stays an unsortable plain header cell');
+ assert.match(app, /const columnSortable=\(rows,index\)=>rows\.every\(row=>!\(row\?\.\[index\] instanceof Node\)/,
+  'sortability is decided by whether every cell in the column is a primitive');
+ // The order must be applied to the whole row set before paging, or "sort" would only reorder the
+ // 200 rows already on the page, and it must be stable so equal keys never shuffle between renders.
+ const windowCall = /const window=accessibleSamplePage\((\w+),/.exec(body);
+ assert.ok(windowCall, 'the row window is built after ordering');
+ assert.equal(windowCall[1], 'ordered', 'sorting is applied before paging, not within one page');
+ assert.match(app, /return byText!==0\?byText\*factor:\(a\.order-b\.order\)/,
+  'the comparator breaks ties on original row order, so equal keys do not shuffle');
+ assert.match(app, /localeCompare\(String\(y\.text\),i18n\.locale,\{numeric:true,sensitivity:'base'\}\)/,
+  'text ordering is locale-aware and numeric-aware, not a raw codepoint compare');
+ // The chosen column and direction survive a re-render of the same region.
+ assert.match(app, /tableSortState=new WeakMap\(\)/, 'sort state is keyed per table region');
+ assert.match(body, /tableSortState\.get\(root\)/, 'the stored sort is read back on re-render');
+ // Every <table> the Studio builds must be named, not just the one generator this row cited.
+ const studioDir = new URL('../studio/', import.meta.url);
+ const unnamed = [];
+ for (const file of readdirSync(studioDir).filter(f => f.endsWith('.mjs'))) {
+  const src = read('studio/' + file);
+  const re = /(?:const|let|var)\s+([\w$]+)\s*=[^;=\n]*createElement\(\s*['"]table['"]\s*\)|(?:const|let|var)\s+([\w$]+)\s*=\s*el\(\s*['"]table['"]\s*\)/g;
+  for (const m of src.matchAll(re)) {
+   const id = m[1] || m[2]; if (!id) continue;
+   const esc = id.replace(/\$/g, '\\$');
+   const named = new RegExp(esc + "\\.setAttribute\\(\\s*['\"]aria-label['\"]").test(src)
+    || new RegExp(esc + '\\.createCaption\\(').test(src)
+    || new RegExp(esc + "\\.append\\([^)]*caption").test(src);
+   if (!named) unnamed.push(file + ':' + id);
+  }
+ }
+ assert.deepEqual(unnamed, [], 'every generated <table> in studio/ must carry an accessible name');
+ assert.ok(css.includes('.table-sort{'), 'the sort control has styling so the header row stays legible');
+ assert.ok(css.includes('caption.table-caption{'), 'the caption has scoped styling');
+});
+test('the table sort labels exist in all thirteen locales', async () => {
+ const {catalogs} = await import('../studio/i18n-catalogs.mjs');
+ for (const key of ['sortColumn', 'sortAscending', 'sortDescending']) {
+  assert.ok(typeof catalogs.en[key] === 'string' && catalogs.en[key].trim(), 'en: missing ' + key);
+  for (const locale of Object.keys(catalogs)) {
+   assert.ok(typeof catalogs[locale][key] === 'string' && catalogs[locale][key].trim(), locale + ': missing ' + key);
+   if (locale !== 'en') assert.notEqual(catalogs[locale][key], catalogs.en[key], locale + ': ' + key + ' must be translated, not copied from English');
+  }
+ }
+ // sortColumn names the column, so the placeholder must survive in every locale; the state labels
+ // must not invent one, because the call site passes no parameters.
+ for (const locale of Object.keys(catalogs)) {
+  assert.match(catalogs[locale].sortColumn, /\{column\}/, locale + ': sortColumn must keep the {column} placeholder');
+  assert.doesNotMatch(catalogs[locale].sortAscending, /\{/, locale + ': sortAscending takes no placeholder');
+  assert.doesNotMatch(catalogs[locale].sortDescending, /\{/, locale + ': sortDescending takes no placeholder');
+ }
 });
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
@@ -288,4 +573,68 @@ test('the vehicle workspace puts the 3D viewport before its secondary actions',(
  assert.ok(Number(rule[1])<Number(rule[3]),'clamp bounds must be ordered');
  assert.ok(/\.presentation \.page\[data-page="vehicle"\] #vehicleViewport:not\(:fullscreen\) canvas\{height:min\(75vh,800px\)\}/.test(css),
   'presentation mode reserves no chrome band, so its own hero sizing must survive the new rule');
+});
+
+/* PRD-095 — "Each workspace is a 2-7 screen single-column scroll with no in-page navigation".
+ Proven at source/structure level only. No browser exists in this environment (playwright and node_modules
+ are absent), so nothing here asserts a rendered height, a computed style or a real scroll position; the
+ acceptance phrase "reachable in <=2 scrolls at 1440x900" needs a browser and is deliberately NOT claimed. */
+test('each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index',async()=>{
+ const app=read('studio/app.mjs'),css=read('studio/style.css'),html=read('index.html');
+ const paint=/function paintPageIndex\(section\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(paint,'the shell must build a per-workspace section index');
+ const body=paint[0];
+ assert.match(body,/querySelectorAll\('h2,h3,legend,details>summary'\)/,
+  'the named groups on these pages are headings, fieldset legends and disclosures; indexing only headings would leave the Requirements page with a single entry');
+ assert.match(body,/heads\.length<2/, 'a workspace with fewer than two groups must not gain a pointless index');
+ assert.match(body,/document\.createElement\('nav'\)/,'the index must be a nav landmark, not loose links');
+ assert.match(body,/setAttribute\('aria-labelledby',titleId\)/,
+  "the nav takes its accessible name from its own visible title rather than duplicating copy in aria-label");
+ assert.match(body,/document\.createElement\('ul'\)/,'entries are a list so count and position are announced');
+ assert.match(body,/a\.href='#'\+h\.id/,
+  'entries must be real fragment anchors so keyboard activation, history and the browser in-page find work');
+ assert.match(body,/h\.id=id;/,'an anchor needs a target id before it can reach anything');
+ assert.match(body,/document\.getElementById\(id\)\|\|taken\.has\(id\)/,
+  'generated ids must be tested against the ids this single document already declares');
+ assert.match(body,/classList\.add\('index-target'\)/,
+  'targets keep their own ids when they have them, so the scroll offset is applied by class not by prefix');
+ assert.match(body,/if\(!\/\^\(SUMMARY\|A\|BUTTON\|INPUT\|SELECT\|TEXTAREA\)\$\/\.test\(h\.tagName\)\)h\.tabIndex=-1;/,
+  'a non-focusable anchor target must become programmatically focusable or keyboard activation leaves focus behind');
+ assert.match(body,/title\.textContent=t\('sectionIndex'\)/,'the index title comes from the catalog, not hardcoded English');
+ assert.match(body,/if\(existing\)existing\.remove\(\);/,'rebuilding must not stack a second index on the same workspace');
+ const pages=/function renderPages\(\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(pages,'renderPages must be locatable to prove the index is rebuilt with it');
+ assert.match(pages[0],/if\(!p\.hidden\)paintPageIndex\(p\);else p\.querySelector\(':scope > \.page-index'\)\?\.remove\(\);/,
+  'the index is built for the shown panel and dropped from a hidden one');
+ const refresh=/function refreshLanguage\(\)\{[\s\S]{0,700}/.exec(app)[0];
+ assert.match(refresh,/renderPages\(\)/,
+  'refreshLanguage repaints the pages, which is what carries the index and its labels across a locale switch');
+ assert.match(css,/\.page-index\{[^}]*position:sticky;inset-block-start:0/,
+  'the index must stay reachable while the workspace scrolls, using a logical offset so RTL mirrors it');
+ assert.match(css,/\.page-index-title\{[^}]*text-transform:uppercase/, 'the index label needs a distinct visual role');
+ assert.match(css,/\.page-index a\{[^}]*border:1px solid var\(--line\)/, 'index entries need a visible control affordance');
+ assert.match(css,/\.index-target\{[^}]*scroll-margin-block-start/,
+  'an anchor must not come to rest underneath the sticky index it was reached through');
+ assert.match(css,/@media print\{\.page-index\{display:none\}\}/,'a screen navigation must not print as dead links');
+ assert.ok(!html.includes('>On this page<'),
+  'the index is built from live headings, so no English copy belongs in the static markup');
+ const {catalogs:c}=await import('../studio/i18n-catalogs.mjs');
+ const {catalogIssues}=await import('../studio/i18n.mjs');
+ for(const locale of Object.keys(c)){
+  assert.equal(typeof c[locale].sectionIndex,'string',locale+': the index title needs a catalog entry');
+  assert.ok(c[locale].sectionIndex.trim().length>1,locale+': the index title must not be empty');
+  if(locale!=='en')assert.notEqual(c[locale].sectionIndex,c.en.sectionIndex,locale+': the index title must actually be translated');
+ }
+ assert.deepEqual(catalogIssues(),[],'the section index key must keep the catalog gate clean');
+ /* static structure of the document, measured rather than assumed */
+ const starts=[...html.matchAll(/<section data-page="([a-z-]+)"/g)].map(m=>[m[1],m.index]);
+ starts.push(['END',html.length]);
+ const groups={};
+ for(let i=0;i<starts.length-1;i++){
+  const part=html.slice(starts[i][1],starts[i+1][1]);
+  groups[starts[i][0]]=[...part.matchAll(/<(?:h2|h3)\b|<legend\b|<summary\b/g)].length;
+ }
+ for(const page of ['vehicle','measurement','project','software','simulation','verification','architecture','hardware'])
+  assert.ok(groups[page]>=2,page+': the index only appears with two or more named groups, got '+groups[page]);
+ assert.ok(groups.requirements>=2,'the Requirements workspace is named by the acceptance criteria and must have indexable groups, got '+groups.requirements);
 });

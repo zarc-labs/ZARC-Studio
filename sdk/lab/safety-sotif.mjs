@@ -5,12 +5,13 @@
 // categories follow the publicly documented SOTIF vocabulary as an internal
 // exercise only: not certification, not ISO 21448 conformance, and physical
 // qualification is out of scope.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const SCHEMA='zarc-studio.safety-sotif/1';
 export const LIMITATIONS='Internal SOTIF workflow structures over virtual scenario declarations only. Not certification, not ISO 21448 conformance. Physical qualification is out of scope.';
 export const SCENARIO_CATEGORIES=Object.freeze(['KNOWN_SAFE','KNOWN_UNSAFE','UNKNOWN_UNSAFE','UNKNOWN_SAFE']);
 export const EVENT_STATUSES=Object.freeze(['IDENTIFIED','ANALYZED','MITIGATION_PROPOSED','CLOSED_DOCUMENTED']);
 export const EVENT_TRANSITIONS=Object.freeze({IDENTIFIED:['ANALYZED'],ANALYZED:['MITIGATION_PROPOSED','IDENTIFIED'],MITIGATION_PROPOSED:['CLOSED_DOCUMENTED','ANALYZED'],CLOSED_DOCUMENTED:[]});
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

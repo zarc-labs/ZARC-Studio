@@ -8,9 +8,10 @@
 // refused with its reasons. Per §31, actual physical calibration requires
 // explicit authorization, compatible hardware and safeguards — none of which
 // exist in this virtual environment.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const copy=value=>JSON.parse(JSON.stringify(value));
-const plain=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
+const plain = isStrictPlainObject;
 const fields=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 
 export const EXTERNAL_INTERFACES=Object.freeze([
