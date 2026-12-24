@@ -191,3 +191,27 @@ test('every audited acronym in a button, label, heading or option has an expansi
  }
  assert.ok(checked>=27,'the audited acronym population measured 27 labelled elements, got '+checked);
 });
+
+// PRD-272 (fix lane zarcstudio.ui-p2, 2026-12-24): live-region de-duplication.
+// 107 role="status" nodes shipped in index.html — every engineering panel owned a polite live
+// region — so a single guarded action could land in several of them at once, and the cockpit
+// badge mirrored #notice as a second announcement of the same string. #notice is now the only
+// page-level polite region; per-panel status text is plain text (it stays visible, stays an
+// aria-describedby target, and is read when navigated to rather than injected mid-sentence).
+// The five scoped role="alert" banners are deliberately kept: they announce validation and
+// data-loss failures, and silencing them would be a worse accessibility regression than the
+// duplication. Asserted over committed markup; the rendered-DOM count is not measured here.
+test('index.html keeps one page-level polite live region',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const status=(html.match(/role="status"/g)||[]).length;
+ assert.ok(status<=1,'index.html declares '+status+' role="status" regions; only the page-level #notice may be one');
+ assert.match(html,/<span id="notice" role="status" aria-live="polite">/,
+  '#notice is the announce() target in studio/app.mjs and must stay a polite live region');
+ const alerts=(html.match(/role="alert"/g)||[]).length;
+ assert.ok(alerts<=5,'index.html declares '+alerts+' role="alert" banners; new assertive regions need a reason');
+ const live=(html.match(/aria-live=/g)||[]).length;
+ assert.ok(live<=2,'index.html declares '+live+' explicit aria-live attributes; per-panel status must stay plain');
+ // the cockpit badge must no longer mirror #notice as a second live region
+ assert.doesNotMatch(html,/<span id="cockpitNotificationBadge"[^>]*role="status"/,
+  'the notification badge duplicates the #notice announcement; keep it a plain counter');
+});
