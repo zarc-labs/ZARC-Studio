@@ -11,6 +11,10 @@ jobs:
     env:
       # Live provider execution requires an advertised compatible protocol. This is a
       # CI execution revision, not a change to the historical requirements baseline.
+      # Upstream-pin census 2026-12-24 (row X1::X1-017): docs/zarc-upstream-pin-census-2026-12-24.md.
+      # Same divergence reason and the same revision as actual-native-measurement.yml: this leg also
+      # reads provider-protocol.json from it (line 30). Measured 1766 commits behind ZARC main.
+      # Re-anchor owner: repository owner, with the measurement leg it shares the revision with.
       ZARC_COMMIT: 1498b75786f6834c1991d1c1da3c4d3c37f52b72
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +44,13 @@ jobs:
           command -v clangd
           python3 -B tests/test_native_development.py -v
           ZARC_TEST_INTERACTIVE_GDB=1 python3 -B tests/test_native_debug_session.py -v
+          # Upstream-pin census 2026-12-24 (row X1::X1-017): third ZARC revision in this file, and the
+          # only one that is not a checkout target for the leg's own source. Divergence reason, as
+          # evidenced here: this revision is the project BUILD checkpoint the workspace scenario requires
+          # (ZARC_REQUIRE_BUILD_CHECKPOINT=1 on the next line), so the assertion depends on a tree that
+          # already produced that checkpoint, not on the live pin above. Measured 2074 commits behind
+          # ZARC main as of 2026-12-24. Re-anchor owner: repository owner, together with whatever
+          # revision actually carries a retained project build checkpoint.
           bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/project-build-source" 9051aff318e8b9617e1d6f66a82189615b961e4f
           ZARC_REQUIRE_BUILD_CHECKPOINT=1 ZARC_PROJECT_BUILD_SOURCE="$RUNNER_TEMP/project-build-source" ZARC_PROJECT_BUILD_COMMIT=9051aff318e8b9617e1d6f66a82189615b961e4f node --test tests/native-development.test.mjs
       - name: Run genuine workspace browser scenario and require executed test

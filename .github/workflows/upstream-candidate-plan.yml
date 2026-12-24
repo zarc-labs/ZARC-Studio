@@ -9,6 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
+      # Upstream-pin census 2026-12-24: docs/zarc-upstream-pin-census-2026-12-24.md (row X1::X1-017).
+      # NOT a divergence: this is the adopted upstream baseline record value, and
+      # tests/upstream-pin-consistency.test.mjs requires it to equal source.commit in
+      # requirements/upstream-baseline.json. Re-anchor owner: the baseline record, not this file.
+      # Kept comment-free of any full revision literal: that test counts 40-hex literals on lines
+      # carrying the env key below, so an inline census would fail it.
       ZARC_COMMIT: 5fb3c33e011c42ddf763127b75eff42d744ff9e6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
