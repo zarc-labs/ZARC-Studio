@@ -70,7 +70,30 @@ const text=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=S
 const button=(label,action)=>{const b=text('button',label);b.type='button';b.onclick=()=>guard(action);return b;};
 let cockpitBridge=null;
 let corpusDocumentPromise=null;
-const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;if(cockpitBridge)cockpitBridge.notify(value,level);};
+const notify=(message,level='info')=>{const n=$('notice'),value=String(message);if(n.textContent!==value)n.textContent=value;pushToast(value,level);if(cockpitBridge)cockpitBridge.notify(value,level);};
+/* S2-19 (PRD-092): #notice lives in the <footer> at the end of a 3,133px document (measured box y=3123
+   against a 1,080px viewport at 1920x1080, inView:false), so a guard() failure — a malformed project
+   import, a rejected save — was written ~2,000px below the fold and never seen. #notice stays the
+   persistent log; every message is additionally mirrored into a fixed, in-viewport region. Errors use
+   role="alert" (assertive) and stay until dismissed; other levels carry role="status" and expire. The
+   region holds at most four toasts so a failing loop cannot fill the screen. */
+const TOAST_TTL={info:6000,success:6000,warning:9000,error:0};
+const MAX_TOASTS=4;
+function pushToast(message,level){
+ const region=$('actionFeedback');if(!region)return;
+ const toast=document.createElement('div');
+ toast.className='toast';toast.dataset.level=level;
+ toast.setAttribute('role',level==='error'?'alert':'status');
+ const text=document.createElement('span');text.className='toast-message';text.textContent=message;
+ const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='toast-dismiss';
+ dismiss.textContent=t('notificationsDismiss');dismiss.setAttribute('aria-label',t('notificationsDismiss'));
+ const remove=()=>{toast.remove();if(!region.children.length)region.hidden=true;};
+ dismiss.onclick=remove;
+ toast.append(text,dismiss);region.append(toast);region.hidden=false;
+ while(region.children.length>MAX_TOASTS)region.firstElementChild?.remove();
+ const ttl=Object.hasOwn(TOAST_TTL,level)?TOAST_TTL[level]:TOAST_TTL.info;
+ if(ttl)setTimeout(()=>{if(toast.isConnected)remove();},ttl);
+}
 // D-20: every guarded action is an outstanding operation. The monitor counts them and the
 // indicator only speaks once the oldest has been running past the announcement threshold, so
 // the trivial handlers below cannot flash a status line on every click. No percentage and no

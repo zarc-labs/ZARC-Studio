@@ -172,3 +172,12 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
    tools cannot fit beside it, and stop the tools shrinking the strip. No custom property is
    declared here; see the D-20 note above about tests/design-tokens.test.mjs. */
 .tab-bar .workspace-tabs{flex:1 1 320px;min-width:240px}.tab-bar>.tab-actions,.tab-bar>label,.tab-bar>button,.tab-bar>.tab-scroll-group{flex:0 0 auto}.tab-scroll-group{display:flex;align-items:center;gap:2px}.tab-scroll{padding:5px 7px;min-width:30px;line-height:1}.tab-overflow{max-width:170px;font-size:.75rem}
+/* S2-19 (PRD-092): in-viewport feedback surface for guard() failures. Fixed to the viewport so the
+   message cannot fall below the fold of a long document. Existing tokens only (lab/design-tokens.css
+   is the master surface); the global [hidden] rule keeps the region out of the box model until the
+   first message, and the shipped reduced-motion rules disable the entry transition. */
+.action-feedback{position:fixed;inset:auto 14px 14px auto;z-index:65;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:min(420px,calc(100vw - 28px))}
+.action-feedback .toast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;pointer-events:auto;background:var(--raised);border:1px solid var(--line);border-radius:var(--ux-radius);padding:10px 12px;color:var(--text);font-size:.85rem;box-shadow:0 6px 22px #0005;overflow-wrap:anywhere;max-width:100%}
+.action-feedback .toast[data-level=error]{border-color:var(--danger)}
+.action-feedback .toast-dismiss{padding:3px 8px;font-size:.78rem;white-space:nowrap}
+@media(max-width:740px){.action-feedback{inset:auto 8px 8px 8px;align-items:stretch;max-width:none}}

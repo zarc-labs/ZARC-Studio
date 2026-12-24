@@ -102,6 +102,36 @@ test('the tab strip keeps a flex basis and declares scroll affordances', () => {
  assert.ok(app.includes("for(const id of ['tabsScrollBack','tabsScrollForward','tabOverflow'])$(id).hidden=!clipped"),
   'the affordances stay hidden while the strip is not clipped');
 });
+// S2-19 (PRD-092): #notice sits in the <footer> at the end of a 3,133px document, so guard() failures
+// were written ~2,000px below the fold (measured box y=3123 vs clientH 1080 at 1920x1080). The shell
+// must mirror every notify() message into a viewport-anchored region while keeping #notice as the
+// persistent log. Stated limits: committed bytes only — no rendering, no measured inView flag; a PASS
+// is not a visual approval and product acceptance NOT RUN.
+test('guard() failures reach a viewport-anchored feedback region', () => {
+ const html = read('index.html'), app = read('studio/app.mjs');
+ const region = /<div id="actionFeedback"[^>]*><\/div>/.exec(html);
+ assert.ok(region, 'the workbench needs an #actionFeedback region element');
+ const tag = region[0];
+ assert.match(tag, /class="action-feedback"/, 'the region needs its stylesheet hook');
+ assert.match(tag, /role="region"/, 'the region is landmark-addressable');
+ assert.match(tag, /data-i18n-aria="[A-Za-z0-9_]+"/, 'the region label is catalog-bound, not a bare English literal');
+ assert.match(tag, /hidden/, 'the region stays out of the layout until the first message');
+ const workbench = /<main id="workbench"[^>]*>([\s\S]{0,240})/.exec(html);
+ assert.ok(workbench && workbench[1].includes('id="actionFeedback"'), 'the region is anchored inside #workbench, not in the footer');
+ assert.match(html, /<footer><span id="notice" role="status" aria-live="polite">/, '#notice stays the persistent footer log');
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const regionRule = /\.action-feedback\{[^}]*\}/.exec(css);
+ assert.ok(regionRule && /position:fixed/.test(regionRule[0]), 'the region must be fixed so it cannot fall below the fold');
+ const errorRule = /\.action-feedback \.toast\[data-level=error\]\{[^}]*\}/.exec(css);
+ assert.ok(errorRule && /var\(--danger\)/.test(errorRule[0]), 'error toasts carry a non-colour-dependent border token');
+ assert.ok(app.includes('function pushToast'), 'the toast builder exists');
+ const notify = /const notify=\(message,level='info'\)=>\{[^\n]*\n?/.exec(app)[0];
+ assert.ok(/pushToast\(value,level\)/.test(notify), 'notify() mirrors every message, so guard() cannot miss it');
+ assert.ok(notify.includes("$('notice')") && /n\.textContent=value/.test(notify), 'notify() still writes the persistent #notice log');
+ assert.match(app, /toast\.setAttribute\('role',level==='error'\?'alert':'status'\)/, 'errors are announced assertively');
+ assert.match(app, /while\(region\.children\.length>MAX_TOASTS\)/, 'the region is bounded');
+ assert.match(app, /const TOAST_TTL=\{[^}]*error:0/, 'an error stays until dismissed');
+});
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
  const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
