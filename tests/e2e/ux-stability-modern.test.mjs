@@ -446,3 +446,32 @@ test('the CSS surface carries modern adaptivity and accessibility features',()=>
  const tokens=read('lab/design-tokens.css');
  assert.match(tokens,/:root\{/,'the token master declares its :root surface');
 });
+
+// PRD-358. `button[aria-pressed=true],button[aria-current=page]{background:var(--select);
+// border-color:var(--accent)}` gave a switched-on panel toggle and the current workspace marker the
+// identical fill, and because the selector beat `nav button{background:transparent}` on specificity the
+// nav item was painted with the toggle's fill too. An operator could not tell "this panel is open"
+// from "this page is selected", and the toggles sat undifferentiated among the action buttons.
+test('a pressed toggle and the current-page marker are distinct visual states',()=>{
+ const css=read('studio/style.css');
+ assert.ok(!/button\[aria-pressed=true\]\s*,\s*button\[aria-current=page\]/.test(css),
+  'pressed and current-page must not share one declaration block');
+ assert.match(css,/button\[aria-pressed=true\]\{background:var\(--select\);border-color:var\(--accent\)\}/,
+  'a pressed toggle keeps the filled treatment');
+ assert.match(css,/button\[aria-current=page\]\{border-color:var\(--accent\);border-inline-start-width:3px;font-weight:650\}/,
+  'the current page is an inline-start indicator plus weight, with no fill of its own');
+ assert.ok(!/button\[aria-current=page\]\{[^}]*background:/.test(css),
+  'the current-page rule must not reintroduce the toggle fill');
+ // Forced colours suppress author backgrounds, so the fill cannot carry the distinction there.
+ assert.match(css,/button\[aria-current=page\]\{border:1px solid CanvasText;border-inline-start:4px solid Highlight\}/,
+  'forced colours keep a current-page edge that a pressed toggle does not get');
+ assert.match(css,/button\[aria-pressed=true\],button\[aria-selected=true\]\{border:2px solid Highlight\}/,
+  'the pressed toggle keeps its own forced-colour border');
+ // Grouping: the view toggles are fenced away from the two action clusters by the shipped separator.
+ const html=read('index.html');
+ const topbar=html.slice(html.indexOf('class="top-actions"'),html.indexOf('</header>'));
+ const order=[...topbar.matchAll(/<button id="([A-Za-z]+)"|<span class="separator"><\/span>/g)]
+  .map(match=>match[1]??'|');
+ assert.deepEqual(order,['quickStart','commands','|','toggleExplorer','toggleInspector','focus','presentation','|','settings'],
+  'the panel/view toggles sit between separators, away from Quick start / Search and Settings');
+});
