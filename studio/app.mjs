@@ -21,6 +21,7 @@ import {mountNativeRuntime} from './runtime.mjs';
 import {mountSceneEditor} from './scene-editor.mjs';
 import {mountProjectServices} from './project-services.mjs';
 import {mountDraft} from './requirements.mjs';
+import {decorateIcons} from './icons.mjs';
 import {mountDevelopment} from './development.mjs';
 import {mountEngineering} from './engineering.mjs';
 import {mountTwin} from './digital-twin.mjs';
@@ -139,7 +140,49 @@ function renderTabs(){const root=$('workspaceTabs'),focused=root.contains(docume
 function moveActiveTab(delta){const n=openPages.indexOf(page),target=n+delta;if(n<0||target<0||target>=openPages.length)return;[openPages[n],openPages[target]]=[openPages[target],openPages[n]];renderTabs();$('tab-'+page)?.focus();notify(t('a11yTabMoved',{position:i18n.number(target+1),count:i18n.number(openPages.length)}));}
 $('tabEarlier').onclick=()=>moveActiveTab(-1);$('tabLater').onclick=()=>moveActiveTab(1);
 $('tabClose').onclick=()=>{if(openPages.length<=1)return;const n=openPages.indexOf(page);openPages.splice(n,1);page=openPages[Math.min(n,openPages.length-1)];if(secondaryPage===page)secondaryPage=null;renderPages();$('tab-'+page)?.focus();notify(t('a11yTabClosed'));};
-function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+let requiresChipSeed=0;
+// PRD-268 (S2-018): a fresh load shows a wall of disabled controls (measurement 39 of 50,
+// verification 19 of 28) styled only by button:disabled{opacity:.55;cursor:not-allowed}, with no
+// reason attached anywhere. Controls that declare data-requires now carry their precondition as
+// title + aria-describedby, and one visible chip per control group names the prerequisite. The
+// wording states what is missing; nothing here enables a control whose precondition is unsatisfied.
+function explainDisabledControls(){
+ const groups=new Map();
+ for(const control of document.querySelectorAll('button[data-requires]')){
+  const requirement=control.getAttribute('data-requires').trim();
+  if(!requirement)continue;
+  const group=control.closest('.view-tools')||control.parentElement;
+  if(!group)continue;
+  if(!groups.has(group))groups.set(group,{requirements:new Set(),controls:new Map()});
+  const entry=groups.get(group);
+  entry.requirements.add(requirement);
+  entry.controls.set(control,requirement);
+ }
+ for(const [group,entry] of groups){
+  const gated=[...entry.controls.keys()].filter(control=>control.disabled);
+  const chip=group.querySelector(':scope > .requires-chip');
+  if(!gated.length){
+   chip?.remove();
+   for(const control of entry.controls.keys()){control.removeAttribute('title');control.removeAttribute('aria-describedby');}
+   continue;
+  }
+  if(chip)chip.textContent='Requires: '+[...entry.requirements].join(' · ');
+  else{
+   const created=text('small','Requires: '+[...entry.requirements].join(' · '));
+   created.className='requires-chip';created.lang='en';created.id='requires-'+(requiresChipSeed+=1);
+   group.prepend(created);
+  }
+  const chipId=(chip||group.querySelector(':scope > .requires-chip')).id;
+  for(const [control,requirement] of entry.controls){
+   if(!control.disabled){control.removeAttribute('title');control.removeAttribute('aria-describedby');continue;}
+   control.title='Requires: '+requirement;
+   const described=control.getAttribute('aria-describedby');
+   if(!described)control.setAttribute('aria-describedby',chipId);
+   else if(!described.split(' ').includes(chipId))control.setAttribute('aria-describedby',described+' '+chipId);
+  }
+ }
+}
+function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
@@ -172,7 +215,7 @@ function renderQuickContext(){
  root.replaceChildren(...items);
 }
 $('quickStart').onclick=()=>{renderQuickContext();$('quickDialog').showModal();};$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
-$('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));
+$('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));decorateIcons();
 function renderBreadcrumb(){$('breadcrumb').textContent=project.snapshot().name+' / '+pageLabel(page);}
 function commands(){const p=project.snapshot(),q=$('commandQuery').value,filter=$('commandFilter').value,owner=projectId,revision=generation,entries=[...pages.map(id=>({label:t('openPage',{name:pageLabel(id)}),detail:t('workspace'),group:'workspace',run:()=>navigate(id)})),...[
  ['newProject','newProject'],['exportProject','saveProject'],['toggleExplorer','toggleExplorer'],['toggleInspector','toggleInspector'],['toggleMonitor','toggleMonitor'],['displaySettings','settings'],['quickStart','quickStart'],['runPause','simRun'],['stopReference','simStop']].map(([key,id])=>({label:t(key),detail:t('command'),group:'command',run:()=>$(id).click()})),
@@ -182,18 +225,37 @@ function commands(){const p=project.snapshot(),q=$('commandQuery').value,filter=
  ...(recording?.catalog??[]).map(d=>({label:d.localId,detail:'Recorded signal · '+d.sourceId+' · '+d.clockDomain+' · '+d.unit,group:'signal',run:()=>{navigate('measurement');$('recordedSignal').value=signalKey(d);drawRecorded()}})),
  ...(trace?.rows??[]).map(row=>({label:row.id,detail:'Controlled requirement · '+row.statement,group:'requirement',run:()=>{navigate('requirements');$('traceFilter').value=row.id;renderTrace()}}))];
  const scoped=filter==='all'?(q.trim()?entries:entries.filter(e=>e.group==='workspace'||e.group==='command')):entries.filter(e=>e.group===filter);
- const matches=rankSearch(scoped,q,60);$('commandList').replaceChildren(...matches.map(e=>{const b=button('',()=>{if(projectId!==owner||generation!==revision){commands();$('commandQuery').focus();throw Error(t('documentChanged'));}$('commandDialog').close();e.run()});b.dataset.commandGroup=e.group;b.append(text('strong',e.label),text('small',e.detail.slice(0,180)));return b;}));$('commandCount').textContent=i18n.plural('results',matches.length);if(!matches.length)$('commandList').append(text('p',t('noResults')));}
+ const matches=rankSearch(scoped,q,60),groupLabels={workspace:'workspace',command:'command',ecu:'ecuNameId',service:'service',source:'sourceDocumentName',signal:'signal',requirement:'requirement'},paletteNodes=[];let paletteGroup=null;
+ for(const e of matches){
+  if(e.group!==paletteGroup){paletteGroup=e.group;const heading=text('span',groupLabels[e.group]?t(groupLabels[e.group]):e.group);heading.className='command-group';heading.setAttribute('role','presentation');heading.setAttribute('aria-hidden','true');paletteNodes.push(heading);}
+  const b=button('',()=>{if(projectId!==owner||generation!==revision){commands();$('commandQuery').focus();throw Error(t('documentChanged'));}$('commandDialog').close();e.run()});
+  // A bare <strong>+<small> pair concatenates without a separator, which is what made the first
+  // "ecu" hit read "zonal controller 1ECU · ecu-0" as one run. The kind now leads with a visible
+  // separator; the group heading stays aria-hidden because every option already names its kind.
+  b.dataset.commandGroup=e.group;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.append(text('strong',e.label),text('small','· '+e.detail.slice(0,180)));paletteNodes.push(b);
+ }
+ const paletteOptions=paletteNodes.filter(node=>node.tagName==='BUTTON');
+ // One tab stop for the whole result list (roving tabindex): tabbing past the filter enters the list
+ // once instead of walking every row before it reaches the Close button behind them.
+ for(const [index,option] of paletteOptions.entries())option.tabIndex=index===0?0:-1;
+ $('commandList').replaceChildren(...(paletteOptions.length?paletteNodes:[text('p',t('noResults'))]));
+ if(!paletteOptions.length)$('commandList').firstElementChild?.setAttribute('role','presentation');
+ $('commandCount').textContent=i18n.plural('results',matches.length);}
 $('commands').onclick=()=>{$('commandQuery').value='';$('commandFilter').value='all';commands();$('commandDialog').showModal();$('commandQuery').focus();};
 $('commandFilter').onchange=commands;$('commandQuery').oninput=commands;$('commandQuery').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();$('commandList').querySelector('button')?.focus();}else if(e.key==='Enter'){e.preventDefault();$('commandList').querySelector('button')?.click();}};$('commandClose').onclick=()=>$('commandDialog').close();
 $('commandList').addEventListener('keydown',event=>{
- if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing||!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing||!['ArrowDown','ArrowUp','Home','End','Enter'].includes(event.key))return;
  const buttons=[...$('commandList').querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
- if(index<0)return;
+ // Focus can now rest on the list container itself, which is the single tab stop for the results.
+ if(index<0){if(!buttons.length)return;event.preventDefault();if(event.key==='Enter'){buttons[0].click();return;}(event.key==='ArrowUp'?buttons[buttons.length-1]:buttons[0]).focus();return;}
  event.preventDefault();
  if(event.key==='ArrowUp'&&index===0){$('commandQuery').focus();return;}
+ if(event.key==='Enter'){buttons[index].click();return;}
  const target=event.key==='Home'?0:event.key==='End'?buttons.length-1:event.key==='ArrowUp'?index-1:Math.min(buttons.length-1,index+1);
  buttons[target]?.focus();
 });
+// Roving tabindex: exactly one option stays in the sequential tab order, and it is the one focused.
+$('commandList').addEventListener('focusin',event=>{if(event.target?.tagName!=='BUTTON')return;for(const option of $('commandList').querySelectorAll('button')){option.tabIndex=option===event.target?0:-1;option.setAttribute('aria-selected',String(option===event.target));}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey&&!e.shiftKey&&!e.isComposing&&!document.querySelector('dialog[open]')){e.preventDefault();$('commands').click();}});
 $('focus').onclick=()=>{if(presentationSnapshot)leavePresentation();const v=document.body.classList.toggle('focus');$('focus').setAttribute('aria-pressed',String(v));globalThis.dispatchEvent(new Event('resize'));};
 function leavePresentation(){
@@ -1698,7 +1760,7 @@ window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratc
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
-function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
+function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);decorateIcons();applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
 let assistantMetadataUndo=null;

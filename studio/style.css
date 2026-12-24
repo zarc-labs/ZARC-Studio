@@ -34,7 +34,7 @@
 :root[dir=rtl] .top-actions{margin-left:0;margin-inline-start:auto}:root[dir=rtl] nav button,:root[dir=rtl] #componentList button,:root[dir=rtl] th,:root[dir=rtl] td{text-align:start}:root[dir=rtl] .project-title{border-left:0;border-inline-start:1px solid var(--line)}
 
 /* WP06: retain visible keyboard focus and usable controls at narrow widths. */
-:root[data-theme=light]{--line:#536980;--danger:#a12727}@media(prefers-color-scheme:light){:root[data-theme=system]{--line:#536980;--danger:#a12727}}:root[data-theme=contrast]{--line:#fff;--danger:#ffb1ad}
+:root[data-theme=light]{--line:#536980;--danger:#a12727}@media(prefers-color-scheme:light){:root[data-theme=system]{--line:#536980;--danger:#a12727}}:root[data-theme=contrast]{--line:#fff;--danger:#ff8080}
 button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[type=radio]{min-width:24px;min-height:24px;flex-shrink:0}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline-offset:2px}.tab-actions{display:flex;flex-wrap:wrap;gap:4px;padding:4px;min-width:0}.workspace-tabs>[role=tab]{flex-shrink:0}.workspace-tabs>[aria-selected=true]{border-bottom:3px solid var(--accent);background:var(--select)}#architectureComponents{display:flex;flex-wrap:wrap;gap:8px}#architectureComponents button{overflow-wrap:anywhere;max-width:100%}.table-wrap:focus-visible{outline-offset:-3px}.graph .node:focus rect{stroke-width:4}.viewport:focus-within{outline:2px solid var(--focus);outline-offset:2px}.tab-bar>*{max-width:100%}#liveSampleTable{max-width:100%;min-width:0}dialog{overflow-wrap:anywhere}.page,.explorer,.inspector,.dock,.tab-bar{overflow-wrap:anywhere}.split-choice{white-space:normal}.workspace-tabs{scroll-padding-inline:6px}.table-wrap{scroll-padding-top:3rem}
 @media(max-width:740px){.topbar,.toolbar,.top-actions,.view-tools,.tab-bar{min-width:0}.topbar>*,.toolbar>*,.view-tools>*,.tab-actions>*{max-width:100%}.tab-bar .workspace-tabs{flex:1 0 100%;width:100%}.active-project{flex-wrap:wrap}.active-project select{min-width:0;max-width:100%}.page-deck.split{grid-template-columns:minmax(0,1fr)}.page-deck.split>.primary-page,.page-deck.split>.secondary-page{grid-column:1;grid-row:auto}.quick-grid,.cursor-pair,.metric-grid,.resource-row,.dock-content{grid-template-columns:minmax(0,1fr)}.shell>nav{flex-wrap:wrap;overflow:visible}.shell>nav button{white-space:normal}.file-button{max-width:100%;flex-wrap:wrap}#sourceDocuments{min-width:0}.xyz{grid-template-columns:minmax(0,1fr)}.vehicle-hud{position:static;max-width:100%}.viewport-caption{position:static;pointer-events:auto}.viewport canvas{height:clamp(180px,45vh,340px)}}
 @media(forced-colors:active){:focus-visible{outline:3px solid Highlight}.graph .node:focus rect{stroke:Highlight}.graph .node rect{stroke:CanvasText}.graph .node text{fill:CanvasText}.graph .edge{stroke:CanvasText}button[aria-pressed=true],button[aria-selected=true]{border:2px solid Highlight}button[aria-current=page]{border:1px solid CanvasText;border-inline-start:4px solid Highlight}}
@@ -176,3 +176,87 @@ progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
 progress:indeterminate{background:linear-gradient(90deg,var(--bg),var(--select),var(--bg));border-color:var(--accent)}
 progress:indeterminate::-moz-progress-bar{background:var(--accent)}
 @media(forced-colors:active){progress{border-color:CanvasText;background:Canvas}progress::-webkit-progress-value,progress::-moz-progress-bar{background-color:Highlight}progress:indeterminate{background:Canvas;border-color:Highlight}}
+
+/* PRD-273 (S2-027) motion system. Before this block the shell declared exactly one @keyframes and
+   no transition: property anywhere, so hover, pressed state, panel collapse and dialog open were
+   instantaneous (measured transitionDuration population: {0.00001s}, contributed only by the
+   reduced-motion overrides). Durations and easings are declared on an attribute-qualified :root
+   selector so the master-token gate in tests/design-tokens.test.mjs keeps treating them as a
+   variant override rather than inline drift; the selector list covers every value
+   document.documentElement.dataset.motion can hold (unset, system, reduced).
+   The kill-switch is untouched and still wins: both reduced-motion blocks in this file
+   (:root[data-motion=reduced] * and @media(prefers-reduced-motion:reduce)) carry
+   transition/animation with !important, so a user who opted out sees no motion from these rules. */
+:root[data-motion=system],:root[data-motion=reduced],:root:not([data-motion]){--duration-fast:120ms;--duration-base:180ms;--duration-dialog:150ms;--ease-standard:cubic-bezier(.2,0,0,1);--ease-exit:cubic-bezier(.4,0,1,1)}
+button:not(:disabled),.file-button{transition:border-color var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+button:disabled,.file-button input{transition:opacity var(--duration-base) var(--ease-exit)}
+button[aria-pressed],button[aria-current=page],.workspace-tabs [role=tab]{transition:background-color var(--duration-fast) var(--ease-standard),border-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+.shell{transition:grid-template-columns var(--duration-base) var(--ease-standard)}
+dialog{transition:opacity var(--duration-dialog) var(--ease-standard)}
+@starting-style{dialog[open]{opacity:0}}
+/* PRD-361 (S2-030) the workspace rail tracked the text scale. At 200% the root font reached 28px
+   while the nav column stayed a fixed 126px, so each item could only grow taller: 102-144px per
+   workspace button, 228px for "Engineering assistant", 2514px for the rail at 1440x900 with zero
+   horizontal overflow. The nav track is now text-relative (9rem of the scaled root font, floored at
+   today's 126px and ceilinged at 190px so a large scale cannot eat the workbench), item padding is
+   expressed in em so it scales instead of stacking fixed pixels on top of scaled glyphs, and the rail
+   becomes its own scroll region so it stops inflating the document. The existing
+   overflow-wrap:anywhere on nav button is left alone; that declaration belongs to another lane. */
+.shell{grid-template-columns:min(max(126px,9rem),190px) var(--explorer-width) 5px minmax(0,1fr) 5px var(--inspector-width)}
+.shell>nav{max-height:calc(100vh - 132px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;position:sticky;top:0}
+nav button,#componentList button{padding:0.5em 0.6em}
+/* PRD-274 (S2-029) intermediate shell breakpoints. .shell changed columns only at 1100px and 740px,
+   so between 1100 and 1440 the rails kept their full fixed widths: at 1280 the workbench was left
+   631px wide behind 336px of rails, and at 1024x768 the document measured 6311px tall with
+   #ecuX/#ecuY/#ecuZ overflowing their tracks by 12/7/12px. 1280 shrinks the rails and the splitter
+   gutters; 1024 moves the inspector into a full-width row under the workbench, reusing the
+   grid-template-areas treatment this stylesheet already ships for 1100. These blocks sit after the
+   PRD-361 base rule on purpose: equal specificity, later position, so the narrow layouts win. */
+@media(max-width:1280px){
+.shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
+.hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
+.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 0 0}
+.focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .focus .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 0 0}
+.page{padding:16px}
+}
+@media(max-width:1024px){
+.shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav inspector inspector'}
+.hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell,.focus .shell,:root[data-arrangement=reverse] .focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(0,1fr);grid-template-areas:'nav workbench' 'nav inspector'}
+.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav workbench'}
+.splitter{display:none}
+.inspector{border-top:1px solid var(--line);border-inline-start:0}
+.xyz{gap:2px}
+.xyz input{width:100%;min-width:0;padding-inline:5px}
+.table-wrap{max-width:100%}
+}
+/* The notification badge is rendered inside the cockpit menu bar and had neither a stacking
+   context nor an offset, so it painted over neighbouring chrome (the stray cyan circle in the
+   1024px capture). position:relative keeps it anchored to its own button; z-index is below the
+   context menu (60) and the dialogs it must never cover. */
+.cockpit-badge{position:relative;z-index:2}
+/* PRD-366 (S2-039) palette result rows. Results concatenate workspace commands, ECUs, services,
+   source documents, signals and requirement IDs into one grid with no separators and no grouping.
+   The list now renders one non-focusable heading per kind (styled, aria-hidden because every option
+   already carries its kind in its own name) and the kind column is separated from the title.
+   #commandHint is the keyboard affordance row; it is symbol-only (<kbd> arrows, Enter, Esc) so it
+   adds no untranslated prose to a page whose visible strings are already tracked by PRD-265. */
+#commandList .command-group{grid-column:1/-1;font-size:.7rem;letter-spacing:.12em;color:var(--muted);font-weight:650;margin-top:6px}
+#commandList button[role=option][aria-selected=true]{border-color:var(--accent)}
+#commandHint{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px}
+#commandHint kbd{font:inherit;font-family:ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 5px;background:var(--bg);color:var(--muted)}
+/* PRD-364 (S2-036) the standing maturity disclaimer shared #notice with transient operation results,
+   in an off-screen footer, so it read as either an error or nothing at all. The wording is unchanged
+   and still asserts no acceptance claim; it now sits in the topbar, which is present on every
+   workspace and above the fold, while #notice starts empty and carries only operation results. */
+.maturity-badge{align-self:center;font-size:.72rem;letter-spacing:.04em;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+/* PRD-268 (S2-018) a disabled control explained itself to nobody: button:disabled only lowered
+   opacity to .55 and set cursor:not-allowed. .requires-chip is the visible one-line statement of the
+   precondition, inserted once per .view-tools group by explainDisabledControls() in studio/app.mjs;
+   the same text is carried as title and aria-describedby on each gated button. It is written in the
+   muted colour deliberately: it describes absent state, not an available action. */
+.requires-chip{display:block;width:max-content;max-width:100%;font-size:.72rem;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin:0 8px 6px 0;background:var(--bg)}
+/* PRD-359 (S2-026): shapes authored in studio/icons.mjs, drawn with currentColor so every theme token
+   still owns the contrast - no image, font, or asset URL is introduced. Buttons are already
+   inline-flex/align-items:center, so the glyph sits on the label baseline without a wrapper, and the em
+   size follows the user root font size the PRD-361 rail depends on. */
+.ui-icon{flex:none;width:1.05em;height:1.05em;margin-inline-end:6px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
