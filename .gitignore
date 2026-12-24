@@ -7,3 +7,6 @@ build/
 dist/
 signing-keys/
 .pytest_cache/
+
+# Local diagnostic captures written by tooling runs; never a product artifact.
+tmp/
