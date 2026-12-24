@@ -178,3 +178,43 @@ button[aria-pressed],button[aria-current=page],.workspace-tabs [role=tab]{transi
 .shell{transition:grid-template-columns var(--duration-base) var(--ease-standard)}
 dialog{transition:opacity var(--duration-dialog) var(--ease-standard)}
 @starting-style{dialog[open]{opacity:0}}
+/* PRD-361 (S2-030) the workspace rail tracked the text scale. At 200% the root font reached 28px
+   while the nav column stayed a fixed 126px, so each item could only grow taller: 102-144px per
+   workspace button, 228px for "Engineering assistant", 2514px for the rail at 1440x900 with zero
+   horizontal overflow. The nav track is now text-relative (9rem of the scaled root font, floored at
+   today's 126px and ceilinged at 190px so a large scale cannot eat the workbench), item padding is
+   expressed in em so it scales instead of stacking fixed pixels on top of scaled glyphs, and the rail
+   becomes its own scroll region so it stops inflating the document. The existing
+   overflow-wrap:anywhere on nav button is left alone; that declaration belongs to another lane. */
+.shell{grid-template-columns:min(max(126px,9rem),190px) var(--explorer-width) 5px minmax(0,1fr) 5px var(--inspector-width)}
+.shell>nav{max-height:calc(100vh - 132px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;position:sticky;top:0}
+nav button,#componentList button{padding:0.5em 0.6em}
+/* PRD-274 (S2-029) intermediate shell breakpoints. .shell changed columns only at 1100px and 740px,
+   so between 1100 and 1440 the rails kept their full fixed widths: at 1280 the workbench was left
+   631px wide behind 336px of rails, and at 1024x768 the document measured 6311px tall with
+   #ecuX/#ecuY/#ecuZ overflowing their tracks by 12/7/12px. 1280 shrinks the rails and the splitter
+   gutters; 1024 moves the inspector into a full-width row under the workbench, reusing the
+   grid-template-areas treatment this stylesheet already ships for 1100. These blocks sit after the
+   PRD-361 base rule on purpose: equal specificity, later position, so the narrow layouts win. */
+@media(max-width:1280px){
+.shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
+.hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
+.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 0 0}
+.focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .focus .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 0 0}
+.page{padding:16px}
+}
+@media(max-width:1024px){
+.shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav inspector inspector'}
+.hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell,.focus .shell,:root[data-arrangement=reverse] .focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(0,1fr);grid-template-areas:'nav workbench' 'nav inspector'}
+.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav workbench'}
+.splitter{display:none}
+.inspector{border-top:1px solid var(--line);border-inline-start:0}
+.xyz{gap:2px}
+.xyz input{width:100%;min-width:0;padding-inline:5px}
+.table-wrap{max-width:100%}
+}
+/* The notification badge is rendered inside the cockpit menu bar and had neither a stacking
+   context nor an offset, so it painted over neighbouring chrome (the stray cyan circle in the
+   1024px capture). position:relative keeps it anchored to its own button; z-index is below the
+   context menu (60) and the dialogs it must never cover. */
+.cockpit-badge{position:relative;z-index:2}

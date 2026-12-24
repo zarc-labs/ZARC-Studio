@@ -102,3 +102,43 @@ test('the reduced-motion kill-switch is untouched and still wins',()=>{
   .some(([k,v])=>/^transition/.test(k)&&v.includes('!important'))),
   'the data-motion=reduced override no longer wins with !important');
 });
+
+test('the shell grid changes at an intermediate breakpoint as well as the two originals',()=>{
+ for(const width of [1100,740])assert.ok(shellGrids(width).length>=1,
+  '.shell no longer restates grid-template-columns at max-width:'+width+'px');
+ assert.ok(shellGrids(1280).length>=1,'.shell has no intermediate breakpoint at 1280px; '
+  +'between 1100 and 1440 the rails keep their full fixed widths');
+});
+
+test('the narrow-shell rules keep a floor on the workbench instead of clipping it',()=>{
+ const narrow=shellGrids(1280).concat(shellGrids(1100));
+ assert.ok(narrow.length>=1,'no narrow-shell rules to inspect');
+ assert.ok(narrow.some(block=>/minmax\(0,1fr\)/.test(block)),
+  'the workbench track lost its minmax(0,1fr) floor and can be squeezed by the rails');
+});
+
+test('number inputs in the coordinate row cannot overflow their grid track at narrow widths',()=>{
+ const guarded=RULES.filter(r=>/\.xyz/.test(r.selector));
+ assert.ok(guarded.length>=1,'no .xyz rule at all');
+ assert.ok(guarded.some(r=>/minmax\(0,1fr\)/.test(r.body)),
+  '.xyz tracks are not minmax(0,1fr), so an input keeps its intrinsic minimum width');
+ const inputs=guarded.filter(r=>/input/.test(r.selector));
+ assert.ok(inputs.some(r=>declarations(r.body).some(([k,v])=>k==='min-width'&&/^0/.test(v))),
+  'no .xyz input declares min-width:0; the measured 12/7/12px overflow can return');
+});
+
+test('the cockpit notification badge owns a stacking context',()=>{
+ const badge=RULES.filter(r=>r.selector.includes('.cockpit-badge'));
+ assert.ok(badge.length>=1,'.cockpit-badge is no longer styled');
+ assert.ok(badge.some(r=>{const keys=declarations(r.body).map(([k])=>k);
+  return keys.includes('position')&&keys.includes('z-index');}),
+  'no .cockpit-badge rule sets position and z-index; it can paint outside its anchor');
+});
+
+test('the workspace rail reflows with the text scale instead of only growing taller',()=>{
+ const nav=RULES.filter(r=>/(^|,)nav button|^#nav/.test(r.selector));
+ assert.ok(nav.length>=1,'no nav button rule to inspect');
+ const capped=nav.some(r=>declarations(r.body).some(([k,v])=>/^(max-height|line-height|padding)$/.test(k)&&/em|rem|ch/.test(v)));
+ assert.ok(capped,'no nav button rule caps item height in text units; '
+  +'200% scale multiplied pixel padding instead of reflowing (measured rail height 2514px)');
+});
