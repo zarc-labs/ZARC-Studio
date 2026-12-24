@@ -1,10 +1,10 @@
 # Upstream requirements baseline
 
-Recorded from [zarc-labs/ZARC](https://github.com/zarc-labs/ZARC) at commit `a5455760d7acac5d92ac1242a1e85c735e55a27f`, baseline `requirements-v5.0.0-terminology-draft.1` in `docs/requirements/5.0.0`. Change request: https://github.com/zarc-labs/ZARC/issues/345.
+Recorded from [zarc-labs/ZARC](https://github.com/zarc-labs/ZARC) at commit `5fb3c33e011c42ddf763127b75eff42d744ff9e6`, baseline `requirements` in `docs/requirements`. Change request: NONE: no active change request authorizes this approval; issue #345 is closed as completed (2026-12-08T18:41:38Z); approval is blocked on owner action.
 
 This report is published by `tools/baseline.py` from `requirements/upstream-baseline.json`. Edit the snapshot through `--record`; hand edits fail validation.
 
-Recorded with reason: upstream re-pin: refresh commit pin from 057cd992 to adopted ZARC main a5455760 (380-to-382 register adoption via ZARC PR #1405; register tree 28377d14; baseline file digests changed with the adopted rows; approval still PENDING).
+Recorded with reason: owner-directed re-point 2026-12-24; transcribing actor DELEGATED_AGENT (provenance DELEGATED_AGENT_BASELINE_REPOINT_2026-12-24). Upstream de-versioned its requirements tree at ZARC 167d1a437, so the pinned path docs/requirements/5.0.0 no longer resolves; re-pinned to live ZARC main 5fb3c33e011c42ddf763127b75eff42d744ff9e6 at docs/requirements, where the historical mapping register is named requirement-id-mapping.csv and the baseline label and change_request are read from the live manifest. Every count, identifier set and digest was re-measured against the new path rather than carried forward. Location only: this is not acceptance, not re-verification and not a signature; approval stays PENDING, signer null, acceptance_evidence NOT RUN.
 
 ## Counts
 
@@ -15,7 +15,7 @@ Recorded with reason: upstream re-pin: refresh commit pin from 057cd992 to adopt
 | needs.csv | 54 | 54 |
 | vocabulary.csv | 132 | 132 |
 | trace.csv | 382 | 382 |
-| mapping-1.0.0-to-5.0.0.csv | 267 | 267 |
+| requirement-id-mapping.csv | 267 | 267 |
 
 The vocabulary splits into 112 activation conditions and 20 scope qualifiers. Every declared count equals the rows read.
 
@@ -64,12 +64,12 @@ No requirement holds executed evidence, and every verification row is `NOT RUN`.
 
 | File | Bytes | SHA-256 | Git blob |
 | --- | --- | --- | --- |
-| README.md | 5113 | `32bb9f5786cbed5e…` | `2f633bb46e5228bd8ceed03b6e11d1f61f384081` |
-| approval.json | 731 | `93843b34595fb1a4…` | `20a49c68ca83fe283dad9046fb1c45024064bc6e` |
+| README.md | 5306 | `f5358193804cf2a0…` | `3f37651328d1ba89cd425c4b71b682597b1ca3b7` |
+| approval.json | 810 | `a5f8d8dec2eccb64…` | `f06ea3f0cece6f40efe65b1058c47d632439fc88` |
 | clauses.csv | 14432 | `3119a25a5f72ec78…` | `8b4b2b61bd50c9bdc331bdd39b8363cae85c12e4` |
-| manifest.json | 1772 | `97728ea3b396e98b…` | `bcda01805217ff51e46c9185afaef335469b11d5` |
-| mapping-1.0.0-to-5.0.0.csv | 71606 | `74d5d982c1983543…` | `ee825a9c06d02ce580e89f2198ed5e48ba3198e2` |
+| manifest.json | 1791 | `6a53f8e29b14234f…` | `c8a79e7846ab1bc72a6326ed29eeb86604ea05b8` |
 | needs.csv | 2550 | `3f05b32c99e29107…` | `6791f76f6362de2fc360db328b20dd532c4cab67` |
+| requirement-id-mapping.csv | 71606 | `1b46854d92fcdd24…` | `ca4e5dfaee968ece4cb6f4fab60693325822cca4` |
 | requirements.csv | 202705 | `1cfa7a08803f2bdb…` | `34b6193e02ee211625856ba5d3a8b2d5cbd41457` |
 | software-requirements.docx | 618455 | `8885db88a2d40387…` | `192890bdd3798009a5a13336ff2f42f73eb1a403` |
 | software-requirements.pdf | 2375909 | `8f03ae3227726a29…` | `aba00f316538c409a4841d823af00aa5cfdf3580` |

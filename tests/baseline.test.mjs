@@ -29,7 +29,7 @@ const gitBlob = data => createHash('sha1')
 const requirements = ['ID', 'Parent', 'Scope', 'Gate', 'Owner', 'Profile', 'Applicability', 'Claim_scope',
   'Requirement', 'Acceptance', 'Verification_method', 'Stakeholder_needs', 'Status', 'Evidence'];
 const pinned = ['requirements.csv', 'clauses.csv', 'needs.csv', 'vocabulary.csv', 'trace.csv',
-  'mapping-1.0.0-to-5.0.0.csv', 'README.md', 'software-requirements.docx', 'software-requirements.pdf'];
+  'requirement-id-mapping.csv', 'README.md', 'software-requirements.docx', 'software-requirements.pdf'];
 
 const crc32 = buffer => {
   let crc = 0xffffffff;
@@ -84,7 +84,7 @@ function fixture(directory) {
       [['ALL', 'all', 'qualifier'], ['ALWAYS', 'on', 'activation']]),
     'trace.csv': list(['Requirement_ID', 'Verification_ID', 'Method', 'Evidence'],
       [['ZARC-ENG-001', 'V-ZARC-ENG-001', 'Test and Analysis', 'NOT RUN']]),
-    'mapping-1.0.0-to-5.0.0.csv': list(['Old_ID', 'Primary_ID', 'Successor_IDs', 'Disposition',
+    'requirement-id-mapping.csv': list(['Old_ID', 'Primary_ID', 'Successor_IDs', 'Disposition',
       'Statement', 'Acceptance', 'Review', 'Rationale'],
     [['ZARC-SYS-001', 'ZARC-ENG-001', 'ZARC-ENG-001', 'RETAINED_ID', 'revised', 'identical',
       'PENDING', 'persistent id']]),

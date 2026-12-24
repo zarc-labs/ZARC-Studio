@@ -65,7 +65,7 @@ TABLES = {
     'vocabulary': ('vocabulary.csv', ('Condition', 'Meaning', 'Kind')),
     'trace': ('trace.csv', (
         'Requirement_ID', 'Verification_ID', 'Method', 'Evidence')),
-    'mapping': ('mapping-1.0.0-to-5.0.0.csv', (
+    'mapping': ('requirement-id-mapping.csv', (
         'Old_ID', 'Primary_ID', 'Successor_IDs', 'Disposition', 'Statement',
         'Acceptance', 'Review', 'Rationale')),
 }
@@ -476,7 +476,7 @@ def render(snapshot):
         ('vocabulary.csv', counts['activation_conditions'] + counts['scope_qualifiers'],
          declared['activation_conditions'] + declared['scope_qualifiers']),
         ('trace.csv', counts['trace_rows'], declared['trace_rows']),
-        ('mapping-1.0.0-to-5.0.0.csv', counts['historical_mapping_rows'], declared['historical_mapping_rows']),
+        ('requirement-id-mapping.csv', counts['historical_mapping_rows'], declared['historical_mapping_rows']),
     )
     for name, actual, declared_value in rows:
         lines.append(f'| {name} | {actual} | {declared_value} |')
