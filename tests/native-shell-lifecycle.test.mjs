@@ -10,7 +10,7 @@ import {nativeDocumentChannel} from '../desktop/native-documents.mjs';
 import {nativeDockChannel} from '../desktop/native-dock.mjs';
 import {nativeWorkspaceChannel} from '../desktop/native-workspace.mjs';
 import {workspacePages} from '../desktop/window-manager.mjs';
-import {countLog,freePort,logIndexOf,menuSection,openShell,waitFor} from './native-shell-harness.mjs';
+import {countLog,freePort,logIndexOf,menuSection,openShell,waitFor,waitForQuiet} from './native-shell-harness.mjs';
 
 const quitEvent=()=>({prevented:0,preventDefault(){this.prevented++}});
 const click=(template,section,label)=>{const item=menuSection(template,section).submenu.find(entry=>entry.label===label);if(!item)throw Error('menu item missing: '+label);item.click();return item};
@@ -79,7 +79,9 @@ test('layout changes debounce into one save, preserve the last nonempty snapshot
  win.setBounds({x:100});win.setBounds({x:200});win.setBounds({x:300});
  assert.equal(countLog(C,'session:save'),before,'no flush before the debounce window elapses');
  await waitFor(C,()=>countLog(C,'session:save')>=before+1,'debounced flush');
- await new Promise(resolve=>setTimeout(resolve,400));
+ // Nothing else may flush: watch the recorded log until it has been quiet past the shell's own
+ // debounce deadline, so a late coalesced write restarts the window instead of slipping past it.
+ await waitForQuiet(C,'three rapid moves coalesced into one flush');
  assert.equal(countLog(C,'session:save'),before+1,'the three moves produced exactly one flush');
  assert.equal(C.log.filter(([type,value])=>type==='session:save').at(-1)[1].windows[0].bounds.x,300);
  // Closing every window must flush the retained nonempty snapshot immediately.
@@ -111,7 +113,7 @@ test('will-quit closes admissions before host and store shutdown, then quits exa
  assert.equal(countLog(C,'ws:closeAdmission'),1);assert.equal(countLog(C,'dock:closeAdmission'),1);assert.equal(countLog(C,'host:close'),1);
  // The pending debounce timer must not flush after teardown.
  const saves=countLog(C,'session:save');
- await new Promise(resolve=>setTimeout(resolve,400));
+ await waitForQuiet(C,'the cancelled quit debounce');
  assert.equal(countLog(C,'session:save'),saves,'clearTimeout(pending) cancelled the in-flight flush');
 });
 
@@ -151,7 +153,7 @@ test('host-free studio URL shell reports no combined authority and skips teardow
  assert.equal(C.log.filter(([type,value])=>type==='session:save').at(-1)[1].windows[0].id,retained.windows[0].id);
  C.windows[0].close();
  click(C.menu,'File','New workspace window'); // while quitting, layout changes are ignored
- await new Promise(resolve=>setTimeout(resolve,400));
+ await waitForQuiet(C,'a layout change refused while quitting');
  assert.equal(countLog(C,'session:save'),saves+1);
  // activate reopens a window when none remain; second-instance focuses an existing one.
  assert.equal(C.windows.filter(w=>!w.isDestroyed()).length,1);
