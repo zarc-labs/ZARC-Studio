@@ -4,11 +4,12 @@
 // (mission §31). Discovery reads declared vehicle/E-E model parameters; the
 // permission model is a virtual role matrix only — it is not authentication
 // and grants no authority over any physical target.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {validate} from './domain.mjs';
 
 const check=(ok,message)=>{if(!ok)throw new TypeError(message);};
 const copy=value=>JSON.parse(JSON.stringify(value));
-const plain=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
+const plain = isStrictPlainObject;
 const fields=(value,keys)=>plain(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 const identifier=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(value);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);

@@ -4,12 +4,13 @@
    definitions. Bindings and widgets are declarative descriptors only: no
    runtime IO, no executable widget code, no physical or qualification claim.
    Educational synthetic reference behaviour. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {createSignalCatalog,signalKey} from './measurement.mjs';
 
 function createSdvBindings(){
  const fail=m=>{throw Error(m)};
  const copy=v=>JSON.parse(JSON.stringify(v));
- const plain=v=>v!==null&&typeof v==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(v));
+ const plain = isPlainObject;
  const ident=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v);
  const label=v=>typeof v==='string'&&v.length>0&&v.length<=100;
  const finite=v=>typeof v==='number'&&Number.isFinite(v);

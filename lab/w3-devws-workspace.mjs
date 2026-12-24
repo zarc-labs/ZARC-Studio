@@ -7,11 +7,12 @@
  * and shell execution stay delegated to the pinned native host (see
  * studio/development.mjs and tools/native_development.py) and are reported as
  * NOT RUN wherever a descriptor is produced instead of an execution. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
 const limit = m => expect(false, CODES.LIMIT_EXCEEDED, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const safeInt = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 const limitIf = (cond, m) => { if (cond) limit(m); };
 const boundedText = (v, max) => {

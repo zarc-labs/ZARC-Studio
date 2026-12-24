@@ -12,10 +12,11 @@
 //   spurious FIT  = sum of declared spurious-trip rates of diagnostics
 //   verdict: 'WITHIN_TARGET' when the metric <= target, else 'EXCEEDS_TARGET';
 //   targets are caller-declared virtual thresholds, never standard limits.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {validateSafetyFmeda,fmedaReport} from './safety-fmeda.mjs';
 const SCHEMA='zarc-studio.safety-metrics/1';
 export const LIMITATIONS='Internal metric exercise over virtual FMEDA and dependent-failure results only. Not certification, not ISO 26262 conformance; PMHF/spurious formulas are internal documented approximations, not standard metric definitions. Physical qualification is out of scope.';
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);
 const rate=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1e9;

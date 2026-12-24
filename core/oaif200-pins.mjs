@@ -18,6 +18,7 @@
    missing file, an unreadable file, a moved byte count and a changed digest are
    four different rows, and an empty index is a failure rather than a pass. */
 
+import {isStrictPlainObject} from './contracts.mjs';
 import {verifyDigestHex} from './oaif200-canonical.mjs';
 
 export const INDEX_SCHEMA='zarc-studio.oaif200-vendored-index/1';
@@ -26,7 +27,7 @@ const INDEX_ROW_KEYS='bytes,gitBlob,originPath,path,sha256';
 /** Outcomes are distinct so a missing file can never read as a matched one. */
 export const PIN_STATUS=Object.freeze(['MATCHED','DIGEST_MISMATCH','BYTE_COUNT_MISMATCH','UNREADABLE','MISSING','INDEX_INVALID','NO_CRYPTO']);
 
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 
 /** Structural admission of an index document. Shape only, never content. */
 export function checkIndexShape(index){

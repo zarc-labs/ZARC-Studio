@@ -8,10 +8,11 @@
  * tools/hardware_compatibility.py). Validation is fail closed: an unknown
  * class or an incomplete limitation record is refused. No hardware class is
  * qualified here; physical qualification stays open everywhere. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 
 export const DEBUG_TARGET_CLASSES = Object.freeze([
   'virtual-ecu',

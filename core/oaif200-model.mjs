@@ -16,6 +16,7 @@
    audit and qualification are all NOT_RUN or NOT_AUTHORIZED here, and nothing in
    this module may imply otherwise. */
 
+import {isStrictPlainObject} from './contracts.mjs';
 import {MEMBER_KINDS,PRIMITIVES} from './oaif200-validate.mjs';
 
 export const MODEL_SCHEMA='zarc-studio.oaif200-contract-model/1';
@@ -38,7 +39,7 @@ export const DISPOSITIONS=Object.freeze({
  review_date:'NOT_RECORDED',
 });
 
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 
 /** The scalar domain a member resolves to, for display and for nothing else. */
 function resolveDomain(typeName,types){

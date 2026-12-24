@@ -3,8 +3,9 @@
 // Deterministic in-process virtual communication core. No sockets, no physical
 // bus access, no wall-clock time. Every emitted artifact is tagged simulated.
 // All timing uses integer nanoseconds so results are exactly reproducible.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const check=(ok,msg)=>{if(!ok)throw new TypeError(msg);};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const txt=(x,max=96)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
 const ns=x=>Number.isSafeInteger(x)&&x>=0;

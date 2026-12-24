@@ -6,13 +6,14 @@
 // sensor-scene.mjs; nothing here reaches into physics or renderer internals.
 // All sensor output is simulated: no model is a physical qualification and no
 // code path here can command physical hardware.
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (condition, message) => expect(condition, CODES.INVALID_INPUT, message);
 const finite = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const integer = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 const ident = v => typeof v === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/.test(v);
-const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const vec3 = (v, lo, hi) => Array.isArray(v) && v.length === 3 && v.every(x => finite(x, lo, hi));
 
 /** Hard simulation-only classification carried by every sensor reading. */

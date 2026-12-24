@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {importDraftJSON} from '../requirements/draft-model.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
 // Offline functional safety engineering records; no qualification or approval inference.
 const SCHEMA='zarc-studio.safety-project/1';
 export const MAX_SAFETY_BYTES=1000000;
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

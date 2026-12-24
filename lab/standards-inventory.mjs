@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Offline, intentionally lossy inventory and explicitly normalized semantic catalogue profiles.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export function importSbomInventory(text){
   const fail=why=>{throw new TypeError(`SBOM inventory: ${why}`);};
   if(typeof text!=="string"||text.length>1048576)fail("input exceeds 1 MiB character budget");
   let o;try{o=JSON.parse(text);}catch{fail("invalid JSON");}
-  const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+  const plain = isStrictPlainObject;
   const str=(x,n=256)=>typeof x==="string"&&x.length>0&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
   if(!plain(o))fail("object required");
   let format,version,entries,select;
@@ -37,7 +38,7 @@ export function importVssFlatCatalog(text){
   const fail=why=>{throw new TypeError(`VSS catalogue: ${why}`);};
   if(typeof text!=="string"||text.length>262144)fail("expected bounded JSON text");
   let o;try{o=JSON.parse(text);}catch{fail("invalid JSON");}
-  const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+  const plain = isStrictPlainObject;
   const exact=(x,ks)=>plain(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
   const str=(x,n)=>typeof x==="string"&&x.length>0&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
   if(!exact(o,["schema","revision","artifactSha256","signals"])||o.schema!=="zarc-studio.vss-flat/1"||!str(o.revision,96)||typeof o.artifactSha256!=="string"||!/^[a-f0-9]{64}$/.test(o.artifactSha256)||!Array.isArray(o.signals)||o.signals.length>512)fail("invalid explicit catalogue envelope");
@@ -53,7 +54,7 @@ export function importVssFlatCatalog(text){
 // Candidate component-only documents with explicit input identity and loss reporting.
 export function exportComponentInventory(input,format){
  const fail=why=>{throw new TypeError("SBOM export: "+why);};
- const plain=x=>x!==null&&typeof x==="object"&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+ const plain = isStrictPlainObject;
  const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
  const str=(s,n)=>typeof s==="string"&&s.length>0&&s.length<=n&&!/[\x00-\x1f\x7f]/.test(s);
  if(!fields(input,["schema","name","documentNamespace","createdAt","creator","components"])||input.schema!=="zarc-studio.component-inventory/1"||!str(input.name,256)||!str(input.documentNamespace,512)||!/^https?:\/\/[A-Za-z0-9][A-Za-z0-9.-]*(?::[0-9]{1,5})?\/[A-Za-z0-9._~/-]+$/.test(input.documentNamespace)||!str(input.creator,256)||!/^Tool: [A-Za-z0-9][A-Za-z0-9 ._-]*$/.test(input.creator)||typeof input.createdAt!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(input.createdAt)||!Array.isArray(input.components)||input.components.length>512)fail("invalid explicit inventory or document identity");

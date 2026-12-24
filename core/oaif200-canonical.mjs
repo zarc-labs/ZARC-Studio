@@ -30,6 +30,8 @@
    environment-neutral so the same module runs in the browser and under Node.
    Hashing therefore takes an injected WebCrypto object; see `digestHex`. */
 
+import {isStrictPlainObject} from './contracts.mjs';
+
 /** Structural limits copied from `oaif/contract.py` (MAX_DEPTH, MAX_NODES, SAFE_INT). */
 export const MAX_DEPTH=48;
 export const MAX_NODES=50_000;
@@ -47,7 +49,7 @@ export class Oaif200Refusal extends Error{
  }
 }
 
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const DIGEST_HEX=/^[0-9a-f]{64}$/;
 
 /** True for a 64-character lower-case hexadecimal SHA-256 digest. Shape only. */

@@ -23,6 +23,7 @@
 // in the distinct `unresolved` status, which is how a sibling checkout is kept
 // down to an unverified cache instead of becoming an ambient authority.
 
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const CONSUMPTION_SCHEMA = 'studio.oaif-draft-consumption/1';
 export const SOURCE_AUTHORITY = 'zarc-labs/OAIF';
 export const CONTRACT_APPROVAL = 'PENDING';
@@ -143,7 +144,7 @@ export function candidateArtifactLayout(candidatePath) {
 }
 
 
-const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.getPrototypeOf(x) === Object.prototype;
+const plain = isStrictPlainObject;
 const refuse = message => { throw new TypeError('OAIF draft artifact refused: ' + message); };
 const require = ok => { if (!ok) refuse('structure or bound violation'); };
 const identifier = x => typeof x === 'string' && x.length <= 64 && /^[A-Za-z][A-Za-z0-9._-]*$/.test(x);

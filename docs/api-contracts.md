@@ -146,6 +146,7 @@ export const DOCUMENT_FIELDS;
 
 // Validation functions
 export function isPlainObject(value): boolean;
+export function isStrictPlainObject(value): boolean;
 export function encodedBytes(value: string): number;
 export function validateBoundedJson(value, path?): value;
 export function validateDocument(value, path?): value;

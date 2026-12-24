@@ -18,8 +18,12 @@ import {
  createRequest,okResponse,okResult,errorResponse,errorFromCaught,rolePresentation,
  EXECUTION_VERSION,EXECUTION_MODES,EXECUTION_STATES,EXECUTION_ACTIONS,EXECUTION_EVENT_TYPES,createExecutionIdentity,createExecutionProvider,selectExecutionProvider,executionAvailability,createExecutionRequest,createExecutionEvent,createExecutionCursor,
  validateSustainedHostUsage,validateGrantHostTiming,MAX_OPERATION_TIMEOUT_MS,createOperationRunner,createPerspectiveCatalog,
+ isStrictPlainObject,
 } from '../core/contracts.mjs';
 import {CODES,StudioError} from '../core/errors.mjs';
+import {readdirSync} from 'node:fs';
+import {join,relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const code=(operation,value)=>{
  try{operation();throw new Error('expected a failure')}
@@ -793,4 +797,71 @@ test('grant timing distinguishes logical hours from actual producer windows',()=
   [{...value,max_grant_interval_ns:1},3600,'PASS_SCOPED'],[{...value,physical_timing:'PASS'},3600,'PASS_SCOPED'],
   [{...value,elapsed_ns:Infinity},3600,'PASS_SCOPED'],[{...value,sha256:'bad'},3600,'PASS_SCOPED']])
   assert.throws(()=>validateGrantHostTiming(timing,count,verdict));
+});
+
+/* PRD-245 (audit 2026-12-24): the plain-object rule had ~46 hand-written copies
+   across core/, services/ and lab/, all of which rejected a null-prototype object
+   while this module's exported `isPlainObject` accepts one. Both rules are kept —
+   they answer different questions — but each now has exactly one implementation
+   and a consumer picks one by name. These two tests pin the semantics and refuse a
+   new restatement in any tree that is allowed to import core/. */
+test('the strict and permissive plain-object rules differ only on a null prototype',()=>{
+  for(const value of [{},Object.assign(Object.create(null),{a:1}),[],[1],new Date(),null,undefined,0,'',true,()=>({})]){
+    const label=(value===null?'null':value===undefined?'undefined':typeof value)+'/proto='+(value===null||value===undefined?'-':Object.getPrototypeOf(value)===null?'null':'other');
+    assert.equal(isPlainObject(value),isStrictPlainObject(value)||(Object.getPrototypeOf(value??{})===null),'both rules agree except on a null prototype: '+label);
+  }
+  assert.equal(isStrictPlainObject({}),true);
+  assert.equal(isPlainObject({}),true);
+  assert.equal(isStrictPlainObject(Object.create(null)),false,'the strict rule refuses a null prototype');
+  assert.equal(isPlainObject(Object.create(null)),true,'the permissive rule accepts a parsed null-prototype object');
+  assert.equal(isStrictPlainObject(Object.assign(Object.create(null),{a:1})),false);
+  assert.equal(isPlainObject(Object.assign(Object.create(null),{a:1})),true);
+  for(const value of [null,undefined,[],[1],new Date(),0,'',true,()=>({})]){
+    assert.equal(isStrictPlainObject(value),false,'strict rejects '+typeof value);
+    assert.equal(isPlainObject(value),false,'permissive rejects '+typeof value);
+  }
+});
+
+// A standalone restatement of the prototype comparison under a predicate-shaped name.
+const PLAIN_OBJECT_RESTATEMENT=
+ /^\s*(?:const|let|var)\s+(?:plain|isPlain|isPlainObject|plainObject|object|obj|isObj|isObject|isRecord)\s*=\s*\(?[A-Za-z_$][\w$]*\)?\s*=>[^\n]*Object\.getPrototypeOf\([^\n]*Object\.prototype/;
+// Every remaining restatement, named, with the reason it cannot import the helper.
+const PLAIN_OBJECT_EXCEPTIONS=new Map([
+ ['diagnostics/dtc.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/export.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/fault-tree.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/history.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/injection.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/session.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+]);
+const RESTATEMENT_SKIP=new Set(['node_modules','.git','sdk','tests','docs','examples','evidence','public-site','assets']);
+
+function firstPartyModules(dir,out=[]) {
+ for(const entry of readdirSync(dir,{withFileTypes:true})) {
+  if(entry.isDirectory()) { if(!RESTATEMENT_SKIP.has(entry.name)) firstPartyModules(join(dir,entry.name),out); }
+  else if(entry.name.endsWith('.mjs')) out.push(join(dir,entry.name));
+ }
+ return out;
+}
+
+test('no module that may import core/ restates the plain-object predicate',()=>{
+ const repo=fileURLToPath(new URL('..',import.meta.url));
+ const restatements=[],importers=new Set();
+ for(const abs of firstPartyModules(repo)) {
+  const rel=relative(repo,abs).split('\\').join('/');
+  if(rel==='core/contracts.mjs') continue;                 // the implementation itself
+  const source=readFileSync(abs,'utf8');
+  if(/from\s+'[^']*core\/contracts\.mjs'/.test(source)&&/is(Strict)?PlainObject/.test(source)) importers.add(rel);
+  source.split('\n').forEach((line,index)=>{
+   if(!PLAIN_OBJECT_RESTATEMENT.test(line)) return;
+   if(PLAIN_OBJECT_EXCEPTIONS.has(rel)) return;
+   restatements.push(rel+':'+(index+1));
+  });
+ }
+ assert.deepEqual(restatements,[],'plain-object predicate restated instead of imported: '+restatements.join(', '));
+ assert.ok(importers.size>=40,'the shared helpers must actually be in use, not merely exported: '+importers.size);
+ for(const rel of PLAIN_OBJECT_EXCEPTIONS.keys()) {
+  assert.ok(firstPartyModules(repo).some(abs=>relative(repo,abs).split('\\').join('/')===rel),
+   'the diagnostics exception table names a file that no longer exists: '+rel);
+ }
 });

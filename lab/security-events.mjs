@@ -5,11 +5,12 @@
    authority. Identity fields refuse secrets; free-form detail is limited to
    short reference strings so proprietary payloads (for example algorithm
    bodies or key material) are never recorded, only redacted references. */
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {redact} from '../core/assistant-policy.mjs';
 
 function createSecurityEventLog(){
  const fail=m=>{throw new Error(m)};
- const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+ const plain = isStrictPlainObject;
  const bounded=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
  const KINDS=['security','configuration'];
  const OUTCOMES=['permitted','refused','failure'];

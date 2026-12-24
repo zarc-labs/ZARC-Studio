@@ -6,12 +6,13 @@
 // (for example SHA-256 values from the storage service). Content is not
 // retained, so diffs are digest-identity only and no physical qualification is
 // claimed.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const SOURCE_HISTORY_SCHEMA='zarc-studio.source-history/1';
 export const SOURCE_DIFF_SCHEMA='zarc-studio.source-diff/1';
 export const MAX_HISTORY_ENTRIES=32;
 export const MAX_FILE_ID_LENGTH=96;
 const DIGEST=/^[0-9a-f]{64}$/;
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const fail=message=>{throw new TypeError(message)};
 const order=(a,b)=>a<b?-1:a>b?1:0;
 const clone=x=>JSON.parse(JSON.stringify(x));

@@ -14,9 +14,10 @@
 //   risk tier: RPN <= 20 -> LOW; RPN <= 100 -> MEDIUM; RPN <= 300 -> HIGH; else CRITICAL
 //   risk ranking: descending RPN, then ascending failure-mode id (deterministic tie-break)
 //   detection priority: ascending D, then descending S, then ascending id
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const SCHEMA='zarc-studio.safety-fmea/1';
 export const LIMITATIONS='Internal bounded FMEA exercise on virtual data only. Not certification, not ISO 26262 conformance; the scoring rules are an internal convention, not the standard risk ranking. Physical qualification is out of scope.';
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

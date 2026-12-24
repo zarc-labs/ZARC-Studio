@@ -13,11 +13,12 @@
  * anything; execution stays NOT RUN and vendor qualification stays NOT
  * QUALIFIED, including for the automotive MCU interfaces (HW-008), where no
  * vendor qualification is claimed. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {lookupBoard} from './hw-board-registry.mjs';
 
 const check = (v, m, code = CODES.INVALID_INPUT) => expect(v, code, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const shape = (v, keys, required = keys) =>
   plain(v) && Object.keys(v).every(k => keys.includes(k)) && required.every(k => Object.hasOwn(v, k));
 const idOK = id => typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(id);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Optional engineering assistant policy. No network, filesystem, execution or deployment authority. */
+import {isStrictPlainObject} from './contracts.mjs';
 export const TASKS=Object.freeze(['document-search','requirement-explanation','architecture-explanation','dependency-analysis','configuration-review','hardware-allocation','code-explanation','compiler-diagnostics','measurement-interpretation','simulation-explanation','traceability','verification-gap-explanation','test-suggestions','documentation','review-summary','configuration-proposal','source-proposal','requirement-quality','architecture-suggestions','log-summary','evidence-search']);
 /* Record-level honesty marker shared by every admitted answer, offline or provider.
    House pattern: the classification travels with an explicit limitations string and a
@@ -10,7 +11,7 @@ export const ASSISTANCE_CLASSIFICATION_LIMITATIONS='The classification UNVERIFIE
 export const ASSISTANCE_CLASSIFICATION_DOES_NOT_CLAIM=Object.freeze(['reviewer, approver or approval','verification, conformance, certification or acceptance','a verdict that a requirement is verified or unverified','independent evidence: cited records are declared references']);
 const KINDS=new Set(['configuration','requirement','source','diagnostic','measurement','simulation','notes','document']);
 const MAX_ITEMS=16,MAX_TEXT=16000,MAX_TOTAL=48000,MAX_QUESTION=1000;
-const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+const plain = isStrictPlainObject;
 const closed=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const assert=(ok,message)=>{if(!ok)throw new Error(message);};
 const bounded=(v,n)=>typeof v==='string'&&v.length<=n;

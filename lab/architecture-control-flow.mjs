@@ -5,9 +5,10 @@
 // are derived from an admitted topology inspection report or a validated software
 // architecture result. No executable control flow, no runtime behaviour and no
 // physical qualification is claimed.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const CONTROL_FLOW_SCHEMA='zarc-studio.control-flow-diagram/1';
 const MAX_NODES=512,MAX_EDGES=1024;
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const order=(a,b)=>a<b?-1:a>b?1:0;
 const sorted=(rows,key)=>[...rows].sort((a,b)=>order(a[key],b[key]));
 const sortedBy=(rows,...keys)=>[...rows].sort((a,b)=>{for(const key of keys){const r=order(a[key],b[key]);if(r)return r}return 0});

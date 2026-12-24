@@ -14,9 +14,10 @@
 // normative claim and no physical or qualification claim. Candidate contract
 // approval remains PENDING; every emitted document reads NOT RUN.
 import {createBindingSet} from '../lab/sdv-bindings.mjs';
+import {isStrictPlainObject} from '../core/contracts.mjs';
 
 const copy=x=>JSON.parse(JSON.stringify(x));
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain=isStrictPlainObject;
 const fail=m=>{throw new TypeError(m)};
 const ok=(c,m)=>{if(!c)fail(m)};
 const ident=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v);

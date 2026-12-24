@@ -48,6 +48,7 @@
 // authority, and no output of this module may be presented as admission,
 // cutover, qualification or release readiness.
 
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
 import {parseStrictJson} from '../core/oaif2-canonical.mjs';
 
@@ -93,7 +94,7 @@ export function candidateArtifactLayout(candidatePath){
   :LAYOUT_PINNED;
 }
 
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const refuse=message=>{throw new TypeError('OAIF 2.0.0 candidate artifact refused: '+message);};
 const require=(ok,message)=>{if(!ok)refuse(message);};
 const identifier=x=>typeof x==='string'&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x);
