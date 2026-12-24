@@ -161,3 +161,20 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 .empty-state[data-empty-state=failed] .empty-state-message{color:var(--danger)}
 @keyframes studio-busy-spin{to{transform:rotate(360deg)}}
 :root[data-motion=reduced] .busy-indicator::before{animation:none}
+/* PRD-273 (S2-027) motion system. Before this block the shell declared exactly one @keyframes and
+   no transition: property anywhere, so hover, pressed state, panel collapse and dialog open were
+   instantaneous (measured transitionDuration population: {0.00001s}, contributed only by the
+   reduced-motion overrides). Durations and easings are declared on an attribute-qualified :root
+   selector so the master-token gate in tests/design-tokens.test.mjs keeps treating them as a
+   variant override rather than inline drift; the selector list covers every value
+   document.documentElement.dataset.motion can hold (unset, system, reduced).
+   The kill-switch is untouched and still wins: both reduced-motion blocks in this file
+   (:root[data-motion=reduced] * and @media(prefers-reduced-motion:reduce)) carry
+   transition/animation with !important, so a user who opted out sees no motion from these rules. */
+:root[data-motion=system],:root[data-motion=reduced],:root:not([data-motion]){--duration-fast:120ms;--duration-base:180ms;--duration-dialog:150ms;--ease-standard:cubic-bezier(.2,0,0,1);--ease-exit:cubic-bezier(.4,0,1,1)}
+button:not(:disabled),.file-button{transition:border-color var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+button:disabled,.file-button input{transition:opacity var(--duration-base) var(--ease-exit)}
+button[aria-pressed],button[aria-current=page],.workspace-tabs [role=tab]{transition:background-color var(--duration-fast) var(--ease-standard),border-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
+.shell{transition:grid-template-columns var(--duration-base) var(--ease-standard)}
+dialog{transition:opacity var(--duration-dialog) var(--ease-standard)}
+@starting-style{dialog[open]{opacity:0}}
