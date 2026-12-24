@@ -10,6 +10,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
 import {
  isSensitivePath,validateRecord,evaluateChange,formatReport,recordCovers,ownerCoverage,
  APPROVAL_SCHEMA,LIMITATIONS,SENSITIVE_EXACT,SENSITIVE_PREFIXES
@@ -292,4 +293,45 @@ test('a current owner record passes while an unrelated stale record is reported'
  assert.equal(result.verdict,'PASS',JSON.stringify(result.findings));
  assert.deepEqual(codes(result),[]);
  assert.deepEqual(result.unusedStaleRecords,['record-1.json']);
+});
+
+/* CODEOWNERS coverage census [PRD-082]. This is the repo-owned check the review-
+   routing gap lacked: it prints the count of tracked files no rule reaches and
+   fails while that count is non-zero. Coverage here is resolved the way GitHub
+   resolves it (last match wins, so a '*' rule claims every path), which is
+   deliberately NOT what ownerCoverage() does — that helper ignores '*' because the
+   gate only wants an explicit, surface-specific entry for a sensitive path. Both
+   readings are kept so the gate stays strict while the routing default is measured. */
+test('CODEOWNERS reaches every tracked file and its owners are real org teams',()=>{
+ const root=fileURLToPath(new URL('..',import.meta.url));
+ const codeowners=readFileSync(fileURLToPath(new URL('../CODEOWNERS',import.meta.url)),'utf8');
+ const rules=codeowners.split(/\r?\n/).map(line=>line.trim())
+  .filter(line=>line&&!line.startsWith('#'))
+  .map(line=>{const [pattern,...owners]=line.split(/\s+/);return {pattern,owners};});
+ assert.ok(rules.length,'CODEOWNERS must contain rules');
+ for(const rule of rules){
+  assert.ok(rule.owners.length,'rule without an owner: '+rule.pattern);
+  for(const owner of rule.owners)
+   assert.match(owner,/^@zarc-labs\/[a-z0-9][a-z0-9-]*$/,
+    'owner must be an organisation team handle that exists, got '+owner+' for '+rule.pattern);
+ }
+ assert.ok(rules.some(rule=>rule.pattern==='*'&&rule.owners.length),
+  'CODEOWNERS must carry a "*" fallback rule; without it most tracked files have no owner');
+ const strip=pattern=>pattern.replace(/^\/+/,'').replace(/\/+$/,'');
+ const owned=(path,upto)=>rules.slice(0,upto).some(rule=>
+  rule.pattern==='*'?true:path===strip(rule.pattern)||path.startsWith(strip(rule.pattern)+'/'));
+ const tracked=execFileSync('git',['ls-files'],{cwd:root,encoding:'utf8'})
+  .split(/\r?\n/).filter(Boolean);
+ /* Last match wins, so a path is owned if the FINAL rule that matches it has owners. */
+ const uncovered=tracked.filter(path=>{
+  for(let i=rules.length-1;i>=0;i--)
+   if(path===strip(rules[i].pattern)||path.startsWith(strip(rules[i].pattern)+'/')||rules[i].pattern==='*')
+    return rules[i].owners.length===0;
+  return true;
+ }).sort();
+ assert.deepEqual(uncovered,[],
+  uncovered.length+' of '+tracked.length+' tracked files have no CODEOWNERS owner, starting with '+
+  uncovered.slice(0,5).join(', '));
+ assert.ok(owned('evidence/tasks/sec-025.txt',rules.length));
+ assert.ok(owned('package.json',rules.length));
 });
