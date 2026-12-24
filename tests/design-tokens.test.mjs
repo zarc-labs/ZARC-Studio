@@ -36,6 +36,12 @@ const PINNED_INVENTORY=[
  ['--monitor-height','150px'],
  ['--line','#8196ad'],
  ['--ux-space-2','8px'],['--ux-space-3','12px'],['--ux-space-4','16px'],['--ux-radius','10px'],
+ // 2026-12-24 PRD-262 (fix lane zarcstudio.ui-p2): the plot/overlay/viewport surfaces that
+ // studio/style.css carried as raw hex, which therefore stayed dark when the theme moved to
+ // light. The dark values below are byte-for-byte the literals they replace; light, system and
+ // contrast override them in their existing :root[data-theme=...] blocks. Adding a token extends
+ // this pin, it never relaxes it: name, order and value are still asserted exactly.
+ ['--viewport-mid','#1b3850'],['--plot-bg','#0a1422'],['--overlay-bg','#080f1de0'],['--overlay-fg','#c0d3e6'],
 ];
 
 // collaboration/collaboration.css belongs to a different page (linked only by

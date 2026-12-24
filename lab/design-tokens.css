@@ -26,9 +26,19 @@
    This file is gated by tests/design-tokens.test.mjs: inline drift outside the
    master, a removed or renamed token, or a value change without a dated record
    under docs/governance/ fails that gate. The gate compares committed bytes;
-   it renders no page and is not an approval. */
+   it renders no page and is not an approval.
+
+   2026-12-24 (PRD-262, fix lane zarcstudio.ui-p2): --plot-bg, --overlay-bg and
+   --overlay-fg are added here. They hold the values that studio/style.css
+   previously carried as raw hex on #livePlot/#recordedPlot/#overlayPlot and
+   .viewport-caption, so the dark-theme computed result is unchanged; light and
+   contrast themes override them in their existing :root[data-theme=...] blocks
+   instead of leaking the dark palette. Provenance:
+   DELEGATED_AGENT_DECISIONS_2026-12-24. No reviewer, approver or review date is
+   recorded here; none was supplied. */
 :root{--bg:#080f1d;--surface:#111d30;--raised:#18283d;--line:#34495e;--text:#eaf2ff;--muted:#a9bdd1;--accent:#22d3ee;--select:#163e55;--danger:#ffb1ad;--focus:#7de9ff}
 :root{--explorer-width:210px;--inspector-width:248px}
 :root{--monitor-height:150px}
 :root{--line:#8196ad}
 :root{--ux-space-2:8px;--ux-space-3:12px;--ux-space-4:16px;--ux-radius:10px}
+:root{--viewport-mid:#1b3850;--plot-bg:#0a1422;--overlay-bg:#080f1de0;--overlay-fg:#c0d3e6}
