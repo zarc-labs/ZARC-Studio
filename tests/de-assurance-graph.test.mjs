@@ -3,7 +3,10 @@
 // Tests for the assurance-graph data layer.
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {buildAssuranceGraph,weakestBranch,weakestBranchForRequirement,weakestBranchForNode,LIMITATIONS,doesNotClaim} from '../tools/de-assurance-graph.mjs';
+import {existsSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {buildAssuranceGraph,weakestBranch,weakestBranchForRequirement,weakestBranchForNode,unmappedTestCorpus,LIMITATIONS,doesNotClaim} from '../tools/de-assurance-graph.mjs';
 
 test('assurance graph builds from real register data',()=>{
   const graph=buildAssuranceGraph();
@@ -159,4 +162,38 @@ test('assurance-strength ordering is documented and consistent',()=>{
 
   // The ordering should be: TESTED(6) > IMPLEMENTED(5) > DRAFT(1) > NOT RUN(0)
   // This is verified by the weakest-branch query returning DRAFT before TESTED
+});
+
+const repoRoot=resolve(fileURLToPath(new URL('..',import.meta.url)));
+
+// PRD-252: the graph cited 50 test paths against a discovered corpus of 501 and published no
+// denominator, so a reader took the node count for the test population. The graph now states the
+// denominator, classifies every cited path and names the uncited majority as unmapped backlog. This
+// measures the disclosure; it claims no coverage, execution or pass status.
+test('assurance graph states its test-corpus denominator and its unmapped backlog',()=>{
+  const graph=buildAssuranceGraph();
+  const corpus=graph.testCorpus;
+  assert.ok(corpus,'the graph must publish a corpus denominator');
+  assert.ok(corpus.denominator>0,'the denominator must be measured, not zero');
+  assert.match(corpus.denominatorSource,/discoverTests/,'the denominator must name the rule it came from');
+  assert.equal(corpus.denominator,graph.counts.testCorpus.corpusSuites,'counts and the corpus must agree');
+  // Anti-vacuity: an empty citation set would satisfy the arithmetic below and prove nothing.
+  assert.ok(corpus.citedPaths.length>0,'registers are expected to cite tests');
+  assert.ok(corpus.denominator>corpus.citedPaths.length,
+    'the denominator must exceed the cited count, otherwise counts.tests could be read as the corpus');
+  assert.equal(corpus.citedInCorpus.length+corpus.citedOutsideCorpus.length,corpus.citedPaths.length,
+    'every cited path is classified in or outside the discovered corpus');
+  for(const path of corpus.citedInCorpus)assert.ok(existsSync(join(repoRoot,path)),'cited path dangles: '+path);
+  assert.ok(corpus.citedInCorpus.every(path=>path.startsWith('tests/')),'in-corpus citations are suites under tests/');
+  assert.equal(corpus.unmappedCorpusSuites,corpus.denominator-corpus.citedInCorpus.length,
+    'uncited suites are exactly the denominator minus the cited ones');
+  assert.equal(corpus.citationRatePercent,Number(((corpus.citedInCorpus.length/corpus.denominator)*100).toFixed(1)),
+    'the citation rate is derived, not asserted');
+  assert.match(corpus.note,/not the test population/,'the note must refuse the misreading');
+  assert.match(corpus.note,/unmapped backlog/,'the uncited majority must be named as backlog');
+  const unmapped=unmappedTestCorpus(graph);
+  assert.equal(unmapped.length,corpus.unmappedCorpusSuites,'the accessor agrees with the count');
+  assert.ok(unmapped.every(path=>!corpus.citedPaths.includes(path)),'no cited suite is reported as unmapped');
+  assert.ok(unmapped.every(path=>existsSync(join(repoRoot,path))),'unmapped backlog paths exist on disk');
+  assert.deepEqual([...unmapped].sort(),unmapped,'the backlog list is deterministic');
 });

@@ -5,9 +5,10 @@
 // Reuses deriveLinks() from de-trace-source-links.mjs for edge derivation.
 // No UI, no rendering, no verification claim.
 import {readFileSync,accessSync} from 'node:fs';
-import {join,resolve} from 'node:path';
+import {join,resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {deriveLinks} from './de-trace-source-links.mjs';
+import {discoverTests} from './run-tests.mjs';
 
 const ROOT=resolve(fileURLToPath(new URL('..',import.meta.url)));
 
@@ -49,6 +50,23 @@ function readJson(path){
 
 function evidenceExists(path){
   try{accessSync(join(ROOT,path));return true}catch{return false}
+}
+
+// Measure the test-corpus denominator behind the cited test nodes. Discovery comes from the runner
+// itself (tools/run-tests.mjs discoverTests over tests/), the same rule `npm test` uses and the same
+// rule evidence/test-manifest.json records, so the published figure cannot drift from what executes.
+// Cited paths that are NOT discovered JS suites — python gate files, retired paths — are reported in
+// their own field instead of inflating the citation rate, and nothing here claims execution or pass
+// status: this is a citation census over registers, not coverage.
+function measureTestCorpus(citedPaths){
+  const corpus=discoverTests(join(ROOT,'tests')).map(file=>relative(ROOT,file).split('\\').join('/')).sort();
+  const cited=[...new Set(citedPaths)].sort();
+  const citedSet=new Set(cited);
+  const citedInCorpus=cited.filter(path=>corpus.includes(path));
+  const citedOutsideCorpus=cited.filter(path=>!corpus.includes(path));
+  const unmapped=corpus.filter(path=>!citedSet.has(path));
+  return {corpus,cited,citedInCorpus,citedOutsideCorpus,unmapped,
+    citationRatePercent:corpus.length?Number(((citedInCorpus.length/corpus.length)*100).toFixed(1)):0};
 }
 
 // Build the assurance graph from existing registers.
@@ -141,6 +159,14 @@ export function buildAssuranceGraph({tracePath='requirements/trace.json',registe
   }
 
   const nodeArray=[...nodes.values()];
+  // The test-corpus denominator (PRD-252). `counts.tests` counts paths the REGISTERS cite; the
+  // repository's test population is what the runner would actually execute. Measured at this
+  // revision the registers cite 50 distinct paths, 48 of them discovered JS suites, against a
+  // discovered corpus of 501 — so the node count must never again be read as the denominator.
+  // The corpus is re-derived here with the runner's own discovery rule rather than stored, and a
+  // cited path that is not a discovered JS suite is disclosed instead of being dropped.
+  const testCorpus=measureTestCorpus(nodeArray.filter(n=>n.kind==='test').map(n=>n.path));
+
   const counts={
     nodes:nodeArray.length,
     edges:edges.length,
@@ -148,13 +174,36 @@ export function buildAssuranceGraph({tracePath='requirements/trace.json',registe
     features:features.features.length,
     tests:testNodes.size,
     evidence:trace.records.length,
-    plannedNotRecorded:nodeArray.filter(n=>n.state==='PLANNED_NOT_RECORDED').length
+    plannedNotRecorded:nodeArray.filter(n=>n.state==='PLANNED_NOT_RECORDED').length,
+    testCorpus:{
+      corpusSuites:testCorpus.corpus.length,
+      citedPaths:testCorpus.cited.length,
+      citedInCorpus:testCorpus.citedInCorpus.length,
+      citedOutsideCorpus:testCorpus.citedOutsideCorpus.length,
+      unmappedCorpusSuites:testCorpus.unmapped.length,
+      citationRatePercent:testCorpus.citationRatePercent
+    }
   };
 
   return {
     nodes:nodeArray,
     edges,
     counts,
+    testCorpus:{
+      // What the numbers mean, stated next to them: this graph cites registers, it does not
+      // enumerate the corpus, and the uncited majority is unmapped backlog — not absence of tests.
+      denominator:testCorpus.corpus.length,
+      denominatorSource:'tools/run-tests.mjs discoverTests over tests/ (the same rule npm test uses)',
+      citedPaths:testCorpus.cited,
+      citedInCorpus:testCorpus.citedInCorpus,
+      citedOutsideCorpus:testCorpus.citedOutsideCorpus,
+      unmappedCorpusSuites:testCorpus.unmapped.length,
+      unmappedCorpusPaths:testCorpus.unmapped,
+      citationRatePercent:testCorpus.citationRatePercent,
+      note:'counts.tests is the number of test paths the registers cite, not the test population. '
+        +testCorpus.unmapped.length+' of '+testCorpus.corpus.length+' discovered JS suites carry no register '
+        +'citation and are unmapped backlog; no claim of coverage, execution or pass status is made here.'
+    },
     traceStatus:trace.status,
     upstreamAllocation:trace.upstream_allocation,
     limitations:LIMITATIONS,
@@ -267,10 +316,25 @@ export function weakestBranchForNode(graph,nodeId){
   return weakestBranch(graph,nodeId);
 }
 
+// The unmapped backlog: discovered JS suites no register cites, as repo-relative paths. Recording
+// these as backlog in a completion register is a register re-publication this tool does not perform;
+// it measures them so the omission is visible instead of implied.
+export function unmappedTestCorpus(graph){
+  return graph.testCorpus?graph.testCorpus.unmappedCorpusPaths:[];
+}
+
 if(process.argv[1]&&resolve(process.argv[1]).endsWith('de-assurance-graph.mjs')){
   const graph=buildAssuranceGraph();
   process.stdout.write(JSON.stringify({
     counts:graph.counts,
+    testCorpus:{denominator:graph.testCorpus.denominator,
+      denominatorSource:graph.testCorpus.denominatorSource,
+      citedPaths:graph.testCorpus.citedPaths.length,
+      citedInCorpus:graph.testCorpus.citedInCorpus.length,
+      citedOutsideCorpus:graph.testCorpus.citedOutsideCorpus,
+      unmappedCorpusSuites:graph.testCorpus.unmappedCorpusSuites,
+      citationRatePercent:graph.testCorpus.citationRatePercent,
+      note:graph.testCorpus.note},
     traceStatus:graph.traceStatus,
     upstreamAllocation:graph.upstreamAllocation,
     limitations:graph.limitations
