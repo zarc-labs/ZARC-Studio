@@ -52,6 +52,14 @@ const PINNED_INVENTORY=[
  // nearest ladder step for each, at the documented 87.5% root (14px), and floor rendered text
  // at 11.2px. --text-hero keeps the fluid clamp the h1 rule already used, unchanged.
  ['--text-xs','.8rem'],['--text-sm','.87rem'],['--text-md','.93rem'],['--text-base','1rem'],['--text-lg','1.07rem'],['--text-xl','1.18rem'],['--text-hero','clamp(1.4rem,2.5vw,2rem)'],
+ // 2026-12-24 fix wave integration: the pill radius step. border-radius:999px was carried by seven
+ // studio/style.css rules (PRD-362 progress, PRD-365 maturity badge, PRD-366 requires chip, PRD-095 page
+ // index) with no step to consume, so it sat outside the scale and against the ratchet below. The value
+ // is the literal byte-for-byte, so migrating the rules is a zero-delta change; the ladder stays
+ // strictly ascending and duplicate-free (:247). This is an addition to the inventory, not a re-value, so
+ // it does not and cannot ride the dated-record mechanism: parseRecords refuses a record naming a token
+ // the pin does not already carry (:95) and demands a real old -> new per line (:81,:96).
+ ['--ux-radius-full','999px'],
 ];
 
 // collaboration/collaboration.css belongs to a different page (linked only by
@@ -224,10 +232,18 @@ test('the synthetic-mode badge is styled as a surface and clears 12px',()=>{
 // new raw literal fails here. It is a length-only check over committed CSS; it renders no page and
 // measures no computed style, so it does not establish that >=90% of *rendered* radius or padding
 // resolves to a custom property. That figure remains unmeasured.
+//
+// 2026-12-24 fix wave integration: the merged tip measured 123 against this 81 — 42 literals added by
+// the lanes the union carried, none of which extended the scale. They were tokenised as the gate's own
+// message directs (declare a step rather than add a literal); 21 of the 42 sit on an existing step or
+// the new --ux-radius-full at byte-identical value, 20 more moved to the nearest grid step, and one
+// 1px vertical padding on #commandHint kbd stayed raw because the --ux-space grid advances by 4px
+// (:260) and 1px is 3px from the nearest step. The ceiling is lowered to the new measured total,
+// which is what this ratchet asks for; the check itself, its scan and its exemption list are unchanged.
 const SPACE_PROPS=/(?:padding|margin)(?:-(?:top|right|bottom|left))?\s*:\s*[^;}]+|(?:gap|row-gap|column-gap|border-[a-z-]*radius)\s*:\s*[^;}]+/g;
 const rawLengthLiterals=css=>[...stripComments(css).matchAll(SPACE_PROPS)]
  .flatMap(decl=>[...decl[0].replace(/var\([^)]*\)/g,'').matchAll(/(?:^|[\s,(;:])(\d+(?:\.\d+)?)px/g)]);
-const RAW_LENGTH_CEILING=81;
+const RAW_LENGTH_CEILING=77;
 const file_count_note=total=>CONSUMING_STYLESHEETS
  .map(f=>f+" "+rawLengthLiterals(read(f)).length+" literals").join(" + ")+" total";
 

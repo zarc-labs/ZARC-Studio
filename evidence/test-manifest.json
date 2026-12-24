@@ -2070,8 +2070,8 @@
   },
   {
    "file": "tests/design-tokens.test.mjs",
-   "bytes": 16258,
-   "sha256": "2e4ecd996a18b15f2ba4a03d8856bb446b945de2f8c7050e0a60b599a80372f6",
+   "bytes": 17719,
+   "sha256": "85bef03fd9b32e41c8ca3ed066979124b288d4a429e9c6a7c6a20b13c32cfc28",
    "titles": [
     "the master token surface exists and is a tracked file",
     "the master surface holds exactly the pinned token inventory, name for name and value for value",

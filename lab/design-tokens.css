@@ -44,3 +44,16 @@
 :root{--ux-space-1:4px;--ux-space-5:20px;--ux-space-6:24px;--ux-radius-2xs:4px;--ux-radius-xs:6px;--ux-radius-sm:8px;--ux-radius-lg:12px}
 :root{--viewport-mid:#1b3850;--plot-bg:#0a1422;--overlay-bg:#080f1de0;--overlay-fg:#c0d3e6}
 :root{--text-xs:.8rem;--text-sm:.87rem;--text-md:.93rem;--text-base:1rem;--text-lg:1.07rem;--text-xl:1.18rem;--text-hero:clamp(1.4rem,2.5vw,2rem)}
+/* 2026-12-24 fix wave integration: the pill radius. studio/style.css carried border-radius:999px on
+   seven rules (PRD-362 progress surface, PRD-365 maturity badge, PRD-366 requires chip, PRD-095 page
+   index) with no step to consume; the ladder stopped at --ux-radius-lg:12px. The literal is a
+   "fully rounded" intent, not a length, so it gets a named step rather than a number: 999px is kept
+   byte-for-byte, so every computed radius is unchanged. Added to the pinned inventory in
+   tests/design-tokens.test.mjs, which is the mechanism the gate's own message prescribes (declare a
+   --ux-space or --ux-radius step in this file and extend the pinned inventory). It is an addition, not
+   a re-value, so it carries no docs/governance/design-token-changes record line: that mechanism amends
+   the value of a token the pin already names (tests/design-tokens.test.mjs:95 refuses a record that
+   names an absent token), and the ladder rule at :247 only forbids duplicate radius values, which
+   999px is not. Provenance: DELEGATED_AGENT_FIX_2026-12-24. No reviewer, approver or review date is
+   recorded; none was supplied. */
+:root{--ux-radius-full:999px}
