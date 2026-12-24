@@ -58,7 +58,8 @@ export function bindLocale(root,i18n){
  for(const node of root.querySelectorAll('[data-i18n-aria]'))node.setAttribute('aria-label',i18n.t(node.dataset.i18nAria));
  for(const node of root.querySelectorAll('[data-i18n-title]'))node.setAttribute('title',i18n.t(node.dataset.i18nTitle));
  for(const node of root.querySelectorAll('[data-i18n-placeholder]'))node.setAttribute('placeholder',i18n.t(node.dataset.i18nPlaceholder));
- for(const node of root.querySelectorAll('[data-page] h1')){const page=node.closest('[data-page]').dataset.page;
-  if(Object.hasOwn(catalogs.en,page))node.textContent=i18n.t('studioTitle',{name:i18n.t(page)});
- }
+ /* S1-015 (PRD-266): the heading is the workspace's own name, bound with data-i18n like every other
+  static label; the "<name> Studio" brand pattern belongs to the document title, which app.mjs sets
+  per navigation. Deriving the heading here made every page read "X Studio" and produced the
+  ungrammatical "Engineering assistant Studio". */
 }

@@ -132,6 +132,37 @@ test('guard() failures reach a viewport-anchored feedback region', () => {
  assert.match(app, /while\(region\.children\.length>MAX_TOASTS\)/, 'the region is bounded');
  assert.match(app, /const TOAST_TTL=\{[^}]*error:0/, 'an error stays until dismissed');
 });
+// S1-015 / S2-12 (PRD-266, PRD-267): every heading used the "<name> Studio" brand pattern — including
+// the ungrammatical "Engineering assistant Studio" — and each eyebrow renamed its own workspace again
+// ("04 / DEVELOPMENT" over nav "Software" and h1 "Software Studio"). One canonical term per workspace
+// now binds the heading through the catalog, the ordinal carries the workflow position and the brand
+// pattern moves to document.title, which renderPages sets per active workspace.
+// Stated limits: committed bytes only; no rendered text was measured. Product acceptance NOT RUN.
+test('one canonical workspace term across heading, eyebrow and document title', async () => {
+ const {catalogs}=await import('../studio/i18n-catalogs.mjs');
+ const html=read('index.html'), app=read('studio/app.mjs');
+ assert.doesNotMatch(html,/<h1[^>]*>[^<]* Studio<\/h1>/,'a heading still carries the " Studio" brand suffix');
+ const ordinals=[.../const pages=\[([^\]]+)\]/.exec(app)[1].matchAll(/'([a-z-]+)'/g)].map(m=>m[1]);
+ assert.equal(ordinals.length,11,'eleven workspaces are ordered by the shell');
+ const sections=[...html.matchAll(/<section data-page="([a-z-]+)"[\s\S]{0,400}?<p class="eyebrow">([^<]*)<\/p>\s*<h1([^>]*)>([^<]*)<\/h1>/g)];
+ assert.equal(sections.length,11,'every workspace section pairs an eyebrow with a bound heading');
+ for(const [,page,eyebrow,h1Attrs,h1Text] of sections){
+  const label=catalogs.en[page];
+  assert.ok(/data-i18n="/.test(h1Attrs),page+': the heading must be catalog-bound');
+  assert.equal(/data-i18n="([^"]+)"/.exec(h1Attrs)[1],page,page+': the heading binds its own workspace key');
+  assert.equal(h1Text.trim(),label,page+': heading text must equal the canonical nav label');
+  const [ordinal,noun]=eyebrow.split(' / ');
+  assert.equal(Number(ordinal),ordinals.indexOf(page)+1,page+': the eyebrow ordinal must be the shell workspace position, got '+ordinal);
+  assert.equal(noun,label.toUpperCase(),page+': the eyebrow noun must be the canonical term, got '+noun);
+ }
+ const assistant=sections.find(([,page])=>page==='assistant');
+ assert.equal(ordinals.indexOf('assistant')+1,11,'the assistant sits in the last workflow slot');
+ assert.match(assistant[2],/^\d\d \/ /,'the assistant eyebrow uses an ordinal like every other workspace, not a state word');
+ assert.match(app,/document\.title=t\('studioTitle',\{name:pageLabel\(page\)\}\)/,
+  'the brand pattern belongs to document.title so browser tabs and history entries differ per workspace');
+ assert.ok(!read('studio/i18n.mjs').includes("querySelectorAll('[data-page] h1')"),
+  'bindLocale must not overwrite the canonical heading with the brand pattern');
+});
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
  const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
