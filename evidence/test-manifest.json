@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 501,
- "testCount": 3495,
+ "testCount": 3498,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4718,8 +4718,8 @@
   },
   {
    "file": "tests/scenario-formats.test.mjs",
-   "bytes": 19334,
-   "sha256": "5c78d5f91dd3b0f9f46bab0128fcbe97028fab739000628a79bd49125dfb9ce6",
+   "bytes": 23900,
+   "sha256": "6cae4a06b3c404244523ac710951b2939a161f84afd75ad65a61116d4772531c",
    "titles": [
     "fixture files are present, non-trivial and well-formed to the module reader",
     "scenario-xml reader refuses hostile input instead of resolving it",
@@ -4741,7 +4741,10 @@
     "OpenSCENARIO records malformed trajectories instead of importing partial motion",
     "OpenSCENARIO refuses declared speeds outside the representable range",
     "OpenSCENARIO assumption record states the kind inference and time parameterisation",
-    "KNOWN LIMITATION: a dotted sourceName yields an id the schema refuses"
+    "issue #903: an ordinary *.xosc filename sourceName imports and mints a valid id",
+    "issue #903: a path-bearing sourceName is accepted and never reaches a filesystem path",
+    "issue #903: unusable sourceName values are still refused before any parsing",
+    "issue #903: entity names keep their REF-legal dots in actor ids, unlike the document id"
    ]
   },
   {
