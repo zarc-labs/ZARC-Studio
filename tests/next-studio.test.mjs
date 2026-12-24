@@ -257,3 +257,35 @@ test('the explorer rail heading declares its cross-workspace scope',()=>{
   'the new key must be translated, not copied from English');
  assert.notEqual(catalogs.ar.componentExplorerShared,catalogs.en.componentExplorerShared,'ar');
 });
+
+// PRD-278 (fix lane zarcstudio.ui-p2, 2026-12-24): the hero surface was a text page.
+// Measured by the audit at 1920x1080 the viewport box started at y=589 (1271x564) and shrank to
+// 791x470 at 1440x900 and 631x418 at 1280x800, because two full-width action buttons and a status
+// sentence sat above it inside the same page panel. The 3D view is now the first block after the
+// page heading, the secondary actions and the description follow it, and the canvas height reserves
+// the measured chrome band so the hero occupies the rest of the fold.
+// Stated limit: rendered boxes are NOT measured in this lane — no browser, no node_modules — so this
+// asserts committed source order and the arithmetic in the height rule, not pixels.
+test('the vehicle workspace puts the 3D viewport before its secondary actions',()=>{
+ const html=read('index.html');
+ const css=read('studio/style.css');
+ const start=html.indexOf('<section data-page="vehicle"');
+ const section=html.slice(start,html.indexOf('<section data-page=',start+10));
+ const heading=section.indexOf('<h1');
+ const viewport=section.indexOf('<div class="viewport" id="vehicleViewport">');
+ const actions=section.indexOf('<button id="twinTextMode"');
+ const status=section.indexOf('<p id="twinTextStatus"');
+ assert.ok(heading>=0&&viewport>heading&&actions>viewport&&status>actions,
+  'vehicle page order must be H1 -> viewport -> text-mode action -> status: '+[heading,viewport,actions,status].join(','));
+ const between=section.slice(heading,viewport);
+ assert.ok(!/<(?:button|input|select|details|a)\b/.test(between),'no control may precede the hero: '+between.slice(0,90));
+ assert.ok(!/<h[2-6]\b/.test(between),'no lower heading may precede the hero');
+ const rule=/\.page\[data-page="vehicle"\] #vehicleViewport:not\(:fullscreen\) canvas\{height:clamp\((\d+)px,calc\(100vh - (\d+)px\),(\d+)px\)\}/.exec(css);
+ assert.ok(rule,'the vehicle hero needs one fold-aware height rule');
+ assert.ok(Number(rule[2])<=480,'chrome reservation '+rule[2]+'px must leave the hero above a 900px fold');
+ assert.ok(Number(rule[1])>=300,'canvas floor '+rule[1]+'px must stay usable on short layouts');
+ assert.ok(Number(rule[3])>=700,'canvas ceiling '+rule[3]+'px must not clip a tall column');
+ assert.ok(Number(rule[1])<Number(rule[3]),'clamp bounds must be ordered');
+ assert.ok(/\.presentation \.page\[data-page="vehicle"\] #vehicleViewport:not\(:fullscreen\) canvas\{height:min\(75vh,800px\)\}/.test(css),
+  'presentation mode reserves no chrome band, so its own hero sizing must survive the new rule');
+});

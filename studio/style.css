@@ -161,3 +161,20 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 .empty-state[data-empty-state=failed] .empty-state-message{color:var(--danger)}
 @keyframes studio-busy-spin{to{transform:rotate(360deg)}}
 :root[data-motion=reduced] .busy-indicator::before{animation:none}
+
+/* PRD-278 (fix lane zarcstudio.ui-p2, 2026-12-24): the Vehicle hero is the 3D viewport, not the
+   text above it. index.html now places #vehicleViewport directly after the page heading, and this
+   sizes it so the hero starts above the fold and fills the rest of it instead of being pushed down
+   by two action rows and a status sentence. The reservation is the chrome band the audit measured
+   at 1920x1080 (S2-001: 352px of topbar, workspace tabs and breadcrumb) plus the page heading row:
+   100vh - 424px. The 320px floor keeps a usable canvas on short and stacked layouts, the 900px
+   ceiling stops a 4K column from stretching one authored scene past its geometry. ID specificity is
+   deliberate: five .viewport canvas height rules currently win on document order alone.
+   :not(:fullscreen) leaves the existing :fullscreen 100%/100% sizing untouched.
+   Stated limit: the rendered box is NOT measured in this lane (no browser, no node_modules) — the
+   arithmetic and the DOM order are asserted structurally in tests/next-studio.test.mjs. */
+.page[data-page="vehicle"] #vehicleViewport:not(:fullscreen) canvas{height:clamp(320px,calc(100vh - 424px),900px)}
+/* Presentation mode hides the nav, rails, toolbar and tabs, so the 352px chrome band it reserves does not
+   apply there: the existing .presentation .viewport canvas sizing is restated at matching specificity to keep
+   that mode byte-for-byte the behaviour it had, instead of silently shrinking the presented view. */
+.presentation .page[data-page="vehicle"] #vehicleViewport:not(:fullscreen) canvas{height:min(75vh,800px)}
