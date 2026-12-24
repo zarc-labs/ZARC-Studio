@@ -195,7 +195,20 @@ th[aria-sort=ascending] .table-sort-mark,th[aria-sort=descending] .table-sort-ma
 /* Scoped by class so the pre-existing visible captions (oaif review panel, assembly primitives)
    keep their own heavier treatment. */
 caption.table-caption{color:var(--muted);font-size:.82rem;font-weight:600;text-align:start}
-/* PRD-089: the eyebrow noun is now the translated workspace label, so the uppercase display convention
+/* PRD-267: the eyebrow noun is now the translated workspace label, so the uppercase display convention
    moves from the markup to the presentation layer. Scoped to the ordinal eyebrows so every other
    .eyebrow keeps its authored casing. */
 .eyebrow[data-i18n-ordinal]{text-transform:uppercase}
+/* PRD-095: in-page section index. Each workspace is a long single-column scroll; this keeps a real
+   anchor list reachable without scrolling back, using logical properties so the RTL locales mirror it.
+   The entries are ordinary <a href="#id"> controls, so :focus-visible above already covers them and the
+   browser's own in-page find and keyboard activation work without a script. */
+.page-index{position:sticky;inset-block-start:0;z-index:3;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:8px 0;margin-block-end:12px;background:var(--bg);border-block-end:1px solid var(--line)}
+.page-index-title{margin:0;color:var(--muted);font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.page-index ul{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0;padding:0;list-style:none}
+.page-index li{margin:0}
+.page-index a{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:.78rem;text-decoration:none}
+.page-index a:hover{text-decoration:underline;text-underline-offset:2px}
+/* an anchor must not come to rest underneath the sticky index it was reached through */
+.index-target{scroll-margin-block-start:64px}
+@media print{.page-index{display:none}}

@@ -4,6 +4,7 @@
 export const catalogs = {
   "en": {
     "menubarLabel": "Engineering menu bar",
+    "sectionIndex": "On this page",
     "menuWorkspace": "Workspace",
     "menuView": "View",
     "menuTools": "Tools",
@@ -1224,6 +1225,7 @@ export const catalogs = {
   },
   "de": {
     "menubarLabel": "Engineering-Menüleiste",
+    "sectionIndex": "Auf dieser Seite",
     "menuWorkspace": "Arbeitsbereich",
     "menuView": "Ansicht",
     "menuTools": "Werkzeuge",
@@ -2444,6 +2446,7 @@ export const catalogs = {
   },
   "fr": {
     "menubarLabel": "Barre de menu ingénierie",
+    "sectionIndex": "Sur cette page",
     "menuWorkspace": "Espace de travail",
     "menuView": "Affichage",
     "menuTools": "Outils",
@@ -3664,6 +3667,7 @@ export const catalogs = {
   },
   "es": {
     "menubarLabel": "Barra de menú de ingeniería",
+    "sectionIndex": "En esta página",
     "menuWorkspace": "Espacio de trabajo",
     "menuView": "Ver",
     "menuTools": "Herramientas",
@@ -4884,6 +4888,7 @@ export const catalogs = {
   },
   "it": {
     "menubarLabel": "Barra menu ingegneria",
+    "sectionIndex": "In questa pagina",
     "menuWorkspace": "Area di lavoro",
     "menuView": "Visualizza",
     "menuTools": "Strumenti",
@@ -6104,6 +6109,7 @@ export const catalogs = {
   },
   "pt": {
     "menubarLabel": "Barra de menu de engenharia",
+    "sectionIndex": "Nesta página",
     "menuWorkspace": "Área de trabalho",
     "menuView": "Exibir",
     "menuTools": "Ferramentas",
@@ -7324,6 +7330,7 @@ export const catalogs = {
   },
   "zh-Hans": {
     "menubarLabel": "工程菜单栏",
+    "sectionIndex": "本页面内容",
     "menuWorkspace": "工作区",
     "menuView": "视图",
     "menuTools": "工具",
@@ -8544,6 +8551,7 @@ export const catalogs = {
   },
   "zh-Hant": {
     "menubarLabel": "工程功能表列",
+    "sectionIndex": "本頁面內容",
     "menuWorkspace": "工作區",
     "menuView": "檢視",
     "menuTools": "工具",
@@ -9764,6 +9772,7 @@ export const catalogs = {
   },
   "ja": {
     "menubarLabel": "エンジニアリングメニューバー",
+    "sectionIndex": "このページの見出し",
     "menuWorkspace": "ワークスペース",
     "menuView": "表示",
     "menuTools": "ツール",
@@ -10984,6 +10993,7 @@ export const catalogs = {
   },
   "ko": {
     "menubarLabel": "엔지니어링 메뉴 모음",
+    "sectionIndex": "이 페이지의 섹션",
     "menuWorkspace": "작업 공간",
     "menuView": "보기",
     "menuTools": "도구",
@@ -12204,6 +12214,7 @@ export const catalogs = {
   },
   "hi": {
     "menubarLabel": "इंजीनियरिंग मेनू पट्टी",
+    "sectionIndex": "इस पृष्ठ पर",
     "menuWorkspace": "कार्यक्षेत्र",
     "menuView": "दर्श्य",
     "menuTools": "उपकरण",
@@ -13424,6 +13435,7 @@ export const catalogs = {
   },
   "ml": {
     "menubarLabel": "എഞ്ചിനീയറിംഗ് മെനു ബാർ",
+    "sectionIndex": "ഈ പേജിൽ",
     "menuWorkspace": "വർക്ക്സ്പേസ്",
     "menuView": "കാണിക്കുക",
     "menuTools": "ഉപകരണങ്ങൾ",
@@ -14644,6 +14656,7 @@ export const catalogs = {
   },
   "ar": {
     "menubarLabel": "شريط قوائم الهندسة",
+    "sectionIndex": "في هذه الصفحة",
     "menuWorkspace": "مساحة العمل",
     "menuView": "عرض",
     "menuTools": "أدوات",

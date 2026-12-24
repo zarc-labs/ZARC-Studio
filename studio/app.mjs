@@ -238,7 +238,44 @@ $('tabsScrollForward').onclick=()=>scrollTabStrip(1);
 $('tabOverflow').onchange=event=>{const target=event.target.value;if(!openPages.includes(target))return;navigate(target);$('tab-'+target)?.focus({preventScroll:true});};
 $('workspaceTabs').addEventListener('scroll',()=>syncTabStripAffordances(),{passive:true});
 window.addEventListener('resize',()=>syncTabStripAffordances());
-function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+/* PRD-095: each workspace is a long single-column scroll with no way to reach a named section except
+   scrolling. Build a visible section index from the LIVE headings of each shown panel, so sections created
+   at runtime by the render functions are indexed too. Anchors are real <a href="#id"> controls, so they are
+   keyboard-reachable and appear in the browser's own in-page find; the nav takes its accessible name from
+   its own visible title instead of duplicating it in aria-label. Rebuilt from renderPages(), which
+   refreshLanguage() already calls, so the entries follow the active locale without new copy. */
+function paintPageIndex(section){
+ const existing=section.querySelector(':scope > .page-index');if(existing)existing.remove();
+ /* the named groups of these workspaces are headings, fieldset legends and details summaries; the audit's
+  Requirements page carries one heading but several legend/summary groups, so all three are indexed.
+  Headings inside a generated table describe a column, not a section, so they stay out of the index. */
+ const heads=[...section.querySelectorAll('h2,h3,legend,details>summary')].filter(h=>!h.closest('.page-index')&&!h.closest('table')&&!h.closest('dialog'));
+ if(heads.length<2)return;
+ const page=section.dataset.page,taken=new Set();
+ for(const h of heads){
+  let id=h.id;
+  if(!id){
+   id='sec-'+page+'-'+(h.textContent||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'sec-'+page;
+   for(let n=2;document.getElementById(id)||taken.has(id);n++)id='sec-'+page+'-'+(h.textContent||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)+'-'+n;
+   h.id=id;
+  }
+  taken.add(id);h.classList.add('index-target');
+  /* an anchor only moves focus if the target is focusable; -1 keeps it out of the tab order */
+  if(!/^(SUMMARY|A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(h.tagName))h.tabIndex=-1;
+ }
+ const nav=document.createElement('nav');nav.className='page-index';
+ const titleId='page-index-title-'+page;
+ const title=document.createElement('p');title.className='page-index-title';title.id=titleId;title.textContent=t('sectionIndex');
+ const list=document.createElement('ul');
+ for(const h of heads){
+  const a=document.createElement('a');a.href='#'+h.id;a.textContent=(h.textContent||'').replace(/\s+/g,' ').trim();
+  const li=document.createElement('li');li.append(a);list.append(li);
+ }
+ nav.setAttribute('aria-labelledby',titleId);
+ nav.append(title,list);
+ section.insertAdjacentElement('afterbegin',nav);
+}
+function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;

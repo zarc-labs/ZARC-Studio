@@ -409,3 +409,67 @@ test('communication channel inventory does not merge independent clock domains',
 test('declared twin overlay uses configured allocation and actual service availability',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true}],services:[{id:'s',ecu:'a',cpu:30}],links:[]};const r=overlayRows(p,{s:false})[0];assert.equal(r.allocated,30);assert.equal(r.available,0);assert.equal(r.unavailable,1);assert.equal(r.powerLinks,0);});
 
 test('all role presets satisfy the actual Studio layout validator',()=>{for(const id of workspacePresetIds)assert.deepEqual(validateLayout(workspacePreset(id)),workspacePreset(id));});
+
+/* PRD-095 — "Each workspace is a 2-7 screen single-column scroll with no in-page navigation".
+ Proven at source/structure level only. No browser exists in this environment (playwright and node_modules
+ are absent), so nothing here asserts a rendered height, a computed style or a real scroll position; the
+ acceptance phrase "reachable in <=2 scrolls at 1440x900" needs a browser and is deliberately NOT claimed. */
+test('each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index',async()=>{
+ const app=read('studio/app.mjs'),css=read('studio/style.css'),html=read('index.html');
+ const paint=/function paintPageIndex\(section\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(paint,'the shell must build a per-workspace section index');
+ const body=paint[0];
+ assert.match(body,/querySelectorAll\('h2,h3,legend,details>summary'\)/,
+  'the named groups on these pages are headings, fieldset legends and disclosures; indexing only headings would leave the Requirements page with a single entry');
+ assert.match(body,/heads\.length<2/, 'a workspace with fewer than two groups must not gain a pointless index');
+ assert.match(body,/document\.createElement\('nav'\)/,'the index must be a nav landmark, not loose links');
+ assert.match(body,/setAttribute\('aria-labelledby',titleId\)/,
+  "the nav takes its accessible name from its own visible title rather than duplicating copy in aria-label");
+ assert.match(body,/document\.createElement\('ul'\)/,'entries are a list so count and position are announced');
+ assert.match(body,/a\.href='#'\+h\.id/,
+  'entries must be real fragment anchors so keyboard activation, history and the browser in-page find work');
+ assert.match(body,/h\.id=id;/,'an anchor needs a target id before it can reach anything');
+ assert.match(body,/document\.getElementById\(id\)\|\|taken\.has\(id\)/,
+  'generated ids must be tested against the ids this single document already declares');
+ assert.match(body,/classList\.add\('index-target'\)/,
+  'targets keep their own ids when they have them, so the scroll offset is applied by class not by prefix');
+ assert.match(body,/if\(!\/\^\(SUMMARY\|A\|BUTTON\|INPUT\|SELECT\|TEXTAREA\)\$\/\.test\(h\.tagName\)\)h\.tabIndex=-1;/,
+  'a non-focusable anchor target must become programmatically focusable or keyboard activation leaves focus behind');
+ assert.match(body,/title\.textContent=t\('sectionIndex'\)/,'the index title comes from the catalog, not hardcoded English');
+ assert.match(body,/if\(existing\)existing\.remove\(\);/,'rebuilding must not stack a second index on the same workspace');
+ const pages=/function renderPages\(\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(pages,'renderPages must be locatable to prove the index is rebuilt with it');
+ assert.match(pages[0],/if\(!p\.hidden\)paintPageIndex\(p\);else p\.querySelector\(':scope > \.page-index'\)\?\.remove\(\);/,
+  'the index is built for the shown panel and dropped from a hidden one');
+ const refresh=/function refreshLanguage\(\)\{[\s\S]{0,700}/.exec(app)[0];
+ assert.match(refresh,/renderPages\(\)/,
+  'refreshLanguage repaints the pages, which is what carries the index and its labels across a locale switch');
+ assert.match(css,/\.page-index\{[^}]*position:sticky;inset-block-start:0/,
+  'the index must stay reachable while the workspace scrolls, using a logical offset so RTL mirrors it');
+ assert.match(css,/\.page-index-title\{[^}]*text-transform:uppercase/, 'the index label needs a distinct visual role');
+ assert.match(css,/\.page-index a\{[^}]*border:1px solid var\(--line\)/, 'index entries need a visible control affordance');
+ assert.match(css,/\.index-target\{[^}]*scroll-margin-block-start/,
+  'an anchor must not come to rest underneath the sticky index it was reached through');
+ assert.match(css,/@media print\{\.page-index\{display:none\}\}/,'a screen navigation must not print as dead links');
+ assert.ok(!html.includes('>On this page<'),
+  'the index is built from live headings, so no English copy belongs in the static markup');
+ const {catalogs:c}=await import('../studio/i18n-catalogs.mjs');
+ const {catalogIssues}=await import('../studio/i18n.mjs');
+ for(const locale of Object.keys(c)){
+  assert.equal(typeof c[locale].sectionIndex,'string',locale+': the index title needs a catalog entry');
+  assert.ok(c[locale].sectionIndex.trim().length>1,locale+': the index title must not be empty');
+  if(locale!=='en')assert.notEqual(c[locale].sectionIndex,c.en.sectionIndex,locale+': the index title must actually be translated');
+ }
+ assert.deepEqual(catalogIssues(),[],'the section index key must keep the catalog gate clean');
+ /* static structure of the document, measured rather than assumed */
+ const starts=[...html.matchAll(/<section data-page="([a-z-]+)"/g)].map(m=>[m[1],m.index]);
+ starts.push(['END',html.length]);
+ const groups={};
+ for(let i=0;i<starts.length-1;i++){
+  const part=html.slice(starts[i][1],starts[i+1][1]);
+  groups[starts[i][0]]=[...part.matchAll(/<(?:h2|h3)\b|<legend\b|<summary\b/g)].length;
+ }
+ for(const page of ['vehicle','measurement','project','software','simulation','verification','architecture','hardware'])
+  assert.ok(groups[page]>=2,page+': the index only appears with two or more named groups, got '+groups[page]);
+ assert.ok(groups.requirements>=2,'the Requirements workspace is named by the acceptance criteria and must have indexable groups, got '+groups.requirements);
+});
