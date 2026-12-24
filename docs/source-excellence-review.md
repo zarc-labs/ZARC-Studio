@@ -255,3 +255,46 @@ No regressions introduced.
 ---
 
 *Review completed 2026-12-12. All findings documented. Quick-win fixes applied in the same commit.*
+
+---
+
+## 12. Dated correction (2026-12-24): the single-file decomposition target is `studio/app.mjs`
+
+Provenance: `DELEGATED_AGENT_MEASUREMENT_2026-12-24` (fix lane `zarcstudio.ui-p2`).
+No reviewer, approver or review date is recorded here; none was supplied.
+
+§2 and §7 item 4 of this review enumerate large monolithic files but omit the Studio shell
+entry module, and a 2026-12-24 audit lane had inferred the risk sat in the `index.html`
+document. Re-measurement at `0ae7930308a437a42ac9bb1716f83c4b0bed94cb` corrects both:
+
+- `index.html` is **not** a mixed inline-CSS/JS monolith. It is 145,365 bytes over 29 lines and
+  carries **zero** inline `<style>` blocks, **zero** inline `<script>` bodies and **zero** inline
+  `on*=` handler attributes. Its three `<script>` tags are all
+  `<script type="module" src=…>` imports. Styling arrives through the three linked sheets
+  (`lab/design-tokens.css`, `studio/style.css`, `studio/nested-docking.css`); behaviour arrives
+  through module imports. Splitting `index.html` would therefore not reduce coupling.
+  Measured with: `grep -o '<style' index.html | wc -l` → `0`;
+  `grep -o '<script' index.html | wc -l` → `3`; `grep -o ' on[a-z]*=' index.html | wc -l` → `0`;
+  `grep -o '<script[^>]*>' index.html` → three `type="module" src=` tags.
+- `studio/app.mjs` **is** the monolith, and it was absent from §2. It is 280,000 bytes over
+  1,828 lines, with 43 leading `import` statements
+  (`grep -c "^import" studio/app.mjs` → `43`) and **no export statement at all**:
+  `grep -cE "^[[:space:]]*export([[:space:]]|\{)" studio/app.mjs` → `0`. The word `export` does
+  occur 17 times in the file, but only as imported binding names
+  (`exportArchitectureSnapshot`, `exportMeasurementJSON`, …), as element ids such as
+  `sourceExportAll`, and inside user-facing message strings — the 10 lines matched by
+  `grep -nE "(^|[;&}]|\s)\s*export\b" studio/app.mjs` are all assignment or message text, never a
+  module export. A module with 0 exports and 43 imports cannot be decomposed by a consumer-side
+  change; the work is to carve cohesive sections out of it into new modules and let it compose them.
+
+For scale, the biggest shipped sources at this revision, measured with `ls -S studio/*.mjs lab/*.mjs`:
+`studio/i18n-catalogs.mjs` 1,095,178 B, `studio/app.mjs` 280,000 B, `lab/renderer.mjs` 138,575 B,
+`lab/w3-assets-pipeline.mjs` 95,219 B, `studio/runtime.mjs` 65,744 B, `lab/measurement.mjs` 60,201 B.
+
+**Recorded disposition:** `studio/app.mjs` is registered here as the single-file decomposition
+target for the Studio shell. Any row or record that names `index.html` must state that the document
+carries no inline CSS, JavaScript or event handlers.
+
+Nothing in this section rewrites the 2026-12-12 findings above; it adds a measurement they did not
+contain. This section is a source-level count only: no page was rendered and no browser was
+available in this checkout, and it is not an approval or a product acceptance.

@@ -8,6 +8,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
+import {catalogs} from '../studio/i18n-catalogs.mjs';
+import {catalogIssues,languages} from '../studio/i18n.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs'];
 test('new shell has unique controls, required perspectives and no embedded legacy UI',()=>{
@@ -124,3 +126,166 @@ test('communication channel inventory does not merge independent clock domains',
 test('declared twin overlay uses configured allocation and actual service availability',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true}],services:[{id:'s',ecu:'a',cpu:30}],links:[]};const r=overlayRows(p,{s:false})[0];assert.equal(r.allocated,30);assert.equal(r.available,0);assert.equal(r.unavailable,1);assert.equal(r.powerLinks,0);});
 
 test('all role presets satisfy the actual Studio layout validator',()=>{for(const id of workspacePresetIds)assert.deepEqual(validateLayout(workspacePreset(id)),workspacePreset(id));});
+
+// PRD-271 (fix lane zarcstudio.ui-p2, 2026-12-24): heading order. Measured on the live Vehicle
+// workspace the audit found the sequence H2 "Vehicle explorer", H3, H3, H1 "Vehicle Studio" — the
+// only H1 on the page arrived after several lower-level headings because the rails are earlier
+// siblings of <main> in the source. .shell is a grid with named areas
+// (grid-template-areas:'nav explorer left workbench right inspector'), so source order is free:
+// <main> is now the first landmark child and the rails follow it. This asserts the committed
+// document order, which is what assistive technology walks; it renders nothing.
+test('the shell puts main before the rails and gives every landmark region its own heading',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const shell=html.slice(html.indexOf('<div class="shell">'),html.indexOf('<script type="module"'));
+ const order=['<nav id="nav"','<main id="workbench"','<aside class="explorer"','<aside id="inspector"']
+  .map(marker=>[marker,shell.indexOf(marker)]);
+ for(const [marker,index] of order)assert.ok(index>=0,'missing shell landmark: '+marker);
+ const at=index=>order.findIndex(([,i])=>i===index);
+ assert.ok(at(html.indexOf('<main id="workbench"'))<at(shell.indexOf('<aside class="explorer"')),
+  '<main> must precede the explorer rail in source order, otherwise the rails'+"'"+'s headings outrank the page H1');
+ assert.ok(shell.indexOf('<aside class="explorer"')<shell.indexOf('<aside id="inspector"'),
+  'the inspector must stay after the explorer so the two complementary regions keep one order');
+ // acceptance: no heading below H1 appears before the first H1, at any level
+ const firstH1=shell.indexOf('<h1');
+ assert.ok(firstH1>=0,'the workbench needs a page heading');
+ for(const m of shell.matchAll(/<h([2-6])\b/g))
+  assert.ok(m.index>firstH1,'H'+m[1]+' at '+m.index+' precedes the first H1 at '+firstH1);
+ // no level skip anywhere in the workbench: an H1 may not be followed by an H3
+ const main=shell.slice(shell.indexOf('<main id="workbench"'),shell.indexOf('</main>'));
+ const levels=[...main.matchAll(/<h([1-6])\b/g)].map(m=>Number(m[1]));
+ for(let i=1;i<levels.length;i+=1)
+  assert.ok(levels[i]<=levels[i-1]+1,
+   'heading level skip '+levels[i-1]+'->'+levels[i]+' before offset '+main.length+' in <main>');
+ // each rail landmark is named by the heading it starts with
+ for(const [landmark,heading] of [['<aside class="explorer" id="explorer" aria-labelledby="explorerHeading">','<h2 id="explorerHeading"'],['<aside id="inspector" class="inspector" aria-labelledby="inspectorHeading">','<h2 id="inspectorHeading"']]){
+  assert.ok(shell.includes(landmark),landmark+' must name its region from its own heading');
+  const start=shell.indexOf(landmark);
+  assert.ok(shell.indexOf(heading,start)>start&&shell.indexOf(heading,start)<start+200,
+   'the region heading must be the first element of its landmark');
+ }
+});
+
+// PRD-277 (fix lane zarcstudio.ui-p2, 2026-12-24): undefined acronyms in primary labels.
+// The audit's regex census over the rendered body found DBC, ECU, CAN, EDA, CPU, JSON and ReqIF
+// on the first screen with 0 inline expansions — a user is asked to "Import CSV / ReqIF" and
+// nothing on the page says what ReqIF is. 38 of those labels now carry a title expansion, and
+// this assertion keeps new unexpanded ones out: it walks the committed markup, not a render.
+// Stated limit: a title is a mouse-hover affordance, so this establishes that an expansion is
+// present in the DOM for each labelled acronym, not that every operator can reach it.
+const AUDITED_ACRONYMS=['DBC','ECU','CAN','EDA','CPU','JSON','ReqIF'];
+const EXPANSIONS={CAN:'controller area network',DBC:'CAN database',ECU:'electronic control unit',
+ EDA:'electronic design automation',CPU:'central processing unit',JSON:'JavaScript Object Notation',
+ ReqIF:'Requirements Interchange Format'};
+
+test('every audited acronym in a button, label, heading or option has an expansion on that element',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ let checked=0;
+ for(const m of html.matchAll(/<(button|label|h1|h2|h3|summary|option)\b([^>]*)>([^<]+)/g)){
+  const [,tag,attrs,text]=m;
+  const present=AUDITED_ACRONYMS.filter(a=>new RegExp('(^|[^A-Za-z])'+a+'([^A-Za-z]|$)').test(text));
+  if(!present.length)continue;
+  checked+=1;
+  const title=/\btitle="([^"]*)"/.exec(attrs);
+  assert.ok(title,'<'+m[1]+'>'+text.trim().slice(0,60)+' uses '+present.join('/')+' with no title expansion');
+  for(const acronym of present)
+   assert.ok(title[1].includes(EXPANSIONS[acronym]),
+    '<'+m[1]+'>'+text.trim().slice(0,60)+' title must expand '+acronym+' as "'+EXPANSIONS[acronym]+'"');
+ }
+ assert.ok(checked>=27,'the audited acronym population measured 27 labelled elements, got '+checked);
+});
+
+// PRD-272 (fix lane zarcstudio.ui-p2, 2026-12-24): live-region de-duplication.
+// 107 role="status" nodes shipped in index.html — every engineering panel owned a polite live
+// region — so a single guarded action could land in several of them at once, and the cockpit
+// badge mirrored #notice as a second announcement of the same string. #notice is now the only
+// page-level polite region; per-panel status text is plain text (it stays visible, stays an
+// aria-describedby target, and is read when navigated to rather than injected mid-sentence).
+// The five scoped role="alert" banners are deliberately kept: they announce validation and
+// data-loss failures, and silencing them would be a worse accessibility regression than the
+// duplication. Asserted over committed markup; the rendered-DOM count is not measured here.
+test('index.html keeps one page-level polite live region',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const status=(html.match(/role="status"/g)||[]).length;
+ assert.ok(status<=1,'index.html declares '+status+' role="status" regions; only the page-level #notice may be one');
+ assert.match(html,/<span id="notice" role="status" aria-live="polite">/,
+  '#notice is the announce() target in studio/app.mjs and must stay a polite live region');
+ const alerts=(html.match(/role="alert"/g)||[]).length;
+ assert.ok(alerts<=5,'index.html declares '+alerts+' role="alert" banners; new assertive regions need a reason');
+ const live=(html.match(/aria-live=/g)||[]).length;
+ assert.ok(live<=2,'index.html declares '+live+' explicit aria-live attributes; per-panel status must stay plain');
+ // the cockpit badge must no longer mirror #notice as a second live region
+ assert.doesNotMatch(html,/<span id="cockpitNotificationBadge"[^>]*role="status"/,
+  'the notification badge duplicates the #notice announcement; keep it a plain counter');
+});
+
+// PRD-275 (fix lane zarcstudio.ui-p2, 2026-12-24): the explorer rail kept one false identity.
+// The audit navigated all eleven workspaces and `.explorer h2` still read "Vehicle explorer" on
+// the assistant, requirements and verification workspaces. The rail body is the project-level
+// component inventory, selected hierarchy and project overview, which do NOT change per
+// workspace, so naming it after the active workspace would be a different false claim: it now
+// states its real scope. The heading is the region's accessible name (aria-labelledby=
+// "explorerHeading"), so the declaration is exposed to assistive tech, not only visually.
+// The vehicle workspace keeps "Vehicle explorer", where the label is accurate.
+// Stated limit: asserted over committed markup + catalog data; the rendered rail text is
+// unverified because no browser is available in this lane (playwright is not installed).
+test('the explorer rail heading declares its cross-workspace scope',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const app=read('studio/app.mjs');
+ const heading=/<h2 id="explorerHeading"([^>]*)>([^<]*)<\/h2>/.exec(html);
+ assert.ok(heading,'the explorer landmark needs an <h2 id="explorerHeading"> label');
+ assert.match(heading[1],/data-i18n="componentExplorerShared"/,
+  'the default rail label must be the cross-workspace one, not the vehicle-scoped one');
+ assert.match(heading[2],/shared across workspaces/i,
+  'the rail must state its real scope in its own heading: got '+JSON.stringify(heading[2]));
+ // the workspace-scoped name is still applied where it is true, and it must be re-applied
+ // after bindLocale (which rewrites every [data-i18n] node) — renderPages is that funnel.
+ const sync=app.slice(app.indexOf('function syncExplorerIdentity'));
+ assert.ok(app.includes('function syncExplorerIdentity'),'app.mjs must name the rail from the active workspace');
+ assert.ok(sync.startsWith("function syncExplorerIdentity(){const heading=$('explorerHeading');"),
+  'the sync must target #explorerHeading');
+ assert.ok(/page==='vehicle'\?t\('vehicleExplorer'\):t\('componentExplorerShared'\)/.test(sync),
+  'the rail is vehicle-scoped only on the vehicle workspace');
+ assert.ok(app.includes("function renderPages(){syncExplorerIdentity();"),
+  'syncExplorerIdentity must run first in renderPages, the one funnel every navigation path calls');
+ // the label must be localised in all thirteen locales with no catalog drift
+ assert.deepEqual(catalogIssues(),[],'catalog parity must stay clean');
+ for(const lang of Object.keys(languages)){
+  const value=catalogs[lang].componentExplorerShared;
+  assert.ok(typeof value==='string'&&value.trim(),lang+': missing componentExplorerShared');
+ }
+ assert.notEqual(catalogs.de.componentExplorerShared,catalogs.en.componentExplorerShared,
+  'the new key must be translated, not copied from English');
+ assert.notEqual(catalogs.ar.componentExplorerShared,catalogs.en.componentExplorerShared,'ar');
+});
+
+// PRD-278 (fix lane zarcstudio.ui-p2, 2026-12-24): the hero surface was a text page.
+// Measured by the audit at 1920x1080 the viewport box started at y=589 (1271x564) and shrank to
+// 791x470 at 1440x900 and 631x418 at 1280x800, because two full-width action buttons and a status
+// sentence sat above it inside the same page panel. The 3D view is now the first block after the
+// page heading, the secondary actions and the description follow it, and the canvas height reserves
+// the measured chrome band so the hero occupies the rest of the fold.
+// Stated limit: rendered boxes are NOT measured in this lane — no browser, no node_modules — so this
+// asserts committed source order and the arithmetic in the height rule, not pixels.
+test('the vehicle workspace puts the 3D viewport before its secondary actions',()=>{
+ const html=read('index.html');
+ const css=read('studio/style.css');
+ const start=html.indexOf('<section data-page="vehicle"');
+ const section=html.slice(start,html.indexOf('<section data-page=',start+10));
+ const heading=section.indexOf('<h1');
+ const viewport=section.indexOf('<div class="viewport" id="vehicleViewport">');
+ const actions=section.indexOf('<button id="twinTextMode"');
+ const status=section.indexOf('<p id="twinTextStatus"');
+ assert.ok(heading>=0&&viewport>heading&&actions>viewport&&status>actions,
+  'vehicle page order must be H1 -> viewport -> text-mode action -> status: '+[heading,viewport,actions,status].join(','));
+ const between=section.slice(heading,viewport);
+ assert.ok(!/<(?:button|input|select|details|a)\b/.test(between),'no control may precede the hero: '+between.slice(0,90));
+ assert.ok(!/<h[2-6]\b/.test(between),'no lower heading may precede the hero');
+ const rule=/\.page\[data-page="vehicle"\] #vehicleViewport:not\(:fullscreen\) canvas\{height:clamp\((\d+)px,calc\(100vh - (\d+)px\),(\d+)px\)\}/.exec(css);
+ assert.ok(rule,'the vehicle hero needs one fold-aware height rule');
+ assert.ok(Number(rule[2])<=480,'chrome reservation '+rule[2]+'px must leave the hero above a 900px fold');
+ assert.ok(Number(rule[1])>=300,'canvas floor '+rule[1]+'px must stay usable on short layouts');
+ assert.ok(Number(rule[3])>=700,'canvas ceiling '+rule[3]+'px must not clip a tall column');
+ assert.ok(Number(rule[1])<Number(rule[3]),'clamp bounds must be ordered');
+ assert.ok(/\.presentation \.page\[data-page="vehicle"\] #vehicleViewport:not\(:fullscreen\) canvas\{height:min\(75vh,800px\)\}/.test(css),
+  'presentation mode reserves no chrome band, so its own hero sizing must survive the new rule');
+});

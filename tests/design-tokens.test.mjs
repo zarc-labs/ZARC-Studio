@@ -36,6 +36,22 @@ const PINNED_INVENTORY=[
  ['--monitor-height','150px'],
  ['--line','#8196ad'],
  ['--ux-space-2','8px'],['--ux-space-3','12px'],['--ux-space-4','16px'],['--ux-radius','10px'],
+ // 2026-12-24 PRD-261 (fix lane zarcstudio.ui-p2): the space and radius scale the shell already
+ // rendered with but never declared. Every value below is a literal studio/style.css or
+ // studio/nested-docking.css already carried, so migrating a declaration to these tokens is a
+ // zero-delta change; --ux-space-2/-3/-4/--ux-radius keep their 2026-12-21 values untouched.
+ ['--ux-space-1','4px'],['--ux-space-5','20px'],['--ux-space-6','24px'],['--ux-radius-2xs','4px'],['--ux-radius-xs','6px'],['--ux-radius-sm','8px'],['--ux-radius-lg','12px'],
+ // 2026-12-24 PRD-262 (fix lane zarcstudio.ui-p2): the plot/overlay/viewport surfaces that
+ // studio/style.css carried as raw hex, which therefore stayed dark when the theme moved to
+ // light. The dark values below are byte-for-byte the literals they replace; light, system and
+ // contrast override them in their existing :root[data-theme=...] blocks. Adding a token extends
+ // this pin, it never relaxes it: name, order and value are still asserted exactly.
+ ['--viewport-mid','#1b3850'],['--plot-bg','#0a1422'],['--overlay-bg','#080f1de0'],['--overlay-fg','#c0d3e6'],
+ // 2026-12-24 PRD-260/PRD-259 (fix lane zarcstudio.ui-p2): the type scale. studio/style.css
+ // declared 20 distinct font-size values in rem, pt and px with no tokens; these seven carry the
+ // nearest ladder step for each, at the documented 87.5% root (14px), and floor rendered text
+ // at 11.2px. --text-hero keeps the fluid clamp the h1 rule already used, unchanged.
+ ['--text-xs','.8rem'],['--text-sm','.87rem'],['--text-md','.93rem'],['--text-base','1rem'],['--text-lg','1.07rem'],['--text-xl','1.18rem'],['--text-hero','clamp(1.4rem,2.5vw,2rem)'],
 ];
 
 // collaboration/collaboration.css belongs to a different page (linked only by
@@ -132,4 +148,110 @@ test('the trusted desktop host serves the token surface',()=>{
  const host=read('desktop/main.mjs');
  assert.ok(host.includes("['/lab/design-tokens.css','lab/design-tokens.css']"),
   'desktop/main.mjs must serve /lab/design-tokens.css or the desktop host 404s the master surface');
+});
+
+// PRD-260 / PRD-259 (fix lane zarcstudio.ui-p2, 2026-12-24): the type scale and the legibility
+// floor. Before this change studio/style.css declared 20 distinct font-size values mixing rem, pt
+// and px, seven of which computed below 12px at the documented 87.5% root — including .mode-label,
+// which carries the "SYNTHETIC · NO PHYSICAL CONTROL" safety statement at 9.8px. These assertions
+// keep the scale in one place: every font-size consumes a --text-* token from the master surface,
+// and every token clears the floor.
+const CONSUMING_STYLESHEETS=['studio/style.css','studio/nested-docking.css'];
+const ROOT_FONT_PX=16*0.875; // html{font:87.5%/1.5 system-ui,sans-serif} at the default text scale
+const TEXT_TOKENS=parseDeclarations(read(MASTER)).filter(([name])=>name.startsWith('--text-'));
+const tokenValues=new Map(TEXT_TOKENS);
+const declaredFloor=11; // px, PRD-259
+// px value of a --text-* token at the default scale; a clamp() contributes its lower bound.
+const tokenPx=value=>{
+ const clamp=/^clamp\(([^,]+),/.exec(value);
+ const raw=clamp?clamp[1]:value;
+ if(raw.endsWith('px'))return Number(raw.slice(0,-2));
+ if(raw.endsWith('pt'))return Number(raw.slice(0,-2))*96/72;
+ if(raw.endsWith('rem'))return Number(raw.slice(0,-3))*ROOT_FONT_PX;
+ return Number.parseFloat(raw);
+};
+
+test('the type scale exists as tokens and holds no more than eight steps',()=>{
+ assert.ok(TEXT_TOKENS.length>=6,`the master surface must carry a type scale, found ${TEXT_TOKENS.length}`);
+ assert.ok(TEXT_TOKENS.length<=8,`PRD-260 asks for 6-8 steps, found ${TEXT_TOKENS.length}`);
+ const sizes=TEXT_TOKENS.map(([,v])=>tokenPx(v)).sort((a,b)=>a-b);
+ for(let i=1;i<sizes.length;i+=1)assert.ok(sizes[i]>sizes[i-1],'--text-* must ascend strictly: '+sizes.join(', '));
+});
+
+test('every font-size in the Studio stylesheets consumes a --text-* token (an ad-hoc rem/pt/px literal fails here)',()=>{
+ for(const file of CONSUMING_STYLESHEETS){
+  const css=stripComments(read(file));
+  for(const m of css.matchAll(/font-size\s*:\s*([^;}]+)/g)){
+   const token=/^var\((--text-[A-Za-z0-9-]+)\)$/.exec(m[1].trim());
+   assert.ok(token,file+' declares font-size:'+m[1].trim()+' instead of var(--text-*)');
+   assert.ok(tokenValues.has(token[1]),file+' consumes '+token[1]+' which the master surface does not declare');
+  }
+ }
+});
+
+test('no tokenised font-size computes below the legibility floor at the default text scale',()=>{
+ for(const [name,value] of TEXT_TOKENS)
+  assert.ok(tokenPx(value)>=declaredFloor,
+   name+' = '+value+' computes to '+tokenPx(value).toFixed(2)+'px at the '+ROOT_FONT_PX+'px root, below the '+declaredFloor+'px floor');
+});
+
+test('the synthetic-mode badge is styled as a surface and clears 12px',()=>{
+ const css=stripComments(read('studio/style.css'));
+ const rule=/(^|[};])\.mode-label\{([^}]*)\}/.exec(css);
+ assert.ok(rule,'the standalone .mode-label rule is missing; the safety statement must keep its own badge surface');
+ assert.match(rule[2],/background:var\(--[A-Za-z0-9-]+\)/,'.mode-label must sit on a tokenised surface, not bare text');
+ assert.match(rule[2],/border:1px solid var\(--line\)/,'.mode-label must carry a visible badge border');
+ // the shared .mode-label,.eyebrow rule sets the size; resolve that token, not a later override
+ const shared=/(^|[};])\.mode-label,\.eyebrow\{([^}]*)\}/.exec(css);
+ assert.ok(shared,'the .mode-label,.eyebrow rule is missing');
+ const sharedSize=/font-size:var\((--text-[A-Za-z0-9-]+)\)/.exec(shared[2]);
+ assert.ok(sharedSize,'.mode-label font-size must come from the type scale');
+ assert.ok(tokenPx(tokenValues.get(sharedSize[1]))>=12,
+  'PRD-259: the SYNTHETIC · NO PHYSICAL CONTROL disclosure must render at >=12px, '+sharedSize[1]+' gives '+tokenPx(tokenValues.get(sharedSize[1])).toFixed(2)+'px');
+});
+
+// PRD-261 (fix lane zarcstudio.ui-p2, 2026-12-24): the scale-bypass ratchet.
+// studio/style.css and studio/nested-docking.css carried 194 raw px literals in
+// padding/margin/gap/border-radius against 11 references to the --ux-* scale, so the base control
+// rule hardcoded border-radius:7px and padding:8px 11px while --ux-radius sat unused. 104 of those
+// declarations now consume a scale step with no value change, and the base control rule plus
+// .file-button moved to --ux-radius-sm/--ux-space-3 (+1px, recorded in the commit). The remainder
+// are off-grid (1,2,3,5,6,7,9,10,11,14,15,18,22px); rounding them to the 4px grid alters layout in
+// ways this checkout cannot measure — no browser is installed — so they are held at their current
+// count instead of growing.
+//
+// The ceiling is a ratchet: the intended direction is DOWN as off-grid values are retired, and a
+// new raw literal fails here. It is a length-only check over committed CSS; it renders no page and
+// measures no computed style, so it does not establish that >=90% of *rendered* radius or padding
+// resolves to a custom property. That figure remains unmeasured.
+const SPACE_PROPS=/(?:padding|margin)(?:-(?:top|right|bottom|left))?\s*:\s*[^;}]+|(?:gap|row-gap|column-gap|border-[a-z-]*radius)\s*:\s*[^;}]+/g;
+const rawLengthLiterals=css=>[...stripComments(css).matchAll(SPACE_PROPS)]
+ .flatMap(decl=>[...decl[0].replace(/var\([^)]*\)/g,'').matchAll(/(?:^|[\s,(;:])(\d+(?:\.\d+)?)px/g)]);
+const RAW_LENGTH_CEILING=81;
+const file_count_note=total=>CONSUMING_STYLESHEETS
+ .map(f=>f+" "+rawLengthLiterals(read(f)).length+" literals").join(" + ")+" total";
+
+test('the --ux-* scale is the documented grid, not a grab-bag',()=>{
+ const scale=Object.fromEntries(parseDeclarations(read(MASTER))
+  .filter(([name])=>/^--ux-(space|radius)/.test(name)));
+ assert.equal(scale['--ux-space-2'],'8px','--ux-space-2 is the 2026-12-21 base and must not move');
+ assert.equal(scale['--ux-space-3'],'12px','--ux-space-3 is the 2026-12-21 base and must not move');
+ assert.equal(scale['--ux-space-4'],'16px','--ux-space-4 is the 2026-12-21 base and must not move');
+ assert.equal(scale['--ux-radius'],'10px','--ux-radius is the 2026-12-21 base and must not move');
+ // numbered space steps sit on a 4px grid; the radius ladder is strictly ascending
+ const steps=Object.keys(scale).filter(name=>/^--ux-space-\d$/.test(name))
+  .map(name=>Number.parseFloat(scale[name])).sort((a,b)=>a-b);
+ for(let i=1;i<steps.length;i+=1)assert.equal(steps[i]-steps[i-1],4,'--ux-space-N must advance by 4px: '+steps.join(', '));
+ const radii=Object.keys(scale).filter(name=>/^--ux-radius/.test(name))
+  .map(name=>Number.parseFloat(scale[name])).sort((a,b)=>a-b);
+ assert.equal(new Set(radii).size,radii.length,'the radius ladder must hold no duplicate value');
+});
+
+test('raw px literals in padding/margin/gap/radius do not grow past the recorded ceiling',()=>{
+ let total=0;
+ for(const file of CONSUMING_STYLESHEETS)total+=rawLengthLiterals(read(file)).length;
+ assert.ok(total<=RAW_LENGTH_CEILING,
+  file_count_note(total)+' The scale exists to absorb new spacing values: declare a --ux-space-*/'+
+  '--ux-radius-* step in '+MASTER+' (extending the pinned inventory) rather than adding a raw '+
+  'literal here. Lowering RAW_LENGTH_CEILING is welcome and should update this message.');
 });
