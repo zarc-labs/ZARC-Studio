@@ -12,19 +12,47 @@
 // UNDECLARED_IN_LOCKFILE rather than invented. The root package's Apache-2.0
 // declaration is the only license this repository actually states.
 //
+// S3-017: an npm-only inventory misrepresents this product. The repository
+// hard-requires a Python interpreter (README declares the floors), CI installs
+// Playwright on demand and the desktop runtime is an operator-supplied Electron
+// candidate. Those dependencies cannot appear in package-lock.json, so the
+// document carries a declared non-npm runtime section derived from the files
+// that state them, with the honest not-installed status. Nothing is probed or
+// invented; a missing declaration fails generation.
+//
 // Usage:
 //   node tools/w3-delivery-sbom.mjs            print the SBOM to stdout
 //   node tools/w3-delivery-sbom.mjs --out FILE write the SBOM to FILE
 import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
+import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sha256=text=>createHash('sha256').update(text).digest('hex');
 
-export function buildSbom({lockText,packageText}){
+export function deriveNonNpmRuntimes({root=ROOT,packageText=undefined}={}){
+ const readme=readFileSync(join(root,'README.md'),'utf8');
+ const floors=/Requires Node\.js (\d+)\+ and Python ([0-9.]+)\./.exec(readme);
+ if(!floors)throw Error('README.md no longer declares the Node.js and Python floors in the form the SBOM derives them from');
+ const pyRegressions=readFileSync(join(root,'.github','workflows','standalone-python-regressions.yml'),'utf8');
+ const playwright=/'playwright==([0-9.]+)'/.exec(pyRegressions);
+ if(!playwright)throw Error('standalone-python-regressions.yml no longer pins the on-demand Playwright version the SBOM derives');
+ const candidate=(packageText===undefined?JSON.parse(readFileSync(join(root,'package.json'),'utf8')):JSON.parse(packageText)).desktopCandidate;
+ if(!candidate||typeof candidate.runtime!=='string')throw Error('package.json declares no desktopCandidate runtime to derive from');
+ return {
+  note:'These are dependencies the npm lockfile cannot express; none is installed by npm ci. The versions are declarations re-derived from the cited files at generation time, not host probes, and the status values are the repository\u2019s own. This section supports supply-chain and licence review; it is not a security attestation or a qualification claim.',
+  runtimes:[
+   {name:'python',role:'interpreter for the verification suites and standalone python regressions',requirement:'floor',declaredVersion:floors[2],declaredIn:'README.md',status:'NOT INSTALLED by npm ci; required on PATH'},
+   {name:'node',role:'runtime for the workspace server, tooling and test runner',requirement:'floor',declaredVersion:floors[1],declaredIn:'README.md',status:'NOT INSTALLED by npm ci; required on PATH'},
+   {name:'playwright',role:'python package driving Chromium for the browser regression suites',requirement:'pinned',declaredVersion:playwright[1],declaredIn:'.github/workflows/standalone-python-regressions.yml',status:'NOT INSTALLED in a clean checkout; installed on demand in CI'},
+   {name:candidate.runtime,role:'operator-supplied desktop runtime for native packaging candidates',requirement:'candidate-only',declaredVersion:null,declaredIn:'package.json desktopCandidate',status:'NOT ADMITTED as a dependency (runtimeAdmitted: '+candidate.runtimeAdmitted+'); NOT INSTALLED; supplied only by an operator review'},
+  ],
+ };
+}
+
+export function buildSbom({lockText,packageText,nonNpmRuntimes}){
  let lock,root;
  try{lock=JSON.parse(lockText);}catch{throw Error('package-lock.json is not valid JSON');}
  try{root=JSON.parse(packageText);}catch{throw Error('package.json is not valid JSON');}
@@ -54,6 +82,7 @@ export function buildSbom({lockText,packageText}){
   generatedBy:'tools/w3-delivery-sbom.mjs',
   note:'Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. No release or qualification claim.',
   components,
+  ...(nonNpmRuntimes?{nonNpmRuntimes}:{}),
  };
 }
 
@@ -65,6 +94,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   const sbom=buildSbom({
    lockText:readFileSync(resolve(ROOT,'package-lock.json'),'utf8'),
    packageText:readFileSync(resolve(ROOT,'package.json'),'utf8'),
+   nonNpmRuntimes:deriveNonNpmRuntimes(),
   });
   const text=sbomText(sbom);
   if(options.out){writeFileSync(resolve(options.out),text);console.log(`wrote ${options.out} (${sbom.componentCount} components)`);}

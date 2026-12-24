@@ -130,12 +130,13 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/generated-surface-drift:\n    uses: \.\/\.github\/workflows\/generated-surface-drift\.yml/);
  assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
  // The owner-record gate executes inside the consolidated run so the promoted range is
- // checked; the release leg stays reachable but inert, because a verification run must not
- // publish anything. Both keep the manual dispatch route with execute defaulting to true.
+ // checked; the release leg executes too (X2-013): the pilot admits it with execute:true so
+ // the distribution build, the artifact re-verification and the published-release reproduction
+ // run on every push. Nothing is published by the leg; it uploads run-scoped artifacts only.
  assert.match(caller,/dependency-change-gate:\n    uses: .*dependency-change-gate\.yml\n    with:\n      execute: true/);
  assert.match(caller,/OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked/);
- assert.match(caller,/release-distribution:\n    uses: .*release-distribution\.yml\n    with:\n      execute: false/);
- assert.match(caller,/STRUCTURAL_PASS; distribution build NOT_RUN \(execute:false\)/);
+ assert.match(caller,/release-distribution:\n    uses: .*release-distribution\.yml\n    with:\n      execute: true/);
+ assert.match(caller,/WORKFLOW_SUCCESS; the distribution was built, re-verified and the published release reproduced inside this run/);
  for(const [name,source] of [['dependency-change-gate.yml',gate],['release-distribution.yml',dist]]){
   assert.match(source,/workflow_call:\n[\s\S]*?execute:\n[\s\S]*?default: false/,name);
   assert.match(source,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/,name);
@@ -143,6 +144,14 @@ test('consolidation retains manual linked execution and scopes deployment to mai
   assert.match(source,/if: inputs\.execute/,name);
  }
  assert.match(dist,/- name: Reproduce the distribution from the published tag\n {8}if: inputs\.tag != ''/);
+ // X2-013: the published-release reproduction is now unconditional inside the executed leg,
+ // pinned to the tag and revision recorded in evidence/release-publication-register-2026-12-24.json.
+ // Deleting the step or drifting the constants fails here, not silently in CI.
+ assert.match(dist,/- name: Reproduce the published release distribution from its tag/);
+ assert.match(dist,/REPRODUCE_REVISION: ff791807d560bf997780f740a1fa5927b6fa16d4/);
+ assert.match(dist,/REPRODUCE_ASSET: zarc-studio-1\.0\.0-ff791807d560-source\.zip/);
+ assert.match(dist,/REPRODUCTION MISMATCH/);
+ assert.match(dist,/REPRODUCTION REFUSED/);
  assert.match(dist,/Signatures: NOT RUN/);
  assert.match(dist,/Product acceptance: NOT RUN/);
  assert.match(dist,/uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7\.0\.2/);
@@ -254,9 +263,11 @@ test('the admitted drift leg carries the committed-metadata freshness checks the
   'the drift leg must not mutate the shipped SBOM');
  assert.match(drift,/- name: Re-derive the committed metadata and reject drift\n {8}run: \|\n {10}set -euo pipefail/,
   'the freshness step must fail on the first drifting command');
- // And the heavy leg stays dispatch-only; this change must not have made verification publish anything.
+ // The heavy build now also executes on the required path (X2-013), but the fast read-only
+ // checks stay here: the pre-main push leg is the only place they run before promotion, and the
+ // drift job does not need a full distribution build to catch a stale SBOM or declaration.
  assert.match(dist,/if: inputs\.execute/);
- assert.match(caller,/release-distribution:\n    uses: .*release-distribution\.yml\n    with:\n      execute: false/);
+ assert.match(caller,/release-distribution:\n    uses: .*release-distribution\.yml\n    with:\n      execute: true/);
 });
 
 // Estate-wide, not per-file: a checkout that keeps the job token leaves write-scoped credentials in
@@ -288,9 +299,11 @@ test('every checkout step in every workflow drops the job credential',()=>{
 // Executed, not regex-pinned: run 50368970494 at main b0d2590b failed the verdict with
 // 'Consolidated verification incomplete: {"release-distribution": "skipped"}' while all 22 other
 // admitted calls succeeded, because a called workflow whose only job is gated on inputs.execute
-// reports "skipped" and can never report "success". The guard below runs the verdict program itself
-// so that a future edit cannot turn the one admitted skip into a blanket admission of skips.
-test('the consolidated verdict admits the designed release skip and refuses every other gap',()=>{
+// reports "skipped" and can never report "success". X2-013 closed that trade from the other side:
+// the release leg is admitted with execute:true, so its designed state is now success and a skip,
+// failure or cancellation of it must fail the verdict. The guard below runs the verdict program
+// itself so no future edit can turn the release leg back into a self-certifying skip.
+test('the consolidated verdict requires the release leg to execute and refuses any gap in it',()=>{
  const caller=readFileSync(join(workflowDir,main),'utf8');
  const lines=caller.split(/\r?\n/);
  const verdict=lines.findIndex(line=>line.includes('- name: Require every admitted verification call to succeed'));
@@ -331,12 +344,11 @@ test('the consolidated verdict admits the designed release skip and refuses ever
  const table=()=>readFileSync(summary,'utf8');
  const green=run();
  assert.equal(green.status,0,'a run where every call succeeds must pass: '+green.text);
+ assert.match(table(),/WORKFLOW_SUCCESS; the distribution was built, re-verified and the published release reproduced inside this run/);
+ assert.match(table(),/Admitted non-success states \(machine-readable\): \{\}/);
  const inert=run({'release-distribution':{result:'skipped'}});
- assert.equal(inert.status,0,'the measured push configuration must pass: '+inert.text);
- assert.match(table(),/STRUCTURAL_PASS; distribution build NOT_RUN/);
- assert.match(table(),/Admitted non-success states \(machine-readable\): \{"release-distribution": \["success", "skipped"\]\}/);
- assert.equal(run({'release-distribution':{result:'success'}}).status,0,
-  'a release leg that actually executes inside verification must still pass');
+ assert.notEqual(inert.status,0,'a skipped release leg must fail the verdict: the build and reproduction did not run');
+ assert.match(inert.text,new RegExp('"release-distribution": "skipped"'));
  for(const state of ['failure','cancelled','timed_out','action_required','neutral','missing']){
   const refused=run({'release-distribution':{result:state}});
   assert.notEqual(refused.status,0,'release-distribution reporting '+state+' must fail the verdict');

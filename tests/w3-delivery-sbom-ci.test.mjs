@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {buildSbom,sbomText} from '../tools/w3-delivery-sbom.mjs';
+import {buildSbom,sbomText,deriveNonNpmRuntimes} from '../tools/w3-delivery-sbom.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=path=>readFileSync(resolve(ROOT,path),'utf8');
@@ -114,7 +114,10 @@ test('the chosen workflow is reached by the consolidated verification run',()=>{
 });
 
 test('the committed SBOM is byte-identical to the generator output for this lockfile',()=>{
- const built=sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json')}));
+ // S3-017: the shipped document must be the generator's FULL output, including the
+ // declared non-npm runtime section the release asset needs; deriving keeps this proof
+ // honest if README, the Playwright pin or desktopCandidate moves again.
+ const built=sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:deriveNonNpmRuntimes({packageText:read('package.json')})}));
  assert.equal(read(SBOM),built,
   `${SBOM} is not the generator's own bytes; regenerate with: ${GENERATION}`);
 });

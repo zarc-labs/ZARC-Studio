@@ -95,6 +95,42 @@ jobs:
             exit 1
           fi
           echo "byte-identical reproduction from tag $TAG"
+      - name: Reproduce the published release distribution from its tag
+        env:
+          # X2-013: the published v1.0.0 source distribution is rebuilt from its tag on every
+          # executed run and compared byte-for-byte with the published asset, so the reproduction
+          # evidence re-attests itself instead of aging out of the artifact retention. Both values
+          # are constants of this repository's own publication record (evidence/
+          # release-publication-register-2026-12-24.json), not inputs; a moved tag or a divergent
+          # rebuild fails the job and is never repaired by re-pinning a digest.
+          REPRODUCE_TAG: v1.0.0
+          REPRODUCE_REVISION: ff791807d560bf997780f740a1fa5927b6fa16d4
+          REPRODUCE_ASSET: zarc-studio-1.0.0-ff791807d560-source.zip
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$REPRODUCE_TAG" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$RUNNER_TEMP/published-reproduce"
+          TAGGED=$(git -C "$RUNNER_TEMP/published-reproduce" rev-parse HEAD)
+          if [ "$TAGGED" != "$REPRODUCE_REVISION" ]; then
+            echo "REPRODUCTION REFUSED: tag $REPRODUCE_TAG resolves to $TAGGED, not the recorded release revision $REPRODUCE_REVISION."
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/published-reproduce" && npm ci --no-audit --no-fund)
+          (cd "$RUNNER_TEMP/published-reproduce" && node tools/w3-delivery-package.mjs --out "$RUNNER_TEMP/published-reproduce/dist")
+          (cd "$RUNNER_TEMP/published-reproduce" && node tools/w3-delivery-package.mjs --verify --out "$RUNNER_TEMP/published-reproduce/dist")
+          curl -fsSL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$REPRODUCE_TAG/$REPRODUCE_ASSET" \
+            -o "$RUNNER_TEMP/published-reproduce/asset.zip"
+          test -s "$RUNNER_TEMP/published-reproduce/asset.zip"
+          REBUILT=$(sha256sum "$RUNNER_TEMP/published-reproduce/dist/$REPRODUCE_ASSET" | cut -d' ' -f1)
+          PUBLISHED=$(sha256sum "$RUNNER_TEMP/published-reproduce/asset.zip" | cut -d' ' -f1)
+          echo "rebuilt $REBUILT" | tee -a "$RUNNER_TEMP/release-meta/reproduce-$REPRODUCE_TAG-SHA256.txt"
+          echo "published $PUBLISHED" | tee -a "$RUNNER_TEMP/release-meta/reproduce-$REPRODUCE_TAG-SHA256.txt"
+          if [ "$REBUILT" != "$PUBLISHED" ]; then
+            echo "REPRODUCTION MISMATCH: the $REPRODUCE_TAG rebuild ($REBUILT) is not byte-identical to the published asset ($PUBLISHED)."
+            echo "This fails the release reproduction claim. It is never repaired by re-pinning a digest."
+            exit 1
+          fi
+          echo "byte-identical reproduction of $REPRODUCE_ASSET from tag $REPRODUCE_TAG at $TAGGED"
       - name: Upload release distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -124,7 +160,7 @@ jobs:
               echo "- Reproduction: tag $TAG rebuilt in this job and compared byte-for-byte."
               echo "- A mismatch fails this job; it is never repaired by re-pinning a digest."
             else
-              echo "- Reproduction: NOT RUN. No tag input was supplied."
+              echo "- Reproduction: the published v1.0.0 distribution was rebuilt from its tag in this job and byte-compared with the published asset; no extra tag input was supplied."
             fi
             echo "- Signatures: NOT RUN. No signing key is enrolled and no artifact is signed."
             echo "- Product acceptance: NOT RUN. This build is not a qualification, certification or owner acceptance."
