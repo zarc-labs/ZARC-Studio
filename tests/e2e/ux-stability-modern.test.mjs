@@ -446,3 +446,108 @@ test('the CSS surface carries modern adaptivity and accessibility features',()=>
  const tokens=read('lab/design-tokens.css');
  assert.match(tokens,/:root\{/,'the token master declares its :root surface');
 });
+
+// PRD-358. `button[aria-pressed=true],button[aria-current=page]{background:var(--select);
+// border-color:var(--accent)}` gave a switched-on panel toggle and the current workspace marker the
+// identical fill, and because the selector beat `nav button{background:transparent}` on specificity the
+// nav item was painted with the toggle's fill too. An operator could not tell "this panel is open"
+// from "this page is selected", and the toggles sat undifferentiated among the action buttons.
+test('a pressed toggle and the current-page marker are distinct visual states',()=>{
+ const css=read('studio/style.css');
+ assert.ok(!/button\[aria-pressed=true\]\s*,\s*button\[aria-current=page\]/.test(css),
+  'pressed and current-page must not share one declaration block');
+ assert.match(css,/button\[aria-pressed=true\]\{background:var\(--select\);border-color:var\(--accent\)\}/,
+  'a pressed toggle keeps the filled treatment');
+ assert.match(css,/button\[aria-current=page\]\{border-color:var\(--accent\);border-inline-start-width:3px;font-weight:650\}/,
+  'the current page is an inline-start indicator plus weight, with no fill of its own');
+ assert.ok(!/button\[aria-current=page\]\{[^}]*background:/.test(css),
+  'the current-page rule must not reintroduce the toggle fill');
+ // Forced colours suppress author backgrounds, so the fill cannot carry the distinction there.
+ assert.match(css,/button\[aria-current=page\]\{border:1px solid CanvasText;border-inline-start:4px solid Highlight\}/,
+  'forced colours keep a current-page edge that a pressed toggle does not get');
+ assert.match(css,/button\[aria-pressed=true\],button\[aria-selected=true\]\{border:2px solid Highlight\}/,
+  'the pressed toggle keeps its own forced-colour border');
+ // Grouping: the view toggles are fenced away from the two action clusters by the shipped separator.
+ const html=read('index.html');
+ const topbar=html.slice(html.indexOf('class="top-actions"'),html.indexOf('</header>'));
+ const order=[...topbar.matchAll(/<button id="([A-Za-z]+)"|<span class="separator"><\/span>/g)]
+  .map(match=>match[1]??'|');
+ assert.deepEqual(order,['quickStart','commands','|','toggleExplorer','toggleInspector','focus','presentation','|','settings'],
+  'the panel/view toggles sit between separators, away from Quick start / Search and Settings');
+});
+
+// PRD-360. studio/style.css carried the reduced-motion contract three times with two contradictory
+// mechanisms: `animation:none` in the base rules, `animation-duration:.01ms` in the WP06 continuation,
+// and a cockpit-scoped restatement — each duplicated for :root[data-motion=reduced]. A 0.01ms transition
+// still fires transitionend and `none` does not, so the behaviour an operator got depended on cascade
+// order rather than on intent. There is now one media block and one app-set counterpart.
+test('reduced motion is decided once and both mechanisms declare the same values',()=>{
+ const css=read('studio/style.css');
+ assert.equal((css.match(/prefers-reduced-motion:reduce\)/g)??[]).length,1,
+  'exactly one reduced-motion media query may decide the behaviour');
+ assert.equal((css.match(/0\.01ms/g)??[]).length,0,
+  'a 0.01ms duration is not "no motion"; it still fires transitionend/animationend');
+ const media=/@media\(prefers-reduced-motion:reduce\)\{([^{}]+\{[^{}]+\})\}/.exec(css);
+ assert.ok(media,'the single media block must pair a selector list with one declaration block');
+ const mediaSelector=/^([^{}]+)\{/.exec(media[1])[1];
+ const mediaDecls=/\{([^{}]+)\}$/.exec(media[1])[1];
+ assert.equal(mediaSelector,'*,*::before,*::after',
+  'the block must cover elements and their pseudo-elements, not a hand-picked subset');
+ for(const decl of ['scroll-behavior:auto!important','animation:none!important','transition:none!important'])
+  assert.ok(mediaDecls.includes(decl),'the single block must carry '+decl);
+ const appSet=/:root\[data-motion=reduced\] \*,:root\[data-motion=reduced\] \*::before,:root\[data-motion=reduced\] \*::after\{([^{}]*)\}/.exec(css);
+ assert.ok(appSet,'the app-set rule must cover the same elements and pseudo-elements');
+ assert.equal(appSet[1],mediaDecls,'the app-set mechanism must declare identical values, not a competing duration');
+ assert.ok(!/\.menubar \*,\.cockpit-dropdown \*/.test(css),
+  'the cockpit-scoped restatement is subsumed by the single global block and must not return');
+ // Why two mechanisms remain: the media query follows the operating-system preference, while
+ // :root[data-motion=reduced] is this application's own Reduce motion checkbox, which the media query
+ // cannot observe. The split is deliberate; the contradiction was the differing declarations.
+ const app=read('studio/app.mjs');
+ assert.ok(app.includes("document.documentElement.dataset.motion=$('motion').checked?'reduced':'system'"),
+  'the in-app preference still drives the attribute mechanism');
+ assert.match(css,/:root\[data-motion=reduced\] \.busy-indicator::before\{animation:none\}/,
+  'the spinner rule pinned by tests/w4-loading-states.test.mjs stays a strict subset of the unified block');
+ // No downstream stylesheet may reintroduce a competing duration over the unified block.
+ assert.doesNotMatch(read('studio/nested-docking.css'),/prefers-reduced-motion/,
+  'nested-docking.css must not restate the reduced-motion contract');
+});
+
+// PRD-362. Progress feedback existed but was unstyled: the only `progress` declarations were scoped to a
+// container (`.resource-row progress`) or to a single id (`#scenarioProgress`), so a bar rendered
+// anywhere else kept UA chrome — no track colour, no explicit height (measured 0 rendered height while
+// idle) and no on-palette value. This pins one shared element rule that both shipped bars inherit.
+test('every progress bar renders on the token surface, determinate or not',()=>{
+ const css=read('studio/style.css');
+ const shared=/^progress\{([^}]*)\}/m.exec(css);
+ assert.ok(shared,'a bare `progress` rule must style the element itself, not only its containers');
+ const decls=shared[1];
+ assert.match(decls,/appearance:none/,'the UA chrome is replaced deliberately, so the token colours must be explicit');
+ assert.match(decls,/block-size:[1-9][0-9]*px/,'the bar needs an explicit height; an idle bar measured 0px rendered');
+ for(const token of ['var(--line)','var(--bg)','var(--accent)'])
+  assert.ok(decls.includes(token),'the shared rule must consume '+token);
+ assert.match(decls,/inline-size:100%/,'a progress bar spans its row instead of sitting inline at UA width');
+ // Both engine families, because appearance:none stops the UA from drawing either part.
+ assert.match(css,/progress::-webkit-progress-bar\{background:var\(--bg\)/,'Blink/WebKit track colour');
+ assert.match(css,/progress::-webkit-progress-value\{background:var\(--accent\)/,'Blink/WebKit value colour');
+ assert.match(css,/progress::-moz-progress-bar\{background:var\(--accent\)/,'Gecko value colour');
+ // The indeterminate asset stage is a real state and must not fall back to an unstyled UA drawing.
+ assert.match(css,/progress:indeterminate\{/,'the no-completion-estimate state is styled too');
+ assert.match(css,/progress:indeterminate::-moz-progress-bar\{background:var\(--accent\)\}/,
+  'Gecko keeps a visible indeterminate bar under the token surface');
+ assert.match(css,/forced-colors:active\)\{progress\{border-color:CanvasText/,
+  'forced colours hands the track and value back to the system roles');
+ // The bars this rule exists for, and the honest states they report.
+ const html=read('index.html');
+ for(const id of ['assetProgress','scenarioProgress'])
+  assert.ok(html.includes('id="'+id+'"'),'the shell must still host #'+id);
+ assert.match(html,/id="scenarioProgress"[^>]*aria-label="Synthetic scenario progress"/,
+  'the scenario bar keeps its accessible name');
+ const app=read('studio/app.mjs');
+ assert.ok(app.includes("$('scenarioProgress').max=total"),'the scenario bar is determinate against the expanded step count');
+ assert.ok(app.includes("$('scenarioProgress').value=m.completed"),'and reports the worker\'s actual completed steps');
+ assert.ok(app.includes("if(fraction===null)$('assetProgress').removeAttribute('value');else $('assetProgress').value=fraction;"),
+  'the import bar drops to indeterminate only when the stage really has no fraction');
+ assert.ok(app.includes("$('assetInfo').textContent='Local asset import: '+stage"),
+  'and names that stage in text, so an estimate is never implied by the bar');
+});

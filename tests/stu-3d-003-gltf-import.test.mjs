@@ -104,7 +104,20 @@ test('STU-3D-003: missing or invalid component mappings are refused, never guess
  const twin=fromGltf(triangleGltf({units:'m'}),scope);
  assert.equal(twin.node('vehicle').properties.physicalVehicle,null,'import invented a physical vehicle');
  const anchorNodes=twin.document().nodes.filter(n=>n.kind==='anchor');
- assert.ok(anchorNodes.length>=0);
+ // This fixture declares no zarcEcu node, so any anchor here is an invented mapping. The assertion
+ // this replaces required only that the filtered array have a non-negative size, which no array
+ // can violate, so it could never fail (PRD-370).
+ assert.deepEqual(anchorNodes,[],'import invented a component mapping the asset never declared');
+ // Paired positive control: a declared anchor must survive the import exactly once, revision-keyed
+ // and unallocated. Without it the pinned zero above would equally pass a reader that discarded
+ // every declared mapping.
+ const declared=fromGltf(triangleGltf({units:'m'},[{name:'tri',mesh:0},{name:'mount',extras:{zarcEcu:'ecu-a'},translation:[0,1,2]}]),scope);
+ const declaredAnchors=declared.document().nodes.filter(n=>n.kind==='anchor');
+ assert.equal(declaredAnchors.length,1,'a declared zarcEcu anchor produced no mapping');
+ assert.equal(declaredAnchors[0].id,'geometry/anchor/ecu-a','anchor identity is not derived from the declared ECU id');
+ assert.equal(declaredAnchors[0].properties.declaredEcuId,'ecu-a');
+ assert.equal(declaredAnchors[0].properties.xyzMetres,'[0,1,2]','declared anchor position was not carried through');
+ assert.equal(declaredAnchors[0].properties.physicalAllocation,null,'an imported mapping claimed a physical allocation');
  // Mesh identity is revision-local; names alone are never a cross-revision mapping.
  const part=twin.node('geometry/mesh/0');
  assert.equal(part.properties.identityScope,'revision-local; explicit registry association required');
