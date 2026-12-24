@@ -12,7 +12,7 @@ What is proved offline, from the snapshot alone:
   * the manifest counts equal the rows actually present
   * identifiers are unique and every parent or stakeholder reference resolves
   * trace.csv covers every requirement exactly once, with matching methods
-  * the historical mapping points at live requirements
+  * the historical mapping points at a listed requirement with a disposition
   * approval.json is internally consistent and its manifest digest is correct
   * every pinned git blob and artefact digest matches a recorded value
 
@@ -520,7 +520,7 @@ def render(snapshot):
         '- every requirement parent and stakeholder reference resolves to a listed need',
         '- every clause parent resolves to a listed requirement',
         '- trace.csv covers every requirement exactly once and repeats its verification method',
-        '- every historical mapping points at a live requirement with a disposition',
+        '- every historical mapping points at a listed requirement and carries a disposition',
         '- approval.json agrees with the manifest, including the manifest digest',
         '- every pinned git blob and artefact digest matches the recorded bytes',
         '- every register identifier appears in the Word SRS text',

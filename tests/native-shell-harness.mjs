@@ -6,7 +6,7 @@
    stubs and wraps only the shell's direct store/server/authority/session dependencies so a
    lifecycle test can observe call ordering. Production modules are not modified. */
 import {EventEmitter} from 'node:events';
-import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {registerHooks,createRequire} from 'node:module';
 import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ globalThis.__ZARC_NS_CTX=CTX;
 const J=JSON.stringify;
 
 const H=globalThis.__ZARC_NS_H??={
- log(id,type,payload){CTX[id].log.push([type,payload])},
+ log(id,type,payload){const C=CTX[id];C.log.push([type,payload]);C.lastAt=Date.now()},
  cfg(id){return CTX[id].cfg},
  authority(name,a,id){return Object.freeze({
   invoke:(...args)=>a.invoke(...args),
@@ -74,7 +74,7 @@ export function createCase(id,cfg={}){
  const userData=join(root,'userData'),workspaceDir=join(root,'workspace');
  mkdirSync(userData,{recursive:true});mkdirSync(workspaceDir,{recursive:true});
  if(cfg.retained)writeFileSync(join(userData,'zarc-native-windows-v1.json'),JSON.stringify(cfg.retained));
- const C={id,cfg,log:[],ipc:new Map(),windows:[],focused:null,root,userData,workspaceDir,quits:0,menu:null,ready:null};
+ const C={id,cfg,log:[],lastAt:Date.now(),ipc:new Map(),windows:[],focused:null,root,userData,workspaceDir,quits:0,menu:null,ready:null};
  CTX[id]=C;
 
  const app=new EventEmitter();
@@ -148,6 +148,37 @@ export async function waitFor(C,predicate,label,ms=3000){
  const deadline=Date.now()+ms;
  while(Date.now()<deadline){const value=predicate();if(value)return value;await new Promise(resolve=>setTimeout(resolve,5))}
  throw Error('timed out waiting for '+label+'; observed: '+C.log.map(([type])=>type).join(','));
+}
+
+const SETTLE_SLACK_MS=150;
+
+/* The shell coalesces layout writes with one timer (desktop/native-shell.mjs:
+   `clearTimeout(pending);pending=setTimeout(()=>flush(value),250)`). The settle guard below has
+   to outlast that interval, so it is read from the shell source instead of being duplicated
+   here: a silent change to the debounce must move the guard with it rather than leave a test
+   waiting on a deadline the product no longer uses. A missed pattern is a hard failure, not a
+   fallback value. */
+export function nativeDebounceMs(){
+ const source=readFileSync(new URL('../desktop/native-shell.mjs',import.meta.url),'utf8');
+ const match=source.match(/setTimeout\(\(\)=>flush\([A-Za-z_$][\w$]*\),\s*(\d+)\s*\)/);
+ if(!match)throw Error('native-shell debounce literal not found; update nativeDebounceMs() before trusting a settle window');
+ return Number(match[1]);
+}
+
+/* Settle guard for the negative lifecycle claims ("no further flush after X"). A bare sleep
+   cannot name what it waits for and silently under-waits on a loaded machine, so this polls the
+   recorded stub log: it returns once the shell has been quiet for longer than its own debounce
+   deadline, and reports the observed log when activity keeps restarting that window. It does not
+   assert — the caller still compares the recorded counts, which is what turns an unexpected event
+   into a failure. */
+export async function waitForQuiet(C,label,{quietForMs=nativeDebounceMs()+SETTLE_SLACK_MS,maxMs=3000}={}){
+ const deadline=Date.now()+maxMs;
+ while(Date.now()<deadline){
+  await new Promise(resolve=>setTimeout(resolve,5));
+  if(Date.now()-C.lastAt>=quietForMs)return;
+ }
+ throw Error('timed out waiting for a quiet stub log after '+label+' (debounce '+nativeDebounceMs()
+  +'ms + '+SETTLE_SLACK_MS+'ms slack); observed: '+C.log.map(([type])=>type).join(','));
 }
 
 export const logTypes=C=>C.log.map(([type])=>type);

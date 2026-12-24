@@ -1774,9 +1774,16 @@ cockpitBridge=mountCockpit({t,i18n,hooks:{
  languages:Object.keys(languages),
  loadCorpus:()=>{
   // Build-time unit-test corpus manifest (mission §36); fetched only on demand
-  // and cached. A missing manifest is an honest failure, never an empty corpus.
+  // and memoised for the lifetime of this document. The request deliberately
+  // uses the default cache mode: the trusted host serves this path from its
+  // static allowlist with `private, no-cache` plus a content-digest ETag
+  // (desktop/main.mjs), so a reload revalidates and answers 304 with no body
+  // instead of retransferring the whole manifest. Passing `cache:'no-store'`
+  // here suppressed that validator path. A missing manifest is an honest
+  // failure, never an empty corpus. This is a declared-corpus document, not a
+  // run result: it carries acceptance:'NOT RUN'.
   if(corpusDocumentPromise)return corpusDocumentPromise;
-  corpusDocumentPromise=fetch('/evidence/test-manifest.json',{cache:'no-store'}).then(response=>{
+  corpusDocumentPromise=fetch('/evidence/test-manifest.json').then(response=>{
    if(!response.ok)throw Error('Corpus manifest unavailable (HTTP '+response.status+'). Run: node tools/de-test-manifest.mjs');
    return response.json();
   }).catch(error=>{corpusDocumentPromise=null;throw error;});

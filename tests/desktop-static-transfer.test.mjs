@@ -153,8 +153,42 @@ test('static assets are revalidatable and a matching validator answers 304',asyn
  }finally{await h.close();}
 });
 
+/* The cockpit's corpus surface (studio/app.mjs loadCorpus) pulls
+   evidence/test-manifest.json — a 354 KB declared-corpus document — on demand.
+   It is admitted to the static allowlist (desktop/main.mjs), so it is served
+   with the same validators as every other static asset; the client must not ask
+   for it with `cache:'no-store'`, because a request-level no-store bypasses the
+   conditional path and retransfers the whole document on every reload. This
+   proves both halves: the host answers a corpus revalidation with a bodyless
+   304, and the client source no longer suppresses that path. */
+test('the corpus manifest revalidates instead of retransferring, and the client keeps that path',async()=>{
+ const h=await host();
+ const url='/evidence/test-manifest.json',path='evidence/test-manifest.json';
+ try{
+  const file=disk(path);
+  assert.ok(file.length>300_000,'this guard assumes a large corpus document; measured '+file.length+' bytes');
+  const first=await request(h.origin,url,{'accept-encoding':'br'});
+  assert.equal(first.status,200,'the corpus manifest must be admitted to the static allowlist');
+  assert.equal(first.headers['cache-control'],'private, no-cache','the corpus must revalidate, never reuse silently');
+  assert.equal(first.headers['content-encoding'],'br','the corpus is text above the encode floor');
+  assert.deepEqual(brotliDecompressSync(first.value),file,'the encoded corpus round-trips to the committed bytes');
+  assert.equal(first.headers.etag,'"'+createHash('sha256').update(file).digest('base64url')+'"','the corpus ETag is the content digest');
+  const conditional=await request(h.origin,url,{'accept-encoding':'br','if-none-match':first.headers.etag});
+  assert.equal(conditional.status,304,'a fresh corpus validator must answer 304');
+  assert.equal(conditional.value.length,0,'the reload transfers no corpus bytes');
+  assert.equal(conditional.headers['content-encoding'],undefined,'304 carries no encoding');
+  // The client half: exactly one corpus fetch, and it must not opt out of the cache.
+  const source=readFileSync(resolve(repo,'studio/app.mjs'),'utf8');
+  const fetches=[...source.matchAll(/fetch\('\/evidence\/test-manifest\.json'[^\n]*/g)].map(match=>match[0]);
+  assert.equal(fetches.length,1,'the corpus surface must have exactly one fetch site');
+  for(const site of fetches)assert.doesNotMatch(site,/cache:\s*['"]no-store['"]/,
+   'a request-level no-store would defeat the ETag path proved above: '+site);
+ }finally{await h.close();}
+});
+
 test('live state refuses to be cached: api and refusal surfaces stay no-store',async()=>{
  const h=await host();
+
  try{
   const session=await fetch(h.origin+'/api/v1/session',{headers:{Authorization:'Bearer '+token}});
   assert.equal(session.status,200);

@@ -41,9 +41,12 @@
 // they are recorded as unguarded rather than being flattered into a guard count.
 //
 // CORPUS. Discovery is `tools/run-tests.mjs discoverTests`, the same recursive `.test.mjs` walk the
-// suite itself runs, so this gate cannot see a file `npm test` ignores. The python gate suites under
-// tests/ are outside that corpus and outside this register; a green `npm test` has never implied they
-// passed (tools/run-tests.mjs:3-8).
+// suite itself runs, so this gate cannot see a file `npm test` ignores. The standalone python gate
+// suites under tests/ are outside that corpus and outside this register; a green `npm test` has never
+// implied they passed (see the HONESTY NOTE at the head of `tools/run-tests.mjs`). That note is not a
+// claim that the JS corpus is interpreter-free: some discovered suites bridge to Python as a
+// subprocess, which is an execution of a script, not a skipped verification, and is re-derived by
+// `pythonBridgingSuites()` in `tests/python-bridge.mjs` rather than counted here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
