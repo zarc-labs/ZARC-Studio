@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "2c2f0e1344e95c3869cbfe4859127544c7c69b78",
-  "generated": "2026-12-22",
-  "generatedFrom": "commit date of revision 2c2f0e1344e95c3869cbfe4859127544c7c69b78; reproducible, not a build timestamp",
+  "revision": "93c14bc868f7b95936063d990fa5f1e851e13d5f",
+  "generated": "2026-12-24",
+  "generatedFrom": "commit date of revision 93c14bc868f7b95936063d990fa5f1e851e13d5f; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3549,7 +3549,7 @@
     },
     {
       "path": "lab/scenario-openscenario.mjs",
-      "sha256": "4b57f4e1d5c22631b3e690c023dbd4bf71d16b109f3164edae7b09d1e6bf2eef"
+      "sha256": "3de237255337d091082dea18f9b8177f24bc03def12558657fe5094f3c49420f"
     },
     {
       "path": "lab/scenario-simulation.mjs",

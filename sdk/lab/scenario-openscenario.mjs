@@ -34,11 +34,40 @@ const KNOWN=new Set(['entityRef','OpenSCENARIO','CatalogLocations','ParameterDec
 
 const slug=name=>String(name).toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'actor';
 const refName=ref=>String(ref).replace(/^\[|\]$/g,'');
+
+/* OpenSCENARIO FileHeader sourceName is a free-form attribute in the ASAM 1.x schema, so an
+   ordinary file name ("mini-story.xosc") or a path-bearing value must import. The scenario
+   document id contract is /^[a-z][a-z0-9-]{0,63}$/ (lab/scenario-document.mjs), which a raw
+   file name cannot satisfy because of its dot, so the id is minted FROM the file name instead
+   of embedding it: the directory part and one trailing extension are dropped, then the residue
+   is reduced to [a-z0-9-]. That is exactly the value the shipped CLI call site already passes
+   (tools/scenario-tool.mjs strips directory and extension), so the public API and the CLI mint
+   the same id for the same file, and an extension-free sourceName keeps the id it always had.
+   Collisions are deterministic: two files with the same basename in different directories share
+   one id, which is safe here because document.id is identity/provenance only — this value never
+   reaches a filesystem path, a storage key or a resource locator, so the directory strip above is
+   presentation, not a traversal guard. The original sourceName is preserved for display.
+   Genuinely unusable values (non-string, empty or whitespace-only, over-long, control-character
+   bearing) are still refused, loudly, before any parsing. */
+const MAX_SOURCE_NAME=240,MAX_DISPLAY_NAME=120;
+const sourceLabel=raw=>{
+  if(typeof raw!=='string'||!raw.trim())throw new Error('OpenSCENARIO sourceName must be a non-empty string');
+  const value=raw.trim();
+  if(value.length>MAX_SOURCE_NAME)throw new Error(`OpenSCENARIO sourceName must be at most ${MAX_SOURCE_NAME} characters (got ${value.length})`);
+  if(/[\u0000-\u001f\u007f]/.test(value))throw new Error('OpenSCENARIO sourceName must not contain control characters');
+  return value;
+};
+/** Filename to schema-valid document id; idToken drops the dots a file name carries. */
+const idToken=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48);
+const sourceId=label=>`osc-${idToken(label.split(/[\\/]/).pop().replace(/\.[^.]+$/,''))||'import'}`;
+/** Display name keeps the full sourceName for provenance, bounded to the schema's 120 characters. */
+const displayName=(version,label)=>{const head=`Imported OpenSCENARIO ${version} (`;return head+label.slice(0,Math.max(0,MAX_DISPLAY_NAME-head.length-1))+')';};
 /** entityRef may be an attribute or a child element in 1.x files. */
 const refOf=node=>refName(node.attrs.entityRef??node.attrs.objectRef??node.attrs.object??findChild(node,'entityRef')?.text??'');
 
 /** Parse an OpenSCENARIO 1.x file into {document, compatibility}. */
 export function parseOpenScenario(text,{sourceName='import'}={}){
+  const source=sourceLabel(sourceName);
   const root=parseXml(text);
   if(root.name!=='OpenSCENARIO')throw new Error('Not an OpenSCENARIO file: root element is <'+root.name+'>');
   const revMajor=attrNumber(root.attrs,'revMajor');
@@ -150,8 +179,8 @@ export function parseOpenScenario(text,{sourceName='import'}={}){
   }
   const document={
     schema:'zarc-studio.scenario/1',version:1,
-    id:`osc-${slug(sourceName)}`.slice(0,64),
-    name:`Imported OpenSCENARIO ${revMajor}.${revMinor} (${sourceName})`,
+    id:sourceId(source).slice(0,64),
+    name:displayName(`${revMajor}.${revMinor}`,source),
     description:'Bounded OpenSCENARIO 1.x subset import. Review the compatibility record before executing.',
     seed:1,durationMs,
     actors:actors.map(actor=>({
