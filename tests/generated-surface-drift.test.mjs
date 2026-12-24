@@ -10,7 +10,7 @@
 import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {cpSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs';
+import {cpSync,existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
@@ -18,7 +18,10 @@ import {fileURLToPath} from 'node:url';
 import {
  LEGS,RESIDUAL,ROOT,checkCoverage,discoverGenerators,runGate,verifyRegisterPins,
 } from '../tools/de-generated-surface-drift.mjs';
+import {CHAIN,planProblems,resolveSelection,runChain} from '../tools/de-generate-all.mjs';
 import {REVISION_POINTER_FIELDS,checkSdk} from '../tools/de-sdk-package.mjs';
+
+const python=process.platform==='win32'?'python':'python3';
 
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const scratch=[];
@@ -167,7 +170,8 @@ test('a missing generator fails closed rather than skipping',()=>{
 });
 
 test('the command line agrees with the imported result and mutates nothing',()=>{
- const watched=['sdk','docs/maturity-ladder.json','evidence/test-manifest.json','docs/architecture-boundaries.md'];
+ const watched=['sdk','docs/maturity-ladder.json','evidence/test-manifest.json','docs/architecture-boundaries.md',
+  'docs/licences.md','architecture/reuse-catalog.json'];
  const before=watched.map(path=>digestOf(join(ROOT,path)));
  const run=spawnSync(process.execPath,[join(ROOT,'tools','de-generated-surface-drift.mjs')],
   {cwd:ROOT,encoding:'utf8',timeout:20*60*1000,maxBuffer:16<<20});
@@ -197,4 +201,121 @@ test('the leg table is a registry, not a free-text list',()=>{
  assert.ok(RESIDUAL.length,'the residual set is what this gate admits it does not prove');
  for(const entry of RESIDUAL)assert.ok(entry.reason.length>40,entry.generator+' needs a real reason');
  assert.ok(ids.includes('sdk-mirror'),'M23: the mirror needs a check mode, not only a write mode');
+ assert.ok(ids.includes('reuse-catalog'),'#887: the inventory the gate was blind to is a leg now');
+ assert.ok(ids.includes('dependency-licences'),'#887: a Markdown publication is as strandable as a JSON one');
+});
+
+/* Issue #887 wanted one regeneration entry point, and an entry point that encodes an order has to
+   prove the order is the one the gate is checking. These three tests are the pair for that claim:
+   the plan agrees with the leg table, an unsafe selection is refused, and a step that cannot run
+   stops the chain instead of reporting a pass for what it skipped. */
+test('the regeneration chain is derived from the leg table, not beside it',()=>{
+ assert.deepEqual(planProblems(ROOT),[],'the chain must agree with the gate it feeds');
+ const stepIds=CHAIN.map(step=>step.id);
+ assert.deepEqual([...stepIds].sort(),LEGS.map(leg=>leg.id).sort(),'exactly one step per leg');
+ assert.ok(stepIds.indexOf('architecture-publication')<stepIds.indexOf('reuse-catalog'),
+  'the validator reads the graph the boundary publication renders');
+ assert.ok(stepIds.indexOf('sdk-mirror')<stepIds.indexOf('maturity-publication'),
+  'the ladder records the digest of the mirror, so the mirror goes first — this is the #827 stranding');
+ assert.ok(stepIds.indexOf('oaif200-stale-reference-register')===stepIds.length-1,
+  'the stale-reference register scans tracked paths, so it is derived after anything that can move one');
+ for(const step of CHAIN){
+  if(!step.write){assert.ok(step.reason.length>40,step.id+' writes nothing and must say why');continue}
+  assert.match(step.write[1],/^tools\//,step.id+' must drive a tool in this repository');
+  assert.ok(step.publishes.length,step.id+' must name what it publishes');
+  for(const surface of step.publishes)assert.ok(isFile(join(ROOT,surface)),step.id+' publishes '+surface+', which is not in the tree');
+ }
+});
+
+test('the chain refuses a selection that would run a dependent without its dependency',()=>{
+ const unsafe=resolveSelection('maturity-publication');
+ assert.ok(unsafe.problems.length,'selecting the ladder alone must be refused rather than reordered by luck');
+ assert.match(unsafe.problems.join(' '),/requires sdk-mirror/);
+ assert.deepEqual(resolveSelection('maturity-publication,sdk-mirror,architecture-publication').steps.map(step=>step.id),
+  ['architecture-publication','sdk-mirror','maturity-publication'],'a valid subset keeps the chain order');
+ assert.deepEqual(resolveSelection('no-such-step').steps,[],'an unknown step selects nothing');
+ assert.match(resolveSelection('no-such-step').problems.join(' '),/no such chain step/);
+});
+
+test('the chain fails closed when a generator is absent, and writes nothing while doing so',()=>{
+ const root=tempRoot();
+ const watched=CHAIN.flatMap(step=>step.publishes??[]);
+ const subset=runChain({root,only:'dependency-licences'});
+ assert.equal(subset.ok,false,'a chain that could not run its step is not a pass');
+ assert.equal(subset.aborted,'dependency-licences');
+ assert.match(subset.rows[0].detail,/generator is not present/,'the failure must name the missing generator');
+ assert.ok(subset.notRun.includes('sdk-mirror'),'the steps never attempted are named, not counted green');
+ const full=runChain({root});
+ assert.equal(full.ok,false);
+ assert.equal(full.aborted,'architecture-publication','the chain stops at the first step it cannot run');
+ assert.equal(full.rows.length,1,'nothing after the failure is attempted');
+ assert.equal(full.notRun.length,CHAIN.length-1,'every step that was not attempted is reported, none invented');
+ for(const surface of watched)assert.equal(existsSync(join(root,surface)),false,
+  'a failed chain must not leave a half-written publication: '+surface);
+ assert.throws(()=>runChain({root:ROOT,only:'no-such-step'}),/not runnable as ordered/);
+});
+
+test('the entry point writes the chain it lists and verifies it with the same gate',()=>{
+ const listed=spawnSync(process.execPath,[join(ROOT,'tools','de-generate-all.mjs'),'--list'],
+  {cwd:ROOT,encoding:'utf8',timeout:60_000});
+ assert.equal(listed.status,0,listed.stderr);
+ assert.deepEqual(listed.stdout.trim().split('\n').map(line=>line.split('\t')[0]),
+  CHAIN.map(step=>step.id),'--list is the plan, not a second copy of it');
+ const help=spawnSync(process.execPath,[join(ROOT,'tools','de-generate-all.mjs'),'--help'],
+  {cwd:ROOT,encoding:'utf8',timeout:60_000});
+ assert.equal(help.status,0,'a discoverable tool has to describe itself');
+ assert.match(help.stdout,/generate-all/);
+});
+
+/* Both new legs are only worth adding if they can go red. Neither fixture touches the repository. */
+test('the reuse-catalog leg refuses an inventory the graph does not support',()=>{
+ const stub=tempRoot();
+ const missing=runGate({root:stub,only:['reuse-catalog']});
+ assert.equal(missing.ok,false);
+ assert.match(missing.rows[0].detail,/generator is not present/);
+ // The validator's own negatives, run against the committed inventory in memory: eight mutations of
+ // a real register, each expected to be rejected with the message the leg would report.
+ const selfTest=spawnSync(python,['tools/reuse_catalog.py','--self-test'],{cwd:ROOT,encoding:'utf8',timeout:10*60_000});
+ assert.equal(selfTest.status,0,selfTest.stdout+selfTest.stderr);
+ const rejected=/(\d+) negative catalog cases rejected/.exec(selfTest.stdout);
+ assert.ok(rejected,'the self-test must report how many negatives it rejected: '+selfTest.stdout);
+ assert.ok(Number(rejected[1])>=5,'a validator that rejects '+rejected[1]+' cases is observing the schema, not echoing it');
+});
+
+test('the chain\'s python writers pin their newline endings',()=>{
+ /* `Path.write_text(..., encoding=...)` translates \n to os.linesep, so a generator without an
+    explicit newline produces CRLF publications on a Windows host and LF ones on CI. The repository
+    forbids CR in tracked text (`tests/source-hygiene.test.mjs`), and every generator this chain
+    drives now declares its ending, so the convention is pinned rather than remembered. */
+ const writers=CHAIN.map(step=>step.write?.[1]).filter(tool=>tool&&tool.endsWith('.py'));
+ assert.ok(writers.length>=2,'the chain drives python generators, measured '+writers.length);
+ const unnormalized=[];
+ for(const tool of writers){
+  const lines=readFileSync(join(ROOT,tool),'utf8').split('\n');
+  lines.forEach((line,index)=>{
+   if(line.includes('write_text(')&&!line.includes('newline')&&!line.trimStart().startsWith('#')){
+    unnormalized.push(tool+':'+(index+1));
+   }
+  });
+ }
+ assert.deepEqual(unnormalized,[],'these chain generators would write platform newlines: '+unnormalized.join(', '));
+ // The matcher must fire on a real writer, or the pin above proves nothing.
+ const control=readFileSync(join(ROOT,'tools','package-native.py'),'utf8').split('\n')
+  .filter(line=>line.includes('write_text(')&&!line.includes('newline')).length;
+ assert.ok(control>0,'the shape this test refuses must exist somewhere in tools/ for the match to be meaningful');
+});
+
+test('the dependency-licence leg goes red when the table no longer matches the lockfile',()=>{
+ const root=tempRoot();
+ mkdirSync(join(root,'tools'),{recursive:true});
+ mkdirSync(join(root,'docs'),{recursive:true});
+ for(const file of ['tools/licence.mjs','tools/licence-policy.mjs','package-lock.json']){
+  cpSync(join(ROOT,file),join(root,file));
+ }
+ place(root,'docs/licences.md','# Dependency licences\n\nNot what the lockfile says.\n');
+ const stale=runGate({root,only:['dependency-licences']});
+ assert.equal(stale.ok,false,'a table that contradicts its lockfile must fail the leg');
+ assert.match(stale.rows[0].detail,/licences\.md is stale|non-zero exit/);
+ const committed=runGate({root:ROOT,only:['dependency-licences']});
+ assert.equal(committed.ok,true,committed.rows[0].detail+' — positive control: the committed table is current');
 });

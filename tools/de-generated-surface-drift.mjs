@@ -68,6 +68,20 @@ export const LEGS=[
   generators:['tools/oaif200-stale-reference-scan.mjs'],
   surfaces:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json'],
   note:'dated register currency against git ls-files and the declared exclusions'},
+ /* Two surfaces issue #887 measured as invisible to this gate. `architecture/reuse-catalog.json`
+    carries no generator field, so `discoverGenerators` never saw it even though a validator with a
+    read-only mode exists; `docs/licences.md` is Markdown, which discovery does not scan at all, so a
+    prose declaration left it unobserved. Both are legs now rather than residual rows: each generator
+    already refuses a stale publication without writing it, which is the only test for membership. */
+ {id:'reuse-catalog',command:python,args:['tools/reuse_catalog.py'],
+  generators:['tools/reuse_catalog.py'],
+  surfaces:['architecture/reuse-catalog.json'],
+  note:'component inventory against the resolved import graph — the validator refuses a path the '
+   +'graph does not classify, and its --self-test proves it refuses in 8 measured ways'},
+ {id:'dependency-licences',command:process.execPath,args:['tools/licence.mjs','--check'],
+  generators:['tools/licence.mjs'],
+  surfaces:['docs/licences.md'],
+  note:'admitted dependency table against the committed lockfile'},
 ];
 
 /* Registers this gate deliberately does NOT run, named by generator with the measured reason.

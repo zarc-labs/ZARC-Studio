@@ -367,8 +367,8 @@ def main(argv: list[str] | None = None) -> int:
             result["mapping"]["domains"], result["reconciliation"]["total_items"]))
         return 0
 
-    DOC_OUT.write_text(doc, encoding="utf-8")
-    EVIDENCE_OUT.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    DOC_OUT.write_text(doc, encoding="utf-8", newline="\n")
+    EVIDENCE_OUT.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print("OK: wrote %s and %s" % (DOC_OUT.relative_to(REPO_ROOT), EVIDENCE_OUT.relative_to(REPO_ROOT)))
     return 0
 

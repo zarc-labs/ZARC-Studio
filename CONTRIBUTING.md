@@ -40,7 +40,14 @@ All participants are expected to uphold the [Contributor Covenant Code of Conduc
    npm test
    python tools/verify.py
    python tools/tasks.py
+   node tools/de-generate-all.mjs
    ```
+   The last command re-derives every published surface — the boundary publication, the dependency
+   licence table, the test manifest, the SDK mirror, the maturity ladder, the completion dashboard
+   and the stale-reference register — in the order their dependencies require, then verifies the
+   result with the same drift gate CI runs. Commit whatever it writes. Never edit a generated file
+   by hand to make a check pass; the gate compares publications with their generators and reports
+   what it observed.
 
 4. Ensure your changes pass all verification checks and do not introduce new warnings.
 
