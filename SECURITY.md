@@ -12,11 +12,33 @@ If you discover a security vulnerability in ZARC Studio, please report it respon
 
 ### How to Report
 
-Send a description of the vulnerability to [security@zarc-labs.org](mailto:security@zarc-labs.org). Include:
+Report the vulnerability through this repository's **private vulnerability
+reporting** intake:
+[github.com/zarc-labs/ZARC-Studio/security/advisories/new](https://github.com/zarc-labs/ZARC-Studio/security/advisories/new).
+Include:
 
 - A description of the issue and its potential impact
 - Steps to reproduce or a proof-of-concept if available
 - The affected component or module
+
+This intake is a measured fact, not an assumption. Re-run the command yourself
+before relying on this section:
+
+```
+$ gh api repos/zarc-labs/ZARC-Studio/private-vulnerability-reporting --jq .enabled
+true
+```
+
+Measured 2026-12-24. Private vulnerability reporting is a repository setting held
+on the platform, not a property of the bytes in this tree, so it can change
+without any commit here.
+
+No security mailbox is published for this repository: the previously published
+`security@zarc-labs.org` address was never registered, so mail to it was
+undeliverable. `zarc-labs.org` answers NXDOMAIN at the registry
+(`https://dns.google/resolve?name=zarc-labs.org&type=A` returns `"Status":3` with
+the `.org` SOA `v0n0.pir-ns.org.` in the authority section). The private advisory
+intake is the only security route, and it matches the route ZARC and OAIF publish.
 
 You will receive an acknowledgment within 5 business days. We will work with you to understand and validate the issue before coordinated disclosure.
 

@@ -6,3 +6,15 @@ Incident documentation is established through the security policy process.
 - CODEOWNERS routes SECURITY.md and security-relevant path changes to @zarc-labs/maintainers; GOVERNANCE.md assigns responsibility.
 - SUPPORT.md documents support channels distinct from the security path.
 Limitation: no formal incident template, severity taxonomy or post-mortem tooling yet; docs/security-review-phase-n.md section 8 (Priority 4, item 13) records the incident-response template as an open backlog item. This record states the implemented process honestly and does not claim a completed incident-response system.
+
+Correction (2026-12-24, fixw/zarcstudio.records): the intake recorded above is superseded. The line
+- private report to security@zarc-labs.org
+described an address on a domain that was never registered: zarc-labs.org answers NXDOMAIN at the .org
+registry, so mail to it was undeliverable and the process above was never reachable as written. SECURITY.md,
+CODE_OF_CONDUCT.md and CONTRIBUTING.md now route reports through GitHub private vulnerability reporting
+(https://github.com/zarc-labs/ZARC-Studio/security/advisories/new), matching ZARC and OAIF. Mechanism
+measured on the day of the change:
+$ gh api repos/zarc-labs/ZARC-Studio/private-vulnerability-reporting --jq .enabled -> true.
+The acknowledgment window, triage, private-branch resolution and coordinated-disclosure steps recorded above
+are unchanged; only the intake channel is corrected. This note is a dated amendment and does not rewrite
+the record above or assert acceptance, sign-off or certification.

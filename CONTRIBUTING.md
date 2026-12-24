@@ -4,7 +4,7 @@ Thank you for your interest in contributing to ZARC Studio. This document descri
 
 ## Code of Conduct
 
-All participants are expected to uphold the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). Please report unacceptable behavior to [conduct@zarc-labs.org](mailto:conduct@zarc-labs.org).
+All participants are expected to uphold the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). Please report unacceptable behaviour privately through the [private advisory channel](https://github.com/zarc-labs/ZARC-Studio/security/advisories/new) or, independently of this project, through [GitHub abuse reporting](https://github.com/contact/report-abuse). Security vulnerabilities use the same private advisory intake — see [SECURITY.md](SECURITY.md). No project mailbox is published; the domain the earlier addresses used was never registered.
 
 ## How to Contribute
 

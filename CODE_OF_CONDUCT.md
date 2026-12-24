@@ -59,8 +59,20 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-[conduct@zarc-labs.org](mailto:conduct@zarc-labs.org).
+reported privately through the repository's [private advisory
+channel](https://github.com/zarc-labs/ZARC-Studio/security/advisories/new), which is
+visible only to the maintainers, or through [GitHub abuse
+reporting](https://github.com/contact/report-abuse). Use the advisory channel
+when the complaint does not concern the maintainers; use GitHub abuse reporting,
+which is independent of this project, when it does, or when the advisory channel
+is not enabled. Include the people involved, what happened, when it happened,
+and any supporting material. Do not post confidential complaints in public issues.
+
+The advisory channel is measured, not assumed:
+`gh api repos/zarc-labs/ZARC-Studio/private-vulnerability-reporting --jq .enabled`
+returned `true` on 2026-12-24. The previously published `conduct@zarc-labs.org`
+address is gone: the domain was never registered and answers NXDOMAIN, so mail to
+it could not be delivered.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
