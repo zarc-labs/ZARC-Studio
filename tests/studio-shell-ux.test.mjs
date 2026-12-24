@@ -180,3 +180,30 @@ test('each palette row separates its title from its kind and groups by kind',()=
  assert.match(CSS,/#commandList \.command-group\{[^}]*grid-column:1\/-1/,'the group heading has no full-width row');
  assert.match(DIALOG,/id="commandHint"/,'the palette lost its keyboard hint row');
 });
+
+// PRD-364 (S2-036) and PRD-369 (S2-044). The standing "no acceptance claim" disclaimer shared the
+// #notice surface with transient errors at document y=3123, and the Architecture workspace reported
+// "Topology view not rendered." without naming the control that renders it.
+test('the standing maturity disclaimer lives in the header, not in the transient notice',()=>{
+ const notice=HTML.match(/<span id="notice"[^>]*>([\s\S]*?)<\/span>/);
+ assert.ok(notice,'#notice is gone; notify() at studio/app.mjs:73 writes to it');
+ assert.equal(notice[1].trim(),'','#notice must ship empty: it is the transient operation surface, '
+  +'not the home of a standing disclosure');
+ assert.match(HTML,/<span id="maturityBadge"[^>]*lang="en">Local development candidate · no acceptance claim</,
+  'the disclaimer text changed; relocating it must not soften it');
+ assert.match(HTML,/<header class="topbar">[\s\S]{0,600}id="maturityBadge"/,
+  'the disclaimer must sit in the topbar, which is above the fold on every workspace');
+ assert.ok(HTML.indexOf('id="maturityBadge"')<HTML.indexOf('<footer'),'the disclaimer stayed below the fold');
+ assert.match(CSS,/\.maturity-badge\{[^}]*color:var\(--text\)/,'the badge renders in the muted colour it replaced');
+});
+
+test('the topology status names the precondition and the real control that clears it',()=>{
+ assert.doesNotMatch(HTML,/view not rendered/,'a bare "not rendered" verdict is back');
+ const status=HTML.match(/<p id="w2NetworkTopologyStatus"[^>]*>([\s\S]*?)<\/p>/);
+ assert.ok(status,'the topology status element is gone');
+ assert.match(status[1],/Render topology view/,'the message must name the action that renders the view');
+ assert.ok(HTML.includes('id="w2NetworkTopologyRender"'),
+  'the status names a control that does not exist; that would be a fabricated unlock path');
+ assert.match(status[1],/declared network|declared project network|declared design data/i,
+  'the message must say what the rendered view would contain');
+});

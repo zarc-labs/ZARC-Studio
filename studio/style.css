@@ -228,3 +228,8 @@ nav button,#componentList button{padding:0.5em 0.6em}
 #commandList button[role=option][aria-selected=true]{border-color:var(--accent)}
 #commandHint{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px}
 #commandHint kbd{font:inherit;font-family:ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 5px;background:var(--bg);color:var(--muted)}
+/* PRD-364 (S2-036) the standing maturity disclaimer shared #notice with transient operation results,
+   in an off-screen footer, so it read as either an error or nothing at all. The wording is unchanged
+   and still asserts no acceptance claim; it now sits in the topbar, which is present on every
+   workspace and above the fold, while #notice starts empty and carries only operation results. */
+.maturity-badge{align-self:center;font-size:.72rem;letter-spacing:.04em;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
