@@ -167,3 +167,8 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
    No custom property is declared here; tests/design-tokens.test.mjs forbids that outside
    lab/design-tokens.css. */
 #nav{overflow-x:auto}#nav button{overflow-wrap:break-word;hyphens:none}
+/* S2-33 (PRD-094): the tab strip shared one wrapping flex line with the tab tools and collapsed to
+   45px of a 1,089px scrollWidth. Give the strip a real flex basis so it takes its own line when the
+   tools cannot fit beside it, and stop the tools shrinking the strip. No custom property is
+   declared here; see the D-20 note above about tests/design-tokens.test.mjs. */
+.tab-bar .workspace-tabs{flex:1 1 320px;min-width:240px}.tab-bar>.tab-actions,.tab-bar>label,.tab-bar>button,.tab-bar>.tab-scroll-group{flex:0 0 auto}.tab-scroll-group{display:flex;align-items:center;gap:2px}.tab-scroll{padding:5px 7px;min-width:30px;line-height:1}.tab-overflow{max-width:170px;font-size:.75rem}

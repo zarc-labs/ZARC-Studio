@@ -63,6 +63,45 @@ test('the workspace rail button rules stay scoped away from the menu bar', () =>
  assert.ok(rules.some(([sel, body]) => /(^|,)\s*#nav\s*$/.test(sel) && /overflow-x\s*:\s*auto/.test(body)),
   'the rail needs overflow-x:auto as the escape hatch at narrow widths');
 });
+// S2-33 (PRD-094): #workspaceTabs collapsed to 45px of a 1,089px scrollWidth because it shared one
+// wrapping flex line with the tab tools at flex-basis 0. The strip needs a real basis and the tools
+// must not shrink it; the clipped state needs a declared affordance in the shipped markup.
+// Stated limits: committed bytes only — no rendering, no measured pixel boxes; product acceptance NOT RUN.
+test('the tab strip keeps a flex basis and declares scroll affordances', () => {
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ // Cascade order decides the winner, but only within the same condition: strip the @media blocks so
+ // the "last rule wins" scan below sees the unconditional declarations. Media blocks are asserted
+ // separately.
+ const base = css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+ const rules = [...base.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
+ const strip = rules.filter(([sel]) => sel === '.tab-bar .workspace-tabs');
+ assert.ok(strip.length >= 1, 'the tab strip needs a rule inside .tab-bar');
+ const winner = strip[strip.length - 1][1];
+ const basis = /flex\s*:\s*[^;}]*?(\d+)px/.exec(winner) ?? /flex-basis\s*:\s*(\d+)px/.exec(winner);
+ assert.ok(basis && Number(basis[1]) >= 320, 'tab strip flex basis must reserve >=320px, got: ' + winner);
+ const min = /min-width\s*:\s*(\d+)px/.exec(winner);
+ assert.ok(min && Number(min[1]) >= 240, 'tab strip needs a min-width floor, got: ' + winner);
+ const tools = rules.filter(([sel]) => /^\.tab-bar>(\.tab-actions|label|button|\.tab-scroll-group)(,|, )*/.test(sel)).map(([, b]) => b);
+ assert.ok(tools.some(b => /flex\s*:\s*0 0 auto/.test(b)), 'tab tools must be flex:0 0 auto so they cannot squeeze the strip');
+ assert.ok(/@media\(max-width:740px\)\{[^@]*\.tab-bar \.workspace-tabs\{flex:1 0 100%/.test(css),
+  'the narrow single-column rule must still put the strip on its own full-width line');
+ const html = read('index.html');
+ const bar = /<div class="tab-bar">[\s\S]*?<\/div><div id="pageDeck"/.exec(html);
+ assert.ok(bar, 'the tab bar markup region is present');
+ for (const id of ['tabsScrollBack', 'tabsScrollForward', 'tabOverflow']) {
+  assert.ok(html.includes('id="' + id + '"'), 'the strip needs a real affordance control: #' + id);
+  assert.ok(bar[0].includes('id="' + id + '"'), '#' + id + ' belongs inside the tab bar');
+  const tag = new RegExp('<(button|select)[^>]*\\bid="' + id + '"[^>]*>').exec(bar[0]);
+  assert.ok(tag && /data-i18n-aria="([A-Za-z0-9_]+)"/.test(tag[0]),
+   '#' + id + ' must carry a translated accessible name via data-i18n-aria');
+ }
+ const app = read('studio/app.mjs');
+ assert.ok(app.includes('function syncTabStripAffordances'), 'the affordances are synced from renderTabs');
+ const renderTabs = /^function renderTabs\(\)\{.*$/m.exec(app)?.[0] ?? '';
+ assert.ok(renderTabs.includes('syncTabStripAffordances();'), 'renderTabs updates the affordances');
+ assert.ok(app.includes("for(const id of ['tabsScrollBack','tabsScrollForward','tabOverflow'])$(id).hidden=!clipped"),
+  'the affordances stay hidden while the strip is not clipped');
+});
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
  const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
