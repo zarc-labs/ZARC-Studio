@@ -298,13 +298,70 @@ test('OpenSCENARIO assumption record states the kind inference and time paramete
   assert.match(OPENSCENARIO_COMPATIBILITY.notClaimed,/Not OpenSCENARIO compliance/);
 });
 
-/* ------------------------------------- reported limitation (not fixed here) */
+/* -------------------------------------- #903 filename-derived scenario id */
 
-test('KNOWN LIMITATION: a dotted sourceName yields an id the schema refuses',()=>{
-  // Reported, not silently patched: parseOpenScenario embeds sourceName in
-  // document.id, but the scenario schema only allows [a-z0-9-]. Callers must
-  // strip the extension first (tools/scenario-tool.mjs does). The failure is
-  // loud and no invalid document escapes the parser.
-  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'mini-story.xosc'}),/scenario\.id: must match/);
-  assert.doesNotThrow(()=>parseOpenScenario(xosc(),{sourceName:'mini-story'}));
+test('issue #903: an ordinary *.xosc filename sourceName imports and mints a valid id',()=>{
+  // The ASAM 1.x FileHeader sourceName is free-form, so a shipped file name is a legal
+  // value. The id is now derived FROM the file name (directory part and one trailing
+  // extension dropped) instead of embedding it, so it satisfies the document id contract
+  // /^[a-z][a-z0-9-]{0,63}$/ rather than tripping on the dot.
+  const dotted=parseOpenScenario(xosc(),{sourceName:'mini-story.xosc'}).document;
+  const bare=parseOpenScenario(xosc(),{sourceName:'mini-story'}).document;
+  assert.equal(dotted.id,'osc-mini-story');
+  // The newly-accepted value agrees with the form callers had to pre-normalise to.
+  assert.equal(dotted.id,bare.id,'a filename and its extension-free stem must name the same scenario');
+  assert.match(dotted.id,/^[a-z][a-z0-9-]{0,63}$/);
+  // The old rejection is genuinely gone, not absorbed by a looser schema check.
+  assert.ok(!dotted.id.includes('.'),'no dot may survive into the id');
+  // Provenance is preserved for display: the original sourceName is kept verbatim.
+  assert.equal(dotted.name,'Imported OpenSCENARIO 1.0 (mini-story.xosc)');
+  // The CLI call site strips directory and extension itself, so both routes agree.
+  const cliStyle='examples/mini-story.xosc'.split(/[\/]/).pop().replace(/\.[^.]+$/,'');
+  assert.equal(parseOpenScenario(xosc(),{sourceName:cliStyle}).document.id,dotted.id);
+});
+
+test('issue #903: a path-bearing sourceName is accepted and never reaches a filesystem path',()=>{
+  // Backslashes come from code points so this suite stays free of escape-sequence ambiguity.
+  const BS=String.fromCharCode(92),winPath=C=>'C:'+BS+C+BS+'Mini Story.xosc';
+  // keys storage by it, so traversal-shaped input is inert rather than privileged.
+  for(const value of ['some/path/mini-story.xosc',winPath('caps'),'../../etc/passwd.xosc','../escalation']){
+    const document=parseOpenScenario(xosc(),{sourceName:value}).document;
+    assert.match(document.id,/^[a-z][a-z0-9-]{0,63}$/,'the id must stay schema-valid for '+value);
+    assert.ok(!document.id.includes('/')&&!document.id.includes(BS)&&!document.id.includes('..'),
+      'directory syntax must not leak into the id for '+value);
+    assert.equal(document.name,`Imported OpenSCENARIO 1.0 (${value})`,'the original value stays visible for provenance');
+  }
+  // Collisions are deterministic: same basename in different directories, same id.
+  assert.equal(parseOpenScenario(xosc(),{sourceName:'a/mini.xosc'}).document.id,
+    parseOpenScenario(xosc(),{sourceName:'b/mini.xosc'}).document.id);
+  // A long path stays inside the display name bound rather than failing the schema.
+  const deep=parseOpenScenario(xosc(),{sourceName:'dir/'.repeat(30)+'deep-case.xosc'}).document;
+  assert.ok(deep.name.length<=120,'the display name must not exceed the 120-character schema bound');
+});
+
+test('issue #903: unusable sourceName values are still refused before any parsing',()=>{
+  // Widening the accepted filename set must not drop the guard on genuinely unusable input.
+  // Control characters are built from code points so this suite stays plain ASCII source.
+  const nul=String.fromCharCode(0),bel=String.fromCharCode(7),tab=String.fromCharCode(9);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:''}),/sourceName must be a non-empty string/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'   '}),/sourceName must be a non-empty string/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:42}),/sourceName must be a non-empty string/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'a'+bel+'b'}),/must not contain control characters/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'tab'+tab+'host.xosc'}),/must not contain control characters/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'x'+nul}),/must not contain control characters/);
+  assert.throws(()=>parseOpenScenario(xosc(),{sourceName:'a'.repeat(241)}),/at most 240 characters/);
+  // The guard runs up front, so a bad sourceName cannot hide behind an unrelated failure.
+  assert.throws(()=>parseOpenScenario('<OpenSCENARIO revMajor="2"/>',{sourceName:'x'+nul}),/must not contain control characters/);
+});
+
+test('issue #903: entity names keep their REF-legal dots in actor ids, unlike the document id',()=>{
+  // Only the document id is filename-derived. Actor ids come from the import-time slug,
+  // whose dot survives because the actor reference contract
+  // /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/ admits it; widening the filename gate must not
+  // silently rename entities.
+  const dottedEntity=()=>'<OpenSCENARIO revMajor="1"><Entities><ScenarioObject name="Ego.v1"/></Entities>'
+    +'<Storyboard><Init><Actions><Private><entityRef>[Ego.v1]</entityRef><worldPosition x="0" y="0"/></Private></Actions></Init></Storyboard></OpenSCENARIO>';
+  const document=parseOpenScenario(dottedEntity(),{sourceName:'mini-story.xosc'}).document;
+  assert.deepEqual(document.actors.map(a=>a.id),['osc-ego.v1'],'actor identity must be untouched by this change');
+  assert.equal(document.id,'osc-mini-story');
 });

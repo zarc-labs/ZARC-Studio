@@ -99,14 +99,23 @@ fixture's `CatalogReference` and `ShortOrLongAction` appears in `ignoredElements
    importer rather than being reported. `.add()` is used now; the two paths are
    regression-tested. Verified by re-applying the old line in a scratch copy: it raises
    `TypeError`, the committed module raises a descriptive `Error`.
-2. **Reported, not changed** — `parseOpenScenario(text,{sourceName})` interpolates
-   `sourceName` into `document.id`, but the scenario schema only allows
+2. **Fixed (issue #903)** — `parseOpenScenario(text,{sourceName})` used to interpolate
+   `sourceName` straight into `document.id`, but the scenario schema only allows
    `[a-z][a-z0-9-]`. A `sourceName` containing a dot (e.g. `mini-story.xosc`) therefore
-   makes the parser throw `scenario.id: must match …`. The shipped CLI call site
-   (`tools/scenario-tool.mjs`) strips the extension first, so no product path is
-   broken, and the failure is loud rather than emitting an invalid document. Changing
-   identifier derivation would alter exported scenario identity, so it is left to the
-   owner. Callers must pass an extension-free, schema-safe name.
+   made the parser throw `scenario.id: must match …`, even though the ASAM 1.x FileHeader
+   `sourceName` attribute is free-form. The id is now derived *from* the file name instead
+   of embedding it: the directory part and one trailing extension are dropped and the
+   residue reduced to `[a-z0-9-]`, which is exactly what the shipped CLI call site
+   (`tools/scenario-tool.mjs`) already computed, so API and CLI mint the same id for one
+   file and an extension-free `sourceName` keeps the id it always had. Empty, non-string,
+   over-long (240 characters) and control-character-bearing values are still refused up
+   front. The original `sourceName` is preserved verbatim in the document's display name
+   (bounded to the schema's 120-character limit). Two consequences worth stating: the
+   filename→id map is many-to-one, so same-basename files in different directories share
+   an id deterministically, and identifiers of previously exported scenarios are unchanged
+   only for extension-free input — a dotted value that previously failed to import now
+   yields the stem id rather than an error. `document.id` is identity and provenance only;
+   nothing resolves a path from it, so this is not a traversal surface.
 3. **Not present** — there is no `.xodr`/`.xosc` file input in the product surface. The
    importers are reached from `tools/scenario-tool.mjs` only.
 
