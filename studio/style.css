@@ -239,3 +239,8 @@ nav button,#componentList button{padding:0.5em 0.6em}
    the same text is carried as title and aria-describedby on each gated button. It is written in the
    muted colour deliberately: it describes absent state, not an available action. */
 .requires-chip{display:block;width:max-content;max-width:100%;font-size:.72rem;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin:0 8px 6px 0;background:var(--bg)}
+/* PRD-359 (S2-026): shapes authored in studio/icons.mjs, drawn with currentColor so every theme token
+   still owns the contrast - no image, font, or asset URL is introduced. Buttons are already
+   inline-flex/align-items:center, so the glyph sits on the label baseline without a wrapper, and the em
+   size follows the user root font size the PRD-361 rail depends on. */
+.ui-icon{flex:none;width:1.05em;height:1.05em;margin-inline-end:6px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

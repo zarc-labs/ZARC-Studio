@@ -258,3 +258,66 @@ test('every stated requirement matches the expression that actually gates the co
  assert.match(ENGINEERING,/for\(const id of \['safetyExport','safetyReport','safetyApply','safetyExample'\]\)\$\(id\)\.disabled=!safety/,
   'safetyExport gating changed; "loaded safety records" would be a fabricated precondition');
 });
+
+const ICONS=readFileSync(join(ROOT,'studio/icons.mjs'),'utf8');
+test('PRD-359 the glyphs are authored in this repository, not fetched or packaged',()=>{
+ assert.match(ICONS,/^\/\/ SPDX-License-Identifier: Apache-2\.0\n/,'icons.mjs must carry the repository licence header');
+ assert.match(ICONS,/SPDX-FileCopyrightText/,'icons.mjs must carry the copyright notice');
+ assert.ok(!/^import /m.test(ICONS)&&!/require\(/.test(ICONS),'the icon module must not import a third-party icon pack');
+ assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(ICONS),'no glyph source may be fetched from a remote host');
+ assert.ok(!/base64|data:image|\.svg'|\.png'|url\(/.test(ICONS),'no binary or external asset may be embedded as an icon');
+ assert.equal(ICONS.includes('\r\n'),false,'icons.mjs must use LF line endings');
+ assert.ok(ICONS.endsWith('\n'),'icons.mjs must end with a newline');
+});
+
+test('PRD-359 every decorated kind renders at least one real stroke and stays decorative',async()=>{
+ // A minimal in-test element factory: it exists so the module can be EXECUTED rather than pattern-matched,
+ // so this proves icon() emits a populated <svg> and not an empty placeholder. It is test scaffolding only.
+ const make=tag=>({tag,attrs:{},children:[],setAttribute(k,v){this.attrs[k]=String(v);},append(...n){this.children.push(...n);}});
+ const previous=globalThis.document;
+ globalThis.document={createElementNS:(ns,tag)=>({...make(tag),ns})};
+ try{
+  const {icon,GLYPHS,NAV_KINDS,ACTION_ICONS}=await import('../studio/icons.mjs');
+  const railPages=APP.match(/const pages=\[([^\]]+)\]/)[1].split(',').map(q=>q.replace(/'/g,''));
+  assert.deepEqual(NAV_KINDS,railPages,'every workspace in the rail must have a glyph kind');
+  const kinds=[...new Set([...NAV_KINDS,...ACTION_ICONS.map(pair=>pair[1]),'import'])];
+  for(const kind of kinds){
+   const svg=icon(kind);
+   assert.ok(svg,`kind ${kind} must resolve to a glyph, not null`);
+   assert.equal(svg.attrs['aria-hidden'],'true',`${kind} must be hidden from the accessibility tree`);
+   assert.equal(svg.attrs.focusable,'false',`${kind} must not take focus`);
+   assert.equal(svg.attrs.class,'ui-icon');
+   assert.ok(svg.children.length>=1,`${kind} would render an empty placeholder glyph`);
+   // Each shape must carry the geometry its name promises: a rect needs four numbers, a path one d string.
+   const SHAPE_ARITY={rect:4,circle:3,line:4,path:1};
+   for(const node of svg.children){
+    const keys=Object.keys(node.attrs);
+    assert.equal(node.tag in SHAPE_ARITY,true,`${kind} draws an unsupported shape: ${node.tag}`);
+    assert.equal(keys.length,SHAPE_ARITY[node.tag],`${kind} ${node.tag} is missing geometry attributes`);
+    assert.ok(keys.every(k=>node.attrs[k]!==''&&node.attrs[k]!=='undefined'&&node.attrs[k]!==null),
+     `${kind} contains a shape with no geometry: ${node.tag}`);
+   }
+  }
+  assert.deepEqual(Object.keys(GLYPHS).slice().sort(),kinds.slice().sort().filter((k,i,a)=>a.indexOf(k)===i),'every authored kind must be reachable from the shell');
+ }finally{ if(previous===undefined)delete globalThis.document; else globalThis.document=previous; }
+});
+
+test('PRD-359 an unknown kind returns null instead of an empty shape',async()=>{
+ const previous=globalThis.document;
+ globalThis.document={createElementNS:()=>({attrs:{},children:[],setAttribute(k,v){this.attrs[k]=v;},append(...n){this.children.push(...n);}})};
+ try{
+  const {icon}=await import('../studio/icons.mjs');
+  assert.equal(icon('does-not-exist'),null,'a missing glyph must degrade to the text-only control');
+ }finally{ if(previous===undefined)delete globalThis.document; else globalThis.document=previous; }
+});
+
+test('PRD-359 decoration is prepended so every control keeps its text accessible name',()=>{
+ assert.match(APP,/import \{decorateIcons\} from '\.\/icons\.mjs';/,'the shell must load the icon module');
+ assert.match(APP,/b\.dataset\.pageId=id;return b;\}\)\);decorateIcons\(\);/,'the rail must be decorated as it is built');
+ assert.match(APP,/b\.textContent=pageLabel\(b\.dataset\.pageId\);decorateIcons\(\);/,'relabeling on language refresh clears children, so it must re-decorate');
+ assert.match(ICONS,/control\.prepend\(glyph\)/,'the glyph must be prepended, never substituted for the label');
+ assert.ok(!/innerHTML/.test(ICONS),'the icon module must not build markup by string injection');
+ assert.match(CSS,/\.ui-icon\{[^}]*stroke:currentColor[^}]*fill:none/,'the glyph must follow the theme ink instead of a fixed colour');
+ assert.match(CSS,/\.ui-icon\{[^}]*width:1\.05em/,'the glyph must scale with the user font size (PRD-361)');
+ assert.equal((CSS.match(/url\(/g)||[]).length,(readFileSync(join(ROOT,'studio/style.css'),'utf8').match(/url\(/g)||[]).length,'no asset URL may be introduced');
+});

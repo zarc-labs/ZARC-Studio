@@ -21,6 +21,7 @@ import {mountNativeRuntime} from './runtime.mjs';
 import {mountSceneEditor} from './scene-editor.mjs';
 import {mountProjectServices} from './project-services.mjs';
 import {mountDraft} from './requirements.mjs';
+import {decorateIcons} from './icons.mjs';
 import {mountDevelopment} from './development.mjs';
 import {mountEngineering} from './engineering.mjs';
 import {mountTwin} from './digital-twin.mjs';
@@ -214,7 +215,7 @@ function renderQuickContext(){
  root.replaceChildren(...items);
 }
 $('quickStart').onclick=()=>{renderQuickContext();$('quickDialog').showModal();};$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
-$('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));
+$('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));decorateIcons();
 function renderBreadcrumb(){$('breadcrumb').textContent=project.snapshot().name+' / '+pageLabel(page);}
 function commands(){const p=project.snapshot(),q=$('commandQuery').value,filter=$('commandFilter').value,owner=projectId,revision=generation,entries=[...pages.map(id=>({label:t('openPage',{name:pageLabel(id)}),detail:t('workspace'),group:'workspace',run:()=>navigate(id)})),...[
  ['newProject','newProject'],['exportProject','saveProject'],['toggleExplorer','toggleExplorer'],['toggleInspector','toggleInspector'],['toggleMonitor','toggleMonitor'],['displaySettings','settings'],['quickStart','quickStart'],['runPause','simRun'],['stopReference','simStop']].map(([key,id])=>({label:t(key),detail:t('command'),group:'command',run:()=>$(id).click()})),
@@ -1759,7 +1760,7 @@ window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratc
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
-function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
+function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);decorateIcons();applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
 let assistantMetadataUndo=null;
