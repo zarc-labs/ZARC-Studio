@@ -13,16 +13,24 @@
    "change": "tests/oaif2-upstream-conformance-facts.test.mjs adds ONE call-form omission site, force-open guarded by ZARC_REQUIRE_OAIF_SIBLING (the convention at tests/i18n-browser.test.mjs:12), so a host that demands the sibling fails instead of omitting. Totals moved as measured: sites: 57 -> 58; entries: 45 -> 46; files: 27 -> 28; call_form: 21 -> 22; force_open_guarded: 5 -> 6.",
    "unchanged": "The unguarded count stayed 52 and the option-form count stayed 32, so the undisclosed debt this register exists to cap did not grow. The capture at 2ba29488 above is kept verbatim; this is an append, not a rewrite.",
    "admission": "Recorded, not approved. A guarded omission is still an omission: nothing here shows the OAIF re-measurement legs ran."
+  },
+  {
+   "on": "2026-12-25",
+   "derived_at_base_revision": "0eb7d2f4",
+   "method": "Re-derived with the module's own exports (discoverSkipSites + buildSkipRegister) over tools/run-tests.mjs discoverTests; no entry was hand-authored.",
+   "change": "tests/demo-runtime-interop.test.mjs adds ONE call-form omission site, force-open guarded by a ZARC_REQUIRE_* variable, from the merge wave's runtime-interop suite. Totals moved as measured: sites: 58 -> 59; entries: 46 -> 47; files: 28 -> 29; call_form: 22 -> 23; force_open_guarded: 6 -> 7.",
+   "unchanged": "The unguarded count stayed 52 and the option-form count stayed 32, so the undisclosed debt this register exists to cap did not grow. One earlier candidate at tests/i18n-usage.test.mjs:126 was a DETECTOR false positive -- an object key literally named skip on a DOM frame record inside a markup walker, not a test omission -- and the field is now named nonText so the lexical rule cannot fire on it. The detector itself was not changed: the option-form pattern still counts a real {skip: ...} test option, and tests/i18n-usage.test.mjs still passes 4/4 with the rename. The capture at 2ba29488 and the 2026-12-23 append are kept verbatim; this is an append, not a rewrite.",
+   "admission": "Recorded, not approved. A guarded omission is still an omission: nothing here shows the interop legs ran on a host that does not set the guard."
   }
  ],
  "totals": {
-  "sites": 58,
-  "entries": 46,
-  "files": 28,
-  "call_form": 22,
+  "sites": 59,
+  "entries": 47,
+  "files": 29,
+  "call_form": 23,
   "option_form": 32,
   "logged_return_form": 4,
-  "force_open_guarded": 6,
+  "force_open_guarded": 7,
   "unguarded": 52
  },
  "skips": [
@@ -101,6 +109,13 @@
    "form": "call",
    "reason": "'OpenSSL unavailable for ephemeral TLS test certificate'",
    "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/demo-runtime-interop.test.mjs",
+   "form": "call",
+   "reason": "String(reason)",
+   "force_open_guard": true,
    "occurrences": 1
   },
   {

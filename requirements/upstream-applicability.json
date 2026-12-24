@@ -1,7 +1,7 @@
 {
   "schema": "studio.upstream-applicability/1",
   "basis": {
-    "upstream_snapshot_blob": "b60ac53c1f6ae3147af338a6d26bbac570ec4266",
+    "upstream_snapshot_blob": "965773d561865f5ede2b9743a53b857e23e8513d",
     "studio_register_blob": "97dcdfb487ab437bf97a6fd39d5cc603d4dcdf17",
     "upstream_commit": "5fb3c33e011c42ddf763127b75eff42d744ff9e6"
   },

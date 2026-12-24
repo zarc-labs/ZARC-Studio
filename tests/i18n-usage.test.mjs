@@ -89,7 +89,7 @@ test('no static markup string duplicates a value the catalog already owns (index
   const offenders = [];
   const stack = [];
   let cursor = 0;
-  const shadowed = () => stack.some((f) => f.skip || f.en || f.bound || f.exempt);
+  const shadowed = () => stack.some((f) => f.nonText || f.en || f.bound || f.exempt);
   for (const tk of html.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^<>"'])*)/g)) {
     const between = html.slice(cursor, tk.index).replace(/^\s*>/, '');
     cursor = tk.index + tk[0].length;
@@ -123,7 +123,7 @@ test('no static markup string duplicates a value the catalog already owns (index
       bound: bindAttrs.some((a) => new RegExp('\\b' + a + '="').test(attrs)),
       en: tag !== 'html' && /\blang="en"/.test(attrs),
       exempt: /\bdata-i18n-exempt="/.test(attrs),
-      skip: skip.has(tag),
+      nonText: skip.has(tag),
     });
   }
   assert.deepEqual([...new Set(offenders)], [],
