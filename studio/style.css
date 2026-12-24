@@ -181,3 +181,6 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 .action-feedback .toast[data-level=error]{border-color:var(--danger)}
 .action-feedback .toast-dismiss{padding:3px 8px;font-size:.78rem;white-space:nowrap}
 @media(max-width:740px){.action-feedback{inset:auto 8px 8px 8px;align-items:stretch;max-width:none}}
+/* S2-39 (PRD-258): the renderer disclosure sits in the page heading next to #renderState; it stays
+   compact so the hero surface keeps a single human sentence. Existing tokens only. */
+.render-details{margin-left:10px;font-size:.76rem;color:var(--muted)}.render-details summary{cursor:pointer;list-style-position:inside}.render-details[open]>summary{margin-bottom:4px}#renderTelemetry{display:block;font-family:ui-monospace,monospace;font-size:.74rem;max-width:min(560px,60vw);overflow-wrap:anywhere}

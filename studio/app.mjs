@@ -1742,7 +1742,7 @@ window.addEventListener('pagehide',event=>{if(!event.persisted){checkpointScratc
 const languageSelect=$('interfaceLanguage');
 languageSelect.replaceChildren(new Option(t('auto'),'auto'),...Object.entries(languages).map(([code,name])=>{const option=new Option(name,code);option.lang=code;return option;}));
 languageSelect.value=i18n.preference;
-function refreshLanguage(){bindLocale(document,i18n);referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
+function refreshLanguage(){bindLocale(document,i18n);paintRenderState();referenceDisplayControls();refreshRolePresetStatus();languageSelect.options[0].text=t('auto');for(const b of $('nav').children)b.textContent=pageLabel(b.dataset.pageId);applyPanelState();renderPages();renderTelemetry();measurementTools.refreshLocale();sourcePosition();$('ecuToggle').textContent=selectedEcu()?.enabled?t('disableEcu'):t('restoreEcu');$('orbitCamera').textContent=$('orbitCamera').getAttribute('aria-pressed')==='true'?t('stopOrbit'):t('orbitPreview');$('replayPlay').textContent=t(replayTimer===null?'playRetained':'pausePlayback');$('detachMonitor').textContent=t(detached&&!detached.win.closed?'closeDetached':'detachMonitor');refreshDetached(true);native.refreshLocale();if(visiblePage('measurement'))guard(drawRecorded);if($('commandDialog').open)commands();cockpitBridge?.refresh();}
 languageSelect.onchange=()=>{const saved=i18n.setPreference(languageSelect.value);$('languageStatus').textContent=saved?'':t('preferenceFailed');};
 i18n.subscribe(refreshLanguage);
 let assistantMetadataUndo=null;
@@ -1775,7 +1775,7 @@ graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();a
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.
 const graphicsEnginePath='../node_modules/babylonjs/babylon.js',graphicsInstallCommand='npm ci --ignore-scripts';
 function graphicsEngineMessage(path){return 'The admitted 3D engine is not installed, so the digital twin cannot render. '+path+' could not be fetched, and a clean checkout does not carry it: it comes from the single declared dependency. Run `'+graphicsInstallCommand+'` in the repository root (README, "Run the new ZARC Studio") and reload. This is a missing dependency, not a degraded graphics mode. The explorer, inspector and every other engineering workspace remain available.';}
-function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;$('renderState').textContent=error.engineMissing?'3D unavailable · '+graphicsInstallCommand:'3D unavailable';}
+function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;rendererStatus=null;graphicsUnavailable=true;$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;}
 function loadBabylon(){
  if(globalThis.BABYLON)return Promise.resolve();
  return new Promise((resolve,reject)=>{
@@ -1787,15 +1787,41 @@ function loadBabylon(){
   document.head.append(script);
  });
 }
+/* S2-39 (PRD-258): the renderer callback wrote its telemetry record straight onto the page heading —
+   "WebGL2 · Idle · no GPU frames · 2 · software-minimum · authored reference geometry · low" — where
+   two fields are bare integers and three are internal tier identifiers that no label or tooltip in the
+   UI defines. #renderState now carries one human sentence built from catalog keys, with the quality
+   tier named by the tier label the catalog already ships; the raw record moves into the adjacent,
+   labelled disclosure so the engineering detail stays reachable without being the hero copy. */
+const RENDER_TIER_KEYS={'software-minimum':'qualitySoftware','standard-engineering':'qualityEngineering','ultra-photorealistic':'qualityUltra','offline-cinematic':'qualityCinematic'};
+let rendererStatus=null,graphicsUnavailable=false;
+function renderStatusLine(s=rendererStatus){
+ if(!s)return null;
+ const fps=Number.isFinite(s.fps)?i18n.number(Math.round(s.fps)):i18n.number(0);
+ const tier=Object.hasOwn(RENDER_TIER_KEYS,s.qualityTier)?t(RENDER_TIER_KEYS[s.qualityTier]):null;
+ return s.idle?t('renderStatusIdle'):t('renderStatusRunning',{fps})+(tier?' · '+tier:'');
+}
+function renderTelemetryLine(s=rendererStatus){
+ if(!s)return '';
+ return [s.backend,s.qualityTier,s.configuration,s.requestedAvailable?null:'fallback',s.asset??('authored reference geometry · '+(s.detail??'initializing'))].filter(Boolean).join(' · ');
+}
+function paintRenderState(){
+ if(graphicsUnavailable){$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;return;}
+ const line=renderStatusLine();if(line===null)return;$('renderState').textContent=line;$('renderTelemetry').textContent=renderTelemetryLine();$('renderDetails').hidden=false;}
+function reportRenderStatus(s){
+ if(!s)return;
+ rendererStatus=s;
+ paintRenderState();
+}
 function ensureGraphics(){
  if(appClosed||renderer||graphicsStartup||!visiblePage('vehicle')||$('vehicleViewport').hidden)return;
- $('renderState').textContent='Initializing renderer';performance.mark('studio-renderer-load-start');
+ graphicsUnavailable=false;rendererStatus=null;$('renderState').textContent=t('renderInitializing');$('renderDetails').hidden=true;performance.mark('studio-renderer-load-start');
  // Schedule after shell readiness; loading is local, never a remote CDN request.
  graphicsStartup=guard(async()=>{
   try{
    await loadBabylon();if(appClosed)return;
    const {makeRenderer}=await import('../lab/renderer.mjs');if(appClosed)return;
-   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{$('renderState').textContent=s.backend+' · '+(s.idle?'Idle · no GPU frames':s.fps+' FPS')+' · '+s.qualityTier+' · '+s.configuration+(s.requestedAvailable?'':' · fallback')+' · '+(s.asset??('authored reference geometry · '+(s.detail??'initializing')));$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id)),onScenePick:id=>guard(()=>sceneEditor.pickFromViewport(id)),onSceneTransform:(id,transform)=>guard(()=>sceneEditor.commitTransform(id,transform))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
+   const candidate=await makeRenderer($('vehicleCanvas'),pick,s=>{reportRenderStatus(s);$('aoStatus').textContent=s.ambientOcclusion??'off';$('environmentStatus').textContent=s.environmentMode??'none';if(renderer&&s.detail!==renderedDetail){renderedDetail=s.detail;refreshGeometryGroups();}},{authoredGeometry:true,onEngineeringPick:id=>guard(()=>twin.pickGeometry(id)),onScenePick:id=>guard(()=>sceneEditor.pickFromViewport(id)),onSceneTransform:(id,transform)=>guard(()=>sceneEditor.commitTransform(id,transform))});if(appClosed){candidate.dispose();return;}renderer=candidate;renderer.sync(project.snapshot(),selected);renderer.setView($('vehicleView').value);renderTwinOverlay(project.snapshot());renderer.quality($('quality').value);renderer.motion(observation.model.vehicle);if(pendingAssembly)renderer.setEngineeringAssembly(pendingAssembly);graphicsControls();applyDisplay();performance.mark('studio-renderer-ready');
   }catch(e){if(appClosed)return;graphicsFailed=true;pendingAssembly=null;performance.mark('studio-renderer-unavailable');graphicsDegraded(e);$('asset').disabled=true;$('assetClear').disabled=true;graphicsControls();throw e;}
  });
 }

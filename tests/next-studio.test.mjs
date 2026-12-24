@@ -163,6 +163,63 @@ test('one canonical workspace term across heading, eyebrow and document title', 
  assert.ok(!read('studio/i18n.mjs').includes("querySelectorAll('[data-page] h1')"),
   'bindLocale must not overwrite the canonical heading with the brand pattern');
 });
+// S2-39 (PRD-258): #renderState carried the engine telemetry record verbatim — "WebGL2 · Idle · no GPU
+// frames · 2 · software-minimum · authored reference geometry · low" — two bare integers and three
+// internal tier tokens with no label anywhere. The hero line must be human copy, with the telemetry
+// record moved into an adjacent labelled disclosure.
+// Stated limits: committed bytes only; the rendered string was not measured in a browser. NOT RUN.
+test('the renderer status line is human copy with a labelled telemetry disclosure', async () => {
+ const html = read('index.html'), app = read('studio/app.mjs');
+ assert.match(html, /<span id="renderState" class="state" data-i18n="renderInitializing">/, 'the status line is catalog-bound');
+ const pair = /<span id="renderState"[\s\S]{0,320}?<details id="renderDetails"[\s\S]{0,220}?id="renderTelemetry"/.exec(html);
+ assert.ok(pair, '#renderTelemetry must sit inside a disclosure adjacent to #renderState');
+ assert.match(html, /<details id="renderDetails"[^>]*hidden><summary data-i18n="renderTechnicalDetails">/, 'the disclosure label is catalog-bound and collapsed by default');
+ const fn = /function renderStatusLine\(s=rendererStatus\)\{[\s\S]*?\n\}/.exec(app);
+ assert.ok(fn, 'the visible status sentence is built by renderStatusLine');
+ const body = fn[0];
+ assert.match(app, /function reportRenderStatus\(s\)\{[\s\S]*?rendererStatus=s;[\s\S]*?paintRenderState\(\);/, 'the renderer callback records the status and repaints');
+ assert.doesNotMatch(body, /s\.backend|s\.configuration/,
+  'raw backend and configuration identifiers must not be composed into the visible status line');
+ // s.qualityTier may only appear as a catalog-key lookup whose miss yields null, never as the raw token.
+ assert.match(body, /Object\.hasOwn\(RENDER_TIER_KEYS,s\.qualityTier\)\?t\(RENDER_TIER_KEYS\[s\.qualityTier\]\):null/,
+  'an unrecognised quality tier must be dropped from the sentence, not printed verbatim');
+ assert.match(body, /t\('renderStatusIdle'\)/, 'the idle state is a sentence, not "Idle · no GPU frames"');
+ assert.match(body, /t\('renderStatusRunning',\{fps\}\)/, 'the frame rate is labelled by the catalog pattern');
+ assert.match(body, /RENDER_TIER_KEYS/, 'a known quality tier is named by the existing quality* label');
+ // The tier mapping must cover every tier the renderer can report, or an unknown tier silently drops
+ // out of the sentence while the raw token stays visible in the disclosure.
+ const tiers = /const RENDER_TIER_KEYS=(\{[^}]*\})/.exec(app)?.[1] ?? '';
+ const mapped = [...tiers.matchAll(/'([^']+)':\s*'(quality[A-Za-z]+)'/g)].map(m => m[1]).sort();
+ assert.deepEqual(mapped, ['offline-cinematic', 'software-minimum', 'standard-engineering', 'ultra-photorealistic'],
+  'every advertised quality tier maps to a catalog label');
+ for (const [, key] of [...tiers.matchAll(/:\s*'(quality[A-Za-z]+)'/g)]) {
+  const {catalogs: c} = await import('../studio/i18n-catalogs.mjs');
+  assert.ok(typeof c.en[key] === 'string' && c.en[key].trim(), key + ': the tier label must exist in the catalog');
+ }
+ const paint = /function paintRenderState\(\)\{[\s\S]*?\n\}/.exec(app)?.[0] ?? '';
+ assert.match(paint, /\$\('renderTelemetry'\)\.textContent=/, 'the raw record stays reachable in the disclosure');
+ assert.match(app, /await makeRenderer\([\s\S]{0,60}?s=>\{reportRenderStatus\(s\)/, 'the renderer callback uses the helper');
+ // #renderState carries data-i18n so the un-scripted first paint is localized, which means bindLocale
+ // rewrites it on every locale switch. The live sentence must be re-painted afterwards, or switching
+ // language while the renderer runs silently reverts the hero line to "Starting the 3D preview".
+ const repaint = /function refreshLanguage\(\)\{[\s\S]{0,80}/.exec(app)?.[0] ?? '';
+ assert.match(repaint, /bindLocale\(document,i18n\);\s*paintRenderState\(\)/,
+  'refreshLanguage must re-paint the live renderer status after bindLocale rewrites the bound node');
+ // The degraded path is user-facing copy too, so it must not write an English literal.
+ const degraded = /function graphicsDegraded\(error\)\{[\s\S]*?\n\}/.exec(app)?.[0] ?? '';
+ assert.ok(degraded, 'graphicsDegraded is present');
+ assert.match(degraded, /t\('renderUnavailable'\)/, 'the degraded status line is catalog-bound');
+ assert.doesNotMatch(degraded, /textContent='3D unavailable|'3D unavailable · '/,
+  'the degraded status line must not be a hardcoded English literal');
+ const {catalogs} = await import('../studio/i18n-catalogs.mjs');
+ for (const locale of Object.keys(catalogs)) {
+  const value = catalogs[locale].renderStatusRunning;
+  assert.ok(typeof value === 'string' && /\{fps\}/.test(value), locale + ': the running pattern must keep the {fps} placeholder');
+  // English is the source of the pattern, so only the twelve derived locales can be caught copying it.
+  if(locale!=='en')assert.notEqual(value, catalogs.en.renderStatusRunning, locale + ': the status sentence must actually be translated');
+ }
+ assert.notEqual(catalogs.en.renderStatusIdle, 'Idle · no GPU frames', 'the telemetry string is not the user-facing copy');
+});
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
  const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
