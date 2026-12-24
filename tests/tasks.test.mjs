@@ -62,7 +62,7 @@ test('task register validates its publications',()=>{
 });
 test('validator rejects fabricated, unplanned or unverified task states',()=>{
  const out=run('--self-test');
- assert.match(out,/33 negative cases rejected; 3 readiness cases enforced; evidence-gap control verified; task register enforced/);
+ assert.match(out,/35 negative cases rejected; 3 readiness cases enforced; 3 revision-bound control rows accepted; evidence-gap control verified; task register enforced/);
 });
 test('publication generation is byte exact',()=>{
  const todo=readFileSync('docs/internal/master-todo.md','utf8');
