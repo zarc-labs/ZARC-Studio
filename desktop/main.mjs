@@ -114,6 +114,50 @@ const assets=new Map([
  ...['register','trace','evidence','features','upstream-baseline'].map(n=>['/requirements/'+n+'.json','requirements/'+n+'.json']),['/evidence/test-manifest.json','evidence/test-manifest.json'],
  ['/node_modules/babylonjs/babylon.js','node_modules/babylonjs/babylon.js'],['/ui/runtime-client.mjs','ui/runtime-client.mjs'],['/ui/response-text.mjs','ui/response-text.mjs'],['/ui/native-workspace-client.mjs','ui/native-workspace-client.mjs'],['/docs/requirements.md','docs/requirements.md']
 ]);
+// Reachability of every served module route, measured at this revision.
+//
+// The map above is an exact-path allowlist, so it can name a module that no page
+// ever imports. That is not automatically wrong — a worker root needs a route and
+// an explicitly retained standalone surface needs one too — but an unexplained
+// entry is an unbounded entry: nothing stops the next one. So each served `.mjs`
+// route that is NOT reachable from the browser graph roots declared in
+// tests/desktop-static-allowlist.test.mjs is named below with its own reason, and
+// that test fails if a served route is neither graph-reachable nor named here, or
+// if a reason here stops corresponding to a served route.
+//
+// Static routes (`.css`, `.html`, `.json`, `.hdr`, `.md`, the vendored engine
+// bundle) are outside this table: they are reached by `<link>`, `<script>` and
+// `fetch()` rather than by an `import` edge, which is a different question than
+// the one the module graph answers.
+export const SERVED_SURFACE_REASONS=Object.freeze({
+ 'studio/scenario-worker.mjs':'Worker root. studio/app.mjs:854 and studio/engineering.mjs:39 start it through new Worker(new URL(...)), which an import walk from the page entries cannot see; the route exists so the worker itself can load.',
+ 'lab/simulation-sweep.mjs':'Reached only from studio/scenario-worker.mjs, i.e. inside the worker graph rather than the page graph.',
+ 'lab/asset-worker.mjs':'Worker root. lab/asset-worker-client.mjs:22 starts it through new Worker(new URL(\'./asset-worker.mjs\',...)).',
+ 'studio/w4-render-surfaces.mjs':'Admitted standalone render-surface module. studio/demo-cockpit-views.mjs:15 names it only in prose, so no import edge exists; retained with the recorded decision in docs/governance/module-graph-dead-code-disposition-2026-12-18.md and architecture/reuse-catalog.json, not by silence.',
+ 'lab/w4-render-effects.mjs':'Imported only by studio/w4-render-surfaces.mjs, which is itself a standalone admitted surface; served so that surface stays loadable on the trusted host.',
+ 'lab/architecture-viewport.mjs':'Named only as a data label in studio/demo-cockpit-views.mjs:41, never imported. Retained standalone surface; see docs/governance/module-graph-dead-code-disposition-2026-12-18.md.',
+ 'lab/w2-render-fog.mjs':'Retained standalone render-effect surface with no importer in the served graph; listed as an unimplemented-consumption case rather than deleted, so deletion needs the owner parity note first.',
+ 'lab/topology-workspace.mjs':'Deliberately reachable-only topology workspace. docs/topology-inspection.md records that no studio/ module imports it; it is served as a standalone surface and tested by node --test tests/topology-workspace.test.mjs, not by the product graph.',
+ 'lab/architecture-topology.mjs':'Imported only by lab/topology-workspace.mjs (itself reachable-only); docs/topology-inspection.md records the same non-import from studio/.',
+ 'lab/comm-network.mjs':'Imported by lab/demo-environment-core.mjs, which is not on the served set, and deliberately re-implemented rather than imported by studio/w2-ux-completion.mjs:33; served so the demo-environment path stays loadable when a host admits it.',
+ 'core/bus.mjs':'Imported by lab/asam-xil.mjs, which is not on the served set. Kept because the core surface list is the admitted protocol-layer set, not a transitive closure.',
+ 'core/schema.mjs':'Admitted schema-registry surface with no importer on the served graph; retained deliberately, and reachable-only by declaration here.',
+ 'diagnostics/virtual-ecu.mjs':'Standalone diagnostics surface served with the rest of the diagnostics set; studio/w2-ux-completion.mjs consumes lab/w3-devws-virtual-ecu.mjs instead, and the audit trail for that choice is docs/governance/module-graph-dead-code-disposition-2026-12-18.md.',
+ 'requirements/upstream-applicability.mjs':'Requirements-side module with no importer on the served graph; served because the requirements workspace treats it as an entry module, not because the page graph reaches it.',
+});
+// Surfaces that are deliberately NOT on this host, stated rather than implied.
+// The collaboration client under collaboration/ is tracked and is served by
+// `npm start` (python -m http.server over the repository root), but the trusted
+// host serves only the exact paths in the map above, so opening
+// collaboration/collaboration.html here answers 404. studio/collaboration-launch.mjs
+// is the trusted-host route: it contributes an https origin link, not this page.
+// tests/desktop-static-allowlist.test.mjs pins both halves of that statement.
+export const DELIBERATELY_UNSERVED_SURFACES=Object.freeze({
+ 'collaboration/collaboration.html':'python-host-only: the collaboration page and its modules are reachable on the default repository host, not on the trusted host, which allowlists studio/collaboration-launch.mjs instead.',
+ 'collaboration/collaboration.mjs':'python-host-only: loaded by collaboration/collaboration.html on the default host; no trusted-host route is admitted for it.',
+ 'collaboration/client.mjs':'python-host-only: imported by collaboration/collaboration.mjs on the default host; the trusted host reaches collaboration through the launcher origin link only.',
+ 'collaboration/collaboration.css':'python-host-only: stylesheet of collaboration/collaboration.html on the default host.',
+});
 const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
