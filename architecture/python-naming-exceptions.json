@@ -13,6 +13,17 @@
   "decision_rule": "Adding a hyphenated Python file requires a new entry here with a __main__ guard, at least one live reference that invokes or cites it by path, and a stated rename cost. Deleting or renaming such a file requires removing or updating its entry in the same change; tests/python-naming-exceptions.test.mjs fails on an unregistered file, a stale entry, or a reference that no longer names the path.",
   "exceptions": [
     {
+      "path": "tools/check-tool-syntax.py",
+      "kind": "validator",
+      "main_guard": true,
+      "importable_as_module": false,
+      "live_references": [
+        ".github/workflows/generated-surface-drift.yml"
+      ],
+      "disposition": "KEEP",
+      "justification": ".github/workflows/generated-surface-drift.yml:77 runs `python tools/check-tool-syntax.py` as an executed step, so the path has a live by-path CI invocation rather than only a documentary mention. The script parse-checks every tools/*.py with py_compile and every tools/*.mjs, tools/*.js and tools/*.sh with node --check and bash -n, and its own docstring states that it proves parseability only and marks no tool as run. It carries a __main__ guard and no source imports it, because a hyphenated name cannot be imported. Rename cost: a snake_case move edits the workflow step that invokes it in the same change and orphans the citation the drift leg publishes."
+    },
+    {
       "path": "tools/completion-dashboard.py",
       "kind": "generator",
       "main_guard": true,
@@ -154,5 +165,15 @@
     "This register certifies naming dispositions only; it makes no claim that any listed script passes, and no CI outcome is asserted by it.",
     "It is not a full-tree naming audit closure: issue #463 also covers JavaScript, CSS, HTML and native identifiers, which are not adjudicated here.",
     "It does not authorise future hyphenated additions; an entry is justified by the measured live references it carries, which the gate re-checks on every run."
+  ],
+  "amendments": [
+    {
+      "on": "2026-12-25",
+      "added_path": "tools/check-tool-syntax.py",
+      "added_by_commit": "c86e2c762887816c29801a0a7ebd9eb15829bc6b",
+      "recorded_at_revision": "6f84a458a9cca72b854e3aa2b720775b15db9cad",
+      "why": "The S3-023 lane added the script and its CI step but not this entry, so tests/python-naming-exceptions.test.mjs failed the set comparison on the integrated Studio tip.",
+      "provenance_note": "measured_at_utc and basis_revision above still describe the 2026-12-18 scan of 78 tracked *.py paths and are deliberately not rewritten. The entry added here was measured against the working tree at recorded_at_revision: the live_references, main_guard and importable_as_module fields were re-read from that tree, and the gate re-derives both sets from the tree on every run."
+    }
   ]
 }
