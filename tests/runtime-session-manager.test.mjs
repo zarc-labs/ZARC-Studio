@@ -264,3 +264,38 @@ test('retained event ordinals stay absolute and unique once the bounded ring wra
  assert.ok(metrics.metric_events<emitted,'the per-kind counters describe the bounded retained view, not the session total');
  assert.equal(verifyLedgerChain(manager.ledger.entries()).valid,true);
 });
+// [PRD-086] The ledger validates by property access but records through a JSON
+// round-trip, so a record that reaches its fields through a prototype, an accessor
+// or a non-enumerable slot would be checked, chained and hashed as three different
+// objects. The gate now refuses all three shapes instead of hashing a reduced one.
+test('the hash-chained ledger refuses records whose visible fields are not own data',async()=>{
+ const ledger=createMemoryLedger();
+ // Inherited fields are readable but invisible to JSON.stringify.
+ const inherited=Object.create({ordinal:7,prev_sha256:'f'.repeat(64)});
+ inherited.kind='state';
+ assert.throws(()=>ledger.append(inherited),/ledger event must be a plain object/,'inherited properties must not enter the chain');
+ // An own accessor is readable but is invoked at normalisation time, not hashed.
+ const access={kind:'log'};
+ Object.defineProperty(access,'frame',{enumerable:true,get:()=>'computed at read time'});
+ assert.throws(()=>ledger.append(access),/ledger event must be a plain object/,'accessors must not enter the chain');
+ // A non-enumerable own property is dropped by the JSON round-trip entirely.
+ const hidden={kind:'metric'};
+ Object.defineProperty(hidden,'unrecorded',{value:'silently lost',enumerable:false});
+ assert.throws(()=>ledger.append(hidden),/ledger event must be a plain object/,'non-enumerable properties must not be silently dropped');
+ // Nested values carry the same hazard, including a null-prototype object that
+ // plain-object tests let through.
+ assert.throws(()=>ledger.append({kind:'state',detail:Object.create({injected:true})}),/ledger event must be a plain object/);
+ assert.throws(()=>ledger.append({kind:'state',list:[Object.create({injected:true})]}),/ledger event must be a plain object/);
+ assert.throws(()=>ledger.append({kind:'state',when:new Date(0)}),/ledger event must be a plain object/,'a Date normalises to a string');
+ assert.equal(ledger.entries().length,0,'a refused append leaves no entry and does not advance the chain');
+ // Positive control: own enumerable data, however nested, is accepted and hashed
+ // exactly as the caller can read it — nothing visible is dropped.
+ const caller={kind:'state',nested:{list:[1,'two',{ok:true}],flag:false},text:''};
+ const entry=ledger.append(caller);
+ assert.deepEqual(JSON.parse(JSON.stringify(entry.event)),caller,'the recorded event keeps every caller-visible field');
+ assert.equal(verifyLedgerChain(ledger.entries()).valid,true);
+ const file=createFileLedger(join(await mkdtemp(join(tmpdir(),'zarc-ledger-plain-')),'ledger.jsonl'));
+ assert.throws(()=>file.append(Object.create({kind:'log'})),/ledger event must be a plain object/,'the file ledger shares the gate');
+ file.append({kind:'log',message:'own data'});
+ assert.equal(verifyLedgerChain(file.entries()).valid,true);
+});

@@ -40,3 +40,17 @@
 /CONTRIBUTING.md @zarc-labs/maintainers
 /CODE_OF_CONDUCT.md @zarc-labs/maintainers
 /SECURITY.md @zarc-labs/maintainers
+
+# Default owner fallback
+#
+# GitHub applies the LAST matching pattern, so this catch-all sits after every
+# specific rule above and only claims a path that none of them reach. Without it
+# the file left 1,930 of 3,004 tracked files (64%) with no owner at all: the whole
+# evidence/ corpus (1,179 files), docs/ (345), sdk/ (233), examples/ (74),
+# studio/ (36), contracts/ (19), cli/ (11), plus package.json, package-lock.json,
+# LICENSE, NOTICE.md, CHANGELOG.md, README.md, SUPPORT.md, AGENTS.md, manifest.json
+# and CODEOWNERS itself. Measured at 0ae79303 with `git ls-files` filtered against
+# the rules above. This mirrors zarc-labs/ZARC and zarc-labs/OAIF, both of which
+# carry a '*' fallback. The team is the only team in the organisation:
+# `gh api orgs/zarc-labs/teams --jq "[.[].slug]"` -> ["maintainers"] (2026-12-24).
+* @zarc-labs/maintainers

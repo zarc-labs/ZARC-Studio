@@ -44,7 +44,28 @@ export const PROVIDER_LIMIT=64;
 
 const fail=message=>{throw new TypeError(message);};
 const require=(ok,message)=>{if(!ok)fail(message);};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+// A SHA-256 hash-chained ledger verifies by property access but records by JSON
+// normalisation (JSON.parse(JSON.stringify(event))). Those two readings disagree
+// for anything reached through a prototype chain or an accessor: the inherited
+// value or getter result is visible to `entry.ordinal`/`entry.prev_sha256` and to
+// the caller's check, yet it never reaches the digest. The gate therefore has to
+// accept a data object and nothing else — own enumerable data properties only, on
+// a plain prototype — so the object validated, the object hashed and the object
+// verified are one and the same object. (services/oaif-deep-consumer.mjs:96
+// already applies the prototype half of this test.)
+const plainObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+ &&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
+const plain=value=>plainObject(value)&&plainData(value);
+function plainData(value){
+ if(value===null||typeof value!=='object')return true;
+ if(Array.isArray(value))return value.every(plainData);
+ // Date, RegExp, Map, Set and typed arrays all survive JSON.stringify as
+ // something else (or as `{}`), so they cannot be part of a hashed record.
+ if(Object.prototype.toString.call(value)!=='[object Object]')return false;
+ if(!plainObject(value))return false;
+ return Object.values(Object.getOwnPropertyDescriptors(value))
+  .every(desc=>desc.enumerable===true&&'value' in desc&&plainData(desc.value));
+}
 const ident=x=>typeof x==='string'&&x.length<=64&&/^[A-Za-z][A-Za-z0-9._-]*$/.test(x);
 const token=x=>typeof x==='string'&&x.length<=64;
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);

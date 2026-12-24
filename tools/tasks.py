@@ -42,6 +42,17 @@ planned but absent from disk.
 Readiness is gated on verified foundations: a dependency that is only
 IMPLEMENTED (code written, nothing executed) does not unblock its dependants.
 
+Three populations are counted apart and every published figure names which one it
+used (`status_evidence` in summarise, printed by the default run, published by
+`--generate`): a recorded status, a recorded full 40-hex revision, and an
+`evidence` entry that resolves to a file on disk. `VERIFIED`,
+`INDEPENDENT_REVIEW_REQUIRED` and `ACCEPTED` are refused unless they carry the
+revision and the resolvable entry, so the strongest claims can never be bare.
+`TESTED` is checked for shape but not for a revision, because the imported
+register records most TESTED rows without one; that deficit is published as the
+inversion it is, and closing it needs the real revisions supplied by the owners of
+those runs — this tool will not invent them, and it will not re-label the rows.
+
 Usage:
   python tools/tasks.py --import      re-import the directive, keep statuses
   python tools/tasks.py --generate    rewrite the TODO and progress dashboard
@@ -77,6 +88,13 @@ IDLE = ('NOT_STARTED', 'BLOCKED', 'NOT_APPLICABLE')
 DONE = ('IMPLEMENTED', 'TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 # A foundation is only a foundation once something has been executed against it.
 VERIFIED = ('TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
+# The three strongest recorded statuses are never allowed to be a bare claim: each
+# must name a full commit revision and point at an evidence entry that resolves to
+# a file on disk. TESTED is excluded only because the register imported from the
+# supplied directive records 68 of 82 TESTED rows without a revision, and refusing
+# them here would demand revisions no agent holds. The deficit is measured and
+# published instead of hidden — see `status_evidence` in summarise().
+REVISION_BOUND = ('VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 DEFAULT_PRIORITY = 'P0'
 PLANNING = ('features', 'acceptance', 'expected_evidence', 'disposition')
 DIMENSIONS = ('requirements', 'features')
@@ -87,6 +105,8 @@ TASK_LINE = re.compile(r'^- \[ \] (?P<id>[A-Z]{2,4}-\d{3}) — (?P<description>.
 ANY_CHECKBOX = re.compile(r'^- \[ \] [A-Z]{2,4}-\d{3} — ', re.MULTILINE)
 TASK_ID = re.compile(r'^[A-Z]{2,4}-\d{3}$')
 COMMIT = re.compile(r'^[0-9a-f]{7,40}$')
+# A recorded revision has to be addressable, not a truncated or borrowed prefix.
+FULL_COMMIT = re.compile(r'^[0-9a-f]{40}$')
 REQUIREMENT_ID = re.compile(r'^STU-[A-Z0-9]{2,4}-\d{3}$')
 FEATURE_ID = re.compile(r'^STU-FEAT-\d{3}$')
 EVIDENCE_PLAN = re.compile(r'^(evidence|docs|tests|schemas|architecture|requirements|lab|cli|desktop|services|ui)/[A-Za-z0-9._/-]+\.(txt|md|json|mjs|csv|yml|yaml)$')
@@ -409,6 +429,12 @@ def check_fields(tasks, by_id, requirements, features):
                 fail(f'{ident} is ACCEPTED by the agent; only a named owner may sign')
         elif approval:
             fail(f'{ident} carries an approval but is {status}')
+        if status in REVISION_BOUND:
+            if not FULL_COMMIT.match(str(task.get('commit') or '')):
+                fail(f'{ident} is {status} without a full 40-hex revision')
+            if not any(isinstance(entry, str) and '/' in entry and (ROOT / entry).is_file()
+                       for entry in task['evidence']):
+                fail(f'{ident} is {status} without an evidence entry that resolves to a file')
         check_planning(task, verdicts, feature_owner, feature_scope)
     check_cycles(by_id)
 
@@ -436,11 +462,29 @@ def summarise(tasks):
         counts[task['status']] += 1
     done = sum(counts[status] for status in DONE)
     tested = sum(counts[status] for status in EVIDENCED)
+    paths = recorded_paths(tasks)
+    by_status = {status: [task for task in tasks if task['status'] == status] for status in STATUSES}
+
+    def shaped(status):
+        group = by_status[status]
+        return {
+            'total': len(group),
+            'with_revision': sum(1 for task in group if FULL_COMMIT.match(str(task.get('commit') or ''))),
+            'with_recorded_path': sum(1 for task in group if task['id'] in paths),
+            'with_expected_path_on_disk': sum(1 for task in group if any(
+                isinstance(path, str) and (ROOT / path).is_file()
+                for path in task.get('expected_evidence') or [])),
+        }
+
     return {
         'total': len(tasks),
         'counts': counts,
         'implemented_or_better': done,
         'tested_or_better': tested,
+        # Every published count names the population it counted: a recorded status,
+        # a recorded full revision, or an evidence entry that resolves on disk.
+        # These three populations disagree, and the disagreement is the claim's limit.
+        'status_evidence': {status: shaped(status) for status in ('IMPLEMENTED', 'TESTED')},
         'not_started': counts['NOT_STARTED'],
         'blocked': counts['BLOCKED'],
         'planning': planning_summary(tasks),
@@ -471,6 +515,25 @@ def planning_summary(tasks):
         'referenced': referenced,
         'featured': featured,
     }
+
+
+def recorded_paths(tasks):
+    """`evidence` entries that resolve to a file in this checkout.
+
+    The field deliberately holds prose as well as paths — an entry such as
+    "8 node tests and 18 validator negative cases reject reworded tasks" is a
+    statement, not an artefact — so only an entry that is a repository-relative
+    path present on disk counts as a resolvable record. This is what lets the
+    published figures distinguish "status recorded" from "evidence on disk",
+    instead of letting a status name stand in for either.
+    """
+    resolved = {}
+    for task in tasks:
+        hits = [entry for entry in task.get('evidence') or []
+                if isinstance(entry, str) and '/' in entry and (ROOT / entry).is_file()]
+        if hits:
+            resolved[task['id']] = hits
+    return resolved
 
 
 def evidence_gaps(tasks):
@@ -530,6 +593,14 @@ def render_todo(document):
         f"Progress: {stats['total']} tasks; {stats['implemented_or_better']} implemented or better; "
         f"{stats['tested_or_better']} tested or better; {stats['blocked']} blocked; "
         f"{stats['not_started']} not started.",
+        'Both progress counts name a recorded status only. Recorded evidence is a separate',
+        'population and the two disagree: of the tasks at `TESTED`, '
+        f"{stats['status_evidence']['TESTED']['with_revision']} carry a full revision and "
+        f"{stats['status_evidence']['TESTED']['with_recorded_path']} an evidence entry that resolves on disk, "
+        f"while `IMPLEMENTED` — which the rules forbid from claiming recorded evidence — has "
+        f"{stats['status_evidence']['IMPLEMENTED']['with_expected_path_on_disk']} tasks whose planned "
+        'artefact is already on disk. Readiness figures therefore name their population; see '
+        '"What each status count is backed by" in `docs/studio-progress.md`.', '',
         'Blocked and not-applicable tasks are never counted as implemented features.', '',
         f"Planning: {stats['planning']['linked']} tasks name a controlled requirement, "
         f"{stats['planning']['dispositions']} argue a disposition for a dimension no requirement covers, "
@@ -597,6 +668,32 @@ def render_progress(document):
         f"| Accepted | {counts['ACCEPTED']} |",
         f"| Blocked | {counts['BLOCKED']} |",
         f"| Not applicable | {counts['NOT_APPLICABLE']} |", '',
+        '## What each status count is backed by', '',
+        'The three populations below are different questions, and the register answers',
+        'them differently. A status is a recorded claim; a revision is an addressable',
+        'commit; a recorded path is an `evidence` entry that resolves to a file in this',
+        'checkout. Read the row label, not the status name, to know what is being claimed.', '',
+        '| Population | Tasks | with a full 40-hex revision | with a recorded evidence entry on disk | with its planned artefact on disk |',
+        '|---|---|---|---|---|',
+        f"| At `IMPLEMENTED` | {stats['status_evidence']['IMPLEMENTED']['total']} | "
+        f"{stats['status_evidence']['IMPLEMENTED']['with_revision']} | "
+        f"{stats['status_evidence']['IMPLEMENTED']['with_recorded_path']} (none permitted) | "
+        f"{stats['status_evidence']['IMPLEMENTED']['with_expected_path_on_disk']} |",
+        f"| At `TESTED` | {stats['status_evidence']['TESTED']['total']} | "
+        f"{stats['status_evidence']['TESTED']['with_revision']} | "
+        f"{stats['status_evidence']['TESTED']['with_recorded_path']} | "
+        f"{stats['status_evidence']['TESTED']['with_expected_path_on_disk']} |", '',
+        '**Known inconsistency (recorded, not resolved).** A `TESTED` status is a stronger',
+        'claim than `IMPLEMENTED`, yet it is the weaker-evidenced population in this register:',
+        'most `TESTED` rows name no full commit revision, while the majority of `IMPLEMENTED`',
+        'rows already have their planned artefact on disk. `IMPLEMENTED` carries no recorded',
+        'evidence at all by rule — the validator refuses evidence on a status that claims',
+        'nothing was executed — so the comparison is between a planned artefact that exists',
+        'and a recorded result that is not pinned to a revision. `docs/governance.md` states',
+        'this openly rather than presenting either column as readiness. The gap is not closed',
+        'by re-labelling rows: it needs the actual revisions and evidence runs recorded by the',
+        'people who performed them, and no agent may invent them. Until then, readiness figures',
+        'quoted from this page name which of the three populations they use.', '',
         '## By phase', '',
         '| Phase | Tasks | Implemented or better | Blocked | Not started |',
         '|---|---|---|---|---|',
@@ -754,6 +851,16 @@ def self_test():
         target.update(status='ACCEPTED', evidence=['x'], tests=['python tools/tasks.py'],
                       approval={'authority': 'coding agent'})
 
+    def verified_without_revision(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target.update(status='VERIFIED', commit=None, tests=['python tools/tasks.py'],
+                      evidence=['evidence/tasks/exec-003.txt'])
+
+    def verified_without_recorded_path(task_list):
+        target = next(task for task in task_list['tasks'] if task['id'] == 'EXEC-002')
+        target.update(status='VERIFIED', commit='a' * 40, tests=['python tools/tasks.py'],
+                      evidence=['a statement, not an artefact'])
+
     def dangling_dependency(task_list):
         task_list['tasks'][0]['dependencies'] = ['GHOST-001']
 
@@ -838,6 +945,8 @@ def self_test():
         ('TESTED without tests', tested_without_tests), ('evidence on idle task', evidence_on_idle),
         ('DRAFT requirement promotion', draft_requirement_promotion), ('BLOCKED without reason', blocked_without_reason),
         ('ACCEPTED without approval', accepted_without_approval), ('agent-signed acceptance', agent_signed),
+        ('VERIFIED without a full revision', verified_without_revision),
+        ('VERIFIED without an evidence entry on disk', verified_without_recorded_path),
         ('dangling dependency', dangling_dependency), ('dependency cycle', dependency_cycle),
         ('unknown requirement', unknown_requirement), ('malformed commit', bad_commit),
         ('repeated requirement', repeated_requirement), ('repeated dependency', repeated_dependency),
@@ -854,6 +963,23 @@ def self_test():
         ('uncovered task without a disposition', missing_disposition),
     ):
         case(name, mutate)
+
+    # Non-vacuity control for the revision-bound rule: the same row carrying a full
+    # revision plus an evidence entry that resolves on disk must pass the shape check,
+    # otherwise the two cases above would reject everything and prove nothing.
+    bounds = []
+    for bound_status in REVISION_BOUND:
+        copy = json.loads(json.dumps(document))
+        bound = next(task for task in copy['tasks'] if task['id'] == 'EXEC-002')
+        bound.update(status=bound_status, commit='a' * 40, tests=['python tools/tasks.py'],
+                     evidence=['evidence/tasks/exec-003.txt'],
+                     approval=None if bound_status != 'ACCEPTED' else
+                     {'authority': 'owner@example.test', 'decision': 'APPROVED'})
+        try:
+            check_structure(copy, parsed)
+        except TasksError as error:
+            fail(f'Self-test: revision-bound control row {bound_status} was rejected: {error}')
+        bounds.append(bound_status)
 
     for name, foundation_status in (('BLOCKED', 'BLOCKED'), ('IMPLEMENTED', 'IMPLEMENTED')):
         copy = json.loads(json.dumps(document))
@@ -890,6 +1016,7 @@ def self_test():
     if [entry['path'] for entry in control] != ['evidence/tasks/ctl-001-known-absent-control.txt']:
         fail('Self-test: the evidence-gap control mis-reported a known answer')
     print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; '
+          f'{len(bounds)} revision-bound control rows accepted; '
           'evidence-gap control verified; task register enforced')
 
 
@@ -935,6 +1062,15 @@ def main(argv):
     print(f"evidence gaps: {totals['declared']} expected_evidence artefacts declared; "
           f"{totals['recorded']} recorded on disk; {len(totals['gaps'])} planned, not recorded "
           '(a prospective state, reported apart from the gates; absence never fails the register)')
+    shaped = stats['status_evidence']
+    print(f"status versus evidence: TESTED {shaped['TESTED']['total']} tasks, "
+          f"{shaped['TESTED']['with_revision']} with a full revision, "
+          f"{shaped['TESTED']['with_recorded_path']} with a recorded evidence entry on disk; "
+          f"IMPLEMENTED {shaped['IMPLEMENTED']['total']} tasks, "
+          f"{shaped['IMPLEMENTED']['with_revision']} with a full revision, "
+          f"{shaped['IMPLEMENTED']['with_recorded_path']} with recorded evidence (none permitted), "
+          f"{shaped['IMPLEMENTED']['with_expected_path_on_disk']} with the planned artefact already on disk "
+          '(a recorded status is not a recorded result; the inversion is documented in docs/governance.md)')
     return 0
 
 
