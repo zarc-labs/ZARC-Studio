@@ -200,3 +200,75 @@ test('standards applicability registry covers the directive and refuses unsuppor
  const neg=run('--self-test'); assert.equal(neg.status,0,neg.stderr);
  assert.match(neg.stdout,/^15 negative standards register cases rejected$/m);
 });
+
+/* PRD-248: the gate enumerates `dir/*.mjs` one level below each covered root, so a module nested
+   deeper was never classified and never import-checked while the run still reported a consistent
+   publication. Measured at 0ae79303: 955 classified depth-1 modules, and outside that set six test
+   modules under tests/ plus two Electron preload scripts whose suffix the graph never parses.
+   `--scope-report` re-derives the excluded set from the tree, and the pins below make it a declared
+   scope: the census cannot silently grow, nothing outside tests/ may join it, and the last leg
+   proves the report is live by writing a new nested module into a fixture copy. */
+const RECORDED_NESTED=[
+ 'tests/e2e/e2e-dom.mjs',
+ 'tests/e2e/random-ee-architecture.test.mjs',
+ 'tests/e2e/ui-features-e2e.test.mjs',
+ 'tests/e2e/ux-stability-modern.test.mjs',
+ 'tests/e2e/virtual-simulation-lab.test.mjs',
+ 'tests/integration/agent12-synthetic-exchange.test.mjs',
+];
+const RECORDED_JS_FAMILY=[
+ 'desktop/native-document-preload.cjs',
+ 'desktop/native-workspace-preload.cjs',
+];
+const scopeReport=root=>{
+ const result=run(root,'--scope-report');
+ assert.equal(result.status,0,result.stderr);
+ return JSON.parse(result.stdout);
+};
+
+test('the layering gate states its depth-1 scope and the modules it does not reach',()=>{
+ const report=scopeReport(repo);
+ assert.equal(report.schema,'zarc-studio.architecture-scope/1');
+ assert.equal(report.enumeration.depth,1,'the enumeration is one level deep and must say so');
+ assert.equal(report.enumeration.suffix,'.mjs');
+ assert.equal(report.enumeration.roots.length,14,'the covered roots must be named, not assumed');
+ // A floor, never an equality: 955 is the measured classification at the recorded revision and the
+ // count only grows as modules are claimed. A census that sees zero enforced files is a failure.
+ assert.ok(report.enforcedFileCount>=955,
+  'expected the measured 955+ classified modules, the report says '+report.enforcedFileCount);
+ assert.deepEqual(report.nestedModulesUnenforced,RECORDED_NESTED,
+  'the set of nested modules the gate does not check changed: re-measure and record it, or claim the '
+  +'new module in architecture/boundaries.json (an owner-recorded surface)');
+ assert.deepEqual(report.jsFamilyUnenforced,RECORDED_JS_FAMILY,
+  'the JS-family files outside the .mjs enumeration changed');
+ // The declared gap stays a test-side gap: no production module may hide below a covered root.
+ for(const path of report.nestedModulesUnenforced)assert.match(path,/^tests\//,
+  path+' is a production module outside the enumerated set and must be layer-claimed');
+ assert.match(report.limits,/does not certify/,
+  'the scope report must state its own limits rather than read as a clearance');
+ assert.match(report.limits,/not an approval/);
+});
+
+test('the scope report is a live census and grows the moment a nested module appears',t=>{
+ // Positive control. If the excluded set were a hardcoded string the gate would rot silently, so
+ // this writes a new nested module into a byte copy of the covered trees and demands that the
+ // report notices it, and that the enforced count and every recorded entry are otherwise unchanged.
+ const root=copyRoot(t);
+ const before=scopeReport(root);
+ assert.deepEqual(before.nestedModulesUnenforced,RECORDED_NESTED);
+ write(root,'tests/e2e/scope-probe.test.mjs',
+  '/* fixture: proves the depth-1 enumeration misses nested modules */\n');
+ const after=scopeReport(root);
+ assert.deepEqual(after.nestedModulesUnenforced,[...RECORDED_NESTED,'tests/e2e/scope-probe.test.mjs'].sort(),
+  'a newly nested module must appear in the excluded set immediately');
+ assert.equal(after.enforcedFileCount,before.enforcedFileCount,
+  'a nested module must not be counted as classified while it belongs to no layer');
+ // The same module at depth 1 lands INSIDE the enumeration instead, which is what makes this a
+ // control and not a tautology: the breadth of the glob is the variable, not the file's content.
+ write(root,'tests/scope-probe-depth1.mjs','/* fixture */\n');
+ const deep=scopeReport(root);
+ assert.equal(deep.enforcedFileCount,before.enforcedFileCount+1,
+  'a depth-1 module under a covered root must be enumerated by the gate');
+ assert.ok(!deep.nestedModulesUnenforced.includes('tests/scope-probe-depth1.mjs'),
+  'a depth-1 module must not be reported as outside the gate');
+});
