@@ -15,6 +15,8 @@ import {dirname,resolve,join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {inspectGraphicsDependency,engineLiteral,parseEnginePath,remedy} from '../tools/graphics-dependency.mjs';
+import {createI18n} from '../studio/i18n.mjs';
+import {catalogs} from '../studio/i18n-catalogs.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const realRead=rel=>{try{return readFileSync(resolve(root,rel),'utf8')}catch{return null}};
@@ -254,7 +256,14 @@ const baseHref='http://127.0.0.1:8760/studio/app.mjs';
 /* One contiguous slice of studio/app.mjs: the path literal, the explicit message, the degradation
  helper and loadBabylon itself. import.meta.url is illegal inside new Function, so exactly that one
  token is renamed and nothing else in the slice changes. setTimeout/clearTimeout and globalThis are
- injected so the 30 s watchdog and the engine global are observable rather than real. */
+ injected so the 30 s watchdog and the engine global are observable rather than real.
+ `t` is injected too, and it is the REAL catalog helper rather than a stub: PRD-258 (S2-39) made the
+ degraded status line catalog-bound (`$('renderState').textContent=t('renderUnavailable')`), and that
+ call lives inside this slice. studio/app.mjs:51 defines `t` as `i18n.t`, so the harness binds the same
+ createI18n over the same catalogs; an unregistered key would surface as the key text and fail the
+ assertions below instead of passing on a fabricated string. */
+const harnessI18n=createI18n({storage:null,preferredLanguages:['en']});
+const harnessT=(key,params)=>harnessI18n.t(key,params);
 function graphicsModule({BABYLON=undefined}={}){
  const start=appSource.indexOf('const graphicsEnginePath='),end=appSource.indexOf('function ensureGraphics(){');
  assert.ok(start>=0&&end>start,'the graphics loader block must exist in studio/app.mjs');
@@ -266,11 +275,20 @@ function graphicsModule({BABYLON=undefined}={}){
  const scripts=[],timers=[];
  const document={createElement:()=>{const script={src:'',async:false,onload:null,onerror:null,remove(){script.removed=true}};return script},
   head:{append(script){scripts.push(script)}}};
- const api=new Function('document','$','setTimeout','clearTimeout','__baseHref','globalThis',
+ const api=new Function('document','$','setTimeout','clearTimeout','__baseHref','globalThis','t',
   block.replace('import.meta.url','__baseHref')+'\nreturn {graphicsEnginePath,graphicsInstallCommand,graphicsEngineMessage,graphicsDegraded,loadBabylon};')(
-  document,$,(fn,ms)=>{timers.push({fn,ms});return timers.length},()=>{},baseHref,{BABYLON});
+  document,$,(fn,ms)=>{timers.push({fn,ms});return timers.length},()=>{},baseHref,{BABYLON},harnessT);
  return {api,$,nodes,scripts,timers};
 }
+
+test('the degradation heading resolves a real catalog key, never a bracketed fallback',()=>{
+ // Non-vacuity for the two assertions below: i18n.t returns "[key]" for an unknown key, so comparing a
+ // node against a catalog lookup alone could pass on a rename. Pin the copy and the harness binding.
+ assert.equal(catalogs.en.renderUnavailable,'3D preview unavailable',
+  'the English degradation copy moved; update this pin and the PRD-258 note together');
+ assert.equal(harnessT('renderUnavailable'),catalogs.en.renderUnavailable,
+  'the injected harness t must be the same catalog binding studio/app.mjs:51 uses, not a stub');
+});
 
 test('the loader fetches exactly the file the admitted dependency provides',()=>{
  const {api,scripts}=graphicsModule();
@@ -336,7 +354,13 @@ test('a missing dependency produces the explicit message, not the silent fallbac
  assert.match(fallback.textContent,/not installed/);
  assert.match(fallback.textContent,/babylonjs\/babylon\.js/);
  assert.match(fallback.textContent,/README/,'the message must point at the documented step');
- assert.match(nodes.get('renderState').textContent,new RegExp(remedy));
+ // PRD-258 (S2-39) moved #renderState from a raw record to one catalog sentence, so the degraded heading
+ // is t('renderUnavailable') here and the remedy lives on the fallback panel asserted above. The
+ // catalog-bound shape is also pinned by tests/next-studio.test.mjs:220; this keeps it honest for the
+ // dependency case specifically: a renamed key renders "[renderUnavailable]" and fails below.
+ assert.equal(nodes.get('renderState').textContent,catalogs.en.renderUnavailable,
+  'the degraded status line must be the catalog sentence, not the raw telemetry record');
+ assert.equal(nodes.get('renderDetails').hidden,true,'the raw telemetry disclosure stays hidden while the renderer is degraded');
  assert.equal(fallback.dataset.authored,genericFallback,'the authored text is retained for other failures');
  // The remedy must be the documented command, not an invented one.
  assert.match(realRead('README.md'),new RegExp('`'+remedy.replace(/ /g,'\\ ')+'`'));
@@ -348,7 +372,7 @@ test('a non-dependency failure keeps the honest generic fallback text',()=>{
  $('renderFallback').textContent=genericFallback;
  api.graphicsDegraded(new Error('Local graphics library unavailable'));
  assert.equal(nodes.get('renderFallback').textContent,genericFallback,'a WebGL failure must not be mislabelled as a missing dependency');
- assert.equal(nodes.get('renderState').textContent,'3D unavailable');
+ assert.equal(nodes.get('renderState').textContent,catalogs.en.renderUnavailable,'the status line stays the catalog sentence in both degradation paths');
  assert.equal(nodes.get('renderFallback').hidden,false);
 });
 

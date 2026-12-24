@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 508,
- "testCount": 3619,
+ "testCount": 3620,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2686,8 +2686,8 @@
   },
   {
    "file": "tests/graphics-runtime-engine.test.mjs",
-   "bytes": 24151,
-   "sha256": "11c539abbeca8adced8902abd27ecad004155506dd86a42236a83b9566c0541a",
+   "bytes": 26210,
+   "sha256": "097f68de456abb7b0bc2a9eb957419c533d3cc20fd66c19677de3056e8b53f4d",
    "titles": [
     "the runtime engine path, the admitted dependency and README agree on the real tree",
     "the engine file the app loads really exists once the admitted dependency is installed",
@@ -2712,6 +2712,7 @@
     "README must keep naming the install step that supplies the engine",
     "README commands must map onto real scripts and the served port",
     "section selection attributes a failure to the right gate",
+    "the degradation heading resolves a real catalog key, never a bracketed fallback",
     "the loader fetches exactly the file the admitted dependency provides",
     "a present BABYLON global short-circuits the load",
     "an unfetchable engine rejects with an explicit not-installed cause",
@@ -5194,8 +5195,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 14579,
-   "sha256": "59cc17daddc0568e3e5779709b3b20af7b5bc74ca5c7dc6a4ab788dcc492a892",
+   "bytes": 25817,
+   "sha256": "f5ed41a34caf48e7bacea5340e43b5bd05cd8c57aea1090078a1bd25a2a33291",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"

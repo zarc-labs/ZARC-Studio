@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {buildTrace} from '../requirements/trace-model.mjs';
+import {isPlainObject,isStrictPlainObject} from '../core/contracts.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const json=p=>JSON.parse(read(p));
 const trace=json('requirements/trace.json');
@@ -19,6 +20,60 @@ const SPDX_HEADER_LINE=/^\s*(?:\/\/|#|\/\*|\*)?\s*SPDX-(?:License-Identifier|Fil
 const stripSpdxHeaderLines=text=>text.split('\n').filter(l=>!SPDX_HEADER_LINE.test(l)).join('\n');
 const blobText=blob=>execFileSync('git',['cat-file','blob',blob]).toString('utf8');
 const sameUpToSpdxHeader=(currentText,blob,msg)=>assert.equal(stripSpdxHeaderLines(currentText),stripSpdxHeaderLines(blobText(blob)),msg);
+// PRD-245 (2ac0808e) routed every hand-written plain-object predicate in the first-party trees
+// through the shared helpers in core/contracts.mjs. Nine trace pins moved by exactly that
+// substitution. Admit it structurally rather than per file, and MEASURE the claim: the line delta
+// must contain nothing but removed predicates/contracts imports and gained helper bindings/imports,
+// the surviving lines must keep their relative order, and each admitted helper must agree with the
+// predicate form it replaced on every input class the traced code can hand it. A pin that moved for
+// any other reason returns ok:false here and still falls through to the default branch, which fails
+// closed. No assertion is removed; the anchor selector is re-resolved against the current checkout.
+const PRD245_PINNED_BLOBS=new Set([
+  '5831d7cbda18f48ccd753f2314215e1533cc6666', // lab/release-record.mjs
+  'd42c3517055904f4436ed38978d3216b5652b738', // lab/measurement.mjs
+  '250982d60c69e516de205f6388c1df6d738edc49', // lab/simulation-reference.mjs
+  '607adc065d7b5f423e38c09d0116afe76bbff697', // lab/virtual-hardware.mjs
+  'e4645526310a963dc9554e34a70663278e8bf056', // lab/environment-models.mjs
+  '75dd73497a4366229692947b6c4763014f2e4f9a', // lab/sdv-bindings.mjs
+  'e00d336e2bc7921593f21edb50b887e0cc854579', // lab/network-observations.mjs
+  'f51357fd552a913a9a81827b62c403f9f7393f86', // lab/security-events.mjs
+]);
+const CONTRACTS_IMPORT=/from '\.\.\/core\/contracts\.mjs';/;
+const PRD245_HELPERS={isPlainObject,isStrictPlainObject};
+// The two predicate shapes PRD-245 removed, written the way the pinned blobs wrote them.
+const PINNED_PREDICATE_FORMS={
+  isStrictPlainObject:v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype,
+  isPlainObject:v=>v!==null&&typeof v==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(v)),
+};
+const PINNED_PREDICATE_INPUTS=[null,undefined,0,1,NaN,'','x',[],[1],[{}],{},Object.create(null),
+  Object.assign(Object.create(Object.prototype),{a:1}),()=>{},true,false,Symbol('probe'),new Map()];
+function prd245Extraction(pinnedText,currentText){
+  const fail=why=>({ok:false,why});
+  const pl=pinnedText.split('\n'),cl=currentText.split('\n');
+  const lost=pl.filter(l=>!cl.includes(l)),gain=cl.filter(l=>!pl.includes(l));
+  if(!lost.length&&!gain.length)return {ok:true,helpers:[]};
+  const predicate=l=>l.includes('Object.getPrototypeOf(');
+  const predicates=lost.filter(predicate);
+  const otherLost=lost.filter(l=>!predicate(l));
+  if(!predicates.length)return fail('removed no hand-written plain-object predicate');
+  if(!otherLost.every(l=>CONTRACTS_IMPORT.test(l)))return fail('removed a line that is neither a predicate nor a contracts import');
+  if(!gain.every(l=>CONTRACTS_IMPORT.test(l)||/[A-Za-z]*is(?:Strict)?PlainObject\b/.test(l)))return fail('gained a line that is not a helper binding or contracts import');
+  if(gain.length-lost.length<0||gain.length-lost.length>1)return fail('gained '+gain.length+' lines against '+lost.length+' removed');
+  if(pl.filter(l=>predicate(l)).length!==predicates.length)return fail('a surviving line still holds a hand-written predicate of its own');
+  // Order-preserving proof: the lines common to both texts appear in the same sequence, so this is
+  // a substitution in place rather than a reshuffle of the module.
+  if(pl.filter(l=>cl.includes(l)).join('\n')!==cl.filter(l=>pl.includes(l)).join('\n'))return fail('the surviving lines changed order');
+  const pinnedNames=new Set();
+  for(const l of lost)for(const m of l.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\.\/core\/contracts\.mjs'/g))m[1].split(',').forEach(x=>pinnedNames.add(x.trim()));
+  const helpers=new Set();
+  for(const l of gain)for(const m of l.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\.\/core\/contracts\.mjs'/g))
+    for(const name of m[1].split(',').map(x=>x.trim()))if(!pinnedNames.has(name)){
+      if(!Object.hasOwn(PRD245_HELPERS,name))return fail('imported '+name+' from core/contracts.mjs, which PRD-245 did not extract');
+      helpers.add(name);
+    }
+  if(!helpers.size)return fail('gained a predicate-shaped line without importing an admitted helper');
+  return {ok:true,helpers:[...helpers]};
+}
 test('direct source trace pins and unique selectors resolve in current checkout',()=>{
   let n=0;
   for(const row of trace.records){
@@ -96,8 +151,29 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // bundledStudioEnvironment declaration the anchors select, and that selector
         // still resolves exactly once. Preserve the historical pin, re-assert it from
         // history, and admit exactly this successor; no assertion is removed.
+        // Two later successors ride on this pin and are admitted here rather than
+        // silently tolerated:
+        //   * 8cabc3be (PRD-290) replaced the one-line restore observer with
+        //     attachContextLossRecovery(), so the renderer can emit the 'context-lost' kind its
+        //     own taxonomy already listed. It deleted the `const restored=…add(…)` local but
+        //     left 66520e21's teardown guard behind, so dispose() threw ReferenceError on every
+        //     teardown before the remaining listeners were removed.
+        //   * 100d7cfe removed exactly that dangling guard and nothing else.
+        // Neither touches the bundledStudioEnvironment declaration these six records anchor on,
+        // and the anchor selector below is still re-resolved against the current checkout.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        sameUpToSpdxHeader(b.toString('utf8'),'88b1f324e3b11fda760613a9d94bf61ef21738c4',row.requirement_id+' '+a.path);
+        const rendererIntermediate='88b1f324e3b11fda760613a9d94bf61ef21738c4';
+        const rendererSuccessor='f461ed9c06c6d1eb40cf3e8005d21cbc7591c6cc';
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',rendererIntermediate])),rendererIntermediate,row.requirement_id+' '+a.path+' admitted intermediate missing from history');
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',rendererSuccessor])),rendererSuccessor,row.requirement_id+' '+a.path+' admitted successor missing from history');
+        sameUpToSpdxHeader(b.toString('utf8'),rendererSuccessor,row.requirement_id+' '+a.path);
+        // Measured scope of the teardown fix: the name 88b1f324 declares three times is gone
+        // entirely, and the teardown sequence around it is byte-identical, so only the dead
+        // statement was removed and no cleanup step was lost with it.
+        assert.equal((blobText(rendererIntermediate).match(/\brestored\b/g)??[]).length,3,row.requirement_id+' '+a.path+' intermediate no longer carries the three restore-observer mentions');
+        assert.equal((blobText(rendererSuccessor).match(/\brestored\b/g)??[]).length,0,row.requirement_id+' '+a.path+' dangling restored reference survived the teardown fix');
+        for(const seam of ['loopController.dispose();viewportObserver?.disconnect();','for(const cancel of [...pendingCaptures])cancel();','contextLoss.close();globalThis.removeEventListener(\'resize\',resize);'])
+          assert.ok(blobText(rendererSuccessor).includes(seam),row.requirement_id+' '+a.path+' teardown seam '+seam+' is no longer intact');
       }else if(a.path==='lab/simulation-fidelity.mjs'&&a.blob==='35fc6933758a91c52895335c210e69d9d4e769d3'){
         // Three records (STU-SIM-003, STU-SIM-005, STU-SIM-007) share this pin, which
         // is the tree state at 5eab2d3f. Two commits touched the file since: 40154fe3
@@ -109,7 +185,16 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // this successor; no assertion is removed. The selected declaration's selector
         // successor is admitted separately below.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        sameUpToSpdxHeader(b.toString('utf8'),'b847b6f31bb69081a54641643b3b11d1a669f758',row.requirement_id+' '+a.path);
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob','b847b6f31bb69081a54641643b3b11d1a669f758'])),
+          'b847b6f31bb69081a54641643b3b11d1a669f758',row.requirement_id+' '+a.path+' admitted intermediate missing from history');
+        // 2ac0808e (PRD-245) is the only change after that intermediate: this module's hand-written
+        // plain-object predicate was routed through core/contracts.mjs. Admit it with the same
+        // structural test the nine PRD-245 pins use, so a further edit beyond the extraction fails.
+        const fidelityVerdict=prd245Extraction(stripSpdxHeaderLines(blobText('b847b6f31bb69081a54641643b3b11d1a669f758')),stripSpdxHeaderLines(b.toString('utf8')));
+        assert.ok(fidelityVerdict.ok,row.requirement_id+' '+a.path+' diverged from the admitted intermediate beyond the PRD-245 predicate extraction: '+fidelityVerdict.why);
+        for(const name of fidelityVerdict.helpers)for(const v of PINNED_PREDICATE_INPUTS)
+          assert.equal(PRD245_HELPERS[name](v),PINNED_PREDICATE_FORMS[name](v),
+            row.requirement_id+' '+a.path+' '+name+' diverges from the predicate it replaced on '+Object.prototype.toString.call(v));
       }else if(a.path==='lab/domain.mjs'&&a.blob==='c93cae9d3a48ae3ab5da47fdc4e87df81cd8d9aa'){
         // PRJ-008 adds duplicate prerequisite refusal; preserve original evidence and selectors.
         // The W1-SCENE scene-editor increment extends lab/domain.mjs with the
@@ -134,6 +219,48 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // carries. The session-state scope claims the design anchored are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         sameUpToSpdxHeader(b.toString('utf8'),'8ad5e1b310527cab63992cadae7923599d6c5294',row.requirement_id+' '+a.path);
+      }else if(PRD245_PINNED_BLOBS.has(a.blob)){
+        // PRD-245 predicate extraction: see prd245Extraction above. The pinned blob stays in
+        // history, the current file must differ from it ONLY by that substitution, and each helper
+        // the file now imports must agree with the predicate form it replaced on every input class.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob,row.requirement_id+' '+a.path+' pinned blob missing from history');
+        const verdict=prd245Extraction(stripSpdxHeaderLines(blobText(a.blob)),stripSpdxHeaderLines(b.toString('utf8')));
+        assert.ok(verdict.ok,row.requirement_id+' '+a.path+' is not a PRD-245 predicate extraction: '+verdict.why);
+        for(const name of verdict.helpers)for(const v of PINNED_PREDICATE_INPUTS)
+          assert.equal(PRD245_HELPERS[name](v),PINNED_PREDICATE_FORMS[name](v),
+            row.requirement_id+' '+a.path+' '+name+' diverges from the predicate it replaced on '+Object.prototype.toString.call(v));
+      }else if(a.path==='tests/next-studio.test.mjs'&&a.blob==='6ceb49c51b4f5c4baf1bbd8177816d2da540c91e'){
+        // The S2-001/S2-003 stylesheet-cascade lane appended new gates to this pinned test file and
+        // widened its node:fs import with readdirSync. Preserve the historical pin, re-assert it from
+        // history, and require the current file to be the pinned bytes plus additions only: every
+        // pinned line survives, in order, so no traced coverage was dropped. The anchor test name is
+        // still re-resolved against the current checkout by the selector check below.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob,row.requirement_id+' '+a.path+' pinned blob missing from history');
+        const pl=stripSpdxHeaderLines(blobText(a.blob)).split('\n');
+        const cl=stripSpdxHeaderLines(b.toString('utf8')).split('\n');
+        assert.deepEqual(pl.filter(l=>!cl.includes(l)).filter(l=>!/^import \{[^}]*\} from '[^']+';$/.test(l)),[],
+          row.requirement_id+' '+a.path+' lost pinned test lines that are not an import widening');
+        // The one import the lane rewrote must still carry every pinned binding.
+        for(const l of pl.filter(x=>!cl.includes(x))){
+          const m=/^import \{([^}]*)\} from '([^']+)';$/.exec(l);
+          const twin=m&&cl.find(c=>c.startsWith('import {')&&c.endsWith(" from '"+m[2]+"';"));
+          assert.ok(twin&&m[1].split(',').every(n=>twin.includes(n.trim())),
+            row.requirement_id+' '+a.path+' import widening dropped the pinned binding '+l.slice(0,60));
+        }
+        // Pinned lines keep their relative order: they must form a subsequence of the current file,
+        // so the lane only added gates and never restructured the traced ones.
+        let cursor=-1;
+        for(const l of pl) if(cl.includes(l)){
+          const at=cl.indexOf(l,cursor+1);
+          assert.ok(at>cursor,row.requirement_id+' '+a.path+' pinned test lines changed order');
+          cursor=at;
+        }
+        // Coverage, not bytes: every test the pin declared is still a test in the current file.
+        const pinnedTests=[...pl.join('\n').matchAll(/test\(\s*'([^']+)'/g)].map(m=>m[1]);
+        const currentTests=new Set([...cl.join('\n').matchAll(/test\(\s*'([^']+)'/g)].map(m=>m[1]));
+        assert.ok(pinnedTests.length>=1,row.requirement_id+' '+a.path+' pin declares no tests');
+        assert.deepEqual(pinnedTests.filter(name=>!currentTests.has(name)),[],
+          row.requirement_id+' '+a.path+' dropped a pinned test name');
       }else{
         if(gitBlob(b)!==a.blob){
           // SPDX license header migration successor: the pinned blob must

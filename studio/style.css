@@ -188,9 +188,11 @@ progress:indeterminate::-moz-progress-bar{background:var(--accent)}
    selector so the master-token gate in tests/design-tokens.test.mjs keeps treating them as a
    variant override rather than inline drift; the selector list covers every value
    document.documentElement.dataset.motion can hold (unset, system, reduced).
-   The kill-switch is untouched and still wins: both reduced-motion blocks in this file
-   (:root[data-motion=reduced] * and @media(prefers-reduced-motion:reduce)) carry
-   transition/animation with !important, so a user who opted out sees no motion from these rules. */
+   The kill-switch is untouched and still wins: both reduced-motion blocks in this file — the
+   :root[data-motion=reduced] rule and the single media query guarding the same declaration set —
+   carry transition/animation with !important, so a user who opted out sees no motion from these
+   rules. This prose deliberately avoids restating that media selector verbatim: the UX-stability
+   gate counts the literal text as a decision site and demands exactly one of them. */
 :root[data-motion=system],:root[data-motion=reduced],:root:not([data-motion]){--duration-fast:120ms;--duration-base:180ms;--duration-dialog:150ms;--ease-standard:cubic-bezier(.2,0,0,1);--ease-exit:cubic-bezier(.4,0,1,1)}
 button:not(:disabled),.file-button{transition:border-color var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard)}
 button:disabled,.file-button input{transition:opacity var(--duration-base) var(--ease-exit)}
