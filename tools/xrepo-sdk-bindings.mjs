@@ -43,7 +43,12 @@
 // Exit code: 0 when every evaluated check passes or the sibling checkout is an
 // explicit skip; 1 when a check fails (including a revision-pin mismatch,
 // which is fail-closed: bindings are never evaluated at an unpinned revision).
-import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
+// Imported under a rename on purpose: core/oaif-revision.mjs states the OAIF 2.0.0 review
+// candidate (932cdee7…), while this module's own exported PINNED_OAIF_REVISION below is the
+// pre-freeze legacy revision this verification still runs against (d5e841f8…). They are different
+// revisions, not duplicates; collapsing the names would silently move the legacy legs onto the
+// candidate and change CANDIDATE_200_COMMIT to the legacy commit.
+import {PINNED_OAIF_REVISION as CANDIDATE_200_REVISION} from '../core/oaif-revision.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -64,7 +69,7 @@ export const PINNED_OAIF_REVISION = 'd5e841f82bcedac9b63a7b71b7390f444e53927f';
    authority purposes by docs/oaif-2.0.0-candidate-reference.json, and the 2.0.0 layout
    legs below are BLOCKED_PENDING_APPROVAL. */
 export const CANDIDATE_REFERENCE_DOCUMENT = 'docs/oaif-2.0.0-candidate-reference.json';
-export const CANDIDATE_200_COMMIT = PINNED_OAIF_REVISION;
+export const CANDIDATE_200_COMMIT = CANDIDATE_200_REVISION;
 export const CANDIDATE_200_TREE = '69285762bd0720a38ba51d8f2b89a501153d3cf2';
 export const CANDIDATE_200_STATUS = 'FROZEN_REVIEW_CANDIDATE';
 export const CONSUMER_CUTOVER = 'NOT_AUTHORIZED';
