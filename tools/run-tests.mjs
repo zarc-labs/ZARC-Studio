@@ -1,11 +1,19 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // HONESTY NOTE: `npm test` (this runner) discovers and executes ONLY `.test.mjs`
-// JavaScript suites. The python gate tests under tests/ (e.g. test_diagnostic_odx.py,
-// test_hardware_compatibility_check.py, test_tool_confidence.py, ...) are NOT run
-// here; they execute only in CI via .github/workflows/standalone-python-regressions.yml
-// (called by verify.yml, which the pilot calls). A green
-// `npm test` therefore does NOT imply the python gate passed.
+// JavaScript suites; it never runs a `.py` file itself. That is NOT the same claim as
+// "no Python runs here". Measured 2026-12-24 at this revision, 23 of the discovered suites
+// re-invoke the Python interpreter as a subprocess, so `npm test` needs Python 3.10+ reachable
+// (PATH, or PYTHON pointing at one) even though package.json declares no Python dependency.
+// The two the audit names are tests/diagnostic-odx.test.mjs -> tests/test_diagnostic_odx.py and
+// tests/register-provenance.test.mjs -> tests/test_register_provenance.py; each probes the
+// interpreter through tests/python-bridge.mjs requirePython(), so a missing one is an actionable
+// failure rather than a raw ENOENT, and never a skip. Re-measure the set instead of trusting the
+// count above:
+//   node --input-type=module -e "import('./tests/python-bridge.mjs').then(m=>console.log(m.pythonBridgingSuites().length,m.pythonBridgingSuites().join(' ')))"
+// A green `npm test` therefore does NOT imply the python gate passed; the authoritative list of
+// standalone python steps lives in .github/workflows/standalone-python-regressions.yml (called by
+// verify.yml, which the pilot calls). Bridge execution is not gate execution.
 import {readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
