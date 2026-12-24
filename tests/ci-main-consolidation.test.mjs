@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import {readdirSync,readFileSync,mkdtempSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const workflowDir=fileURLToPath(new URL('../.github/workflows/',import.meta.url));
+const REPO_ROOT=fileURLToPath(new URL('..',import.meta.url));
 const main='main-verification-pilot.yml';
 function triggerBlock(source){
  const lines=source.split(/\r?\n/),start=lines.findIndex(line=>line.startsWith('on:'));
@@ -160,6 +161,75 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/actual-renode-measurement:\n[\s\S]*?actions: read/);
  assert.match(caller,/public-information-site:\n[\s\S]*?pages: write\n      id-token: write/);
 });
+// PRD-283: a force-open gate nobody can trip is the same defect as a missing gate, but invisible,
+// because the suite reports a named skip and the summary stays green. This test re-derives the whole
+// ZARC_REQUIRE_* census from this checkout — the omission sites in the test corpus and the command
+// lines in the workflows that set them — and compares it with docs/governance/ci-force-open-gates-2026-12-24.json.
+// It is a bidirectional pin: a new variable with no row, a row whose enforcing workflow lost its
+// command line, and a silently dropped `assert.fail` guard each turn it red. An UNENFORCED row is
+// allowed, but only with a machine-readable reason and residual risk, so an unenforced gate is
+// declared instead of implied.
+test('every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk',()=>{
+ const record=JSON.parse(readFileSync(join(REPO_ROOT,'docs/governance','ci-force-open-gates-2026-12-24.json'),'utf8'));
+ assert.equal(record.schema,'zarc-studio.ci-force-open-gates/1');
+ const NAME=/ZARC_REQUIRE_[A-Z0-9_]+/g;
+ const COMMAND=/(?:^|\s)(?:npm test|node --test)\b/;
+ const suites=[];
+ const walk=directory=>{
+  for(const entry of readdirSync(directory,{withFileTypes:true})){
+   const path=join(directory,entry.name);
+   if(entry.isDirectory())walk(path);
+   else if(entry.name.endsWith('.test.mjs'))suites.push(path);
+  }
+ };
+ walk(join(REPO_ROOT,'tests'));
+ const sites=new Map(),guarded=new Map(),enforced=new Map();
+ const add=(map,key,value)=>{
+  if(!map.has(key))map.set(key,new Set());
+  map.get(key).add(value);
+ };
+ for(const file of suites){
+  const rel='tests/'+relative(join(REPO_ROOT,'tests'),file).split(sep).join('/');
+  for(const line of readFileSync(file,'utf8').split(/\r?\n/)){
+   for(const match of line.matchAll(NAME)){
+    add(sites,match[0],rel);
+    // The convention that makes a skip honest: the same line escalates to a failed assertion instead
+    // of only omitting. Both shapes exist in the corpus — assert.fail for a bare capability skip, and
+    // an exact assertion for a probe whose result must then hold (native-development.test.mjs:73).
+    if(/assert\./.test(line))add(guarded,match[0],rel);
+   }
+  }
+ }
+ for(const name of readdirSync(workflowDir).filter(wfName=>/\.ya?ml$/.test(wfName))){
+  for(const line of readFileSync(join(workflowDir,name),'utf8').split(/\r?\n/)){
+   if(!COMMAND.test(line))continue;
+   for(const match of line.matchAll(NAME))add(enforced,match[0],name);
+  }
+ }
+ const variables=[...new Set([...sites.keys(),...enforced.keys(),...record.gates.map(row=>row.variable)])].sort();
+ assert.ok(variables.length>=5,'expected the measured five force-open variables, found '+variables.length);
+ assert.deepEqual(record.gates.map(row=>row.variable),variables,
+  'the register must enumerate exactly the variables the census finds');
+ for(const variable of variables){
+  const row=record.gates.find(entry=>entry.variable===variable);
+  assert.ok(row,'no register row for '+variable);
+  assert.deepEqual([...(sites.get(variable)??[])].sort(),row.testFiles.slice().sort(),
+   variable+' is used by a different set of suites than the register records');
+  const live=[...(enforced.get(variable)??[])].sort();
+  assert.deepEqual(live,row.enforcedIn.slice().sort(),
+   variable+' is set by a different set of workflows than the register records: live '+JSON.stringify(live));
+  assert.equal(row.state,live.length?'ENFORCED':'UNENFORCED',
+   variable+' must be ENFORCED exactly where a workflow command line sets it');
+  if(!live.length){
+   assert.ok(row.reason&&row.reason.length>40,variable+' is unenforced and must state why');
+   assert.ok(row.residualRisk&&row.residualRisk.length>40,
+    variable+' is unenforced and must state the residual risk it leaves');
+  }
+  assert.ok((guarded.get(variable)??new Set()).size>0,
+   variable+' has no assert.fail escalation at its omission site, so its skip can never become a failure');
+ }
+});
+
 // Estate-wide, not per-file: a checkout that keeps the job token leaves write-scoped credentials in
 // .git/config for the rest of the job, which is what the workflow's own `permissions:` cannot undo.
 test('every checkout step in every workflow drops the job credential',()=>{
