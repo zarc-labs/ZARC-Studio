@@ -162,3 +162,17 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 .empty-state[data-empty-state=failed] .empty-state-message{color:var(--danger)}
 @keyframes studio-busy-spin{to{transform:rotate(360deg)}}
 :root[data-motion=reduced] .busy-indicator::before{animation:none}
+
+/* PRD-362: one shared progress surface. Before this rule the only progress styling was scoped to its
+   container (`.resource-row progress`) or to one id (`#scenarioProgress`), so #assetProgress outside a
+   resource row and #scenarioProgress idle fell back to UA chrome with no track, thumb or height that
+   matched the token surfaces. The value colour is declared for both engine families because
+   appearance:none removes the UA drawing entirely, and the indeterminate state stays visible since a
+   stage with no measurable fraction is a real state of the asset import. */
+progress{appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;inline-size:100%;block-size:8px;margin-block:6px;border:1px solid var(--line);border-radius:999px;background:var(--bg);accent-color:var(--accent);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--bg);border-radius:999px}
+progress::-webkit-progress-value{background:var(--accent);border-radius:999px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:999px}
+progress:indeterminate{background:linear-gradient(90deg,var(--bg),var(--select),var(--bg));border-color:var(--accent)}
+progress:indeterminate::-moz-progress-bar{background:var(--accent)}
+@media(forced-colors:active){progress{border-color:CanvasText;background:Canvas}progress::-webkit-progress-value,progress::-moz-progress-bar{background-color:Highlight}progress:indeterminate{background:Canvas;border-color:Highlight}}

@@ -512,3 +512,42 @@ test('reduced motion is decided once and both mechanisms declare the same values
  assert.doesNotMatch(read('studio/nested-docking.css'),/prefers-reduced-motion/,
   'nested-docking.css must not restate the reduced-motion contract');
 });
+
+// PRD-362. Progress feedback existed but was unstyled: the only `progress` declarations were scoped to a
+// container (`.resource-row progress`) or to a single id (`#scenarioProgress`), so a bar rendered
+// anywhere else kept UA chrome — no track colour, no explicit height (measured 0 rendered height while
+// idle) and no on-palette value. This pins one shared element rule that both shipped bars inherit.
+test('every progress bar renders on the token surface, determinate or not',()=>{
+ const css=read('studio/style.css');
+ const shared=/^progress\{([^}]*)\}/m.exec(css);
+ assert.ok(shared,'a bare `progress` rule must style the element itself, not only its containers');
+ const decls=shared[1];
+ assert.match(decls,/appearance:none/,'the UA chrome is replaced deliberately, so the token colours must be explicit');
+ assert.match(decls,/block-size:[1-9][0-9]*px/,'the bar needs an explicit height; an idle bar measured 0px rendered');
+ for(const token of ['var(--line)','var(--bg)','var(--accent)'])
+  assert.ok(decls.includes(token),'the shared rule must consume '+token);
+ assert.match(decls,/inline-size:100%/,'a progress bar spans its row instead of sitting inline at UA width');
+ // Both engine families, because appearance:none stops the UA from drawing either part.
+ assert.match(css,/progress::-webkit-progress-bar\{background:var\(--bg\)/,'Blink/WebKit track colour');
+ assert.match(css,/progress::-webkit-progress-value\{background:var\(--accent\)/,'Blink/WebKit value colour');
+ assert.match(css,/progress::-moz-progress-bar\{background:var\(--accent\)/,'Gecko value colour');
+ // The indeterminate asset stage is a real state and must not fall back to an unstyled UA drawing.
+ assert.match(css,/progress:indeterminate\{/,'the no-completion-estimate state is styled too');
+ assert.match(css,/progress:indeterminate::-moz-progress-bar\{background:var\(--accent\)\}/,
+  'Gecko keeps a visible indeterminate bar under the token surface');
+ assert.match(css,/forced-colors:active\)\{progress\{border-color:CanvasText/,
+  'forced colours hands the track and value back to the system roles');
+ // The bars this rule exists for, and the honest states they report.
+ const html=read('index.html');
+ for(const id of ['assetProgress','scenarioProgress'])
+  assert.ok(html.includes('id="'+id+'"'),'the shell must still host #'+id);
+ assert.match(html,/id="scenarioProgress"[^>]*aria-label="Synthetic scenario progress"/,
+  'the scenario bar keeps its accessible name');
+ const app=read('studio/app.mjs');
+ assert.ok(app.includes("$('scenarioProgress').max=total"),'the scenario bar is determinate against the expanded step count');
+ assert.ok(app.includes("$('scenarioProgress').value=m.completed"),'and reports the worker\'s actual completed steps');
+ assert.ok(app.includes("if(fraction===null)$('assetProgress').removeAttribute('value');else $('assetProgress').value=fraction;"),
+  'the import bar drops to indeterminate only when the stage really has no fraction');
+ assert.ok(app.includes("$('assetInfo').textContent='Local asset import: '+stage"),
+  'and names that stage in text, so an estimate is never implied by the bar');
+});
