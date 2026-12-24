@@ -200,3 +200,100 @@ The §2 migration inventory (line 29) lists `lab/design-tokens.css` as an existi
 - [status-and-claims.md](status-and-claims.md) line 13 states verbatim: "No ZARC conformance, certification or hardware/target qualification claim is made by 1.0.0." This addendum makes no conformance, certification or qualification claim of any kind.
 - No legal determination is made here.
 - Reviewer / approver / review_date: NOT RUN — none was supplied. This record is agent-authored; it is not an independent human review and never becomes one by being committed or merged.
+
+## Addendum — measured surface and elevation inventory (2026-12-24)
+
+Provenance: `DELEGATED_AGENT_MEASUREMENTS_2026-12-24`, agent-authored by fix-wave lane
+`zarcstudio.code2`, closing the "undocumented" half of audit row `S2::S2-038`. Reviewer / approver /
+review_date: NOT RUN — none was supplied. Nothing here is an approval, a qualification or a
+rendered-pixel measurement: `playwright` and `node_modules` are absent in this lane, so every figure
+below is read from committed stylesheet and markup source. Where the audit row reported a
+computed-style population, that is labelled as not re-measured.
+
+### The token surface exists now, and it is exactly 18 declarations
+
+The "does not exist" correction above was measured at `3794a702`. At the present tip the file exists
+and holds, in declaration order, measured by
+`grep -o -- '--[a-z0-9-]*:[^;}]*' lab/design-tokens.css`:
+
+`--bg:#080f1d` · `--surface:#111d30` · `--raised:#18283d` · `--line:#34495e` · `--text:#eaf2ff` ·
+`--muted:#a9bdd1` · `--accent:#22d3ee` · `--select:#163e55` · `--danger:#ffb1ad` · `--focus:#7de9ff` ·
+`--explorer-width:210px` · `--inspector-width:248px` · `--monitor-height:150px` · `--line:#8196ad` ·
+`--ux-space-2:8px` · `--ux-space-3:12px` · `--ux-space-4:16px` · `--ux-radius:10px`
+
+The duplicated `--line` is intentional and is documented in the file's own header: the later value
+`#8196ad` overrides the base `#34495e`, exactly as the second unqualified `:root` block did inside
+`studio/style.css` before the D-11 extraction. There is **no** `--elevation-*`, `--shadow-*` or
+`--z-*` token; `grep -c 'elevation' lab/design-tokens.css` returns 0.
+
+### Surface separation is by colour and 1px border, not by shadow
+
+Measured over the four tracked stylesheets
+(`git ls-files '*.css'` → `collaboration/collaboration.css`, `lab/design-tokens.css`,
+`studio/nested-docking.css`, `studio/style.css`), `grep -rn 'box-shadow:'` yields exactly **three**
+declarations, all in `studio/style.css` and all inside
+`:root:not([data-theme=contrast])` guards:
+
+| Selector | Declaration | Role |
+| --- | --- | --- |
+| `#nav button[aria-current=page]` (style.css:117) | `inset 3px 0 0 var(--accent)` | current-page accent bar, not elevation |
+| `:root[dir=rtl] … #nav button[aria-current=page]` (style.css:121) | `inset -3px 0 0 var(--accent)` | the RTL mirror of the same bar |
+| `dialog` (style.css:129) | `0 20px 60px rgb(0 0 0 / .32)` | the only overlay shadow in the repository |
+
+`studio/nested-docking.css` carries **zero** `box-shadow` and **zero** `z-index` declarations
+(`grep -c 'box-shadow\|z-index' studio/nested-docking.css` → 0), so docked and nested panels are
+separated only by `1px solid var(--line)` borders and by the background ramp
+`--bg #080f1d` → `--surface #111d30` → `--raised #18283d`, with `--select #163e55` for the selected
+state. That is the whole surface system, and it is consistent rather than accidental.
+
+### The stacking order the source actually defines
+
+There are **four** `z-index` declarations in the tracked stylesheets; three belong to the
+`index.html` document (`collaboration.css` is linked only by `collaboration/collaboration.html`):
+
+1. `.viewport:fullscreen #vehicleCanvas` — `z-index:5` (style.css:53)
+2. `.skip` link — `z-index:10` (style.css:1)
+3. `.cockpit-dropdown` — `z-index:40` (style.css:140)
+4. `.cockpit-context-menu` — `z-index:60` (style.css:143)
+
+Modal dialogs do **not** participate in that order. They are raised by the dialog top layer, not by a
+z-index: `showModal()` appears at 15 call sites against 7 `.open()` call sites
+(`grep -rno 'showModal()' --include='*.mjs' --include='*.html'` excluding `sdk/`), and no `z-index` is
+declared for `dialog` anywhere. So the implemented stacking order is:
+*docked panel (auto) < fullscreen badge 5 < skip link 10 < cockpit dropdown 40 < context menu 60 <
+any `showModal()` dialog (top layer) < the `::backdrop`-less non-modal `.open()` dialogs, which sit in
+normal flow at auto.* Keyboard containment for the modal case is handled separately by the
+Tab-trap keydown guard declared at `studio/app.mjs:55-57` (the comment names lines 55-56, the
+listener is line 57), not by elevation.
+
+### Two figures in the audit row are attributable to stylesheet source
+
+The row's rendered population named the untokenised overlay shadows
+`rgba(0,0,0,.133) 0 1 14` and `rgba(0,0,0,.2) 0 8 26`. Neither string appears in any tracked
+stylesheet (`grep -rn 'box-shadow' --include='*.css' .` excluding `sdk/` returns only the three rows
+above), and no inline `boxShadow` assignment exists in any tracked `.mjs` or `.html`
+(`grep -rn 'boxShadow' --include='*.mjs' --include='*.html' .` excluding `sdk/` → 0). If those two
+shadows were read off computed styles, they arrive from outside this repository's CSS — the browser's
+own default styling of `dialog`/`menu`-family elements is the expected source — and the "untokenised"
+attribution in that row should be corrected to name them as UA defaults rather than authored Studio
+declarations. This lane cannot confirm that reading, because it cannot render a page; the register's
+computed-style counts (9 background colours, 7 text colours, 994/995 `z-index:auto`) are therefore
+reported as **not re-measured here**, and only the source-level counts above are claimed.
+
+### Why `--elevation-1..3` was not implemented in this lane
+
+The row's primary acceptance is to define `--elevation-1..3` and assign them. Two measured blockers:
+
+- `tests/design-tokens.test.mjs:96` asserts the master surface equals a **pinned inventory,
+  name-for-name and value-for-value** (`PINNED_INVENTORY`, lines 31-42). Adding any token to
+  `lab/design-tokens.css` fails that gate until the inventory itself is amended, and the file's header
+  requires "a value change without a dated record under `docs/governance/`" to fail as well. That is a
+  deliberate pin, not an oversight.
+- Assigning the new tokens to dialog, dropdown and context menu changes rendered output, and the
+  acceptance is expressed in computed-style populations ("all shadows resolve to ≤3 named tokens")
+  that this lane has no browser to measure. Making that edit unverified would trade a documented
+  state for an asserted one.
+
+The documentation gap is therefore closed here; the tokenisation itself remains open and is reported
+as such.
+
