@@ -16,5 +16,42 @@
       "resolved": "https://registry.npmjs.org/babylonjs/-/babylonjs-7.54.3.tgz",
       "integrity": "sha512-DFkTQhOavmr9sgnXnzHlxknUH6qhHqnDnWhjGnD87w9oqTP6Z/gOlC5anpReDgdi0CPFmXaKqhqQ1cA9GXJlug=="
     }
-  ]
+  ],
+  "nonNpmRuntimes": {
+    "note": "These are dependencies the npm lockfile cannot express; none is installed by npm ci. The versions are declarations re-derived from the cited files at generation time, not host probes, and the status values are the repository’s own. This section supports supply-chain and licence review; it is not a security attestation or a qualification claim.",
+    "runtimes": [
+      {
+        "name": "python",
+        "role": "interpreter for the verification suites and standalone python regressions",
+        "requirement": "floor",
+        "declaredVersion": "3",
+        "declaredIn": "README.md",
+        "status": "NOT INSTALLED by npm ci; required on PATH"
+      },
+      {
+        "name": "node",
+        "role": "runtime for the workspace server, tooling and test runner",
+        "requirement": "floor",
+        "declaredVersion": "22",
+        "declaredIn": "README.md",
+        "status": "NOT INSTALLED by npm ci; required on PATH"
+      },
+      {
+        "name": "playwright",
+        "role": "python package driving Chromium for the browser regression suites",
+        "requirement": "pinned",
+        "declaredVersion": "1.58.0",
+        "declaredIn": ".github/workflows/standalone-python-regressions.yml",
+        "status": "NOT INSTALLED in a clean checkout; installed on demand in CI"
+      },
+      {
+        "name": "electron",
+        "role": "operator-supplied desktop runtime for native packaging candidates",
+        "requirement": "candidate-only",
+        "declaredVersion": null,
+        "declaredIn": "package.json desktopCandidate",
+        "status": "NOT ADMITTED as a dependency (runtimeAdmitted: false); NOT INSTALLED; supplied only by an operator review"
+      }
+    ]
+  }
 }

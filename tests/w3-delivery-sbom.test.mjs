@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {buildSbom,sbomText} from '../tools/w3-delivery-sbom.mjs';
+import {buildSbom,sbomText,deriveNonNpmRuntimes} from '../tools/w3-delivery-sbom.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=path=>readFileSync(resolve(ROOT,path),'utf8');
@@ -52,4 +52,26 @@ test('the repository SBOM covers the admitted dependency',()=>{
  assert.ok(sbom.components.some(component=>component.name==='babylonjs'&&component.version==='7.54.3'));
  assert.equal(sbom.rootLicense,'Apache-2.0');
  assert.match(sbom.note,/no license/i);
+});
+
+// S3-017: the product needs a Python interpreter, the CI suites install Playwright
+// on demand and the desktop runtime is an operator-supplied Electron candidate.
+// An npm-only bill of materials hid that from release-asset consumers.
+test('the declared non-npm runtime section rides the document without probing the host',()=>{
+ const nonNpm=deriveNonNpmRuntimes({packageText:read('package.json')});
+ assert.deepEqual(nonNpm.runtimes.map(entry=>entry.name),['python','node','playwright','electron']);
+ for(const entry of nonNpm.runtimes){
+  assert.ok(entry.declaredIn,entry.name+' must name the file the declaration was read from');
+  assert.match(entry.status,/NOT INSTALLED/,entry.name+' must keep the honest not-installed status');
+ }
+ const sbom=buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:nonNpm});
+ assert.equal(sbom.nonNpmRuntimes,nonNpm);
+ assert.equal(sbom.componentCount,1,'the section must not leak runtimes into the npm component list');
+ // Legacy call sites without the option keep the old document shape (sample package
+ // carries no desktopCandidate; nothing is invented for it).
+ assert.equal('nonNpmRuntimes' in buildSbom({lockText:sampleLock,packageText:samplePackage}),false);
+ assert.throws(()=>deriveNonNpmRuntimes({packageText:'{}'}),/desktopCandidate/);
+ assert.equal(sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:deriveNonNpmRuntimes({packageText:read('package.json')})})),
+  sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:nonNpm})),
+  'the derivation must be deterministic across calls');
 });

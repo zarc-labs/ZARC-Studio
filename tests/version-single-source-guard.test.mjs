@@ -132,9 +132,13 @@ test('every derived artifact reproduces from package.json alone',async()=>{
  const lockText=read('package-lock.json');
  const packageText=read('package.json');
 
- // SBOM: rebuild in memory from the committed lockfile and compare bytes.
+ // SBOM: rebuild in memory from the committed lockfile and compare bytes. Since
+ // S3-017 the document also carries the declared non-npm runtime section, which
+ // is version-independent and derived from the files that state it; the rebuild
+ // includes it so the byte proof covers the shipped document, not a subset.
  const sbomModule=await import(new URL('../tools/w3-delivery-sbom.mjs',import.meta.url).href);
- const rebuilt=sbomModule.sbomText(sbomModule.buildSbom({lockText,packageText}));
+ const rebuilt=sbomModule.sbomText(sbomModule.buildSbom({lockText,packageText,
+  nonNpmRuntimes:sbomModule.deriveNonNpmRuntimes({packageText})}));
  assert.equal(rebuilt,read(join('docs','software-bill-of-materials.json')),
   'docs/software-bill-of-materials.json does not reproduce from package.json + package-lock.json; '+
   'regenerate with: npm run sbom -- --out docs/software-bill-of-materials.json');
