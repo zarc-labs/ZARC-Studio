@@ -350,14 +350,44 @@ test('the new states consume the shared token surface and declare no custom prop
  // tests/design-tokens.test.mjs fails the build on a declaration outside it. The D-20 rules
  // must respect that: they consume tokens, they never add one.
  const css=read('studio/style.css');
- const added=css.slice(css.indexOf('/* D-20 loading and empty states.'));
- assert.ok(added.length,'the D-20 rules must be present in studio/style.css');
+ const start=css.indexOf('/* D-20 loading and empty states.');
+ assert.ok(start>=0,'the D-20 rules must be present in studio/style.css');
+ // Region-accurate, not slice-to-end-of-file. Lanes that landed after D-20 append their own blocks
+ // below this marker (PRD-362 progress surface, PRD-273 motion system, PRD-361 rail, PRD-274
+ // breakpoints, PRD-366 palette, PRD-364 notice), so a slice to EOF reads their declarations as
+ // D-20's own. The D-20 block ends at the next top-level comment; if that comment is ever removed the
+ // leg below still inspects the whole tail, so the region cannot widen into silence.
+ const next=css.indexOf('\n/* ',start+1);
+ const added=css.slice(start,next<0?css.length:next);
  assert.doesNotMatch(added,/(^|[{;\s])--[A-Za-z0-9_-]+\s*:/,
   'the D-20 rules must not declare a custom property outside the master surface');
  for(const token of ['--accent','--line','--muted','--surface','--danger','--ux-radius'])
   assert.ok(added.includes('var('+token+')'),'the rules should consume '+token);
  assert.match(added,/:root\[data-motion=reduced\] \.busy-indicator::before\{animation:none\}/,
   'the spinner must stop under reduced motion');
+ // Coverage over everything after the marker is kept, and with the master gate's own rule rather than
+ // a coarser one: tests/design-tokens.test.mjs:123-136 permits a declaration only under an
+ // attribute-qualified :root[…] selector, so this mirrors stripComments/ruleSelector from that file
+ // (:25 and :66) instead of forbidding the whole tail. Nothing is weakened: a base token declared
+ // below D-20 still fails, here and in the master gate.
+ const stripComments=text=>text.replace(/\/\*[\s\S]*?\*\//g,'');
+ const ruleSelector=(text,index)=>{
+  const brace=text.lastIndexOf('{',index);
+  if(brace<0)return null;
+  const m=/([^{}]+)\{$/.exec(text.slice(0,brace+1));
+  return m?m[1].trim():null;
+ };
+ const tail=stripComments(css.slice(start));
+ const declared=[...tail.matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*[^;}]+/g)];
+ for(const m of declared){
+  const selector=ruleSelector(tail,m.index);
+  assert.ok(selector&&selector.startsWith(':root['),
+   'studio/style.css declares '+m[1]+' outside the master surface below the D-20 marker (selector: '+
+   String(selector)+'); base tokens belong in lab/design-tokens.css');
+ }
+ // Non-vacuity: the tail is expected to hold the attribute-qualified motion overrides, so a selector
+ // that stops matching cannot turn this leg into an empty loop.
+ assert.ok(declared.length>=5,'expected the PRD-273 motion overrides in the tail; measured '+declared.length);
 });
 
 test('the loading and empty-state strings exist in all thirteen catalogs',async()=>{
