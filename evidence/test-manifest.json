@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 501,
- "testCount": 3498,
+ "testCount": 3505,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2600,8 +2600,8 @@
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
-   "bytes": 11416,
-   "sha256": "6443d683ed6c11e0271493aad0eb75b777f4071691b0634b85508c5c0be3b4d1",
+   "bytes": 19456,
+   "sha256": "97c2e082b16bf080370bb623c5b4494595ffb4c9925244b567b63eef945cd038",
    "titles": [
     "the gate passes on this repository as committed",
     "the pin check reproduces the PR #827 stranding from committed history",
@@ -2612,7 +2612,14 @@
     "a leg that exits 0 while reporting nothing is a measurement failure",
     "a missing generator fails closed rather than skipping",
     "the command line agrees with the imported result and mutates nothing",
-    "the leg table is a registry, not a free-text list"
+    "the leg table is a registry, not a free-text list",
+    "the regeneration chain is derived from the leg table, not beside it",
+    "the chain refuses a selection that would run a dependent without its dependency",
+    "the chain fails closed when a generator is absent, and writes nothing while doing so",
+    "the entry point writes the chain it lists and verifies it with the same gate",
+    "the reuse-catalog leg refuses an inventory the graph does not support",
+    "the chain\\'s python writers pin their newline endings",
+    "the dependency-licence leg goes red when the table no longer matches the lockfile"
    ]
   },
   {
