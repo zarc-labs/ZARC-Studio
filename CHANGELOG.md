@@ -80,6 +80,25 @@ number, which would rot on the next landing.
 
 ### Added
 
+- `tools/desktop-candidate-preflight.mjs`: the candidate launch preflight. It probes
+  for an Electron runtime in the order an operator can supply one
+  (`ZARC_ELECTRON_PATH`, then `node_modules`, then `PATH`), launches
+  `desktop/native-shell.mjs` with the repository root as the app argument when a
+  runtime exists, and otherwise prints the blocker that `package.json` already records
+  (`desktopCandidate.blocker` / `.reason`, `launchableFromCleanClone: false`) and exits
+  1. Measured from a clean checkout at this revision: `node
+  tools/desktop-candidate-preflight.mjs` exits 1 and names the recorded blocker, where
+  the current `start:desktop-candidate` value `electron .` fails as a bare
+  command-not-found. `tests/desktop-candidate-preflight.test.mjs` pins the probe order,
+  the fail-closed exit, the argument pass-through, and that no process is spawned
+  without a runtime. **Retargeting the `package.json` script itself to this probe is an
+  owner action**: `package.json` is a `SENSITIVE_EXACT` surface in
+  `tools/dependency-change-gate.mjs`, which an agent record cannot satisfy, so the
+  one-line change is left for the owner rather than made here. No runtime was
+  installed, downloaded or admitted; the shell stays `candidate-only` and
+  NOT_QUALIFIED, and the stub-harness leg (`tests/native-shell-lifecycle.test.mjs`,
+  measured 7 pass) is unchanged. [PRD-281]
+
 - The shared zero-cost advisory quality review caller,
   `.github/workflows/shared-free-quality-review.yml` (blob
   `83e1acfc4090cc937a9aee4be9be56b4acffce06`, 264 bytes), delegating to
