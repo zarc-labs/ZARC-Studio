@@ -950,3 +950,58 @@ test('H1 the shipped application graph mounts and serves every UI surface under 
  for(const name of ['virtual-simulation','scenario-editor','scenario-document','scenario-simulation','simulation-fidelity','virtual-hardware','simulation-engine','simulation-reference','w2-ux-completion','w3-ux-cockpit','w3-ux-perspectives','virtual-window','workspace-presets','ecu-replacement','service-allocation','i18n'])
   assert.ok(routes.includes("'"+name+"'"),name+' is on the workspace-server allowlist');
 });
+
+// PRD-357. The search control used to carry its chord inside the button: the accessible name was
+// the visible label followed by the hint, so a screen reader announced the shortcut as a word, the
+// name changed wording per locale, and nothing told an AT which chord actually opens the dialog.
+// The fix is semantics, not deletion: aria-keyshortcuts declares the chord, the <kbd> hint stays on
+// screen but leaves the accessibility tree, and the shipped keydown handler is what acts on it.
+test('H2 the top-bar search control exposes its shortcut as semantics, not as label text',()=>{
+ const html=read('index.html');
+ const open=/<button id="commands"([^>]*)>([\s\S]*?)<\/button>/.exec(html);
+ assert.ok(open,'the top bar must host the #commands search control');
+ const [,attrs,inner]=open;
+ assert.match(attrs,/aria-keyshortcuts="Control\+K Meta\+K"/,'#commands must declare the chord through aria-keyshortcuts');
+ assert.doesNotMatch(attrs,/\baria-label=/,'a static aria-label would freeze one locale wording into the page');
+ assert.match(inner,/<kbd aria-hidden="true">Ctrl K<\/kbd>/,'the visual hint must survive for sighted operators');
+ assert.match(inner,/<span data-i18n="search">/,'the visible label stays bound to the catalog');
+
+ // Rebuild the declared markup and drive it through the shipped locale binding, so the computed
+ // name below comes from studio/i18n.mjs rather than from a hand-written expectation.
+ const {doc,restore}=installStandInDom();
+ try{
+  const button=doc.createElement('button');
+  for(const [,name,value] of attrs.matchAll(/([a-z-]+)="([^"]*)"/g))button.setAttribute(name,value);
+  const label=doc.createElement('span');
+  label.setAttribute('data-i18n','search');
+  label.textContent='Search actions';
+  const hint=doc.createElement('kbd');
+  hint.setAttribute('aria-hidden','true');
+  hint.textContent='Ctrl K';
+  button.append(label,hint);
+  doc.body.append(button);
+  const shellRoot={documentElement:doc.documentElement,querySelectorAll:selector=>doc.body.querySelectorAll(selector)};
+  const i18n=createI18n({preferredLanguages:['en']});
+  // Name from content, honouring the hidden-node exclusion the accessibility API applies.
+  const accname=()=>button.children
+   .filter(child=>child.getAttribute('aria-hidden')!=='true')
+   .map(child=>child.textContent).join(' ').trim();
+  bindLocale(shellRoot,i18n);
+  assert.equal(label.textContent,catalogs.en.search,'the visible label is the catalog word');
+  assert.equal(accname(),'Search','the accessible name is the label alone');
+  assert.doesNotMatch(accname(),/Ctrl/i,'the hint must not leak into the accessible name');
+  assert.equal(button.getAttribute('aria-keyshortcuts'),'Control+K Meta+K');
+  // The name must not drift with locale wording, which the label-embedded chord used to guarantee.
+  for(const locale of ['de','ja','ar']){
+   i18n.setPreference(locale);bindLocale(shellRoot,i18n);
+   assert.equal(accname(),catalogs[locale].search,locale+': the name is the catalog word, never the hint');
+   assert.doesNotMatch(accname(),/Ctrl/i,locale+': the hint stayed out of the name');
+  }
+ } finally {restore();}
+
+ // The declared chord is not decorative: the shipped handler intercepts the same combination and
+ // routes it through the button, so aria-keyshortcuts does not advertise an inert shortcut.
+ const app=read('studio/app.mjs');
+ assert.ok(app.includes("(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'"),'the keydown handler acts on Control/Meta + K');
+ assert.ok(app.includes("$('commands').click()"),'and opens the command dialog through the declared control');
+});
