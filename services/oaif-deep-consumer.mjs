@@ -48,6 +48,7 @@
 // authority, and no output of this module may be presented as admission,
 // cutover, qualification or release readiness.
 
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import {isStrictPlainObject} from '../core/contracts.mjs';
 import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
 import {parseStrictJson} from '../core/oaif2-canonical.mjs';
@@ -56,7 +57,7 @@ export const DEEP_SCHEMA='studio.oaif200-deep-consumption/2';
 export const SOURCE_AUTHORITY='zarc-labs/OAIF';
 export const CONTRACT_APPROVAL='PENDING';
 export const CANDIDATE_VERSION='2.0.0';
-export const CANDIDATE_REVISION='932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const CANDIDATE_REVISION=PINNED_OAIF_REVISION;
 export const CANDIDATE_STATE='FROZEN_REVIEW_CANDIDATE';
 export const CANDIDATE_STATUS='CANDIDATE_NOT_AUTHORIZED';
 /** Every planned path lives under this in-repository root. */

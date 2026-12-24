@@ -48,6 +48,7 @@
      naming what was refused, so a consumer can assert the refusal happened for the stated reason
      instead of merely that something threw. */
 
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import { createHash } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 
@@ -55,7 +56,7 @@ import { Buffer } from 'node:buffer';
    the reference pin, which tests/zarc-oaif-200-reference.test.mjs already gates. */
 export const OAIF_CANDIDATE = Object.freeze({
   repository: 'zarc-labs/OAIF',
-  commit: '932cdee7d47ff94adbf844ca27daca90bb932a30',
+  commit: PINNED_OAIF_REVISION,
   tree: '69285762bd0720a38ba51d8f2b89a501153d3cf2',
   version: '2.0.0',
   status: 'FROZEN_REVIEW_CANDIDATE',

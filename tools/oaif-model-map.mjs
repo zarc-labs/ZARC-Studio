@@ -13,6 +13,7 @@
 // Declarative descriptors only: no runtime IO, no firmware, no OAIF
 // normative claim and no physical or qualification claim. Candidate contract
 // approval remains PENDING; every emitted document reads NOT RUN.
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import {createBindingSet} from '../lab/sdv-bindings.mjs';
 import {isStrictPlainObject} from '../core/contracts.mjs';
 
@@ -38,7 +39,7 @@ export const MODEL_MAP_SCHEMA='zarc-studio.oaif-model-map/1';
 // can never silently move back onto a deleted tree without saying so. The Studio
 // projection is Studio logic and depends on no OAIF byte being authoritative.
 export const CANDIDATE_REFERENCE_DOCUMENT='docs/oaif-2.0.0-candidate-reference.json';
-export const PINNED_CANDIDATE_COMMIT='932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const PINNED_CANDIDATE_COMMIT=PINNED_OAIF_REVISION;
 export const CANDIDATE_STATUS='FROZEN_REVIEW_CANDIDATE';
 export const CONSUMER_CUTOVER='NOT_AUTHORIZED';
 export const RETIRED_LAYOUT_DISPOSITION='BLOCKED_PENDING_APPROVAL';
