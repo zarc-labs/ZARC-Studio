@@ -24,11 +24,43 @@ TESTS = (
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
-def requirements_manifest(source):
-    # Declared by the baseline record so a ZARC re-layout is a one-field change.
+def requirements_manifest(source, layout=None):
+    """Locate the requirements manifest inside an exact ZARC revision.
+
+    The baseline record declares the preferred directory so a ZARC re-layout is a one-field
+    change. But this tool is pointed at several ZARC revisions -- the baseline pin and
+    runtime/native-host-revision.txt -- and those revisions straddle upstream's 2026-12-22
+    de-versioning of docs/requirements (ZARC 167d1a437): the record now names the live
+    unversioned directory, while an older pinned revision still keeps the register under
+    docs/requirements/<version>/. Assuming one layout made the other fail as a bare
+    FileNotFoundError with no explanation of which revision was probed.
+
+    So: try the recorded directory, then accept a revision that holds exactly one versioned
+    manifest as the same register under its old spelling. Anything ambiguous or absent fails
+    closed and names what it saw. `layout`, when given, is filled with the resolved spelling.
+    """
     record = Path(__file__).resolve().parents[1] / "requirements/upstream-baseline.json"
     directory = json.loads(record.read_text(encoding="utf-8"))["source"]["path"]
-    return source / directory / "manifest.json"
+    wanted = source / directory / "manifest.json"
+    resolved, note = wanted, "recorded layout"
+    if not wanted.is_file():
+        root = source / directory
+        candidates = sorted(root.glob("*/manifest.json")) if root.is_dir() else []
+        if len(candidates) == 1:
+            resolved, note = candidates[0], "pre-de-versioning versioned layout"
+        elif len(candidates) > 1:
+            raise ValueError(
+                f"{directory} holds {len(candidates)} versioned manifests at {source}: "
+                + ", ".join(p.relative_to(source).as_posix() for p in candidates)
+                + "; refusing to guess which revision this register belongs to")
+        else:
+            raise ValueError(
+                f"no requirements manifest at {directory}/manifest.json under {source}"
+                + ("" if root.is_dir() else f" ({directory} itself is absent at this revision)"))
+    if layout is not None:
+        layout["requirements_manifest_layout"] = resolved.relative_to(source).as_posix()
+        layout["requirements_manifest_resolution"] = note
+    return resolved
 
 def assess(tap):
     """Require each selected test exactly once, passed and not skipped."""
@@ -51,12 +83,14 @@ def check(source, commit):
         raise ValueError("Use separate source and an external evidence directory")
     if git(source, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("Tracked source must be clean")
-    manifest = requirements_manifest(source)
+    layout = {}
+    manifest = requirements_manifest(source, layout)
     report = {
         "schema": "zarc.studio.paired-native-host-check/1",
         "zarc_commit": commit, "studio_commit": git(studio, "rev-parse", "HEAD"),
         "studio_tracked_clean": not git(studio, "status", "--porcelain", "--untracked-files=no"),
         "requirements_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        **layout,
         "preconditions": "OK", "native_campaign": "NOT RUN",
         "emulator_campaign": "NOT RUN", "physical_hardware": "NOT RUN",
         "requirement_acceptance": "NOT RUN",
@@ -75,7 +109,8 @@ def run(source, commit, output):
         if git(root, "status", "--porcelain", "--untracked-files=no"):
             raise ValueError("Tracked source must be clean")
     studio_revision = git(studio, "rev-parse", "HEAD")
-    manifest = requirements_manifest(source)
+    layout = {}
+    manifest = requirements_manifest(source, layout)
     manifest_digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     output.mkdir(parents=True, exist_ok=False)
     env = dict(os.environ, ZARC_SOURCE=str(source), ZARC_COMMIT=commit,
@@ -101,6 +136,7 @@ def run(source, commit, output):
         "schema": "zarc.studio.paired-native-host/1",
         "zarc_commit": commit, "studio_commit": studio_revision,
         "requirements_manifest_sha256": manifest_digest,
+        **layout,
         "tests": tests, "exit_code": code, "timed_out": timed_out,
         "source_unchanged": unchanged,
         "tap_sha256": hashlib.sha256(log.read_bytes()).hexdigest(),

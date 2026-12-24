@@ -70,5 +70,61 @@ class CheckModeTests(unittest.TestCase):
                 gate.check(source, head(source))
 
 
+class ManifestLayoutTests(unittest.TestCase):
+    """The tool is pointed at several ZARC revisions that straddle upstream's de-versioning of
+    docs/requirements, so resolution must follow the revision rather than assume one layout."""
+
+    def fixture(self, root, spellings):
+        for spelling in spellings:
+            directory = root / "docs/requirements" / spelling
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "manifest.json").write_text('{"register": "%s"}\n' % spelling, encoding="utf-8")
+
+    def test_recorded_unversioned_layout_resolves_and_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, [""])
+            layout = {}
+            manifest = gate.requirements_manifest(root, layout)
+            self.assertEqual(manifest, root / "docs/requirements/manifest.json")
+            self.assertEqual(layout["requirements_manifest_layout"], "docs/requirements/manifest.json")
+            self.assertEqual(layout["requirements_manifest_resolution"], "recorded layout")
+
+    def test_pre_de_versioning_revision_resolves_without_being_rewritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, ["5.0.0"])
+            layout = {}
+            manifest = gate.requirements_manifest(root, layout)
+            self.assertEqual(manifest, root / "docs/requirements/5.0.0/manifest.json")
+            self.assertEqual(layout["requirements_manifest_resolution"], "pre-de-versioning versioned layout")
+            # The recorded directory must stay untouched: resolving an old revision is not an
+            # edit of the baseline record.
+            record = json.loads((STUDIO / "requirements/upstream-baseline.json").read_text(encoding="utf-8"))
+            self.assertEqual(record["source"]["path"], "docs/requirements")
+
+    def test_recorded_layout_wins_when_a_revision_holds_both_spellings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, ["", "5.0.0"])
+            layout = {}
+            manifest = gate.requirements_manifest(root, layout)
+            self.assertEqual(manifest, root / "docs/requirements/manifest.json")
+            self.assertEqual(layout["requirements_manifest_resolution"], "recorded layout")
+
+    def test_ambiguous_and_absent_registers_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, ["5.0.0", "5.1.0"])
+            with self.assertRaises(ValueError) as caught:
+                gate.requirements_manifest(root)
+            self.assertIn("refusing to guess", str(caught.exception))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError) as caught:
+                gate.requirements_manifest(root)
+            self.assertIn("no requirements manifest", str(caught.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
