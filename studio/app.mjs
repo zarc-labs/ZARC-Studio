@@ -119,9 +119,29 @@ let sceneEditor=null;
 sceneEditor=mountSceneEditor({getProject:()=>project,mutate,notify,getRenderer:()=>renderer});
 const json=value=>JSON.stringify(value,null,2);
 function download(name,data,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap();
+let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=new WeakMap(),tableSortState=new WeakMap();
+// S2-20 (PRD-270): table() is the generator behind the great majority of the Studio's data tables
+// (ECU budgets, dependency edges, requirement records, signal catalogues). It labelled only the
+// scroll wrapper, so the <table> itself had no accessible name, and every header cell was a bare
+// <th>, so no column could be ordered from the keyboard. A column is offered sorting only when every
+// cell in it is a primitive; a column holding Node values (buttons, checkboxes) has no defined order.
+const columnSortable=(rows,index)=>rows.every(row=>!(row?.[index] instanceof Node)&&(row?.[index]===null||row?.[index]===undefined||typeof row[index]!=='object'));
+const sortCellValue=value=>{
+ if(value===null||value===undefined)return{key:'',text:''};
+ if(typeof value==='number')return Number.isFinite(value)?{key:value,text:String(value)}:{key:Number.NEGATIVE_INFINITY,text:String(value)};
+ return{key:'',text:String(value)};
+};
+function sortRows(rows,index,direction){
+ const factor=direction==='descending'?-1:1;
+ return rows.map((row,order)=>({row,order})).sort((a,b)=>{
+  const x=sortCellValue(a.row[index]),y=sortCellValue(b.row[index]);
+  if(typeof x.key==='number'&&typeof y.key==='number'&&x.key!==y.key)return (x.key<y.key?-1:1)*factor;
+  const byText=String(x.text).localeCompare(String(y.text),i18n.locale,{numeric:true,sensitivity:'base'});
+  return byText!==0?byText*factor:(a.order-b.order);
+ }).map(entry=>entry.row);
+}
 function table(root,headers,rows,emptyContext){
- const previous=document.activeElement,restore=previous===root.firstElementChild&&previous?.classList.contains('table-wrap'),scroll=restore?[previous.scrollLeft,previous.scrollTop]:null,pagingFocus=root.contains(previous)?previous.matches('[data-table-previous]')?'[data-table-previous]':previous.matches('[data-table-next]')?'[data-table-next]':null:null;
+ const previous=document.activeElement,restore=previous===root.firstElementChild&&previous?.classList.contains('table-wrap'),scroll=restore?[previous.scrollLeft,previous.scrollTop]:null,pagingFocus=root.contains(previous)?previous.matches('[data-table-previous]')?'[data-table-previous]':previous.matches('[data-table-next]')?'[data-table-next]':previous.matches('[data-table-sort]')?'[data-table-sort="'+previous.dataset.tableSort+'"]':null:null;
  const oldVirtual=tableVirtualViews.get(root),eligible=rows.length>200&&rows.every(row=>row.every(value=>!(value instanceof Node)));
  if(!eligible)tableVirtualModes.delete(root);
  if(eligible&&tableVirtualModes.has(root)){
@@ -131,9 +151,41 @@ function table(root,headers,rows,emptyContext){
   tableVirtualViews.set(root,view);root.replaceChildren(mode,view.root);view.refresh();if(wasFocused)view.viewport.focus({preventScroll:true});return;
  }
  tableVirtualViews.delete(root);
- const window=accessibleSamplePage(rows,tablePages.get(root)??0,200);tablePages.set(root,window.page);
- const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table');
- const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();for(const h of headers){const cell=text('th',h);cell.scope='col';r.append(cell);}
+ const wrap=document.createElement('div');wrap.className='table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');
+ const tableLabel=(root.previousElementSibling?.matches('h2,h3')?root.previousElementSibling.textContent:headers.join(', '))+' table';
+ wrap.setAttribute('aria-label',tableLabel);
+ // S2-20 (PRD-270): the accessible name belongs on the table, not only on the scroll wrapper.
+ // A previous sort is kept across re-renders of the same region, and dropped when the column stops
+ // being sortable or the row set no longer has that column.
+ const active=headers.length?tableSortState.get(root):null;
+ const sortIndex=active&&active.index<headers.length&&columnSortable(rows,active.index)?active.index:null;
+ const ordered=sortIndex===null?rows:sortRows(rows,sortIndex,active.direction);
+ const window=accessibleSamplePage(ordered,tablePages.get(root)??0,200);tablePages.set(root,window.page);
+ const grid=document.createElement('table'),head=grid.createTHead(),r=head.insertRow();
+ // createCaption keeps the caption in the table's required first position; append() would follow thead.
+ const captionNode=grid.createCaption();captionNode.className='table-caption';captionNode.textContent=tableLabel;
+ for(const [index,h] of headers.entries()){
+  const cell=text('th',h);cell.scope='col';
+  if(!columnSortable(rows,index)){r.append(cell);continue;}
+  // Real button inside the header cell, so the ordering is reachable by keyboard and announced
+  // with its state; aria-sort reports the column's direction and 'none' for every other column.
+  cell.replaceChildren();
+  const control=document.createElement('button');control.type='button';control.className='table-sort';
+  control.append(text('span',h,'table-sort-label'));
+  const mark=text('span',sortIndex===index?(active.direction==='descending'?'↓':'↑'):'↕','table-sort-mark');mark.setAttribute('aria-hidden','true');
+  control.append(mark);
+  const help=t(sortIndex===index?(active.direction==='descending'?'sortDescending':'sortAscending'):'sortColumn',{column:h});
+  control.title=help;control.setAttribute('aria-label',help);control.dataset.tableSort=String(index);
+  control.onclick=()=>guard(()=>{
+   const next=sortIndex===index?(active.direction==='descending'?'ascending':'descending'):'ascending';
+   tableSortState.set(root,{index,direction:next});
+   tablePages.set(root,0);
+   table(root,headers,rows,emptyContext);
+   root.querySelector('[data-table-sort="'+index+'"]')?.focus({preventScroll:true});
+  });
+  if(sortIndex===index)cell.setAttribute('aria-sort',active.direction);else cell.setAttribute('aria-sort','none');
+  cell.append(control);r.append(cell);
+ }
  const body=grid.createTBody();for(const row of window.rows){const tr=body.insertRow();for(const val of row){const cell=tr.insertCell();if(val instanceof Node)cell.append(val);else cell.textContent=String(val??i18n.t('unavailable'));}}
  wrap.append(grid);root.replaceChildren(wrap);
  if(window.count>200){

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconcileWorkspaces} from '../tools/qa-workspace-coverage.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
@@ -219,6 +219,81 @@ test('the renderer status line is human copy with a labelled telemetry disclosur
   if(locale!=='en')assert.notEqual(value, catalogs.en.renderStatusRunning, locale + ': the status sentence must actually be translated');
  }
  assert.notEqual(catalogs.en.renderStatusIdle, 'Idle · no GPU frames', 'the telemetry string is not the user-facing copy');
+});
+// S2-20 (PRD-270): studio/app.mjs's table() is the generator behind the great majority of the Studio's
+// data tables. It labelled only the scroll wrapper, so the <table> element itself had no accessible
+// name, and every header was a bare <th>, so no engineering column could be ordered from the keyboard.
+// Stated limits: no browser here (playwright absent, node_modules absent), so this reads generator
+// source and does not render a table. A computed-style or DOM-count claim is NOT RUN.
+test('generated data tables carry an accessible name and keyboard sort', () => {
+ const app = read('studio/app.mjs'), css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const fn = /\nfunction table\(root,headers,rows,emptyContext\)\{[\s\S]*?\n\}\n/.exec(app);
+ assert.ok(fn, 'table() is present');
+ const body = fn[0];
+ // Accessible name on the table element, in the position HTML requires for a caption.
+ assert.match(body, /grid\.createCaption\(\)/,
+  'the generated table names itself with a caption, not only the scroll wrapper');
+ assert.match(body, /captionNode\.className='table-caption'/, 'the caption is class-scoped so existing visible captions keep their own style');
+ assert.match(body, /captionNode\.textContent=tableLabel/, 'the caption carries the derived table name');
+ assert.ok(/wrap\.setAttribute\('aria-label',tableLabel\)/.test(body), 'the scroll region keeps its label');
+ // Sortable headers are real buttons that report their direction.
+ assert.match(body, /cell\.setAttribute\('aria-sort',active\.direction\)/, 'the ordered column reports its direction');
+ assert.match(body, /cell\.setAttribute\('aria-sort','none'\)/, 'every other column says none');
+ assert.match(body, /control\.type='button'/, 'the sort control is a real button, so it is reachable by keyboard');
+ assert.match(body, /control\.className='table-sort'/, 'the sort control is styled as a header, not a raised control');
+ // A column holding DOM nodes has no defined order, so it must be left alone rather than given a
+ // sort button that would silently reorder rows containing live controls.
+ assert.match(body, /if\(!columnSortable\(rows,index\)\)\{r\.append\(cell\);continue;\}/,
+  'a column of Node values stays an unsortable plain header cell');
+ assert.match(app, /const columnSortable=\(rows,index\)=>rows\.every\(row=>!\(row\?\.\[index\] instanceof Node\)/,
+  'sortability is decided by whether every cell in the column is a primitive');
+ // The order must be applied to the whole row set before paging, or "sort" would only reorder the
+ // 200 rows already on the page, and it must be stable so equal keys never shuffle between renders.
+ const windowCall = /const window=accessibleSamplePage\((\w+),/.exec(body);
+ assert.ok(windowCall, 'the row window is built after ordering');
+ assert.equal(windowCall[1], 'ordered', 'sorting is applied before paging, not within one page');
+ assert.match(app, /return byText!==0\?byText\*factor:\(a\.order-b\.order\)/,
+  'the comparator breaks ties on original row order, so equal keys do not shuffle');
+ assert.match(app, /localeCompare\(String\(y\.text\),i18n\.locale,\{numeric:true,sensitivity:'base'\}\)/,
+  'text ordering is locale-aware and numeric-aware, not a raw codepoint compare');
+ // The chosen column and direction survive a re-render of the same region.
+ assert.match(app, /tableSortState=new WeakMap\(\)/, 'sort state is keyed per table region');
+ assert.match(body, /tableSortState\.get\(root\)/, 'the stored sort is read back on re-render');
+ // Every <table> the Studio builds must be named, not just the one generator this row cited.
+ const studioDir = new URL('../studio/', import.meta.url);
+ const unnamed = [];
+ for (const file of readdirSync(studioDir).filter(f => f.endsWith('.mjs'))) {
+  const src = read('studio/' + file);
+  const re = /(?:const|let|var)\s+([\w$]+)\s*=[^;=\n]*createElement\(\s*['"]table['"]\s*\)|(?:const|let|var)\s+([\w$]+)\s*=\s*el\(\s*['"]table['"]\s*\)/g;
+  for (const m of src.matchAll(re)) {
+   const id = m[1] || m[2]; if (!id) continue;
+   const esc = id.replace(/\$/g, '\\$');
+   const named = new RegExp(esc + "\\.setAttribute\\(\\s*['\"]aria-label['\"]").test(src)
+    || new RegExp(esc + '\\.createCaption\\(').test(src)
+    || new RegExp(esc + "\\.append\\([^)]*caption").test(src);
+   if (!named) unnamed.push(file + ':' + id);
+  }
+ }
+ assert.deepEqual(unnamed, [], 'every generated <table> in studio/ must carry an accessible name');
+ assert.ok(css.includes('.table-sort{'), 'the sort control has styling so the header row stays legible');
+ assert.ok(css.includes('caption.table-caption{'), 'the caption has scoped styling');
+});
+test('the table sort labels exist in all thirteen locales', async () => {
+ const {catalogs} = await import('../studio/i18n-catalogs.mjs');
+ for (const key of ['sortColumn', 'sortAscending', 'sortDescending']) {
+  assert.ok(typeof catalogs.en[key] === 'string' && catalogs.en[key].trim(), 'en: missing ' + key);
+  for (const locale of Object.keys(catalogs)) {
+   assert.ok(typeof catalogs[locale][key] === 'string' && catalogs[locale][key].trim(), locale + ': missing ' + key);
+   if (locale !== 'en') assert.notEqual(catalogs[locale][key], catalogs.en[key], locale + ': ' + key + ' must be translated, not copied from English');
+  }
+ }
+ // sortColumn names the column, so the placeholder must survive in every locale; the state labels
+ // must not invent one, because the call site passes no parameters.
+ for (const locale of Object.keys(catalogs)) {
+  assert.match(catalogs[locale].sortColumn, /\{column\}/, locale + ': sortColumn must keep the {column} placeholder');
+  assert.doesNotMatch(catalogs[locale].sortAscending, /\{/, locale + ': sortAscending takes no placeholder');
+  assert.doesNotMatch(catalogs[locale].sortDescending, /\{/, locale + ': sortDescending takes no placeholder');
+ }
 });
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{

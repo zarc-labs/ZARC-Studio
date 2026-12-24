@@ -184,3 +184,14 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 /* S2-39 (PRD-258): the renderer disclosure sits in the page heading next to #renderState; it stays
    compact so the hero surface keeps a single human sentence. Existing tokens only. */
 .render-details{margin-left:10px;font-size:.76rem;color:var(--muted)}.render-details summary{cursor:pointer;list-style-position:inside}.render-details[open]>summary{margin-bottom:4px}#renderTelemetry{display:block;font-family:ui-monospace,monospace;font-size:.74rem;max-width:min(560px,60vw);overflow-wrap:anywhere}
+/* S2-20 (PRD-270): table headers are real sort buttons now, so they must keep the look of a header
+   cell rather than a raised control. Existing tokens only. The direction mark is aria-hidden, so the
+   accessible name stays the header text; the caption carries the table's name. */
+.table-sort{display:flex;align-items:center;gap:.35rem;width:100%;padding:4px 6px;border:0;background:transparent;font-weight:650;text-align:inherit;border-radius:5px}
+.table-sort:hover:not(:disabled){border-color:transparent;background:var(--select)}
+.table-sort-label{min-width:0;overflow-wrap:break-word;hyphens:none}
+.table-sort-mark{flex:0 0 auto;font-size:.8em;opacity:.75}
+th[aria-sort=ascending] .table-sort-mark,th[aria-sort=descending] .table-sort-mark{opacity:1}
+/* Scoped by class so the pre-existing visible captions (oaif review panel, assembly primitives)
+   keep their own heavier treatment. */
+caption.table-caption{color:var(--muted);font-size:.82rem;font-weight:600;text-align:start}
