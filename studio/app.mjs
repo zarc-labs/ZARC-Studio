@@ -27,7 +27,7 @@ import {mountTwin} from './digital-twin.mjs';
 import {mountMeasurementTools} from './measurement-tools.mjs';
 import {mountAssistant} from './assistant-workspace.mjs';
 import {admitMetadataChange} from '../core/assistant-context.mjs';
-import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions,inspectScenarioInput} from './analysis.mjs';
+import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions,inspectScenarioInput,hasScratch,describeEcuImpact,componentMatches,describeAllocation,sameDock} from './analysis.mjs';
 import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,verifyScenarioRegressionPackage,MAX_REGRESSION_PACKAGE_BYTES} from './scenario-regression.mjs';
 
 import {createI18n,bindLocale,languages} from './i18n.mjs';
@@ -405,7 +405,6 @@ $('portableSessionApply').onclick=()=>guard(()=>{
  if(!confirm('Replace all open configurations and local artifacts with this inspected session? Export any required current work first. No native storage write or active process restoration.'))return;
  if(activateWorkspace(c.w,c.w.list().map(()=>crypto.randomUUID()),{retainCurrent:false,replaceAll:true,recoveredArtifacts:c.artifacts})){clearPortableSession('Portable session restored. Imported records require review; acceptance NOT RUN.');}
 });
-function hasScratch(a){return Boolean(a&&(a.twin?.dirty||a.measurementTools?.dirty||a.engineering?.safetyDirty||a.engineering?.editDirty||a.sourceDirty||a.sourceDocs?.some(d=>d.dirty)||a.notesDirty||a.triggerDirty||a.scenarioDirty||a.scenarioAssertionsDirty||a.scenarioProfilesDirty||a.evidenceReferencesDirty||a.captureDirty||a.calibrationDirty||a.draft?.dirty||a.draft?.formDirty));}
 /* Session state that workspace storage does not retain. The categories, wording and
    order come from the single declaration in lab/project.mjs; each flag below is a
    change the running application genuinely observes, never an assumed one.
@@ -550,7 +549,6 @@ function changeTwinLifecycle(scope,expected){
  mutate(()=>observed.enabled?project.remove(observed.host):project.restore(observed.host));
 }
 function selectedEcu(){return project.snapshot().ecus.find(e=>e.id===selected);}
-function describeEcuImpact(impact){return 'Newly unavailable services: '+(impact.services.join(', ')||'none')+'; newly unavailable signals: '+(impact.signals.join(', ')||'none')+'. Declared virtual dependencies only.';}
 let shareEngineeringSelection=()=>{};
 function pick(id,fromTwin=false){const ecu=project.snapshot().ecus.find(e=>e.id===id);if(!ecu)return;const active=document.activeElement,root=active?.closest('#componentList,#architectureGraph,#architectureComponents');if(!fromTwin)twin.focusHost(id);selected=id;const graphIndex=project.snapshot().ecus.findIndex(e=>e.id===id);if(graphIndex>=0)graphPage=Math.floor(graphIndex/32);renderProject();if(root){const replacement=[...root.querySelectorAll('[data-ecu-id]')].find(e=>e.dataset.ecuId===id);replacement?.focus();}shareEngineeringSelection(id);notify('Selected '+ecu.name+' · '+id+' · '+(ecu.enabled?'Enabled':'Disabled'));}
 let dependencyPage=0,dependencyScope=null,dependencyRows=[];
@@ -606,11 +604,6 @@ function renderProject(){assistant?.refreshScope();w2ux?.refresh();const p=proje
 // Component search covers the declared inspector property values (identity,
 // CPU, placement, enabled state and hosted service properties), not just the
 // component name/id (mission §38).
-function componentMatches(p,x,q){
- if(!q)return true;
- const services=p.services.filter(s=>s.ecu===x.id).map(s=>s.name+' '+s.version+' '+s.signal+' '+s.unit).join(' ');
- return (x.name+' '+x.id+' '+x.cpu+' '+x.xyz.join(' ')+' '+(x.enabled?'enabled':'disabled')+' '+services).toLowerCase().includes(q);
-}
 function componentButton(x){const b=button(x.name+' · '+(x.enabled?'Enabled':'Disabled'),()=>pick(x.id));b.dataset.ecuId=x.id;b.setAttribute('aria-pressed',String(x.id===selected));return b;}
 // D-20: the explorer used to call replaceChildren() with zero arguments when the search matched
 // nothing, which left #componentList completely blank with no explanation at all. The list now
@@ -673,7 +666,6 @@ $('tradeoffExport').onclick=()=>guard(()=>download('zarc-architecture-tradeoffs.
 $('linkForm').onsubmit=e=>{e.preventDefault();guard(()=>mutate(()=>editConnection(project,{action:'add',from:$('linkFrom').value,to:$('linkTo').value,kind:$('linkKind').value})));};
 let allocationSafetyReview=null;
 function currentAllocationPlan(){return planServiceAllocation(project.snapshot(),$('serviceChoice').value,$('hostChoice').value,{safetyReview:allocationSafetyReview});}
-function describeAllocation(plan){const s=plan.summary;return s.service+' : '+s.from+' → '+s.to+'. Declared CPU allocation '+s.allocatedCpu+' / '+s.declaredCpu+'; remaining '+s.remainingCpu+'. Dependencies: '+(s.dependencies.map(d=>d.from+' → '+d.to+' ('+d.path+')').join(', ')||'none')+'. Newly available: '+(s.newlyAvailable.join(', ')||'none')+'. '+s.classification+'.';}
 function renderAllocationPreview(){let message,valid=false;try{message=describeAllocation(currentAllocationPlan());valid=true;}catch(error){message=error.message;}const status=$('allocationPreview');if(status.textContent!==message)status.textContent=message;$('applyServiceAllocation').disabled=!valid;}
 for(const id of ['serviceChoice','hostChoice'])$(id).onchange=renderAllocationPreview;
 $('assignForm').onsubmit=e=>{e.preventDefault();guard(()=>{const plan=currentAllocationPlan();if(!confirm('Apply virtual service allocation? '+describeAllocation(plan)))return;mutate(()=>project.load(plan.candidate));});};
@@ -1661,7 +1653,6 @@ let sessionStateFrame=null;
 function refreshSessionState(){if(sessionStateFrame!==null)return;sessionStateFrame=requestAnimationFrame(()=>{sessionStateFrame=null;try{renderSessionStateWarning();}catch(error){$('sessionScopeWarning').textContent='Session state scope unavailable: '+error.message;}});}
 for(const eventType of ['input','change','click'])document.addEventListener(eventType,refreshSessionState);
 const nativeDock=globalThis.zarcNativeDock;let nativeDockTimer=null,dockBusy=false,dockPolling=false;
-const sameDock=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index;
 function dockQuiet(){return !capturing&&!video&&!assetBusy&&!hdriBusy&&!development.active()&&!engineering.active()&&!draft.busy()&&!['running','paused'].includes(engine.status);}
 function dockNoScratch(){const a=currentArtifacts();return !hasScratch(a)&&!a.sourceDocs.some(d=>d.text||d.name!=='main.c')&&!a.notes&&!a.recording&&!a.lastCapture&&!a.comparison&&!a.calibration&&!a.lastTrigger&&!a.diagnosticModel&&!a.additionalEcus.length&&!a.viewpoints.length;}
 async function requestDock(mode){

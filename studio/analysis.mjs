@@ -293,3 +293,19 @@ export function requirementEvidenceChain(rows,references,identity){
  });
  return Object.freeze({schema:'zarc-studio.requirement-evidence-chain/1',projectId:identity.projectId,projectSha256:identity.projectSha256,rows:Object.freeze(chain),counts:Object.freeze({requirements:chain.length,traceMissing:chain.filter(row=>row.status==='TRACE_MISSING').length,evidenceRecordMissing:chain.filter(row=>row.status==='EVIDENCE_RECORD_MISSING').length,recordedChain:chain.filter(row=>row.status==='RECORDED_CHAIN').length,identityBoundReferences:known.filter(reference=>reference.identityBound).length,foreignReferences:known.filter(reference=>!reference.identityBound).length}),execution:'NOT RUN',acceptance:'NOT RUN',classification:'DECLARED REGISTER AND RETAINED METADATA ONLY',limitations:'Join of caller-supplied trace rows and project-retained evidence metadata under one project identity. Recorded test paths are register declarations; no test execution, artifact byte verification, provenance authentication or acceptance is performed.'});
 }
+
+/* Composition-root seams (PRD-087). These five helpers were declared inside studio/app.mjs,
+   which has no exports and runs DOM and storage side effects at module scope, so nothing in it
+   is reachable from a Node test. They are the DOM-free, argument-only part of that logic: no
+   document access, no app state, no new string literals (the i18n-lint ratchet holds this file
+   at its measured ceiling, so prose-carrying helpers could not move here without raising it).
+   Behaviour is byte-identical to the app.mjs originals; tests/studio-app-seams.test.mjs pins it. */
+export function hasScratch(a){return Boolean(a&&(a.twin?.dirty||a.measurementTools?.dirty||a.engineering?.safetyDirty||a.engineering?.editDirty||a.sourceDirty||a.sourceDocs?.some(d=>d.dirty)||a.notesDirty||a.triggerDirty||a.scenarioDirty||a.scenarioAssertionsDirty||a.scenarioProfilesDirty||a.evidenceReferencesDirty||a.captureDirty||a.calibrationDirty||a.draft?.dirty||a.draft?.formDirty));}
+export function describeEcuImpact(impact){return 'Newly unavailable services: '+(impact.services.join(', ')||'none')+'; newly unavailable signals: '+(impact.signals.join(', ')||'none')+'. Declared virtual dependencies only.';}
+export function componentMatches(p,x,q){
+ if(!q)return true;
+ const services=p.services.filter(s=>s.ecu===x.id).map(s=>s.name+' '+s.version+' '+s.signal+' '+s.unit).join(' ');
+ return (x.name+' '+x.id+' '+x.cpu+' '+x.xyz.join(' ')+' '+(x.enabled?'enabled':'disabled')+' '+services).toLowerCase().includes(q);
+}
+export function describeAllocation(plan){const s=plan.summary;return s.service+' : '+s.from+' → '+s.to+'. Declared CPU allocation '+s.allocatedCpu+' / '+s.declaredCpu+'; remaining '+s.remainingCpu+'. Dependencies: '+(s.dependencies.map(d=>d.from+' → '+d.to+' ('+d.path+')').join(', ')||'none')+'. Newly available: '+(s.newlyAvailable.join(', ')||'none')+'. '+s.classification+'.';}
+export const sameDock=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index;
