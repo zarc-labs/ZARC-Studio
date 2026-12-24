@@ -27,11 +27,22 @@ npm start                 # loopback host for the browser workspace
 
 Open `http://127.0.0.1:8760/` for the workspace. The browser loads its 3D
 engine at runtime from `node_modules/babylonjs/babylon.js`, so the install
-step is required before `npm start`. The trusted local host additionally
-provides admitted runtime and native storage operations (the runtime engine
+step is required before `npm start`. `npm start` is the declared default
+(`package.json` → `productEntrypoint.default`) and it is the **unhardened**
+path: the Python handler sends the module graph with no Content-Encoding, no
+validator and no security headers. The trusted local host additionally
+provides admitted runtime and native storage operations, and it is the
+hardened serving path — measured 2026-12-24 over the admitted module graph:
+3,491,874 bytes identity against 840,097 brotli (75.9% less), a content-digest
+ETag that answers a reload with a bodyless 304, and a Content-Security-Policy
+on every response (the runtime engine
 is never vendored, and the dependency step above is
 `npm ci --ignore-scripts`):
-`npm run start:workspace`. Usage boundaries and server-safety qualifications
+`npm run start:workspace`. Promoting it to the documented default is a
+product-entrypoint change that `tools/dependency-change-gate.mjs` reserves to
+an OWNER approval record, and it needs operator arguments the plain quick start
+does not supply; no such record exists, so the numbers are stated here and the
+default is unchanged. Usage boundaries and server-safety qualifications
 are collected in [status and claims](docs/status-and-claims.md).
 
 ## Features
