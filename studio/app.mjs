@@ -139,7 +139,49 @@ function renderTabs(){const root=$('workspaceTabs'),focused=root.contains(docume
 function moveActiveTab(delta){const n=openPages.indexOf(page),target=n+delta;if(n<0||target<0||target>=openPages.length)return;[openPages[n],openPages[target]]=[openPages[target],openPages[n]];renderTabs();$('tab-'+page)?.focus();notify(t('a11yTabMoved',{position:i18n.number(target+1),count:i18n.number(openPages.length)}));}
 $('tabEarlier').onclick=()=>moveActiveTab(-1);$('tabLater').onclick=()=>moveActiveTab(1);
 $('tabClose').onclick=()=>{if(openPages.length<=1)return;const n=openPages.indexOf(page);openPages.splice(n,1);page=openPages[Math.min(n,openPages.length-1)];if(secondaryPage===page)secondaryPage=null;renderPages();$('tab-'+page)?.focus();notify(t('a11yTabClosed'));};
-function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+let requiresChipSeed=0;
+// PRD-268 (S2-018): a fresh load shows a wall of disabled controls (measurement 39 of 50,
+// verification 19 of 28) styled only by button:disabled{opacity:.55;cursor:not-allowed}, with no
+// reason attached anywhere. Controls that declare data-requires now carry their precondition as
+// title + aria-describedby, and one visible chip per control group names the prerequisite. The
+// wording states what is missing; nothing here enables a control whose precondition is unsatisfied.
+function explainDisabledControls(){
+ const groups=new Map();
+ for(const control of document.querySelectorAll('button[data-requires]')){
+  const requirement=control.getAttribute('data-requires').trim();
+  if(!requirement)continue;
+  const group=control.closest('.view-tools')||control.parentElement;
+  if(!group)continue;
+  if(!groups.has(group))groups.set(group,{requirements:new Set(),controls:new Map()});
+  const entry=groups.get(group);
+  entry.requirements.add(requirement);
+  entry.controls.set(control,requirement);
+ }
+ for(const [group,entry] of groups){
+  const gated=[...entry.controls.keys()].filter(control=>control.disabled);
+  const chip=group.querySelector(':scope > .requires-chip');
+  if(!gated.length){
+   chip?.remove();
+   for(const control of entry.controls.keys()){control.removeAttribute('title');control.removeAttribute('aria-describedby');}
+   continue;
+  }
+  if(chip)chip.textContent='Requires: '+[...entry.requirements].join(' · ');
+  else{
+   const created=text('small','Requires: '+[...entry.requirements].join(' · '));
+   created.className='requires-chip';created.lang='en';created.id='requires-'+(requiresChipSeed+=1);
+   group.prepend(created);
+  }
+  const chipId=(chip||group.querySelector(':scope > .requires-chip')).id;
+  for(const [control,requirement] of entry.controls){
+   if(!control.disabled){control.removeAttribute('title');control.removeAttribute('aria-describedby');continue;}
+   control.title='Requires: '+requirement;
+   const described=control.getAttribute('aria-describedby');
+   if(!described)control.setAttribute('aria-describedby',chipId);
+   else if(!described.split(' ').includes(chipId))control.setAttribute('aria-describedby',described+' '+chipId);
+  }
+ }
+}
+function renderPages(){const previousPanel=document.activeElement?.closest('[data-page]');if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;

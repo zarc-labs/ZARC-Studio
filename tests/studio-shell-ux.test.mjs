@@ -207,3 +207,54 @@ test('the topology status names the precondition and the real control that clear
  assert.match(status[1],/declared network|declared project network|declared design data/i,
   'the message must say what the rendered view would contain');
 });
+
+// PRD-268 (S2-018) first-run disabled controls. Measured on a fresh load: measurement 39 of 50
+// buttons disabled, verification 19 of 28, and `button:disabled{opacity:.55;cursor:not-allowed}` was
+// the only signal — no title, no description, no reason.
+const ENGINEERING=readFileSync(join(ROOT,'studio/engineering.mjs'),'utf8');
+const annot=tag=>{const start=tag.indexOf('<button id="');const end=tag.indexOf('>',start);return tag.slice(start,end);};
+test('gated controls state their precondition instead of only greying out',()=>{
+ const requires=[...HTML.matchAll(/<button id="([a-zA-Z]+)"[^>]*data-requires="([^"]+)"/g)];
+ assert.ok(requires.length>=6,'only '+requires.length+' controls declare a requirement');
+ for(const [tag,id,requirement] of requires){
+  assert.ok(requirement.trim().length>8,id+' declares an empty requirement: "'+requirement+'"');
+  assert.match(annot(tag),/\bdisabled\b/,id+' carries data-requires but is no longer disabled: the fix '
+   +'must explain a precondition, not enable a control whose backend is absent');
+ }
+ for(const id of ['measurementExport','replayPlay','measurementViewApply','scenarioProfileLoad','safetyExport','captureExport','inspectCapture'])
+  assert.ok(requires.some(([,found])=>found===id),'the audited dead button '+id+' is still unexplained');
+});
+
+test('the explainer wires title, aria-describedby and a visible chip, and cleans up when enabled',()=>{
+ assert.match(APP,/function explainDisabledControls\(\)\{/,'no explainer exists');
+ assert.match(APP,/control\.title='Requires: '\+requirement;/,'gated buttons carry no title');
+ assert.match(APP,/control\.setAttribute\('aria-describedby',chipId\)/,'gated buttons are not described');
+ assert.match(APP,/created\.className='requires-chip'/,'no visible chip is inserted');
+ assert.match(APP,/chip\?\.remove\(\);/,'the chip is never removed once the precondition is met');
+ assert.match(APP,/control\.removeAttribute\('title'\);control\.removeAttribute\('aria-describedby'\);continue;/,
+  'an enabled button keeps a stale "Requires:" description');
+ assert.match(APP,/explainDisabledControls\(\);/,'the explainer is never called');
+ assert.ok(APP.indexOf('explainDisabledControls();')>APP.indexOf('function explainDisabledControls()'),
+  'the call must sit after the definition in source order');
+ assert.match(CSS,/\.requires-chip\{[^}]*color:var\(--muted\)/,'the chip has no styling');
+});
+
+test('every stated requirement matches the expression that actually gates the control',()=>{
+ // "an imported recording catalogue" — measurementExport is only enabled on the catalogue import path.
+ assert.match(APP,/for\(const id of \['measurementExport','measurementJson','analysisExport','applyWindow','resetWindow','cursorA','cursorB'\]\)\$\(id\)\.disabled=true;/,
+  'the no-recording reset path changed; the stated catalogue precondition may no longer hold');
+ assert.match(APP,/for\(const id of \['measurementExport','measurementJson'\]\)\$\(id\)\.disabled=false;/,
+  'the catalogue import path no longer enables measurementExport');
+ // "retained replay samples for the selected signal" — the gate is a retained-point count.
+ assert.match(APP,/const count=seriesCache\?\.points\.length\?\?0;for\(const id of \['replayPlay'[^\]]*\]\)\$\(id\)\.disabled=!count;/,
+  'replayPlay is no longer gated on retained sample count');
+ // "a retained scenario profile for this configuration".
+ assert.match(APP,/\$\('scenarioProfileLoad'\)\.disabled=busy\|\|!entry\|\|entry\.profile\.configuration!==configuration;/,
+  'scenarioProfileLoad gating changed');
+ // "a completed capture".
+ assert.match(APP,/\$\('captureExport'\)\.disabled=!lastCapture&&!capturing;\$\('inspectCapture'\)\.disabled=!lastCapture&&!capturing;/,
+  'the capture buttons are no longer gated on a capture existing');
+ // "loaded safety records" — engineering.mjs gates on the loaded safety set.
+ assert.match(ENGINEERING,/for\(const id of \['safetyExport','safetyReport','safetyApply','safetyExample'\]\)\$\(id\)\.disabled=!safety/,
+  'safetyExport gating changed; "loaded safety records" would be a fabricated precondition');
+});

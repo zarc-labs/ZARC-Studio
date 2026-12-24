@@ -233,3 +233,9 @@ nav button,#componentList button{padding:0.5em 0.6em}
    and still asserts no acceptance claim; it now sits in the topbar, which is present on every
    workspace and above the fold, while #notice starts empty and carries only operation results. */
 .maturity-badge{align-self:center;font-size:.72rem;letter-spacing:.04em;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+/* PRD-268 (S2-018) a disabled control explained itself to nobody: button:disabled only lowered
+   opacity to .55 and set cursor:not-allowed. .requires-chip is the visible one-line statement of the
+   precondition, inserted once per .view-tools group by explainDisabledControls() in studio/app.mjs;
+   the same text is carried as title and aria-describedby on each gated button. It is written in the
+   muted colour deliberately: it describes absent state, not an available action. */
+.requires-chip{display:block;width:max-content;max-width:100%;font-size:.72rem;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 9px;margin:0 8px 6px 0;background:var(--bg)}
