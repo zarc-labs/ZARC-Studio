@@ -124,3 +124,41 @@ test('communication channel inventory does not merge independent clock domains',
 test('declared twin overlay uses configured allocation and actual service availability',()=>{const p={ecus:[{id:'a',name:'A',cpu:100,enabled:true}],services:[{id:'s',ecu:'a',cpu:30}],links:[]};const r=overlayRows(p,{s:false})[0];assert.equal(r.allocated,30);assert.equal(r.available,0);assert.equal(r.unavailable,1);assert.equal(r.powerLinks,0);});
 
 test('all role presets satisfy the actual Studio layout validator',()=>{for(const id of workspacePresetIds)assert.deepEqual(validateLayout(workspacePreset(id)),workspacePreset(id));});
+
+// PRD-271 (fix lane zarcstudio.ui-p2, 2026-12-24): heading order. Measured on the live Vehicle
+// workspace the audit found the sequence H2 "Vehicle explorer", H3, H3, H1 "Vehicle Studio" — the
+// only H1 on the page arrived after several lower-level headings because the rails are earlier
+// siblings of <main> in the source. .shell is a grid with named areas
+// (grid-template-areas:'nav explorer left workbench right inspector'), so source order is free:
+// <main> is now the first landmark child and the rails follow it. This asserts the committed
+// document order, which is what assistive technology walks; it renders nothing.
+test('the shell puts main before the rails and gives every landmark region its own heading',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const shell=html.slice(html.indexOf('<div class="shell">'),html.indexOf('<script type="module"'));
+ const order=['<nav id="nav"','<main id="workbench"','<aside class="explorer"','<aside id="inspector"']
+  .map(marker=>[marker,shell.indexOf(marker)]);
+ for(const [marker,index] of order)assert.ok(index>=0,'missing shell landmark: '+marker);
+ const at=index=>order.findIndex(([,i])=>i===index);
+ assert.ok(at(html.indexOf('<main id="workbench"'))<at(shell.indexOf('<aside class="explorer"')),
+  '<main> must precede the explorer rail in source order, otherwise the rails'+"'"+'s headings outrank the page H1');
+ assert.ok(shell.indexOf('<aside class="explorer"')<shell.indexOf('<aside id="inspector"'),
+  'the inspector must stay after the explorer so the two complementary regions keep one order');
+ // acceptance: no heading below H1 appears before the first H1, at any level
+ const firstH1=shell.indexOf('<h1');
+ assert.ok(firstH1>=0,'the workbench needs a page heading');
+ for(const m of shell.matchAll(/<h([2-6])\b/g))
+  assert.ok(m.index>firstH1,'H'+m[1]+' at '+m.index+' precedes the first H1 at '+firstH1);
+ // no level skip anywhere in the workbench: an H1 may not be followed by an H3
+ const main=shell.slice(shell.indexOf('<main id="workbench"'),shell.indexOf('</main>'));
+ const levels=[...main.matchAll(/<h([1-6])\b/g)].map(m=>Number(m[1]));
+ for(let i=1;i<levels.length;i+=1)
+  assert.ok(levels[i]<=levels[i-1]+1,
+   'heading level skip '+levels[i-1]+'->'+levels[i]+' before offset '+main.length+' in <main>');
+ // each rail landmark is named by the heading it starts with
+ for(const [landmark,heading] of [['<aside class="explorer" id="explorer" aria-labelledby="explorerHeading">','<h2 id="explorerHeading"'],['<aside id="inspector" class="inspector" aria-labelledby="inspectorHeading">','<h2 id="inspectorHeading"']]){
+  assert.ok(shell.includes(landmark),landmark+' must name its region from its own heading');
+  const start=shell.indexOf(landmark);
+  assert.ok(shell.indexOf(heading,start)>start&&shell.indexOf(heading,start)<start+200,
+   'the region heading must be the first element of its landmark');
+ }
+});
