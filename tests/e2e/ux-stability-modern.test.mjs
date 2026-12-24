@@ -475,3 +475,40 @@ test('a pressed toggle and the current-page marker are distinct visual states',(
  assert.deepEqual(order,['quickStart','commands','|','toggleExplorer','toggleInspector','focus','presentation','|','settings'],
   'the panel/view toggles sit between separators, away from Quick start / Search and Settings');
 });
+
+// PRD-360. studio/style.css carried the reduced-motion contract three times with two contradictory
+// mechanisms: `animation:none` in the base rules, `animation-duration:.01ms` in the WP06 continuation,
+// and a cockpit-scoped restatement — each duplicated for :root[data-motion=reduced]. A 0.01ms transition
+// still fires transitionend and `none` does not, so the behaviour an operator got depended on cascade
+// order rather than on intent. There is now one media block and one app-set counterpart.
+test('reduced motion is decided once and both mechanisms declare the same values',()=>{
+ const css=read('studio/style.css');
+ assert.equal((css.match(/prefers-reduced-motion:reduce\)/g)??[]).length,1,
+  'exactly one reduced-motion media query may decide the behaviour');
+ assert.equal((css.match(/0\.01ms/g)??[]).length,0,
+  'a 0.01ms duration is not "no motion"; it still fires transitionend/animationend');
+ const media=/@media\(prefers-reduced-motion:reduce\)\{([^{}]+\{[^{}]+\})\}/.exec(css);
+ assert.ok(media,'the single media block must pair a selector list with one declaration block');
+ const mediaSelector=/^([^{}]+)\{/.exec(media[1])[1];
+ const mediaDecls=/\{([^{}]+)\}$/.exec(media[1])[1];
+ assert.equal(mediaSelector,'*,*::before,*::after',
+  'the block must cover elements and their pseudo-elements, not a hand-picked subset');
+ for(const decl of ['scroll-behavior:auto!important','animation:none!important','transition:none!important'])
+  assert.ok(mediaDecls.includes(decl),'the single block must carry '+decl);
+ const appSet=/:root\[data-motion=reduced\] \*,:root\[data-motion=reduced\] \*::before,:root\[data-motion=reduced\] \*::after\{([^{}]*)\}/.exec(css);
+ assert.ok(appSet,'the app-set rule must cover the same elements and pseudo-elements');
+ assert.equal(appSet[1],mediaDecls,'the app-set mechanism must declare identical values, not a competing duration');
+ assert.ok(!/\.menubar \*,\.cockpit-dropdown \*/.test(css),
+  'the cockpit-scoped restatement is subsumed by the single global block and must not return');
+ // Why two mechanisms remain: the media query follows the operating-system preference, while
+ // :root[data-motion=reduced] is this application's own Reduce motion checkbox, which the media query
+ // cannot observe. The split is deliberate; the contradiction was the differing declarations.
+ const app=read('studio/app.mjs');
+ assert.ok(app.includes("document.documentElement.dataset.motion=$('motion').checked?'reduced':'system'"),
+  'the in-app preference still drives the attribute mechanism');
+ assert.match(css,/:root\[data-motion=reduced\] \.busy-indicator::before\{animation:none\}/,
+  'the spinner rule pinned by tests/w4-loading-states.test.mjs stays a strict subset of the unified block');
+ // No downstream stylesheet may reintroduce a competing duration over the unified block.
+ assert.doesNotMatch(read('studio/nested-docking.css'),/prefers-reduced-motion/,
+  'nested-docking.css must not restate the reduced-motion contract');
+});
