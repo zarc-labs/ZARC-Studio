@@ -115,8 +115,25 @@ export function mountTwin({root,inspector,pick,download,guard,projectIdentity,vi
   const related=active.relationships(id);
   const heading=el('h3',current.name+' · '+current.kind);heading.tabIndex=-1;heading.dataset.twinFocus='heading';
   const add=el('input');add.type='checkbox';add.dataset.twinFocus='compare-checkbox';add.checked=selection.has(id);add.onchange=()=>{if(add.checked){if(selection.size>=20){add.checked=false;status.textContent='Comparison limit reached: remove a selection before adding another.';return;}selection.add(id);}else selection.delete(id);render();};
-  const item=el('pre',JSON.stringify({id:current.id,classification:active===ref?current.classification:'user-supplied (asserted '+current.classification+')',source:current.source,properties:current.properties,links:current.links,linkState:'References only; not resolved or accepted'},null,2));item.tabIndex=0;item.setAttribute('role','region');item.setAttribute('aria-label','Selected component properties');item.dataset.twinFocus='component-properties';
-  details.replaceChildren(heading,item,label('Include in comparison (max 20)',add),el('h4','Relationships ('+related.length+')'));
+  const rawRecord={id:current.id,classification:active===ref?current.classification:'user-supplied (asserted '+current.classification+')',source:current.source,properties:current.properties,links:current.links,linkState:'References only; not resolved or accepted'};
+  // PRD-276: this <pre> was the whole primary content for a selected component, so the inspector
+  // led with internal keys (projectEcuId, declaredCpu, linkState) and hyphenated state tokens.
+  // Labelled fields lead now; the byte-identical record stays behind an explicit disclosure.
+  // Field names are English on purpose: this panel declares root.lang='en'/inspector.lang='en'.
+  const declared=rawRecord.properties??{};
+  const fields=el('dl');fields.dataset.twinFocus='component-properties';
+  const field=(name,value)=>{fields.append(el('dt',name),el('dd',String(value)));};
+  field('Identifier',rawRecord.id);
+  field('Configuration state',String(rawRecord.classification).replaceAll('-',' '));
+  field('Source',rawRecord.source);
+  field('Enabled',Object.hasOwn(declared,'enabled')?(declared.enabled?'Declared enabled':'Declared disabled'):'Undeclared');
+  field('Declared CPU budget',Object.hasOwn(declared,'declaredCpu')?declared.declaredCpu:'Undeclared');
+  field('Source component id',Object.hasOwn(declared,'projectEcuId')?declared.projectEcuId:'Undeclared');
+  field('Referenced links',rawRecord.links.length);
+  field('Link status',rawRecord.linkState);
+  const item=el('pre',JSON.stringify(rawRecord,null,2));item.tabIndex=0;item.setAttribute('role','region');item.setAttribute('aria-label','Selected component properties raw record');item.dataset.twinFocus='raw-component-properties';
+  const rawToggle=el('details');rawToggle.append(el('summary','Show raw record'),item);
+  details.replaceChildren(heading,fields,rawToggle,label('Include in comparison (max 20)',add),el('h4','Relationships ('+related.length+')'));
   const associated=registry.lookup(active,id);
   details.append(el('h4','Durable asset identity'),el('p',associated?'Operator-associated asset '+associated.assetId+' · '+associated.basis:'No explicit registry association for this revision and component.'));
   if(associated){details.append(btn('Inspect asset aliases',()=>{comparison.textContent=JSON.stringify(registry.aliases(associated.assetId),null,2);comparison.focus();}));}

@@ -128,3 +128,50 @@ test('large immutable hierarchy search and sibling windows preserve order and is
  assert.equal(t.search('not found').total,0);assert.equal(t.search(q).total,matches.length);
  assert.throws(()=>t.childrenPage('ecu:a',-1));assert.throws(()=>t.childrenPage('ecu:a',0,501));assert.throws(()=>t.childrenPage('missing'));
 });
+
+// PRD-276 (fix lane zarcstudio.ui-p2, 2026-12-24): the inspector led with a raw JSON dump.
+// For the default ECU selection the only content was {"id":"ecu:ecu-0","classification":
+// "declared-configuration",...,"properties":{"projectEcuId":...,"declaredCpu":20},"linkState":
+// "References only; not resolved or accepted"} — internal keys and hyphenated state tokens with no
+// field names. Labelled fields lead now and the byte-identical record sits behind a collapsed
+// <details>. Executed headlessly against the module with the same minimal DOM stub the existing
+// mount test uses: this proves the constructed node tree, not its rendered appearance (no browser).
+test('the selected-component inspector shows labelled fields with the raw record collapsed',()=>{
+ class Element{constructor(tag){this.tagName=tag;this.children=[];this.textContent='';this.value='';this.attrs={};this.dataset={};}append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}setAttribute(k,v){this.attrs[k]=v;}contains(n){return n===this||this.children.some(c=>c.contains?.(n));}querySelectorAll(){return this.children.flatMap(c=>[c,...(c.querySelectorAll?.()??[])]);}focus(){}}
+ const saved=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
+ try{
+  const root=new Element('div'),inspector=new Element('div');
+  const twin=mountTwin({root,inspector,pick:()=>{},download:()=>{},guard:f=>f(),projectIdentity:()=>'p1',visualize:()=>{},openVehicle:()=>{},openTrace:()=>{}});
+  twin.refresh(fixture(),'p1',1,'a');
+  const walk=e=>[e,...e.children.flatMap(walk)];
+  const nodes=walk(inspector);
+  const list=nodes.find(e=>e.tagName==='dl');
+  assert.ok(list,'the inspector must lead with a labelled field list');
+  const labels=list.children.filter(e=>e.tagName==='dt').map(e=>e.textContent);
+  const values=list.children.filter(e=>e.tagName==='dd').map(e=>e.textContent);
+  for(const required of ['Identifier','Configuration state','Declared CPU budget','Source component id','Link status'])
+   assert.ok(labels.includes(required),'missing field name '+required+'; got '+labels.join(', '));
+  const field=name=>values[labels.indexOf(name)];
+  assert.equal(field('Identifier'),'ecu:a');
+  assert.equal(field('Configuration state'),'declared configuration','state tokens must read as words, not hyphenated keys');
+  assert.equal(field('Declared CPU budget'),'20');
+  assert.equal(field('Link status'),'References only; not resolved or accepted');
+  // no raw internal key may survive as a visible field name
+  for(const raw of ['projectEcuId','declaredCpu','linkState','classification'])
+   assert.ok(!labels.includes(raw),'internal key '+raw+' must not be a field label');
+  const pre=nodes.find(e=>e.tagName==='pre'&&String(e.textContent).includes('"linkState"'));
+  assert.ok(pre,'the complete record must stay available');
+  const record=JSON.parse(pre.textContent);
+  assert.deepEqual(Object.keys(record),['id','classification','source','properties','links','linkState'],
+   'the raw record must keep every audited field so nothing is hidden by the labelling');
+  assert.equal(record.properties.declaredCpu,20);
+  const details=nodes.find(e=>e.tagName==='details'&&e.children.includes(pre));
+  assert.ok(details,'the raw record must sit inside an explicit disclosure');
+  assert.ok(details.children.includes(pre),'the disclosure must contain the raw <pre>');
+  assert.equal(details.children[0].tagName,'summary');
+  assert.equal(details.children[0].textContent,'Show raw record');
+  assert.notEqual(details.open,true,'the raw record must be collapsed by default');
+  assert.ok(!('open'in details.attrs),'the disclosure must not set an open attribute');
+  assert.ok(nodes.indexOf(list)<nodes.indexOf(details),'labelled fields must precede the raw disclosure');
+ }finally{if(saved===undefined)delete globalThis.document;else globalThis.document=saved;}
+});
