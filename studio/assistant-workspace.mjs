@@ -76,7 +76,16 @@ export function mountAssistant(root,{scope,getContext,notes,source,configuration
  const clearDocs=action(t('assistantClearDocs'),()=>{corpus.clear();controller.cancel();clear();updateCorpus();});
  const docs=node('fieldset');docs.append(node('legend',t('assistantDocsLegend')),label(t('assistantDocsSelect'),file),loadDocs,clearDocs,corpusList);
  const auditExport=action(t('assistantExportAudit'),()=>{const blob=new Blob([JSON.stringify({classification:'assistant audit, not verification evidence',events:controller.state().audit,...(hostUsage?{hostEvents:hostUsage.audit,reportedUsage:hostUsage.reportedUsage,transportObservations:hostUsage.transportObservations}: {})},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='zarc-assistant-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
- const connection=node('fieldset'),tokenHelp=node('p',t('assistantTokenHelp'));tokenHelp.id='assistant-token-help';connection.append(node('legend',t('assistantConnectionLegend')),label(t('assistantTokenLabel'),tokenInput),tokenHelp,connect,disconnect,hostStatus);const questionHelp=node('p',t('assistantQuestionHelp'));questionHelp.id='assistant-question-help';
+ /* S2-040: the operator token entry sits behind an explicit opt-in disclosure that starts closed,
+    so a visitor who never connects an operator model does not meet a credential field in the
+    middle of the engineering controls. The field itself already met the rest of the acceptance at
+    this base: type=password, autocomplete=off, maxlength/pattern for the 64 hex characters, a
+    memory-only label, the value wiped as soon as it is read, and prepare() refusing any preview
+    whose JSON contains the token. Only the placement was open, and the summary reuses the existing
+    catalog key instead of adding English-only copy. */
+ const connection=node('details'),tokenHelp=node('p',t('assistantTokenHelp'));tokenHelp.id='assistant-token-help';
+ connection.className='assistant-connection';
+ connection.append(node('summary',t('assistantConnectionLegend')),label(t('assistantTokenLabel'),tokenInput),tokenHelp,connect,disconnect,hostStatus);const questionHelp=node('p',t('assistantQuestionHelp'));questionHelp.id='assistant-question-help';
  root.append(node('p',t('assistantIntro')),connection,config,docs,selection,label(t('assistantTaskLabel'),task),label(t('assistantQuestionLabel'),question),questionHelp,status,error,usage,prepare,node('h2',t('assistantPreviewHeading')),preview,send,cancel,node('h2',t('assistantResponseHeading')),answer,proposal,apply,applySource,applyConfig,applyCandidate,rollback,rollbackConfig,node('h2',t('assistantAuditHeading')),auditExport,audit);
  for(const field of [tokenInput,question,limit])field.addEventListener('input',()=>{field.setCustomValidity('');field.removeAttribute('aria-invalid');error.textContent='';});
  for(const input of [task,question,...choices])input.addEventListener('input',()=>{if(pendingPreview||controller.state().busy||output){epoch++;controller.cancel();clear();status.textContent=t('assistantSelectionChanged');refresh();}});
