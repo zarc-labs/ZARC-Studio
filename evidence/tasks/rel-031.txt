@@ -62,3 +62,26 @@ the workflow cloned v1.0.0, asserted it resolves to the revision it built from, 
 distribution from that clone and compared the digests byte-for-byte; it passed. Signing remains
 NOT RUN and no key is enrolled; product acceptance remains NOT RUN; no reviewer, approver or
 review date is recorded; the tag is never moved.
+Dated addendum - 2026-12-24, correction of the cited consolidated basis (DELEGATED_AGENT_PUBLICATION_2026-12-24)
+Nothing above is rewritten; the 2026-12-18 record stays exactly as written, including the phrase
+"29 jobs, 0 non-green". That phrase is now measured false as a basis statement. Re-measured:
+`gh run view 50373533717 -R zarc-labs/ZARC-Studio --json jobs` returns 29 jobs whose conclusions group
+to {"success":27,"skipped":2}, and the two skipped jobs are `release-distribution / build` and
+`public-information-site / publish`, each with zero steps. A skipped check renders as non-green on the
+Actions UI, and the pilot's own summary prints "STRUCTURAL_PASS; distribution build NOT_RUN
+(execute:false)" for precisely that state, so "0 non-green" described a run in which the
+release-distribution leg never ran. The accurate restatement of the basis row is: 29 jobs: 27 success,
+2 skipped (release-distribution, public-information-site publish). The assets were built and reproduced
+by the separate dispatch run 50375187471 - "Release distribution build and reproduction",
+workflow_dispatch at ref v1.0.0, execute=true, tag=v1.0.0, conclusion success, 1 job, success - which
+the row directly below it in the published body already names; any distribution-build claim must cite
+that run, not the push run. Measured again at 0ae7930308a437a42ac9bb1716f83c4b0bed94cb: completed push
+run 51619342917 reports 30 jobs, 28 success, 2 skipped, the same two legs, confirming the skip is the
+design of the pilot's execute:false call rather than a one-off. Also re-measured today, the API returns
+prerelease=false and draft=false for release id 488400521; the read above recorded prerelease=true, and
+docs/repository-audit.md section 12 already documents that disagreement - this addendum states the
+current read without rewriting the earlier one. The published release body and the tag message still
+carry the uncorrected basis row; both are remote published objects, so correcting them is an owner
+action that no agent performs here: nothing was pushed, tagged, published or edited. Signing remains
+NOT RUN, product acceptance remains NOT RUN, and no reviewer, approver or review date is recorded here;
+none was supplied.
