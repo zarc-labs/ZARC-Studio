@@ -142,3 +142,41 @@ test('the workspace rail reflows with the text scale instead of only growing tal
  assert.ok(capped,'no nav button rule caps item height in text units; '
   +'200% scale multiplied pixel padding instead of reflowing (measured rail height 2514px)');
 });
+
+// PRD-356 (S2-023) palette tab order and PRD-366 (S2-039) result separators. The audit measured the
+// sequential order from the focused search field as filter -> 20 result buttons -> Close -> query,
+// and the first "ecu" hit as one concatenated run "zonal controller 1ECU · ecu-0".
+const HTML=readFileSync(join(ROOT,'index.html'),'utf8');
+const APP=readFileSync(join(ROOT,'studio/app.mjs'),'utf8');
+const dialogStart=HTML.indexOf('<dialog id="commandDialog"');
+const DIALOG=HTML.slice(dialogStart,HTML.indexOf('</dialog>',dialogStart));
+const at=id=>DIALOG.indexOf('id="'+id+'"');
+
+test('the palette dialog orders query, filter, results and Close last',()=>{
+ for(const id of ['commandQuery','commandFilter','commandCount','commandList','commandClose'])
+  assert.ok(at(id)>=0,'the palette markup no longer contains #'+id);
+ assert.ok(at('commandQuery')<at('commandFilter'),'the search field must precede the filter');
+ assert.ok(at('commandFilter')<at('commandList'),'the results must follow their controls');
+ assert.ok(at('commandList')<at('commandClose'),'Close must stay after the result list');
+ assert.match(DIALOG,/<div id="commandList"[^>]*role="listbox"/,'the result list is not a listbox');
+ assert.match(DIALOG,/<div id="commandList"[^>]*tabindex="0"/,'the result list is not a tab stop of its own');
+ assert.ok(!/<(?:button|input|select)[^>]*autofocus/.test(DIALOG),'an autofocus in the dialog changes the entry point');
+});
+
+test('the result list exposes one roving tab stop, not one per row',()=>{
+ assert.match(APP,/for\(const \[index,option\] of paletteOptions\.entries\(\)\)option\.tabIndex=index===0\?0:-1;/,
+  'the palette no longer pins exactly one option into the sequential tab order');
+ assert.match(APP,/\$\('commandList'\)\.addEventListener\('focusin'/,
+  'roving tabindex needs a focusin handler, otherwise every row stays tabbable after the first render');
+ assert.match(APP,/b\.setAttribute\('role','option'\)/,'result rows are not options');
+});
+
+test('each palette row separates its title from its kind and groups by kind',()=>{
+ assert.match(APP,/text\('small','· '\+e\.detail\.slice\(0,180\)\)/,
+  'the kind is concatenated onto the title again, reproducing "zonal controller 1ECU · ecu-0"');
+ assert.match(APP,/heading\.className='command-group'/,'results are no longer grouped by kind');
+ assert.match(APP,/groupLabels=\{workspace:'workspace',command:'command',ecu:'ecuNameId'/,
+  'group headings stopped reusing the existing filter labels');
+ assert.match(CSS,/#commandList \.command-group\{[^}]*grid-column:1\/-1/,'the group heading has no full-width row');
+ assert.match(DIALOG,/id="commandHint"/,'the palette lost its keyboard hint row');
+});

@@ -218,3 +218,13 @@ nav button,#componentList button{padding:0.5em 0.6em}
    1024px capture). position:relative keeps it anchored to its own button; z-index is below the
    context menu (60) and the dialogs it must never cover. */
 .cockpit-badge{position:relative;z-index:2}
+/* PRD-366 (S2-039) palette result rows. Results concatenate workspace commands, ECUs, services,
+   source documents, signals and requirement IDs into one grid with no separators and no grouping.
+   The list now renders one non-focusable heading per kind (styled, aria-hidden because every option
+   already carries its kind in its own name) and the kind column is separated from the title.
+   #commandHint is the keyboard affordance row; it is symbol-only (<kbd> arrows, Enter, Esc) so it
+   adds no untranslated prose to a page whose visible strings are already tracked by PRD-265. */
+#commandList .command-group{grid-column:1/-1;font-size:.7rem;letter-spacing:.12em;color:var(--muted);font-weight:650;margin-top:6px}
+#commandList button[role=option][aria-selected=true]{border-color:var(--accent)}
+#commandHint{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px}
+#commandHint kbd{font:inherit;font-family:ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:1px 5px;background:var(--bg);color:var(--muted)}

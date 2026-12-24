@@ -182,18 +182,37 @@ function commands(){const p=project.snapshot(),q=$('commandQuery').value,filter=
  ...(recording?.catalog??[]).map(d=>({label:d.localId,detail:'Recorded signal · '+d.sourceId+' · '+d.clockDomain+' · '+d.unit,group:'signal',run:()=>{navigate('measurement');$('recordedSignal').value=signalKey(d);drawRecorded()}})),
  ...(trace?.rows??[]).map(row=>({label:row.id,detail:'Controlled requirement · '+row.statement,group:'requirement',run:()=>{navigate('requirements');$('traceFilter').value=row.id;renderTrace()}}))];
  const scoped=filter==='all'?(q.trim()?entries:entries.filter(e=>e.group==='workspace'||e.group==='command')):entries.filter(e=>e.group===filter);
- const matches=rankSearch(scoped,q,60);$('commandList').replaceChildren(...matches.map(e=>{const b=button('',()=>{if(projectId!==owner||generation!==revision){commands();$('commandQuery').focus();throw Error(t('documentChanged'));}$('commandDialog').close();e.run()});b.dataset.commandGroup=e.group;b.append(text('strong',e.label),text('small',e.detail.slice(0,180)));return b;}));$('commandCount').textContent=i18n.plural('results',matches.length);if(!matches.length)$('commandList').append(text('p',t('noResults')));}
+ const matches=rankSearch(scoped,q,60),groupLabels={workspace:'workspace',command:'command',ecu:'ecuNameId',service:'service',source:'sourceDocumentName',signal:'signal',requirement:'requirement'},paletteNodes=[];let paletteGroup=null;
+ for(const e of matches){
+  if(e.group!==paletteGroup){paletteGroup=e.group;const heading=text('span',groupLabels[e.group]?t(groupLabels[e.group]):e.group);heading.className='command-group';heading.setAttribute('role','presentation');heading.setAttribute('aria-hidden','true');paletteNodes.push(heading);}
+  const b=button('',()=>{if(projectId!==owner||generation!==revision){commands();$('commandQuery').focus();throw Error(t('documentChanged'));}$('commandDialog').close();e.run()});
+  // A bare <strong>+<small> pair concatenates without a separator, which is what made the first
+  // "ecu" hit read "zonal controller 1ECU · ecu-0" as one run. The kind now leads with a visible
+  // separator; the group heading stays aria-hidden because every option already names its kind.
+  b.dataset.commandGroup=e.group;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.append(text('strong',e.label),text('small','· '+e.detail.slice(0,180)));paletteNodes.push(b);
+ }
+ const paletteOptions=paletteNodes.filter(node=>node.tagName==='BUTTON');
+ // One tab stop for the whole result list (roving tabindex): tabbing past the filter enters the list
+ // once instead of walking every row before it reaches the Close button behind them.
+ for(const [index,option] of paletteOptions.entries())option.tabIndex=index===0?0:-1;
+ $('commandList').replaceChildren(...(paletteOptions.length?paletteNodes:[text('p',t('noResults'))]));
+ if(!paletteOptions.length)$('commandList').firstElementChild?.setAttribute('role','presentation');
+ $('commandCount').textContent=i18n.plural('results',matches.length);}
 $('commands').onclick=()=>{$('commandQuery').value='';$('commandFilter').value='all';commands();$('commandDialog').showModal();$('commandQuery').focus();};
 $('commandFilter').onchange=commands;$('commandQuery').oninput=commands;$('commandQuery').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();$('commandList').querySelector('button')?.focus();}else if(e.key==='Enter'){e.preventDefault();$('commandList').querySelector('button')?.click();}};$('commandClose').onclick=()=>$('commandDialog').close();
 $('commandList').addEventListener('keydown',event=>{
- if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing||!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+ if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing||!['ArrowDown','ArrowUp','Home','End','Enter'].includes(event.key))return;
  const buttons=[...$('commandList').querySelectorAll('button')],index=buttons.indexOf(document.activeElement);
- if(index<0)return;
+ // Focus can now rest on the list container itself, which is the single tab stop for the results.
+ if(index<0){if(!buttons.length)return;event.preventDefault();if(event.key==='Enter'){buttons[0].click();return;}(event.key==='ArrowUp'?buttons[buttons.length-1]:buttons[0]).focus();return;}
  event.preventDefault();
  if(event.key==='ArrowUp'&&index===0){$('commandQuery').focus();return;}
+ if(event.key==='Enter'){buttons[index].click();return;}
  const target=event.key==='Home'?0:event.key==='End'?buttons.length-1:event.key==='ArrowUp'?index-1:Math.min(buttons.length-1,index+1);
  buttons[target]?.focus();
 });
+// Roving tabindex: exactly one option stays in the sequential tab order, and it is the one focused.
+$('commandList').addEventListener('focusin',event=>{if(event.target?.tagName!=='BUTTON')return;for(const option of $('commandList').querySelectorAll('button')){option.tabIndex=option===event.target?0:-1;option.setAttribute('aria-selected',String(option===event.target));}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.altKey&&!e.shiftKey&&!e.isComposing&&!document.querySelector('dialog[open]')){e.preventDefault();$('commands').click();}});
 $('focus').onclick=()=>{if(presentationSnapshot)leavePresentation();const v=document.body.classList.toggle('focus');$('focus').setAttribute('aria-pressed',String(v));globalThis.dispatchEvent(new Event('resize'));};
 function leavePresentation(){
