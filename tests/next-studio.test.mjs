@@ -17,6 +17,52 @@ test('new shell has unique controls, required perspectives and no embedded legac
  for(const file of [...modules,'studio/style.css'])assert.ok(existsSync(new URL('../'+file,import.meta.url)));
  for(const file of modules)assert.doesNotMatch(read(file),/from ['"][^'"]*(?:legacy\/|lab\/app\.mjs|lab\/workspace\.mjs|src\/app\.mjs)/);
 });
+// S2-001 / S2-003 (PRD-091, PRD-093): the workspace-rail button rules must not leak into the
+// horizontal #menubar, and rail labels must not be broken inside a word. Cascade position decides
+// the effective value, so this gate parses studio/style.css rule-by-rule instead of grepping.
+// Stated limits: this reads committed CSS bytes only. It renders no page, measures no computed
+// style and is not a visual approval; product acceptance NOT RUN.
+test('the workspace rail button rules stay scoped away from the menu bar', () => {
+ const css = read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+ const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
+ const selectorParts = sel => sel.split(',').map(s => s.trim());
+ const isBareNavLink = part => /(^|[\s>+~])nav button(?![-\w])/.test(part)
+  && !/#nav\b/.test(part) && !/\.shell>nav\b/.test(part);
+ // Every <nav> in index.html is either #nav (the rail) or #menubar (index.html:5), so an unscoped
+ // `nav button` rule also sizes the five .cockpit-menu-button entries. None may set a percentage
+ // width: that is what turned the menu bar into five full-width stacked rows.
+ for (const [sel, body] of rules) {
+  for (const part of selectorParts(sel)) {
+   if (isBareNavLink(part)) {
+    assert.ok(!/(?<![-\w])width\s*:\s*[^;]*\d+%/.test(body),
+     'unscoped "nav button" rule sets a percentage width and leaks into #menubar: ' + part + ' { ' + body.slice(0, 90) + ' }');
+   }
+  }
+ }
+ const declarations = selector => rules.flatMap(([sel, body], index) => selectorParts(sel).join(',') === selector
+  ? [...body.matchAll(/([a-z-]+)\s*:\s*([^;}]+)/g)].map(m => [index, m[1], m[2].trim()]) : []);
+ const railWidth = declarations('#nav button,#componentList button').filter(([, k]) => k === 'width').pop();
+ assert.ok(railWidth && railWidth[2] === '100%',
+  'the rail sizing rule must be scoped to #nav button,#componentList button, got ' + railWidth);
+ assert.ok(rules.some(([sel, body]) => selectorParts(sel).includes('.menubar') && /display\s*:\s*flex/.test(body)),
+  '.menubar must remain a flex row');
+ // The rail column of every .shell grid declaration must fit the longest one-word label
+ // (Architecture / Requirements / Verification). Measured at 126px the label broke mid-word.
+ const railColumns = rules.flatMap(([, body]) => [...body.matchAll(/grid-template-columns\s*:\s*([^;}]+)/g)])
+  .map(m => /^\s*(\d+)px\b/.exec(m[1]))
+  .filter(Boolean).map(m => Number(m[1]));
+ assert.ok(railColumns.length >= 5, 'the shell grid declarations must carry a nav rail column');
+ assert.ok(Math.min(...railColumns) >= 150,
+  'nav rail column is ' + Math.min(...railColumns) + 'px; below 150px workspace labels break mid-word');
+ // Later rule wins at equal specificity, so take the overflow-wrap of the last matching declaration.
+ const matches = declarations('#nav button').concat(declarations('#nav button,#componentList button'))
+  .filter(([, k]) => k === 'overflow-wrap').sort((a, b) => a[0] - b[0]);
+ const winningWrap = matches.pop();
+ assert.ok(winningWrap && /break-word|normal/.test(winningWrap[2]),
+  'the last #nav button overflow-wrap must not be "anywhere", got ' + winningWrap);
+ assert.ok(rules.some(([sel, body]) => /(^|,)\s*#nav\s*$/.test(sel) && /overflow-x\s*:\s*auto/.test(body)),
+  'the rail needs overflow-x:auto as the escape hatch at narrow widths');
+});
 const fixture=()=>createWorkspaceServer({router:{profileIds:[],close(){},hasPending:()=>false},scope:{workspaceId:'test-workspace',projectId:'test-project',sessionGeneration:1},token:'a'.repeat(64)});
 test('new entrypoint and module assets are served by trusted host without old foundation renderer',async()=>{
  const host=await fixture();try{const root=await fetch(host.origin+'/');assert.equal(root.status,200);assert.match(await root.text(),/Visual vehicle engineering/);
