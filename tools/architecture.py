@@ -24,8 +24,9 @@ resolved graph, so the document cannot drift from the code.
 
 Usage:
   python tools/architecture.py --generate   rewrite the publication
-  python tools/architecture.py --self-test  prove the checks reject defects
-  python tools/architecture.py              validate manifest, graph and publication
+  python tools/architecture.py --self-test     prove the checks reject defects
+  python tools/architecture.py --scope-report  the modules the gate does NOT reach, as JSON
+  python tools/architecture.py                 validate manifest, graph and publication
 """
 import json
 import os
@@ -82,6 +83,63 @@ def files_on_disk(manifest):
         if directory.is_dir():
             files += sorted(path.relative_to(ROOT).as_posix() for path in directory.glob(f'*{SUFFIX}'))
     return files
+
+
+# JS-module families the import graph never parses. The Electron preload scripts are the measured
+# set: they run in the renderer, so an import that breaks the layer table there is invisible here.
+JS_FAMILY_SUFFIXES = ('.cjs', '.js')
+
+
+def scope_report(manifest):
+    """Say out loud what the enforced enumeration does not reach.
+
+    `files_on_disk` globs exactly one level below each covered root, because every layer pattern the
+    manifest can carry is `dir/*.mjs` or `dir/name.mjs` (see `GLOB`). A module in a subdirectory of a
+    covered root is therefore never classified and never import-checked, and a JS-family file whose
+    suffix is not `.mjs` is never even listed. That limit was measured, not documented: at
+    0ae79303 six test modules under `tests/` and two Electron preload scripts sat outside the gate
+    while the run reported 955 classified files and a consistent publication.
+
+    This function re-derives that excluded set from the tree on every call, so the gap is a number a
+    test can pin instead of an implication nobody reads. A newly nested module appears here the
+    moment it is written, which is the point: the enumeration stays a declared scope, and growing it
+    silently is what stops being possible.
+    """
+    roots = sorted(covered_roots(manifest))
+    enumerated = set(files_on_disk(manifest))
+    nested, other_suffix = [], []
+    for root in roots:
+        directory = ROOT / root
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob('*')):
+            if not path.is_file():
+                continue
+            relative = path.relative_to(ROOT).as_posix()
+            if relative in enumerated:
+                continue
+            if path.suffix == SUFFIX:
+                nested.append(relative)
+            elif path.suffix in JS_FAMILY_SUFFIXES:
+                other_suffix.append(relative)
+    return {
+        'schema': 'zarc-studio.architecture-scope/1',
+        'enumeration': {
+            'roots': roots,
+            'depth': 1,
+            'suffix': SUFFIX,
+            'patternForms': ['<dir>/*.mjs', '<dir>/<name>.mjs'],
+        },
+        'enforcedFileCount': len(enumerated),
+        'nestedModulesUnenforced': nested,
+        'jsFamilyUnenforced': other_suffix,
+        'limits': (
+            'The layering gate classifies and import-checks only depth-1 ' + SUFFIX + ' modules under '
+            'the roots the manifest names. Modules nested deeper, and JS-family files with any other '
+            'suffix, are reported here and enforced nowhere; this document records that scope, it '
+            'does not certify the excluded files, and it is not an approval of them.'
+        ),
+    }
 
 
 def on_disk(path):
@@ -555,6 +613,10 @@ def main(arguments):
         return
     if '--self-test' in arguments:
         self_test()
+        return
+    if '--scope-report' in arguments:
+        manifest = load()
+        print(json.dumps(scope_report(manifest), indent=1, sort_keys=False))
         return
     validate()
 

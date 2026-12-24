@@ -67,7 +67,17 @@ jobs:
           node --check lab/gltf.mjs
           node --check tools/make-asset.mjs
           node --check tools/licence.mjs
-          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 npm test
+          # This is the only admitted leg that provisions a Chromium for `npm test` (playwright
+          # 1.58.2 plus `npx playwright install --with-deps chromium` above), so a browser journey
+          # that cannot launch here is a defect, not a host limitation. Both force-open variables
+          # are set: ZARC_REQUIRE_NEXT_STUDIO_BROWSER for tests/next-studio.test.mjs and
+          # ZARC_REQUIRE_W2_BROWSER for the W2 journeys in tests/w2-ux-completion.test.mjs,
+          # tests/de-measurement-views.test.mjs and tests/diag-session-start.test.mjs, which used to
+          # `t.skip` unconditionally here and could therefore never fail on any CI runner.
+          # Every ZARC_REQUIRE_* gate and which leg enforces it is enumerated in
+          # docs/governance/ci-force-open-gates-2026-12-24.json, pinned by
+          # tests/ci-main-consolidation.test.mjs.
+          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 ZARC_REQUIRE_W2_BROWSER=1 npm test
       - name: Run existing and expanded browser checks
         run: |
           set -euo pipefail

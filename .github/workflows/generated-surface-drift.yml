@@ -52,6 +52,20 @@ jobs:
         run: |
           set -euo pipefail
           node tools/de-generated-surface-drift.mjs
+      # PRD-296. The SBOM and the platform-support declaration were regenerated and diff-compared only
+      # inside the distribution builder, whose job is gated on `if: inputs.execute`, so on every push
+      # that job reports "skipped" and neither document is compared with anything: a dependency or
+      # platform-support change can reach main and be archived as candidate metadata while the required
+      # verdict stays green. These two checks are the fast, read-only part of that gate, run in the
+      # admitted set instead. The SBOM is re-derived into the runner temporary directory so the working
+      # tree is never mutated here. The heavy build stays manual, with a tag, in the distribution
+      # workflow.
+      - name: Re-derive the committed metadata and reject drift
+        run: |
+          set -euo pipefail
+          node tools/w3-delivery-sbom.mjs --out "${RUNNER_TEMP}/software-bill-of-materials.json"
+          diff -u docs/software-bill-of-materials.json "${RUNNER_TEMP}/software-bill-of-materials.json"
+          node tools/w3-delivery-platform-support.mjs --check docs/platform-support-declaration.json
       - name: Prove the gate is wired and would refuse the drift it exists to catch
         run: |
           set -euo pipefail
@@ -67,6 +81,8 @@ jobs:
             echo "needs scratch space uses a temporary directory outside the repository."
             echo ""
             echo "A PASS here means committed publications agree with their generators at this"
-            echo "revision. It does not approve a surface, review a dependency or qualify a product."
+            echo "revision, and that the shipped SBOM and the platform-support declaration match the"
+            echo "lockfile and the workflows they cite. It does not approve a surface, review a"
+            echo "dependency or qualify a product."
             echo "Product acceptance: NOT RUN."
           } >> "$GITHUB_STEP_SUMMARY"

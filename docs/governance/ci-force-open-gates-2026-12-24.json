@@ -1,0 +1,72 @@
+{
+  "schema": "zarc-studio.ci-force-open-gates/1",
+  "issue": "Studio PRD-283 force-open gates that no CI leg can trip",
+  "recordedAt": "2026-12-24",
+  "measuredAtRevision": "0ae7930308a437a42ac9bb1716f83c4b0bed94cb",
+  "method": "Every identifier matching ZARC_REQUIRE_[A-Z0-9_]+ in tests/**/*.test.mjs (node:test corpus as tools/run-tests.mjs discovers it) cross-referenced against the same identifiers in .github/workflows/*.yml. A variable is ENFORCED only where a workflow sets it; the enforcing leg must also provision the capability the variable names, otherwise turning the skip into a failure would fail on a legitimate absence.",
+  "policy": "A skip behind a ZARC_REQUIRE_* variable is a disclosed capability gap, not a pass. This record states which of those gaps a CI leg actually closes and which remain open on this repository's runners, so an unenforced gate is declared rather than implied. Adding a force-open variable without adding a row here is a regression, pinned by tests/ci-main-consolidation.test.mjs.",
+  "gates": [
+    {
+      "variable": "ZARC_REQUIRE_BUILD_CHECKPOINT",
+      "capability": "A build-checkpoint probe over a supplied project-build source.",
+      "testFiles": [
+        "tests/native-development.test.mjs"
+      ],
+      "enforcedIn": [
+        "actual-native-workspace.yml"
+      ],
+      "state": "ENFORCED"
+    },
+    {
+      "variable": "ZARC_REQUIRE_NEXT_STUDIO_BROWSER",
+      "capability": "A headless Chromium driving the next-studio shell and its localised surfaces.",
+      "testFiles": [
+        "tests/i18n-browser.test.mjs",
+        "tests/next-studio.test.mjs"
+      ],
+      "enforcedIn": [
+        "lab-browser.yml",
+        "zarc-browser-cutover.yml"
+      ],
+      "state": "ENFORCED",
+      "note": "Both legs install playwright and run `npx playwright install --with-deps chromium` before invoking the suites, so the browser is provisioned where the variable is set."
+    },
+    {
+      "variable": "ZARC_REQUIRE_OAIF_SIBLING",
+      "capability": "A verified sibling zarc-labs/OAIF checkout reachable from the Studio clone.",
+      "testFiles": [
+        "tests/oaif2-upstream-conformance-facts.test.mjs"
+      ],
+      "enforcedIn": [],
+      "state": "UNENFORCED",
+      "reason": "No workflow in this repository checks out the OAIF sibling: grep over .github/workflows/*.yml finds no zarc-labs/OAIF checkout and no OAIF_SOURCE-style variable. Setting the flag on the current runners would convert a legitimate absence into a red verdict, which the estate rules forbid; the legs therefore report named skips in the summary.",
+      "residualRisk": "The conformance-hook header facts are re-measured on developer machines and on any host that supplies OAIF_SOURCE, never on the consolidated verdict. A stale sibling-layout claim can reach main without any CI signal until a leg provisions the sibling checkout."
+    },
+    {
+      "variable": "ZARC_REQUIRE_W2_BROWSER",
+      "capability": "A headless Chromium driving the W2 measurement, diagnostics and UX-completion journeys.",
+      "testFiles": [
+        "tests/de-measurement-views.test.mjs",
+        "tests/diag-session-start.test.mjs",
+        "tests/w2-ux-completion.test.mjs"
+      ],
+      "enforcedIn": [
+        "lab-browser.yml"
+      ],
+      "state": "ENFORCED",
+      "note": "Set at 2026-12-24 for PRD-283. Measured at the base revision, no workflow under .github/workflows named this variable, so the three journeys could only ever t.skip on every CI runner and the gate could not fail. lab-browser.yml is the one admitted leg that provisions a Chromium before running npm test."
+    },
+    {
+      "variable": "ZARC_REQUIRE_ZARC_ESTATE",
+      "capability": "A read-only sibling ZARC checkout publishing src/engineering/simulation/service_bridge.py.",
+      "testFiles": [
+        "tests/demo-runtime-interop.test.mjs"
+      ],
+      "enforcedIn": [],
+      "state": "UNENFORCED",
+      "reason": "Added at 2026-12-24 for PRD-284 in place of an assert.ok(true) branch that recorded a PASS with no sibling estate. No Studio workflow checks out the ZARC estate, so the flag is not set in CI; the leg emits a named skip instead.",
+      "residualRisk": "Genuine cross-repository mailbox interop is never exercised by the consolidated verdict. It runs on any host with a sibling ZARC checkout, and ZARC_REQUIRE_ZARC_ESTATE=1 turns the omission into a failure there."
+    }
+  ],
+  "refusal": "This record enumerates where a capability gate is enforced by a CI leg. It is not a claim that the gated verification passed, that any gate was reviewed or approved, or that the unenforced rows are acceptable: they are open residual risk. Product acceptance: NOT RUN."
+}
