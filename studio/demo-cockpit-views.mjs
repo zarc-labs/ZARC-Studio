@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-// WS4 Demo E (mission §55): the demo-shell cockpit/perspective wiring surface.
+// WS4 Demo E (mission §55): cockpit/perspective wiring surface authored for the demo shell.
 // It composes the admitted W3-UX stacks — the 20 mission workspace perspectives
 // (lab/w3-ux-perspectives.mjs) and the bounded DOM-free cockpit models
-// (lab/w3-ux-cockpit.mjs) — into the presentation surface intended for the demo shell.
+// (lab/w3-ux-cockpit.mjs) — into a presentation surface the demo shell could mount; it does not.
 // REACHABILITY (measured at 04b27c34): NOT reachable from the shipped product graph. No HTML page
 // or production module imports this file; `grep -rn "demo-cockpit-views" --include=*.mjs --include=*.html`
 // finds exactly one importer, tests/demo-cockpit-views.test.mjs, plus this file, desktop/main.mjs's served
@@ -12,8 +12,8 @@
 // Retained as an admitted static surface with a recorded reuse decision: architecture/reuse-catalog.json
 // (id demo-cockpit-views, decision reuse) and RETAIN-CATALOG-RECORDED in
 // docs/governance/module-graph-dead-code-disposition-2026-12-18.md. Do not delete without owner parity.
-// Like studio/w4-render-surfaces.mjs this is a declarative shell-facing
-// module admitted through the desktop static-asset allowlist; it is deliberately
+// Like studio/w4-render-surfaces.mjs this is a declarative surface with no production importer,
+// admitted through the desktop static-asset allowlist; it is deliberately
 // NOT injected into studio/app.mjs's DOM lifecycle (no cosmetic controls, no
 // weakening of the existing browser tests).
 //

@@ -8,6 +8,7 @@
  * operation paths work against the synthetic virtual ECU surface regardless of
  * tool presence, and every result is tagged simulated with acceptance NOT RUN.
  * No files, no processes, no sockets, no wall clock in this module. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {initialVirtualEcuState, deployApplication, lifecycleAction, inspectVirtualEcu,
   readCallStack, debugStep, normalizeVirtualEcuConfig, MODEL_KIND} from './w3-devws-virtual-ecu.mjs';
@@ -15,7 +16,7 @@ import {readVirtualRegisters} from './w3-debug-registers.mjs';
 import {readVirtualMemory, virtualMemoryMap} from './w3-debug-memory.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 
 export const DEBUG_ADAPTER_KINDS = Object.freeze(['openocd', 'pyocd']);
 export const DEBUG_ADAPTER_TOOLS = Object.freeze({openocd: 'openocd', pyocd: 'pyocd'});

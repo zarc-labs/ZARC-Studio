@@ -2,7 +2,7 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {
  CANDIDATE_PIN_DOCUMENT,
@@ -561,4 +561,38 @@ test('the compatibility service reports a named pin disposition and refuses an u
  assert.equal(accepted.acceptance, 'NOT RUN');
  // The pin-free summary is untouched by the additive pin surface.
  assert.equal(analyzeContractPair(left, right).digest_matches, 1);
+});
+
+/* PRD-351 (audit 2026-12-24): the pinned OAIF revision was spelled out by hand
+   in ten first-party modules, so a cutover was an unguarded multi-file string
+   edit and nothing checked that the copies still agreed. It now has one home,
+   core/oaif-revision.mjs. This test pins the equality in both directions: the
+   single home against the pin records, every module constant against the single
+   home, and no module outside it restating the literal in a code position. */
+test('the OAIF revision has one home and it matches the pin records', async () => {
+ const {PINNED_OAIF_REVISION, OAIF_UPSTREAM_REPOSITORY} = await import('../core/oaif-revision.mjs');
+ assert.match(PINNED_OAIF_REVISION, /^[0-9a-f]{40}$/, 'the pinned revision must be a full commit object id');
+ assert.equal(OAIF_UPSTREAM_REPOSITORY, 'zarc-labs/OAIF');
+ const consumerPin = JSON.parse(readFileSync(new URL('../docs/oaif-2-0-0-consumer-pin.json', import.meta.url), 'utf8'));
+ assert.equal(consumerPin.referenced_revision, PINNED_OAIF_REVISION, 'the derived consumer pin restates a different revision');
+ assert.equal(consumerPin.upstream_repository, OAIF_UPSTREAM_REPOSITORY);
+ const candidatePin = JSON.parse(readFileSync(new URL('../docs/oaif-2.0.0-candidate-pin.json', import.meta.url), 'utf8'));
+ assert.equal(candidatePin.commit, PINNED_OAIF_REVISION, 'the Studio candidate pin record restates a different revision');
+ const [corePin, studioConsumer, deepConsumer] = await Promise.all([
+  import('../core/oaif2-pin.mjs'), import('../studio/oaif-consumer.mjs'), import('../services/oaif-deep-consumer.mjs')]);
+ assert.equal(corePin.PINNED_OAIF_REVISION, PINNED_OAIF_REVISION);
+ assert.equal(corePin.UPSTREAM_REPOSITORY, OAIF_UPSTREAM_REPOSITORY);
+ assert.equal(studioConsumer.PINNED_CANDIDATE_COMMIT, PINNED_OAIF_REVISION);
+ assert.equal(deepConsumer.CANDIDATE_REVISION, PINNED_OAIF_REVISION);
+ const roots = ['core', 'services', 'studio', 'lab', 'tools', 'runtime', 'cli', 'desktop', 'diagnostics', 'contracts', 'ui', 'requirements'];
+ const literal = new RegExp(`[=:,(\\[]\\s*['"\`]${PINNED_OAIF_REVISION}['"\`]`);
+ const offenders = [];
+ for (const root of roots) {
+  for (const entry of readdirSync(new URL(`../${root}/`, import.meta.url), {recursive:true})) {
+   const rel = `${root}/${String(entry)}`.split('\\').join('/');
+   if (!rel.endsWith('.mjs') || rel === 'core/oaif-revision.mjs') continue;
+   if (literal.test(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'))) offenders.push(rel);
+  }
+ }
+ assert.deepEqual(offenders, [], 'OAIF revision written out in a code position instead of imported: ' + offenders.join(', '));
 });

@@ -10,6 +10,7 @@
    Plaintext is never recorded: event adapters receive names and metadata only,
    and the shared redaction policy applies to every recorded detail. */
 
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
 
 const MAX_CONFIGS = 64;
@@ -20,7 +21,7 @@ const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/;
 const KEY_BYTES = 32;
 
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
-const plain = v => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
+const plain = isStrictPlainObject;
 const copy = v => JSON.parse(JSON.stringify(v));
 const nameOk = v => typeof v === 'string' && NAME.test(v);
 

@@ -24,13 +24,14 @@
 
    Read-only with respect to the OAIF checkout: every git invocation is
    `rev-parse` or `cat-file`, neither of which can write. */
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const PINNED_REVISION='932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const PINNED_REVISION=PINNED_OAIF_REVISION;
 export const ORIGIN_REPOSITORY='zarc-labs/OAIF';
 export const CANDIDATE_VERSION='2.0.0';
 export const STATE='FROZEN_REVIEW_CANDIDATE';

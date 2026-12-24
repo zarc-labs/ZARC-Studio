@@ -4,6 +4,7 @@
 // Indentation-, brace- and symbol-based ranges plus a persisted fold state for
 // the workspace surface. Pure text projection: no language server, no editor
 // behaviour and no physical qualification is claimed.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const FOLDING_SCHEMA='zarc-studio.folding-ranges/1';
 export const FOLD_STATE_SCHEMA='zarc-studio.fold-state/1';
 export const FOLD_STATE_KEY='zarc-studio.fold-state.v1';
@@ -13,7 +14,7 @@ export const FOLD_KINDS=Object.freeze(['indentation','brace','symbol']);
 const encoder=new TextEncoder();
 const size=text=>encoder.encode(text).length;
 const fail=message=>{throw new TypeError(message)};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const order=(a,b)=>a<b?-1:a>b?1:0;
 
 function linesOf(text){

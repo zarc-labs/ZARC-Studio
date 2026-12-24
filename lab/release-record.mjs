@@ -5,9 +5,10 @@
    incomplete records. Never signs, approves or accepts: approval is a
    reference to a review record, and an unapproved release must say so
    honestly. Pure validation; no filesystem, network or git authority. */
+import {isStrictPlainObject} from '../core/contracts.mjs';
 function createReleaseRecordModel(){
  const fail=m=>{throw new Error(m)};
- const plain=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+ const plain = isStrictPlainObject;
  const closed=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
  const bounded=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
  const SHA=/^[a-f0-9]{64}$/,REV=/^[a-f0-9]{40}$/;

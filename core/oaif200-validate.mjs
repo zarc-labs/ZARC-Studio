@@ -28,6 +28,8 @@
    data and given no policy effect; a non-empty `required_extensions` is refused,
    because OAIF's candidate checker "admits no external mandatory extension". */
 
+import {isStrictPlainObject} from './contracts.mjs';
+
 /** The five member kinds, from `schemas/interface.schema.json` `$defs.member`. */
 export const MEMBER_KINDS=Object.freeze(['property','operation','action','event','stream']);
 /** The 16 primitives, from `PRIMITIVES` in `oaif/contract.py`. */
@@ -39,7 +41,7 @@ export const TYPE_KINDS=Object.freeze(['scalar','text','bytes','record','enum','
 export const NUMERIC=Object.freeze(PRIMITIVES.filter(name=>name!=='bool'&&name!=='unit'));
 
 const SET=list=>{const s=new Set(list);return s};
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const isList=x=>Array.isArray(x);
 
 /* Patterns copied verbatim from the candidate schema. The `(?![\s\S])` tails are

@@ -7,6 +7,7 @@
    in parallel while each stays deterministic and independently seeded. Every
    run is bounded: scenario count, parallelism, output size and wall timeout.
    No network, no remote target and no physical execution is involved. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {spawn} from 'node:child_process';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -24,7 +25,7 @@ export const PARALLEL_BATCH_LIMITS = Object.freeze({
 
 const HEADLESS = fileURLToPath(new URL('../tools/simulation-headless.mjs', import.meta.url));
 
-const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const plain = isPlainObject;
 const ident = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/.test(value);
 
 function admitScenarios(scenarios) {

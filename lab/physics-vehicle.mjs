@@ -44,6 +44,7 @@
      is never bypassed silently while the wheel is in contact.
    - Energy semantics differ per tier and are stated in each metadata block. */
 
+import {isPlainObject} from '../core/contracts.mjs';
 import { availability } from './domain.mjs';
 import { evaluateDynamics } from './simulation-fidelity.mjs';
 import { deriveEnvironmentEffects, validateEnvironment } from './environment-models.mjs';
@@ -108,7 +109,7 @@ export const VEHICLE_PHYSICS_DEFAULTS = Object.freeze({
 const fail = m => { throw new Error(m); };
 const finite = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && [Object.prototype, null].includes(Object.getPrototypeOf(x));
+const plain = isPlainObject;
 
 /** Validate and merge optional physics overrides over the published defaults. */
 export function resolvePhysicsParams(model, overrides = {}) {

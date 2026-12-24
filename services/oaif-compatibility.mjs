@@ -15,6 +15,7 @@
 // unresolved state, never a quiet pass — and a comparison made against an
 // unverified cache is reported unusable rather than summarised.
 
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const COMPARISON_SCHEMA='studio.oaif-draft-revision-comparison/1';
 export const PIN_DISPOSITION_SCHEMA='studio.oaif-candidate-pin-disposition/1';
 export const CANDIDATE_PIN_DOCUMENT='docs/oaif-2.0.0-candidate-pin.json';
@@ -64,7 +65,7 @@ export function analyzeContractPair(left,right){
  };
 }
 
-const isPlain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const isPlain = isStrictPlainObject;
 const isHex=(x,length)=>typeof x==='string'&&x.length===length*2&&/^[a-f0-9]+$/.test(x);
 
 /**

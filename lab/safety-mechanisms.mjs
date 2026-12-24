@@ -5,10 +5,11 @@
 // offline safety project surface. State coverage is a declared set arithmetic
 // over virtual states only. Not certification, not ISO 26262 conformance, and
 // physical qualification is out of scope.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const SCHEMA='zarc-studio.safety-mechanism-model/1';
 export const LIMITATIONS='Virtual mechanism and state-coverage model on synthetic ECU declarations only. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.';
 export const MECHANISM_KINDS=Object.freeze(['watchdog','plausibility','redundancy']);
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

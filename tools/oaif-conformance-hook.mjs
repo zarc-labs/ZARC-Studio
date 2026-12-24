@@ -92,6 +92,7 @@
 // still reported states, never an import failure: this file reads it with fs and
 // reports what it finds. Reproduce with:
 //   git ls-files --error-unmatch docs/oaif-2.0.0-candidate-pin.json
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import {spawnSync} from 'node:child_process';
 import {readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
@@ -113,7 +114,7 @@ export const CANDIDATE_DOCUMENTS=Object.freeze([
  *  that re-derives it, and a reader should run it before trusting this object. */
 export const MEASURED_UPSTREAM_REVISIONS=Object.freeze({
  main:'06a2948302943e924b780a64076124cd7983a967',
- candidate:'932cdee7d47ff94adbf844ca27daca90bb932a30',
+ candidate:PINNED_OAIF_REVISION,
  legacy_pinned:'d5e841f82bcedac9b63a7b71b7390f444e53927f',
  measured_on:'2026-12-23',
  previously_recorded_main:'ad1c341323eaf854df4a1cf79b1de8c37c2505f1',
@@ -133,7 +134,7 @@ export const MEASURED_UPSTREAM_FACTS=Object.freeze([
  Object.freeze({revision:'ad1c341323eaf854df4a1cf79b1de8c37c2505f1',role:'main as recorded 2026-12-19 (now an ancestor of main)',
   measured_on:'2026-12-23',publishes_conformance:false,publishes_candidates:false,check_scripts:null,vector_files:null,
   commands:'git -C "$SIB" ls-tree --name-only ad1c3413 conformance candidates'}),
- Object.freeze({revision:'932cdee7d47ff94adbf844ca27daca90bb932a30',role:'frozen 2.0.0 candidate',measured_on:'2026-12-23',
+ Object.freeze({revision:PINNED_OAIF_REVISION,role:'frozen 2.0.0 candidate',measured_on:'2026-12-23',
   publishes_conformance:false,publishes_candidates:false,check_scripts:null,vector_files:null,
   commands:'git -C "$SIB" ls-tree --name-only 932cdee7 conformance candidates'}),
  Object.freeze({revision:'d5e841f82bcedac9b63a7b71b7390f444e53927f',role:'legacy revision pinned by the xrepo tooling',

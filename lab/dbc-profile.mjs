@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // Bounded offline candidate profiles. No bus access, payload decoding, or inferred semantics.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export function parseDbcProfile(text){
   const fail=(n,why)=>{throw new TypeError(`DBC line ${n}: ${why}`);};
   if(typeof text!=="string"||text.length>262144||/[^\x09\x0a\x0d\x20-\x7e]/.test(text))fail(0,"expected bounded ASCII text");
@@ -72,7 +73,7 @@ export function exportDbcProfile(model){
 
 export function validateSemanticMapping(input){
   const fail=why=>{throw new TypeError(`Semantic mapping: ${why}`);};
-  const fields=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
+  const fields=(v,ks)=>isStrictPlainObject(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
   const word=(v,n)=>typeof v==="string"&&v.length>0&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
   const path=v=>word(v,256)&&/^Vehicle(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(v);
   const types=new Set(["number","integer","boolean","string"]);

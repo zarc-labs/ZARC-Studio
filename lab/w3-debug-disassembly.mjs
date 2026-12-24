@@ -11,10 +11,11 @@
  *     the delegation refuses with a stated reason when it is absent — never
  *     fabricated.
  * No files, no processes, no sockets, no wall clock in this module. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const safeInt = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 
 export const DISASSEMBLY_LIMITS = Object.freeze({instructions: 64, defaultInstructions: 32});

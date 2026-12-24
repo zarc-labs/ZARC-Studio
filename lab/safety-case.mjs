@@ -6,10 +6,11 @@
 // the case is bound to) is refused: the case can never evaluate as SUPPORTED.
 // Not certification, not ISO 26262 conformance, and physical qualification is
 // out of scope.
+import {isStrictPlainObject} from '../core/contracts.mjs';
 const SCHEMA='zarc-studio.safety-case/1';
 export const LIMITATIONS='Internal safety-case structure over virtual declarations only. Not certification, not ISO 26262 conformance. Physical qualification is out of scope.';
 export const NODE_KINDS=Object.freeze(['claim','argument','evidence']);
-const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+const plain = isStrictPlainObject;
 const exact=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const text=(x,max=2000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x);
 const id=x=>typeof x==='string'&&/^[A-Z][A-Z0-9-]{0,63}$/.test(x);

@@ -62,3 +62,38 @@ test('every module in the browser import graph is on the workspace-server allowl
   assert.ok(servedPaths().has(required),required+' is served');
  }
 });
+
+/* PRD-249 (audit 2026-12-24): the exact-path allowlist served /lab/* modules that
+   nothing in the product graph imports, and nothing bounded the set, so a further
+   unreachable route could be added without anyone noticing. Rather than pretend
+   every unreachable route is a mistake — worker roots and the retained standalone
+   surfaces genuinely need a route — each one now carries its own reason string in
+   desktop/main.mjs, and these assertions make the table and the served set move
+   together: an unexplained served route fails, and a stale reason fails too. */
+test('every served module route is graph-reachable or carries its own recorded reason',async()=>{
+ const {SERVED_SURFACE_REASONS,DELIBERATELY_UNSERVED_SURFACES}=await import('../desktop/main.mjs');
+ const {seen}=graph();
+ const served=[...servedPaths()].filter(p=>p.endsWith('.mjs'));
+ const unexplained=served.filter(p=>!seen.has(p)&&!Object.hasOwn(SERVED_SURFACE_REASONS,p));
+ assert.deepEqual(unexplained,[],'served module routes with no graph reachability and no recorded reason: '+unexplained.join(', '));
+ const stale=Object.keys(SERVED_SURFACE_REASONS).filter(p=>!servedPaths().has(p));
+ assert.deepEqual(stale,[],'recorded reasons for routes the host no longer serves: '+stale.join(', '));
+ const blank=Object.entries(SERVED_SURFACE_REASONS).filter(([,reason])=>typeof reason!=='string'||reason.trim().length<40);
+ assert.deepEqual(blank.map(([p])=>p),[],'each served-only route needs a substantive reason, not a placeholder');
+ // The two routes the audit measured as unreachable are among the explained ones.
+ for(const named of ['lab/topology-workspace.mjs','lab/architecture-topology.mjs']){
+  assert.ok(!seen.has(named),named+' must stay measured as unreachable from the page graph for this row to hold');
+  assert.ok(Object.hasOwn(SERVED_SURFACE_REASONS,named),named+' carries a reason');
+ }
+ /* PRD-251 (audit 2026-12-24): the collaboration feature exists on disk and works
+    on the python host, but the trusted host serves none of it. That asymmetry is
+    now a stated status, and both halves of it are pinned here so it cannot drift
+    into an accident in either direction. */
+ for(const [p,status] of Object.entries(DELIBERATELY_UNSERVED_SURFACES)){
+  assert.ok(existsSync(resolve(repo,p)),'the declared python-host-only surface exists: '+p);
+  assert.ok(!servedPaths().has(p),p+' must stay off the trusted-host allowlist while its status says python-host-only');
+  assert.ok(status.includes('python-host-only'),'the status names the host that serves it: '+p);
+ }
+ assert.ok(servedPaths().has('studio/collaboration-launch.mjs'),'the trusted host does serve the launcher route it points at');
+ assert.ok(!Object.keys(SERVED_SURFACE_REASONS).some(p=>p.startsWith('collaboration/')),'a trusted-host collaboration route would need its own admission, not a reason string');
+});

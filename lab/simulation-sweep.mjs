@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {isStrictPlainObject} from '../core/contracts.mjs';
 import {Project} from './domain.mjs';
 import {MAX_SCENARIO_STEPS,replayScenario} from './simulation-engine.mjs';
 import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from './simulation-reference.mjs';
@@ -7,7 +8,7 @@ import {createReferenceSimulation,REFERENCE_DESCRIPTOR} from './simulation-refer
 // Offline reference-model sweeps only. No transport, firmware or physical target.
 export const SWEEP_LIMITS=Object.freeze({runs:32,totalSteps:10000,axisValues:32});
 const bounds=Object.freeze({mass:[100,50000],drag:[0,2],traction:[0,15]});
-const plain=value=>value!==null&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype;
+const plain = isStrictPlainObject;
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 
 export function runParameterSweep({project=new Project(),seed=1,hardware={},inputs,axes,vehicleModel='legacy'}={}){

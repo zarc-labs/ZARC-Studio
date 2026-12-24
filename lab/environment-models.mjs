@@ -6,10 +6,11 @@
    reference fixtures. Educational fixtures only; derived values are
    uncalibrated and never a physical qualification. No executable scenario
    code and no real-world environment data acquisition. */
+import {isPlainObject} from '../core/contracts.mjs';
 function createEnvironmentModels(){
  const cp=x=>JSON.parse(JSON.stringify(x));
  const fail=m=>{throw new Error(m)};
- const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
+ const plain = isPlainObject;
  const fields=(x,keys)=>plain(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
  const finite=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)&&x>=lo&&x<=hi;
  const integer=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;

@@ -7,10 +7,11 @@
  * owner-decision reason (decision 12, docs/governance/owner-decisions-2026-12-17.md).
  * No USB stack, host enumeration or physical probe is touched; the inventory
  * is deterministic (sorted by identifier) and bounded. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 
 const check = (v, m, code = CODES.INVALID_INPUT) => expect(v, code, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const shape = (v, keys, required = keys) =>
   plain(v) && Object.keys(v).every(k => keys.includes(k)) && required.every(k => Object.hasOwn(v, k));
 const idOK = id => typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$/.test(id);

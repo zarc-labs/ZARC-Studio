@@ -11,6 +11,7 @@
  * firmware debugging, never physical qualification, and every response is
  * tagged with acceptance NOT RUN. No files, no processes, no sockets, no wall
  * clock in this module. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {initialVirtualEcuState, deployApplication, lifecycleAction, inspectVirtualEcu,
   readCallStack, debugStep, normalizeVirtualEcuConfig, WATCH_FIELDS, MODEL_KIND} from './w3-devws-virtual-ecu.mjs';
@@ -19,7 +20,7 @@ import {readVirtualRegisters} from './w3-debug-registers.mjs';
 
 const check = (v, m) => expect(v, CODES.INVALID_INPUT, m);
 const limit = m => expect(false, CODES.LIMIT_EXCEEDED, m);
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const safeInt = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 
 export const DAP_LIMITS = Object.freeze({

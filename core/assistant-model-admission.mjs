@@ -3,10 +3,11 @@
 /* Studio's engineering-only model admission record; not a native runtime gate.
    Operator assertions are references to review records, not proof of authenticity. */
 import {TASKS,redact} from './assistant-policy.mjs';
+import {isStrictPlainObject} from './contracts.mjs';
 const kinds=['configuration','requirement','source','diagnostic','measurement','simulation','notes','document'];
 const keys=['schema','providerId','model','modelRevision','endpoint','processingRegion','dataRightsRef','evaluationRef','reviewRef','retention','expiresAt','tasks','contextKinds'];
 const validId=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(s)&&redact(s)===s;
-const closed=(x,fields)=>x!==null&&typeof x==='object'&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
+const closed=(x,fields)=>isStrictPlainObject(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.hasOwn(x,k));
 const subset=(v,allowed)=>Array.isArray(v)&&v.length>0&&v.length<=allowed.length&&new Set(v).size===v.length&&v.every(x=>allowed.includes(x));
 const refuse=()=>{throw Error('Operator model admission refused');};
 export function admitModelProfile(profile,{mode,endpoint,model,now=Date.now()}){

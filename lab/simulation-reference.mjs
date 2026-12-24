@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {isPlainObject} from '../core/contracts.mjs';
 import {ReferenceProvider, Project, availability, samples, validate} from './domain.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {SimulationEngine} from './simulation-engine.mjs';
@@ -62,7 +63,7 @@ export class BehaviouralReferenceProvider {
   }
   #admit(){expectInput(this.#project&&!this.#closed,'Provider is not open');}
   #normalize(input){
-    expectInput(input!==null&&typeof input==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(input)),'Invalid input object');
+    expectInput(isPlainObject(input),'Invalid input object');
     const {ports,peripheralFaults,...fixture}=input;
     return {...normalizeInput(fixture),...normalizePeripheralInput({ports,peripheralFaults},this.#config)};
   }

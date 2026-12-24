@@ -12,6 +12,7 @@
    password; WinZip AES entries are refused as pending, never silently parsed.
    The XML reader is a bounded declaration-subset scanner: anything outside the
    admitted subset is reported in `unsupported`, never skipped silently. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect, fail} from '../core/errors.mjs';
 import {inflateRawSync} from 'node:zlib';
 
@@ -58,7 +59,7 @@ export const FMI_SUPPORT_LEVELS = Object.freeze({
   interpretation: 'Bounded descriptor import for inspection and planning; not FMI execution and not FMI conformance'
 });
 
-const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const plain = isPlainObject;
 const ident = value => typeof value === 'string' && /^[a-zA-Z_][a-zA-Z0-9._-]{0,63}$/.test(value);
 
 let CRC_TABLE = null;

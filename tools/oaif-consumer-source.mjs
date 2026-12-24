@@ -19,6 +19,7 @@
 //    tests); it is NOT on the deep-consumption path, and no test that measures
 //    the 2.0.0 candidate may depend on it. An unresolvable checkout is an
 //    explicit reason, never an empty success.
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -31,7 +32,7 @@ import { createOaifConsumer, MAX_ARTIFACT_BYTES } from '../studio/oaif-consumer.
 // already does for tools/oaif-model-map.mjs.
 export const VENDORED_ROOT = 'examples/oaif-2.0.0';
 export const PIN_RECORD = 'docs/oaif-2.0.0-candidate-pin.json';
-export const CANDIDATE_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const CANDIDATE_REVISION = PINNED_OAIF_REVISION;
 
 export const ROOT_ENVIRONMENT_VARIABLE = 'OAIF_STUDIO_ROOT';
 export const DEFAULT_ROOT_SPECIFIER = '../../OAIF';

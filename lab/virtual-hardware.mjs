@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 const check = (v,m) => expect(v,CODES.INVALID_INPUT,m);
 const clamp = (v,lo,hi) => Math.min(hi,Math.max(lo,v));
-const plain = v => v !== null && typeof v === 'object' && [Object.prototype,null].includes(Object.getPrototypeOf(v));
+const plain = isPlainObject;
 const finite = (v,lo,hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const bit = v => v === 0 || v === 1;
 export const PERIPHERAL_LIMITS = Object.freeze({gpio:1,adc:65535,dac:65535,pwm:10000,timer:2147483647});

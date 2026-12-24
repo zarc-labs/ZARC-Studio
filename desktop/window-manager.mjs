@@ -44,6 +44,13 @@ export function createWindowManager({BrowserWindow,dialog,screen,origin,onChange
   wc.setWindowOpenHandler(()=>({action:'deny'}));
   for(const name of ['will-navigate','will-redirect','will-frame-navigate'])wc.on(name,(event,url)=>{if(!admittedNavigation(origin,event.url??url))event.preventDefault();});
   wc.on('will-attach-webview',event=>event.preventDefault());
+  // This is the native half of the unsaved-work guard: the page cancels the unload (the product's
+  // only beforeunload handler is studio/app.mjs:1655, gated on hasUnsavedSessionState), Electron
+  // raises will-prevent-unload, and no window goes without an affirmative operator discard. The
+  // two destroy() calls below are the only bypass and both are reachably empty: the grant-failure
+  // path tears down a window that never loaded, and recoverCrashed requires entry.failed, so the
+  // renderer process is gone or its document never loaded. A main-process query of the unsaved
+  // flags instead would need a new window->host IPC channel.
   wc.on('will-prevent-unload',event=>{const choice=dialog.showMessageBoxSync(win,{type:'warning',buttons:['Keep editing','Discard and close'],defaultId:0,cancelId:0,message:'This workspace may have unsaved engineering changes or active work. Close anyway?'});if(choice===1)event.preventDefault();else onKeepEditing();});
   const onDownload=(event,item,source)=>{const url=item.getURL();if(source!==wc||!(url.startsWith('blob:')&&admittedRequest(origin,url)||url.length<=45000000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(url))){event.preventDefault();return;}item.setSaveDialogOptions({title:'Export ZARC Studio artifact'});};s.on('will-download',onDownload);
   windows.set(id,entry);wc.on('did-navigate-in-page',(_event,url,isMainFrame)=>{if(!isMainFrame||!admittedNavigation(origin,url))return;const page=new URL(url).hash.slice(11);if(pages.includes(page)){entry.page=page;changed();}});win.on('move',changed);win.on('resize',changed);win.on('closed',()=>{mark('window-closed');workspaceAuthority?.revoke(wc);documentInbox?.discard(wc);s.removeListener('will-download',onDownload);if(windows.get(id)===entry){windows.delete(id);changed();}});

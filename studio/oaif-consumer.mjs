@@ -23,6 +23,8 @@
 // in the distinct `unresolved` status, which is how a sibling checkout is kept
 // down to an unverified cache instead of becoming an ambient authority.
 
+import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
+import {isStrictPlainObject} from '../core/contracts.mjs';
 export const CONSUMPTION_SCHEMA = 'studio.oaif-draft-consumption/1';
 export const SOURCE_AUTHORITY = 'zarc-labs/OAIF';
 export const CONTRACT_APPROVAL = 'PENDING';
@@ -37,7 +39,7 @@ export const MAX_ROWS = 4096;
    these literals are kept in sync with that document by that test rather than read from disk,
    because the studio layer holds no filesystem authority. */
 export const CANDIDATE_REFERENCE_DOCUMENT = 'docs/oaif-2.0.0-candidate-reference.json';
-export const PINNED_CANDIDATE_COMMIT = '932cdee7d47ff94adbf844ca27daca90bb932a30';
+export const PINNED_CANDIDATE_COMMIT = PINNED_OAIF_REVISION;
 export const PINNED_CANDIDATE_VERSION = '2.0.0';
 export const CANDIDATE_STATUS = 'FROZEN_REVIEW_CANDIDATE';
 export const CONSUMER_CUTOVER = 'NOT_AUTHORIZED';
@@ -143,7 +145,7 @@ export function candidateArtifactLayout(candidatePath) {
 }
 
 
-const plain = x => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.getPrototypeOf(x) === Object.prototype;
+const plain = isStrictPlainObject;
 const refuse = message => { throw new TypeError('OAIF draft artifact refused: ' + message); };
 const require = ok => { if (!ok) refuse('structure or bound violation'); };
 const identifier = x => typeof x === 'string' && x.length <= 64 && /^[A-Za-z][A-Za-z0-9._-]*$/.test(x);

@@ -8,6 +8,7 @@
    physical accuracy is asserted. Simulation time, declared wall-clock time and
    recorded-data timestamps are kept separate; rendering time is reported as
    absent (null) because headless execution performs no rendering. */
+import {isPlainObject} from '../core/contracts.mjs';
 import {CODES, expect} from '../core/errors.mjs';
 import {MAX_STEP_MS} from '../core/clock.mjs';
 import {MAX_SCENARIO_STEPS} from './simulation-engine.mjs';
@@ -40,7 +41,7 @@ export const EXECUTION_LIMITS = Object.freeze({
   timelineFrames: 4096
 });
 
-const plain = value => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const plain = isPlainObject;
 const ident = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$/.test(value);
 
 /**

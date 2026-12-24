@@ -172,6 +172,24 @@ export function isPlainObject(value){
  return prototype===Object.prototype||prototype===null;
 }
 
+/* The strict sibling of `isPlainObject`, and the single home of that rule.
+
+   `isPlainObject` is the wire-shape rule: an object that arrived through a
+   parser may legitimately have a null prototype, so both `Object.prototype`
+   and `null` count as data. The strict rule below is what the canonical
+   parsers and the document validators in `core/`, `services/`, `lab/` and
+   `studio/` actually want: only an object whose prototype is exactly
+   `Object.prototype` is data, and a null-prototype object is refused as
+   foreign input. The two rules are different on purpose; every consumer picks
+   one by name instead of restating the predicate locally.
+
+   Before this existed the strict form was written out by hand 36 times across
+   those trees, which left room for a 37th variant to disagree silently. */
+export function isStrictPlainObject(value){
+ if(value===null||typeof value!=='object'||Array.isArray(value))return false;
+ return Object.getPrototypeOf(value)===Object.prototype;
+}
+
 const has=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 
 /* The encoded length of one string, counted in UTF-8 bytes from its code

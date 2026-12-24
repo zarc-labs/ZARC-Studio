@@ -167,6 +167,43 @@ test('host-free studio URL shell reports no combined authority and skips teardow
  if(process.platform!=='darwin'){const beforeQuit=C.quits;C.app.emit('window-all-closed');assert.equal(C.quits,beforeQuit+1)}
 });
 
+// PRD-293 claimed native windows close without an unsaved-work check. They do not: the page
+// guard at studio/app.mjs:1655 cancels the unload and desktop/window-manager.mjs answers the
+// resulting will-prevent-unload with an operator dialog. This is the composition-root half of
+// that chain — the shell's own wiring of the veto, the keep-editing release and the quit flush.
+test('native window close keeps the unsaved-work veto and keeping editing resumes layout persistence',async t=>{
+ const retained={version:1,windows:[{id:'00000000-0000-0000-0000-000000000002',page:'vehicle',bounds:{x:20,y:20,width:1000,height:700}}]};
+ const C=await openShell(t,'unsaved-veto',{argv:['--studio-url','http://127.0.0.1:8761/'],retained,messageBoxSync:1});
+ await new Promise(resolve=>setTimeout(resolve,400)); // let the restore debounce land before counting
+ const win=C.windows[0],wc=win.webContents;
+ const unsavedPrompt=()=>C.log.filter(([type,value])=>type==='dialog:sync'&&value.includes('unsaved engineering changes'));
+ assert.equal(unsavedPrompt().length,0,'no close prompt before a close is attempted');
+ assert.equal(menuSection(C.menu,'File').submenu.find(entry=>entry.label==='Close window').role,'close','the menu closes through Electron close, so the unload veto runs');
+ // A cancelling renderer must reach the operator, and keeping editing must never be a close.
+ C.cfg.messageBoxSync=0;
+ let attempt=quitEvent();
+ wc.emit('will-prevent-unload',attempt);
+ assert.equal(unsavedPrompt().length,1,'the veto names the unsaved engineering changes');
+ assert.equal(attempt.prevented,0,'keeping editing is not an affirmative discard');
+ assert.equal(win.destroyed,undefined,'the vetoed window survives the close attempt');
+ // before-quit freezes layout writes; the keep-editing answer must release that freeze.
+ const saves=countLog(C,'session:save');
+ C.app.emit('before-quit',quitEvent());
+ assert.equal(countLog(C,'session:save'),saves+1,'before-quit flushes the live snapshot once');
+ C.cfg.messageBoxSync=0;
+ attempt=quitEvent();
+ wc.emit('will-prevent-unload',attempt);
+ assert.equal(attempt.prevented,0,'a quit attempt still needs one explicit discard per window');
+ win.emit('move');
+ await waitFor(C,()=>countLog(C,'session:save')>saves+1,'layout persistence after keeping editing');
+ // Only an affirmative discard releases the window.
+ C.cfg.messageBoxSync=1;
+ attempt=quitEvent();
+ wc.emit('will-prevent-unload',attempt);
+ assert.equal(attempt.prevented,1,'an explicit discard lets the window go');
+ assert.equal(unsavedPrompt().length,3,'every close attempt asked the operator');
+});
+
 test('refused launches quit the app without opening a shell',async t=>{
  const bad=await openShell(t,'refused-port',{argv:['--port','99'],expectStart:'refused'});
  assert.ok(bad.log.some(([type,detail])=>type==='dialog:error'&&detail.includes('ZARC Studio startup refused')&&detail.includes('Choose a local port from 1024 to 65535')));
