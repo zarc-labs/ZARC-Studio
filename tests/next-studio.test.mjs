@@ -8,6 +8,8 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
+import {catalogs} from '../studio/i18n-catalogs.mjs';
+import {catalogIssues,languages} from '../studio/i18n.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const modules=['studio/analysis.mjs','studio/app.mjs','studio/runtime.mjs','studio/scenario-worker.mjs','studio/project-services.mjs','studio/requirements.mjs','studio/development.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs'];
 test('new shell has unique controls, required perspectives and no embedded legacy UI',()=>{
@@ -214,4 +216,44 @@ test('index.html keeps one page-level polite live region',()=>{
  // the cockpit badge must no longer mirror #notice as a second live region
  assert.doesNotMatch(html,/<span id="cockpitNotificationBadge"[^>]*role="status"/,
   'the notification badge duplicates the #notice announcement; keep it a plain counter');
+});
+
+// PRD-275 (fix lane zarcstudio.ui-p2, 2026-12-24): the explorer rail kept one false identity.
+// The audit navigated all eleven workspaces and `.explorer h2` still read "Vehicle explorer" on
+// the assistant, requirements and verification workspaces. The rail body is the project-level
+// component inventory, selected hierarchy and project overview, which do NOT change per
+// workspace, so naming it after the active workspace would be a different false claim: it now
+// states its real scope. The heading is the region's accessible name (aria-labelledby=
+// "explorerHeading"), so the declaration is exposed to assistive tech, not only visually.
+// The vehicle workspace keeps "Vehicle explorer", where the label is accurate.
+// Stated limit: asserted over committed markup + catalog data; the rendered rail text is
+// unverified because no browser is available in this lane (playwright is not installed).
+test('the explorer rail heading declares its cross-workspace scope',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const app=read('studio/app.mjs');
+ const heading=/<h2 id="explorerHeading"([^>]*)>([^<]*)<\/h2>/.exec(html);
+ assert.ok(heading,'the explorer landmark needs an <h2 id="explorerHeading"> label');
+ assert.match(heading[1],/data-i18n="componentExplorerShared"/,
+  'the default rail label must be the cross-workspace one, not the vehicle-scoped one');
+ assert.match(heading[2],/shared across workspaces/i,
+  'the rail must state its real scope in its own heading: got '+JSON.stringify(heading[2]));
+ // the workspace-scoped name is still applied where it is true, and it must be re-applied
+ // after bindLocale (which rewrites every [data-i18n] node) — renderPages is that funnel.
+ const sync=app.slice(app.indexOf('function syncExplorerIdentity'));
+ assert.ok(app.includes('function syncExplorerIdentity'),'app.mjs must name the rail from the active workspace');
+ assert.ok(sync.startsWith("function syncExplorerIdentity(){const heading=$('explorerHeading');"),
+  'the sync must target #explorerHeading');
+ assert.ok(/page==='vehicle'\?t\('vehicleExplorer'\):t\('componentExplorerShared'\)/.test(sync),
+  'the rail is vehicle-scoped only on the vehicle workspace');
+ assert.ok(app.includes("function renderPages(){syncExplorerIdentity();"),
+  'syncExplorerIdentity must run first in renderPages, the one funnel every navigation path calls');
+ // the label must be localised in all thirteen locales with no catalog drift
+ assert.deepEqual(catalogIssues(),[],'catalog parity must stay clean');
+ for(const lang of Object.keys(languages)){
+  const value=catalogs[lang].componentExplorerShared;
+  assert.ok(typeof value==='string'&&value.trim(),lang+': missing componentExplorerShared');
+ }
+ assert.notEqual(catalogs.de.componentExplorerShared,catalogs.en.componentExplorerShared,
+  'the new key must be translated, not copied from English');
+ assert.notEqual(catalogs.ar.componentExplorerShared,catalogs.en.componentExplorerShared,'ar');
 });
