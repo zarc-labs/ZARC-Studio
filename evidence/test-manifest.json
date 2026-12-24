@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 508,
- "testCount": 3620,
+ "suiteCount": 512,
+ "testCount": 3636,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -239,6 +239,16 @@
     "explicit corpus, bounded retrieval, provenance, isolation",
     "pending import is invalidated on project switch",
     "metadata transactions cannot change engineering fields"
+   ]
+  },
+  {
+   "file": "tests/assistant-credential-placement.test.mjs",
+   "bytes": 6065,
+   "sha256": "1a2c1f7616aaecfae762567a66d8517dc734e503f1d061fa507f812f6abb1dee",
+   "titles": [
+    "the operator token entry is mounted behind a disclosure that starts closed",
+    "the token field is a masked, memory-only password control with the declared shape",
+    "the credential affordances and their copy are inside the disclosure and translated in every locale"
    ]
   },
   {
@@ -516,16 +526,28 @@
    ]
   },
   {
+   "file": "tests/ci-gate-declaration.test.mjs",
+   "bytes": 5559,
+   "sha256": "6c0ba11906be25246f5f4e3efd6c6a153153e76b58a71f5037a1391c0ca33cbc",
+   "titles": [
+    "gate census is real: workflows invoke ci-gate gates and one summary reconciles them",
+    "every executed ci-gate id is listed in the summary invocation",
+    "the summary declares no gate that no step executes",
+    "the summary step runs even when earlier steps fail",
+    "the pin refuses an executed gate dropped from the summary"
+   ]
+  },
+  {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 23187,
-   "sha256": "712d11d342a628b2e41185b02a36f4b30daab63be2d86a40f705a1f2b5f7df43",
+   "bytes": 24294,
+   "sha256": "268821e46c9465384e770b5f023e8215c7aa9e7819e06b8536a6c88099f15057",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
     "every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk",
     "the admitted drift leg carries the committed-metadata freshness checks the release leg cannot",
     "every checkout step in every workflow drops the job credential",
-    "the consolidated verdict admits the designed release skip and refuses every other gap"
+    "the consolidated verdict requires the release leg to execute and refuses any gap in it"
    ]
   },
   {
@@ -2685,6 +2707,17 @@
    ]
   },
   {
+   "file": "tests/graphics-quality-control.test.mjs",
+   "bytes": 4929,
+   "sha256": "ba4333181a6772d0d7942a328ae5dd6fc14d6be3c1b4c0a391e2d84c02b2e886",
+   "titles": [
+    "the graphics control offers every quality mode and defaults to the automatic choice",
+    "every offered mode is one the renderer accepts rather than silently falling back to auto",
+    "the modes actually trade render resolution, and the trade is stated in human terms",
+    "each mode label is a bound catalog key, translated in every shipped locale"
+   ]
+  },
+  {
    "file": "tests/graphics-runtime-engine.test.mjs",
    "bytes": 26210,
    "sha256": "097f68de456abb7b0bc2a9eb957419c533d3cc20fd66c19677de3056e8b53f4d",
@@ -2880,8 +2913,8 @@
   },
   {
    "file": "tests/i18n-usage.test.mjs",
-   "bytes": 9117,
-   "sha256": "2a6f019809aef93f7b3ecf4e4a0bd5d5ce146728d9f094932d2a0e26ebdba0e8",
+   "bytes": 9123,
+   "sha256": "f1c558e3260f7c7297a48e76ce9e869e3397bbf734fc3791d07a4d1d3ff767b2",
    "titles": [
     "every literal t(key) call site resolves in the English catalog",
     "no hardcoded visible string duplicates a value the catalog already owns (studio and ui sources)",
@@ -4369,6 +4402,16 @@
    ]
   },
   {
+   "file": "tests/render-loop-guard.test.mjs",
+   "bytes": 5244,
+   "sha256": "ec0c88d90c7138f16cbe80ed716d7ac6e62e1f2600a90e2555d6dc661644bfdd",
+   "titles": [
+    "both render-loop guards refuse a double start, recover after a stop and stay closed after dispose",
+    "a frame callback that throws on registration leaves the guard free to be started again",
+    "neither render-loop site starts a Babylon loop outside its guard"
+   ]
+  },
+  {
    "file": "tests/reqif-interchange.test.mjs",
    "bytes": 9200,
    "sha256": "70d552e743895cbf4cc13dc04706f5e4e1280c41c9b3446f324b2d302deb7c06",
@@ -5650,8 +5693,8 @@
   },
   {
    "file": "tests/version-single-source-guard.test.mjs",
-   "bytes": 10209,
-   "sha256": "9ea70640fa6ed243a9028596c3f501bc04159f4d6226a9f0d9fc38e834d28c07",
+   "bytes": 10519,
+   "sha256": "64065834231cebac257bafe479af1b47ec55ceaf347496391b147d54c9a4d73c",
    "titles": [
     "no tracked path names our own baseline with a version component",
     "the external-upstream allowlist stays scoped to the vendored OAIF revision",
@@ -6214,8 +6257,8 @@
   },
   {
    "file": "tests/w3-delivery-sbom-ci.test.mjs",
-   "bytes": 6336,
-   "sha256": "ca814e3eff7cb3d64d60f7778b51afb9e76d900e744557614a05fe67259142c8",
+   "bytes": 6675,
+   "sha256": "db2d7b9957688363baf5774dbabe6e4097777bb0d5d1b0c6fcc388acafa1d070",
    "titles": [
     "the sbom npm script is the generator the CI step invokes",
     "CI regenerates the shipped SBOM from the lockfile",
@@ -6229,13 +6272,14 @@
   },
   {
    "file": "tests/w3-delivery-sbom.test.mjs",
-   "bytes": 2675,
-   "sha256": "b71384641b413e301db56e52ff93d167e0527e8da15d2f37d884eafaa9a8e2a5",
+   "bytes": 4383,
+   "sha256": "d753c6dcb10b60488ea3a0c8c329e2d81cb3f7c3a03dd782487f6507440cc8da",
    "titles": [
     "buildSbom derives sorted components from the lockfile",
     "buildSbom never invents licenses and is deterministic",
     "buildSbom refuses malformed inputs",
-    "the repository SBOM covers the admitted dependency"
+    "the repository SBOM covers the admitted dependency",
+    "the declared non-npm runtime section rides the document without probing the host"
    ]
   },
   {

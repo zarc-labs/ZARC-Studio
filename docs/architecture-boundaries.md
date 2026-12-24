@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 134 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 508 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 512 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -249,7 +249,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### view
 
-- `lab/architecture-viewport.mjs` imports: lab/vehicle-geometry.mjs
+- `lab/architecture-viewport.mjs` imports: lab/renderer.mjs, lab/vehicle-geometry.mjs
 - `lab/asset-worker-client.mjs` imports: lab/gltf.mjs
 - `lab/asset-worker.mjs` imports: lab/gltf.mjs
 - `lab/demo-diagnostics-view.mjs` imports: diagnostics/dtc.mjs, diagnostics/fault-tree.mjs, diagnostics/injection.mjs
@@ -529,6 +529,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/assessment-ledger.test.mjs` imports: tools/assessment-ledger.mjs
 - `tests/assistant-broker.test.mjs` imports: services/assistant-broker.mjs
 - `tests/assistant-context.test.mjs` imports: core/assistant-context.mjs
+- `tests/assistant-credential-placement.test.mjs` imports: studio/assistant-workspace.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/assistant-engineering.test.mjs` imports: core/assistant-engineering.mjs
 - `tests/assistant-model-admission.test.mjs` imports: core/assistant-model-admission.mjs
 - `tests/assistant-native-transport.test.mjs` imports: core/assistant-engineering.mjs, core/assistant-policy.mjs, services/assistant-broker.mjs
@@ -550,6 +551,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/calibration-environment.test.mjs` imports: lab/calibration-datasets.mjs, lab/calibration-external.mjs, lab/calibration-maps.mjs, lab/calibration-parameters.mjs, lab/calibration-simulation.mjs, lab/domain.mjs, lab/legacy-format-metadata.mjs
 - `tests/cdf-profile.test.mjs` imports: lab/cdf-profile.mjs
 - `tests/ci-026-release-sign-gate.test.mjs` imports: tools/release-candidate-signing.mjs, tools/release-sign-gate.mjs
+- `tests/ci-gate-declaration.test.mjs` imports: none
 - `tests/ci-main-consolidation.test.mjs` imports: none
 - `tests/ci-provision-shared.test.mjs` imports: none
 - `tests/ci-zarc-checkout-shared.test.mjs` imports: none
@@ -706,7 +708,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/fleet-management-surface.test.mjs` imports: services/fleet-management-surface.mjs
 - `tests/generated-surface-drift.test.mjs` imports: tools/de-generate-all.mjs, tools/de-generated-surface-drift.mjs, tools/de-sdk-package.mjs
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
-- `tests/graphics-runtime-engine.test.mjs` imports: tools/graphics-dependency.mjs
+- `tests/graphics-quality-control.test.mjs` imports: lab/render-config.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs
+- `tests/graphics-runtime-engine.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs, tools/graphics-dependency.mjs
 - `tests/historical-manifest.test.mjs` imports: none
 - `tests/host-support-matrix.test.mjs` imports: tools/host-support-matrix.mjs
 - `tests/hw-board-registry.test.mjs` imports: core/errors.mjs, lab/hw-board-registry.mjs
@@ -830,6 +833,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/rel-019-signed-manifest.test.mjs` imports: tools/release-candidate-signing.mjs
 - `tests/release-publication-narrative.test.mjs` imports: none
 - `tests/release-record.test.mjs` imports: lab/release-record.mjs
+- `tests/render-loop-guard.test.mjs` imports: lab/renderer.mjs, studio/demo-shell.mjs
 - `tests/reqif-interchange.test.mjs` imports: requirements/draft-model.mjs, requirements/reqif.mjs
 - `tests/requirement-evidence-chain.test.mjs` imports: requirements/trace-model.mjs, studio/analysis.mjs
 - `tests/requirements-draft.test.mjs` imports: requirements/draft-model.mjs
@@ -888,7 +892,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/source-folding.test.mjs` imports: lab/source-folding.mjs
 - `tests/source-history.test.mjs` imports: lab/source-history.mjs
 - `tests/source-hygiene.test.mjs` imports: none
-- `tests/source-trace.test.mjs` imports: requirements/trace-model.mjs
+- `tests/source-trace.test.mjs` imports: core/contracts.mjs, requirements/trace-model.mjs
 - `tests/source-workbench.test.mjs` imports: core/source-workbench.mjs
 - `tests/sso-identity-provider.test.mjs` imports: services/collaboration-credentials.mjs, services/sso-identity-provider.mjs
 - `tests/startup-budgets.test.mjs` imports: tools/startup-budgets.mjs
