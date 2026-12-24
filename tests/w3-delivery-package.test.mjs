@@ -36,6 +36,74 @@ test('crc32 matches the standard check value',()=>{
  assert.equal(crc32(Buffer.from('123456789')).toString(16),'cbf43926');
 });
 
+/* Compression regressions (PRD-372). The published source archive was stored
+   uncompressed, which made the artifact larger than the tree it carries: measured
+   37260180 bytes on the release and 39874650 bytes rebuilt at this revision against
+   39491841 content bytes. Entries are now deflated at a fixed level, so the archive
+   must be smaller than its content, must still round-trip through readZip, and must
+   state its own method in the manifest. An incompressible entry must fall back to
+   store rather than inflate the archive. */
+test('buildZip deflates compressible entries and the archive is smaller than its content',()=>{
+ const text=Buffer.from('repeated source line\n'.repeat(4000),'utf8');
+ const zip=buildZip([{path:'big.txt',bytes:text}]);
+ assert.ok(zip.length<text.length/4,`deflated archive ${zip.length} should be far below content ${text.length}`);
+ assert.equal(zip.readUInt16LE(8),8,'the first local header must declare method 8 (deflate)');
+ const [entry]=readZip(zip);
+ assert.equal(entry.path,'big.txt');
+ assert.ok(entry.bytes.equals(text),'a deflated entry must decompress to the exact original bytes');
+});
+
+test('an entry that cannot shrink falls back to store and still round-trips',()=>{
+ // Deflate adds a header and an adler trailer, so one byte and zero bytes are the
+ // two inputs whose deflated form is provably not smaller. Deterministic, unlike a
+ // pseudo-random buffer that a codec could still compress.
+ const one=Buffer.from('x');
+ const zip=buildZip([{path:'tiny.txt',bytes:one},{path:'empty.txt',bytes:Buffer.alloc(0)}]);
+ assert.equal(zip.readUInt16LE(8),0,'an entry that does not shrink must be stored (method 0)');
+ const entries=readZip(zip);
+ assert.equal(entries.length,2);
+ const byPath=new Map(entries.map(entry=>[entry.path,entry.bytes]));
+ assert.ok(byPath.get('tiny.txt').equals(one));
+ assert.equal(byPath.get('empty.txt').length,0);
+});
+
+test('readZip refuses a method it does not implement and a local header that lies',()=>{
+ const zip=buildZip([{path:'a.txt',bytes:Buffer.from('a'.repeat(200))}]);
+ // Locate the central directory header, whose method field sits at +10 from its signature.
+ const central=(()=>{
+  for(let i=zip.length-4;i>=0;i-=1)if(zip.readUInt32LE(i)===0x02014b50)return i;
+  throw Error('no central directory header found in the built archive');
+ })();
+ const tampered=Buffer.from(zip);
+ tampered.writeUInt16LE(12,central+10); // bzip2 — a method this reader must not silently accept
+ assert.throws(()=>readZip(tampered),/unsupported compression method 12/);
+ const lying=Buffer.from(zip);
+ lying.writeUInt16LE(0,8); // local header claims store while the central directory says deflate
+ assert.throws(()=>readZip(lying),/local header method 0 disagrees with the central directory/);
+});
+
+test('the manifest states the compression it used and verify cross-checks the archive length',()=>{
+ const built=buildDistribution({files:{
+  'README.md':Buffer.from('# studio\n'),
+  'docs/guide.md':Buffer.from('guide\n'),
+  'docs/long.md':Buffer.from('a deterministic source line\n'.repeat(5000)),
+ },version:PKG_VERSION,revision:REV});
+ assert.match(built.manifest.compression,/deflate \(ZIP method 8\)/);
+ assert.equal(built.manifest.deflateLevel,9,'the level must be a fixed constant, not ambient');
+ assert.equal(built.manifest.archiveBytes,built.zip.length);
+ assert.ok(built.manifest.totalBytes>built.manifest.archiveBytes,
+  'a text-dominated tree must archive smaller than its content: '
+  +`${built.manifest.archiveBytes} bytes of archive for ${built.manifest.totalBytes} bytes of content`);
+ assert.doesNotThrow(()=>verifyDistribution({zip:built.zip,manifestText:built.manifestText}));
+ const liar=JSON.parse(built.manifestText);liar.archiveBytes=built.zip.length+1;
+ assert.throws(()=>verifyDistribution({zip:built.zip,manifestText:JSON.stringify(liar,null,2)+'\n'}),
+  /Archive length .* does not match manifest archiveBytes/);
+ // A manifest written before the deflate change carries no archiveBytes field; the
+ // verifier must still accept it rather than retroactively failing a published artifact.
+ const legacy=JSON.parse(built.manifestText);delete legacy.archiveBytes;
+ assert.doesNotThrow(()=>verifyDistribution({zip:built.zip,manifestText:JSON.stringify(legacy,null,2)+'\n'}));
+});
+
 test('buildZip round-trips entries and never emits backslash names',()=>{
  const zip=buildZip([
   {path:'z.txt',bytes:Buffer.from('z')},

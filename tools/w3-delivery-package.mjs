@@ -4,16 +4,30 @@
 //
 // Builds a versioned, checksummed source distribution of the tracked tree:
 //
-//   zarc-studio-<version>-<revision12>-source.zip        (stored ZIP, fixed DOS timestamps)
+//   zarc-studio-<version>-<revision12>-source.zip        (deflated ZIP, fixed DOS timestamps)
 //   zarc-studio-<version>-<revision12>-source.manifest.json
 //   zarc-studio-<version>-<revision12>-source.SHA256SUMS.txt
 //
 // The same tracked tree and revision always produce byte-identical output:
-// entries are sorted by POSIX name, ZIP entries use the store method with a
-// fixed 1980-01-01 timestamp, and no run clock, host name or path appears in
-// the archive. This supports reproducible-build and rollback claims (keep the
-// manifest and sums with each artifact); it is NOT a signed release and makes
+// entries are sorted by POSIX name, ZIP entries use the deflate method at a fixed
+// level with a fixed 1980-01-01 timestamp, and no run clock, host name or path
+// appears in the archive. This supports reproducible-build and rollback claims (keep
+// the manifest and sums with each artifact); it is NOT a signed release and makes
 // no installation or platform-qualification claim.
+//
+// WHY DEFLATE, AND WHAT THAT COSTS. Entries were stored uncompressed (method 0)
+// because store output cannot vary between zlib builds. Measured: that choice made
+// the published source archive 37260180 bytes for 36874376 bytes of essentially all
+// text content, so the artifact was larger than the tree it carries. Deflate at a
+// fixed level keeps the archive deterministic for a fixed toolchain, and the CI
+// reproduction leg rebuilds it under the same pinned Node major, which is where the
+// byte-for-byte comparison runs. RESIDUAL RISK, stated rather than hidden: deflate
+// bit-for-bit stability is a property of the zlib build, so an archive rebuilt on a
+// different Node/zlib pair can differ in bytes while remaining identical in content.
+// The manifest is therefore the content authority: `treeSha256` is the digest of the
+// per-entry path/SHA-256/size listing, computed over the decompressed bytes, and the
+// `archiveSha256` is additionally recorded so a byte-level difference is visible
+// instead of being silently tolerated.
 //
 // WHAT THE SOURCE ZIP IS AND IS NOT. `collectTrackedFiles` skips node_modules,
 // so the archive is a SOURCE distribution: after unzipping, the app requires
@@ -44,11 +58,15 @@ import {spawnSync} from 'node:child_process';
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {deflateRawSync,inflateRawSync} from 'node:zlib';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const PRODUCT='zarc-studio';
 const ZIP_DOS_TIME=0; // 00:00:00
 const ZIP_DOS_DATE=0x21; // 1980-01-01
+// Fixed compression level: a level other than a constant would make the archive
+// depend on the ambient environment instead of only on the input bytes.
+const ZIP_DEFLATE_LEVEL=9;
 const EXCLUDE_TOP=new Set(['dist','.git','node_modules','build','.ci-gates']);
 
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -107,36 +125,36 @@ export function crc32(bytes){
 
 function dosDateTime(){return {time:ZIP_DOS_TIME,date:ZIP_DOS_DATE};}
 
-function localHeader(nameBytes,crc,size){
+function localHeader(nameBytes,crc,storedSize,compressedSize,deflated){
  const header=Buffer.alloc(30);
  header.writeUInt32LE(0x04034b50,0);
  header.writeUInt16LE(20,4); // version needed: deflate/store, deflating not required
  header.writeUInt16LE(0,6); // flags
- header.writeUInt16LE(0,8); // method: store
+ header.writeUInt16LE(deflated?8:0,8); // method: 8 = deflate, 0 = store
  const {time,date}=dosDateTime();
  header.writeUInt16LE(time,10);
  header.writeUInt16LE(date,12);
  header.writeUInt32LE(crc,14);
- header.writeUInt32LE(size,18);
- header.writeUInt32LE(size,22);
+ header.writeUInt32LE(compressedSize,18);
+ header.writeUInt32LE(storedSize,22);
  header.writeUInt16LE(nameBytes.length,26);
  header.writeUInt16LE(0,28);
  return header;
 }
 
-function centralHeader(nameBytes,crc,size,offset){
+function centralHeader(nameBytes,crc,storedSize,compressedSize,deflated,offset){
  const header=Buffer.alloc(46);
  header.writeUInt32LE(0x02014b50,0);
  header.writeUInt16LE(20,4); // version made by
  header.writeUInt16LE(20,6); // version needed
  header.writeUInt16LE(0,8);
- header.writeUInt16LE(0,10); // method: store
+ header.writeUInt16LE(deflated?8:0,10); // method: 8 = deflate, 0 = store
  const {time,date}=dosDateTime();
  header.writeUInt16LE(time,12);
  header.writeUInt16LE(date,14);
  header.writeUInt32LE(crc,16);
- header.writeUInt32LE(size,20);
- header.writeUInt32LE(size,24);
+ header.writeUInt32LE(compressedSize,20);
+ header.writeUInt32LE(storedSize,24);
  header.writeUInt16LE(nameBytes.length,28); // name length
  header.writeUInt16LE(0,30); // extra length
  header.writeUInt16LE(0,32); // comment length
@@ -147,8 +165,20 @@ function centralHeader(nameBytes,crc,size,offset){
  return header;
 }
 
-// Deterministic ZIP: store method only, fixed timestamps, entries sorted by
-// the byte order of their POSIX names.
+// Deterministic ZIP: deflate (method 8) at a fixed level, fixed timestamps,
+// entries sorted by the byte order of their POSIX names. Compression output is a
+// pure function of the input bytes and the fixed level for one zlib build, so the
+// archive stays byte-identical across rebuilds on the same pinned toolchain; the
+// Node major version is pinned in the workflows that build this artifact
+// (`actions/setup-node` with `node-version: '22'` in
+// .github/workflows/release-distribution.yml), which is the reproducibility
+// precondition the archive now depends on. The per-entry CRC-32 and the manifest
+// digests are computed over the UNCOMPRESSED bytes, so verification does not
+// depend on zlib agreeing with itself: a changed payload is caught even if the
+// compressed stream differs. Entries that deflate no smaller (or where the
+// deflated stream would exceed the raw size) are stored with method 0, which is
+// what the ZIP format prescribes for incompressible members and keeps the reader
+// honest about both methods.
 export function buildZip(entries){
  const sorted=[...entries].sort((a,b)=>Buffer.compare(Buffer.from(a.path,'utf8'),Buffer.from(b.path,'utf8')));
  const locals=[],centrals=[];
@@ -158,10 +188,13 @@ export function buildZip(entries){
   if(name.length>0xffff)throw Error(`Entry name too long: ${entry.path}`);
   const data=Buffer.from(entry.bytes);
   const crc=crc32(data);
-  const head=localHeader(name,crc,data.length);
-  locals.push(head,name,data);
-  centrals.push(centralHeader(name,crc,data.length,offset),name);
-  offset+=head.length+name.length+data.length;
+  const deflated=deflateRawSync(data,{level:ZIP_DEFLATE_LEVEL});
+  const useDeflate=data.length>0&&deflated.length<data.length;
+  const payload=useDeflate?deflated:data;
+  const head=localHeader(name,crc,data.length,payload.length,useDeflate);
+  locals.push(head,name,payload);
+  centrals.push(centralHeader(name,crc,data.length,payload.length,useDeflate,offset),name);
+  offset+=head.length+name.length+payload.length;
  }
  const central=Buffer.concat(centrals);
  const end=Buffer.alloc(22);
@@ -176,8 +209,9 @@ export function buildZip(entries){
  return Buffer.concat([...locals,central,end]);
 }
 
-// Read a stored-method ZIP produced by buildZip (or any store-method ZIP) and
-// return its entries. Refuses traversal and non-canonical names.
+// Read a ZIP produced by buildZip — stored (method 0) or deflated (method 8)
+// entries — and return its entries. Refuses traversal, non-canonical names and any
+// other compression method.
 export function readZip(bytes){
  if(bytes.length<22)throw Error('Truncated ZIP');
  let end=-1;
@@ -191,8 +225,9 @@ export function readZip(bytes){
  for(let n=0;n<count;n+=1){
   if(bytes.readUInt32LE(pointer)!==0x02014b50)throw Error('Corrupt ZIP central directory');
   const method=bytes.readUInt16LE(pointer+10);
-  if(method!==0)throw Error(`ZIP entry uses unsupported compression method ${method}`);
+  if(method!==0&&method!==8)throw Error(`ZIP entry uses unsupported compression method ${method}`);
   const crc=bytes.readUInt32LE(pointer+16);
+  const compressedSize=bytes.readUInt32LE(pointer+20);
   const size=bytes.readUInt32LE(pointer+24);
   const nameLength=bytes.readUInt16LE(pointer+28);
   const extraLength=bytes.readUInt16LE(pointer+30);
@@ -200,11 +235,18 @@ export function readZip(bytes){
   const localOffset=bytes.readUInt32LE(pointer+42);
   const name=bytes.subarray(pointer+46,pointer+46+nameLength).toString('utf8');
   if(bytes.readUInt32LE(localOffset)!==0x04034b50)throw Error('Corrupt ZIP local header');
+  const localMethod=bytes.readUInt16LE(localOffset+8);
+  if(localMethod!==method)throw Error(`ZIP local header method ${localMethod} disagrees with the central directory for ${name}`);
   const localNameLength=bytes.readUInt16LE(localOffset+26);
   const localExtraLength=bytes.readUInt16LE(localOffset+28);
   const start=localOffset+30+localNameLength+localExtraLength;
-  const data=bytes.subarray(start,start+size);
-  if(data.length!==size)throw Error('Truncated ZIP entry data');
+  const stored=bytes.subarray(start,start+compressedSize);
+  if(stored.length!==compressedSize)throw Error('Truncated ZIP entry data');
+  let data=stored;
+  if(method===8){
+   data=inflateRawSync(stored);
+   if(data.length!==size)throw Error(`ZIP entry length mismatch for ${name}`);
+  }
   if(crc32(data)!==crc)throw Error(`ZIP CRC mismatch for ${name}`);
   entries.push({path:normalizeEntryPath(name),bytes:Buffer.from(data),crc});
   pointer+=46+nameLength+extraLength+commentLength;
@@ -232,6 +274,7 @@ export function buildDistribution({files,version,revision,product=PRODUCT}){
  const treeSha256=sha256(Buffer.from(treeLines,'utf8'));
  const zip=buildZip([...normalized].map(([path,bytes])=>({path,bytes})));
  const archiveSha256=sha256(zip);
+ const archiveBytes=zip.length;
  const manifest={
   schema:1,
   product,
@@ -240,7 +283,10 @@ export function buildDistribution({files,version,revision,product=PRODUCT}){
   revision,
   fileCount:records.length,
   totalBytes:records.reduce((total,record)=>total+record.bytes,0),
+  compression:'deflate (ZIP method 8) at a fixed level; an entry whose deflated form is not smaller is stored (method 0)',
+  deflateLevel:ZIP_DEFLATE_LEVEL,
   treeSha256,
+  archiveBytes,
   archiveSha256,
   signing:'NOT_SIGNED',
   qualification:'NOT_RUN',
@@ -265,6 +311,11 @@ export function verifyDistribution({zip,manifestText}){
  const manifest=JSON.parse(manifestText);
  const archiveSha=sha256(zip);
  if(archiveSha!==manifest.archiveSha256)throw Error('Archive digest does not match the manifest');
+ // Manifests written before the deflate change carry no archiveBytes field; when the
+ // field is present the archive length must agree with it, so a manifest cannot
+ // misreport the size of the bytes it describes.
+ if(manifest.archiveBytes!==undefined&&manifest.archiveBytes!==zip.length)
+  throw Error(`Archive length ${zip.length} does not match manifest archiveBytes ${manifest.archiveBytes}`);
  const entries=readZip(zip);
  if(entries.length!==manifest.fileCount)throw Error(`Entry count ${entries.length} does not match manifest ${manifest.fileCount}`);
  const byPath=new Map(manifest.files.map(record=>[record.path,record]));

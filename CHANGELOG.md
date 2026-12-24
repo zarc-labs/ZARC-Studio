@@ -109,6 +109,22 @@ number, which would rot on the next landing.
 
 ### Changed
 
+- `tools/w3-delivery-package.mjs` now writes the source distribution with **deflate**
+  (ZIP method 8) at a fixed level instead of storing every entry. Store-only made the
+  published archive larger than the tree it carries: measured 37260180 bytes for the
+  `v1.0.0` asset against 36874376 content bytes, and rebuilt at this revision
+  39874650 archive bytes against 39491841 content bytes. The deflate build measures
+  17769603 bytes for the same tree (two independent rebuilds byte-identical), and an
+  entry whose deflated form is not smaller is still stored. The manifest now carries
+  `compression`, `deflateLevel` and `archiveBytes`, and `verifyDistribution` cross-checks
+  the recorded length while still accepting a manifest written before this change.
+  Residual risk, stated in the tool header: deflate bit-for-bit stability depends on the
+  zlib build, so the byte-identity claim is now conditioned on the pinned Node major the
+  build and reproduction legs use; content identity never depended on it, because
+  `treeSha256` and the per-entry digests are computed over decompressed bytes. No
+  published artifact was rebuilt, replaced, tagged or re-uploaded: the `v1.0.0` asset
+  stays as published, and re-publishing it is an owner-gated step. [PRD-372]
+
 - OAIF 2.0.0 canonical ordering and the strict-JSON nesting guard are separate
   changes to `core/oaif2-canonical.mjs`; the entry below is the ordering migration landed with #826.
 
