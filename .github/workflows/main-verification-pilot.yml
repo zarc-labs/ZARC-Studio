@@ -68,13 +68,16 @@ jobs:
       id-token: write
     with:
       publish: ${{ github.event_name == 'push' }}
-  # Reachability only: the distribution is built and reproduced on demand, never as a side
-  # effect of a verification run. Dispatch release-distribution.yml with execute: true, and a
-  # tag input, to build it and compare the rebuild byte-for-byte.
+  # Executed on every push, not reachability-only. The leg builds the deterministic
+  # distribution at the promoted revision, re-verifies the produced artifacts and
+  # reproduces the published v1.0.0 distribution byte-for-byte from its tag, so a
+  # main-branch change that breaks the package turns the verdict red instead of
+  # waiting for a human to dispatch the workflow. Nothing here publishes: the build
+  # uploads run-scoped artifacts only; release publication stays owner-gated.
   release-distribution:
     uses: ./.github/workflows/release-distribution.yml
     with:
-      execute: false
+      execute: true
   replay-browser:
     uses: ./.github/workflows/replay-browser.yml
   runtime-bridge:
@@ -138,15 +141,15 @@ jobs:
           # call as success and failed with 'Consolidated verification incomplete:
           # {"release-distribution": "skipped"}'. A called workflow whose only job is gated on
           # inputs.execute reports "skipped" and can never report "success", so the execute:false
-          # admission added in 06b99290 made the verdict unsatisfiable on every push. The release
-          # leg is admitted to prove the leg stays reachable from the consolidated graph, not to
-          # build anything, so its designed result here is the skip. That intent is now stated once,
-          # as data, instead of being contradicted by the gate below.
-          # Residual risk, deliberately narrow: this exception names one call and the two states that
-          # call can legitimately reach. Any other call reporting non-success, this call reporting a
-          # failure or a cancellation, and the always-present 24-call inventory check all still fail
-          # the verdict; tests/ci-main-consolidation.test.mjs pins both directions.
-          designed = {"release-distribution": ("success", "skipped")}
+          # admission added in 06b99290 made the verdict unsatisfiable on every push. The register
+          # row X2-013 measured the other half of that trade: with execute:false the leg recorded a
+          # designed skip on every push, so the build, the artifact re-verification and the tag
+          # reproduction never ran inside the required pilot and release integrity was asserted by
+          # a gate that never executed it. The leg is now admitted with execute:true and its only
+          # admitted state is success: a skip, failure or cancellation of the distribution leg
+          # fails the verdict, and no call carries a designed non-success state any more. tests/
+          # ci-main-consolidation.test.mjs runs this program against every state both ways.
+          designed = {}
           lines = ["## Verification evidence scope", "", "| Call | Workflow result | Evidence interpretation |",
                    "| --- | --- | --- |"]
           for name, result in sorted(results.items()):
@@ -154,7 +157,7 @@ jobs:
               if name == "linked-unit-campaign":
                   scope = "STRUCTURAL_PASS; upstream selectors NOT_RUN (execute:false)" if state == "success" else "INCOMPLETE; upstream selectors NOT_RUN"
               elif name == "release-distribution":
-                  scope = "STRUCTURAL_PASS; distribution build NOT_RUN (execute:false), dispatch release-distribution.yml to build it" if state == "skipped" else "WORKFLOW_SUCCESS; the release leg executed inside this verification run" if state == "success" else "INCOMPLETE; distribution leg neither ran clean nor reported the designed skip"
+                  scope = "WORKFLOW_SUCCESS; the distribution was built, re-verified and the published release reproduced inside this run" if state == "success" else "INCOMPLETE; the distribution leg neither built nor reproduced; product acceptance NOT RUN"
               elif name == "dependency-change-gate":
                   scope = "OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked; not a dependency, licence or security review" if state == "success" else "INCOMPLETE; owner-record presence not established"
               else:
