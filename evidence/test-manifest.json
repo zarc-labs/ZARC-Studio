@@ -153,8 +153,8 @@
   },
   {
    "file": "tests/architecture.test.mjs",
-   "bytes": 14721,
-   "sha256": "9626e3304726f8e1ee51b6174b230b815bd2799e551c0d9ea2b993bede96870f",
+   "bytes": 15152,
+   "sha256": "dff6b3fa100723b823302e765207e4162808d5539ba36ce9b6bf88b1aff7bec3",
    "titles": [
     "self-test rejects every mutation class",
     "the manifest, the import graph and the publication agree with this repository",
@@ -3711,8 +3711,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 21220,
-   "sha256": "1df1001ec6282e33f80890034e7600a1c9fdf8d9df148b2306008dcbb565d7e7",
+   "bytes": 21709,
+   "sha256": "52ce1617a05b8944b5acfe0e8946c7b1eac4afb759fdf8c63e2b6b51f029586b",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -6745,8 +6745,8 @@
   },
   {
    "file": "tests/w4-loading-states.test.mjs",
-   "bytes": 19467,
-   "sha256": "e809cce9ac1f4f5d20baf52a61e7c3dd93dc79acae98c9f76b0f3fc6d61c11ec",
+   "bytes": 21434,
+   "sha256": "060cffb07e2aa586c7da87377faf9582d341ecb5f9ca05c767c32f0fbf20ef99",
    "titles": [
     "a populated region is never an empty state, whatever phase the host reports",
     "an empty region reports the phase it is actually in",
