@@ -91,7 +91,9 @@ function sizesOf(blobs){
  for(const line of out.split('\n')){
   if(!line)continue;
   const [sha,size]=line.split(' ');
-  if(!/^[0-9a-f]{40}$/.test(sha)||sha==='missing')continue;
+  // `--batch-check` answers "<oid> missing" for an absent object, so the second field is only a
+  // size when it parses as one; an absent blob must fall through to the caller's "not an object".
+  if(!/^[0-9a-f]{40}$/.test(sha)||!/^\d+$/.test(String(size)))continue;
   sizes.set(sha,Number(size));
  }
  return sizes;
