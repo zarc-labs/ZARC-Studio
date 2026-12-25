@@ -25,13 +25,19 @@ const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
    content-length against the pinned HDRI byte count and consumes the raw body
    stream, so an encoded .hdr would fail its length check. */
 const ENCODE_FLOOR=1024,ENCODABLE=/\.(?:mjs|js|css|json|html|md)$/;
-/* Bounded encoder effort, measured at this tip with the async zlib API so the
-   cost is off the event loop. The brotli default (quality 11) is a first-load
-   regression on a single-threaded loopback host: it measured 1,792 ms of core
-   time for studio/i18n-catalogs.mjs alone, plus 739 ms for studio/app.mjs and
-   433 ms for index.html, while the browser requests the whole graph at once.
-   Quality 6 costs 73 ms for that same 1,095,178-byte catalogue and returns
-   152,374 B against quality 11's 132,864 B: 15% more bytes for 1/24 of the CPU.
+/* Bounded encoder effort, measured with the async zlib API so the cost is off
+   the event loop. The brotli default (quality 11) is a first-load regression on
+   a single-threaded loopback host: re-measured 2026-12-25 at this revision,
+   quality 11 costs 762 ms for the largest served text asset
+   (evidence/test-manifest.json, 373,230 B) against 42 ms at quality 6, and
+   575 ms versus 15 ms for studio/app.mjs (314,123 B), while the browser requests
+   the whole graph at once. Quality 6 returns 114,149 B where quality 11 returns
+   99,873 B for the same file: 14% more bytes for 1/18 of the CPU.
+   Before 2026-12-25 this comment cited a 1,792 ms / 1,095,178-byte case, the
+   thirteen-locale catalog aggregate; that asset is no longer on the served set
+   (the split into studio/i18n-* modules made it a Node-only audit module), so the figures
+   above describe the largest payload the host actually encodes today.
+   tests/desktop-static-transfer.test.mjs pins both the ratio and the wall clock.
    The bytes never saved on an incompressible asset are recorded once, so a
    no-shrink asset is not re-compressed on every request. */
 const BROTLI_QUALITY=6,GZIP_LEVEL=6;
@@ -105,7 +111,15 @@ const CLOSE_DRAIN_TIMEOUT_MS=30000;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
- ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-regression','scenario-worker','engineering','measurement-tools','i18n','i18n-catalogs','icons','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery','layout-recovery','oaif-review-panel','scene-editor','w3-ux-cockpit','w4-render-surfaces','w4-loading-states','demo-cockpit-views','w2-ux-completion','scenario-editor','virtual-simulation'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],['/lab/design-tokens.css','lab/design-tokens.css'],
+ ...['app','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-regression','scenario-worker','engineering','measurement-tools','i18n','i18n-registry','i18n-locales','i18n-en','i18n-de','i18n-fr','i18n-es','i18n-it','i18n-pt','i18n-zh-Hans','i18n-zh-Hant','i18n-ja','i18n-ko','i18n-hi','i18n-ml','i18n-ar','icons','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery','layout-recovery','oaif-review-panel','scene-editor','w3-ux-cockpit','w4-render-surfaces','w4-loading-states','demo-cockpit-views','w2-ux-completion','scenario-editor','virtual-simulation'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],['/lab/design-tokens.css','lab/design-tokens.css'],
+ // The lazy catalog loader (studio/i18n.mjs) statically imports only the source locale and fetches
+ // the selected one through studio/i18n-locales.mjs, whose specifier is built at call time. A static
+ // walk from the page entries therefore sees i18n-en.mjs, i18n-registry.mjs and i18n-locales.mjs and
+ // nothing else, while a browser switching to Malay really does request i18n-ml.mjs. The thirteen
+ // locale modules plus those two are carried in the studio name list above rather than as a separate
+ // block: an unlisted locale module would 404 into the loader's en fallback and render the wrong
+ // language without an error, so tests/desktop-static-allowlist.test.mjs pins the served set against
+ // localeSpecifiers() AND against the studio/i18n-* files on disk, and a locale without a route fails.
  ['/lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03_1k.hdr'],
  ...['domain','digital-twin','de-environment-view','environment-conditions','environment-generator','environment-models','environment-random','environment-surfaces','twin-imports','twin-registry','electronic-assembly','native-twin-observations','project','renderer','vendor','gltf','asset-worker','asset-worker-client','vehicle-geometry','simulation-engine','simulation-reference','si-motion','virtual-hardware','measurement','instruments','topology-workspace','architecture-topology','measurement-analysis','architecture-model','architecture-viewport','dbc-profile','calibration-maps','safety-project','network-observations','simulation-sweep','oaif-review-inspection','scene-model','render-config','render-features','twin-vehicle-parameters','twin-components','twin-component-geometry','w3-devws-workspace','w3-ux-cockpit','w3-ux-perspectives','w4-render-pipeline','w4-render-materials','w4-render-lighting','w4-render-effects','w2-render-fog','w2-render-paint','w2-render-material-families','w2-perf-resources','w3-perf-scene','w3-perf-stream','comm-network','w3-devws-virtual-ecu','scenario-document','scenario-simulation','simulation-fidelity'].map(n=>['/lab/'+n+'.mjs','lab/'+n+'.mjs']),
  ...['errors','contracts','clock','bus','schema','semantic-rename','project-context','saved-project-build','source-workbench','assistant-policy','assistant-context','assistant-engineering','workspace-selection','desktop-layout','canonical-order'].map(n=>['/core/'+n+'.mjs','core/'+n+'.mjs']),

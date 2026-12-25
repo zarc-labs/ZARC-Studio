@@ -53,8 +53,14 @@ test('the execution clock stays live while the display latch is frozen',()=>{
  assert.doesNotMatch(clock,/\bshown\b/,'#simClock must not be frozen together with the display set');
  assert.match(read('tools/accessibility-browser.mjs'),/freeze-reference-display-independent-of-execution/,
   'the live execution clock is asserted independently of the frozen display');
- assert.match(read('studio/i18n-catalogs.mjs'),/Execution and recording continue independently/,
+ assert.match(read('studio/i18n-en.mjs'),/Execution and recording continue independently/,
   'the freeze notice tells the operator that execution continues');
+ // The notice moved with its catalog block on 2026-12-25: studio/i18n-catalogs.mjs is now a thin
+ // whole-catalog entry point, and the authored text lives in the per-locale module beside it. Pinning
+ // the source locale here keeps the sentence under test even if a translation rewords it, because the
+ // English block is the contract the runtime copies onto the screen.
+ assert.match(read('studio/i18n.mjs'),/from '.\/i18n-en\.mjs'/,
+  'the source locale is the module the page actually loads first');
 });
 
 // (2) The README perspective count must equal the shipped workspace set.

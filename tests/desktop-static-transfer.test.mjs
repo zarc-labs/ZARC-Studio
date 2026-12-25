@@ -26,7 +26,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync,statSync} from 'node:fs';
 import {brotliDecompressSync,gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
@@ -56,7 +56,12 @@ function request(origin,path,headers={}){
 }
 const disk=path=>readFileSync(resolve(repo,path));
 // The allowlisted served paths exercised below, keyed by their URL.
-const TEXT_ASSETS={'/studio/i18n-catalogs.mjs':'studio/i18n-catalogs.mjs','/studio/app.mjs':'studio/app.mjs','/index.html':'index.html','/studio/style.css':'studio/style.css'};
+/* The allowlisted served paths exercised below, keyed by their URL. The thirteen-locale catalog
+   aggregate was one of them until 2026-12-25: studio/i18n-catalogs.mjs is now a 1,846-byte Node-side
+   entry point that no page imports, so it left the served set with its route (see the reason-table
+   comment in desktop/main.mjs) and the source locale's module took its place here — the largest
+   eagerly-fetched text asset a cold page load pulls. */
+const TEXT_ASSETS={'/studio/i18n-en.mjs':'studio/i18n-en.mjs','/studio/app.mjs':'studio/app.mjs','/index.html':'index.html','/studio/style.css':'studio/style.css'};
 
 test('encoded static responses decompress to exactly the served file bytes',async()=>{
  const h=await host();
@@ -102,26 +107,75 @@ test('a client with no Accept-Encoding still receives the identity bytes',async(
  }finally{await h.close();}
 });
 
+/* The five largest text assets the trusted host serves, with the brotli quality-6 compression
+   ratio measured for each on 2026-12-25 on this host (node v26.13.0). A ceiling per asset rather
+   than one blanket ratio: JSON digests and minified source compress differently, and a single
+   loose ratio would stop noticing a regression on the small ones. Each recorded ratio carries 15%
+   headroom for ordinary content drift, which is why the bound below is ratio*1.15. */
+const EFFORT_BAND=[
+ ['/evidence/test-manifest.json','evidence/test-manifest.json',0.306],
+ ['/studio/app.mjs','studio/app.mjs',0.259],
+ ['/index.html','index.html',0.215],
+ ['/studio/i18n-ml.mjs','studio/i18n-ml.mjs',0.204],
+ ['/studio/i18n-en.mjs','studio/i18n-en.mjs',0.277]
+];
+
 test('compression effort stays bounded so the first load does not regress',async()=>{
  const h=await host();
  try{
-  // Quality is a performance guard, not a style choice: brotli's default
-  // (quality 11) costs about 1.8 s of synchronous core time for the i18n
-  // catalogue alone, which is slower than simply not compressing. The ceiling
-  // here is the measured quality-6 size plus headroom, and it fails loudly if
-  // anyone reintroduces an unbounded encoder pass on the request path.
-  const url='/studio/i18n-catalogs.mjs',expected=disk('studio/i18n-catalogs.mjs');
-  const started=performance.now();
-  const response=await request(h.origin,url,{'accept-encoding':'br'});
-  const elapsed=performance.now()-started;
-  assert.equal(response.headers['content-encoding'],'br');
-  assert.ok(expected.length>1_000_000,'the pinned budget assumes a multi-megabyte catalogue');
-  assert.ok(response.value.length<expected.length*0.16,url+' br keeps at least 84% off the wire');
-  // Wall clock, so this stays a smoke bound rather than a precise benchmark:
-  // a re-based quality that blocks the loop is caught by the ratio check above.
-  assert.ok(elapsed<1000,url+' single-request wall clock was '+elapsed.toFixed(0)+' ms');
-  assert.deepEqual(brotliDecompressSync(response.value),expected);
+  // Quality is a performance guard, not a style choice. Re-measured 2026-12-25 at this revision:
+  // quality 11 costs 762 ms for evidence/test-manifest.json (373,230 B) against 42 ms at quality 6,
+  // and 575 ms against 15 ms for studio/app.mjs (314,123 B), while the browser requests the whole
+  // graph at once. The figure this comment used to carry -- 1.8 s for the i18n catalogue -- was a
+  // 1,107,827 B aggregate that left the served set on 2026-12-25 when the catalog became one module
+  // per locale, so the worst payload the host now encodes is a third of that size. The guard is
+  // unchanged in kind; only its fixture population and its measured ratios moved.
+  for(const [url,path,ratio] of EFFORT_BAND){
+   const expected=disk(path);
+   const started=performance.now();
+   const response=await request(h.origin,url,{'accept-encoding':'br'});
+   const elapsed=performance.now()-started;
+   assert.equal(response.status,200,url+' is on the served allowlist');
+   assert.equal(response.headers['content-encoding'],'br',url+' is text above the encode floor');
+   assert.ok(expected.length>60_000,url+' is pinned as an above-floor asset; measured '+expected.length+' bytes');
+   const budget=ratio*1.15;
+   assert.ok(response.value.length<expected.length*budget,url+' br kept '
+    +(100-100*response.value.length/expected.length).toFixed(1)+'% off the wire against the '
+    +(100-100*ratio).toFixed(1)+'% measured budget');
+   // Wall clock, so this stays a smoke bound rather than a precise benchmark:
+   // a re-based quality that blocks the loop is caught by the ratio check above.
+   assert.ok(elapsed<1000,url+' single-request wall clock was '+elapsed.toFixed(0)+' ms');
+   assert.deepEqual(brotliDecompressSync(response.value),expected,url+' body round-trips');
+  }
  }finally{await h.close();}
+});
+
+/* S1-016 / S2-014 (register 2026-12-24, landed 2026-12-25): a first load could pull 1,113,038 B of
+   i18n because ONE served asset grew to a megabyte and the page imported it eagerly, and nothing
+   bounded that. This ratchet does. The largest text asset the host serves is pinned to the measured
+   373,230 B with rounding headroom, and it may only fall. A regression that re-ships the whole-catalog
+   aggregate -- or folds the twelve fetched locales back into one eagerly-served file -- trips here on
+   size alone, without needing the page graph to change. */
+test('no served text asset is allowed to grow past the measured maximum',async()=>{
+ const src=readFileSync(resolve(repo,'desktop/main.mjs'),'utf8');
+ const served=new Set();
+ // Both asset-map shapes in desktop/main.mjs, not just the module one: the first pattern below is the
+ // literal-name map over a directory (used for studio/, lab/, core/, diagnostics/ AND the requirements
+ // .json corpus), the second is an explicit ['url','path'] pair. A parser that reads only the .mjs map
+ // is vacuous over the JSON routes -- that is how the first draft of this leg passed while
+ // requirements/tasks.json, 1,067,997 B on disk, sat unserved-by-the-walk. Adding 'tasks' to the
+ // requirements name list in desktop/main.mjs must turn this leg red; it is the mutation that proves it.
+ for(const m of src.matchAll(/\.\.\.\[([^\]]+)\]\.map\(n=>\['\/([a-z0-9-]+)\/'\+n\+'\.([a-z]+)','\2\/'\+n\+'\.\3'\]\)/g))
+  for(const n of m[1].matchAll(/'([^']+)'/g))served.add(m[2]+'/'+n[1]+'.'+m[3]);
+ for(const m of src.matchAll(/\['(\/[^']+)','([^']+)'\]/g))served.add(m[2]);
+ const ENCODABLE=/\.(?:mjs|js|css|json|html|md)$/;
+ const present=[...served].filter(pt=>ENCODABLE.test(pt)&&existsSync(resolve(repo,pt)));
+ assert.ok(present.length>=100,'the served-asset walk must see the measured graph, got '+present.length);
+ const sized=present.map(pt=>[statSync(resolve(repo,pt)).size,pt]).sort((a,b)=>b[0]-a[0]);
+ assert.ok(sized[0][0]<=380_000,'largest served text asset is pinned at the measured 373,230 B and may '
+  +'only fall; measured '+sized[0][0].toLocaleString('en-US')+' B at '+sized[0][1]);
+ assert.equal(sized[0][1],'evidence/test-manifest.json','the measured maximum belongs to the corpus '
+  +'manifest at this revision; if another asset took first place the ceiling above needs re-deriving');
 });
 
 test('static assets are revalidatable and a matching validator answers 304',async()=>{

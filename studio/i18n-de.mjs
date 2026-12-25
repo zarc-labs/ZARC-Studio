@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Interface catalog for "de". Provisional engineering UI translations; not normative
    translations. Split verbatim out of studio/i18n-catalogs.mjs at ac11ad22c by
-   the wave-8 studio.i18nload split tool (recorded in the lane report): key order and every value are the bytes as
+   the wave-8 studio.i18nload split tool (lane report records it): key order and every value are the bytes as
    authored. This file is the authoring surface for de; edit a row here, nowhere else.
    tests/i18n-split-parity.test.mjs pins this block against its recorded digest and against the
-   aggregate export, and studio/i18n/locales.mjs is the only module allowed to name it. */
-import {register} from './registry.mjs';
+   aggregate export, and studio/i18n-locales.mjs is the only module allowed to name it. */
+import {register} from './i18n-registry.mjs';
 export const locale='de';
 export const catalog=Object.freeze({
     "menubarLabel": "Engineering-Menüleiste",

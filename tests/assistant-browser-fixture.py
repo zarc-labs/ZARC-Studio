@@ -33,13 +33,22 @@ def run():
         # failed with "Failed to resolve module specifier \"./contracts.mjs\"". Both
         # modules are now carried in the graph. Adding a relative import to any module
         # here means adding it to the read map AND rebinding its specifier.
-        page.evaluate('''async ({policy, contracts, errors, context, engineering, i18n, catalogs, ui}) => {
+        # The i18n aggregate left the page graph on 2026-12-25 (S1-016 / S2-014): studio/i18n.mjs now
+        # imports three modules beside it -- ./i18n-registry.mjs, ./i18n-locales.mjs and ./i18n-en.mjs --
+        # and en.mjs imports ./registry.mjs. All four are carried and bound here, because a blob module
+        # that names a relative specifier it cannot resolve fails the page exactly as the two hazards
+        # above did.
+        page.evaluate('''async ({policy, contracts, errors, context, engineering, i18n, registry, locales, sourceLocale, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
             const er=url(errors);
             const ct=url(contracts.replace("'./errors.mjs'",JSON.stringify(er)));
-            const p=url(policy.replace("'./contracts.mjs'",JSON.stringify(ct))),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p))),k=url(catalogs);
+            const p=url(policy.replace("'./contracts.mjs'",JSON.stringify(ct))),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
             const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
-            const l=url(i18n.replace("'./i18n-catalogs.mjs'",JSON.stringify(k)));
+            const rg=url(registry),lc=url(locales);
+            const sl=url(sourceLocale.replace("'./registry.mjs'",JSON.stringify(rg)));
+            const l=url(i18n.replace("'./i18n-registry.mjs'",JSON.stringify(rg))
+              .replace("'./i18n-locales.mjs'",JSON.stringify(lc))
+              .replace("'./i18n-en.mjs'",JSON.stringify(sl)));
             const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))
               .replace("'../core/assistant-context.mjs'",JSON.stringify(c))
               .replace("'../core/assistant-engineering.mjs'",JSON.stringify(e))
@@ -54,12 +63,13 @@ def run():
                     configuration:{canApply:()=>false,canRollback:()=>false},
                     getContext:kinds=>kinds.flatMap(k=>k==='source'?[item(k,'source:1',fixture.source)]:k==='notes'?[item(k,'notes',fixture.notes)]:[])
                 });
-            }finally{for(const v of [u,l,c,e,p,ct,er,k])URL.revokeObjectURL(v);}
+            }finally{for(const v of [u,l,c,e,p,ct,er,rg,lc,sl])URL.revokeObjectURL(v);}
         }''', {key:(ROOT / path).read_text(encoding='utf-8') for key,path in {
             'policy':'core/assistant-policy.mjs','contracts':'core/contracts.mjs',
             'errors':'core/errors.mjs','context':'core/assistant-context.mjs',
             'engineering':'core/assistant-engineering.mjs','i18n':'studio/i18n.mjs',
-            'catalogs':'studio/i18n-catalogs.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
+            'registry':'studio/i18n-registry.mjs','locales':'studio/i18n-locales.mjs',
+            'sourceLocale':'studio/i18n-en.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
         button = lambda name: page.get_by_role('button', name=name, exact=True)
         label = lambda name: page.get_by_label(name, exact=True)
         # A <select> mounted inside its <label> contributes its option text to the

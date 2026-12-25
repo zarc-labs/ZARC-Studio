@@ -6,7 +6,7 @@
    studio/i18n-catalogs.mjs used to be one 1,107,827-byte module holding thirteen locales, statically
    imported by studio/i18n.mjs:3, so a cold page load fetched 1,113,038 bytes of catalog to render one
    locale (measured with tools/first-load-census.mjs over the shipped graph: 116 GETs, 3,506,931 bytes,
-   the catalog the single largest asset). The catalog is now one module per locale under studio/i18n/
+   the catalog the single largest asset). The catalog is now one module per locale in studio/ as i18n-<code>.mjs,
    and the loader fetches the selected one.
 
    That creates two risks this file owns:
@@ -24,7 +24,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const {languages,loadedLocales,loadLocale,catalogFor}=await import('../studio/i18n.mjs');
-const {localeCodes,localeSpecifiers,sourceLocale}=await import('../studio/i18n/locales.mjs');
+const {localeCodes,localeSpecifiers,sourceLocale}=await import('../studio/i18n-locales.mjs');
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const digest=value=>createHash('sha256').update(value).digest('hex');
 
@@ -56,14 +56,15 @@ const LOCALE_BYTES={
 test('the split locale set is exactly the supported language set, and the source locale is en',()=>{
  assert.equal(sourceLocale,'en');
  assert.deepEqual([...localeCodes].sort(),Object.keys(languages).sort(),
-  'studio/i18n/locales.mjs must list exactly the locales studio/i18n.mjs advertises');
+  'studio/i18n-locales.mjs must list exactly the locales studio/i18n.mjs advertises');
  assert.equal(new Set(localeCodes).size,localeCodes.length,'a duplicated locale code would shadow one');
  assert.deepEqual(loadedLocales(),[sourceLocale],
   'importing studio/i18n.mjs alone must load only the source locale — that is the whole row');
 });
 
 test('every loader specifier names a real, single-locale catalog module',()=>{
- const onDisk=readdirSync(ROOT+'studio/i18n').filter(f=>f.endsWith('.mjs')&&f!=='registry.mjs'&&f!=='locales.mjs').sort();
+ const INFRA=new Set(['i18n-registry.mjs','i18n-locales.mjs','i18n-catalogs.mjs']);
+ const onDisk=readdirSync(ROOT+'studio').filter(f=>f.endsWith('.mjs')&&f.startsWith('i18n-')&&!INFRA.has(f)).sort();
  const listed=localeCodes.map(code=>localeSpecifiers[code].split('/').pop()).sort();
  assert.deepEqual(onDisk,listed,'a catalog module nobody can load, or a loadable code with no file');
  for(const code of localeCodes){
@@ -101,11 +102,11 @@ test('the aggregate export is the same thirteen objects the loader holds',async(
 /* The lazy half is invisible to tools/first-load-census.mjs and to
    tests/desktop-static-allowlist.test.mjs, which only follow literal specifiers. This refuses a locale
    that neither walk can see, so the blind spot stays bounded: a new catalog module must be listed in
-   studio/i18n/locales.mjs, and the loader must refuse anything not listed. */
+   studio/i18n-locales.mjs, and the loader must refuse anything not listed. */
 test('the loader refuses any code it does not list, without touching the network',async()=>{
  for(const bad of ['ru','EN','../i18n-catalogs','en.mjs','','en/','z̈́h']){
   await assert.rejects(()=>loadLocale(bad),RangeError,'accepted locale code '+JSON.stringify(bad));
  }
- assert.equal((await import('../studio/i18n/locales.mjs')).isLocaleCode('__proto__'),false,
+ assert.equal((await import('../studio/i18n-locales.mjs')).isLocaleCode('__proto__'),false,
   'prototype keys must not resolve as locales');
 });

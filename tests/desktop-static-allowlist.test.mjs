@@ -32,6 +32,16 @@ function servedPaths(){
 const entries=['studio/app.mjs','studio/collaboration-launch.mjs','studio/oaif-review-panel.mjs','studio/runtime.mjs','studio/demo-cockpit-views.mjs'];
 const importRe=/(?:from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g;
 
+/* One fetch family the literal walk cannot see, declared by the product rather than copied here:
+   studio/i18n-locales.mjs builds `./<code>.mjs` at call time, so studio/i18n.mjs has no static edge to
+   twelve of the thirteen locale modules even though a browser that switches language really does fetch
+   them. Reading localeSpecifiers() instead of restating the list means the family this walk follows is
+   the same table the loader refuses everything outside of, and the leg
+   "the computed locale fetch family is served and exhausts the studio/i18n-* family" below fails if that table and
+   the served allowlist ever stop agreeing. tools/first-load-census.mjs has the same blind spot, which is
+   why the loader's own report of a German cold load is quoted in docs rather than derived by the census. */
+const fetchFamilies={'studio/i18n.mjs':Object.values((await import('../studio/i18n-locales.mjs')).localeSpecifiers)};
+
 function graph(){
  const served=servedPaths();
  const seen=new Set(),missing=[],queue=[...entries];
@@ -42,6 +52,7 @@ function graph(){
   seen.add(spec);
   assert.ok(existsSync(file),'browser graph entry module exists: '+spec);
   if(!served.has(spec))missing.push(spec);
+  for(const member of fetchFamilies[spec]??[])queue.push(member);
   for(const m of readFileSync(file,'utf8').matchAll(importRe)){
    const target=m[1]||m[2];
    if(!target||!target.startsWith('.')||!target.endsWith('.mjs'))continue;
@@ -61,6 +72,28 @@ test('every module in the browser import graph is on the workspace-server allowl
   assert.ok(seen.has(required),'the browser graph reaches '+required);
   assert.ok(servedPaths().has(required),required+' is served');
  }
+});
+
+test('the computed locale fetch family is served and exhausts the studio/i18n-* family',async()=>{
+ const {localeSpecifiers,localeCodes}=await import('../studio/i18n-locales.mjs');
+ const served=servedPaths();
+ assert.equal(localeCodes.length,13,'the loader ships thirteen locales; measured '+localeCodes.length);
+ for(const [code,path] of Object.entries(localeSpecifiers)){
+  assert.ok(existsSync(resolve(repo,path)),code+' names a module that exists: '+path);
+  assert.ok(served.has(path),code+' is fetched at runtime, so the trusted host must serve '+path);
+ }
+ // The family must be exhausted by the table plus the two named pieces of loader infrastructure and the
+ // Node-side aggregate: a locale module nobody can reach, or a studio/i18n-* file the table omits, is
+ // drift in the one place a static walk cannot see. i18n-catalogs.mjs is the whole-catalog entry point
+ // that no page imports (it exists for Node-side audits), so it is accounted here as itself rather than
+ // as a locale, which is also why the family glob cannot hide an unlisted module.
+ const dir=readdirSync(resolve(repo,'studio')).filter(f=>/^i18n-.*\.mjs$/.test(f)).sort();
+ const accounted=new Set([...Object.values(localeSpecifiers),'studio/i18n-registry.mjs',
+  'studio/i18n-locales.mjs','studio/i18n-catalogs.mjs']);
+ assert.deepEqual(dir.map(f=>'studio/'+f).filter(p=>!accounted.has(p)),[],
+  'studio/ holds an i18n-* module that is neither a locale in localeSpecifiers(), loader infrastructure,'
+  +' nor the Node-side aggregate');
+ assert.equal(accounted.size,16,'thirteen locales plus registry, locales and the aggregate; measured '+accounted.size);
 });
 
 /* PRD-249 (audit 2026-12-24): the exact-path allowlist served /lab/* modules that
@@ -102,9 +135,15 @@ test('every served module route is graph-reachable or carries its own recorded r
    shipped page imports, and nothing bounded how many more could be added. The reason
    table above answers "why is this unreachable route served"; these assertions answer
    "may the unreachable set grow, and are the reasons still true". Measured at this
-   revision from the real import graph: 133 served paths, 123 of them module routes,
-   109 modules reachable from the five page entries, 14 module routes unreachable and
-   every one of them explained. */
+   revision from the real import graph: 147 served paths, 137 of them module routes,
+   123 modules reachable from the five page entries (including the thirteen locale
+   modules through the fetch family declared above), 14 module routes unreachable and
+   every one of them explained. Before 2026-12-25 the same measurement read 133 served
+   paths, 123 module routes and 109 reachable; the twenty-four added routes are the
+   fifteen studio/i18n-* modules the lazy loader needs, and the fourteen-module
+   unreachable surface is unchanged in both membership and size -- the thirteen-locale
+   aggregate that left the served set was reachable, not unreachable, so removing it
+   neither raised nor lowered this ceiling. */
 test('the unreachable served surface is a ceiling, and its reasons stay corroborated',async()=>{
  const {SERVED_SURFACE_REASONS}=await import('../desktop/main.mjs');
  const {seen}=graph();
@@ -112,8 +151,8 @@ test('the unreachable served surface is a ceiling, and its reasons stay corrobor
  const modules=[...served].filter(p=>p.endsWith('.mjs'));
  // Parser non-vacuity: if the asset-map shapes in desktop/main.mjs change so that the
  // parse above stops seeing routes, every check below would pass on an empty set.
- assert.ok(modules.length>=123,'the allowlist parser must keep seeing at least the measured 123 module routes, got '+modules.length);
- assert.ok(seen.size>=109,'the browser graph walk must keep reaching at least the measured 109 modules, got '+seen.size);
+ assert.ok(modules.length>=137,'the allowlist parser must keep seeing at least the measured 137 module routes, got '+modules.length);
+ assert.ok(seen.size>=123,'the browser graph walk must keep reaching at least the measured 123 modules, got '+seen.size);
  const absent=modules.filter(p=>!existsSync(resolve(repo,p)));
  assert.deepEqual(absent,[],'served module routes naming no file on disk: '+absent.join(', '));
  const unreachable=modules.filter(p=>!seen.has(p));

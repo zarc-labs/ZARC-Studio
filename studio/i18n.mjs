@@ -5,13 +5,13 @@
    Until this revision this file's third line statically imported the whole thirteen-locale catalog
    module (i18n-catalogs.mjs beside it), which put 1,107,827 B and 15,860 strings — every locale the
    product ships, twelve of them unreachable without a user action — in the static module closure of
-   index.html. The catalog is now one module per locale under studio/i18n/, and this file imports only
+   index.html. The catalog is now one module per locale (i18n-<code>.mjs), and this file imports only
    the source locale:
 
    - `en` is imported statically on purpose. It is the deterministic fallback and it must be readable
      in the same tick as the first bindLocale, before any network round trip. It is 74,346 B of the
      authored block (measured), not 1,107,827 B.
-   - every other locale is fetched by loadLocale() through studio/i18n/locales.mjs, which accepts only
+   - every other locale is fetched by loadLocale() through studio/i18n-locales.mjs, which accepts only
      the thirteen codes it lists; an unknown code throws instead of reaching the network.
    - a locale that has not arrived yet renders `en` (never a bracketed key for a known key), and the
      subscribers are notified once it lands, so the existing i18n.subscribe -> refreshLanguage ->
@@ -20,9 +20,9 @@
 
    The Node side of the estate still imports studio/i18n-catalogs.mjs, which evaluates all thirteen
    locale modules and registers them, so catalog audits stay synchronous and complete. */
-import {peek,ensure} from './i18n/registry.mjs';
-import {isLocaleCode,localeCodes,localeModule,sourceLocale} from './i18n/locales.mjs';
-import {catalog as sourceCatalog} from './i18n/en.mjs';
+import {peek,ensure} from './i18n-registry.mjs';
+import {isLocaleCode,localeCodes,localeModule,sourceLocale} from './i18n-locales.mjs';
+import {catalog as sourceCatalog} from './i18n-en.mjs';
 export const languages=Object.freeze({"en":"English","de":"Deutsch","fr":"Français","es":"Español","it":"Italiano","pt":"Português","zh-Hans":"简体中文","zh-Hant":"繁體中文","ja":"日本語","ko":"한국어","hi":"हिन्दी","ml":"മലയാളം","ar":"العربية"});
 export const preferenceKey='zarc.studio.language.v1';
 export {sourceLocale};

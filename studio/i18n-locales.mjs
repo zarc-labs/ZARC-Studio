@@ -16,26 +16,25 @@
    locale block to the digest of the text as it was authored, so the walked-around set cannot grow,
    rot or change value silently. */
 export const sourceLocale='en';
-/* Each value is relative to THIS file, i.e. to studio/i18n/, so it resolves to the locale module next
-   to it under every host. localeSpecifiers() below is the same set expressed from the repo root, which
-   is the form the closure walks and the gates compare against. */
+/* Values are relative to THIS file, i.e. studio/, so each names the module beside it under every host.
+   localeSpecifiers() is the repo-root form the closure walkers compare against. */
 const modules=new Map(Object.entries({
- en:'./en.mjs',
- de:'./de.mjs',
- fr:'./fr.mjs',
- es:'./es.mjs',
- it:'./it.mjs',
- pt:'./pt.mjs',
- 'zh-Hans':'./zh-Hans.mjs',
- 'zh-Hant':'./zh-Hant.mjs',
- ja:'./ja.mjs',
- ko:'./ko.mjs',
- hi:'./hi.mjs',
- ml:'./ml.mjs',
- ar:'./ar.mjs'
+ en:'./i18n-en.mjs',
+ de:'./i18n-de.mjs',
+ fr:'./i18n-fr.mjs',
+ es:'./i18n-es.mjs',
+ it:'./i18n-it.mjs',
+ pt:'./i18n-pt.mjs',
+ 'zh-Hans':'./i18n-zh-Hans.mjs',
+ 'zh-Hant':'./i18n-zh-Hant.mjs',
+ ja:'./i18n-ja.mjs',
+ ko:'./i18n-ko.mjs',
+ hi:'./i18n-hi.mjs',
+ ml:'./i18n-ml.mjs',
+ ar:'./i18n-ar.mjs'
 }));
 export const localeCodes=Object.freeze([...modules.keys()]);
-export const localeSpecifiers=Object.freeze(Object.fromEntries([...modules].map(([code,path])=>[code,'studio/i18n/'+path.slice(2)])));
+export const localeSpecifiers=Object.freeze(Object.fromEntries([...modules].map(([code,path])=>[code,'studio/'+path.slice(2)])));
 export function isLocaleCode(code){return typeof code==='string'&&modules.has(code);}
 /* Relative to this module, resolved through import.meta.url so the fetch stays same-origin under both
    product hosts and never takes a caller-supplied string. */

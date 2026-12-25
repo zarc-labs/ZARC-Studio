@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* The catalog store behind studio/i18n.mjs (S1-016 / S2-014).
 
-   A locale module (studio/i18n/<code>.mjs) registers its catalog when it is evaluated. That single
+   A locale module (studio/i18n-<code>.mjs) registers its catalog when it is evaluated. That single
    rule gives both consumers what they need without either of them knowing about the other:
 
    - a page that imports only studio/i18n.mjs evaluates the source locale (`en`, imported statically

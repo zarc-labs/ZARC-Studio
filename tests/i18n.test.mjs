@@ -159,7 +159,7 @@ test('static engineering choices are translated without changing canonical enum 
 /* PRD-091 and PRD-271 are the SAME defect recorded by two lanes (studio/i18n.mjs:3 statically imported
    studio/i18n-catalogs.mjs, so every cold load paid for all thirteen locales). Wave 8 lane
    studio.i18nload closed the limb this row named first: the catalog is now one module per locale under
-   studio/i18n/, studio/i18n.mjs imports only the source locale, and the selected locale arrives through
+   studio/i18n-<code>.mjs, studio/i18n.mjs imports only the source locale, and the selected locale arrives through
    loadLocale(). The recorded-budget limb stays, re-based to the state after the split — exactly what the
    comment on this gate asked a future measurer to do ("re-measure the first-load i18n bytes from a live
    load and re-base CATALOG_BYTES with the new numbers rather than deleting this gate").
@@ -185,8 +185,8 @@ test('static engineering choices are translated without changing canonical enum 
    reachable from index.html without a user action. That is a desktop allowlist question, not a budget
    one, and it is written up as CROSS-LANE rather than relaxed here. */
 const FIRST_LOAD_I18N_BYTES=89_092;  /* i18n modules in the index.html closure at a fresh load (en only) */
-const SOURCE_LOCALE_BYTES=75_124;    /* studio/i18n/en.mjs; the fallback that must stay synchronous */
-const LOCALE_SWITCH_BYTES=126_413;   /* largest single locale module (studio/i18n/ml.mjs) */
+const SOURCE_LOCALE_BYTES=75_124;    /* studio/i18n-en.mjs; the fallback that must stay synchronous */
+const LOCALE_SWITCH_BYTES=126_413;   /* largest single locale module (studio/i18n-ml.mjs) */
 const OVERFETCH_PCT=93.39;           /* % of the shipped locale payload that is not the source language */
 const UNTRANSLATED_ROWS=321;         /* keys byte-identical in all 13 locales; may only go down */
 
@@ -214,11 +214,11 @@ test('PRD-091/PRD-271 (S1-016/S2-014): the i18n payload reachable before first p
  const fetched=i18n.reduce((sum,f)=>sum+statSync(resolve(root,f)).size,0);
  assert.ok(fetched<=FIRST_LOAD_I18N_BYTES,'i18n modules in the first-load closure total '+fetched
   +' B against the recorded budget of '+FIRST_LOAD_I18N_BYTES+' B ('+i18n.join(', ')+')');
- const en=statSync(new URL('../studio/i18n/en.mjs',import.meta.url)).size;
+ const en=statSync(new URL('../studio/i18n-en.mjs',import.meta.url)).size;
  assert.ok(en<=SOURCE_LOCALE_BYTES,'the synchronously imported source locale is '+en+' B against '+SOURCE_LOCALE_BYTES+' B');
  /* The switch path is paid by the user who switches, once, for one locale — not by every cold load.
     89,092 B first load + one locale is far below the 1,113,038 B this replaced. */
- const largest=Math.max(...Object.keys(languages).map((code)=>statSync(fileURLToPath(new URL('../studio/i18n/'+code+'.mjs',import.meta.url))).size));
+ const largest=Math.max(...Object.keys(languages).map((code)=>statSync(fileURLToPath(new URL('../studio/i18n-'+code+'.mjs',import.meta.url))).size));
  assert.ok(largest<=LOCALE_SWITCH_BYTES,'a locale module is '+largest+' B against the recorded '
   +LOCALE_SWITCH_BYTES+' B single-switch ceiling');
  /* The acceptance the two rows name: an English cold load fetches under 120 KB of i18n. */

@@ -21,9 +21,26 @@ test('locale browser matrix: switching, persistence, RTL, accessible labels and 
   await page.locator('#settings').click();
   const screenshotDir=process.env.ZARC_I18N_SCREENSHOTS;
   if(screenshotDir)mkdirSync(screenshotDir,{recursive:true});
+  // A locale switch is synchronous for state and asynchronous for text from 2026-12-25: studio/i18n.mjs
+  // imports only the source locale and fetches the selected one through studio/i18n-locales.mjs, so the
+  // repainted labels land one response after selectOption resolves. This wait watches the product's own
+  // subscriber path (i18n.subscribe -> refreshLanguage -> bindLocale) and fails loudly if a catalog never
+  // arrives, so it can never turn a missing locale into a skipped assertion. `en` passes immediately
+  // because its module is already in the page.
+  const waitLocalized=async(catalog,code)=>{
+   try{
+    await page.waitForFunction(want=>document.querySelector('#settings')?.getAttribute('aria-label')===want,
+     catalog.settings,{timeout:20000});
+   }catch{
+    const got=await page.locator('#settings').getAttribute('aria-label');
+    assert.fail(code+': the fetched catalog never painted; #settings aria-label is '+JSON.stringify(got)
+     +' while '+JSON.stringify(catalog.settings)+' was expected');
+   }
+  };
   for(const [code,catalog] of Object.entries(catalogs)){
    await page.locator('#interfaceLanguage').selectOption(code);
    assert.equal(await page.locator('html').getAttribute('lang'),code);
+   await waitLocalized(catalog,code);
    assert.equal(await page.locator('html').getAttribute('dir'),code==='ar'?'rtl':'ltr');
    assert.equal(await page.locator('#settings').getAttribute('aria-label'),catalog.settings);
    assert.equal(await page.locator('#nav button[data-page-id=vehicle]').textContent(),catalog.vehicle);
