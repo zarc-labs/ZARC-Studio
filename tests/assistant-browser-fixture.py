@@ -35,9 +35,11 @@ def run():
         # here means adding it to the read map AND rebinding its specifier.
         # The i18n aggregate left the page graph on 2026-12-25 (S1-016 / S2-014): studio/i18n.mjs now
         # imports three modules beside it -- ./i18n-registry.mjs, ./i18n-locales.mjs and ./i18n-en.mjs --
-        # and en.mjs imports ./registry.mjs. All four are carried and bound here, because a blob module
-        # that names a relative specifier it cannot resolve fails the page exactly as the two hazards
-        # above did.
+        # and i18n-en.mjs imports ./i18n-registry.mjs too. All four are carried and bound here, because a
+        # blob module that names a relative specifier it cannot resolve fails the page exactly as the two
+        # hazards above did. The locale module's own import is rebound on ITS variable, not on i18n's:
+        # the specifier string is identical for both modules, so a rebind attached to the wrong one reads
+        # as complete and still dies at load. tests/browser-fixture-import-binding.test.mjs now pins that.
         page.evaluate('''async ({policy, contracts, errors, context, engineering, i18n, registry, locales, sourceLocale, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
             const er=url(errors);
@@ -45,7 +47,7 @@ def run():
             const p=url(policy.replace("'./contracts.mjs'",JSON.stringify(ct))),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
             const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
             const rg=url(registry),lc=url(locales);
-            const sl=url(sourceLocale.replace("'./registry.mjs'",JSON.stringify(rg)));
+            const sl=url(sourceLocale.replace("'./i18n-registry.mjs'",JSON.stringify(rg)));
             const l=url(i18n.replace("'./i18n-registry.mjs'",JSON.stringify(rg))
               .replace("'./i18n-locales.mjs'",JSON.stringify(lc))
               .replace("'./i18n-en.mjs'",JSON.stringify(sl)));

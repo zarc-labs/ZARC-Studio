@@ -171,11 +171,32 @@ test('no served text asset is allowed to grow past the measured maximum',async()
  const ENCODABLE=/\.(?:mjs|js|css|json|html|md)$/;
  const present=[...served].filter(pt=>ENCODABLE.test(pt)&&existsSync(resolve(repo,pt)));
  assert.ok(present.length>=100,'the served-asset walk must see the measured graph, got '+present.length);
- const sized=present.map(pt=>[statSync(resolve(repo,pt)).size,pt]).sort((a,b)=>b[0]-a[0]);
- assert.ok(sized[0][0]<=380_000,'largest served text asset is pinned at the measured 373,230 B and may '
-  +'only fall; measured '+sized[0][0].toLocaleString('en-US')+' B at '+sized[0][1]);
- assert.equal(sized[0][1],'evidence/test-manifest.json','the measured maximum belongs to the corpus '
+ // Two populations, because they answer different questions and because they do not exist on every
+ // host. A job that installs dependencies (lab-browser.yml:25 runs `npm ci --ignore-scripts`, and the
+ // consolidated verify legs provision host tools) has node_modules in the workspace, where a plain
+ // checkout does not -- so a ratchet that walks one list over both was green on the author's machine
+ // and red in CI at 9664a1ec, naming node_modules/babylonjs/babylon.js (6,794,120 B of third-party
+ // engine) as the "largest served text asset" of a gate whose subject is the project's own authored
+ // bytes. Authored assets keep the original ceiling and the original first-place assertion; the
+ // vendored ones are not exempted, they are enumerated with their own measured bounds, so an
+ // unexpected new served dependency or a lockfile bump that grows the engine still trips this leg.
+ const VENDORED=/^node_modules\//;
+ const VENDORED_SERVED={'node_modules/babylonjs/babylon.js':6_794_120};
+ const authored=present.filter(pt=>!VENDORED.test(pt)).map(pt=>[statSync(resolve(repo,pt)).size,pt])
+  .sort((a,b)=>b[0]-a[0]);
+ assert.ok(authored.length>=100,'the authored walk alone must still see the measured graph, got '+authored.length);
+ assert.ok(authored[0][0]<=380_000,'largest AUTHORED served text asset is pinned at the measured 373,230 B '
+  +'and may only fall; measured '+authored[0][0].toLocaleString('en-US')+' B at '+authored[0][1]);
+ assert.equal(authored[0][1],'evidence/test-manifest.json','the measured maximum belongs to the corpus '
   +'manifest at this revision; if another asset took first place the ceiling above needs re-deriving');
+ const unlisted=present.filter(pt=>VENDORED.test(pt)&&!(pt in VENDORED_SERVED));
+ assert.deepEqual(unlisted,[],'the host serves a dependency the walk did not expect, so the authored '
+  +'ratchet above would silently stop covering the first load: '+unlisted.join(', '));
+ for(const [pt,max] of Object.entries(VENDORED_SERVED))if(existsSync(resolve(repo,pt))){
+  const size=statSync(resolve(repo,pt)).size;
+  assert.ok(size<=max,'vendored served asset '+pt+' is pinned at the measured '+max.toLocaleString('en-US')
+   +' B and may only fall; measured '+size.toLocaleString('en-US')+' B');
+ }
 });
 
 test('static assets are revalidatable and a matching validator answers 304',async()=>{

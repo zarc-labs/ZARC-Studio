@@ -10,6 +10,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { localeSpecifiers } from '../studio/i18n-locales.mjs';
 
 // --- comment-aware string-literal extractor -------------------------------------------
 // Walks the source tracking code / line-comment / block-comment / string states so an
@@ -70,8 +71,17 @@ function flaggedLiterals(src) {
 }
 
 // --- policy ----------------------------------------------------------------------------
-// i18n infrastructure is out of scope (it is the translation system itself).
-const INFRA = new Set(['i18n.mjs', 'i18n-catalogs.mjs', 'cli-i18n.mjs']);
+// i18n infrastructure is out of scope (it is the translation system itself). The locale family is
+// derived from the loader's own table rather than from a name glob: a studio/i18n-*.mjs that
+// localeSpecifiers() does not declare is still linted here. This matters because the family moved
+// on 2026-12-25 — the split shipped them under studio/i18n/, a directory this walk never entered,
+// and flattening them to studio/i18n-<code>.mjs (architecture/boundaries.json declares this layer
+// as studio/*.mjs, and that manifest is an owner-gated surface) put them inside it. A locale module
+// is where externalized prose LIVES, so it cannot be a violation of a lint whose subject is prose
+// that never left the source; and tests/desktop-static-allowlist.test.mjs pins the table against the
+// on-disk family, so neither this exclusion nor a hidden module can drift open quietly.
+const INFRA = new Set(['i18n.mjs', 'i18n-catalogs.mjs', 'cli-i18n.mjs', 'i18n-registry.mjs',
+  'i18n-locales.mjs', ...Object.values(localeSpecifiers).map((p) => p.split('/').pop())]);
 // Files externalized by this work: must stay at zero bare prose.
 const ZERO_TOLERANCE = new Set([
   'studio/assistant-workspace.mjs',
