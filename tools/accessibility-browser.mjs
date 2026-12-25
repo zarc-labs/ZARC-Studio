@@ -60,7 +60,23 @@ try{
  const go=async id=>{await page.locator('#nav button[data-page-id='+id+']').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('[data-page='+id+']').isVisible());};
  const scan=async label=>{try{await page.evaluate(axe.source);const result=await page.evaluate(tags=>window.axe.run(document,{runOnly:{type:'tag',values:tags}}),tags);report.scans.push({label,violations:result.violations,incomplete:result.incomplete,passes:result.passes.map(r=>r.id),inapplicable:result.inapplicable.map(r=>r.id)});}catch(e){report.scans.push({label,error:String(e)});}};
  await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#nav')?.children.length===11);
- await page.waitForFunction(()=>document.querySelector('#renderState').textContent!=='Initializing renderer',{},{timeout:60000});
+ // LEAD-044: this used to wait for the ABSENCE of a literal the application stopped writing, so it returned
+ // on the first frame while the renderer was still initialising and the axe scans ran a frame early. It now
+ // waits for a TERMINAL machine state — the same list studio/app.mjs paints through paintRenderHooks, pinned
+ // by tests/graphics-runtime-engine.test.mjs — and the renderer facts come off the non-localised hooks, never
+ // off user-facing copy.
+ await page.waitForFunction(()=>['idle','running','unavailable'].includes(document.querySelector('#renderState').dataset.renderState),{},{timeout:60000});
+ report.rendererState=await page.locator('#renderState').getAttribute('data-render-state');
+ report.renderer=await page.locator('#renderState').getAttribute('data-engine');
+ report.rendererStatusLine=await page.locator('#renderState').textContent();
+ report.engineMissing=await page.locator('#renderState').getAttribute('data-engine-missing')==='true';
+ await check('admitted-3d-engine-installed',async()=>{
+   // STUDIO-REV-000008 parity with the smoke: a skipped dependency install is refused, and it is refused off
+   // the machine flag rather than off the localised sentence the app no longer writes.
+   assert.equal(report.engineMissing,false,'the admitted 3D engine is not installed in this checkout; run npm ci --ignore-scripts before the accessibility checks');
+   assert.ok(['idle','running','unavailable'].includes(String(report.rendererState)),'the renderer lifecycle must end on a terminal machine state, got '+JSON.stringify(report.rendererState));
+   return {rendererState:report.rendererState,engine:report.renderer,engineMissing:report.engineMissing,scope:'Render lifecycle read from the data-render-state/data-engine hooks; axe scans run after it settles'};
+ });
  report.browser=await browser.version();
  await check('modal-recovery-regression',async()=>{
    const fixture=await context.newPage(),findings=[];

@@ -72,11 +72,22 @@ try{
 
  await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForFunction(()=>document.querySelector('#projectTitle')?.textContent==='Reference EV'&&document.querySelectorAll('#nav button').length>0,null,{timeout:60000});
- await page.waitForFunction(()=>document.querySelector('#renderState')?.textContent!=='Initializing renderer',null,{timeout:60000});
+ // LEAD-044: the retired wait tested for the absence of a sentence the application stopped writing, so it
+ // returned on the first frame while the renderer was still initialising, and the copy comparison that
+ // followed was satisfied by the substring "3D" inside the localised status line — a false PASS on an
+ // unrendered page. The wait is now the terminal machine-state list tools/browser-smoke.mjs uses (that list
+ // is pinned against studio/app.mjs by tests/graphics-runtime-engine.test.mjs), the backend is read off
+ // data-engine, and the skipped-install refusal is keyed off data-engine-missing, not off user-facing copy.
+ await page.waitForFunction(()=>['idle','running','unavailable'].includes(document.querySelector('#renderState')?.dataset.renderState),null,{timeout:60000});
+ const renderStateHook=await page.locator('#renderState').getAttribute('data-render-state');
+ report.engineMissing=await page.locator('#renderState').getAttribute('data-engine-missing')==='true';
+ if(report.engineMissing)throw Error('the admitted 3D engine is not installed in this checkout; run npm ci --ignore-scripts before the R3b browser legs');
+ const renderEngine=await page.locator('#renderState').getAttribute('data-engine');
  const renderState=await page.locator('#renderState').textContent();
- assert.ok(!String(renderState).startsWith('3D unavailable · '),'the admitted 3D engine is missing; run npm ci --ignore-scripts');
- assert.match(renderState,/WebGL|WebGPU|renderer|3D/,'unexpected render state: '+renderState);
- report.renderer=renderState;
+ report.renderer=renderEngine;report.rendererState=renderStateHook;report.rendererStatusLine=renderState;
+ // The load-bearing leg assertion, now fed by the machine hook: a genuine fallback with the engine installed
+ // fails here loudly, which is correct for an instrument whose every leg claims a live 3D viewport.
+ assert.match(renderEngine,/WebGL|WebGPU/,'the renderer reports no admitted backend: '+JSON.stringify({engine:renderEngine,renderState:renderStateHook,statusLine:renderState}));
  await shot('01-vehicle-entry.png');
 
  // --- S51-12 / S55-07: drive the simulated vehicle and observe the rendered response.
@@ -100,7 +111,7 @@ try{
  const driveShot=await shot('02-vehicle-after-10-steps.png');
  leg('S51-12','Drive the vehicle through a 3D environment','PASS','HEADLESS_BROWSER',
   'The reference simulated vehicle was driven 10 simulation steps over the admitted Babylon renderer in headless Chromium; the rendered viewport changed between the pre-drive and post-drive canvas captures and the simulation clock/status updated. Software WebGL; scene-graph and dynamics level only — no pixel-quality or photorealism claim.',
-  {renderState,clock:clockText,simulationStatus:simStatus,canvasPreSha256:sha(beforeDrive),canvasPostSha256:sha(afterDrive),renderChanged:driveDiffers,canvasBox});
+  {renderState,renderEngine,renderStateHook,clock:clockText,simulationStatus:simStatus,canvasPreSha256:sha(beforeDrive),canvasPostSha256:sha(afterDrive),renderChanged:driveDiffers,canvasBox});
  leg('S55-07','Animated vehicle components','PASS','HEADLESS_BROWSER',
   'Component motion is driven by the simulated travel: after 10 steps the rendered canvas differs from the pre-drive capture (wheel rotation derives from simulated travel distance; the headless contract suite additionally verifies strict monotonicity). On-screen animation observed at dynamics/render level; no pixel-quality claim.',
   {renderChanged:driveDiffers,preSha256:sha(beforeDrive),postSha256:sha(afterDrive),steps:10});
