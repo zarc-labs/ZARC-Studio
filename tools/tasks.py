@@ -51,8 +51,10 @@ revision and the resolvable entry, so the strongest claims can never be bare.
 `TESTED` is the strongest status an agent may record on its own — `ACCEPTED` needs
 a named owner — so it is bound to the same proof (PRD-087). The register imported
 from the supplied directive records 68 of its 82 TESTED rows without a revision;
-the default run refuses any revision-bound row OUTSIDE the dated debt baseline in
-`requirements/tasks-proven-debt-2026-12-25.json` by name rather than demoting it, and
+the default run refuses any revision-bound row the dated debt baseline in
+`requirements/tasks-proven-debt-2026-12-25.json` does not exempt — a row it never listed, or
+one whose recorded deficit has since grown or whose claim has climbed past the listed status —
+by name rather than demoting it, and
 `docs/studio-progress.md` publishes both the baseline rows and the refusal rule. The
 baseline is an upper bound that may only shrink: it records the deficit measured when the
 rule landed so that repairing it is visible, and it is not an approval — reading the file
@@ -493,8 +495,10 @@ def proven_debt_baseline():
     """The dated, published deficit recorded when PRD-087-style enforcement landed.
 
     An upper bound, not an approval: `check_proven_status` refuses every revision-bound row
-    that is NOT listed here, so no new unproven claim can enter the register, and the listed
-    rows stay visible in `docs/studio-progress.md` until their owner records a revision.
+    the baseline does not exempt (see `grandfathered`), so no new unproven claim can enter the
+    register, and the listed rows stay visible in `docs/studio-progress.md` until their owner
+    records a revision. Each entry keeps the status and the gap set it was measured with,
+    because the exemption is only as wide as the deficit that was actually recorded.
     Fails closed — a missing or unparseable file means an empty baseline, i.e. strict refusal
     of everything, never a silent pass.
     """
@@ -502,8 +506,41 @@ def proven_debt_baseline():
     try:
         document = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
-        return set()
-    return {str(item.get('id')) for item in document.get('baseline', []) if item.get('id')}
+        return {}
+    entries = {}
+    for item in document.get('baseline', []):
+        ident = str(item.get('id') or '')
+        if not ident:
+            continue
+        entries[ident] = {
+            'status': str(item.get('status') or ''),
+            'gaps': frozenset(str(gap) for gap in item.get('gaps') or []),
+        }
+    return entries
+
+
+def grandfathered(refusal, entries):
+    """True only when the dated baseline records THIS deficit at THIS status or stronger.
+
+    Matching on the row id alone would let a baselined row slide: drop the evidence entry it
+    had when the deficit was measured, or climb from `TESTED` to `VERIFIED` on the same bare
+    claim, and still pass the gate. Where the recorded entry carries the deficit it measured
+    (`gaps`) and the status it measured it against, the exemption therefore requires both
+    statuses to be proven statuses, the recorded one at least as strong as the current claim,
+    and the recorded gap set to be a superset of the gaps measured now. A worsened or
+    escalated deficit is refused and named; it is never exempted by an older, smaller entry.
+    An entry that records nothing but the id predates that detail, so it keeps the tolerance
+    it was written with — the published baseline carries both fields for all of its rows.
+    """
+    entry = entries.get(refusal['id'])
+    if not entry:
+        return False
+    recorded_gaps, recorded_status = entry['gaps'], entry['status']
+    if recorded_gaps and set(refusal['gaps']) - recorded_gaps:
+        return False
+    if recorded_status in PROVEN_STATUSES and refusal['status'] in PROVEN_STATUSES:
+        return STATUSES.index(refusal['status']) <= STATUSES.index(recorded_status)
+    return True
 
 
 def check_proven_status(tasks):
@@ -512,14 +549,15 @@ def check_proven_status(tasks):
     if not refused:
         return refused
     baseline = proven_debt_baseline()
-    new = [item for item in refused if item['id'] not in baseline]
+    new = [item for item in refused if not grandfathered(item, baseline)]
     if new:
         named = ', '.join(f"{item['id']}[{item['status']}] ({'; '.join(item['gaps'])})"
                           for item in new[:12])
         more = f' and {len(new) - 12} more' if len(new) > 12 else ''
         fail(f"{len(new)} task rows claim a revision-bound status without the proof that "
              f"status requires (a full 40-hex `commit` plus an `evidence` entry that resolves "
-             f"to a file) and are NOT on the dated debt baseline: {named}{more}. They are "
+             f"to a file) and the dated debt baseline does not record that deficit for that "
+             f"row at that status or stronger: {named}{more}. They are "
              f"refused, not demoted. Baseline rows are published by --generate in "
              f"{PROGRESS.relative_to(ROOT)}; adding a row to that baseline is an owner act, "
              f"never a way to pass this gate.")
@@ -1139,6 +1177,32 @@ def self_test():
     if proven_control[0]['gaps'] != ['no full 40-hex revision',
                                      'no evidence entry that resolves to a file']:
         fail('Self-test: the revision-bound TESTED refusal does not name the gaps it detected')
+
+    # Known-answer control for the baseline exemption: a listed deficit is exempt, and the
+    # same row is refused again the moment the deficit grows or the claim gets stronger than
+    # what the baseline records. Without this, id-only matching would exempt both.
+    debt = {'CTL-200': {'status': 'TESTED',
+                        'gaps': frozenset({'no full 40-hex revision'})}}
+    if not grandfathered({'id': 'CTL-200', 'status': 'TESTED',
+                          'gaps': ['no full 40-hex revision']}, debt):
+        fail('Self-test: the dated baseline no longer exempts the deficit it recorded')
+    for slide in (
+        {'id': 'CTL-200', 'status': 'TESTED',
+         'gaps': ['no full 40-hex revision', 'no evidence entry that resolves to a file']},
+        {'id': 'CTL-200', 'status': 'VERIFIED', 'gaps': ['no full 40-hex revision']},
+        {'id': 'CTL-201', 'status': 'TESTED', 'gaps': ['no full 40-hex revision']},
+    ):
+        if grandfathered(slide, debt):
+            fail(f'Self-test: the baseline exempted a deficit it never recorded: {slide}')
+    # A legacy entry that names only the id keeps the tolerance it was written with; an id it
+    # never named is still refused.
+    legacy = {'CTL-202': {'status': '', 'gaps': frozenset()}}
+    if not grandfathered({'id': 'CTL-202', 'status': 'VERIFIED',
+                          'gaps': ['no full 40-hex revision']}, legacy):
+        fail('Self-test: an id-only baseline entry stopped exempting the row it listed')
+    if grandfathered({'id': 'CTL-203', 'status': 'TESTED',
+                      'gaps': ['no full 40-hex revision']}, legacy):
+        fail('Self-test: an id-only baseline entry exempted a row it never listed')
 
     print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; '
           f'{len(bounds)} revision-bound control rows accepted; '
