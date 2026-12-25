@@ -120,6 +120,40 @@ transferred 3,491,874 bytes identity against 840,097 bytes brotli (75.9% less),
 further modules under those directories refused — the node host serves an
 allowlist, where `python -m http.server` serves the whole checkout.
 
+That 2026-12-24 pair did not survive re-measurement on this revision, so both
+figures are kept with their date. Re-derived on 2026-12-25 from the host's own
+`assets` allowlist (`desktop/main.mjs:106`) with its own rule
+(`ENCODABLE` extensions, `ENCODE_FLOOR` 1024, brotli quality 6): **137 routes,
+136 unique files, 12,681,787 identity bytes against 3,879,767 bytes as the host
+would actually serve them (69.4% less)**. Restricting that set to the encodable
+files and excluding `node_modules/babylonjs/babylon.js` gives 134 files /
+4,201,368 identity / 1,021,622 brotli — the closest reproducible match to the
+older claim, which is therefore an allowlist subset measured before the ten
+routes and the catalogue growth that have landed since. The definition matters:
+babylon.js alone is 6,794,120 identity bytes and 1,171,238 brotli bytes, so any
+"first load" figure that omits it is describing a different payload.
+
+Measured live against a running host (`node desktop/main.mjs --authorize-runtime
+--source <ZARC checkout> --commit <40-hex> --output-root <dir> --profile
+native-core --port 8792`, then the same Playwright chromium navigation used
+above), 113 responses on the eager first load:
+
+| host | encoding mix | decoded body | wire body | transfer (incl. headers) |
+|---|---|---|---|---|
+| `python -m http.server` (default `npm start`) | identity ×113 | 10,132,664 B | 10,132,664 B | 10,166,264 B |
+| `node tools/serve.mjs 8760` | br ×113 | 10,132,664 B | 2,016,598 B | 2,050,198 B |
+| `node desktop/main.mjs` (hardened host) | br ×112, identity ×1 | 10,132,664 B | 1,974,697 B | 2,008,297 B |
+
+The one identity response is the pinned HDRI
+(`lab/assets/studio_small_03_1k.hdr`), deliberately left uncompressed because
+`lab/renderer.mjs:40` compares the advertised `Content-Length` with the pinned
+byte count. Two behaviours of this host were confirmed here and are worth
+knowing before it is recommended as anyone's default: it is **GET-only** —
+`curl -I http://127.0.0.1:8792/` answers 404, so header probes that work against
+the Python handler must use `curl -s -D -` instead — and it refuses anything not
+on the allowlist, including `/tests/…`, `/tools/…` and `/node_modules/…`, which
+is the point.
+
 `npm start` nonetheless remains the documented default, and that is a measured
 gap rather than an oversight. A bare `node desktop/main.mjs` exits with
 `Explicit --authorize-runtime, --source, --commit, --output-root and --profile
