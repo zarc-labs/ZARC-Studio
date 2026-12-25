@@ -128,6 +128,67 @@ const emptyStateGuidance=[
 ];
 const guidanceText=id=>{const entry=emptyStateGuidance.find(x=>x[1]===id);return entry?String(entry[2]()??''):'';};
 function applyEmptyStateGuidance(){for(const [re,id,build] of emptyStateGuidance){const node=$(id);if(!node)continue;if(!re.test(String(node.textContent??'')))continue;const next=String(build()??'').trim();if(next)node.textContent=next;}}
+/* S2-019 (wave 8): the verdict-shaped statuses above are replaced because a first-paint shorthand is
+   not a live verdict. These three are different: a real render writes the SAME words ("NOT RUN" after a
+   cancelled run, "Build status not observed." from the build monitor), so rewriting the node could erase
+   a live status. The shell therefore leaves the verdict untouched and inserts an adjacent hint paragraph
+   naming the region's cause and the control that clears it. Idempotent — one hint per region — and the
+   hint is removed as soon as the region no longer holds the shorthand, so a live status never keeps a
+   stale hint. Both halves are an existing catalog key or the live control's own caption; the glue is
+   punctuation, so no catalog key is added and no prose ratchet moves. */
+const statusHints=[
+ {region:'scenarioStatus',shorthand:/^\s*NOT RUN\s*$/,cause:()=>t('helpScenario'),action:()=>actionLabel('scenarioRun','executeScenario')},
+ {region:'sweepStatus',shorthand:/^\s*NOT RUN\s*$/,cause:()=>t('referenceSweep'),action:()=>actionLabel('sweepRun','runSweep')},
+ {region:'buildLifecycleStatus',shorthand:/^\s*Build status not observed\.\s*$/,cause:()=>t('servicesBuildUnavailable'),action:()=>actionLabel('buildRefresh','refreshStatus')}
+];
+/* The same treatment for the workspaces the wave-8 re-measure found still reading as a bare verdict at
+   first paint (a11y-strict.mjs on the unmodified tip). Their cause is the region's own live caption — the
+   localized summary/heading the shell already renders — so no new catalog key and no new prose: the
+   sentence is "what this region is — the control that fills it", exactly the pattern the eight PRD-276
+   triggers use. A hint is only inserted while the region holds the exact shorthand it was written for. */
+const statusRegionHints=[
+ ['recordingInfo',/^\s*No recording loaded\.\s*$/,'measurementOpen','importRecording'],
+ ['measurementViewStatus',/^\s*No recording loaded\.\s*$/,'measurementOpen','importRecording'],
+ ['measurementCatalogStatus',/^\s*No recording catalog loaded\.\s*$/,'measurementOpen','importRecording'],
+ ['comparisonStatus',/^\s*No comparison loaded\.\s*$/,'measurementOpen','importRecording'],
+ ['recordedSampleStatus',/^\s*No retained samples\.\s*$/,'measurementOpen','importRecording'],
+ ['annotationStatus',/^\s*No recording loaded\.\s*$/,'measurementOpen','importRecording'],
+ ['communicationStatus',/^\s*No recording reviewed\.\s*$/,'measurementOpen','importRecording'],
+ ['draftStorageStatus',/^\s*No slot loaded\.\s*$/,'draftImport','importDraft'],
+ ['safetyStatus',/^\s*No safety review loaded\.\s*$/,'safetyOpen','importReview'],
+].map(([region,shorthand,control,key])=>({region,shorthand,cause:()=>regionCaption($(region)),action:()=>actionLabel(control,key)}));
+for(const entry of statusRegionHints)statusHints.push(entry);
+const hintSentence=parts=>parts.map(part=>String(part??'').trim().replace(/[.\s]+$/,'')).filter(Boolean).join(' — ')+'.';
+/* The region's own caption, read live: every summary/heading here is a data-i18n-bound node, so this is
+   the localized words the user sees, not new prose invented in the shell. */
+function regionCaption(root){for(let n=root;n;n=n.parentElement){const caption=n.querySelector?.('summary,h2,h3,h4');const text=caption?String(caption.innerText??caption.textContent??'').trim():'';if(text)return text;if(n.matches?.('[data-page]'))break;}return '';}
+function applyStatusGuidance(){for(const entry of statusHints){const region=$(entry.region);if(!region)continue;const holds=entry.shorthand.test(String(region.textContent??''));const existing=region.parentElement?.querySelector('[data-status-hint-for="'+entry.region+'"]');if(!holds){existing?.remove();continue;}if(existing)continue;const sentence=hintSentence([entry.cause(),entry.action()]);if(!sentence)continue;const hint=document.createElement('p');hint.className='hint';hint.dataset.statusHintFor=entry.region;hint.textContent=sentence;region.insertAdjacentElement('afterend',hint);}}
+/* S2-019: an empty table has to say which control fills it. The map is keyed by the table host the
+   render writes into, and each entry names the live control (or the precondition phrase) that produces
+   those rows. The hint sentence always goes in; the button only while that control is actually enabled,
+   because a dead control in an empty state is worse than none — the same reason buildEmptyState ignores
+   an incomplete action. */
+const tableGuidance={
+ dbcRows:{control:'dbcOpen',key:'importDbc'},
+ vendorPackages:{control:'vendorPackageOpen',key:'installDefinition'},
+ communicationRows:{control:'measurementOpen',key:'importRecording'},
+ communicationEvents:{control:'measurementOpen',key:'importRecording'},
+ annotationRows:{control:'annotationImport',key:'importAnnotations',else:{control:'measurementOpen',key:'importRecording'}},
+ draftRows:{control:'draftImport',key:'importDraft'},
+ draftComments:{control:'addComment',key:'addLocalComment'},
+ safetyRows:{control:'safetyOpen',key:'importReview'},
+ selectedElectricalLinks:{phrase:'selectEcu'},
+ selectedNetworkLinks:{phrase:'selectEcu'},
+ softwareDependencyRows:{phrase:'selectEcu'},
+};
+function tableGuidanceFor(root){const entry=root?.id?tableGuidance[root.id]:null;if(!entry)return null;const chosen=entry.control&&$(entry.control)?entry:entry.else&&$(entry.else.control)?entry.else:null;if(!chosen)return entry.phrase?{phrase:entry.phrase}:null;const node=$(chosen.control);return {phrase:entry.phrase,control:chosen.control,key:chosen.key,enabled:!node.disabled};}
+/* S2-019: enrich the block a table just rendered for an empty row set. table() itself is left byte
+   identical to the shape tests/w4-loading-states.test.mjs pins, so the guidance is applied to the block
+   after it is appended, and only while its message still holds the shipped "no records" copy — a filtered
+   or failed verdict keeps its own words. The cause half is the region's own live caption, the action half
+   is the live caption of the control that produces those rows; the button is added only when that control
+   is enabled, so the empty state never offers a dead control. */
+function guideTableEmpty(root){const block=root.querySelector(':scope > .empty-state[data-empty-state="no-data"]');if(!block||block.dataset.tableGuided)return;const message=block.querySelector('.empty-state-message');if(!message)return;if(message.textContent.trim()!==String(t('emptyStateNoData')).trim())return;const guide=tableGuidanceFor(root);if(!guide)return;block.dataset.tableGuided='1';const caption=guide.control?actionLabel(guide.control,guide.key):t(guide.phrase);const sentence=hintSentence([regionCaption(root),caption]);if(sentence){const line=document.createElement('p');line.className='hint';line.textContent=sentence;block.append(line);}if(guide.control&&guide.enabled){const control=document.createElement('button');control.type='button';control.className='empty-state-action';control.textContent=caption;control.onclick=()=>$(guide.control).click();block.append(control);}}
 function emptyStateBlock(kind,action=null){
  const block=buildEmptyState({doc:document,kind,copy:emptyStateCopy(),action}).block;
  // buildEmptyState renders a control only for a retryable kind, and neither a filter miss nor an
@@ -232,7 +293,7 @@ function table(root,headers,rows,emptyContext){
  // skeleton, and always said "no matching records" whether or not anything had been filtered.
  // The cause is now named: a caller that knows how many records existed before filtering may
  // pass {total} and get the filtered verdict; every other caller gets an honest no-data state.
- if(!rows.length){const kind=classifyEmptyState({visible:0,total:emptyContext?.total??null,phase:emptyContext?.phase??'ready'});root.append(emptyStateBlock(kind,emptyContext?.action??null));}
+ if(!rows.length){const kind=classifyEmptyState({visible:0,total:emptyContext?.total??null,phase:emptyContext?.phase??'ready'});root.append(emptyStateBlock(kind,emptyContext?.action??null));} guideTableEmpty(root);
 }
 function opts(id,rows){const s=$(id),old=s.value;const same=s.options.length===rows.length&&rows.every(([v,l],i)=>s.options[i].value===v&&s.options[i].text===l);if(!same){s.replaceChildren(...rows.map(([value,label])=>new Option(label,value)));if(rows.some(([v])=>v===old))s.value=old;}s.disabled=!rows.length;}
 const pages=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
@@ -361,7 +422,7 @@ function paintPageIndex(section){
  nav.append(title,list);
  section.insertAdjacentElement('afterbegin',nav);
 }
-function renderPages(){syncExplorerIdentity();applyEmptyStateGuidance();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
+function renderPages(){syncExplorerIdentity();applyEmptyStateGuidance();applyStatusGuidance();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
