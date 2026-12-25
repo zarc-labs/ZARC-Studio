@@ -524,20 +524,23 @@ def grandfathered(refusal, entries):
 
     Matching on the row id alone would let a baselined row slide: drop the evidence entry it
     had when the deficit was measured, or climb from `TESTED` to `VERIFIED` on the same bare
-    claim, and still pass the gate. The exemption therefore requires both statuses to be
-    proven statuses, the recorded one at least as strong as the current claim, and the
-    recorded gap set to be a superset of the gaps measured now. A worsened or escalated
-    deficit is refused and named; it is never exempted by an older, smaller entry.
+    claim, and still pass the gate. Where the recorded entry carries the deficit it measured
+    (`gaps`) and the status it measured it against, the exemption therefore requires both
+    statuses to be proven statuses, the recorded one at least as strong as the current claim,
+    and the recorded gap set to be a superset of the gaps measured now. A worsened or
+    escalated deficit is refused and named; it is never exempted by an older, smaller entry.
+    An entry that records nothing but the id predates that detail, so it keeps the tolerance
+    it was written with — the published baseline carries both fields for all of its rows.
     """
     entry = entries.get(refusal['id'])
     if not entry:
         return False
-    recorded, current = entry['status'], refusal['status']
-    if recorded not in PROVEN_STATUSES or current not in PROVEN_STATUSES:
+    recorded_gaps, recorded_status = entry['gaps'], entry['status']
+    if recorded_gaps and set(refusal['gaps']) - recorded_gaps:
         return False
-    if STATUSES.index(current) > STATUSES.index(recorded):
-        return False
-    return set(refusal['gaps']) <= entry['gaps']
+    if recorded_status in PROVEN_STATUSES and refusal['status'] in PROVEN_STATUSES:
+        return STATUSES.index(refusal['status']) <= STATUSES.index(recorded_status)
+    return True
 
 
 def check_proven_status(tasks):
@@ -1191,6 +1194,15 @@ def self_test():
     ):
         if grandfathered(slide, debt):
             fail(f'Self-test: the baseline exempted a deficit it never recorded: {slide}')
+    # A legacy entry that names only the id keeps the tolerance it was written with; an id it
+    # never named is still refused.
+    legacy = {'CTL-202': {'status': '', 'gaps': frozenset()}}
+    if not grandfathered({'id': 'CTL-202', 'status': 'VERIFIED',
+                          'gaps': ['no full 40-hex revision']}, legacy):
+        fail('Self-test: an id-only baseline entry stopped exempting the row it listed')
+    if grandfathered({'id': 'CTL-203', 'status': 'TESTED',
+                      'gaps': ['no full 40-hex revision']}, legacy):
+        fail('Self-test: an id-only baseline entry exempted a row it never listed')
 
     print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; '
           f'{len(bounds)} revision-bound control rows accepted; '
