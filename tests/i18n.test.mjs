@@ -3,10 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync,existsSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
+import {dirname,resolve,relative,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {catalogs} from '../studio/i18n-catalogs.mjs';
-import {catalogIssues,createI18n,resolveLocale,languages,preferenceKey,bindLocale} from '../studio/i18n.mjs';
+import {catalogIssues,createI18n,resolveLocale,languages,preferenceKey,bindLocale,loadLocale,loadedLocales,catalogFor} from '../studio/i18n.mjs';
 const store=()=>{const values=new Map();return {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}};
 test('13 complete provisional catalogs: exact keys and placeholder parity',()=>{
  assert.equal(Object.keys(languages).length,13);assert.deepEqual(catalogIssues(),[]);
@@ -156,38 +156,86 @@ test('static engineering choices are translated without changing canonical enum 
  }
 });
 
-/* PRD-091 and PRD-271 are the SAME defect recorded by two lanes (studio/i18n.mjs:3 statically imports
-   studio/i18n-catalogs.mjs, so every cold load pays for all thirteen locales). This is the recorded
-   over-fetch budget the row's acceptance names as the alternative to splitting the catalogue: the numbers
-   are measured from THIS tree on every run and the ceilings may only fall. The register inherited
-   1,095,178 B / 1,207 keys / 15,691 strings from an earlier wave; re-measured at base fd5344df the file is
-   1,107,827 B with 1,220 keys x 13 locales = 15,860 strings, and the en share of the locale payload is
-   6.62% (over-fetch 93.38%) — which is why the register's ratio survived while its byte count did not.
-   Nothing here claims a transfer saving: a per-locale split means new tracked files, which the desktop
-   host's route table (desktop/main.mjs:108) and the architecture classification have to learn about first,
-   so that limb is coordinated separately. What this gate does is refuse silent growth of the payload, and
-   refuse new rows that pretend to be translations. */
-const CATALOG_BYTES=1107827;    /* studio/i18n-catalogs.mjs on disk; may only go down */
-const OVERFETCH_PCT=93.39;      /* % of the shipped locale payload that is not the source language */
-const UNTRANSLATED_ROWS=321;    /* keys byte-identical in all 13 locales; may only go down */
+/* PRD-091 and PRD-271 are the SAME defect recorded by two lanes (studio/i18n.mjs:3 statically imported
+   studio/i18n-catalogs.mjs, so every cold load paid for all thirteen locales). Wave 8 lane
+   studio.i18nload closed the limb this row named first: the catalog is now one module per locale under
+   studio/i18n/, studio/i18n.mjs imports only the source locale, and the selected locale arrives through
+   loadLocale(). The recorded-budget limb stays, re-based to the state after the split — exactly what the
+   comment on this gate asked a future measurer to do ("re-measure the first-load i18n bytes from a live
+   load and re-base CATALOG_BYTES with the new numbers rather than deleting this gate").
 
-test('PRD-091/PRD-271: the i18n payload reachable before first paint is a recorded budget',()=>{
- const url=new URL('../studio/i18n-catalogs.mjs',import.meta.url);
- const bytes=statSync(url).size;
- assert.ok(bytes<=CATALOG_BYTES,'studio/i18n-catalogs.mjs is '+bytes+' B against the recorded budget of '
-  +CATALOG_BYTES+' B — the catalogue is hand-authored, so growth here is growth on every cold load.');
+   Every figure below was re-measured in this tree at ac11ad22c+split, and every one is a ceiling that
+   may only fall:
+   - tools/first-load-census.mjs over the shipped graph, python -m http.server, identity:
+     before 116 GETs / 3,506,931 B, /studio/i18n-catalogs.mjs (1,107,827 B) the largest single asset and
+     1,113,038 B booked to i18n; after 118 GETs / 2,482,927 B with 89,092 B booked to i18n
+     (i18n.mjs 8,948 + en.mjs 75,124 + locales.mjs 2,518 + registry.mjs 2,502). The "after" census was
+     taken from a scratch copy of this tree with the one now-stale modulepreload hint for
+     studio/i18n-catalogs.mjs deleted, because that hint is the only thing still pulling the aggregate:
+     with the hint left in place the same census measures 131 GETs / 3,527,185 B, i.e. 20,254 B WORSE
+     than before, since the hint fetches the aggregate and the aggregate imports all thirteen locales.
+     The markup change is therefore part of this row closing, not an optimisation on top of it.
+   - tools/first-load-census.mjs on the repo host, this tree: gzip 1,030,396 B -> 753,080 B;
+     brotli 849,344 B -> 715,339 B.
+   - S1-016 named the alternative limb too (the default host serving a compressed response): measured,
+     python -m http.server still answers identity for all 117 served GETs (encodings {identity:117});
+     tools/serve.mjs is the host that compresses. That limb stays open and is not claimed here; the row
+     is closed on its first limb.
+   The aggregate is still 1,107,827 B on disk and still served by the desktop host; it is no longer
+   reachable from index.html without a user action. That is a desktop allowlist question, not a budget
+   one, and it is written up as CROSS-LANE rather than relaxed here. */
+const FIRST_LOAD_I18N_BYTES=89_092;  /* i18n modules in the index.html closure at a fresh load (en only) */
+const SOURCE_LOCALE_BYTES=75_124;    /* studio/i18n/en.mjs; the fallback that must stay synchronous */
+const LOCALE_SWITCH_BYTES=126_413;   /* largest single locale module (studio/i18n/ml.mjs) */
+const OVERFETCH_PCT=93.39;           /* % of the shipped locale payload that is not the source language */
+const UNTRANSLATED_ROWS=321;         /* keys byte-identical in all 13 locales; may only go down */
+
+test('PRD-091/PRD-271 (S1-016/S2-014): the i18n payload reachable before first paint is a recorded budget',async()=>{
  /* Reachability is re-derived from the shipped graph, never assumed: the same static-import walk that
-    tests/first-load-preload-hints.test.mjs uses for the preload hints. */
+    tests/first-load-preload-hints.test.mjs uses for the preload hints, extended with the literal
+    import('…') edges a browser also takes during evaluation. */
  const root=fileURLToPath(new URL('../',import.meta.url));
  const html=readFileSync(root+'index.html','utf8');
  const seen=new Set();
  const stack=[...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m)=>resolve(root,m[1]));
  while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
-  for(const m of readFileSync(f,'utf8').matchAll(/(?:^|\n)\s*(?:import|export)[^;'"]*?from\s*['"]([^'"]+)['"]/g)){
-   const p=resolve(dirname(f),m[1]);if(existsSync(p)&&statSync(p).isFile()&&!seen.has(p))stack.push(p);}}
- assert.ok(seen.has(fileURLToPath(url)),'the catalogue left the static entry closure ('+seen.size
-  +' modules reachable from index.html) — re-measure the first-load i18n bytes from a live load and re-base '
-  +'CATALOG_BYTES with the new numbers rather than deleting this gate.');
+  const src=readFileSync(f,'utf8');
+  for(const re of [/(?:^|\n)\s*(?:import|export)[^;'"]*?from\s*['"]([^'"]+)['"]/g,/\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g])
+   for(const m of src.matchAll(re)){
+    const p=resolve(dirname(f),m[1]);if(existsSync(p)&&statSync(p).isFile()&&!seen.has(p))stack.push(p);}}
+ const catalogPath=fileURLToPath(new URL('../studio/i18n-catalogs.mjs',import.meta.url));
+ assert.ok(!seen.has(catalogPath),'the whole-catalog aggregate is back inside the static entry closure ('
+  +seen.size+' modules reachable from index.html) — a cold load is paying for thirteen locales again;'
+  +' find the import that pulled it back rather than raising this budget');
+ // Match on the repository-relative path: an absolute path can contain "i18n" by accident (a
+ //   worktree named after this lane did exactly that while this gate was being written).
+ const rel=(f)=>relative(root,f).split(String(sep)).join("/");
+ const i18n=[...seen].map(rel).filter((f)=>/(^|\/)i18n/.test(f)).sort();
+ const fetched=i18n.reduce((sum,f)=>sum+statSync(resolve(root,f)).size,0);
+ assert.ok(fetched<=FIRST_LOAD_I18N_BYTES,'i18n modules in the first-load closure total '+fetched
+  +' B against the recorded budget of '+FIRST_LOAD_I18N_BYTES+' B ('+i18n.join(', ')+')');
+ const en=statSync(new URL('../studio/i18n/en.mjs',import.meta.url)).size;
+ assert.ok(en<=SOURCE_LOCALE_BYTES,'the synchronously imported source locale is '+en+' B against '+SOURCE_LOCALE_BYTES+' B');
+ /* The switch path is paid by the user who switches, once, for one locale — not by every cold load.
+    89,092 B first load + one locale is far below the 1,113,038 B this replaced. */
+ const largest=Math.max(...Object.keys(languages).map((code)=>statSync(fileURLToPath(new URL('../studio/i18n/'+code+'.mjs',import.meta.url))).size));
+ assert.ok(largest<=LOCALE_SWITCH_BYTES,'a locale module is '+largest+' B against the recorded '
+  +LOCALE_SWITCH_BYTES+' B single-switch ceiling');
+ /* The acceptance the two rows name: an English cold load fetches under 120 KB of i18n. */
+ assert.ok(FIRST_LOAD_I18N_BYTES<120_000,'the recorded first-load i18n budget '+FIRST_LOAD_I18N_BYTES
+  +' B is not below the 120,000 B acceptance S2-014 states');
+ /* The loader is the only path to the other twelve, and importing the whole-catalog aggregate is what
+    makes a Node realm complete: this file imported it at line 8, and each locale module registers its
+    catalog as it evaluates, which is why every synchronous assertion above still sees real translations.
+    The cold-realm proof (studio/i18n.mjs alone loads only the source locale) lives in
+    tests/i18n-split-parity.test.mjs, which runs in its own realm. */
+ assert.deepEqual(loadedLocales().sort(),Object.keys(languages).sort(),
+  'importing the aggregate must register all thirteen catalogs synchronously');
+ await loadLocale('de');
+ assert.equal(catalogFor('de'),catalogs.de,'the loader and the aggregate must hand out one object');
+ /* The over-fetch ratio of the shipped locale payload is a property of the copy, unchanged by the split:
+    en is 6.62% of the locale payload, so 93.38% of the catalog is text a single session cannot select.
+    The row is closed by not shipping that payload cold, not by the ratio moving. */
  const per={};for(const lang of Object.keys(languages))per[lang]=Buffer.byteLength(JSON.stringify(catalogs[lang]));
  const sum=Object.values(per).reduce((a,b)=>a+b,0);
  const overfetch=100-(per.en/sum*100);
