@@ -50,22 +50,54 @@ and counts the bytes each socket carried before decompression):
 
 | server | client offer | unique GETs | first-load transfer |
 |---|---|---|---|
-| `python -m http.server` (`npm start`) | none | 116 | 10,280,000 B |
-| `python -m http.server` (`npm start`) | `gzip` | 116 | 10,280,000 B — offer ignored |
-| `python -m http.server` (`npm start`) | `gzip, deflate, br` | 116 | 10,280,000 B — offer ignored |
-| `node tools/serve.mjs` | none | 116 | 10,280,000 B |
-| `node tools/serve.mjs` | `gzip` | 116 | 2,486,139 B (75.8 % less) |
-| `node tools/serve.mjs` | `gzip, deflate, br` | 116 | 2,049,156 B (80.1 % less) |
+| `python -m http.server` (`npm start`) | none | 116 | 10,292,924 B |
+| `python -m http.server` (`npm start`) | `gzip` | 116 | 10,292,924 B — offer ignored |
+| `python -m http.server` (`npm start`) | `gzip, deflate, br` | 116 | 10,292,924 B — offer ignored |
+| `node tools/serve.mjs` | none | 116 | 10,292,924 B |
+| `node tools/serve.mjs` | `gzip` | 116 | 2,489,842 B (75.8 % less) |
+| `node tools/serve.mjs` | `gzip, deflate, br` | 116 | 2,052,669 B (80.1 % less) |
 
 116 unique GETs, every one a 200; nothing in the graph resolves to a missing file.
-`node_modules/babylonjs/babylon.js` is 6,794,120 B of the 10,280,000 B identity total
+`node_modules/babylonjs/babylon.js` is 6,794,120 B of the 10,292,924 B identity total
 (66 % of the transfer) and 1,462,527 B gzipped, so the engine bundle is why the
 uncompressed path costs what it costs; the next three contributors are
-`studio/i18n-catalogs.mjs` (1,107,827 B), `studio/app.mjs` (297,626 B) and
-`index.html` (149,016 B). `tests/dev-server-compression.test.mjs`
+`studio/i18n-catalogs.mjs` (1,107,827 B), `studio/app.mjs` (301,234 B) and
+`index.html` (155,026 B). `tests/dev-server-compression.test.mjs`
 re-runs the negotiation, the byte round-trip, the traversal refusal and this census
 budget; run it with `ZARC_S2006_SERVER=python` to watch the same assertions fail
 against the non-negotiating server.
+
+### The same load measured by a real browser
+
+The census above walks a static reference graph. A browser asks for a different
+set, so the row was re-measured with one: Playwright 1.58.2 chromium, headless,
+`page.goto('http://127.0.0.1:8760/')` on this checkout on 2026-12-25, reading
+Resource Timing (`transferSize` = encoded body + response headers,
+`encodedBodySize` = bytes on the wire, `decodedBodySize` = bytes after decode)
+and the per-response `Content-Encoding` header. 113 responses, all 200:
+
+| server | `Content-Encoding` | decoded body | wire body | transfer (incl. headers) |
+|---|---|---|---|---|
+| `python -m http.server` (`npm start`) | absent on all 113 | 10,132,664 B | 10,132,664 B | 10,166,264 B |
+| `node tools/serve.mjs 8760` | `br` on all 113 | 10,132,664 B | 2,016,598 B | 2,050,198 B |
+
+The live browser eager graph is 113 requests / 10,132,664 decoded bytes, three
+requests and ~160 KB below the 116-request census graph: the census walks modules
+the running page does not always need on the first navigation, and neither
+number is a substitute for the other, so both are stated. `npm run smoke`
+(`tools/browser-smoke.mjs`) records the same pair in its `compression` and
+`transfer` report sections, and the browser leg of CI
+(`.github/workflows/lab-browser.yml`) starts `tools/serve.mjs` rather than the
+Python handler so that the marker-gated encoding assertion actually runs;
+`tests/dev-server-compression.test.mjs` pins that.
+
+What did NOT improve: in the same single pair of runs `studio-interactive-ready`
+landed at 1,365 ms uncompressed and 1,154 ms compressed, and
+`studio-renderer-ready` at 2,725 ms uncompressed and 3,035 ms compressed. On a
+loopback connection over software GL the brotli encode/decode cost sits on the
+same machine as the decode consumer, so this row's win is bytes, not locally
+measured latency; single samples, not a distribution.
+
 
 `npm start` still names the Python command. That is a gate limit, not an oversight:
 `tests/package-entrypoint-declaration.test.mjs` pins `scripts.start` to that exact
