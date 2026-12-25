@@ -332,7 +332,7 @@ function paintPageIndex(section){
  nav.append(title,list);
  section.insertAdjacentElement('afterbegin',nav);
 }
-function renderPages(){syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();
+function renderPages(){syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
@@ -365,6 +365,41 @@ function renderQuickContext(){
  root.replaceChildren(...items);
 }
 $('quickStart').onclick=()=>{renderQuickContext();$('quickDialog').showModal();};$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
+/* S2-043: the Quick start picker used to be the end of onboarding — choosing a journey navigated and
+   then left the user at the disabled-control wall with no next action. This strip states the next
+   action from the actual session state (no stored project, unsaved edits, no trace loaded, no
+   recording) and performs it by driving the real control, so it can never offer a step the app
+   cannot complete. The label is copied from that control, so every locale shows the string the
+   control already owns and no new English-only copy is introduced; only the "Next" prefix and the
+   workspace name are markup, both bound to existing catalog keys. On a first visit the strip points
+   at Quick start itself, which is the automatic prompt the finding asked for without putting a
+   modal between the user and the workbench. */
+const nextStepSeenKey='zarc.next.onboarding-seen.v1';
+const nextStepRules=[
+ {seen:()=>{try{return !localStorage.getItem(nextStepSeenKey);}catch{return false}},target:'quickStart'},
+ {seen:()=>projectIds.length===0,target:'newProject'},
+ {seen:()=>dirty,target:'saveProject'},
+ {seen:()=>page==='requirements'&&!trace,target:'loadTrace'},
+ {seen:()=>(page==='simulation'||page==='vehicle')&&!recording&&!capturing,target:'capture'}
+];
+function refreshNextStep(){
+ const strip=$('nextStep'),scope=$('nextStepScope'),action=$('nextStepAction');
+ if(!strip||!scope||!action)return;
+ const rule=nextStepRules.find(r=>{try{return r.seen();}catch{return false}});
+ const target=rule?$(rule.target):null;
+ if(!rule||!target){strip.hidden=true;return;}
+ strip.hidden=false;
+ scope.textContent='· '+pageLabel(page);
+ action.textContent=rule.target==='quickStart'?t('getStarted'):target.textContent.trim();
+ action.dataset.nextTarget=rule.target;
+ action.disabled=rule.target!=='quickStart'&&target.disabled===true;
+}
+$('nextStepAction').onclick=()=>{
+ const id=$('nextStepAction').dataset.nextTarget,control=id==='quickStart'?$('quickStart'):$(id);
+ if(!control||control.disabled)return;
+ control.click();
+};
+$('quickDialog').addEventListener('close',()=>{try{localStorage.setItem(nextStepSeenKey,'seen');}catch{}refreshNextStep();});
 $('nav').append(...pages.map(id=>{const b=button(pageLabel(id),()=>navigate(id));b.dataset.pageId=id;return b;}));decorateIcons();
 function renderBreadcrumb(){$('breadcrumb').textContent=project.snapshot().name+' / '+pageLabel(page);}
 function commands(){const p=project.snapshot(),q=$('commandQuery').value,filter=$('commandFilter').value,owner=projectId,revision=generation,entries=[...pages.map(id=>({label:t('openPage',{name:pageLabel(id)}),detail:t('workspace'),group:'workspace',run:()=>navigate(id)})),...[
@@ -796,7 +831,7 @@ function renderComponentDependencyView(report){
 }
 for(const [id,delta] of [['softwareDependencyPrevious',-1],['softwareDependencyNext',1]])$(id).onclick=()=>{dependencyPage+=delta;renderDependencyGraph();if($(id).disabled)$(delta<0?'softwareDependencyNext':'softwareDependencyPrevious').focus();};
 
-function renderProject(){assistant?.refreshScope();w2ux?.refresh();const p=project.snapshot(),av=availability(p),e=p.ecus.find(x=>x.id===selected);if(!e)selected=p.ecus[0]?.id??null;const current=p.ecus.find(x=>x.id===selected);
+function renderProject(){refreshNextStep();assistant?.refreshScope();w2ux?.refresh();const p=project.snapshot(),av=availability(p),e=p.ecus.find(x=>x.id===selected);if(!e)selected=p.ecus[0]?.id??null;const current=p.ecus.find(x=>x.id===selected);
  renderWorkspace();renderBreadcrumb();$('projectTitle').textContent=p.name;$('hudProject').textContent=p.name;$('hudSelection').textContent=current?.name??'No component selected';$('projectMeta').textContent=p.kind+' · '+p.architecture+' · synthetic configuration';$('dirtyState').textContent=dirty?'Configuration not exported':'Configuration retained or exported';renderSessionStateWarning();
  $('renameProject').value=p.name;$('projectJson').textContent=serializeProject(p);$('summary').replaceChildren(...Object.entries(project.compare()).map(([k,v])=>text('p',k+': '+v)));
  renderComponentList();
@@ -1935,6 +1970,13 @@ let assistantMetadataUndo=null;
    if(kinds.includes('notes'))add('scratch-notes','notes','Active project scratch notes',$('notes').value);
    return items;}
  });}catch{$('assistantWorkspace').textContent='Optional assistant unavailable. Other engineering workspaces remain available.';}
+// S2-007 (boot order, measured in the fixw3/studio.ux lane and again on main): the boot statement
+// below reaches paintRenderState() through refreshLanguage(), and that function reads both bindings.
+// Declaring them after the boot statement made the module throw a TDZ ReferenceError while booting,
+// so performance.mark('studio-interactive-ready') and every top-level step after it never ran.
+// Both lanes repaired the same defect; the shipped site is the graphics-state group at line 218
+// (bdbfc223), which keeps the bindings with the state they describe, so the pair is not re-declared
+// here. tests/studio-boot-order.test.mjs is the tripwire that holds the order.
 graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
 // The admitted 3D engine is loaded from the installed dependency, never a remote CDN. This is the
 // single source of the runtime path: tools/graphics-dependency.mjs --check binds it to the declared

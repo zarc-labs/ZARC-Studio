@@ -1,0 +1,2452 @@
+[
+ {
+  "node": "a.brand",
+  "scope": "document",
+  "text": "ZARC",
+  "reason": "brand",
+  "count": 1
+ },
+ {
+  "node": "span",
+  "scope": "document",
+  "text": "STUDIO",
+  "reason": "brand",
+  "count": 1
+ },
+ {
+  "node": "span.mode-label",
+  "scope": "document",
+  "text": "SYNTHETIC · NO PHYSICAL CONTROL",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "span under #vehicleViewport",
+  "scope": "vehicle",
+  "text": "REFERENCE TWIN",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "div under #vehicleViewport",
+  "scope": "vehicle",
+  "text": "Fictional authored reference geometry · illustrative component positions",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "div#renderFallback",
+  "scope": "vehicle",
+  "text": "3D rendering unavailable. All component information remains accessible in the explorer and inspector.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "vehicle",
+  "text": "Walkthrough",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "vehicle",
+  "text": "Illustrative flows",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCreateKind",
+  "scope": "vehicle",
+  "text": "Box",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCreateKind",
+  "scope": "vehicle",
+  "text": "Sphere",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCreateKind",
+  "scope": "vehicle",
+  "text": "Cylinder",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCreateKind",
+  "scope": "vehicle",
+  "text": "Torus",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCreateKind",
+  "scope": "vehicle",
+  "text": "Group",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneDuplicate",
+  "scope": "vehicle",
+  "text": "Duplicate",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneDelete",
+  "scope": "vehicle",
+  "text": "Delete",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneCopy",
+  "scope": "vehicle",
+  "text": "Copy",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenePaste",
+  "scope": "vehicle",
+  "text": "Paste",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneGroup",
+  "scope": "vehicle",
+  "text": "Group",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneUngroup",
+  "scope": "vehicle",
+  "text": "Ungroup",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneLockToggle",
+  "scope": "vehicle",
+  "text": "Lock / unlock",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneVisibleToggle",
+  "scope": "vehicle",
+  "text": "Show / hide",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneRenameApply",
+  "scope": "vehicle",
+  "text": "Apply rename",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneTransformApply",
+  "scope": "vehicle",
+  "text": "Apply transform",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoTool",
+  "scope": "vehicle",
+  "text": "None",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoTool",
+  "scope": "vehicle",
+  "text": "Move",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoTool",
+  "scope": "vehicle",
+  "text": "Rotate",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoTool",
+  "scope": "vehicle",
+  "text": "Scale",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoSpace",
+  "scope": "vehicle",
+  "text": "World",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneGizmoSpace",
+  "scope": "vehicle",
+  "text": "Local",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #sceneEditorPanel",
+  "scope": "vehicle",
+  "text": "Snap pivot to ground plane",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #sceneEditorPanel",
+  "scope": "vehicle",
+  "text": "Show bounding boxes",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #sceneEditorPanel",
+  "scope": "vehicle",
+  "text": "Show collision shapes",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align left faces (min X)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align right faces (max X)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align bottoms (min Y)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align tops (max Y)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align front faces (min Z)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Align back faces (max Z)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Center on X",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Center on Y",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneAlignMode",
+  "scope": "vehicle",
+  "text": "Center on Z",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneAlignApply",
+  "scope": "vehicle",
+  "text": "Align (first selected is target)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneDistributeApply",
+  "scope": "vehicle",
+  "text": "Distribute",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #sceneEditorPanel",
+  "scope": "vehicle",
+  "text": "Layer visible",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneLayerAdd",
+  "scope": "vehicle",
+  "text": "Add layer",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneLayerRename",
+  "scope": "vehicle",
+  "text": "Rename layer",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneLayerDelete",
+  "scope": "vehicle",
+  "text": "Delete layer",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneLayerAssign",
+  "scope": "vehicle",
+  "text": "Move selection to layer",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneTagAdd",
+  "scope": "vehicle",
+  "text": "Add tag",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneTagRemove",
+  "scope": "vehicle",
+  "text": "Remove tag",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneMetaSet",
+  "scope": "vehicle",
+  "text": "Set",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneMaterialApply",
+  "scope": "vehicle",
+  "text": "Apply material",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneMaterialClear",
+  "scope": "vehicle",
+  "text": "Clear override",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCollisionKind",
+  "scope": "vehicle",
+  "text": "Box",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCollisionKind",
+  "scope": "vehicle",
+  "text": "Sphere",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #sceneCollisionKind",
+  "scope": "vehicle",
+  "text": "Capsule",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneCollisionAdd",
+  "scope": "vehicle",
+  "text": "Add shape",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneCollisionRemove",
+  "scope": "vehicle",
+  "text": "Remove last",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sceneCollisionClear",
+  "scope": "vehicle",
+  "text": "Clear shapes",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #scenePivotMode",
+  "scope": "vehicle",
+  "text": "Centre of declared bounds",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #scenePivotMode",
+  "scope": "vehicle",
+  "text": "Base of declared bounds",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #scenePivotMode",
+  "scope": "vehicle",
+  "text": "Top of declared bounds",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #scenePivotMode",
+  "scope": "vehicle",
+  "text": "Scene-frame origin",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenePivotApply",
+  "scope": "vehicle",
+  "text": "Move pivot",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "span under #walkControls",
+  "scope": "vehicle",
+  "text": "W/A/S/D, Q/E and arrow keys when the viewport has focus. No vehicle physics or collision detection.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "vehicle",
+  "text": "Repository-authored reference geometry and procedural materials; see repository LICENSE. Imported geometry is user-supplied and not independently licensed or verified. Image/video export requires a source and licence declaration for imported assets.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "vehicle",
+  "text": "Local RGBE panorama only, maximum 8 MiB / 4,194,304 pixels. Source and licence declarations do not establish redistribution permission. No remote download.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "vehicle",
+  "text": "Selection and overlays refer only to configured ECUs and services. No measured CPU, physical power flow or device health is inferred.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "vehicle",
+  "text": "Isolate component",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "vehicle",
+  "text": "Ambient occlusion (candidate)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "vehicle",
+  "text": "Reference groups and section planes are illustrative geometry, not certified CAD dimensions. Viewpoints are kept with this open project.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "vehicle",
+  "text": "Image export is from the actual current renderer. No physical telemetry or product acceptance is implied.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "architecture",
+  "text": "Declared virtual configuration, not measured network behavior.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "architecture",
+  "text": "Solid network links and dashed power links. Select a controller in the graph or use the following component list. The connections table lists both endpoints and link types.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2NetworkTopologyPanel",
+  "scope": "architecture",
+  "text": "Network topology visualization (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2NetworkTopologyPanel",
+  "scope": "architecture",
+  "text": "Deterministic SVG rendering of the declared project network: nodes are ECUs, channels are declared links (network solid, power dashed). Declared design data only; not measured traffic. Select a node to inspect it.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2NetworkTopologyRender",
+  "scope": "architecture",
+  "text": "Render topology view",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "architecture",
+  "text": "Declared template comparison, not measured throughput or cost.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "architecture",
+  "text": "Compare the active configuration and five reference architectures using explicit assumptions. Anchor distances are straight-line reference positions; not actual harness length. Costs are unspecified illustrative units, not currency. Energy covers assumed constant enabled-ECU power only. Blank assumptions remain unknown.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "architecture",
+  "text": "Validated restricted classic CAN little-endian DBC profile. No physical bus access, frame injection or inferred decoding.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "hardware",
+  "text": "Declared CPU budgets and observed synthetic hardware are separate.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "hardware",
+  "text": "Allocated / declared CPU budget, not measured CPU utilization.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "hardware",
+  "text": "Only validated local signal definitions. No executable extension code, permissions or physical bus access.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "software",
+  "text": "Local scratch source files. Editing does not write a repository or execute source.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Import document bundle",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sourceCompleteAtCursor",
+  "scope": "software",
+  "text": "Suggest at cursor",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Line",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Column",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sourceGoPosition",
+  "scope": "software",
+  "text": "Go to position",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#sourceSelectLine",
+  "scope": "software",
+  "text": "Select current line",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "software",
+  "text": "Project source symbol index",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "software",
+  "text": "Approximate lexical declarations in open scratch documents only.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Filter symbols",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#workspaceSymbolIndex",
+  "scope": "software",
+  "text": "Index open documents",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "h2 under #pageDeck",
+  "scope": "software",
+  "text": "Compiler profile planning",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "software",
+  "text": "Project-local fixed fixture profile descriptor only. Does not change the authorized host compiler or run any source.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Compiler",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #compilerProfileTool",
+  "scope": "software",
+  "text": "GCC",
+  "reason": "identifier",
+  "count": 1
+ },
+ {
+  "node": "option under #compilerProfileTool",
+  "scope": "software",
+  "text": "Clang",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Variant",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #compilerProfileVariant",
+  "scope": "software",
+  "text": "Debug",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #compilerProfileVariant",
+  "scope": "software",
+  "text": "Release",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#compilerProfileExport",
+  "scope": "software",
+  "text": "Export profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Import profile",
+  "reason": "needs-catalog-key",
+  "count": 2
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "software",
+  "text": "Fixed pinned host source; local editor contents are not automatically written to or built on the host.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "software",
+  "text": "Returned pinned location",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#devNavigate",
+  "scope": "software",
+  "text": "Open matching local location",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#devNavigationStatus",
+  "scope": "software",
+  "text": "No pinned location selected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #diffPanel",
+  "scope": "software",
+  "text": "Workspace diff panel",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #diffPanel",
+  "scope": "software",
+  "text": "Deterministic LCS comparison of two local texts. No repository or host source is read or written.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #diffPanel",
+  "scope": "software",
+  "text": "Old text",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #diffPanel",
+  "scope": "software",
+  "text": "New text",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #diffPanel",
+  "scope": "software",
+  "text": "Context lines",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diffRun",
+  "scope": "software",
+  "text": "Compare",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diffExport",
+  "scope": "software",
+  "text": "Export diff",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #debugPanel",
+  "scope": "software",
+  "text": "Fixed local target; actual host state controls available commands.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #debugPanel",
+  "scope": "software",
+  "text": "Stack frame (0–15)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#debugSelectFrame",
+  "scope": "software",
+  "text": "Select frame",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#debugExportReport",
+  "scope": "software",
+  "text": "Export last debugger report",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#debugIdentity",
+  "scope": "software",
+  "text": "No observed debugger build identity.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Fixed logical step of 100 ms. No physical validation. This project is independent from fixed native profiles.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2TimelinePanel",
+  "scope": "simulation",
+  "text": "Simulation timeline (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2TimelinePanel",
+  "scope": "simulation",
+  "text": "Scrub the live timeline by deterministic re-execution of the fixed-step reference simulation from logical time zero to the target tick. This is not a rewind of measured data; inputs beyond recorded history use the current control values.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #w2TimelinePanel",
+  "scope": "simulation",
+  "text": "Target logical step",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#w2TimelineStatus",
+  "scope": "simulation",
+  "text": "Timeline at logical step 0.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "simulation",
+  "text": "Reference simulation session checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Export a bounded synthetic input-history checkpoint or restore one against the exact current project configuration. Restore replays the educational model locally and leaves the session paused; recordings and native sessions are not restored.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#simCheckpointExport",
+  "scope": "simulation",
+  "text": "Export reference checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "simulation",
+  "text": "Restore reference checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "simulation",
+  "text": "Virtual ECU configuration lifecycle",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Declared virtual configuration only. Enabling or disabling a component recreates the educational simulation session; no physical ECU or native runtime is affected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#virtualEcuRefresh",
+  "scope": "simulation",
+  "text": "Refresh virtual ECU inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2MixedIntegrationPanel",
+  "scope": "simulation",
+  "text": "Mixed virtual and external integration (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2MixedIntegrationPanel",
+  "scope": "simulation",
+  "text": "Virtual ECUs execute synthetic behaviours on caller-driven fixed steps; external values enter only through the same-origin structured messaging interface (BroadcastChannel) and are tagged quality=external. No sockets, no physical I/O, never hardware-in-the-loop; acceptance NOT RUN.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2MixedConnect",
+  "scope": "simulation",
+  "text": "Connect supported interface",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2MixedTick",
+  "scope": "simulation",
+  "text": "Advance one fixed step",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #w2MixedIntegrationPanel",
+  "scope": "simulation",
+  "text": "Sensor stimulus (simulated)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#w2MixedStatus",
+  "scope": "simulation",
+  "text": "Interface disconnected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "simulation",
+  "text": "Project synthetic input profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Local reference controls only; no native or physical provider configuration. Profiles are retained in the open project session and can be exchanged as JSON.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#simProfileExport",
+  "scope": "simulation",
+  "text": "Export synthetic input profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "simulation",
+  "text": "Import synthetic input profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#simProfileDefaults",
+  "scope": "simulation",
+  "text": "Restore default inputs",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#w2AmbientReadout",
+  "scope": "simulation",
+  "text": "Ambient readout unavailable.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Inspect a ZARC runtime-memory-summary/1 envelope with its independently obtained record SHA-256. This does not associate the supplied report with the current runtime session, authenticate its collector or verify its sampling plan.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Region",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Allocated bytes",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Sampled peak bytes",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Samples",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Source interval",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Sampling window",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Reported result",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Peak / allocation",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "simulation",
+  "text": "Only completed host-admitted reports. Ordinals are report order, not elapsed time. Independent clock domains stay separate. Runtime logs and deployment status: UNAVAILABLE in these reports.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Ordinal",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Observation",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Source time",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Quality",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "th under #pageDeck",
+  "scope": "simulation",
+  "text": "Values",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "measurement",
+  "text": "Retained measurement signal catalog",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "Filter the admitted recording by exact source clock and search its signal identifiers, source names and units. Selecting a signal changes only the historical display.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #measurementCatalogClock",
+  "scope": "measurement",
+  "text": "All clocks",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Signal search",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#measurementCatalogExport",
+  "scope": "measurement",
+  "text": "Export filtered catalog",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Display interval",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #replayInterval",
+  "scope": "measurement",
+  "text": "1 second",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Playback range",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #replayRange",
+  "scope": "measurement",
+  "text": "All retained samples",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #replayRange",
+  "scope": "measurement",
+  "text": "Current analysis window",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#replayFirst",
+  "scope": "measurement",
+  "text": "Go to range start",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#replayLast",
+  "scope": "measurement",
+  "text": "Go to range end",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "I confirm the elapsed clock origins are comparable",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Comparison filter",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #comparisonFilter",
+  "scope": "measurement",
+  "text": "All timestamps",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #comparisonFilter",
+  "scope": "measurement",
+  "text": "Finite paired differences",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #comparisonFilter",
+  "scope": "measurement",
+  "text": "Missing or non-comparable",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "measurement",
+  "text": "Typed derived signal expression",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "A is the primary recorded signal; B is the selected second signal. Use JSON nodes {\"signal\":\"A\"}, {\"constant\":2} (dimensionless), or {\"op\":\"add\",\"left\":...,\"right\":...}. Operations: add, subtract, multiply, ratio. Addition and subtraction require identical declared units; multiplication requires a dimensionless operand; ratio requires identical units or a dimensionless denominator. At most 32 nodes, depth 8, exact same-clock samples only. No scripts or inferred unit conversions.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Expression JSON",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#deriveExpressionCheck",
+  "scope": "measurement",
+  "text": "Evaluate typed expression",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "Arm only at logical time zero; then use Record. Window sizes count retained events, not time or samples per signal.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Enable trigger",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#triggerProfileExport",
+  "scope": "measurement",
+  "text": "Export trigger profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "Import trigger profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "Counts recorded communication events by admitted channel and clock domain. No inferred latency, packet loss or physical bus load.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "Up to six numeric signals from the selected source clock. Shared time range; each lane has its own vertical unit and scale. User annotations are not measured events.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#trackSelectPrimary",
+  "scope": "measurement",
+  "text": "Add current primary signal",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#trackExportLayout",
+  "scope": "measurement",
+  "text": "Export track layout",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "measurement",
+  "text": "Supply an independently retained report digest and pinned ZARC revision. Matching a report digest does not authenticate its producer or raw captures.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "measurement",
+  "text": "SHA-256",
+  "reason": "identifier",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Project diagnostic observation inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Keep up to five admitted offline reviews in this open project session. Switching reviews does not contact a diagnostic provider. Export retained reviews before closing the project.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Retained review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticSelect",
+  "scope": "diagnostics",
+  "text": "Open review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticRemove",
+  "scope": "diagnostics",
+  "text": "Remove retained review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticInventoryExport",
+  "scope": "diagnostics",
+  "text": "Export review inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Diagnostic component trace",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Exact identifier matches to the current declared virtual ECU inventory are candidate links only. Review and confirm the mapping before navigating. No physical identity or health inference.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticTraceRefresh",
+  "scope": "diagnostics",
+  "text": "Review component matches",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticTraceExport",
+  "scope": "diagnostics",
+  "text": "Export trace review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Compare retained diagnostic reviews",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Compare two synthetic offline records by declared identifiers and sequence positions. Differences do not establish chronological transitions, fault clearance or physical health.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "diagnostics",
+  "text": "Comparison review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#diagnosticCompare",
+  "scope": "diagnostics",
+  "text": "Compare with open review",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#traceStatus",
+  "scope": "requirements",
+  "text": "Not loaded.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "requirements",
+  "text": "Review project requirement exchange",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "requirements",
+  "text": "Canonical Studio ReqIF and CSV only. Exchange imports contain requirement records and declared links, not review history or official approval. Inspect the proposed differences before replacing the local draft.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftExchangeApply",
+  "scope": "requirements",
+  "text": "Apply reviewed exchange",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftExchangeCancel",
+  "scope": "requirements",
+  "text": "Discard exchange preview",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftScopedReqif",
+  "scope": "requirements",
+  "text": "Export configuration-labelled ReqIF",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#draftExchangeStatus",
+  "scope": "requirements",
+  "text": "No exchange preview retained.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "legend under #draftForm",
+  "scope": "requirements",
+  "text": "Trace to current architecture",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #draftForm",
+  "scope": "requirements",
+  "text": "Typed declared targets from the current configuration. Adding a link changes only the pending requirement form; submit it to record a draft revision.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftArchitectureRefresh",
+  "scope": "requirements",
+  "text": "List current components",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #draftForm",
+  "scope": "requirements",
+  "text": "Architecture target",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #draftForm",
+  "scope": "requirements",
+  "text": "Relationship",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #draftArchitectureKind",
+  "scope": "requirements",
+  "text": "Allocation",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftArchitectureAdd",
+  "scope": "requirements",
+  "text": "Add declared link",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#draftArchitectureStatus",
+  "scope": "requirements",
+  "text": "No architecture inventory inspected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "legend under #draftForm",
+  "scope": "requirements",
+  "text": "Trace to local source",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #draftForm",
+  "scope": "requirements",
+  "text": "Reference a specific scratch document by its name and SHA-256 digest. Source is not uploaded and the link does not establish implementation coverage.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftSourceRefresh",
+  "scope": "requirements",
+  "text": "List open source documents",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #draftForm",
+  "scope": "requirements",
+  "text": "Source document",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftSourceAdd",
+  "scope": "requirements",
+  "text": "Add exact source reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#draftSourceStatus",
+  "scope": "requirements",
+  "text": "No source inventory inspected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "legend under #draftForm",
+  "scope": "requirements",
+  "text": "Trace to verification evidence",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #draftForm",
+  "scope": "requirements",
+  "text": "Link a declared test identifier or a selected local evidence file. The file is hashed locally, not uploaded, executed, or retained. A reference does not establish a passing test, authenticated provenance, or product acceptance.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #draftForm",
+  "scope": "requirements",
+  "text": "Declared test identifier",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftVerificationAddTest",
+  "scope": "requirements",
+  "text": "Add test reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #draftForm",
+  "scope": "requirements",
+  "text": "Select evidence file",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#draftVerificationStatus",
+  "scope": "requirements",
+  "text": "No evidence file inspected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "requirements",
+  "text": "Named browser storage slot; no cloud, host files or credentials. Load an existing slot before replacing it. Conflicting writes are refused.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftProjectSlot",
+  "scope": "requirements",
+  "text": "Load/check current configuration draft",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "requirements",
+  "text": "Configuration-scoped drafts use a separate local store, keyed by the exact project configuration digest. Configuration edits require explicit reattachment; the existing draft and history remain in memory. Local review does not modify the controlled baseline.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "requirements",
+  "text": "Project trace coverage and impact dashboard",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "requirements",
+  "text": "Snapshot of declared relationships, exact current local source digests and current architecture identifiers. No test execution or evidence acceptance is inferred. Refresh after source, configuration or draft edits.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftCoverageRefresh",
+  "scope": "requirements",
+  "text": "Refresh trace coverage",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #draftCoverageFilter",
+  "scope": "requirements",
+  "text": "All requirements",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #draftCoverageFilter",
+  "scope": "requirements",
+  "text": "Missing trace links",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #draftCoverageFilter",
+  "scope": "requirements",
+  "text": "Unresolved architecture/source targets",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #draftCoverageFilter",
+  "scope": "requirements",
+  "text": "Evidence reference declared",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftCoverageExport",
+  "scope": "requirements",
+  "text": "Export observed coverage snapshot",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#draftCoverageStatus",
+  "scope": "requirements",
+  "text": "No coverage snapshot retained.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "requirements",
+  "text": "Impact root",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#draftCoverageImpact",
+  "scope": "requirements",
+  "text": "Inspect declared downstream impact",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "JSON array of segments. Each uses an integer steps count and admitted normalized stimulus values. Maximum 2000 logical steps at 100 ms each. No executable scripts.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "verification",
+  "text": "Project synthetic verification scenarios",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Retain up to 16 named scenario definitions and assertions against the exact declared configuration. Loading a profile never starts a scenario.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "verification",
+  "text": "Profile name",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenarioProfileSave",
+  "scope": "verification",
+  "text": "Retain current definition",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "verification",
+  "text": "Retained profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenarioProfileLoad",
+  "scope": "verification",
+  "text": "Load definition and assertions",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenarioProfileRemove",
+  "scope": "verification",
+  "text": "Remove profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#scenarioProfileExport",
+  "scope": "verification",
+  "text": "Export selected profile",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Import a previously exported scenario result, then execute a distinct run with the same project, expanded stimuli and assertion definitions. Compare the retained frame suffix and final snapshot. Imported records are unverified; matching does not establish qualification. Export contains unsigned JSON records and their UTF-8 SHA-256 digests.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Check all three embedded records and recompute the comparison locally. This does not authenticate the author, qualify the simulation, or load either record into the current project.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "verification",
+  "text": "Project verification evidence references",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Retain digest and provenance metadata from a completed local synthetic run or an already inspected unsigned regression package. Metadata only; keep original reports separately. No execution, authentication or acceptance is implied by retention.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#evidenceRetainRun",
+  "scope": "verification",
+  "text": "Retain completed run reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#evidenceRetainPackage",
+  "scope": "verification",
+  "text": "Retain inspected package reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "verification",
+  "text": "Reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#evidenceReferenceRemove",
+  "scope": "verification",
+  "text": "Remove reference",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#evidenceReferenceExport",
+  "scope": "verification",
+  "text": "Export reference inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "User-proposed item, hazard and goal records. No ASIL calculation, certification or approval. Configuration digest is checked explicitly.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Runs the same admitted scenario inputs across declared model parameter values using the SI-motion educational model. Maximum 32 runs / 10,000 logical steps. Not measured vehicle performance.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "verification",
+  "text": "Virtual simulation engines",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "verification",
+  "text": "Deterministic scenario runs, declarative dynamics evaluation and confined fault declarations, composed from the admitted simulation engines (lab/scenario-simulation.mjs, lab/simulation-fidelity.mjs, studio/scenario-editor.mjs). Every output is SIMULATED and VIRTUAL-ONLY. Nothing here is a physical qualification, an acceptance result, a conformance claim or a certification; the honesty labels rendered with each result are the engines own and are not restated or softened by this page.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "span under #pageDeck",
+  "scope": "assistant",
+  "text": "DISABLED BY DEFAULT",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Unified project artifact inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Review current project artifacts and export selected local records explicitly. Export is plaintext; inspect for confidential content. No tokens or active processes are included.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#artifactInventoryRefresh",
+  "scope": "project",
+  "text": "Refresh artifact inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#artifactInventoryExport",
+  "scope": "project",
+  "text": "Export selected artifacts",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Portable engineering session",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Explicit plaintext exchange of all open configurations, scratch source and notes, committed local requirements drafts, scenario profiles, evidence digest references, synthetic diagnostic reviews, admitted recordings and imported twin documents. Excludes pending requirement forms, calibration, media, geometry buffers, native jobs, credentials, annotations and other transient state. Import replaces the open session only after review; no native disk write.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#portableSessionExport",
+  "scope": "project",
+  "text": "Export portable session",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "project",
+  "text": "Inspect session file",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#portableSessionApply",
+  "scope": "project",
+  "text": "Restore inspected session",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#portableSessionCancel",
+  "scope": "project",
+  "text": "Discard preview",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Local configuration revision history",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Explicit checkpoints only, up to five revisions and 2 MB total in plaintext local browser storage. Configuration collection only; no source, notes, observations or native sessions. Restore checks the selected digest and replaces the open configurations after confirmation. No native disk write.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#revisionHistoryRefresh",
+  "scope": "project",
+  "text": "Inspect retained checkpoints",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#revisionHistoryCapture",
+  "scope": "project",
+  "text": "Retain current configuration revision",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "project",
+  "text": "Retained checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#revisionHistoryRestore",
+  "scope": "project",
+  "text": "Restore checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#revisionHistoryExport",
+  "scope": "project",
+  "text": "Export checkpoint configuration",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#revisionHistoryRemove",
+  "scope": "project",
+  "text": "Remove checkpoint",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Off by default. Retains configurations, source text and notes in plaintext local browser storage, up to 3 MB total. Do not retain secrets or restricted source. Recordings, calibration, requirements drafts, runtime and other artifacts are excluded. Export these separately. Capture checks every five seconds and at project transitions; a crash can lose recent changes.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Integrated project engineering report",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Configuration-bound summary of local engineering work. Counts and recorded results are not qualification or formal acceptance. Source text, raw observations, credentials and evidence file contents are excluded.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#integratedReportRefresh",
+  "scope": "project",
+  "text": "Prepare integrated report",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#integratedReportExport",
+  "scope": "project",
+  "text": "Export report JSON",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Integrated engineering workflow",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "A local readiness checklist derived from current project records. Open the next relevant workspace to review or prepare work. No build, test, scenario, deployment or device operation is started by this checklist.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#workflowRefresh",
+  "scope": "project",
+  "text": "Refresh workflow readiness",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#workflowNext",
+  "scope": "project",
+  "text": "Open next review stage",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#workflowExport",
+  "scope": "project",
+  "text": "Export readiness snapshot",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#storageStatus",
+  "scope": "project",
+  "text": "No native storage bound.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "h3#nativeStoredProjectsHeading",
+  "scope": "project",
+  "text": "Stored project configurations",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeProjectsRefresh",
+  "scope": "project",
+  "text": "Refresh stored projects",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeWorkspaceSaveAll",
+  "scope": "project",
+  "text": "Save all open configurations to inspected workspace",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #nativeStoredProjects",
+  "scope": "project",
+  "text": "Explicit replacement of the inspected disk configuration collection, including active selection. Export a backup first. Scratch artifacts and native jobs are excluded.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeProjectAppend",
+  "scope": "project",
+  "text": "Add current configuration as stored project",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeSessionRemember",
+  "scope": "project",
+  "text": "Remember bound project revision",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeSessionRestore",
+  "scope": "project",
+  "text": "Restore remembered project",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeSessionForget",
+  "scope": "project",
+  "text": "Forget remembered revision",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #nativeStoredProjects",
+  "scope": "project",
+  "text": "Optional local session reference only: workspace digest, project digest and index. No configuration, source files, token or runtime authority is stored here.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#nativeBackupExport",
+  "scope": "project",
+  "text": "Export inspected workspace backup",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #nativeStoredProjects",
+  "scope": "project",
+  "text": "Restore workspace from JSON backup",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #nativeStoredProjects",
+  "scope": "project",
+  "text": "Backup contains stored configurations only. Restoring replaces the inspected disk workspace after confirmation and preserves the open editor until you explicitly load a stored project. Export a backup of the current revision first.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #nativeAutosaveOptions",
+  "scope": "project",
+  "text": "Automatically save active configuration to the bound local workspace",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #nativeAutosaveOptions",
+  "scope": "project",
+  "text": "Opt-in for this window only. Other project files and scratch artifacts are not saved by this option. A stored revision conflict stops autosave without overwriting newer disk changes.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "project",
+  "text": "Share saved-project ECU selection across windows",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label#buildPreviewSourceLabel",
+  "scope": "project",
+  "text": "ZARC source commit",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#buildPreviewExport",
+  "scope": "project",
+  "text": "Export exact saved architecture build input",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#buildPreviewStatus",
+  "scope": "project",
+  "text": "Configuration preview only. No native build is started.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "project",
+  "text": "Follow authorized build status automatically",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #pageDeck",
+  "scope": "project",
+  "text": "Retained build artifacts",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #pageDeck",
+  "scope": "project",
+  "text": "Inspect host-reported retained build metadata and digest verification status. This does not download artifacts or independently verify their bytes.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#buildArtifactRefresh",
+  "scope": "project",
+  "text": "Refresh retained artifact inventory",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #pageDeck",
+  "scope": "project",
+  "text": "Retained build",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#buildArtifactExport",
+  "scope": "project",
+  "text": "Export selected artifact metadata",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#buildArtifactStatus",
+  "scope": "project",
+  "text": "No retained artifact inventory observed.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#collaborationLaunchStatus",
+  "scope": "project",
+  "text": "No collaboration connection configured.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2MultiSelectPanel",
+  "scope": "document",
+  "text": "Multi-selection (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2MultiSelectPanel",
+  "scope": "document",
+  "text": "Session-local checkbox selection over the declared ECU inventory. Apply pushes the selection to the twin overlay as additional highlighted anchors; the selection is bounded and never persisted.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#w2MultiSelectStatus",
+  "scope": "document",
+  "text": "No ECU selected.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2MultiApply",
+  "scope": "document",
+  "text": "Apply multi-selection to twin overlay",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2MultiClear",
+  "scope": "document",
+  "text": "Clear selection",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2AssetLibraryPanel",
+  "scope": "document",
+  "text": "Asset browser (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2AssetLibraryPanel",
+  "scope": "document",
+  "text": "Persistent session asset library: imported assets, inspected geometry and reference geometry with declared, unverified provenance. Physical accuracy NOT ASSERTED.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #w2AssetKind",
+  "scope": "document",
+  "text": "All kinds",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #w2AssetKind",
+  "scope": "document",
+  "text": "Imported asset",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #w2AssetKind",
+  "scope": "document",
+  "text": "Inspected geometry",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #w2AssetKind",
+  "scope": "document",
+  "text": "Environment",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2AssetRefresh",
+  "scope": "document",
+  "text": "Refresh library",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2AssetExport",
+  "scope": "document",
+  "text": "Export library JSON",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "button#w2AssetRemove",
+  "scope": "document",
+  "text": "Remove selected entry",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "summary under #w2PropertySearchPanel",
+  "scope": "document",
+  "text": "Property search (W2)",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p under #w2PropertySearchPanel",
+  "scope": "document",
+  "text": "Search across inspector property values (names, identifiers, declared budgets, positions and states) of every declared ECU. Selecting a match focuses that component.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #w2PropertySearchPanel",
+  "scope": "document",
+  "text": "Query",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "p#w2PropertySearchStatus",
+  "scope": "document",
+  "text": "Property search idle.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #newKind",
+  "scope": "document",
+  "text": "ICE",
+  "reason": "identifier",
+  "count": 1
+ },
+ {
+  "node": "p under #commandDialog",
+  "scope": "document",
+  "text": "Commands, active project ECUs, services, open source documents, loaded signals and controlled requirement IDs.",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #numberLocale",
+  "scope": "document",
+  "text": "English",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #numberLocale",
+  "scope": "document",
+  "text": "Deutsch",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "option under #speedUnit",
+  "scope": "document",
+  "text": "mph",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "span under #settingsDialog",
+  "scope": "document",
+  "text": "Distance display",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "span under #settingsDialog",
+  "scope": "document",
+  "text": "Temperature display",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #settingsDialog",
+  "scope": "document",
+  "text": "Reduce decorative motion",
+  "reason": "needs-catalog-key",
+  "count": 1
+ },
+ {
+  "node": "label under #settingsDialog",
+  "scope": "document",
+  "text": "Suspend static viewport GPU frames when idle",
+  "reason": "needs-catalog-key",
+  "count": 1
+ }
+]
