@@ -422,6 +422,41 @@ test('the documented smoke run refuses a skipped install instead of accepting th
  assert.doesNotMatch(smoke,/Initializing renderer/,'the retired initializing literal must not gate the wait');
 });
 
+/* LEAD-044, the part this lane can hold without touching tools/: the retired sentence is only
+   safely replaceable because the lifecycle it stood for is mirrored in machine state. That makes the
+   wait list in tools/browser-smoke.mjs load-bearing for every instrument that copies it, so pin it
+   against the app instead of against prose: the states an instrument may wait for must be exactly the
+   terminal states studio/app.mjs paints. A new non-terminal or terminal state, or a wait list that
+   drops 'unavailable' (which is the genuine-fallback path the smoke tolerates), fails here rather
+   than as an unexplained 60s timeout on a Chromium leg. The two instruments still waiting on the
+   retired literal — tools/accessibility-browser.mjs:63 and tools/r3b-demo-browser-verification.mjs:75
+   — are outside this lane's ownership and are reported CROSS-LANE; this pin is what they must be
+   converted to. */
+test('the terminal renderer states an instrument waits on are exactly the states the app paints',()=>{
+ // Read only the FIRST argument of each paintRenderHooks call: the later arguments carry unrelated
+ // quoted words ('renderUnavailable', 'true', 'false') that are not lifecycle states.
+ const painted=new Set();
+ const needle='paintRenderHooks(';
+ for(let i=appSource.indexOf(needle);i>=0;i=appSource.indexOf(needle,i+needle.length)){
+  let depth=0,j=i+needle.length;
+  for(;j<appSource.length;j++){const c=appSource[j];
+   if(c==='('||c==='['||c==='{')depth++;
+   else if(c===')'||c===']'||c==='}'){if(depth===0)break;depth--;}
+   else if(c===','&&depth===0)break;}
+  for(const q of appSource.slice(i+needle.length,j).matchAll(/'([a-z]+)'/g)) painted.add(q[1]);
+ }
+ const states=[...painted].filter((s)=>s!=='initializing').sort();
+ assert.deepEqual(states,['idle','running','unavailable'],
+  'the app must paint exactly the three terminal states the instruments wait for, plus initializing');
+ assert.match(appSource,/paintRenderHooks\('initializing'/,'the non-terminal initializing state must stay distinguishable from a terminal one');
+ const smoke=realRead('tools/browser-smoke.mjs');
+ const waited=/waitForFunction\(\(\)=>\[([^\]]*)\]\.includes\(document\.querySelector\('#renderState'\)\.dataset\.renderState\)/.exec(smoke);
+ assert.ok(waited,'the smoke must wait on the machine state list, not on text');
+ const listed=waited[1].split(',').map((s)=>s.trim().replace(/^'|'$/g,'')).sort();
+ assert.deepEqual(listed,[...states].sort(),
+  'the smoke waits on '+JSON.stringify(listed)+' but the app paints '+JSON.stringify([...states].sort()));
+});
+
 test('the renderer lifecycle is mirrored on non-localised machine hooks',()=>{
  assert.equal(Object.keys(renderTierKeys).length,4,'the injected tier map must still cover the four advertised tiers');
  // Degraded with the engine installed: terminal, no backend claimed, and NOT the dependency refusal.
