@@ -8,9 +8,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync,mkdirSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
-const origin='http://127.0.0.1:8760';
+// LEAD-045: environment-driven origin so a concurrent lane can drive its own server. The default stays the
+// documented loopback origin because .github/workflows/wp06-accessibility.yml serves 8760; override with
+// ZARC_STUDIO_ORIGIN (full URL) or ZARC_STUDIO_PORT (loopback port), the same knobs tools/browser-smoke.mjs
+// reads, and `node tools/serve.mjs 0` prints the port it bound.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin();
 const output=mkdtempSync((mkdirSync('build/browser',{recursive:true}),'build/browser/accessibility-'));
-const report={schema:'zarc-studio.accessibility/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
+const report={schema:'zarc-studio.accessibility/1',origin,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
 let browser,page;
 // A showModal() dialog makes the rest of the document inert, so one failed keyboard assertion
 // would otherwise leave the dialog open and turn a single defect into a cascade of unrelated
@@ -25,7 +33,11 @@ const check=async(id,fn,activePage=page,checks=report.checks)=>{try{const observ
 const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
- for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
+ // LEAD-045: name the origin on the preflight and the byte-match assertions: a shared port held by another
+ // worktree is a harness collision, and it must read that way instead of as an accessibility defect.
+ const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');
+ for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200,path+' from '+origin);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk,path+' served by '+origin+' differs from the bytes in this checkout; if another worktree owns that port, re-run against your own with ZARC_STUDIO_PORT');report.sources[path]=createHash('sha256').update(disk).digest('hex');}
  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'});page=await context.newPage();
  page.on('pageerror',e=>report.errors.push(e.message));

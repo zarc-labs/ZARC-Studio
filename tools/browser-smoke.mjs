@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* New single-frontend browser smoke. Requires the local static server on port 8760. */
+/* New single-frontend browser smoke. Requires the local static server; it is reached at
+   ZARC_STUDIO_ORIGIN (or http://127.0.0.1:ZARC_STUDIO_PORT), defaulting to the documented
+   loopback origin http://127.0.0.1:8760. */
 import {snapshotControls} from './qa-control-snapshot.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
 import {createDialogPlan} from './qa-dialog-plan.mjs';
@@ -25,9 +27,18 @@ try{createRequire(import.meta.url).resolve('playwright');}catch{
  process.exit(1);
 }
 const {chromium}=await import('playwright');
-const origin='http://127.0.0.1:8760',sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
+// LEAD-045: the origin is environment-driven, so a lane that serves its own worktree on another port can
+// point this instrument at it instead of reading a foreign tree as a product defect. The DEFAULT stays the
+// documented loopback port because .github/workflows/lab-browser.yml starts `node tools/serve.mjs 8760` and
+// tests/dev-server-compression.test.mjs:216 pins that literal. `node tools/serve.mjs 0` prints the port it
+// bound, and ZARC_STUDIO_ORIGIN (full URL) or ZARC_STUDIO_PORT (loopback port) passes it to this instrument.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin(),sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/studio-');
-const report={schema:'zarc-studio.browser-smoke/2',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},compression:{sources:{},stateCounts:{},identityBytes:0,transferBytes:0,server:null,advertisesCompression:false},transfer:null,status:'incomplete',startedAt:new Date().toISOString()};
+const report={schema:'zarc-studio.browser-smoke/2',origin,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},compression:{sources:{},stateCounts:{},identityBytes:0,transferBytes:0,server:null,advertisesCompression:false},transfer:null,status:'incomplete',startedAt:new Date().toISOString()};
 let browser;const check=(id)=>report.checks.push({id,status:'passed'});const dialogs=createDialogPlan();report.dialogDecisions=dialogs.records;report.dialogFailures=dialogs.failures;
 try{
  // S2-006: the byte-match loop is also the compression probe. node's fetch offers
@@ -35,9 +46,14 @@ try{
  // so the existing deepEqual against disk bytes stays valid for a compressing server
  // AND an identity server. What the loop now also records is the negotiated state and
  // the length the server actually reported for the wire, per source.
+ // LEAD-045: an unreachable or foreign server is a harness condition. Answer it with the origin and the
+ // remedy instead of an ECONNREFUSED stack, and name the origin on the byte-match assertions so a parallel
+ // run that collides on a shared port reads as a harness collision rather than as product evidence.
+ const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');
  const offeredEncoding='gzip, deflate, br';
  let devServerMarker=null;
- for(const path of sources){const disk=readFileSync(path),response=await fetch(origin+'/'+path,{headers:{'Accept-Encoding':offeredEncoding}});assert.equal(response.status,200,path);const actual=Buffer.from(await response.arrayBuffer());assert.deepEqual(actual,disk,path);report.sources[path]=createHash('sha256').update(disk).digest('hex');
+ for(const path of sources){const disk=readFileSync(path),response=await fetch(origin+'/'+path,{headers:{'Accept-Encoding':offeredEncoding}});assert.equal(response.status,200,path+' from '+origin);const actual=Buffer.from(await response.arrayBuffer());assert.deepEqual(actual,disk,path+' served by '+origin+' differs from the bytes in this checkout; if another worktree owns that port, re-run against your own with ZARC_STUDIO_PORT');report.sources[path]=createHash('sha256').update(disk).digest('hex');
   const contentEncoding=response.headers.get('content-encoding')??'identity';
   const reportedLength=Number(response.headers.get('content-length')??'0');
   if(!devServerMarker)devServerMarker=response.headers.get('x-zarc-dev-server');

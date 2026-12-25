@@ -506,6 +506,42 @@ test('the converted instruments read the renderer off the machine hooks and refu
  assert.match(accessibility,/npm ci --ignore-scripts/,'the accessibility refusal must name the remedy');
 });
 
+test('the browser instruments take their origin from the environment and keep the documented default',()=>{
+ // LEAD-045. A browser instrument that hard-codes one loopback port cannot run concurrently with itself, and
+ // the collision reads as a product defect: the wave-6 studio.browser lane lost a byte-match leg to another
+ // lane's server on the same port. Two things must hold together, and this pins both — no instrument may bind
+ // a bare literal origin, and the DEFAULT must stay the documented loopback port, because
+ // .github/workflows/lab-browser.yml starts `node tools/serve.mjs 8760` and
+ // tests/dev-server-compression.test.mjs:216 pins that literal (it is what keeps the smoke's Content-Encoding
+ // assertion live). The natural long-term home for this leg is that census file, which this lane does not own;
+ // it lands here because tests/graphics-runtime-engine.test.mjs is the only gate this lane may extend.
+ const shared=['tools/browser-smoke.mjs','tools/accessibility-browser.mjs'];
+ for(const instrument of [...shared,'tools/r3b-demo-browser-verification.mjs']){
+  const source=realRead(instrument);
+  assert.ok(source,instrument+' must be present for the origin pin');
+  assert.match(source,/process\.env\.ZARC_STUDIO_ORIGIN/,instrument+' must take the origin from ZARC_STUDIO_ORIGIN');
+  assert.match(source,/process\.env\.ZARC_STUDIO_PORT/,instrument+' must take the loopback port from ZARC_STUDIO_PORT');
+  assert.doesNotMatch(source,/const origin='http:/,instrument+' must not hard-code its origin again');
+  assert.match(source,/\borigin,/,instrument+' must record the origin the run actually used in its report');
+  assert.match(source,/index\.html; serve THIS checkout|the loopback static server did not come up at/,
+   instrument+' must answer an unreachable server with the origin and the remedy, not an opaque fetch stack');
+ }
+ // The two CI-driven instruments require a server that is already running, so their default is load-bearing
+ // for the pinned workflow leg and may not drift away from the documented port.
+ for(const instrument of shared){
+  const source=realRead(instrument);
+  assert.match(source,/'http:\/\/127\.0\.0\.1:8760'/,instrument+' must keep the documented loopback origin as its default');
+ }
+ // r3b self-hosts, so it takes an OS-assigned loopback port when the operator names none. The census that
+ // forbids numeric .listen()/.bind() covers tests/**; this is the tools-side counterpart, listening on 0.
+ const r3b=realRead('tools/r3b-demo-browser-verification.mjs');
+ assert.match(r3b,/process\.env\.R3B_ORIGIN/,'the existing --origin/R3B_ORIGIN contract must survive');
+ assert.match(r3b,/\.listen\(0,'127\.0\.0\.1'/,'the self-hosted port must be OS-assigned, never a fixed literal');
+ assert.doesNotMatch(r3b,/'http\.server','\d+'/,'the self-started server must not be pinned to a hard-coded port');
+ assert.match(r3b,/assert\.ok\(originPort,/,
+  'a self-hosted origin must carry an explicit port before a server is started on it');
+});
+
 test('the renderer lifecycle is mirrored on non-localised machine hooks',()=>{
  assert.equal(Object.keys(renderTierKeys).length,4,'the injected tier map must still cover the four advertised tiers');
  // Degraded with the engine installed: terminal, no backend claimed, and NOT the dependency refusal.
