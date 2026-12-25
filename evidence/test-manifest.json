@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 518,
- "testCount": 3666,
+ "testCount": 3669,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5461,8 +5461,8 @@
   },
   {
    "file": "tests/studio-shell-ux.test.mjs",
-   "bytes": 25157,
-   "sha256": "6b3628efcaf17079e2822a83a5c3616922611021385b1406b18396ab660aefb9",
+   "bytes": 30536,
+   "sha256": "6a37365a166a34af6e9119d716ca41747082e1b5209291e96dc2731dff393db3",
    "titles": [
     "the motion system carries deliberate duration and easing tokens",
     "interactive, pressed, panel-collapse and dialog surfaces each transition on a token",
@@ -5470,6 +5470,9 @@
     "the reduced-motion kill-switch is untouched and still wins",
     "the shell grid changes at an intermediate breakpoint as well as the two originals",
     "the shell grid that survives the cascade at a 320px viewport is one column",
+    "the rules that win the cascade at a 320px viewport let the tab strip shrink",
+    "the narrow-cascade chips are not pinned to their unbroken text width",
+    "forced colours hand the muted text token to the system palette",
     "the narrow-shell rules keep a floor on the workbench instead of clipping it",
     "number inputs in the coordinate row cannot overflow their grid track at narrow widths",
     "the cockpit notification badge owns a stacking context",
