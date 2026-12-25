@@ -98,8 +98,12 @@ test('applyEmptyStateGuidance only rewrites nodes still holding the shorthand', 
 });
 
 test('the render path actually calls the guidance, and the trace writer reuses it', () => {
-  assert.match(app, /function renderPages\(\)\{applyEmptyStateGuidance\(\);/,
-    'renderPages must repaint the first-paint shorthand on every navigation');
+  // Lead integration note (2026-12-25): the lane inserted the guidance call ahead of
+  // syncExplorerIdentity(), which broke the pre-existing ordering pin at tests/next-studio.test.mjs:554
+  // ("syncExplorerIdentity must run first in renderPages"). The invariant was kept and the guidance call
+  // moved after it, so this assertion pins the same two-call sequence in the surviving order.
+  assert.match(app, /function renderPages\(\)\{syncExplorerIdentity\(\);applyEmptyStateGuidance\(\);/,
+    'renderPages must repaint the first-paint shorthand on every navigation, after the rail label sync');
   assert.match(app, /if\(!trace\)\{const st=\$\('traceStatus'\);if\(st\)st\.textContent=guidanceText\('traceStatus'\)/,
     'renderTrace with no register loaded writes the guidance copy instead of staying silent');
 });
