@@ -158,3 +158,132 @@ test('the measured remainder is stated where the ledger is read', () => {
   const share = shipped.offenders.length / shipped.total;
   assert.ok(share < 0.4, 'unbound visible copy is ' + (share * 100).toFixed(1) + '% of visible text nodes');
 });
+
+/* PRD-092, second limb — the attribute half of the same defect, which nothing counted before this file.
+   bindLocale() (studio/i18n.mjs:63-65) repaints aria-label / title / placeholder from
+   data-i18n-aria / -title / -placeholder, and tests/i18n-usage.test.mjs only refuses the narrow case where
+   the literal is ALREADY a catalog value. An element that carries a hardcoded English `aria-label` with no
+   binding was invisible to every gate in the corpus: a screen-reader user in any of the 13 locales hears
+   English. Counted here with the same ceiling discipline as the text-node walk above. */
+const UNBOUND_ATTRS = 147;   /* aria-label 99 + title 33 + placeholder 15 + alt 0 at base fd5344df */
+const BIND_FOR = { 'aria-label': 'data-i18n-aria', title: 'data-i18n-title', placeholder: 'data-i18n-placeholder', alt: 'data-i18n-alt' };
+
+function scanAttrs(html) {
+  const stack = [];
+  const out = [];
+  for (const tk of html.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^<>"'])*)/g)) {
+    const tag = tk[2].toLowerCase(), attrs = tk[3] || '';
+    if (tk[1] === '/') { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].tag === tag) { stack.length = i; break; } continue; }
+    const shadow = stack.some((f) => SHADOW.has(f.tag));
+    /* the <html lang="en"> root declares the source language, it does not exempt the document (the
+       text-node walk at :70 reaches the same conclusion via stack.slice(1)); every OTHER lang="en"
+       ancestry is a deliberate-English marker and excuses the node. */
+    const markedEn = stack.filter((f) => f.tag !== 'html').some((f) => /\blang="en"/.test(f.attrs));
+    if (!shadow && !markedEn) {
+      for (const at of Object.keys(BIND_FOR)) {
+        const m = new RegExp('(^|[^-\\w])' + at + '="([^"]*)"').exec(attrs);
+        if (!m) continue;
+        if (new RegExp('(^|[^-\\w])' + BIND_FOR[at] + '="').test(attrs)) continue;
+        const body = fold(m[2]);
+        if (!/[A-Za-z]{3}/.test(body)) continue;
+        out.push({ tag, at, text: body, inCatalog: catalogValues.has(body), id: (/\bid="([^"]+)"/.exec(attrs) || [])[1] || '' });
+      }
+    }
+    if (!VOID.has(tag) && !/\/\s*$/.test(attrs)) stack.push({ tag, attrs, id: (/\bid="([^"]+)"/.exec(attrs) || [])[1] || '' });
+  }
+  return out;
+}
+const shippedAttrs = scanAttrs(text('index.html'));
+
+test('unbound localisable attributes are counted, and the count is a ceiling', () => {
+  assert.equal(shippedAttrs.filter((r) => r.at === 'alt').length, 0,
+    'bindLocale has no data-i18n-alt path (studio/i18n.mjs:55-65), so an unbound alt= could never localise');
+  assert.ok(shippedAttrs.length <= UNBOUND_ATTRS, 'unbound localisable attributes measured at '
+    + shippedAttrs.length + ' against the recorded ' + UNBOUND_ATTRS + '; the number may only go down');
+  assert.equal(shippedAttrs.length, UNBOUND_ATTRS, 'unbound localisable attributes drifted from '
+    + UNBOUND_ATTRS + ' — re-measure and bring the recorded number down with the fix, never up');
+});
+
+test('the attribute count is not excusing copy the catalog already translates', () => {
+  /* Same rule as the text-node walk: a catalog-known literal is a missing binding, tracked by the stricter
+     gate in tests/i18n-usage.test.mjs, and can never be hidden under this ceiling. */
+  const leak = shippedAttrs.filter((r) => r.inCatalog).map((r) => r.tag + '@' + r.at + ' ' + r.text);
+  assert.deepEqual(leak, [], 'attributes the catalog already owns: ' + leak.slice(0, 8).join(' | '));
+});
+
+/* PRD-092, third limb — the source-language copy INSIDE a bound node has to be the row it names.
+   bindLocale() overwrites textContent and the aria-label/title/placeholder attributes of every bound node,
+   so any divergence between the shipped markup and catalogs.en is invisible after hydration and a lie
+   before it: the user sees one English while the module graph is still loading and another one after.
+   Measured at base fd5344df: 15 bound text nodes and 4 bound attributes diverged (e.g. the #commands label
+   shipped "Search actions" while data-i18n="search" resolves to "Search", and nav#menubar carried
+   aria-label="Engineering menu" against the row "Engineering menu bar"). Those 19 were aligned in this
+   commit; nothing was translated and no catalog row was invented — the markup was brought to the row the
+   binding already names. The rule is asserted as an exact zero, so it cannot rot back. */
+const ATTR_BINDS = [['aria-label', 'data-i18n-aria'], ['title', 'data-i18n-title'], ['placeholder', 'data-i18n-placeholder']];
+function divergence(html) {
+  const out = [];
+  for (const tk of html.matchAll(/<([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^<>"'])*)>/g)) {
+    const tag = tk[1].toLowerCase(), attrs = tk[2] || '';
+    const grab = (name) => { const m = new RegExp('(^|[^-\\w])' + name + '="([^"]*)"').exec(attrs); return m ? m[2] : null; };
+    const id = grab('id') || '';
+    const key = grab('data-i18n');
+    if (key && !grab('data-i18n-ordinal') && !runtime.has(id) && Object.hasOwn(catalogs.en, key)) {
+      let i = tk.index + tk[0].length, depth = 1, m;
+      const closer = new RegExp('<(/?)' + tag + '(?=[\\s/>])', 'g'); closer.lastIndex = i;
+      while ((m = closer.exec(html))) { if (m[1] === '/') { depth--; if (!depth) break; } else depth++; }
+      if (!m) continue;
+      const inner = html.slice(i, m.index);
+      /* a bound node with element children loses them to the textContent assignment — a defect class of
+         its own, and 0 instances at this base */
+      if (/<[a-zA-Z]/.test(inner)) out.push(tag + '#' + id + ' [' + key + '] carries child markup');
+      else if (fold(inner)) {
+        const want = String(catalogs.en[key]);
+        if (/\{[a-zA-Z]/.test(want)) continue; /* an interpolated row needs its argument; markup holds a sample */
+        if (inner !== want) out.push(tag + '#' + id + ' [' + key + '] markup ' + JSON.stringify(fold(inner).slice(0, 48)) + ' != catalog ' + JSON.stringify(fold(want).slice(0, 48)));
+      }
+    }
+    for (const [attr, bind] of ATTR_BINDS) {
+      const b = grab(bind), v = grab(attr);
+      if (!b || v === null || !Object.hasOwn(catalogs.en, b) || /\{[a-zA-Z]/.test(catalogs.en[b])) continue;
+      if (v !== catalogs.en[b]) out.push(tag + '#' + id + ' @' + attr + ' ' + JSON.stringify(fold(v).slice(0, 48)) + ' != catalog ' + JSON.stringify(fold(String(catalogs.en[b])).slice(0, 48)));
+    }
+  }
+  return out;
+}
+
+test('a bound node ships the source-language copy its binding resolves to', () => {
+  assert.deepEqual(divergence(text('index.html')), [],
+    'bound markup that disagrees with catalogs.en is a pre-hydration lie');
+});
+
+test('the divergence rule bites: a stale fallback is reported, an aligned one is not', () => {
+  const stale = divergence('<span id="alignProbe" data-i18n="search">Search actions</span>');
+  assert.deepEqual(stale, ['span#alignProbe [search] markup "Search actions" != catalog "Search"']);
+  const aligned = divergence('<span id="alignProbe" data-i18n="search">Search</span>');
+  assert.deepEqual(aligned, [], 'the shipped fallback equals the row the binding names');
+  const childed = divergence('<span id="alignProbe" data-i18n="search">Search <kbd>Ctrl K</kbd></span>');
+  assert.ok(childed.some((d) => d.includes('child markup')), 'a bound node with element children is reported: bindLocale would delete them');
+  const ordinal = divergence('<p id="alignProbe" data-i18n="vehicle" data-i18n-ordinal="01">01 / VEHICLE</p>');
+  assert.deepEqual(ordinal, [], 'the eyebrow composition rule (studio/i18n.mjs:62) is markup + ordinal, not a stale fallback');
+});
+
+test('the attribute probe is not vacuous: binding removes exactly the node it names', () => {
+  const at = text('index.html').lastIndexOf('</body>');
+  assert.ok(at > 0, 'the document must have a </body> to probe against');
+  const SENTENCE = 'A deliberately unbound attribute sentence for the coverage probe';
+  const base = shippedAttrs.length;
+  const unbound = scanAttrs('<button id="i18nAttrProbe" aria-label="' + SENTENCE + '">x</button>');
+  assert.equal(unbound.length, 1, 'an unbound aria-label must be counted once');
+  assert.equal(unbound[0].inCatalog, false, 'the probe text is copy no locale has, so it is debt not a binding gap');
+  const bound = scanAttrs('<button id="i18nAttrProbe" aria-label="' + SENTENCE + '" data-i18n-aria="closeTab">x</button>');
+  assert.equal(bound.length, 0, 'the binding, not the tag, is what clears the count');
+  /* the shipped document still carries the class: a probe added inside </body> raises it by one */
+  const inDocument = scanAttrs(text('index.html').slice(0, at)
+    + '<p id="i18nAttrProbe" title="' + SENTENCE + '"></p>' + text('index.html').slice(at));
+  assert.equal(inDocument.length, base + 1, 'the real document walk must bite on a fresh node, saw '
+    + inDocument.length + ' against ' + base);
+  /* and an element under a lang="en" ancestor is legitimately declared source-language copy */
+  const marked = scanAttrs('<div lang="en"><button id="i18nAttrProbe" aria-label="' + SENTENCE + '">x</button></div>');
+  assert.equal(marked.length, 0, 'lang="en" ancestry excuses the attribute as it excuses the text node');
+});
