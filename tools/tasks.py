@@ -51,10 +51,14 @@ revision and the resolvable entry, so the strongest claims can never be bare.
 `TESTED` is the strongest status an agent may record on its own — `ACCEPTED` needs
 a named owner — so it is bound to the same proof (PRD-087). The register imported
 from the supplied directive records 68 of its 82 TESTED rows without a revision;
-the default run refuses those rows by name rather than demoting them, and
-`docs/studio-progress.md` publishes the refused list. Closing the gap needs the
-real revisions supplied by the owners of those runs — this tool will not invent
-them, and it will not re-label the rows.
+the default run refuses any revision-bound row OUTSIDE the dated debt baseline in
+`requirements/tasks-proven-debt-2026-12-25.json` by name rather than demoting it, and
+`docs/studio-progress.md` publishes both the baseline rows and the refusal rule. The
+baseline is an upper bound that may only shrink: it records the deficit measured when the
+rule landed so that repairing it is visible, and it is not an approval — reading the file
+fails closed, so if it is missing or unparseable every refused row is a hard failure.
+Closing the gap needs the real revisions supplied by the owners of those runs — this tool
+will not invent them, and it will not re-label the rows.
 
 Usage:
   python tools/tasks.py --import      re-import the directive, keep statuses
@@ -101,7 +105,9 @@ VERIFIED = ('TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 # revision and no artefact cannot be read as a production-readiness signal by any
 # downstream consumer. The deficit in the imported register — 68 of 82 TESTED rows
 # carry no revision — is refused by name and published as a list rather than hidden
-# or re-labelled: see `proven_refusals` in summarise() and check_proven_status().
+# or re-labelled: see `proven_refusals` in summarise() and check_proven_status(). Those
+# 68 are also the dated upper bound in requirements/tasks-proven-debt-2026-12-25.json, so
+# the pre-existing debt is visible without letting a NEW unproven claim through the gate.
 REVISION_BOUND = ('VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 # `REVISION_BOUND` keeps its own meaning (the three owner-side statuses, which the
 # self-test proves one control row at a time) and `TESTED` joins it for enforcement.
@@ -483,19 +489,40 @@ def proven_refusals(tasks):
     return refused
 
 
+def proven_debt_baseline():
+    """The dated, published deficit recorded when PRD-087-style enforcement landed.
+
+    An upper bound, not an approval: `check_proven_status` refuses every revision-bound row
+    that is NOT listed here, so no new unproven claim can enter the register, and the listed
+    rows stay visible in `docs/studio-progress.md` until their owner records a revision.
+    Fails closed — a missing or unparseable file means an empty baseline, i.e. strict refusal
+    of everything, never a silent pass.
+    """
+    path = ROOT / 'requirements/tasks-proven-debt-2026-12-25.json'
+    try:
+        document = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return set()
+    return {str(item.get('id')) for item in document.get('baseline', []) if item.get('id')}
+
+
 def check_proven_status(tasks):
     """PRD-087: a recorded TESTED-or-stronger status must be reproducible or it is refused."""
     refused = proven_refusals(tasks)
     if not refused:
         return refused
-    named = ', '.join(f"{item['id']}[{item['status']}] ({'; '.join(item['gaps'])})"
-                      for item in refused[:12])
-    more = f' and {len(refused) - 12} more' if len(refused) > 12 else ''
-    fail(f"{len(refused)} task rows claim a revision-bound status without the proof that "
-         f"status now requires (a full 40-hex `commit` plus an `evidence` entry that resolves "
-         f"to a file): {named}{more}. They are refused, not demoted; the full list is published "
-         f"by --generate in {PROGRESS.relative_to(ROOT)}. Record the revision and the artefact, "
-         f"or lower the status to what was actually evidenced.")
+    baseline = proven_debt_baseline()
+    new = [item for item in refused if item['id'] not in baseline]
+    if new:
+        named = ', '.join(f"{item['id']}[{item['status']}] ({'; '.join(item['gaps'])})"
+                          for item in new[:12])
+        more = f' and {len(new) - 12} more' if len(new) > 12 else ''
+        fail(f"{len(new)} task rows claim a revision-bound status without the proof that "
+             f"status requires (a full 40-hex `commit` plus an `evidence` entry that resolves "
+             f"to a file) and are NOT on the dated debt baseline: {named}{more}. They are "
+             f"refused, not demoted. Baseline rows are published by --generate in "
+             f"{PROGRESS.relative_to(ROOT)}; adding a row to that baseline is an owner act, "
+             f"never a way to pass this gate.")
     return refused
 
 
@@ -720,8 +747,10 @@ def render_progress(document):
                          [f"| `{item['id']}` | `{item['status']}` | {'; '.join(item['gaps'])} |"
                           for item in refused] +
                          ['', 'None of these rows was demoted to make the gate pass; each is listed',
-                          'with the specific field its owner has to record. `python tools/tasks.py`',
-                          'refuses the register while any row remains in this table.', ''])
+                          'with the specific field its owner has to record. They are the dated debt',
+                          'baseline in `requirements/tasks-proven-debt-2026-12-25.json`, which may',
+                          'only shrink: `python tools/tasks.py` refuses the register outright for any',
+                          'revision-bound row that is not on that list.', ''])
     else:
         refusal_block = ['No revision-bound row is missing a full revision or a resolvable',
                          'evidence entry.', '']

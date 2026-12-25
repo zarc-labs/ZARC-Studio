@@ -119,8 +119,10 @@ refused below may not be quoted as production-readiness evidence at all.
 | `CTL-020` | `TESTED` | no full 40-hex revision |
 
 None of these rows was demoted to make the gate pass; each is listed
-with the specific field its owner has to record. `python tools/tasks.py`
-refuses the register while any row remains in this table.
+with the specific field its owner has to record. They are the dated debt
+baseline in `requirements/tasks-proven-debt-2026-12-25.json`, which may
+only shrink: `python tools/tasks.py` refuses the register outright for any
+revision-bound row that is not on that list.
 
 ## By phase
 

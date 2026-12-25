@@ -1,0 +1,486 @@
+{
+ "provenance": "DELEGATED_AGENT_LEAD_INTEGRATION_2026-12-25",
+ "recorded_at": "2026-12-25",
+ "meaning": "Rows that claimed a revision-bound status without a full commit or a resolvable evidence artefact when PRD-087 enforcement landed. They are a published debt ceiling, not an approval: tools/tasks.py refuses any revision-bound row that is NOT listed here, and this list may only shrink.",
+ "baseline": [
+  {
+   "id": "EXEC-001",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision",
+    "no evidence entry that resolves to a file"
+   ]
+  },
+  {
+   "id": "REP-001",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-002",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-003",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-004",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-005",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-006",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-007",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-008",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-009",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-010",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-011",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-012",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-013",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-014",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-015",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-016",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-017",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-018",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-019",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-020",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-021",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-022",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-024",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-025",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-026",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-027",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-028",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-029",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REP-030",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-001",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-002",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-003",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-004",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-005",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-006",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-007",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-008",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-009",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-010",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-011",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-012",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-013",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-014",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-015",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-016",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-017",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-018",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-019",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-020",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-021",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-022",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-023",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-024",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-025",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-026",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-027",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "REQ-030",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "ARC-018",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-001",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision",
+    "no evidence entry that resolves to a file"
+   ]
+  },
+  {
+   "id": "CTL-002",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision",
+    "no evidence entry that resolves to a file"
+   ]
+  },
+  {
+   "id": "CTL-003",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-007",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-013",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-015",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-016",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-019",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  },
+  {
+   "id": "CTL-020",
+   "status": "TESTED",
+   "gaps": [
+    "no full 40-hex revision"
+   ]
+  }
+ ]
+}

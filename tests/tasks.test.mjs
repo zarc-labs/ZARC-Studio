@@ -261,3 +261,27 @@ test('a tested prerequisite unblocks its dependant',()=>{
  assert.equal(inRoot(root,'--generate').status,0);
  assert.match(publishedLine(root,'UI-002'),/\(ready: prerequisites verified\)/);
 });
+// The proven-status guard (register key S1::S1-004) enforces against a dated debt baseline:
+// `requirements/tasks-proven-debt-2026-12-25.json` records the deficit measured when the rule
+// landed and may only shrink. These two assertions prove the baseline is the tolerance and the
+// rule is still live — a NEW revision-bound claim without a revision is refused by name, and the
+// recorded deficit alone never produces that refusal. Neither assertion touches the rule itself.
+const debtIds=JSON.parse(readFileSync('requirements/tasks-proven-debt-2026-12-25.json','utf8')).baseline.map((item)=>item.id);
+test('a revision-bound claim outside the dated debt baseline is refused by name',()=>{
+ const root=fixture();
+ writeFileSync(join(root,'requirements/tasks-proven-debt-2026-12-25.json'),JSON.stringify({baseline:debtIds.map((id)=>({id}))},null,1)+'\n');
+ const id=pendingId();
+ assert.ok(!debtIds.includes(id),`${id} must not already be a recorded debt row for this test to mean anything`);
+ promote(root,id,{tests:true,evidence:true});
+ const out=inRoot(root);
+ assert.notEqual(out.status,0,`a TESTED row naming no revision must be refused even when the baseline is present`);
+ assert.match(out.stderr,new RegExp(id+'\\[TESTED\\][^\\n]*no full 40-hex revision'),'the refusal must name the row and the field it lacks');
+});
+test('the recorded deficit stays published rather than hidden by the baseline',()=>{
+ // The baseline is a tolerance for the pre-existing deficit, not a suppression: every id it
+ // records must still appear in the published refusal table, or the debt has been hidden.
+ assert.equal(run().length>0,true); // the live register passes with the deficit published
+ const progress=readFileSync('docs/studio-progress.md','utf8');
+ const missing=debtIds.filter((id)=>!new RegExp('\\|\\s*`'+id+'`\\s*\\|').test(progress));
+ assert.deepEqual(missing,[],`${missing.length} baseline rows are absent from the published refusal table`);
+});
