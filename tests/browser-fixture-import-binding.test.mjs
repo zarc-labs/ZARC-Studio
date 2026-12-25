@@ -22,7 +22,12 @@ import {dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURES = ['tests/assistant-browser-fixture.py', 'tests/nested-docking-browser-test.py'];
+// Named cases, not a template over paths: evidence/test-manifest.json publishes the literal title
+// string it finds in the source, so a `${fixture}` placeholder would ship unexpanded.
+const FIXTURES = [
+  {name: 'the isolated assistant Chromium fixture', file: 'tests/assistant-browser-fixture.py'},
+  {name: 'the UI-040 nested-docking Chromium fixture', file: 'tests/nested-docking-browser-test.py'},
+];
 
 // Repo-relative .mjs paths quoted in the fixture are the modules it ships into the page.
 const MAP_PATTERN = /['"]((?:core|studio|domain|lib)\/[A-Za-z0-9._/-]+\.mjs)['"]/g;
@@ -49,9 +54,9 @@ function rebindTargets(text, specifier) {
   return new RegExp(`replace\\([^)]*${bare}`, 'g').test(text);
 }
 
-for (const fixture of FIXTURES) {
-  test(`${fixture} rebinds every relative import in its module graph`, async () => {
-    const text = await readFile(join(ROOT, fixture), 'utf8');
+for (const {name, file} of FIXTURES) {
+  test(`${name} rebinds every relative import in its module graph`, async () => {
+    const text = await readFile(join(ROOT, file), 'utf8');
     const mapped = await readMap(text);
     const failures = [];
     for (const path of mapped) {
