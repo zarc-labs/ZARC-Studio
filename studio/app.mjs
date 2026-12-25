@@ -1968,9 +1968,9 @@ let assistantMetadataUndo=null;
 // made the module throw a TDZ ReferenceError while booting, so performance.mark('studio-interactive-
 // ready') and every top-level step after it never ran. The two declarations move above the boot
 // statement; their initialisers, the tier-key mapping and the reset inside ensureGraphics() are unchanged.
+graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
 const RENDER_TIER_KEYS={'software-minimum':'qualitySoftware','standard-engineering':'qualityEngineering','ultra-photorealistic':'qualityUltra','offline-cinematic':'qualityCinematic'};
 let rendererStatus=null,graphicsUnavailable=false;
-graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
 // The admitted 3D engine is loaded from the installed dependency, never a remote CDN. This is the
 // single source of the runtime path: tools/graphics-dependency.mjs --check binds it to the declared
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.
