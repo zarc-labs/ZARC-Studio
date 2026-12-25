@@ -28,7 +28,7 @@ import {mountTwin} from './digital-twin.mjs';
 import {mountMeasurementTools} from './measurement-tools.mjs';
 import {mountAssistant} from './assistant-workspace.mjs';
 import {admitMetadataChange} from '../core/assistant-context.mjs';
-import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions,inspectScenarioInput,hasScratch,describeEcuImpact,componentMatches,describeAllocation,sameDock} from './analysis.mjs';
+import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions,inspectScenarioInput,hasScratch,describeEcuImpact,componentMatches,describeAllocation,sameDock,comparisonSummaryFor,lineSpans} from './analysis.mjs';
 import {admitScenarioRun,compareScenarioRuns,buildScenarioRegressionPackage,verifyScenarioRegressionPackage,MAX_REGRESSION_PACKAGE_BYTES} from './scenario-regression.mjs';
 
 import {createI18n,bindLocale,languages} from './i18n.mjs';
@@ -153,6 +153,9 @@ let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=n
 // <th>, so no column could be ordered from the keyboard. A column is offered sorting only when every
 // cell in it is a primitive; a column holding Node values (buttons, checkboxes) has no defined order.
 const columnSortable=(rows,index)=>rows.every(row=>!(row?.[index] instanceof Node)&&(row?.[index]===null||row?.[index]===undefined||typeof row[index]!=='object'));
+// PRD-090 slice 1: sortCellValue/sortRows were moved to studio/analysis.mjs and put back. Tests
+// next-studio.test.mjs:264-267 pin this comparator's text, including its inline i18n.locale read,
+// inside studio/app.mjs, so relocating it would require rewriting an existing assertion. Left here.
 const sortCellValue=value=>{
  if(value===null||value===undefined)return{key:'',text:''};
  if(typeof value==='number')return Number.isFinite(value)?{key:value,text:String(value)}:{key:Number.NEGATIVE_INFINITY,text:String(value)};
@@ -1365,15 +1368,8 @@ function clearComparisonReview(){
  comparisonResult=null;comparisonPage=0;$('comparisonExport').disabled=true;$('comparisonRows').replaceChildren();$('comparisonSummary').textContent='';$('comparisonPageStatus').textContent='No comparison rows.';
  for(const id of ['comparisonFilter','comparisonPrev','comparisonNext'])$(id).disabled=true;
 }
-function comparisonSummaryFor(result){
- let paired=0,missingLeft=0,missingRight=0,nonComparable=0,min=null,max=null;
- for(const r of result.rows){
-  if(r.left===null)missingLeft++;if(r.right===null)missingRight++;
-  if(Number.isFinite(r.delta)){paired++;min=min===null?r.delta:Math.min(min,r.delta);max=max===null?r.delta:Math.max(max,r.delta);}
-  else if(r.left!==null&&r.right!==null)nonComparable++;
- }
- return {timestamps:result.rows.length,finitePairedDifferences:paired,missingLeft,missingRight,nonComparablePairs:nonComparable,minDifference:min,maxDifference:max,unit:result.definition.unit,clockDomain:result.definition.clockDomain,alignment:result.alignment,acceptance:'NOT RUN'};
-}
+// PRD-090 seam (slice 1): comparisonSummaryFor moved verbatim to studio/analysis.mjs. It reads only
+// its argument and the machine marker 'NOT RUN', so it is reachable from a Node test there.
 function renderComparisonReview(){
  if(!comparisonResult)return;
  const filter=$('comparisonFilter').value,rows=comparisonResult.rows.filter(r=>filter==='all'||(filter==='matched'?Number.isFinite(r.delta):!Number.isFinite(r.delta)));
@@ -1707,11 +1703,14 @@ let searchIndex=-1,replacePreview=null,outline=[],outlineSource=null,suggestions
 function invalidateSourceTools(){clearWorkspaceSymbols();replacePreview=null;$('sourceApply').disabled=true;outline=[];outlineSource=null;opts('sourceSymbols',[]);$('sourceJump').disabled=true;suggestions=[];suggestionSource=null;opts('sourceSuggestions',[]);$('sourceInsert').disabled=true;searchIndex=-1;}
 function sourcePosition(){const field=$('sourceText'),lines=field.value.slice(0,field.selectionStart).split('\n');$('sourcePosition').textContent=t('sourcePosition',{line:displayNumber(lines.length,{useGrouping:false}),column:displayNumber(lines.at(-1).length+1,{useGrouping:false}),language:sourceLanguage($('sourceName').value)});}
 $('sourceText').addEventListener('input',()=>{invalidateSourceTools();sourcePosition();});$('sourceName').addEventListener('input',invalidateSourceTools);for(const event of ['keyup','click','select'])$('sourceText').addEventListener(event,sourcePosition);
+// PRD-090 seam (slice 1): the CRLF-aware line index itself moved to studio/analysis.mjs as the pure
+// `lineSpans`. The 1 MB navigation bound and its message stay here with the editor that owns them,
+// because studio/analysis.mjs sits exactly on its i18n-lint prose ratchet (measured 45 of 45) and a
+// moved sentence would force a ceiling raise. Kept as a function declaration so the hoisting the
+// handlers below relied on is unchanged.
 function sourceLineSpans(value){
  if(value.length>1000000)throw Error('Source exceeds the navigation size limit.');
- const spans=[];let start=0;
- for(let i=0;i<value.length;i++)if(value[i]==='\n'){spans.push({start,end:i>start&&value[i-1]==='\r'?i-1:i});start=i+1;}
- spans.push({start,end:value.length});return spans;
+ return lineSpans(value);
 }
 $('sourceGoPosition').onclick=()=>guard(()=>{
  const field=$('sourceText'),rows=sourceLineSpans(field.value),line=Number($('sourceGoLine').value),column=Number($('sourceGoColumn').value);
