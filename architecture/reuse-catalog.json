@@ -679,14 +679,30 @@
       "layer": "studio",
       "paths": [
         "studio/i18n.mjs",
-        "studio/i18n-catalogs.mjs"
+        "studio/i18n-catalogs.mjs",
+        "studio/i18n-registry.mjs",
+        "studio/i18n-locales.mjs",
+        "studio/i18n-en.mjs",
+        "studio/i18n-de.mjs",
+        "studio/i18n-fr.mjs",
+        "studio/i18n-es.mjs",
+        "studio/i18n-it.mjs",
+        "studio/i18n-pt.mjs",
+        "studio/i18n-zh-Hans.mjs",
+        "studio/i18n-zh-Hant.mjs",
+        "studio/i18n-ja.mjs",
+        "studio/i18n-ko.mjs",
+        "studio/i18n-hi.mjs",
+        "studio/i18n-ml.mjs",
+        "studio/i18n-ar.mjs"
       ],
       "tests": [
         "tests/i18n.test.mjs",
         "tests/i18n-browser.test.mjs",
-        "tests/wp06-localized-controls.test.mjs"
+        "tests/wp06-localized-controls.test.mjs",
+        "tests/i18n-split-parity.test.mjs"
       ],
-      "rationale": "Reuse the provisional engineering UI catalogs with locale resolution, English fallback and placeholder-completeness review; the wording is advisory and never a normative requirement translation."
+      "rationale": "Reuse the provisional engineering UI catalogs with locale resolution, English fallback and placeholder-completeness review; the wording is advisory and never a normative requirement translation. Since the wave-8 split (S1-016 / S2-014) the authored text is one studio/i18n-<code>.mjs module per locale, plus the registry the modules self-register into and the closed table the lazy loader fetches through; all fifteen are the same catalogs under a different shape, so the component stays one reviewed surface rather than thirteen."
     },
     {
       "id": "layout-recovery",

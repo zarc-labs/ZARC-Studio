@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 27 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 191 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 35 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 50 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 22 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 136 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 519 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 520 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -269,8 +269,23 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
-- `studio/i18n-catalogs.mjs` imports: none
-- `studio/i18n.mjs` imports: studio/i18n-catalogs.mjs
+- `studio/i18n-ar.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-catalogs.mjs` imports: studio/i18n-ar.mjs, studio/i18n-de.mjs, studio/i18n-en.mjs, studio/i18n-es.mjs, studio/i18n-fr.mjs, studio/i18n-hi.mjs, studio/i18n-it.mjs, studio/i18n-ja.mjs, studio/i18n-ko.mjs, studio/i18n-ml.mjs, studio/i18n-pt.mjs, studio/i18n-zh-Hans.mjs, studio/i18n-zh-Hant.mjs
+- `studio/i18n-de.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-en.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-es.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-fr.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-hi.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-it.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-ja.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-ko.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-locales.mjs` imports: none
+- `studio/i18n-ml.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-pt.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-registry.mjs` imports: none
+- `studio/i18n-zh-Hans.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n-zh-Hant.mjs` imports: studio/i18n-registry.mjs
+- `studio/i18n.mjs` imports: studio/i18n-en.mjs, studio/i18n-locales.mjs, studio/i18n-registry.mjs
 - `studio/icons.mjs` imports: none
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
@@ -676,7 +691,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/design-tokens.test.mjs` imports: none
 - `tests/desktop-candidate-preflight.test.mjs` imports: tools/desktop-candidate-preflight.mjs
 - `tests/desktop-host-cause.test.mjs` imports: core/contracts.mjs, core/errors.mjs, desktop/ipc.mjs, desktop/main.mjs
-- `tests/desktop-static-allowlist.test.mjs` imports: desktop/main.mjs
+- `tests/desktop-static-allowlist.test.mjs` imports: desktop/main.mjs, studio/i18n-locales.mjs
 - `tests/desktop-static-transfer.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
 - `tests/dev-server-compression.test.mjs` imports: tools/first-load-census.mjs, tools/serve.mjs
@@ -728,6 +743,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/hw-target-recovery.test.mjs` imports: core/errors.mjs, lab/hw-target-recovery.mjs
 - `tests/i18n-browser.test.mjs` imports: desktop/main.mjs, studio/i18n-catalogs.mjs
 - `tests/i18n-lint.test.mjs` imports: none
+- `tests/i18n-split-parity.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n-locales.mjs, studio/i18n.mjs
 - `tests/i18n-usage.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/i18n-visible-coverage.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/i18n.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs
@@ -1015,7 +1031,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/wp06-dock-controls.test.mjs` imports: studio/nested-docking.mjs
 - `tests/wp06-layout-review.test.mjs` imports: studio/layout-recovery.mjs
 - `tests/wp06-live-presentation.test.mjs` imports: studio/analysis.mjs
-- `tests/wp06-localized-controls.test.mjs` imports: studio/i18n.mjs
+- `tests/wp06-localized-controls.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/wp06-media-companion.test.mjs` imports: studio/analysis.mjs
 - `tests/wp06-scenario-input.test.mjs` imports: studio/analysis.mjs
 - `tests/wp09-asset-worker.test.mjs` imports: lab/asset-worker-client.mjs

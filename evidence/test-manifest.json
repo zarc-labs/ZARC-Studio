@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 519,
- "testCount": 3699,
+ "suiteCount": 520,
+ "testCount": 3713,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -362,10 +362,11 @@
   },
   {
    "file": "tests/browser-fixture-import-binding.test.mjs",
-   "bytes": 4123,
-   "sha256": "ce34fd729e8af7e5aa2f6f53c98b6c5df2b6bb951da0e459aae5e0635885acd0",
+   "bytes": 6642,
+   "sha256": "ee4b913fe32bce972b7b39683aec038fcdf8fab1886417b20f6fd2b55ef07055",
    "titles": [
-    "${name} rebinds every relative import in its module graph"
+    "${name} rebinds every relative import in its module graph",
+    "${name} revokes every blob URL it creates"
    ]
   },
   {
@@ -2149,10 +2150,11 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 10435,
-   "sha256": "590890ad8e7bee5bbfa517a84b8b2784cb018cb6566b57009fa749de7bad9ba0",
+   "bytes": 13595,
+   "sha256": "0e1497049ee496eee4657c548334e9fe1739f12d599329db619749eb31c8f51e",
    "titles": [
     "every module in the browser import graph is on the workspace-server allowlist",
+    "the computed locale fetch family is served and exhausts the studio/i18n-* family",
     "every served module route is graph-reachable or carries its own recorded reason",
     "the unreachable served surface is a ceiling, and its reasons stay corroborated",
     "every collaboration asset carries a stated host status"
@@ -2160,12 +2162,13 @@
   },
   {
    "file": "tests/desktop-static-transfer.test.mjs",
-   "bytes": 13351,
-   "sha256": "7cb17e732f2cadc82ba80b3ab5b523e25580cc601a1159859932b7d0cab82c04",
+   "bytes": 17546,
+   "sha256": "9a7488991f16b7eb3bc8664a5b54f4159c4d03f8007780b599410a61d6a5115a",
    "titles": [
     "encoded static responses decompress to exactly the served file bytes",
     "a client with no Accept-Encoding still receives the identity bytes",
     "compression effort stays bounded so the first load does not regress",
+    "no served text asset is allowed to grow past the measured maximum",
     "static assets are revalidatable and a matching validator answers 304",
     "the corpus manifest revalidates instead of retransferring, and the client keeps that path",
     "live state refuses to be cached: api and refusal surfaces stay no-store"
@@ -2189,8 +2192,8 @@
   },
   {
    "file": "tests/dev-server-compression.test.mjs",
-   "bytes": 13846,
-   "sha256": "f3d13073815d5cbc6290f321649932425d552821cc7971bf9f6559474d220eba",
+   "bytes": 15922,
+   "sha256": "1aa76524437b699fcb0ec5d5b9bda9ad14255c8f49899b83f5b2c6a0013b9d9f",
    "titles": [
     "encoding negotiation is opt-in and never invents an offer",
     "content types stay correct for every served extension class",
@@ -2201,7 +2204,8 @@
     "the server prints and headers the compression state it served",
     "conditional repeat against the same representation answers 304 with no body",
     "first-load census: gzip over the served graph fits the 3 MB acceptance the row asks for",
-    "the browser leg serves its first load through the negotiating server"
+    "the browser leg serves its first load through the negotiating server",
+    "no instrument under tests binds a fixed TCP port"
    ]
   },
   {
@@ -2772,8 +2776,8 @@
   },
   {
    "file": "tests/graphics-runtime-engine.test.mjs",
-   "bytes": 31711,
-   "sha256": "44f70bc18b30b3a0dfd1cf900b9f8583edf6991c5176db47a24f7656c6164ec6",
+   "bytes": 41494,
+   "sha256": "0c0c2f9c0cb05f3948a536c7cf4534b74881c36f87766acfc8559e8b2cf6f87e",
    "titles": [
     "the runtime engine path, the admitted dependency and README agree on the real tree",
     "the engine file the app loads really exists once the admitted dependency is installed",
@@ -2808,6 +2812,9 @@
     "a non-dependency failure keeps the honest generic fallback text",
     "the real ensureGraphics catch routes through the degradation helper",
     "the documented smoke run refuses a skipped install instead of accepting the fallback",
+    "the terminal renderer states an instrument waits on are exactly the states the app paints",
+    "the converted instruments read the renderer off the machine hooks and refuse off the machine flag",
+    "the browser instruments take their origin from the environment and keep the documented default",
     "the renderer lifecycle is mirrored on non-localised machine hooks",
     "a live renderer paints the backend token on the hook while the sentence stays catalog copy",
     "the fallback element the degradation helper writes to exists in the served document"
@@ -2950,8 +2957,8 @@
   },
   {
    "file": "tests/i18n-browser.test.mjs",
-   "bytes": 4363,
-   "sha256": "28f168e5dcb313464becd840433865877b428098f34ab2b42c3578fccd140e6d",
+   "bytes": 5442,
+   "sha256": "1635b933af01bd865d5b903de50987986c9dd1e459b6c5e6b2029768b3aa9218",
    "titles": [
     "locale browser matrix: switching, persistence, RTL, accessible labels and Unicode"
    ]
@@ -2964,6 +2971,18 @@
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
     "ratchet entries still correspond to real files"
+   ]
+  },
+  {
+   "file": "tests/i18n-split-parity.test.mjs",
+   "bytes": 6911,
+   "sha256": "f5bcc39f0bf817ae8e57dc2dcae9266d9990f77560f63e6ba4bd4c3fdef76bfd",
+   "titles": [
+    "the split locale set is exactly the supported language set, and the source locale is en",
+    "every loader specifier names a real, single-locale catalog module",
+    "every listed locale loads through the loader with its authored values intact",
+    "the aggregate export is the same thirteen objects the loader holds",
+    "the loader refuses any code it does not list, without touching the network"
    ]
   },
   {
@@ -2997,8 +3016,8 @@
   },
   {
    "file": "tests/i18n.test.mjs",
-   "bytes": 17746,
-   "sha256": "60b71ff456fde8abd77b9c1e5c2dbc4dde471c870155e51a9f456a0f5692b97f",
+   "bytes": 21934,
+   "sha256": "3022a6114bdd7ed9fc0ee58339f700e9ca17179080693efa4394d0b290800e9c",
    "titles": [
     "13 complete provisional catalogs: exact keys and placeholder parity",
     "locale detection, script distinction and fallback",
@@ -3020,7 +3039,7 @@
     "native observation and synthetic stimulus labels localize without changing operating boundaries",
     "architecture and scratch recovery operations retain explicit review and approval labels",
     "static engineering choices are translated without changing canonical enum values",
-    "PRD-091/PRD-271: the i18n payload reachable before first paint is a recorded budget",
+    "PRD-091/PRD-271 (S1-016/S2-014): the i18n payload reachable before first paint is a recorded budget",
     "PRD-092 corollary: a row that is English in all thirteen locales is English, not a translation"
    ]
   },
@@ -3560,8 +3579,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 63824,
-   "sha256": "e54248f732aef830ecd8054458efa5c83e99d5885e48f8514f444ca2902bf384",
+   "bytes": 65696,
+   "sha256": "cc6bbc14f488333293a75bbed4a9537fe84b4b4853fbb10f34e75b25d8e666e8",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3585,7 +3604,8 @@
     "the explorer rail heading declares its cross-workspace scope",
     "the vehicle workspace puts the 3D viewport before its secondary actions",
     "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index",
-    "shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints"
+    "shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints",
+    "the app.mjs citation beside the sort comparator points at the comparator pins"
    ]
   },
   {
@@ -4792,8 +4812,8 @@
   },
   {
    "file": "tests/runtime-workspace.test.mjs",
-   "bytes": 47972,
-   "sha256": "d710e59fe7170a341c2f88e79b758b7a43762dd916ffcd2ef6f3287e10841fcc",
+   "bytes": 51013,
+   "sha256": "b8d65b079e24d5ca6e439cfcc84747efa42d30c1dc2279887eb384325d354fd3",
    "titles": [
     "loopback transport rejects missing token, foreign origin and non-admitted files",
     "real local HTTP transport carries authorized operations and provenance through client contract",
@@ -4811,7 +4831,8 @@
     "explicit operation recovery transfers only current scoped subscriptions without starting execution",
     "operator evidence association retains exact saved context and payload digest; stale context refused",
     "native development transport admits only the fixed local methods",
-    "actual local HTTP build status separates historical and active saved project identities"
+    "actual local HTTP build status separates historical and active saved project identities",
+    "the section ids the browser legs select are the ones the indexer computes"
    ]
   },
   {
@@ -5538,8 +5559,8 @@
   },
   {
    "file": "tests/surface-honesty.test.mjs",
-   "bytes": 9650,
-   "sha256": "56c30287bbef1cc72717d6f8b742f9c7481ca1aad0972f4b4b26a8fa945bd98d",
+   "bytes": 10150,
+   "sha256": "00feefc81a41b7c90e3cc249320fb75db846ae1f943db2ae5120bd5d2aae3482",
    "titles": [
     "the frozen HUD marker and the HUD speed read the same presentation latch",
     "the execution clock stays live while the display latch is frozen",
@@ -7102,8 +7123,8 @@
   },
   {
    "file": "tests/wp06-localized-controls.test.mjs",
-   "bytes": 1335,
-   "sha256": "2ba7bbd2e852facffbff31acb810482c506ae0cc46a76efa22a021448f2f3cdc",
+   "bytes": 1696,
+   "sha256": "30bf6a33f351224b5178484685fe1f422ae2331a0e4ab6caf031b01637c24028",
    "titles": [
     "WP06 controls have complete catalog entries and interpolated values in every supported locale"
    ]

@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "31889cb2e40cae1619a104a6cbbcad08c3bff4d3",
+  "revision": "1b012f6df4a2c15f27699731192b7eb53902d7e1",
   "generated": "2026-12-25",
-  "generatedFrom": "commit date of revision 31889cb2e40cae1619a104a6cbbcad08c3bff4d3; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 1b012f6df4a2c15f27699731192b7eb53902d7e1; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2991,7 +2991,9 @@
     "runtime/bridge.mjs",
     "services/runtime-loopback-transport.mjs",
     "services/runtime-session-manager.mjs",
-    "studio/i18n-catalogs.mjs",
+    "studio/i18n-en.mjs",
+    "studio/i18n-locales.mjs",
+    "studio/i18n-registry.mjs",
     "studio/i18n.mjs"
   ],
   "fileDigests": [
@@ -3916,12 +3918,20 @@
       "sha256": "7a98bb220f6be37121d418e6b3b894e84e7d78ca92fbf622d8f84f9cbbc47601"
     },
     {
-      "path": "studio/i18n-catalogs.mjs",
-      "sha256": "2ff047cc13a4e5392844239c84801d613cec7045afd66d21c99762a5cc990a18"
+      "path": "studio/i18n-en.mjs",
+      "sha256": "c75c4e044a66d258beec63b9593b42bd8320051a817bf885328d4893794e7e89"
+    },
+    {
+      "path": "studio/i18n-locales.mjs",
+      "sha256": "112b44311e39812d6aec35933669b053558c4a4db7f7684f2c14f4af819325ad"
+    },
+    {
+      "path": "studio/i18n-registry.mjs",
+      "sha256": "2dfc5a6fc3e18d85ba088f4960d8fa57d6bffd061c7b226ce05f41dba9a73798"
     },
     {
       "path": "studio/i18n.mjs",
-      "sha256": "1353aef199ea60aed40c29479128d09e15545f91239aba38b784b1c890190411"
+      "sha256": "73ec9b2ee380e2cbd45598b4d474f7278baec48c2323bbf1abc6103ec7214edf"
     }
   ],
   "bareSpecifiers": [
