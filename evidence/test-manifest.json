@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 518,
- "testCount": 3672,
+ "suiteCount": 519,
+ "testCount": 3699,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2149,11 +2149,13 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 6018,
-   "sha256": "ff8ffba794565c3b626bcabad4e149f481138cafda6ba49d4004309a938cbeb2",
+   "bytes": 10435,
+   "sha256": "590890ad8e7bee5bbfa517a84b8b2784cb018cb6566b57009fa749de7bad9ba0",
    "titles": [
     "every module in the browser import graph is on the workspace-server allowlist",
-    "every served module route is graph-reachable or carries its own recorded reason"
+    "every served module route is graph-reachable or carries its own recorded reason",
+    "the unreachable served surface is a ceiling, and its reasons stay corroborated",
+    "every collaboration asset carries a stated host status"
    ]
   },
   {
@@ -2187,8 +2189,8 @@
   },
   {
    "file": "tests/dev-server-compression.test.mjs",
-   "bytes": 11898,
-   "sha256": "1b38884c22f6acf2590c04930c571afa3c52ee412aef82dd5061ea6a03362334",
+   "bytes": 13846,
+   "sha256": "f3d13073815d5cbc6290f321649932425d552821cc7971bf9f6559474d220eba",
    "titles": [
     "encoding negotiation is opt-in and never invents an offer",
     "content types stay correct for every served extension class",
@@ -2198,7 +2200,8 @@
     "an offered encoding is honoured, shrinks the transfer, and round-trips byte for byte",
     "the server prints and headers the compression state it served",
     "conditional repeat against the same representation answers 304 with no body",
-    "first-load census: gzip over the served graph fits the 3 MB acceptance the row asks for"
+    "first-load census: gzip over the served graph fits the 3 MB acceptance the row asks for",
+    "the browser leg serves its first load through the negotiating server"
    ]
   },
   {
@@ -2556,6 +2559,18 @@
    ]
   },
   {
+   "file": "tests/empty-state-guidance.test.mjs",
+   "bytes": 7666,
+   "sha256": "a9540500584f09e14340cb789d89f202e54c2de34f8021d5acc601daeae46d38",
+   "titles": [
+    "every guidance trigger matches the shipped index.html shorthand it replaces",
+    "first paint replaces each shorthand with copy naming an existing control",
+    "applyEmptyStateGuidance only rewrites nodes still holding the shorthand",
+    "the render path actually calls the guidance, and the trace writer reuses it",
+    "no guidance copy reintroduces a string the catalog owns as a bare literal"
+   ]
+  },
+  {
    "file": "tests/environment-models.test.mjs",
    "bytes": 7541,
    "sha256": "46fc0db83be6446839e965cfffe3bd511f86d301efd383d59d30aac19ea03c7e",
@@ -2757,8 +2772,8 @@
   },
   {
    "file": "tests/graphics-runtime-engine.test.mjs",
-   "bytes": 26210,
-   "sha256": "097f68de456abb7b0bc2a9eb957419c533d3cc20fd66c19677de3056e8b53f4d",
+   "bytes": 31711,
+   "sha256": "44f70bc18b30b3a0dfd1cf900b9f8583edf6991c5176db47a24f7656c6164ec6",
    "titles": [
     "the runtime engine path, the admitted dependency and README agree on the real tree",
     "the engine file the app loads really exists once the admitted dependency is installed",
@@ -2793,6 +2808,8 @@
     "a non-dependency failure keeps the honest generic fallback text",
     "the real ensureGraphics catch routes through the degradation helper",
     "the documented smoke run refuses a skipped install instead of accepting the fallback",
+    "the renderer lifecycle is mirrored on non-localised machine hooks",
+    "a live renderer paints the backend token on the hook while the sentence stays catalog copy",
     "the fallback element the degradation helper writes to exists in the served document"
    ]
   },
@@ -2962,21 +2979,26 @@
   },
   {
    "file": "tests/i18n-visible-coverage.test.mjs",
-   "bytes": 11080,
-   "sha256": "fd9fe4b997bd548416c10a088172acc6b8d2ac48f02f73a82dee061b44469e63",
+   "bytes": 20271,
+   "sha256": "d319bc001ea4c4ecfd7967f1ccd1e1418daf507411318ab6819de246ecf63395",
    "titles": [
     "every visible unbound English node is named in the exemption ledger",
     "the ledger carries no exemption that nothing needs any more",
     "no exemption may cover copy the catalog already translates",
     "each ledger exemption states a reason that is one of the known classes",
     "the gate is not vacuous: an unbound visible node is reported, a bound or lang-marked one is not",
-    "the measured remainder is stated where the ledger is read"
+    "the measured remainder is stated where the ledger is read",
+    "unbound localisable attributes are counted, and the count is a ceiling",
+    "the attribute count is not excusing copy the catalog already translates",
+    "a bound node ships the source-language copy its binding resolves to",
+    "the divergence rule bites: a stale fallback is reported, an aligned one is not",
+    "the attribute probe is not vacuous: binding removes exactly the node it names"
    ]
   },
   {
    "file": "tests/i18n.test.mjs",
-   "bytes": 12374,
-   "sha256": "828e0f55da6e71a4dfff28f78082125fc691a7fe7e8d4d95b087a4e770644621",
+   "bytes": 17746,
+   "sha256": "60b71ff456fde8abd77b9c1e5c2dbc4dde471c870155e51a9f456a0f5692b97f",
    "titles": [
     "13 complete provisional catalogs: exact keys and placeholder parity",
     "locale detection, script distinction and fallback",
@@ -2997,7 +3019,9 @@
     "graphics and native configuration review translations retain approval boundaries",
     "native observation and synthetic stimulus labels localize without changing operating boundaries",
     "architecture and scratch recovery operations retain explicit review and approval labels",
-    "static engineering choices are translated without changing canonical enum values"
+    "static engineering choices are translated without changing canonical enum values",
+    "PRD-091/PRD-271: the i18n payload reachable before first paint is a recorded budget",
+    "PRD-092 corollary: a row that is English in all thirteen locales is English, not a translation"
    ]
   },
   {
@@ -3536,8 +3560,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 61948,
-   "sha256": "fe1c84088bcd9453e2c9629fb05b333d7cdae5c99a5491aeb876609f97840837",
+   "bytes": 63824,
+   "sha256": "e54248f732aef830ecd8054458efa5c83e99d5885e48f8514f444ca2902bf384",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3861,14 +3885,15 @@
   },
   {
    "file": "tests/onboarding-next-step.test.mjs",
-   "bytes": 10448,
-   "sha256": "675aba940e1119d2ef03a51309a00d2f5035a5838aa3c580f30f1659efa25679",
+   "bytes": 12519,
+   "sha256": "f32c965ff11047e395eb8642c5681f4c5b5c0d132fa3f039682384432e69b1e2",
    "titles": [
     "the strip target follows the session state, not a fixed sentence",
     "the strip label is borrowed from the control it drives, so no locale gains new English copy",
     "the strip cannot offer a step the application itself refuses to take",
     "closing Quick start retires the first-visit rule so onboarding cannot loop",
     "the rules cover the whole workspace set the acceptance names, in a fixed precedence",
+    "the per-workspace rules fire only on their own missing state",
     "markup and style expose the strip without shipping unbound English",
     "every catalog key the strip depends on is non-empty in all thirteen locales"
    ]
@@ -5442,8 +5467,8 @@
   },
   {
    "file": "tests/studio-app-seams.test.mjs",
-   "bytes": 8195,
-   "sha256": "2b48089e3bd1e4aef748724bb2965e898c1b84da3f00afda41feab9425551987",
+   "bytes": 16114,
+   "sha256": "94e049fdcc13671844c31c3ec1a7863e7242f58441c640a7c5be2741a4113066",
    "titles": [
     "the composition-root seams import in bare Node with no document present",
     "studio/app.mjs keeps one home for each seam and imports it from the seam module",
@@ -5451,7 +5476,12 @@
     "componentMatches filters the explorer inventory over the selected ECU services only",
     "describeEcuImpact states declared availability loss and nothing more",
     "describeAllocation renders the declared CPU plan without asserting enforcement",
-    "sameDock compares the retained binding identity and keeps its falsy operand"
+    "sameDock compares the retained binding identity and keeps its falsy operand",
+    "the two slice-1 seams import in bare Node and are no longer declared in the composition root",
+    "comparisonSummaryFor counts the comparison populations it is shown and claims no acceptance",
+    "lineSpans indexes every line of a document without inventing or dropping a character",
+    "every element id the composition root looks up statically is declared in the shipped document",
+    "the single shipped document has no duplicate element ids at this base [PRD-253]"
    ]
   },
   {
@@ -5532,8 +5562,8 @@
   },
   {
    "file": "tests/tasks.test.mjs",
-   "bytes": 11641,
-   "sha256": "e746ee4dc4f311102c61c16adfe50849e9540661296ee847fee9389a307e16cc",
+   "bytes": 16363,
+   "sha256": "42548ba6ce88b321861f5dabcad93c73c812893c669101784d22e5270890b615",
    "titles": [
     "task register validates its publications",
     "validator rejects fabricated, unplanned or unverified task states",
@@ -5551,9 +5581,13 @@
     "a reworded task is rejected against the directive",
     "a dropped task is rejected as a register that no longer mirrors the directive",
     "fabricated evidence is rejected",
+    "TESTED is refused without a full revision and a resolvable evidence entry",
+    "the published refusal list matches what the gate refuses",
     "the agent cannot sign acceptance",
     "code written but never executed does not unblock a dependant",
-    "a tested prerequisite unblocks its dependant"
+    "a tested prerequisite unblocks its dependant",
+    "a revision-bound claim outside the dated debt baseline is refused by name",
+    "the recorded deficit stays published rather than hidden by the baseline"
    ]
   },
   {
@@ -6868,8 +6902,8 @@
   },
   {
    "file": "tests/w4-loading-states.test.mjs",
-   "bytes": 21434,
-   "sha256": "060cffb07e2aa586c7da87377faf9582d341ecb5f9ca05c767c32f0fbf20ef99",
+   "bytes": 21666,
+   "sha256": "308679a8c895a81ed4adcd943236f1a4c8a380df064ffb94b92dd15674487924",
    "titles": [
     "a populated region is never an empty state, whatever phase the host reports",
     "an empty region reports the phase it is actually in",
