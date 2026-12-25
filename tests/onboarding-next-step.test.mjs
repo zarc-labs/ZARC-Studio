@@ -31,6 +31,7 @@ const block = app.slice(start, end);
 const CONTROL_TEXT = {
   quickStart: 'Quick start', newProject: 'New project', saveProject: 'Export project',
   loadTrace: 'Load controlled trace', capture: 'Start recording',
+  diagnosticOpen: '', measurementOpen: '', scenarioRun: 'Execute synthetic scenario',
   nextStep: '', nextStepScope: '', nextStepAction: '', quickDialog: ''
 };
 
@@ -49,13 +50,14 @@ function harness(state = {}) {
   const $ = (id) => els[id] ?? null;
   const t = (key) => catalogs.en[key] ?? '[' + key + ']';
   const pageLabel = (id) => catalogs.en[id] ?? id;
-  const fn = new Function('$', 'pageLabel', 't', 'localStorage', 'projectIds', 'dirty', 'page', 'trace', 'recording', 'capturing',
+  const fn = new Function('$', 'pageLabel', 't', 'localStorage', 'projectIds', 'dirty', 'page', 'trace', 'recording', 'capturing', 'diagnosticModel', 'scenarioReport',
     block + '\nreturn {refreshNextStep, nextStepRules, nextStepSeenKey};');
   /* `in`, not ?? : an explicit null trace/recording is the state under test, not a missing argument. */
   const at = (name, fallback) => (name in state ? state[name] : fallback);
   const api = fn($, pageLabel, t, localStorage,
     at('projectIds', ['p1']), at('dirty', false), at('page', 'vehicle'),
-    at('trace', {rows: []}), at('recording', {catalog: []}), at('capturing', false));
+    at('trace', {rows: []}), at('recording', {catalog: []}), at('capturing', false),
+    at('diagnosticModel', {}), at('scenarioReport', {}));
   const fire = (id, name) => { for (const f of els[id].listeners[name] ?? []) f(); };
   return {els, api, store, fire, localStorage};
 }
@@ -144,12 +146,38 @@ test('closing Quick start retires the first-visit rule so onboarding cannot loop
 
 test('the rules cover the whole workspace set the acceptance names, in a fixed precedence', () => {
   const targets = harness({seenOnboarding: true}).api.nextStepRules.map((r) => r.target);
-  assert.deepEqual(targets, ['quickStart', 'newProject', 'saveProject', 'loadTrace', 'capture'],
-    'the strip resolves create -> export -> trace -> signal; adding a rule changes this list deliberately');
+  assert.deepEqual(targets, ['quickStart', 'newProject', 'saveProject', 'loadTrace', 'capture',
+    'diagnosticOpen', 'measurementOpen', 'scenarioRun'],
+    'the strip resolves create -> export -> trace -> signal -> dataset -> recording -> scenario; adding a rule changes this list deliberately');
   /* Precedence is observable: two unsatisfied predicates must yield the earlier one. */
   const both = harness({seenOnboarding: true, dirty: true, page: 'vehicle', recording: null});
   both.api.refreshNextStep();
   assert.equal(both.els.nextStepAction.dataset.nextTarget, 'saveProject');
+});
+
+test('the per-workspace rules fire only on their own missing state', () => {
+  const noDataset = harness({seenOnboarding: true, page: 'diagnostics', diagnosticModel: null});
+  noDataset.api.refreshNextStep();
+  assert.equal(noDataset.els.nextStepAction.dataset.nextTarget, 'diagnosticOpen',
+    'Diagnostics without an offline review must offer the dataset import, not a generic hint');
+  assert.equal(noDataset.els.nextStepAction.textContent, catalogs.en.importDataset,
+    'a file input has no textContent, so the strip borrows the catalog caption its label span binds');
+  const withDataset = harness({seenOnboarding: true, page: 'diagnostics', diagnosticModel: {datasetId: 'd1'}});
+  withDataset.api.refreshNextStep();
+  assert.equal(withDataset.els.nextStep.hidden, true, 'Diagnostics with a loaded dataset withdraws the strip');
+  const noRecording = harness({seenOnboarding: true, page: 'measurement', recording: null});
+  noRecording.api.refreshNextStep();
+  assert.equal(noRecording.els.nextStepAction.dataset.nextTarget, 'measurementOpen',
+    'Measurement without a recording must offer the recording import');
+  const noScenario = harness({seenOnboarding: true, page: 'verification', scenarioReport: null});
+  noScenario.api.refreshNextStep();
+  assert.equal(noScenario.els.nextStepAction.dataset.nextTarget, 'scenarioRun',
+    'Verification without a run must offer the synthetic scenario execution');
+  noScenario.els.nextStepAction.onclick();
+  assert.equal(noScenario.els.scenarioRun.clicks, 1, 'the step drives the real Execute control');
+  const ran = harness({seenOnboarding: true, page: 'verification', scenarioReport: {status: 'PASS'}});
+  ran.api.refreshNextStep();
+  assert.equal(ran.els.nextStep.hidden, true, 'a recorded scenario run withdraws the verification step');
 });
 
 test('markup and style expose the strip without shipping unbound English', () => {

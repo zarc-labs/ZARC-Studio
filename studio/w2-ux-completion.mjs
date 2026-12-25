@@ -508,7 +508,7 @@ export function mountW2UxCompletion($,hooks={}){
   mixedSession.feed.close();mixedSession=null;
   if(mixedChannel){try{mixedChannel.close();}catch{}mixedChannel=null;}
   $('w2MixedDisconnect').disabled=true;$('w2MixedTick').disabled=true;$('w2MixedChannel').disabled=false;
-  const status=$('w2MixedStatus');status.textContent='Interface disconnected; queued external stimuli discarded.';
+  const status=$('w2MixedStatus');status.textContent='Interface disconnected; queued external stimuli discarded — press '+String($('w2MixedConnect').textContent??'').trim()+' to re-establish the same-origin interface.';
   renderMixed();
  });
  $('w2MixedTick').onclick=()=>guard(()=>{

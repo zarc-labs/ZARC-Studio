@@ -106,10 +106,13 @@ export function mountProjectServices($,{t,snapshot,install,canReplace,markSaved,
  if(shareControl)shareControl.onchange=()=>{resetSelection(boundText);if(selectionStatus)selectionStatus.textContent=shareControl.checked?t('servicesSharingEnabled'):t('servicesSharingOff');void selectionTick();};
  const timer=shareControl?setInterval(()=>{if(shareControl.checked)void selectionTick();},1500):null;
  const message=s=>{$('storageStatus').textContent=s;};
+ /* PRD-276: first-paint guidance for the storage line — replaces the shipped shorthand only while the
+    node still holds it, so a live message() from a real operation is never clobbered. */
+ {const node=$('storageStatus');if(node&&String(node.textContent??'').trim()==='No native storage bound.')node.textContent=t('helpNativeStorage')+' — '+String($('storageInit').textContent??'').trim()+'.';}
  function renderBuildLifecycle(){
   if(!buildLifecycleStatus)return;
   const bound=binding.state(),context=build?.context;
-  let label=nativeOnly?t('servicesLocalGrantOnly'):buildObservation==='UNKNOWN'?t('servicesBuildUnconfirmed'):buildObservation!=='CURRENT'?t('servicesBuildNotObserved'):!build?t('servicesNoBuild'):build.state+' · '+build.id+' · '+(context&&bound&&context.workspaceSha256===bound.sha256&&context.projectIndex===bound.index?t('servicesMatchesBound'):t('servicesNotBound'))+' · '+(build.storedProjectBinding??'STORED_CONTEXT_UNAVAILABLE')+' · acceptance NOT RUN.';
+  let label=nativeOnly?t('servicesLocalGrantOnly'):buildObservation==='UNKNOWN'?t('servicesBuildUnconfirmed'):buildObservation!=='CURRENT'?t('servicesBuildNotObserved')+' — '+t('refreshStatus')+'. ':!build?t('servicesNoBuild')+' — '+t('saveBuild')+'. ':build.state+' · '+build.id+' · '+(context&&bound&&context.workspaceSha256===bound.sha256&&context.projectIndex===bound.index?t('servicesMatchesBound'):t('servicesNotBound'))+' · '+(build.storedProjectBinding??'STORED_CONTEXT_UNAVAILABLE')+' · acceptance NOT RUN.';
   if(buildLifecycleStatus.textContent!==label)buildLifecycleStatus.textContent=label;
  }
  function controls(){const connected=Boolean(client.session);
