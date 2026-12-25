@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Real renderer capture and diagnostic matrix; requires npm dependencies, local static server
- * (npm start), and Playwright Chromium. No GPU or visual acceptance is inferred from execution.
+ * (npm start, or ZARC_STUDIO_ORIGIN / ZARC_STUDIO_PORT to reach one on another port), and Playwright
+ * Chromium. No GPU or visual acceptance is inferred from execution.
  * Run with ZARC_GPU_PROFILE=software for a forced SwiftShader comparison; default is actual observed renderer. */
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -9,16 +10,29 @@ import {createHash} from 'node:crypto';
 import {mkdirSync,mkdtempSync,writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-const origin='http://127.0.0.1:8760',profile=process.env.ZARC_GPU_PROFILE??'default';
+// LEAD-045: environment-driven origin, the same knobs and validating throw as tools/browser-smoke.mjs:35-38,
+// so a concurrent lane that serves its own worktree on another port drives THIS checkout instead of reading
+// a foreign tree as a product defect. The DEFAULT stays the documented loopback origin because
+// .github/workflows/automotive-visualization.yml serves 8760 and tests/dev-server-compression.test.mjs:216
+// pins that literal; `node tools/serve.mjs 0` prints the port it actually bound.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin(),profile=process.env.ZARC_GPU_PROFILE??'default';
 assert.ok(['default','software'].includes(profile),'Unknown GPU profile');
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/visualization-');
-const report={schema:'zarc-studio.visualization-diagnostic/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),profile,startedAt:new Date().toISOString(),status:'incomplete',visualReview:'NOT REVIEWED',hardwareQualification:'NOT ASSERTED',checks:[],captures:[],statistics:[],sources:{}};
+const report={schema:'zarc-studio.visualization-diagnostic/1',origin,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),profile,startedAt:new Date().toISOString(),status:'incomplete',visualReview:'NOT REVIEWED',hardwareQualification:'NOT ASSERTED',checks:[],captures:[],statistics:[],sources:{}};
 const errors=[],external=[];let browser,stage='source verification';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
+ // LEAD-045: name the origin this run actually used in every byte-match assertion, so a collision on a
+ // shared port reads as a harness condition rather than as a product defect.
+ const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');
  for(const path of ['lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/gltf.mjs','lab/domain.mjs','node_modules/babylonjs/babylon.js','examples/lab-asset.glb','examples/reference-vehicles/ev.glb','examples/reference-vehicles/ice.glb','examples/reference-vehicles/hybrid.glb','examples/reference-vehicles/commercial.glb','examples/reference-vehicles/manifest.json','lab/assets/studio_small_03_1k.hdr','lab/assets/studio_small_03.manifest.json']){
-  const served=await fetch(origin+'/'+path);assert.equal(served.status,200,path);
-  const bytes=Buffer.from(await served.arrayBuffer());assert.deepEqual(bytes,readFileSync(path),path);report.sources[path]=sha(bytes);
+  const served=await fetch(origin+'/'+path);assert.equal(served.status,200,path+' from '+origin);
+  const bytes=Buffer.from(await served.arrayBuffer());assert.deepEqual(bytes,readFileSync(path),path+' served by '+origin+' differs from the bytes in this checkout; if another worktree owns that port, re-run against your own with ZARC_STUDIO_PORT');report.sources[path]=sha(bytes);
  }
  stage='browser launch';
  browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined,args:['--disable-dev-shm-usage',...(profile==='software'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]});

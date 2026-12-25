@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* Explicit, opt-in browser benchmark. Requires the local static server on port 8760.
+/* Explicit, opt-in browser benchmark. Requires the local static server: the documented loopback origin
+ * http://127.0.0.1:8760 by default, or ZARC_STUDIO_ORIGIN / ZARC_STUDIO_PORT to reach one on another port.
  * A browser viewport is not a physical display qualification. Never assert GPU utilization
  * from browser CPU or frame-rate observations. */
 import {chromium} from 'playwright';
@@ -13,7 +14,16 @@ import assert from 'node:assert/strict';
 import {sampleGpu} from './wp09-host-metrics.mjs';
 import {sampleProcessDrm,drmEngineDeltas} from './wp09-drm-clients.mjs';
 
-const origin='http://127.0.0.1:8760';
+// LEAD-045: environment-driven origin, the same knobs and validating throw as tools/browser-smoke.mjs:35-38,
+// so a concurrent run on a different port benchmarks THIS checkout instead of reading a foreign tree. The
+// DEFAULT stays the documented loopback origin because that is the origin `npm start` and every CI browser
+// leg serve; `node tools/serve.mjs 0` prints the port it actually bound. The origin the run used is recorded
+// in the report, so a published benchmark figure names the server it measured.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin();
 const bounded=(name,def,min,max)=>{const n=Number(process.env[name]??def);if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Invalid '+name);return n;};
 const repetitions=bounded('ZARC_BENCH_REPS',3,1,20),navRounds=bounded('ZARC_BENCH_NAV_ROUNDS',5,1,100),switches=bounded('ZARC_BENCH_SWITCHES',20,1,1000),soakSeconds=bounded('ZARC_BENCH_SOAK_SECONDS',60,5,86400),idleSeconds=bounded('ZARC_BENCH_IDLE_SECONDS',10,3,3600),frameSeconds=bounded('ZARC_BENCH_FRAME_SECONDS',15,5,120);
 const clientDrm=process.env.ZARC_BENCH_CLIENT_DRM==='1';
@@ -27,8 +37,13 @@ const revision=git('rev-parse','HEAD');
 if(git('status','--porcelain','--untracked-files=no'))throw Error('Benchmark requires clean tracked sources');
 const stats=values=>{const s=values.filter(Number.isFinite).sort((a,b)=>a-b),p=q=>s.length?s[Math.ceil(q*s.length)-1]:null;return {count:s.length,median:p(.5),p95:p(.95),p99:p(.99),max:s.at(-1)??null};};
 const summarize=rows=>Object.fromEntries(['interactiveMs','rendererReadyMs','firstProjectFrameMs','firstContentfulPaintMs'].map(k=>[k,stats(rows.map(v=>v[k]))]));
+// LEAD-045: answer an unreachable or foreign server with the origin and the remedy, after the cheap
+// configuration/clean-tree refusals and before any browser process is launched, instead of with a
+// navigation timeout inside the first measured round.
+{const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');}
 mkdirSync('build/browser',{recursive:true});const out=mkdtempSync('build/browser/wp09-');
-const report={schema:'zarc-studio.wp09-browser-benchmark/1',revision,startedAt:new Date().toISOString(),status:'INCOMPLETE',acceptance:'NOT RUN',classification:'Synthetic reference browser workload, not physical hardware acceptance',hardware:{cpu:os.cpus()[0]?.model??null,logicalCpuCount:os.cpus().length,memoryBytes:os.totalmem(),os:os.platform(),release:os.release(),arch:os.arch(),node:process.version,referenceClass:process.env.ZARC_BENCH_REFERENCE_CLASS??null,deviceAndDriver:process.env.ZARC_BENCH_DEVICE_DRIVER??null,powerAndDisplay:process.env.ZARC_BENCH_POWER_DISPLAY??null},settings:{headless,clientDrm,quality,repetitions,navRounds,switches,soakSeconds,idleSeconds,frameSeconds,dimensions,scene:'Built-in Reference EV; authored geometry; exterior orbit'},limitations:{cold:'Fresh browser process and context; OS file cache not cleared',warm:'Reload in same browser/context',firstProjectFrame:'First successful scene.render with project snapshot; not visual inspection or input-to-photon',input:'Click event capture to second requestAnimationFrame; not physical input-to-photon',gpuUtilization:'Optional device-wide counters and scoped Linux DRM client engine deltas; no whole-application GPU utilization inferred',graphicsMemory:'Optional device-wide VRAM and Linux DRM client region counters; shared objects may overlap; unique application VRAM NOT MEASURABLE',nativeDesktopHost:'NOT RUN',actualDisplayResolution:'Record separately; configured viewport and rendering-buffer dimensions are not physical display proof'},runs:[]};
+const report={schema:'zarc-studio.wp09-browser-benchmark/1',origin,revision,startedAt:new Date().toISOString(),status:'INCOMPLETE',acceptance:'NOT RUN',classification:'Synthetic reference browser workload, not physical hardware acceptance',hardware:{cpu:os.cpus()[0]?.model??null,logicalCpuCount:os.cpus().length,memoryBytes:os.totalmem(),os:os.platform(),release:os.release(),arch:os.arch(),node:process.version,referenceClass:process.env.ZARC_BENCH_REFERENCE_CLASS??null,deviceAndDriver:process.env.ZARC_BENCH_DEVICE_DRIVER??null,powerAndDisplay:process.env.ZARC_BENCH_POWER_DISPLAY??null},settings:{headless,clientDrm,quality,repetitions,navRounds,switches,soakSeconds,idleSeconds,frameSeconds,dimensions,scene:'Built-in Reference EV; authored geometry; exterior orbit'},limitations:{cold:'Fresh browser process and context; OS file cache not cleared',warm:'Reload in same browser/context',firstProjectFrame:'First successful scene.render with project snapshot; not visual inspection or input-to-photon',input:'Click event capture to second requestAnimationFrame; not physical input-to-photon',gpuUtilization:'Optional device-wide counters and scoped Linux DRM client engine deltas; no whole-application GPU utilization inferred',graphicsMemory:'Optional device-wide VRAM and Linux DRM client region counters; shared objects may overlap; unique application VRAM NOT MEASURABLE',nativeDesktopHost:'NOT RUN',actualDisplayResolution:'Record separately; configured viewport and rendering-buffer dimensions are not physical display proof'},runs:[]};
 let browser;
 const save=()=>writeFileSync(join(out,'run.json'),JSON.stringify(report,null,2)+'\n');
 async function newBrowser(){

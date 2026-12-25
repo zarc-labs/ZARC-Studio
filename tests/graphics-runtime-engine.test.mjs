@@ -516,7 +516,15 @@ test('the browser instruments take their origin from the environment and keep th
  // assertion live). The natural long-term home for this leg is that census file, which this lane does not own;
  // it lands here because tests/graphics-runtime-engine.test.mjs is the only gate this lane may extend.
  const shared=['tools/browser-smoke.mjs','tools/accessibility-browser.mjs'];
- for(const instrument of [...shared,'tools/r3b-demo-browser-verification.mjs']){
+ // LEAD-045 (wave 9). Measured at badcf6eb, these six instruments still hard-pinned
+ // http://127.0.0.1:8760 with no override, which is exactly the collision this census exists to
+ // prevent: a parallel lane serving its own worktree on the shared port turns a harness condition
+ // into a byte-match "product defect". They now read the same two knobs, keep the same documented
+ // default, publish the origin they used, and answer an unreachable server with the remedy.
+ const converted=['tools/replay-browser-smoke.mjs','tools/visualization-qualification.mjs',
+  'tools/wp09-asset-worker-browser.mjs','tools/wp09-browser-benchmark.mjs',
+  'tools/wp09-virtual-browser.mjs','tools/wp09-windowed-browser.mjs'];
+ for(const instrument of [...shared,...converted,'tools/r3b-demo-browser-verification.mjs']){
   const source=realRead(instrument);
   assert.ok(source,instrument+' must be present for the origin pin');
   assert.match(source,/process\.env\.ZARC_STUDIO_ORIGIN/,instrument+' must take the origin from ZARC_STUDIO_ORIGIN');
@@ -526,9 +534,9 @@ test('the browser instruments take their origin from the environment and keep th
   assert.match(source,/index\.html; serve THIS checkout|the loopback static server did not come up at/,
    instrument+' must answer an unreachable server with the origin and the remedy, not an opaque fetch stack');
  }
- // The two CI-driven instruments require a server that is already running, so their default is load-bearing
+ // The CI-driven instruments require a server that is already running, so their default is load-bearing
  // for the pinned workflow leg and may not drift away from the documented port.
- for(const instrument of shared){
+ for(const instrument of [...shared,'tools/replay-browser-smoke.mjs','tools/visualization-qualification.mjs']){
   const source=realRead(instrument);
   assert.match(source,/'http:\/\/127\.0\.0\.1:8760'/,instrument+' must keep the documented loopback origin as its default');
  }

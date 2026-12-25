@@ -11,11 +11,26 @@ const other={...def,sourceId:'ecu-2',clockDomain:'other'};
 const session=new MeasurementSession({identity,provenance,catalog:[def,other],capacity:3});
 for(const [sequence,timeMs,value,d] of [[0,0,1,def],[1,10,2,def],[2,5,8,other],[3,20,3,def],[4,30,4,def]])session.append({version:1,identity,sequence,timestamp:{clockDomain:d.clockDomain,timeMs},type:'signal',payload:{schema:'zarc-studio.measurement/1',signalKey:signalKey(d),quality:'valid',value}});
 const record=session.export();
+// LEAD-045: the origin is environment-driven, so a lane that serves its own worktree on another port can
+// point this instrument at it instead of reading a foreign tree as a product defect. Same knobs and same
+// validating throw as tools/browser-smoke.mjs:35-38. The DEFAULT stays the documented loopback origin
+// because .github/workflows/replay-browser.yml serves 8760 and tests/dev-server-compression.test.mjs:216
+// pins that literal; override with ZARC_STUDIO_ORIGIN (full URL) or ZARC_STUDIO_PORT (loopback port), and
+// `node tools/serve.mjs 0` prints the port it actually bound.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin();
+// LEAD-045: an unreachable or foreign server is a harness condition, so answer it with the origin and the
+// remedy before a browser is launched, rather than with a navigation timeout.
+{const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');}
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const url='http://127.0.0.1:8760/';
+ const url=origin+'/';
  await page.goto(url);await page.locator('#nav button[data-page-id=measurement]').click();await page.locator('details').filter({hasText:'Retained event timeline'}).locator('summary').click();
  const upload=async(name,text)=>page.locator('#measurementOpen').setInputFiles({name,mimeType:name.endsWith('.csv')?'text/csv':'application/json',buffer:Buffer.from(text)});
  const choose=async()=>{await page.waitForFunction(()=>document.querySelector('#eventClock').options.length===2);await page.locator('#eventClock').selectOption('simulation');};
@@ -34,5 +49,5 @@ try{
  await page.locator('#eventLast').click();assert.match(await page.locator('#eventSignals').innerText(),/4 m\/s/);
  await upload('bad.json','{');await page.waitForFunction(()=>document.querySelector('#notice').textContent.length>0&&/JSON|invalid|malformed|unexpected/i.test(document.querySelector('#notice').textContent));assert.match(await page.locator('#eventSignals').innerText(),/4 m\/s/);
  assert.deepEqual(errors,[]);
- console.log('Offline replay browser: JSON/CSV, retained loss, seek, clock isolation and invalid import passed');
+ console.log('Offline replay browser: JSON/CSV, retained loss, seek, clock isolation and invalid import passed',{origin,errors:errors.length});
 }finally{await browser.close();}

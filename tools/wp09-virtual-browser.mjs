@@ -1,10 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* Isolated browser component regression on the normal local Studio origin.
- * Requires reviewed Playwright/Chromium and npm start. No physical qualification. */
+/* Isolated browser component regression on the local Studio origin.
+ * Requires reviewed Playwright/Chromium and a static server: the documented loopback origin
+ * http://127.0.0.1:8760 by default (npm start), or ZARC_STUDIO_ORIGIN / ZARC_STUDIO_PORT to reach one
+ * on another port. No physical qualification. */
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const origin='http://127.0.0.1:8760',browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
+// LEAD-045: environment-driven origin, the same knobs and validating throw as tools/browser-smoke.mjs:35-38,
+// so a concurrent run on a different port drives THIS checkout instead of reading a foreign tree. The
+// DEFAULT stays the documented loopback origin because that is the origin `npm start` and every CI browser
+// leg serve; `node tools/serve.mjs 0` prints the port it actually bound.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin();
+// LEAD-045: answer an unreachable or foreign server with the origin and the remedy, before any browser
+// process is launched, instead of with a navigation timeout.
+{const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');}
+const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
 const context=await browser.newContext({viewport:{width:1600,height:1000}}),page=await context.newPage(),errors=[];
 page.on('pageerror',error=>errors.push(String(error.message)));
 try{
@@ -27,5 +42,5 @@ try{
  await page.evaluate(()=>{globalThis.wp09Mount('table');globalThis.wp09View.viewport.scrollTop=globalThis.wp09View.viewport.scrollHeight;});
  await page.waitForFunction(()=>document.querySelector('.wp09-virtual-row:last-child')?.textContent.includes('19999'));
  assert.ok(await page.locator('.wp09-virtual-row').count()<32);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({status:'PASS',scope:'20,000-item isolated virtual component, keyboard and scroll; not full integrated app acceptance',acceptance:'NOT RUN'}));
+ console.log(JSON.stringify({status:'PASS',origin,scope:'20,000-item isolated virtual component, keyboard and scroll; not full integrated app acceptance',acceptance:'NOT RUN'}));
 }finally{await context.close();await browser.close();}

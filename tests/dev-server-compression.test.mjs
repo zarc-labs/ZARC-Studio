@@ -227,13 +227,21 @@ test('the browser leg serves its first load through the negotiating server',()=>
 
 /* LEAD-045. Measured in the wave-6 studio.browser lane and re-read at this tip: a browser instrument
    that binds one port cannot run concurrently with itself, and the collision looks like a product
-   defect (tools/browser-smoke.mjs:28 pins origin=http://127.0.0.1:8760, tools/accessibility-browser.mjs:11
-   pins the same, tools/r3b-demo-browser-verification.mjs:25 falls back to it). This lane owns tests/**
-   and nothing there binds a fixed port today — every server in tests/ reserves via listen(0,'127.0.0.1')
-   and tests/native-shell-harness.mjs even publishes freePort() — but nothing kept it that way, and one
-   fixed bind inside the suite reproduces the same false failure for every lane the campaign runs in
-   parallel. This pins the rule for the paths this lane owns. tools/** is reported CROSS-LANE (no wave-8
-   brief owns it) and is deliberately NOT asserted away here: a gate over it would be red on landing.
+   defect. The original citation (tools/browser-smoke.mjs:28 pinning origin=http://127.0.0.1:8760) is
+   STALE at this tip: that pin moved to tools/browser-smoke.mjs:35-38 and is now environment-driven
+   (ZARC_STUDIO_ORIGIN, or ZARC_STUDIO_PORT for the loopback origin, with a validating throw that names
+   the knob and the documented http://127.0.0.1:8760 default), the same shape tools/accessibility-browser.mjs:15-18
+   and tools/r3b-demo-browser-verification.mjs:34 use, and — as of wave 9 — the same shape
+   tools/replay-browser-smoke.mjs, tools/visualization-qualification.mjs, tools/wp09-asset-worker-browser.mjs,
+   tools/wp09-browser-benchmark.mjs, tools/wp09-virtual-browser.mjs and tools/wp09-windowed-browser.mjs use.
+   The census that keeps all nine honest is
+   tests/graphics-runtime-engine.test.mjs ('the browser instruments take their origin from the environment…').
+   This lane owns tests/** and nothing there binds a fixed port today — every server in tests/ reserves
+   via listen(0,'127.0.0.1') and tests/native-shell-harness.mjs even publishes freePort() — but nothing
+   kept it that way, and one fixed bind inside the suite reproduces the same false failure for every lane
+   the campaign runs in parallel. This pins the rule for the paths this lane owns. tools/** bind calls are
+   reported CROSS-LANE: no gate here forbids a fixed .listen() port under tools/, because tools/serve.mjs
+   and tools/demo-shell-server.mjs take a documented fixed port by design.
    The check is on bind calls only; a package.json start script quoted as fixture data (e.g.
    tests/graphics-runtime-engine.test.mjs:98) is not a bind and must stay legal. */
 const partial=(file)=>file.slice(ROOT.length+1).split("\\").join('/');
