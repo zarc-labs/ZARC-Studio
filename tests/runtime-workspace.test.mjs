@@ -530,3 +530,37 @@ test('actual local HTTP build status separates historical and active saved proje
   assert.equal((await client.workspace('read')).workspace.projects[0].name,'Gamma');
  }finally{if(host)await host.close();else if(store)await store.close();await rm(root,{recursive:true,force:true})}
 });
+
+// LEAD-028, the half that IS provable without a browser. The requirements leg above clicks
+// '#sec-requirements-review-project-requirement-exchange' because PRD-095's page index renders the
+// same label twice — once as an <a>, once as the details>summary it anchors — so a text locator
+// resolves to two elements and dies in strict mode. On a host with no Playwright the leg skips and
+// nothing at all checked the replacement selector, which is how the id could have rotted into a
+// silent zero-element click. This pin recomputes the id from the indexer's own rule over the
+// authored English markup in index.html and requires it to equal, exactly once, every '#sec-…'
+// selector this file's browser legs use.
+test('the section ids the browser legs select are the ones the indexer computes',async()=>{
+ const [app,html,self]=await Promise.all([
+  readFile(new URL('../studio/app.mjs',import.meta.url),'utf8'),
+  readFile(new URL('../index.html',import.meta.url),'utf8'),
+  readFile(new URL('./runtime-workspace.test.mjs',import.meta.url),'utf8')
+ ]);
+ assert.ok(app.includes("id='sec-'+page+'-'+(h.textContent||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)"),
+  'studio/app.mjs no longer derives indexed section ids the way this file selects them; move the selector and this pin together, never by dropping the selector');
+ // The index anchors only what it indexes: headings and details>summary, excluding anything already
+ // inside an index, so a summary can collide only with a sibling, not with its own link.
+ assert.ok(app.includes("querySelectorAll('h2,h3,legend,details>summary')"),'the indexed element set changed; re-derive which ids exist before selecting one');
+ const slug=(text)=>text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48);
+ const section=/<section data-page="requirements"[\s\S]*?<\/section>/.exec(html);
+ assert.ok(section,'index.html carries no requirements page section to index');
+ const ids=[...section[0].matchAll(/<summary[^>]*>([^<]+)<\/summary>/g)].map((m)=>'sec-requirements-'+slug(m[1]));
+ assert.equal(new Set(ids).size,ids.length,'two requirements headings slug to the same section id, so the indexer suffixes one and a selected id would not resolve: '+JSON.stringify(ids));
+ const selected=[...self.matchAll(/['"]#(sec-[a-z0-9-]+)['"]/g)].map((m)=>m[1]);
+ assert.ok(selected.length>=1,'no browser leg selects an indexed section id any more');
+ for(const id of new Set(selected))
+  assert.equal(ids.filter((x)=>x===id).length,1,'the selector #'+id+' is not computed exactly once from the requirements markup; computed ids: '+JSON.stringify(ids));
+ // The duplicated label that made the text locator ambiguous is still in the markup, which is what
+ // keeps this pin load-bearing rather than decorative.
+ const label='Review project requirement exchange';
+ assert.equal((html.match(new RegExp('<summary[^>]*>'+label+'</summary>','g'))||[]).length,1,'the duplicated-label premise of the id-based selector no longer holds');
+});
