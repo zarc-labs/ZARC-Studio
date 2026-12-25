@@ -21,16 +21,24 @@
    "change": "tests/demo-runtime-interop.test.mjs adds ONE call-form omission site, force-open guarded by a ZARC_REQUIRE_* variable, from the merge wave's runtime-interop suite. Totals moved as measured: sites: 58 -> 59; entries: 46 -> 47; files: 28 -> 29; call_form: 22 -> 23; force_open_guarded: 6 -> 7.",
    "unchanged": "The unguarded count stayed 52 and the option-form count stayed 32, so the undisclosed debt this register exists to cap did not grow. One earlier candidate at tests/i18n-usage.test.mjs:126 was a DETECTOR false positive -- an object key literally named skip on a DOM frame record inside a markup walker, not a test omission -- and the field is now named nonText so the lexical rule cannot fire on it. The detector itself was not changed: the option-form pattern still counts a real {skip: ...} test option, and tests/i18n-usage.test.mjs still passes 4/4 with the rename. The capture at 2ba29488 and the 2026-12-23 append are kept verbatim; this is an append, not a rewrite.",
    "admission": "Recorded, not approved. A guarded omission is still an omission: nothing here shows the interop legs ran on a host that does not set the guard."
+  },
+  {
+   "on": "2026-12-25",
+   "derived_at_base_revision": "ef8ad0fe1e98864eeb82a46e82dceaac5629a649",
+   "method": "Re-derived with the module's own exports (discoverSkipSites + buildSkipRegister) over tools/run-tests.mjs discoverTests; no entry was hand-authored.",
+   "change": "tests/next-studio.test.mjs adds ONE call-form omission site, force-open guarded by ZARC_REQUIRE_NEXT_STUDIO_BROWSER. Commit e60ae79c moved the shell-boot-order browser leg here verbatim from tests/studio-boot-order.test.mjs, where the fixw3/studio.ux lane (2557cf0a) had shipped it as an unregistered unguarded t.skip(reason). The moved site shares its (file, form, reason, guard) key with the leg already recorded at tests/next-studio.test.mjs:317, so it folds into that entry instead of creating one: occurrences 1 -> 2; the entries (47) and files (29) counts do not move. Totals moved as measured: sites: 59 -> 60; call_form: 23 -> 24; force_open_guarded: 7 -> 8.",
+   "unchanged": "The unguarded count stayed 52 and the option-form count stayed 32, so the undisclosed debt this register exists to cap did not grow: the move deleted the unguarded predecessor from tests/studio-boot-order.test.mjs, which now carries no omission site, and the recorded ceiling was not raised. No assertion, threshold or bound in tests/test-skip-disclosure.test.mjs was changed. The capture at 2ba29488 and the 2026-12-23 and earlier 2026-12-25 appends are kept verbatim; this is an append, not a rewrite.",
+   "admission": "Recorded, not approved. A guarded omission is still an omission: nothing here shows the moved boot-order browser leg ever ran; hosts that do not set ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 skip it."
   }
  ],
  "totals": {
-  "sites": 59,
+  "sites": 60,
   "entries": 47,
   "files": 29,
-  "call_form": 23,
+  "call_form": 24,
   "option_form": 32,
   "logged_return_form": 4,
-  "force_open_guarded": 7,
+  "force_open_guarded": 8,
   "unguarded": 52
  },
  "skips": [
@@ -179,7 +187,7 @@
    "form": "call",
    "reason": "browserReason",
    "force_open_guard": true,
-   "occurrences": 1
+   "occurrences": 2
   },
   {
    "file": "tests/oaif2-canonical.test.mjs",
