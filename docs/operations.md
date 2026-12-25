@@ -1,7 +1,7 @@
 # Operations
 
 ## Development
-Python 3.10+ and Node 22+; the virtual lab uses the pinned Babylon.js dependency in `package-lock.json`. Install with `npm ci --ignore-scripts` and check `node tools/licence.mjs --check`. Run `python tools/verify.py` and `node --test tests/*.test.mjs`. Generate requirements using `python tools/verify.py --generate`. Serve only on loopback with Python http.server as described in README. Stop server with Ctrl+C. Do not expose private project files via this server.
+Python 3.10+ and Node 22+; the virtual lab uses the pinned Babylon.js dependency in `package-lock.json`. Install with `npm ci --ignore-scripts` and check `node tools/licence.mjs --check`. Run `python tools/verify.py` and `node --test tests/*.test.mjs`. Generate requirements using `python tools/verify.py --generate`. Serve only on loopback with Python http.server as described in README, or with the compression-capable loopback server `node tools/serve.mjs` (`tools/serve.mjs`, no extra dependency) which negotiates gzip/brotli, names the served state in `X-ZARC-Dev-Compression` and refuses path traversal; see [getting started](getting-started.md) for the measured transfer difference. Stop server with Ctrl+C. Do not expose private project files via this server.
 
 ## Reproduce dependency installation offline (Linux candidate)
 

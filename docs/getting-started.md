@@ -23,6 +23,58 @@ npm start
 
 `npm start` serves the repository on loopback only (`python -m http.server 8760 --bind 127.0.0.1`). The Python handler serves every path under the directory it is started in — in this repository that is the whole checkout, including `.git/` and `node_modules/` — so loopback binding is not access control: start it only in a checkout you are willing to read out over the local machine, and never widen `--bind`. Open `http://127.0.0.1:8760/` for the Studio workspace document; that is `index.html`, and it is the only product frontend served. `http://127.0.0.1:8760/lab/` returns HTTP 200 but serves a directory listing titled `Directory listing for /lab/`, not a virtual lab — `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree"). The single admitted dependency is Babylon.js 7.54.3 (Apache-2.0, pinned in `package-lock.json`); the browser loads it from `node_modules/babylonjs/babylon.js` at runtime, so `npm ci --ignore-scripts` is required before `npm start`. Serve only synthetic files; never use the development server for private data or network exposure. See [operations](operations.md) for host and dependency detail.
 
+## The compressing development server
+
+`python -m http.server` has no content negotiation: it answers `Accept-Encoding: gzip`
+with the whole file, so the first load of the workspace transfers the entire module
+graph uncompressed. `tools/serve.mjs` serves the same tree on the same loopback port
+and compresses text responses when (and only when) the client offers an encoding, with
+no new dependency:
+
+```sh
+node tools/serve.mjs                      # http://127.0.0.1:8760/ with gzip/brotli
+node tools/serve.mjs 8899 --quiet         # another loopback port, no per-request log
+node tools/serve.mjs --compression off    # same server, compression disabled
+```
+
+Every response names its state in `X-ZARC-Dev-Compression` (`gzip`, `br` or
+`identity`) and prints it on the console, and `Vary: Accept-Encoding` plus an ETag are
+set so a conditional reload answers `304`. Path traversal is refused by construction:
+the URL is decoded, and any `..` segment, embedded NUL, drive-absolute path or
+percent-encoded sneak gets `400` instead of a file.
+
+Measured on this checkout on 2026-12-25 with the census tool this row added
+(`node tools/first-load-census.mjs --with-server=python,serve`, which starts each
+server on a free port, walks the served reference graph from `index.html` over HTTP,
+and counts the bytes each socket carried before decompression):
+
+| server | client offer | unique GETs | first-load transfer |
+|---|---|---|---|
+| `python -m http.server` (`npm start`) | none | 116 | 10,280,000 B |
+| `python -m http.server` (`npm start`) | `gzip` | 116 | 10,280,000 B — offer ignored |
+| `python -m http.server` (`npm start`) | `gzip, deflate, br` | 116 | 10,280,000 B — offer ignored |
+| `node tools/serve.mjs` | none | 116 | 10,280,000 B |
+| `node tools/serve.mjs` | `gzip` | 116 | 2,486,139 B (75.8 % less) |
+| `node tools/serve.mjs` | `gzip, deflate, br` | 116 | 2,049,156 B (80.1 % less) |
+
+116 unique GETs, every one a 200; nothing in the graph resolves to a missing file.
+`node_modules/babylonjs/babylon.js` is 6,794,120 B of the 10,280,000 B identity total
+(66 % of the transfer) and 1,462,527 B gzipped, so the engine bundle is why the
+uncompressed path costs what it costs; the next three contributors are
+`studio/i18n-catalogs.mjs` (1,107,827 B), `studio/app.mjs` (297,626 B) and
+`index.html` (149,016 B). `tests/dev-server-compression.test.mjs`
+re-runs the negotiation, the byte round-trip, the traversal refusal and this census
+budget; run it with `ZARC_S2006_SERVER=python` to watch the same assertions fail
+against the non-negotiating server.
+
+`npm start` still names the Python command. That is a gate limit, not an oversight:
+`tests/package-entrypoint-declaration.test.mjs` pins `scripts.start` to that exact
+string, and `tools/dependency-change-gate.mjs` lists `package.json` among the sensitive
+surfaces that only an OWNER approval record can change (`docs/dependency-change-gate.md`),
+so switching the default is an owner decision rather than a delegated one. The
+compression-capable server above is the documented way to serve the same tree; the
+plain Python form stays reachable as the default until that decision is recorded.
+
 ## The hardened host, measured
 
 `npm run start:workspace` (`node desktop/main.mjs`) is the path where the
