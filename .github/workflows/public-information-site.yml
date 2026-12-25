@@ -29,6 +29,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # X2-028: the file-set check below cannot see a page that renders only on a desktop or a head
+      # that lost its metadata, so the structural suite runs here, on the path that gates publication.
+      # The suite reads only repository files, so no dependency install is needed for it.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Check published page structure
+        run: node --test tests/distribution-public-site.test.mjs
       - name: Select publication scope
         id: publication-scope
         shell: bash
