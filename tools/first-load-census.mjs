@@ -221,7 +221,7 @@ function summarise(label, census) {
   return `${label}: ${census.requests} unique GETs, ${census.transferBytes} B transferred, encodings {${encodings}}, non-200 ${census.failed.length}`;
 }
 
-export async function compare({server = 'serve', root = REPO_ROOT} = {}) {
+export async function compare({server = 'serve'} = {}) {
   return withServer(server, async origin => {
     const identity = await runCensus({origin});
     const gzip = await runCensus({origin, acceptEncoding: 'gzip'});
