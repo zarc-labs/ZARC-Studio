@@ -159,6 +159,89 @@ test('the shell grid that survives the cascade at a 320px viewport is one column
   'max-width:740px collapse by source order');
 });
 
+// The second WP06 limb, measured 2026-12-25: reflow-320-plus-200-percent-* failed on all eleven
+// views at scrollWidth 567 (567 in the consolidated CI pass at bdbfc2232 was 655, and 341 at the
+// default text scale). The shell grid was NOT the cause that time — the 8e2336cb min-width:741px
+// bounds had already fixed the track count. Three wide-layout rules survived the narrow collapse
+// the same way, by sitting later in the file than the max-width:740px block at equal specificity:
+//   .tab-bar .workspace-tabs{flex:1 1 320px;min-width:240px}  -> 240px strip in a 190px #workbench
+//   #maturityBadge / .mode-label white-space:nowrap           -> 548px / 525px of unbroken text
+// A nowrap flex item's automatic minimum size (min-width:auto) is its min-content width, so a
+// wrapping flex line cannot rescue it; the overflow reached documentElement because every carrier
+// along the way keeps overflow-x:visible. These gates resolve the cascade at 320px the way the
+// browser does and read the winning declarations, so a future wide rule cannot re-survive the
+// collapse without a browser. Same stated limits as above: bytes and selectors only, no rendering.
+const inactiveMediaRanges=width=>{
+ const ranges=[];
+ for(const m of CSS.matchAll(/@media([^{]*)\{/g)){
+  const mins=[...m[1].matchAll(/min-width:\s*(\d+)px/g)].map(x=>+x[1]);
+  const maxs=[...m[1].matchAll(/max-width:\s*(\d+)px/g)].map(x=>+x[1]);
+  if(mins.every(v=>width>=v)&&maxs.every(v=>width<=v))continue; // active, or no width feature
+  let depth=0,index=m.index+m[0].length-1; // the header's own opening brace
+  for(;index<CSS.length;index+=1){
+   if(CSS[index]==='{')depth+=1;
+   else if(CSS[index]==='}'){depth-=1;if(depth===0)break;}
+  }
+  ranges.push([m.index,index]);
+ }
+ return ranges;
+};
+// The declarations a browser applies to `selector` at `width`: every rule whose selector list
+// names it, outside a media block that is false at that width, merged in source order so the
+// last writer per property wins (these share specificity; an exact match would miss `.a,.b{…}`).
+const winnerAt=(selector,width)=>{
+ const wanted=selector.replace(/\s+/g,' '),ranges=inactiveMediaRanges(width),merged={};
+ for(const m of CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+  if(ranges.some(([start,end])=>m.index>=start&&m.index<=end))continue;
+  if(!m[1].split(',').map(s=>s.trim().replace(/\s+/g,' ')).includes(wanted))continue;
+  Object.assign(merged,Object.fromEntries(declarations(m[2])));
+ }
+ return merged;
+};
+
+test('the rules that win the cascade at a 320px viewport let the tab strip shrink',()=>{
+ const tabs=winnerAt('.tab-bar .workspace-tabs',320);
+ assert.ok(Object.keys(tabs).length>=1,'no .tab-bar .workspace-tabs rule applies at 320px at all');
+ assert.equal(tabs['min-width'],'0',
+  'the tab strip keeps min-width:'+tabs['min-width']+' at a 320px viewport; the S2-33 wide-layout '
+  +'basis sits below the max-width:740px collapse and outranks it by source order, so the strip '
+  +'measured 240px inside a 190px #workbench column and overflowed the document');
+});
+
+test('the narrow-cascade chips are not pinned to their unbroken text width',()=>{
+ for(const chip of ['.mode-label','.maturity-badge']){
+  const won=winnerAt(chip,320);
+  assert.ok(Object.keys(won).length>=1,'no '+chip+' rule applies at 320px at all');
+  assert.notEqual(won['white-space'],'nowrap',
+   chip+' still resolves white-space:nowrap at a 320px viewport, which fixes its automatic minimum '
+   +'width to the unbroken text (#maturityBadge measured 548px and .mode-label 525px of 28px text) '
+   +'and leaks past documentElement because the topbar and toolbar keep overflow-x:visible');
+ }
+});
+
+// Forced colours, the other WP06 limb. Under forced-colors/vehicle axe reported one color-contrast
+// violation with 57 nodes, every one of them 1.6:1 — foreground #cccccc, the contrast theme's
+// --muted, on the forced Canvas. They are not 57 separate defects: --muted is consumed by 44
+// `color:var(--muted)` declarations across studio/style.css and studio/nested-docking.css, and the
+// enumerated selector list in the existing block cannot cover them. Extending that list fixes the
+// nodes axe happened to reach, not the defect, so the token itself is handed to the system palette.
+test('forced colours hand the muted text token to the system palette',()=>{
+ const overrides=[];
+ for(const block of atRuleBodies('@media(forced-colors:active)'))
+  for(const rule of block.body.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+   for(const [key,value] of declarations(rule[2]))
+    if(key==='--muted')overrides.push({selector:rule[1].trim().replace(/\s+/g,' '),value});
+ assert.ok(overrides.length>=1,
+  'studio/style.css leaves --muted at its author value under forced colours, so every '
+  +'color:var(--muted) node keeps its own colour (57 of them measured 1.6:1 on 2026-12-25)');
+ for(const hit of overrides)assert.equal(hit.value,'CanvasText',
+  'forced colours sets --muted to '+hit.value+' on '+hit.selector+'; a system colour is required '
+  +'here, not another fixed colour that has to be contrast-checked against a palette nobody set');
+ assert.ok(overrides.some(hit=>hit.selector.startsWith(':root[')),
+  'the override must be attribute-qualified on :root so it ties the :root[data-theme=…] theme '
+  +'blocks at (0,2,0) and wins by source order; found '+JSON.stringify(overrides.map(hit=>hit.selector)));
+});
+
 test('the narrow-shell rules keep a floor on the workbench instead of clipping it',()=>{
  const narrow=shellGrids(1280).concat(shellGrids(1100));
  assert.ok(narrow.length>=1,'no narrow-shell rules to inspect');

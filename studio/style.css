@@ -96,6 +96,16 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
    in the 2026-12-25 axe pass under forced-colors/vehicle. Same treatment this block already gives the
    other muted surfaces — the system text and canvas colours, not a new fixed hex. */
 @media(forced-colors:active){.brand span,.brand small,#projectMeta,.active-project span,.mode-label,.eyebrow,.vehicle-hud .eyebrow,.vehicle-hud #hudSpeed,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}
+/* Forced colors, the remaining muted text: the block above enumerates surfaces, but 57 nodes still
+   measured 1.6:1 (#cccccc on #ffffff) under forced-colors/vehicle on 2026-12-25, because every one of
+   them reaches its colour through the same token — `color:var(--muted)` is declared 44 times across
+   studio/style.css and studio/nested-docking.css (.breadcrumb, .hint, .state, label, footer, small and
+   the page index), and the selector list cannot keep pace with it. Override the token instead of the
+   consumers, so secondary text yields to the system text colour the way forced colours intends.
+   `:root[data-theme]` is deliberate: it matches the qualified theme blocks by attribute presence, ties
+   them at (0,2,0) and wins on source order, and the design-token census accepts an attribute-qualified
+   :root[…] override. No fixed hex is introduced and no threshold moves. */
+@media(forced-colors:active){:root[data-theme]{--muted:CanvasText}}
 
 /* Allow enlarged user text to reflow in both sidebars instead of expanding their grid tracks. */
 .inspector,.explorer{min-inline-size:0;max-inline-size:100%}
@@ -304,6 +314,21 @@ nav button,#componentList button{padding:0.5em 0.6em}
    tools cannot fit beside it, and stop the tools shrinking the strip. No custom property is
    declared here; see the D-20 note above about tests/design-tokens.test.mjs. */
 .tab-bar .workspace-tabs{flex:1 1 320px;min-width:240px}.tab-bar>.tab-actions,.tab-bar>label,.tab-bar>button,.tab-bar>.tab-scroll-group{flex:0 0 auto}.tab-scroll-group{display:flex;align-items:center;gap:var(--ux-space-1)}.tab-scroll{padding:var(--ux-space-1) var(--ux-space-2);min-width:30px;line-height:1}.tab-overflow{max-width:170px;font-size:var(--text-xs)}
+/* 93b09bc4's flex basis belongs to the wide layouts (register row S2::S2-004, whose subject is the
+   45px strip), but it sits 268 lines below the max-width:740px
+   collapse that already gives the strip `flex:1 0 100%`. At equal specificity the later rule wins, so
+   `min-width:240px` survived the narrow collapse and measured 240px of tab strip inside a 190px
+   #workbench column at 320px (measured 2026-12-25: reflow-320-plus-200-percent-*, scrollWidth 567;
+   div.tab-bar and main#workbench each overflow their own box by 50px with overflow-x:visible, which is
+   what raises documentElement.scrollWidth). Same treatment for the two nowrap chips that cannot shrink
+   past their own min-content width: #maturityBadge overflowed by 266px and .mode-label by 239px, and a
+   wrapping flex line cannot rescue a flex item whose automatic minimum size is the unbroken text.
+   Restoring the 100% basis and letting the chips wrap makes the layout actually fit at 320px; nothing
+   is clipped and no scroll container absorbs the overflow. */
+@media(max-width:740px){
+.tab-bar .workspace-tabs{flex:1 0 100%;min-width:0;width:100%}
+.mode-label,.maturity-badge{white-space:normal;overflow-wrap:anywhere}
+}
 /* S2-19 (PRD-092): in-viewport feedback surface for guard() failures. Fixed to the viewport so the
    message cannot fall below the fold of a long document. Existing tokens only (lab/design-tokens.css
    is the master surface); the global [hidden] rule keeps the region out of the box model until the
