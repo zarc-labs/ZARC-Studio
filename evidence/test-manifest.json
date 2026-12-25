@@ -362,8 +362,8 @@
   },
   {
    "file": "tests/browser-fixture-import-binding.test.mjs",
-   "bytes": 6642,
-   "sha256": "ee4b913fe32bce972b7b39683aec038fcdf8fab1886417b20f6fd2b55ef07055",
+   "bytes": 9340,
+   "sha256": "2907c15067f3ed48b24b7c14de80848fd1b5ecb51c33380d93d2cd08516faef3",
    "titles": [
     "${name} rebinds every relative import in its module graph",
     "${name} revokes every blob URL it creates"
@@ -2162,8 +2162,8 @@
   },
   {
    "file": "tests/desktop-static-transfer.test.mjs",
-   "bytes": 17546,
-   "sha256": "9a7488991f16b7eb3bc8664a5b54f4159c4d03f8007780b599410a61d6a5115a",
+   "bytes": 19315,
+   "sha256": "e23f40de7ee134d799380037c926c927cf240390e13fa2cb1f0bc286371a7b49",
    "titles": [
     "encoded static responses decompress to exactly the served file bytes",
     "a client with no Accept-Encoding still receives the identity bytes",
@@ -2965,8 +2965,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 7289,
-   "sha256": "33ab136511af4aa55232b0d603c8a8e4ce25ecc877f4144ff4e431395b7ff141",
+   "bytes": 8267,
+   "sha256": "654c0d3a3e312fa2ddc1e1c4b5e3f906ff2e2aea78cca108726e5c21c9f9e17e",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",

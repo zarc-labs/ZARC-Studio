@@ -742,7 +742,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/hw-target-adapters.test.mjs` imports: core/errors.mjs, lab/hw-board-registry.mjs, lab/hw-target-adapters.mjs
 - `tests/hw-target-recovery.test.mjs` imports: core/errors.mjs, lab/hw-target-recovery.mjs
 - `tests/i18n-browser.test.mjs` imports: desktop/main.mjs, studio/i18n-catalogs.mjs
-- `tests/i18n-lint.test.mjs` imports: none
+- `tests/i18n-lint.test.mjs` imports: studio/i18n-locales.mjs
 - `tests/i18n-split-parity.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n-locales.mjs, studio/i18n.mjs
 - `tests/i18n-usage.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/i18n-visible-coverage.test.mjs` imports: studio/i18n-catalogs.mjs
