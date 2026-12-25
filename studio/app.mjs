@@ -210,6 +210,13 @@ const pages=['vehicle','architecture','hardware','software','simulation','measur
 let assistant=null;
 let page='vehicle',openPages=['vehicle'],secondaryPage=null;let draggedTab=null;
 let graphicsStartup=null,shellReady=false,appClosed=false,pendingAssembly=null,graphicsFailed=false;
+// The render-status display state belongs here, with the rest of the graphics state, and not beside the
+// functions that read it: the module's top-level init chain further down calls refreshLanguage(), which
+// reaches paintRenderState(), before those definitions are ever evaluated. A binding declared after that
+// chain is still in its temporal dead zone when the first page render reads it, which threw
+// "Cannot access 'graphicsUnavailable' before initialization" at page load on 2026-12-25.
+const RENDER_TIER_KEYS={'software-minimum':'qualitySoftware','standard-engineering':'qualityEngineering','ultra-photorealistic':'qualityUltra','offline-cinematic':'qualityCinematic'};
+let rendererStatus=null,graphicsUnavailable=false;
 const nestedDock=createNestedDock({deck:$('pageDeck'),label:pageLabel,translate:t,onChange:()=>{syncNestedDock();renderPages();}});
 function syncNestedDock(){page=nestedDock.active;openPages=nestedDock.tabs();secondaryPage=null;if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);}
 const visiblePage=id=>nestedDock.enabled?nestedDock.visible(id):page===id||secondaryPage===id;
@@ -1951,9 +1958,10 @@ function loadBabylon(){
    two fields are bare integers and three are internal tier identifiers that no label or tooltip in the
    UI defines. #renderState now carries one human sentence built from catalog keys, with the quality
    tier named by the tier label the catalog already ships; the raw record moves into the adjacent,
-   labelled disclosure so the engineering detail stays reachable without being the hero copy. */
-const RENDER_TIER_KEYS={'software-minimum':'qualitySoftware','standard-engineering':'qualityEngineering','ultra-photorealistic':'qualityUltra','offline-cinematic':'qualityCinematic'};
-let rendererStatus=null,graphicsUnavailable=false;
+   labelled disclosure so the engineering detail stays reachable without being the hero copy.
+   Order note (2026-12-25): `RENDER_TIER_KEYS`, `rendererStatus` and `graphicsUnavailable` are declared up
+   with the graphics state near the top of the module, not here, because the init chain runs before this
+   point reaches them. */
 function renderStatusLine(s=rendererStatus){
  if(!s)return null;
  const fps=Number.isFinite(s.fps)?i18n.number(Math.round(s.fps)):i18n.number(0);
