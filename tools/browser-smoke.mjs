@@ -27,16 +27,48 @@ try{createRequire(import.meta.url).resolve('playwright');}catch{
 const {chromium}=await import('playwright');
 const origin='http://127.0.0.1:8760',sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/studio-');
-const report={schema:'zarc-studio.browser-smoke/2',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},status:'incomplete',startedAt:new Date().toISOString()};
+const report={schema:'zarc-studio.browser-smoke/2',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},compression:{sources:{},stateCounts:{},identityBytes:0,transferBytes:0,server:null,advertisesCompression:false},transfer:null,status:'incomplete',startedAt:new Date().toISOString()};
 let browser;const check=(id)=>report.checks.push({id,status:'passed'});const dialogs=createDialogPlan();report.dialogDecisions=dialogs.records;report.dialogFailures=dialogs.failures;
 try{
- for(const path of sources){const disk=readFileSync(path),response=await fetch(origin+'/'+path);assert.equal(response.status,200,path);const actual=Buffer.from(await response.arrayBuffer());assert.deepEqual(actual,disk,path);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
- check('served-source-byte-match');browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined,args:['--disable-dev-shm-usage']});
+ // S2-006: the byte-match loop is also the compression probe. node's fetch offers
+ // `Accept-Encoding: gzip, deflate, br` itself and decodes the answer transparently,
+ // so the existing deepEqual against disk bytes stays valid for a compressing server
+ // AND an identity server. What the loop now also records is the negotiated state and
+ // the length the server actually reported for the wire, per source.
+ const offeredEncoding='gzip, deflate, br';
+ let devServerMarker=null;
+ for(const path of sources){const disk=readFileSync(path),response=await fetch(origin+'/'+path,{headers:{'Accept-Encoding':offeredEncoding}});assert.equal(response.status,200,path);const actual=Buffer.from(await response.arrayBuffer());assert.deepEqual(actual,disk,path);report.sources[path]=createHash('sha256').update(disk).digest('hex');
+  const contentEncoding=response.headers.get('content-encoding')??'identity';
+  const reportedLength=Number(response.headers.get('content-length')??'0');
+  if(!devServerMarker)devServerMarker=response.headers.get('x-zarc-dev-server');
+  report.compression.sources[path]={path,diskBytes:disk.length,contentEncoding,reportedTransferBytes:Number.isFinite(reportedLength)?reportedLength:0,devCompression:response.headers.get('x-zarc-dev-compression')??'unadvertised'};
+ }
+ // A server that advertises itself as the compressing dev server must actually compress
+ // every text source it is asked for; a plain server is recorded, not failed, because CI
+ // starts `python -m http.server` today and no assertion here may be weakened.
+ if(devServerMarker){
+  const uncompressed=Object.values(report.compression.sources).filter(entry=>entry.contentEncoding==='identity');
+  assert.deepEqual(uncompressed.map(entry=>entry.path),[],'the serving dev server '+devServerMarker+' was offered '+offeredEncoding+' but returned identity for: '+uncompressed.map(entry=>entry.path).join(' '));
+  report.compression.server=devServerMarker;
+ }
+ for(const entry of Object.values(report.compression.sources)){report.compression.stateCounts[entry.contentEncoding]=(report.compression.stateCounts[entry.contentEncoding]??0)+1;report.compression.identityBytes+=entry.diskBytes;report.compression.transferBytes+=entry.contentEncoding==='identity'?entry.diskBytes:(entry.reportedTransferBytes||entry.diskBytes);}
+ report.compression.offered=offeredEncoding;
+ report.compression.advertisesCompression=Boolean(devServerMarker);
+ check('served-source-byte-match');check('compression-state-recorded');browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined,args:['--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'}),page=await context.newPage(),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',dialogs.handle);const confirmClick=async (id,contains,decision)=>{dialogs.expect({type:'confirm',contains,decision});await page.locator('#'+id).click();dialogs.verify();};await page.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin||url.protocol==='blob:'||url.protocol==='data:')return route.continue();external.push(url.origin);return route.abort();});
  await page.addInitScript(()=>{globalThis.__studioLongTasks=[];try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(globalThis.__studioLongTasks.length<10000)globalThis.__studioLongTasks.push(e.duration);}).observe({type:'longtask',buffered:true});}catch{}});const go=async id=>{const nav=page.locator('#nav button[data-page-id='+id+']');await nav.click();assert.equal(await nav.getAttribute('aria-current'),'page',id);assert.equal(await page.locator('#pageDeck > section[data-page='+id+']').isVisible(),true,id);};await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Reference EV'&&document.querySelectorAll('#nav button').length>0);const discovered=await page.evaluate(()=>({navigation:[...document.querySelectorAll('#nav button')].map(e=>e.dataset.pageId),panels:[...document.querySelectorAll('#pageDeck > section[data-page]')].map(e=>e.dataset.page)}));const workspaceIds=reconcileWorkspaces(discovered.navigation,discovered.panels);report.workspaceIds=workspaceIds;check('workspace-inventory-reconciled');
  await page.waitForFunction(()=>document.querySelector('#renderState').textContent!=='Initializing renderer',{},{timeout:60000});
- report.renderer=await page.locator('#renderState').textContent();report.performance=await page.evaluate(()=>({interactiveReadyMs:performance.getEntriesByName('studio-interactive-ready').at(-1)?.startTime??null,rendererReadyMs:performance.getEntriesByName('studio-renderer-ready').at(-1)?.startTime??null,hardwareConcurrency:navigator.hardwareConcurrency??null,deviceMemoryGiB:navigator.deviceMemory??null,userAgent:navigator.userAgent,scope:'Browser navigation-relative marks; not reference hardware qualification'}));await page.screenshot({path:join(output,'vehicle.png'),fullPage:true});check('vehicle-entry');
+ report.renderer=await page.locator('#renderState').textContent();report.performance=await page.evaluate(()=>({interactiveReadyMs:performance.getEntriesByName('studio-interactive-ready').at(-1)?.startTime??null,rendererReadyMs:performance.getEntriesByName('studio-renderer-ready').at(-1)?.startTime??null,hardwareConcurrency:navigator.hardwareConcurrency??null,deviceMemoryGiB:navigator.deviceMemory??null,userAgent:navigator.userAgent,scope:'Browser navigation-relative marks; not reference hardware qualification'}));
+ // S2-006: the first-load transfer census, measured by the browser itself. Resource
+ // Timing carries transferSize (encoded body plus response headers) and
+ // decodedBodySize, so the compression state of the real load is recorded rather than
+ // inferred. This covers the eager graph of this navigation; modules a workspace
+ // imports later arrive on demand and are counted in their own navigation.
+ report.transfer=await page.evaluate(()=>{const nav=performance.getEntriesByType('navigation').at(-1)??null,resources=performance.getEntriesByType('resource');const sum=key=>resources.reduce((total,entry)=>total+(entry[key]??0),0);return {requests:resources.length+(nav?1:0),transferSize:(nav?.transferSize??0)+sum('transferSize'),encodedBodySize:(nav?.encodedBodySize??0)+sum('encodedBodySize'),decodedBodySize:(nav?.decodedBodySize??0)+sum('decodedBodySize'),compressedResponses:resources.filter(entry=>entry.encodedBodySize>0&&entry.decodedBodySize>entry.encodedBodySize).length,engines:[...resources].filter(entry=>/babylon|\.mjs$|\.css$/.test(entry.name)).length,scope:'Resource Timing for this navigation; header bytes included in transferSize, lazy workspace imports arrive on demand afterwards'};});
+ report.compression.firstLoad=report.transfer;
+ report.compression.state=(report.transfer.encodedBodySize>0&&report.transfer.decodedBodySize>report.transfer.encodedBodySize)?'compressed':'identity-or-unknown';
+ check('first-load-transfer-recorded');await page.screenshot({path:join(output,'vehicle.png'),fullPage:true});check('vehicle-entry');
  // STUDIO-REV-000008: a skipped dependency install is no longer a tolerable fallback state. The app
  // names the remedy in the render state, so the smoke refuses it instead of reporting "fallback only".
  if(String(report.renderer).startsWith('3D unavailable · '))throw Error('the admitted 3D engine is not installed in this checkout; run npm ci --ignore-scripts before the browser checks');
