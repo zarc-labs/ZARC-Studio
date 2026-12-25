@@ -1983,7 +1983,7 @@ graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();a
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.
 const graphicsEnginePath='../node_modules/babylonjs/babylon.js',graphicsInstallCommand='npm ci --ignore-scripts';
 function graphicsEngineMessage(path){return 'The admitted 3D engine is not installed, so the digital twin cannot render. '+path+' could not be fetched, and a clean checkout does not carry it: it comes from the single declared dependency. Run `'+graphicsInstallCommand+'` in the repository root (README, "Run the new ZARC Studio") and reload. This is a missing dependency, not a degraded graphics mode. The explorer, inspector and every other engineering workspace remain available.';}
-function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;rendererStatus=null;graphicsUnavailable=true;$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;}
+function graphicsDegraded(error){const fallback=$('renderFallback');if(!fallback.dataset.authored)fallback.dataset.authored=fallback.textContent;fallback.textContent=error.engineMissing?graphicsEngineMessage(graphicsEnginePath):fallback.dataset.authored;fallback.hidden=false;rendererStatus=null;graphicsUnavailable=true;$('renderState').textContent=t('renderUnavailable');paintRenderHooks('unavailable','',error.engineMissing?'true':'false');$('renderDetails').hidden=true;}
 function loadBabylon(){
  if(globalThis.BABYLON)return Promise.resolve();
  return new Promise((resolve,reject)=>{
@@ -2014,9 +2014,21 @@ function renderTelemetryLine(s=rendererStatus){
  if(!s)return '';
  return [s.backend,s.qualityTier,s.configuration,s.requestedAvailable?null:'fallback',s.asset??('authored reference geometry · '+(s.detail??'initializing'))].filter(Boolean).join(' · ');
 }
+/* LEAD-040 (found at fd5344df, follow-up to PRD-258/S2-39): PRD-258 moved #renderState from the raw
+   telemetry record to one catalog sentence, and tools/browser-smoke.mjs was never re-measured against
+   it. That instrument read the renderer BACKEND out of a localised human sentence, which no locale can
+   satisfy, and it waited on a string the app stopped writing. The renderer lifecycle is therefore
+   mirrored onto non-localised data-* hooks on the element the app already owns:
+     data-render-state   'initializing' (non-terminal) | 'idle' | 'running' | 'unavailable'
+     data-engine         the backend token exactly as the renderer reports it (e.g. 'WebGL2'), '' until known
+     data-engine-missing 'true' only when the refusal is the uninstalled STUDIO-REV-000008 dependency
+   These are machine state, not copy: nothing is composed into the visible sentence (tests/next-studio
+   .test.mjs still forbids s.backend/s.configuration inside renderStatusLine) and index.html is
+   untouched, so the hooks are written at runtime by the app that owns the element. */
+function paintRenderHooks(state,engine,engineMissing){const el=$('renderState');el.dataset.renderState=state;el.dataset.engine=engine??'';if(engineMissing===undefined)delete el.dataset.engineMissing;else el.dataset.engineMissing=engineMissing;}
 function paintRenderState(){
  if(graphicsUnavailable){$('renderState').textContent=t('renderUnavailable');$('renderDetails').hidden=true;return;}
- const line=renderStatusLine();if(line===null)return;$('renderState').textContent=line;$('renderTelemetry').textContent=renderTelemetryLine();$('renderDetails').hidden=false;}
+ const line=renderStatusLine();if(line===null)return;$('renderState').textContent=line;$('renderTelemetry').textContent=renderTelemetryLine();paintRenderHooks(rendererStatus.idle?'idle':'running',String(rendererStatus.backend??''));$('renderDetails').hidden=false;}
 function reportRenderStatus(s){
  if(!s)return;
  rendererStatus=s;
@@ -2024,7 +2036,7 @@ function reportRenderStatus(s){
 }
 function ensureGraphics(){
  if(appClosed||renderer||graphicsStartup||!visiblePage('vehicle')||$('vehicleViewport').hidden)return;
- graphicsUnavailable=false;rendererStatus=null;$('renderState').textContent=t('renderInitializing');$('renderDetails').hidden=true;performance.mark('studio-renderer-load-start');
+ graphicsUnavailable=false;rendererStatus=null;$('renderState').textContent=t('renderInitializing');paintRenderHooks('initializing','');$('renderDetails').hidden=true;performance.mark('studio-renderer-load-start');
  // Schedule after shell readiness; loading is local, never a remote CDN request.
  graphicsStartup=guard(async()=>{
   try{

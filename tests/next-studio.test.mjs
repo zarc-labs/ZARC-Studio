@@ -207,6 +207,15 @@ test('the renderer status line is human copy with a labelled telemetry disclosur
  }
  const paint = /function paintRenderState\(\)\{[\s\S]*?\n\}/.exec(app)?.[0] ?? '';
  assert.match(paint, /\$\('renderTelemetry'\)\.textContent=/, 'the raw record stays reachable in the disclosure');
+ // LEAD-040 (found at fd5344df): PRD-258 left the renderer backend readable only off a localised
+ // sentence, which broke tools/browser-smoke.mjs's engine assertion and both STUDIO-REV-000008 refusal
+ // branches. The lifecycle is therefore mirrored on non-localised data-* hooks written from the record.
+ assert.match(app, /function paintRenderHooks\(state,engine,engineMissing\)\{const el=\$\('renderState'\);el\.dataset\.renderState=state;el\.dataset\.engine=engine\?\?'';/,
+  'the hook writer must set data-render-state and data-engine on the element the app already owns');
+ assert.match(paint, /paintRenderHooks\(rendererStatus\.idle\?'idle':'running',String\(rendererStatus\.backend\?\?''\)\)/,
+  'the initialised hook must take the backend from the renderer record, never from a localised sentence');
+ assert.match(app, /paintRenderHooks\('initializing',''\)/,
+  'the non-terminal start of the lifecycle must be machine-visible so an instrument can wait it out');
  assert.match(app, /await makeRenderer\([\s\S]{0,60}?s=>\{reportRenderStatus\(s\)/, 'the renderer callback uses the helper');
  // #renderState carries data-i18n so the un-scripted first paint is localized, which means bindLocale
  // rewrites it on every locale switch. The live sentence must be re-painted afterwards, or switching
@@ -220,12 +229,24 @@ test('the renderer status line is human copy with a labelled telemetry disclosur
  assert.match(degraded, /t\('renderUnavailable'\)/, 'the degraded status line is catalog-bound');
  assert.doesNotMatch(degraded, /textContent='3D unavailable|'3D unavailable · '/,
   'the degraded status line must not be a hardcoded English literal');
+ assert.match(degraded, /paintRenderHooks\('unavailable','',error\.engineMissing\?'true':'false'\)/,
+  'LEAD-040: both degradation paths must be machine-visible, and only the dependency refusal sets engine-missing');
  const {catalogs} = await import('../studio/i18n-catalogs.mjs');
  for (const locale of Object.keys(catalogs)) {
   const value = catalogs[locale].renderStatusRunning;
   assert.ok(typeof value === 'string' && /\{fps\}/.test(value), locale + ': the running pattern must keep the {fps} placeholder');
   // English is the source of the pattern, so only the twelve derived locales can be caught copying it.
   if(locale!=='en')assert.notEqual(value, catalogs.en.renderStatusRunning, locale + ': the status sentence must actually be translated');
+ }
+ // LEAD-040 non-vacuity: no shipped locale's renderer sentence carries an engine token, which is the
+ // measured reason the browser instrument must read data-engine instead of #renderState.textContent.
+ for (const locale of Object.keys(catalogs)) {
+  for (const key of ['renderInitializing','renderStatusIdle','renderStatusRunning','renderUnavailable']) {
+   const value = catalogs[locale][key];
+   assert.ok(typeof value === 'string' && value.trim(), locale + '.' + key + ': the renderer status key must exist');
+   assert.doesNotMatch(value, /WebGL|WebGPU/,
+    locale + '.' + key + ': the backend token must not leak into the status copy (the instrument reads the hook)');
+  }
  }
  assert.notEqual(catalogs.en.renderStatusIdle, 'Idle · no GPU frames', 'the telemetry string is not the user-facing copy');
 });

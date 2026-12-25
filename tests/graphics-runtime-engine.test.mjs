@@ -264,6 +264,15 @@ const baseHref='http://127.0.0.1:8760/studio/app.mjs';
  assertions below instead of passing on a fabricated string. */
 const harnessI18n=createI18n({storage:null,preferredLanguages:['en']});
 const harnessT=(key,params)=>harnessI18n.t(key,params);
+/* LEAD-040: the hooks on the success path are painted from paintRenderState, which also reads `i18n`
+   (for the {fps} pattern) and RENDER_TIER_KEYS. Both are module bindings outside the extracted slice,
+   so they are injected instead of being left to resolve as stray globals: `i18n` is the same
+   createI18n the harness binds `t` from, and the tier map is read back out of studio/app.mjs itself —
+   a renamed or unparseable tier literal fails the count assertion in the lifecycle test below rather
+   than silently widening the harness. rendererStatus/graphicsUnavailable are injected as writable
+   bindings too, so each call gets its own graphics state and cannot inherit another test's leftovers. */
+const renderTierKeysLiteral=/const RENDER_TIER_KEYS=(\{[^}]*\})/.exec(appSource)?.[1]??'';
+const renderTierKeys=Object.fromEntries([...renderTierKeysLiteral.matchAll(/'([^']+)':'([^']+)'/g)].map(m=>[m[1],m[2]]));
 function graphicsModule({BABYLON=undefined}={}){
  const start=appSource.indexOf('const graphicsEnginePath='),end=appSource.indexOf('function ensureGraphics(){');
  assert.ok(start>=0&&end>start,'the graphics loader block must exist in studio/app.mjs');
@@ -275,9 +284,9 @@ function graphicsModule({BABYLON=undefined}={}){
  const scripts=[],timers=[];
  const document={createElement:()=>{const script={src:'',async:false,onload:null,onerror:null,remove(){script.removed=true}};return script},
   head:{append(script){scripts.push(script)}}};
- const api=new Function('document','$','setTimeout','clearTimeout','__baseHref','globalThis','t',
-  block.replace('import.meta.url','__baseHref')+'\nreturn {graphicsEnginePath,graphicsInstallCommand,graphicsEngineMessage,graphicsDegraded,loadBabylon};')(
-  document,$,(fn,ms)=>{timers.push({fn,ms});return timers.length},()=>{},baseHref,{BABYLON},harnessT);
+ const api=new Function('document','$','setTimeout','clearTimeout','__baseHref','globalThis','t','i18n','RENDER_TIER_KEYS','rendererStatus','graphicsUnavailable',
+  block.replace('import.meta.url','__baseHref')+'\nreturn {graphicsEnginePath,graphicsInstallCommand,graphicsEngineMessage,graphicsDegraded,loadBabylon,renderStatusLine,renderTelemetryLine,paintRenderHooks,paintRenderState,reportRenderStatus};')(
+  document,$,(fn,ms)=>{timers.push({fn,ms});return timers.length},()=>{},baseHref,{BABYLON},harnessT,harnessI18n,renderTierKeys,undefined,false);
  return {api,$,nodes,scripts,timers};
 }
 
@@ -390,12 +399,61 @@ test('the real ensureGraphics catch routes through the degradation helper',()=>{
 test('the documented smoke run refuses a skipped install instead of accepting the fallback',()=>{
  // tools/browser-smoke.mjs is what `npm run smoke` executes after the start path in the README.
  const smoke=realRead('tools/browser-smoke.mjs');
- assert.match(smoke,/startsWith\('3D unavailable · '\)/,'the smoke must recognise the explicit not-installed state');
- assert.match(smoke,/throw Error\('the admitted 3D engine is not installed[^']*'/,'and refuse it rather than recording a tolerable fallback');
+ // LEAD-040: these branches were keyed off the localised sentences '3D unavailable · ' and
+ // '3D unavailable', which PRD-258 stopped the app from writing, so the STUDIO-REV-000008 refusal could
+ // never fire and this pin proved the text of a dead branch. Both are keyed off the machine hooks now.
+ assert.match(smoke,/report\.engineMissing\)throw Error\('the admitted 3D engine is not installed[^']*'/,
+  'the smoke must recognise the explicit not-installed state and refuse it, not record a tolerable fallback');
  assert.match(smoke,/npm ci --ignore-scripts/,'the refusal must name the remedy');
  // The pre-existing genuine-fallback tolerance must not have been removed.
- assert.match(smoke,/if\(report\.renderer==='3D unavailable'\)\{assert\.equal\(await page\.locator\('#renderFallback'\)\.isVisible\(\),true\);report\.graphics='fallback only';\}/);
+ assert.match(smoke,/if\(report\.rendererState==='unavailable'\)\{assert\.equal\(await page\.locator\('#renderFallback'\)\.isVisible\(\),true\);report\.graphics='fallback only';\}/);
+ // The load-bearing engine assertion: the same regex, still unconditional in the initialised branch,
+ // and now fed by the non-localised hook. Losing any of the three would be weakening the instrument.
  assert.match(smoke,/assert\.match\(report\.renderer,\/WebGL\|WebGPU\/\)/);
+ assert.match(smoke,/report\.renderer=await page\.locator\('#renderState'\)\.getAttribute\('data-engine'\)/,
+  'the backend must be read from the machine hook, never from a localised status sentence');
+ // Neither branch may key renderer state off user-facing copy again (prose about the retired literals in
+ // the instrument's comments is allowed; a comparison against them is not).
+ assert.doesNotMatch(smoke,/startsWith\('3D unavailable|report\.renderer===|report\.rendererStatusLine===|includes\('3D unavailable/,
+  'no branch may match a localised render sentence');
+ // And the wait must gate on a terminal state, not on the absence of a string the app no longer writes.
+ assert.match(smoke,/waitForFunction\(\(\)=>\['idle','running','unavailable'\]\.includes\(document\.querySelector\('#renderState'\)\.dataset\.renderState\)/,
+  'the smoke must wait for a terminal renderer state');
+ assert.doesNotMatch(smoke,/Initializing renderer/,'the retired initializing literal must not gate the wait');
+});
+
+test('the renderer lifecycle is mirrored on non-localised machine hooks',()=>{
+ assert.equal(Object.keys(renderTierKeys).length,4,'the injected tier map must still cover the four advertised tiers');
+ // Degraded with the engine installed: terminal, no backend claimed, and NOT the dependency refusal.
+ const {api,nodes}=graphicsModule();
+ api.graphicsDegraded(new Error('Local graphics library unavailable'));
+ const degraded=nodes.get('renderState');
+ assert.equal(degraded.dataset.renderState,'unavailable','degradation is a terminal state an instrument may wait on');
+ assert.equal(degraded.dataset.engine,'','a degraded renderer must not claim a backend it does not have');
+ assert.equal(degraded.dataset.engineMissing,'false','a WebGL failure must not be mislabelled as the dependency refusal');
+ // STUDIO-REV-000008: the uninstalled engine stays distinguishable without reading any user-facing copy.
+ const {api:refusal,nodes:refusalNodes}=graphicsModule();
+ refusal.graphicsDegraded({engineMissing:true});
+ assert.equal(refusalNodes.get('renderState').dataset.renderState,'unavailable');
+ assert.equal(refusalNodes.get('renderState').dataset.engineMissing,'true','the skipped-install refusal must be machine-visible');
+ // The hooks carry no localised text in any locale, which is exactly why the instrument reads them.
+ assert.doesNotMatch(String(degraded.dataset.renderState),/预览|Vorschau|プレビュー/,'the hook is state, not copy');
+});
+
+test('a live renderer paints the backend token on the hook while the sentence stays catalog copy',()=>{
+ const {api,nodes}=graphicsModule();
+ api.reportRenderStatus({backend:'WebGL2',idle:true,fps:0,qualityTier:'software-minimum',configuration:'2',requestedAvailable:true,detail:'low'});
+ const state=nodes.get('renderState');
+ assert.equal(state.dataset.renderState,'idle','an initialised-but-idle renderer is terminal for the instrument');
+ assert.equal(state.dataset.engine,'WebGL2','the browser instruments read the backend off this hook');
+ assert.equal(Object.hasOwn(state.dataset,'engineMissing'),false,'a live renderer must not carry the refusal flag');
+ assert.doesNotMatch(state.textContent,/WebGL|WebGPU/,'the visible sentence stays human copy, never the raw record');
+ api.reportRenderStatus({backend:'WebGL2',idle:false,fps:60,qualityTier:'standard-engineering',configuration:'balanced',requestedAvailable:true,detail:'high'});
+ assert.equal(state.dataset.renderState,'running','drawing frames is a distinct terminal state from idle');
+ assert.equal(state.dataset.engine,'WebGL2');
+ // A status that reports no backend must not invent one: the instrument assertion then fails loudly.
+ api.reportRenderStatus({idle:false,fps:30,qualityTier:'standard-engineering',configuration:'balanced',requestedAvailable:true});
+ assert.equal(nodes.get('renderState').dataset.engine,'','an absent backend token stays absent rather than being guessed');
 });
 
 test('the fallback element the degradation helper writes to exists in the served document',()=>{
