@@ -154,7 +154,7 @@ let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=n
 // cell in it is a primitive; a column holding Node values (buttons, checkboxes) has no defined order.
 const columnSortable=(rows,index)=>rows.every(row=>!(row?.[index] instanceof Node)&&(row?.[index]===null||row?.[index]===undefined||typeof row[index]!=='object'));
 // PRD-090 slice 1: sortCellValue/sortRows were moved to studio/analysis.mjs and put back. Tests
-// next-studio.test.mjs:264-267 pin this comparator's text, including its inline i18n.locale read,
+// next-studio.test.mjs:285-288 pin this comparator's text, including its inline i18n.locale read,
 // inside studio/app.mjs, so relocating it would require rewriting an existing assertion. Left here.
 const sortCellValue=value=>{
  if(value===null||value===undefined)return{key:'',text:''};

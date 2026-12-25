@@ -682,3 +682,23 @@ test('shell boot order: the module evaluates, the interactive-ready mark lands a
   assert.ok(shell.renderState,'the render-status line must be painted by the boot path');
  }finally{if(browser)await browser.close();await host.close();}
 });
+
+/* LEAD-063: the comment beside sortCellValue in studio/app.mjs is the only record of WHY that
+   comparator may not move out of app.mjs, and it justifies itself with a citation into THIS file by
+   line number. Line numbers rot: at ac11ad22c it cited next-studio.test.mjs:264-267, which are the
+   table-caption pins, while the comparator tie and its inline i18n.locale read sit at 285-288.
+   Correcting the number alone leaves the same trap for the next edit, so the coupling is pinned by
+   content here: a future move of these assertions has to move the citation with it or fail a test. */
+test('the app.mjs citation beside the sort comparator points at the comparator pins',()=>{
+ const app=read('studio/app.mjs'),lines=read('tests/next-studio.test.mjs').split('\n');
+ const hit=/next-studio\.test\.mjs:(\d+)-(\d+) pin this comparator/.exec(app);
+ assert.ok(hit,'studio/app.mjs no longer cites a line range beside the comparator it pins; keep the comment pointing at a real range or say what replaced it');
+ const [start,end]=[Number(hit[1]),Number(hit[2])];
+ assert.ok(start>=1&&end>=start,'the citation is not an ordered range: '+hit[1]+'-'+hit[2]);
+ assert.ok(end<=lines.length,'the citation runs past the end of this file: '+end+' > '+lines.length);
+ const cited=lines.slice(start-1,end).join('\n');
+ assert.match(cited,/byText/, 'studio/app.mjs cites '+start+'-'+end+', which does not hold the comparator: '+JSON.stringify(cited.slice(0,120)));
+ assert.match(cited,/localeCompare/, 'studio/app.mjs cites '+start+'-'+end+', which does not hold the inline i18n.locale read the comment names');
+ assert.match(cited,/the comparator breaks ties/, 'studio/app.mjs cites '+start+'-'+end+', not the comparator tie assertion');
+ assert.match(cited,/text ordering is locale-aware/, 'studio/app.mjs cites '+start+'-'+end+', not the locale-aware ordering assertion');
+});
