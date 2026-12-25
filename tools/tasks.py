@@ -45,19 +45,25 @@ IMPLEMENTED (code written, nothing executed) does not unblock its dependants.
 Three populations are counted apart and every published figure names which one it
 used (`status_evidence` in summarise, printed by the default run, published by
 `--generate`): a recorded status, a recorded full 40-hex revision, and an
-`evidence` entry that resolves to a file on disk. `VERIFIED`,
+`evidence` entry that resolves to a file on disk. `TESTED`, `VERIFIED`,
 `INDEPENDENT_REVIEW_REQUIRED` and `ACCEPTED` are refused unless they carry the
 revision and the resolvable entry, so the strongest claims can never be bare.
-`TESTED` is checked for shape but not for a revision, because the imported
-register records most TESTED rows without one; that deficit is published as the
-inversion it is, and closing it needs the real revisions supplied by the owners of
-those runs — this tool will not invent them, and it will not re-label the rows.
+`TESTED` is the strongest status an agent may record on its own — `ACCEPTED` needs
+a named owner — so it is bound to the same proof (PRD-087). The register imported
+from the supplied directive records 68 of its 82 TESTED rows without a revision;
+the default run refuses those rows by name rather than demoting them, and
+`docs/studio-progress.md` publishes the refused list. Closing the gap needs the
+real revisions supplied by the owners of those runs — this tool will not invent
+them, and it will not re-label the rows.
 
 Usage:
   python tools/tasks.py --import      re-import the directive, keep statuses
   python tools/tasks.py --generate    rewrite the TODO and progress dashboard
   python tools/tasks.py --self-test   prove the validator rejects defects
   python tools/tasks.py --report-evidence-gaps
+  python tools/tasks.py --report-proven-gaps  list revision-bound rows with no
+      full revision or no resolvable evidence entry (report only; the default
+      validate run is what refuses them)
                                   enumerate expected_evidence paths that are
                                   planned but absent from disk
   python tools/tasks.py               validate everything, publications included
@@ -88,13 +94,18 @@ IDLE = ('NOT_STARTED', 'BLOCKED', 'NOT_APPLICABLE')
 DONE = ('IMPLEMENTED', 'TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
 # A foundation is only a foundation once something has been executed against it.
 VERIFIED = ('TESTED', 'VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
-# The three strongest recorded statuses are never allowed to be a bare claim: each
-# must name a full commit revision and point at an evidence entry that resolves to
-# a file on disk. TESTED is excluded only because the register imported from the
-# supplied directive records 68 of 82 TESTED rows without a revision, and refusing
-# them here would demand revisions no agent holds. The deficit is measured and
-# published instead of hidden — see `status_evidence` in summarise().
+# The strongest recorded statuses are never allowed to be a bare claim: each must
+# name a full commit revision and point at an evidence entry that resolves to a
+# file on disk. `TESTED` is bound here too (PRD-087): it is the strongest status an
+# agent may record without an owner signature, so a TESTED row that names no
+# revision and no artefact cannot be read as a production-readiness signal by any
+# downstream consumer. The deficit in the imported register — 68 of 82 TESTED rows
+# carry no revision — is refused by name and published as a list rather than hidden
+# or re-labelled: see `proven_refusals` in summarise() and check_proven_status().
 REVISION_BOUND = ('VERIFIED', 'INDEPENDENT_REVIEW_REQUIRED', 'ACCEPTED')
+# `REVISION_BOUND` keeps its own meaning (the three owner-side statuses, which the
+# self-test proves one control row at a time) and `TESTED` joins it for enforcement.
+PROVEN_STATUSES = ('TESTED',) + REVISION_BOUND
 DEFAULT_PRIORITY = 'P0'
 PLANNING = ('features', 'acceptance', 'expected_evidence', 'disposition')
 DIMENSIONS = ('requirements', 'features')
@@ -439,6 +450,55 @@ def check_fields(tasks, by_id, requirements, features):
     check_cycles(by_id)
 
 
+def evidence_resolves(task):
+    """True when one `evidence` entry is a repository path that exists on disk.
+
+    The field also holds prose, so an entry only counts when it is a path and the
+    file is present in this checkout — the same test `check_fields` applies to the
+    owner-side statuses.
+    """
+    return any(isinstance(entry, str) and '/' in entry and (ROOT / entry).is_file()
+               for entry in task.get('evidence') or [])
+
+
+def proven_refusals(tasks):
+    """Every PROVEN_STATUSES row that carries no full revision or no resolvable artefact.
+
+    Collected instead of raised one row at a time so the register's owners get the
+    whole list: the row is refused, not demoted, and it stays visible until the
+    person who ran the test records what they ran.
+    """
+    refused = []
+    for task in tasks:
+        status = task.get('status')
+        if status not in PROVEN_STATUSES:
+            continue
+        gaps = []
+        if not FULL_COMMIT.match(str(task.get('commit') or '')):
+            gaps.append('no full 40-hex revision')
+        if not evidence_resolves(task):
+            gaps.append('no evidence entry that resolves to a file')
+        if gaps:
+            refused.append({'id': task['id'], 'status': status, 'gaps': gaps})
+    return refused
+
+
+def check_proven_status(tasks):
+    """PRD-087: a recorded TESTED-or-stronger status must be reproducible or it is refused."""
+    refused = proven_refusals(tasks)
+    if not refused:
+        return refused
+    named = ', '.join(f"{item['id']}[{item['status']}] ({'; '.join(item['gaps'])})"
+                      for item in refused[:12])
+    more = f' and {len(refused) - 12} more' if len(refused) > 12 else ''
+    fail(f"{len(refused)} task rows claim a revision-bound status without the proof that "
+         f"status now requires (a full 40-hex `commit` plus an `evidence` entry that resolves "
+         f"to a file): {named}{more}. They are refused, not demoted; the full list is published "
+         f"by --generate in {PROGRESS.relative_to(ROOT)}. Record the revision and the artefact, "
+         f"or lower the status to what was actually evidenced.")
+    return refused
+
+
 def check_cycles(by_id):
     state = {}
 
@@ -485,6 +545,9 @@ def summarise(tasks):
         # a recorded full revision, or an evidence entry that resolves on disk.
         # These three populations disagree, and the disagreement is the claim's limit.
         'status_evidence': {status: shaped(status) for status in ('IMPLEMENTED', 'TESTED')},
+        # PRD-087: the rows the revision-bound rule refuses, listed by id and gap so
+        # the published register names them instead of quietly counting them as TESTED.
+        'proven_refusals': proven_refusals(tasks),
         'not_started': counts['NOT_STARTED'],
         'blocked': counts['BLOCKED'],
         'planning': planning_summary(tasks),
@@ -649,8 +712,19 @@ def ready(task, by_id):
 def render_progress(document):
     tasks, stats = document['tasks'], summarise(document['tasks'])
     counts, by_id = stats['counts'], {task['id']: task for task in tasks}
+    refused = stats['proven_refusals']
     planning = stats['planning']
     requirements, features = scope()
+    if refused:
+        refusal_block = (['| Task | Status | Missing |', '|---|---|---|'] +
+                         [f"| `{item['id']}` | `{item['status']}` | {'; '.join(item['gaps'])} |"
+                          for item in refused] +
+                         ['', 'None of these rows was demoted to make the gate pass; each is listed',
+                          'with the specific field its owner has to record. `python tools/tasks.py`',
+                          'refuses the register while any row remains in this table.', ''])
+    else:
+        refusal_block = ['No revision-bound row is missing a full revision or a resolvable',
+                         'evidence entry.', '']
     lines = [
         '# Task progress', '',
         'Derived from `requirements/tasks.json` by `python tools/tasks.py --generate`.',
@@ -683,17 +757,21 @@ def render_progress(document):
         f"{stats['status_evidence']['TESTED']['with_revision']} | "
         f"{stats['status_evidence']['TESTED']['with_recorded_path']} | "
         f"{stats['status_evidence']['TESTED']['with_expected_path_on_disk']} |", '',
-        '**Known inconsistency (recorded, not resolved).** A `TESTED` status is a stronger',
-        'claim than `IMPLEMENTED`, yet it is the weaker-evidenced population in this register:',
-        'most `TESTED` rows name no full commit revision, while the majority of `IMPLEMENTED`',
-        'rows already have their planned artefact on disk. `IMPLEMENTED` carries no recorded',
+        '**Rule now enforced (PRD-087).** `TESTED` is the strongest status an agent may',
+        'record without an owner signature, and it is a stronger claim than `IMPLEMENTED`.',
+        'It is therefore revision-bound like the owner-side statuses: the validator refuses',
+        'a `TESTED` row unless it names a full 40-hex commit **and** carries an `evidence`',
+        'entry that resolves to a file in this checkout. `IMPLEMENTED` carries no recorded',
         'evidence at all by rule — the validator refuses evidence on a status that claims',
-        'nothing was executed — so the comparison is between a planned artefact that exists',
-        'and a recorded result that is not pinned to a revision. `docs/governance.md` states',
-        'this openly rather than presenting either column as readiness. The gap is not closed',
-        'by re-labelling rows: it needs the actual revisions and evidence runs recorded by the',
-        'people who performed them, and no agent may invent them. Until then, readiness figures',
-        'quoted from this page name which of the three populations they use.', '',
+        'nothing was executed — so the comparison below is between a planned artefact that',
+        'exists and a recorded result that must now be pinned to a revision.', '',
+        'The refusal is published as a list, not absorbed by re-labelling rows. Closing it',
+        'needs the actual revisions and evidence runs recorded by the people who performed',
+        'them, and no agent may invent them. Until then, readiness figures quoted from this',
+        'page name which of the three populations they use, and a `TESTED` row that is',
+        'refused below may not be quoted as production-readiness evidence at all.', '',
+        f"### Rows refused by the revision gate: {len(refused)} of {stats['total']}", '',
+        *refusal_block,
         '## By phase', '',
         '| Phase | Tasks | Implemented or better | Blocked | Not started |',
         '|---|---|---|---|---|',
@@ -777,6 +855,7 @@ def validate():
     by_id = check_structure(document, parsed)
     requirements, features = scope()
     check_fields(document['tasks'], by_id, requirements, features)
+    check_proven_status(document['tasks'])
     check_publication(document)
     return document
 
@@ -1015,6 +1094,23 @@ def self_test():
     ])
     if [entry['path'] for entry in control] != ['evidence/tasks/ctl-001-known-absent-control.txt']:
         fail('Self-test: the evidence-gap control mis-reported a known answer')
+
+    # Non-vacuity control for PRD-087: the refusal must discriminate, not reject
+    # everything. A TESTED row carrying a full revision plus an evidence entry that
+    # resolves on disk is accepted, an otherwise identical row with neither is named
+    # with both gaps, and an IMPLEMENTED row is out of scope for this rule at all.
+    proven_control = proven_refusals([
+        {'id': 'CTL-100', 'status': 'TESTED', 'commit': 'b' * 40,
+         'evidence': ['requirements/register.json']},
+        {'id': 'CTL-101', 'status': 'TESTED', 'commit': None, 'evidence': ['a prose record, not a path']},
+        {'id': 'CTL-102', 'status': 'IMPLEMENTED', 'commit': None, 'evidence': []},
+    ])
+    if [entry['id'] for entry in proven_control] != ['CTL-101']:
+        fail(f'Self-test: the revision-bound TESTED rule mis-reported {proven_control}')
+    if proven_control[0]['gaps'] != ['no full 40-hex revision',
+                                     'no evidence entry that resolves to a file']:
+        fail('Self-test: the revision-bound TESTED refusal does not name the gaps it detected')
+
     print(f'{len(cases)} negative cases rejected; {len(gates)} readiness cases enforced; '
           f'{len(bounds)} revision-bound control rows accepted; '
           'evidence-gap control verified; task register enforced')
@@ -1035,6 +1131,20 @@ def main(argv):
         check_structure(document, parse_directive())
         generate(document)
         print(f'wrote {TODO.relative_to(ROOT)} and {PROGRESS.relative_to(ROOT)}')
+        return 0
+    if '--report-proven-gaps' in argv:
+        # Report only, by design: the machine-readable list of rows the revision gate
+        # refuses, so an owner can work through it. The refusal itself is the default
+        # validate run's job; listing never hides it.
+        document = load(TASKS)
+        refused = proven_refusals(document['tasks'])
+        for entry in refused:
+            print(f"{entry['id']} [{entry['status']}] refused: {'; '.join(entry['gaps'])}")
+        bound = [task for task in document['tasks'] if task.get('status') in PROVEN_STATUSES]
+        print(f"{len(refused)} of {len(bound)} revision-bound rows are refused; "
+              f"{sum(1 for e in refused if 'no full 40-hex revision' in e['gaps'])} of them name "
+              f"no full revision and {sum(1 for e in refused if 'no evidence entry that resolves to a file' in e['gaps'])} "
+              'of them name no evidence entry that resolves on disk')
         return 0
     if '--report-evidence-gaps' in argv:
         # Report only, by design: the shape gate stays with the default validate

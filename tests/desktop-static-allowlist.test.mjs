@@ -8,7 +8,7 @@
    Node pass while the page never loads. This test walks the real import graph
    from every browser entry and asserts each reached module is served. */
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {dirname,resolve,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
@@ -96,4 +96,60 @@ test('every served module route is graph-reachable or carries its own recorded r
  }
  assert.ok(servedPaths().has('studio/collaboration-launch.mjs'),'the trusted host does serve the launcher route it points at');
  assert.ok(!Object.keys(SERVED_SURFACE_REASONS).some(p=>p.startsWith('collaboration/')),'a trusted-host collaboration route would need its own admission, not a reason string');
+});
+
+/* PRD-256 (register 2026-12-24): the exact-path allowlist named /lab/* modules that no
+   shipped page imports, and nothing bounded how many more could be added. The reason
+   table above answers "why is this unreachable route served"; these assertions answer
+   "may the unreachable set grow, and are the reasons still true". Measured at this
+   revision from the real import graph: 133 served paths, 123 of them module routes,
+   109 modules reachable from the five page entries, 14 module routes unreachable and
+   every one of them explained. */
+test('the unreachable served surface is a ceiling, and its reasons stay corroborated',async()=>{
+ const {SERVED_SURFACE_REASONS}=await import('../desktop/main.mjs');
+ const {seen}=graph();
+ const served=servedPaths();
+ const modules=[...served].filter(p=>p.endsWith('.mjs'));
+ // Parser non-vacuity: if the asset-map shapes in desktop/main.mjs change so that the
+ // parse above stops seeing routes, every check below would pass on an empty set.
+ assert.ok(modules.length>=123,'the allowlist parser must keep seeing at least the measured 123 module routes, got '+modules.length);
+ assert.ok(seen.size>=109,'the browser graph walk must keep reaching at least the measured 109 modules, got '+seen.size);
+ const absent=modules.filter(p=>!existsSync(resolve(repo,p)));
+ assert.deepEqual(absent,[],'served module routes naming no file on disk: '+absent.join(', '));
+ const unreachable=modules.filter(p=>!seen.has(p));
+ // A ratchet, not a budget: the count may fall as standalone surfaces are retired and
+ // must never rise. Adding an unreachable route requires making an existing one
+ // reachable or deleting it, with the owner deciding, not this lane widening a bound.
+ assert.ok(unreachable.length<=14,'the unreachable served module route count is pinned at the measured 14 and may only fall; measured '+unreachable.length);
+ assert.equal(Object.keys(SERVED_SURFACE_REASONS).length,unreachable.length,'the reason table and the measured unreachable set must be the same size, not merely overlapping');
+ // Reasons are claims about files. Every repository path a reason names must still
+ // exist, so a reason cannot quietly rot into prose after the document it cited is gone.
+ const pathToken=/(?:^|[\s'(,])((?:studio|lab|core|diagnostics|requirements|docs|architecture|evidence|ui|desktop|cli|collaboration)\/[A-Za-z0-9._/-]+\.[A-Za-z]{2,4})/g;
+ const stale=Object.entries(SERVED_SURFACE_REASONS).flatMap(([route,reason])=>
+  [...reason.matchAll(pathToken)].map(m=>m[1]).filter(p=>!existsSync(resolve(repo,p)))
+   .map(p=>route+' cites '+p));
+ assert.deepEqual(stale,[],'reason strings citing paths that no longer exist: '+stale.join(', '));
+ const uncited=Object.entries(SERVED_SURFACE_REASONS).filter(([,reason])=>
+  ![...reason.matchAll(pathToken)].some(m=>existsSync(resolve(repo,m[1])))).map(([route])=>route);
+ assert.deepEqual(uncited,[],'reason strings with no existing repository path to check them against: '+uncited.join(', '));
+});
+
+/* PRD-258 (register 2026-12-24): the collaboration feature is reachable on the
+   unrestricted python host and unreachable on the trusted host, and the row's accepted
+   resolution is to state that per asset. The table named the four loadable files; the
+   directory holds six. Completeness is now gated: an asset under collaboration/ that
+   carries no stated host status is a defect, because the feature's supported-versus-
+   experimental state has to be readable from the tree. */
+test('every collaboration asset carries a stated host status',async()=>{
+ const {DELIBERATELY_UNSERVED_SURFACES}=await import('../desktop/main.mjs');
+ const tracked=readdirSync(resolve(repo,'collaboration'),{withFileTypes:true})
+  .filter(entry=>entry.isFile()).map(entry=>'collaboration/'+entry.name).sort();
+ assert.ok(tracked.length>=6,'the collaboration feature must keep its measured asset set to enumerate, got '+tracked.length);
+ const unlisted=tracked.filter(p=>!Object.hasOwn(DELIBERATELY_UNSERVED_SURFACES,p));
+ assert.deepEqual(unlisted,[],'collaboration assets with no stated host status: '+unlisted.join(', '));
+ const served=servedPaths();
+ for(const path of tracked){
+  assert.ok(!served.has(path),path+' stays off the trusted-host allowlist while its status is python-host-only');
+  assert.ok(DELIBERATELY_UNSERVED_SURFACES[path].includes('python-host-only'),path+' names the host that serves it');
+ }
 });

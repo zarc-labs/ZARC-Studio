@@ -136,14 +136,14 @@ export const SERVED_SURFACE_REASONS=Object.freeze({
  'studio/w4-render-surfaces.mjs':'Admitted standalone render-surface module. studio/demo-cockpit-views.mjs:15 names it only in prose, so no import edge exists; retained with the recorded decision in docs/governance/module-graph-dead-code-disposition-2026-12-18.md and architecture/reuse-catalog.json, not by silence.',
  'lab/w4-render-effects.mjs':'Imported only by studio/w4-render-surfaces.mjs, which is itself a standalone admitted surface; served so that surface stays loadable on the trusted host.',
  'lab/architecture-viewport.mjs':'Named only as a data label in studio/demo-cockpit-views.mjs:41, never imported. Retained standalone surface; see docs/governance/module-graph-dead-code-disposition-2026-12-18.md.',
- 'lab/w2-render-fog.mjs':'Retained standalone render-effect surface with no importer in the served graph; listed as an unimplemented-consumption case rather than deleted, so deletion needs the owner parity note first.',
+ 'lab/w2-render-fog.mjs':'Retained standalone render-effect surface with no importer in the served graph; listed as an unimplemented-consumption case rather than deleted, so deletion needs the owner parity note first. Recorded RETAIN-SHIPPED-SDK in docs/governance/module-graph-dead-code-disposition-2026-12-18.md and shipped as a public module in sdk/sdk-manifest.json.',
  'lab/topology-workspace.mjs':'Deliberately reachable-only topology workspace. docs/topology-inspection.md records that no studio/ module imports it; it is served as a standalone surface and tested by node --test tests/topology-workspace.test.mjs, not by the product graph.',
  'lab/architecture-topology.mjs':'Imported only by lab/topology-workspace.mjs (itself reachable-only); docs/topology-inspection.md records the same non-import from studio/.',
  'lab/comm-network.mjs':'Imported by lab/demo-environment-core.mjs, which is not on the served set, and deliberately re-implemented rather than imported by studio/w2-ux-completion.mjs:33; served so the demo-environment path stays loadable when a host admits it.',
  'core/bus.mjs':'Imported by lab/asam-xil.mjs, which is not on the served set. Kept because the core surface list is the admitted protocol-layer set, not a transitive closure.',
- 'core/schema.mjs':'Admitted schema-registry surface with no importer on the served graph; retained deliberately, and reachable-only by declaration here.',
+ 'core/schema.mjs':'Admitted schema-registry surface with no importer on the served graph; retained deliberately, and reachable-only by declaration here. Listed as an admitted module in architecture/reuse-catalog.json.',
  'diagnostics/virtual-ecu.mjs':'Standalone diagnostics surface served with the rest of the diagnostics set; studio/w2-ux-completion.mjs consumes lab/w3-devws-virtual-ecu.mjs instead, and the audit trail for that choice is docs/governance/module-graph-dead-code-disposition-2026-12-18.md.',
- 'requirements/upstream-applicability.mjs':'Requirements-side module with no importer on the served graph; served because the requirements workspace treats it as an entry module, not because the page graph reaches it.',
+ 'requirements/upstream-applicability.mjs':'Requirements-side module with no importer on the served graph; served because the requirements workspace treats it as an entry module, not because the page graph reaches it. Recorded RETAIN-SHIPPED-SDK in docs/governance/module-graph-dead-code-disposition-2026-12-18.md and shipped as a public module in sdk/sdk-manifest.json.',
 });
 // Surfaces that are deliberately NOT on this host, stated rather than implied.
 // The collaboration client under collaboration/ is tracked and is served by
@@ -152,11 +152,21 @@ export const SERVED_SURFACE_REASONS=Object.freeze({
 // collaboration/collaboration.html here answers 404. studio/collaboration-launch.mjs
 // is the trusted-host route: it contributes an https origin link, not this page.
 // tests/desktop-static-allowlist.test.mjs pins both halves of that statement.
+// It also pins completeness: every tracked file under collaboration/ is enumerated
+// below — six at this revision, the page, its two modules, its stylesheet and the two
+// operator templates — so "python-host-only" describes the whole feature instead of
+// the loadable half, and a new asset there cannot appear without a stated host status.
 export const DELIBERATELY_UNSERVED_SURFACES=Object.freeze({
  'collaboration/collaboration.html':'python-host-only: the collaboration page and its modules are reachable on the default repository host, not on the trusted host, which allowlists studio/collaboration-launch.mjs instead.',
  'collaboration/collaboration.mjs':'python-host-only: loaded by collaboration/collaboration.html on the default host; no trusted-host route is admitted for it.',
  'collaboration/client.mjs':'python-host-only: imported by collaboration/collaboration.mjs on the default host; the trusted host reaches collaboration through the launcher origin link only.',
  'collaboration/collaboration.css':'python-host-only: stylesheet of collaboration/collaboration.html on the default host.',
+ // The directory holds six tracked files; the four above are the page and its code,
+ // these two are the operator-facing templates it loads. They are enumerated too, so
+ // "python-host-only" covers every asset of the feature rather than the loadable half,
+ // and a served credentials-shaped filename on the trusted host is refused by name.
+ 'collaboration/credentials.example.json':'python-host-only: template copied by the operator next to the collaboration page on the default host; the trusted host serves no /collaboration/* path, and an example credential file is not something to admit by accident.',
+ 'collaboration/operator-config.example.json':'python-host-only: template the collaboration page reads its origin and room settings from on the default host; no trusted-host route is admitted for it.',
 });
 const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={

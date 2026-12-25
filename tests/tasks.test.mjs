@@ -193,6 +193,45 @@ test('fabricated evidence is rejected',()=>{
  assert.notEqual(result.status,0);
  assert.match(result.stderr,new RegExp(`${id} is TESTED without evidence`));
 });
+/* PRD-087 (register 2026-12-24): `TESTED` was the strongest status an agent could
+   record while naming neither a revision nor an artefact — 68 of the imported
+   register's 82 TESTED rows carry commit:null. The rule now binds `TESTED` to the
+   same proof as the owner-side statuses. These cases prove the gate discriminates on
+   an isolated row (so it is not a blanket refusal), that a refused row is listed and
+   left at TESTED rather than demoted to make the gate pass, and that the published
+   dashboard carries the same count the gate refuses. */
+const refusedRows=root=>inRoot(root,'--report-proven-gaps').stdout
+ .split('\n').filter(line=>/ refused: /.test(line));
+test('TESTED is refused without a full revision and a resolvable evidence entry',()=>{
+ const root=fixture(),id=pendingId();
+ promote(root,id,{tests:true,evidence:true}); // evidence is the prose 'reviewed', commit stays null
+ const bare=refusedRows(root);
+ assert.equal(inRoot(root,'--report-proven-gaps').status,0,'listing refused rows is a report, not a second gate');
+ assert.ok(bare.some(line=>line.startsWith(id+' ')&&line.includes('no full 40-hex revision')&&
+  line.includes('no evidence entry that resolves to a file')),`${id} is refused for both gaps: ${bare.slice(-2).join('|')}`);
+ const run=inRoot(root);
+ assert.notEqual(run.status,0,'the register fails while a revision-bound row is bare');
+ assert.match(run.stderr,/revision-bound status without the proof/);
+ assert.equal(taskRecord(root,id).status,'TESTED','a refused row is listed, never demoted');
+ editTask(root,id,task=>Object.assign(task,{commit:'c'.repeat(40),evidence:['requirements/register.json']}));
+ const proven=refusedRows(root);
+ assert.equal(proven.length,bare.length-1,'exactly one refusal clears when both fields resolve');
+ assert.ok(!proven.some(line=>line.startsWith(id+' ')),`${id} is no longer refused`);
+ assert.ok(proven.some(line=>/\[TESTED\] refused: /.test(line)),
+  'the imported TESTED rows are still refused, so the gate is not vacuous the other way either');
+});
+test('the published refusal list matches what the gate refuses',()=>{
+ const lines=refusedRows('.');
+ assert.ok(lines.length>0,'the live register must still carry refused revision-bound rows');
+ const published=readFileSync('docs/studio-progress.md','utf8');
+ assert.match(published,new RegExp(`### Rows refused by the revision gate: ${lines.length} of \\d+`),
+  'docs/studio-progress.md must publish the same count the gate refuses; run python tools/tasks.py --generate');
+ assert.match(published,/None of these rows was demoted to make the gate pass/);
+ for(const line of lines.slice(0,5)){
+  const id=line.split(' ')[0];
+  assert.ok(published.includes(`| \`${id}\` |`),`${id} is named in the published table`);
+ }
+});
 test('the agent cannot sign acceptance',()=>{
  const root=fixture(),id=pendingId();
  promote(root,id,{tests:true,evidence:true});
