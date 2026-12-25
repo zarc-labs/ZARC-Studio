@@ -8,9 +8,10 @@
 // for a live register (oaif200-stale-reference-register) returns its scanner, its gate and its
 // workflow. An unpoliced register that looks authoritative is worse than none, because the next
 // agent cites it as coverage. It is not coverage: it is a metadata inventory of 799 paths at one
-// revision, 15 of which had their bytes opened. Measured against this repository's own tip, 555
-// of those rows describe bytes that no longer exist, 5 describe paths that are gone, and 2,261
-// tracked files are not listed at all.
+// revision, 15 of which had their bytes opened. Measured at badcf6eb, the tip this lane was based
+// on, 555 of those rows describe bytes main no longer holds, 5 describe paths that are gone, and
+// 2,261 of the 3,055 tracked files are not listed at all. The currency test below recomputes those
+// figures against whatever HEAD is at run time and reports them as a diagnostic.
 //
 // WHAT THIS SUITE PINS. Two things, mirroring how ZARC treats its living register:
 //   1. The artifact says within itself that it is historical - the revision it measured and the
