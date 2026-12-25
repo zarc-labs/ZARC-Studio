@@ -22,7 +22,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/browser
-          python3 -m http.server 8760 --bind 127.0.0.1 > build/browser/accessibility-server.log 2>&1 &
+          # LEAD-061: this leg started `python3 -m http.server 8760`, the uncompressed host
+          # .github/workflows/lab-browser.yml:96 left behind when S2-006 landed tools/serve.mjs. The gate
+          # it drives verifies the served bytes byte-for-byte (tools/accessibility-browser.mjs:40) and
+          # probes Content-Encoding / X-ZARC-Dev-Server, a probe that stays dormant against a server that
+          # sends neither marker. Measured on one host with the three sources that byte-match loop uses
+          # (3 rounds, node fetch with `Accept-Encoding: gzip, deflate, br`): python3 -m http.server
+          # answered identity for all 9 requests, 1,597,062 wire bytes, no marker; `node tools/serve.mjs`
+          # answered brotli for all 9, 395,664 wire bytes for the same 1,597,062 decoded bytes (75.2% less)
+          # and the marker. The gate asserts axe findings and DOM state, never a transfer or timing
+          # budget, so no observation this leg owns moves; per-request wall time on that sample went
+          # 127.25 ms -> 46.27 ms. build/browser/accessibility-server.log is the uploaded record of the
+          # encodings actually served. tools/serve.mjs serves the same tree and refuses a non-loopback
+          # --bind.
+          node tools/serve.mjs 8760 --bind 127.0.0.1 > build/browser/accessibility-server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/ >/dev/null && break; sleep 1; done

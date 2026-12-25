@@ -23,7 +23,18 @@ jobs:
       - name: Run offline replay browser assertions
         run: |
           set -euo pipefail
-          python3 -m http.server 8760 --bind 127.0.0.1 > "$RUNNER_TEMP/replay-server.log" 2>&1 &
+          # LEAD-061: this leg started `python3 -m http.server 8760`, the uncompressed host
+          # .github/workflows/lab-browser.yml:96 left behind when S2-006 landed tools/serve.mjs. The replay
+          # smoke's byte-match loop reads Content-Encoding and the `X-ZARC-Dev-Server` marker, and that
+          # probe stays dormant against a server that sends neither, so the leg verified an app served
+          # through a host no other leg uses. Measured on one host with the same module set this leg
+          # loads (16 sources x 3 rounds, node fetch with `Accept-Encoding: gzip, deflate, br`):
+          # python3 -m http.server answered identity for all 48 requests, 2,306,826 wire bytes, no marker;
+          # `node tools/serve.mjs` answered brotli for all 48, 594,798 wire bytes for the same 2,306,826
+          # decoded bytes (74.2% less) and the marker. The leg asserts DOM state, not transfer or timing,
+          # so no observation budget moves; per-request wall time on that sample went 23.34 ms -> 16.86 ms.
+          # tools/serve.mjs serves the same tree (tools/serve.mjs:14-18) and refuses a non-loopback --bind.
+          node tools/serve.mjs 8760 --bind 127.0.0.1 > "$RUNNER_TEMP/replay-server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
