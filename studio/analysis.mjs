@@ -309,3 +309,25 @@ export function componentMatches(p,x,q){
 }
 export function describeAllocation(plan){const s=plan.summary;return s.service+' : '+s.from+' → '+s.to+'. Declared CPU allocation '+s.allocatedCpu+' / '+s.declaredCpu+'; remaining '+s.remainingCpu+'. Dependencies: '+(s.dependencies.map(d=>d.from+' → '+d.to+' ('+d.path+')').join(', ')||'none')+'. Newly available: '+(s.newlyAvailable.join(', ')||'none')+'. '+s.classification+'.';}
 export const sameDock=(a,b)=>a&&b&&a.sha256===b.sha256&&a.index===b.index;
+/* PRD-090 seam slice 1 (2026-12-25): two more composition-root calculations moved out of
+   studio/app.mjs verbatim. Same admission rules as the block above: DOM-free and argument-only, so a
+   Node test reaches them without a document. No user-facing prose was added here on purpose; this file
+   sits exactly on its tests/i18n-lint.test.mjs ratchet (measured 45 flagged literals against a ceiling
+   of 45), so the size-limit sentence that guarded sourceLineSpans stayed in the composition root and
+   only the index loop moved, as lineSpans. The table comparator pair sortCellValue/sortRows was
+   attempted here and reverted: tests/next-studio.test.mjs asserts that comparator's text, including
+   its inline i18n.locale read, inside studio/app.mjs. */
+export function comparisonSummaryFor(result){
+ let paired=0,missingLeft=0,missingRight=0,nonComparable=0,min=null,max=null;
+ for(const r of result.rows){
+  if(r.left===null)missingLeft++;if(r.right===null)missingRight++;
+  if(Number.isFinite(r.delta)){paired++;min=min===null?r.delta:Math.min(min,r.delta);max=max===null?r.delta:Math.max(max,r.delta);}
+  else if(r.left!==null&&r.right!==null)nonComparable++;
+ }
+ return {timestamps:result.rows.length,finitePairedDifferences:paired,missingLeft,missingRight,nonComparablePairs:nonComparable,minDifference:min,maxDifference:max,unit:result.definition.unit,clockDomain:result.definition.clockDomain,alignment:result.alignment,acceptance:'NOT RUN'};
+}
+export function lineSpans(value){
+ const spans=[];let start=0;
+ for(let i=0;i<value.length;i++)if(value[i]==='\n'){spans.push({start,end:i>start&&value[i-1]==='\r'?i-1:i});start=i+1;}
+ spans.push({start,end:value.length});return spans;
+}
