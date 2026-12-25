@@ -27,10 +27,17 @@ def run():
         # specifier left unrebanded fails to resolve. Each module in the graph is
         # therefore rebound here, including core/assistant-engineering.mjs's own
         # ./assistant-policy.mjs import (added by ab649670 after this fixture was
-        # written), which the graph below did not previously carry.
-        page.evaluate('''async ({policy, context, engineering, i18n, catalogs, ui}) => {
+        # written), which the graph below did not previously carry. The same hazard
+        # recurred on 2026-12-25: 2ac0808e made core/assistant-policy.mjs import
+        # ./contracts.mjs, and core/contracts.mjs imports ./errors.mjs, so the page
+        # failed with "Failed to resolve module specifier \"./contracts.mjs\"". Both
+        # modules are now carried in the graph. Adding a relative import to any module
+        # here means adding it to the read map AND rebinding its specifier.
+        page.evaluate('''async ({policy, contracts, errors, context, engineering, i18n, catalogs, ui}) => {
             const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
-            const p=url(policy),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p))),k=url(catalogs);
+            const er=url(errors);
+            const ct=url(contracts.replace("'./errors.mjs'",JSON.stringify(er)));
+            const p=url(policy.replace("'./contracts.mjs'",JSON.stringify(ct))),e=url(engineering.replace("'./assistant-policy.mjs'",JSON.stringify(p))),k=url(catalogs);
             const c=url(context.replace("'./assistant-policy.mjs'",JSON.stringify(p)));
             const l=url(i18n.replace("'./i18n-catalogs.mjs'",JSON.stringify(k)));
             const u=url(ui.replace("'../core/assistant-policy.mjs'",JSON.stringify(p))
@@ -47,9 +54,10 @@ def run():
                     configuration:{canApply:()=>false,canRollback:()=>false},
                     getContext:kinds=>kinds.flatMap(k=>k==='source'?[item(k,'source:1',fixture.source)]:k==='notes'?[item(k,'notes',fixture.notes)]:[])
                 });
-            }finally{for(const v of [u,l,c,e,p,k])URL.revokeObjectURL(v);}
+            }finally{for(const v of [u,l,c,e,p,ct,er,k])URL.revokeObjectURL(v);}
         }''', {key:(ROOT / path).read_text(encoding='utf-8') for key,path in {
-            'policy':'core/assistant-policy.mjs','context':'core/assistant-context.mjs',
+            'policy':'core/assistant-policy.mjs','contracts':'core/contracts.mjs',
+            'errors':'core/errors.mjs','context':'core/assistant-context.mjs',
             'engineering':'core/assistant-engineering.mjs','i18n':'studio/i18n.mjs',
             'catalogs':'studio/i18n-catalogs.mjs','ui':'studio/assistant-workspace.mjs'}.items()})
         button = lambda name: page.get_by_role('button', name=name, exact=True)
