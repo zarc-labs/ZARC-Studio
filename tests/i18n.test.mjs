@@ -2,7 +2,9 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync,existsSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {catalogs} from '../studio/i18n-catalogs.mjs';
 import {catalogIssues,createI18n,resolveLocale,languages,preferenceKey,bindLocale} from '../studio/i18n.mjs';
 const store=()=>{const values=new Map();return {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}};
@@ -152,4 +154,69 @@ test('static engineering choices are translated without changing canonical enum 
   assert.deepEqual(options.map(x=>x[1]),expected,id);
   for(const [,value,key] of options)for(const lang of Object.keys(languages))assert.ok(catalogs[lang][key],lang+' '+value);
  }
+});
+
+/* PRD-091 and PRD-271 are the SAME defect recorded by two lanes (studio/i18n.mjs:3 statically imports
+   studio/i18n-catalogs.mjs, so every cold load pays for all thirteen locales). This is the recorded
+   over-fetch budget the row's acceptance names as the alternative to splitting the catalogue: the numbers
+   are measured from THIS tree on every run and the ceilings may only fall. The register inherited
+   1,095,178 B / 1,207 keys / 15,691 strings from an earlier wave; re-measured at base fd5344df the file is
+   1,107,827 B with 1,220 keys x 13 locales = 15,860 strings, and the en share of the locale payload is
+   6.62% (over-fetch 93.38%) — which is why the register's ratio survived while its byte count did not.
+   Nothing here claims a transfer saving: a per-locale split means new tracked files, which the desktop
+   host's route table (desktop/main.mjs:108) and the architecture classification have to learn about first,
+   so that limb is coordinated separately. What this gate does is refuse silent growth of the payload, and
+   refuse new rows that pretend to be translations. */
+const CATALOG_BYTES=1107827;    /* studio/i18n-catalogs.mjs on disk; may only go down */
+const OVERFETCH_PCT=93.39;      /* % of the shipped locale payload that is not the source language */
+const UNTRANSLATED_ROWS=321;    /* keys byte-identical in all 13 locales; may only go down */
+
+test('PRD-091/PRD-271: the i18n payload reachable before first paint is a recorded budget',()=>{
+ const url=new URL('../studio/i18n-catalogs.mjs',import.meta.url);
+ const bytes=statSync(url).size;
+ assert.ok(bytes<=CATALOG_BYTES,'studio/i18n-catalogs.mjs is '+bytes+' B against the recorded budget of '
+  +CATALOG_BYTES+' B — the catalogue is hand-authored, so growth here is growth on every cold load.');
+ /* Reachability is re-derived from the shipped graph, never assumed: the same static-import walk that
+    tests/first-load-preload-hints.test.mjs uses for the preload hints. */
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const html=readFileSync(root+'index.html','utf8');
+ const seen=new Set();
+ const stack=[...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m)=>resolve(root,m[1]));
+ while(stack.length){const f=stack.pop();if(seen.has(f))continue;seen.add(f);
+  for(const m of readFileSync(f,'utf8').matchAll(/(?:^|\n)\s*(?:import|export)[^;'"]*?from\s*['"]([^'"]+)['"]/g)){
+   const p=resolve(dirname(f),m[1]);if(existsSync(p)&&statSync(p).isFile()&&!seen.has(p))stack.push(p);}}
+ assert.ok(seen.has(fileURLToPath(url)),'the catalogue left the static entry closure ('+seen.size
+  +' modules reachable from index.html) — re-measure the first-load i18n bytes from a live load and re-base '
+  +'CATALOG_BYTES with the new numbers rather than deleting this gate.');
+ const per={};for(const lang of Object.keys(languages))per[lang]=Buffer.byteLength(JSON.stringify(catalogs[lang]));
+ const sum=Object.values(per).reduce((a,b)=>a+b,0);
+ const overfetch=100-(per.en/sum*100);
+ assert.ok(overfetch<=OVERFETCH_PCT+0.01,'over-fetch measured at '+overfetch.toFixed(2)+'% against the recorded '
+  +OVERFETCH_PCT+'%; this is a ceiling, so a rise needs a fresh first-load measurement, not a new number.');
+});
+
+test('PRD-092 corollary: a row that is English in all thirteen locales is English, not a translation',()=>{
+ /* 321 of 1,220 keys are byte-identical across all thirteen locales (316 of them begin with a Latin letter,
+    so they read as English prose rather than as "OEM" or a number). That is the reason PRD-092 cannot be
+    closed by binding markup: of the 351 unbound visible text nodes in index.html, ZERO have text the catalog
+    knows in a language other than the source, so binding one would ship English thirteen more times.
+    Ceiling, not floor: a key may only leave this set by being genuinely translated. */
+ const fold=(s)=>String(s).replace(/\s+/g,' ').trim();
+ const langs=Object.keys(languages);
+ let identical=0,latin=0;
+ for(const key of Object.keys(catalogs.en)){
+  const first=fold(catalogs.en[key]);
+  if(langs.every((l)=>fold(catalogs[l][key])===first)){identical++;if(/^[A-Za-z]/.test(first))latin++;}
+ }
+ assert.ok(identical<=UNTRANSLATED_ROWS,identical+' catalog rows are byte-identical in all 13 locales against the '
+  +'recorded '+UNTRANSLATED_ROWS+' ('+latin+' of them Latin-initial). Copying the English string into a locale '
+  +'slot is not a translation; the honest state for a missing string is the en fallback in t().');
+ /* The fallback the row depends on, asserted rather than described: a locale slot that holds the source
+    text renders the source text (never a bracketed key), and an unknown key stays visibly unknown instead of
+    being invented. A genuinely translated row is unaffected — catalogs.ml.closeTab is Malay text. */
+ const ml=createI18n({preferredLanguages:['ml']});
+ assert.notEqual(ml.t('closeTab',{name:'REQ-001'}),'Close REQ-001 tab','ml genuinely translates this row');
+ assert.equal(ml.t('assistantDisabledDefault'),catalogs.en.assistantDisabledDefault,
+  'a slot that holds English renders English; that is the honest untranslated state, not a machine translation');
+ assert.equal(ml.t('no.such.key'),'[no.such.key]','an absent key is visibly absent, not invented');
 });
