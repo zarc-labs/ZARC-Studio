@@ -26,16 +26,22 @@ The server binds to loopback only. Open `http://127.0.0.1:8760/`; that serves `i
 `tools/serve.mjs` is the compression-capable form of the same loopback server. It
 negotiates `gzip`/`br` against `Accept-Encoding`, names the state it served in the
 `X-ZARC-Dev-Compression` header and on its console, refuses path traversal with `400`,
-and refuses to bind a non-loopback address. Measured on this checkout on 2026-12-25, the
-first load of `index.html` transfers 10,280,000 B across 116 served responses with either
+and refuses to bind a non-loopback address. Measured on this checkout on 2026-12-25 with
+`node tools/first-load-census.mjs --with-server=python,serve`, the
+first load of `index.html` transfers 10,292,924 B across 116 served responses with either
 server when the client sends no encoding or when the Python server answers a `gzip` offer
-(10,280,000 B again, uncompressed); `tools/serve.mjs` answers the same graph at 2,486,139 B
-with `Accept-Encoding: gzip` and 2,049,156 B when brotli is offered. The census command and
+(10,292,924 B again, uncompressed); `tools/serve.mjs` answers the same graph at 2,489,842 B
+with `Accept-Encoding: gzip` and 2,052,669 B when brotli is offered. A live Playwright
+chromium navigation over the same two servers gives 113 responses and 10,132,664 B decoded:
+10,166,264 B transferred uncompressed, 2,050,198 B with brotli. The census command and
 the per-server table are in [getting started](getting-started.md); the gate that re-measures
 them is `tests/dev-server-compression.test.mjs`. `npm start` keeps the Python command
 because `package.json` is a sensitive surface under
 [the dependency/contract change gate](dependency-change-gate.md) and the entrypoint
 declaration test pins its exact string, so repointing the default is an owner decision.
+The browser leg of CI (`.github/workflows/lab-browser.yml`) does start
+`tools/serve.mjs`, so the encoding is negotiated and asserted there rather than merely
+documented.
 
 ## Display, scaling and rendering
 

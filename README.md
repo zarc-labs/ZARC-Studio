@@ -22,7 +22,8 @@ Requires Node.js 22+ and Python 3.10+.
 
 ```sh
 npm ci --ignore-scripts   # installs the single admitted dependency (Babylon.js 7.54.3)
-npm start                 # loopback host for the browser workspace
+npm start                 # loopback host for the browser workspace (Python handler, uncompressed)
+node tools/serve.mjs 8760 # same tree, same loopback port, gzip/brotli negotiation, no new dependency
 ```
 
 Open `http://127.0.0.1:8760/` for the workspace. The browser loads its 3D
@@ -37,13 +38,39 @@ hardened serving path — measured 2026-12-24 over the admitted module graph:
 ETag that answers a reload with a bodyless 304, and a Content-Security-Policy
 on every response (the runtime engine
 is never vendored, and the dependency step above is
-`npm ci --ignore-scripts`):
-`npm run start:workspace`. Promoting it to the documented default is a
+`npm ci --ignore-scripts`). That 2026-12-24 pair excludes
+`node_modules/babylonjs/babylon.js`; re-derived 2026-12-25 from the host's own
+allowlist it is 136 files / 12,681,787 identity bytes against 3,879,767 as the
+host actually serves them, and a live browser first load through the running
+host is 1,974,697 wire bytes against 10,132,664 decoded
+([getting started](docs/getting-started.md)).
+That path is `npm run start:workspace`. Promoting it to the documented default is a
 product-entrypoint change that `tools/dependency-change-gate.mjs` reserves to
 an OWNER approval record, and it needs operator arguments the plain quick start
 does not supply; no such record exists, so the numbers are stated here and the
 default is unchanged. Usage boundaries and server-safety qualifications
 are collected in [status and claims](docs/status-and-claims.md).
+
+The compressing form of that loopback server is the documented path for a first
+load, and the browser leg of CI now starts it. Measured 2026-12-25 in this
+checkout by a live Playwright chromium navigation to
+`http://127.0.0.1:8760/` (Resource Timing over the eager first load, not a
+static import graph): `python -m http.server` answered 113 responses with
+`Content-Encoding` absent on every one, 10,132,664 bytes decoded and the same
+10,132,664 bytes on the wire; `node tools/serve.mjs 8760` answered those same
+113 responses with `Content-Encoding: br`, the same 10,132,664 decoded bytes
+carried as 2,016,598 wire bytes (2,050,198 including response headers) — 80.1%
+fewer bytes. A socket-level census of the whole served graph
+(`node tools/first-load-census.mjs --with-server=python,serve`) agrees: 116
+unique GETs, 10,292,924 B identity against 2,489,842 B gzip (75.8% less) and
+2,052,669 B brotli (80.1% less). What did **not** improve on this host:
+`studio-renderer-ready` measured 2,725 ms uncompressed against 3,035 ms
+compressed in the same single run, so the byte saving is not claimed as a
+latency win on loopback — it is a transfer saving, and it is what makes the
+payload survivable on a throttled or remote host. `tools/browser-smoke.mjs`
+records the negotiated state per source and refuses a server that advertises
+compression and then returns identity; `tests/dev-server-compression.test.mjs`
+pins the 3 MB acceptance and the CI serve command.
 
 ## Features
 
