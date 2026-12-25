@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 518,
- "testCount": 3669,
+ "testCount": 3672,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
