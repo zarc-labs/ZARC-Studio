@@ -11,11 +11,11 @@
    - a static boot-order tripwire over the shipped module text, which catches this hazard class without
      a browser and is proven to bite by mutation below;
    - a browser leg that boots the app on the trusted loopback host and demands the mark plus zero page
-     errors. It skips when Playwright is absent (the repository deliberately does not depend on it), the
-     same convention tests/next-studio.test.mjs uses. */
+     errors. It lives in tests/next-studio.test.mjs, which is already admitted for the Playwright
+     specifier; see the dated note at the foot of this file for why it sits there and not here. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 
 test("the boot statement does not reach a top-level binding declared after it (TDZ tripwire)", () => {
   const app = readFileSync(new URL('../studio/app.mjs', import.meta.url), 'utf8');
@@ -91,38 +91,14 @@ test("the boot statement does not reach a top-level binding declared after it (T
 
 });
 
-let chromium, reason = 'Playwright unavailable';
-try{({chromium} = await import('playwright')); reason = existsSync(chromium.executablePath()) ? false : 'Chromium binary unavailable';}catch{}
-
-test('the shell boots clean: no page errors and the interactive-ready mark actually lands', {timeout: 240000}, async (t) => {
-  if (reason) { t.skip(reason); return; }
-  const {createWorkspaceServer} = await import('../desktop/main.mjs');
-  const host = await createWorkspaceServer({
-    router: {profileIds: [], close(){}, hasPending: () => false},
-    scope: {workspaceId: 'test-workspace', projectId: 'test-project', sessionGeneration: 1},
-    token: 'a'.repeat(64)
-  });
-  let browser;
-  try {
-    browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
-    const page = await browser.newPage({viewport: {width: 1440, height: 900}});
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
-    await page.goto(host.origin + '/', {waitUntil: 'load', timeout: 90000});
-    const marks = await page.waitForFunction(
-      () => performance.getEntriesByName('studio-interactive-ready').length > 0, null, {timeout: 60000}
-    ).then(() => page.evaluate(() => performance.getEntriesByName('studio-interactive-ready').map((m) => Math.round(m.startTime))))
-      .catch(() => null);
-    assert.ok(marks && marks.length > 0, 'studio-interactive-ready must be marked: the boot statement never completed');
-    assert.deepEqual(errors, [], 'the shell module must evaluate without throwing');
-    /* Everything the boot line was blocking has to be wired now. */
-    const shell = await page.evaluate(() => ({
-      shellReady: Boolean(globalThis.__zarcStudio?.version || document.querySelector('#nextStep')),
-      renderState: document.querySelector('#renderState')?.textContent ?? null
-    }));
-    assert.ok(shell.renderState, 'the render-status line must be painted by the boot path');
-  } finally {
-    if (browser) await browser.close();
-    await host.close();
-  }
-});
+/* The second leg this file shipped in the fixw3/studio.ux lane — boot the app on the trusted
+   loopback host and demand performance.mark('studio-interactive-ready') with zero page errors —
+   moved verbatim to tests/next-studio.test.mjs as
+   "shell boot order: the module evaluates, the interactive-ready mark lands and the render state
+   paints" on 2026-12-25. It moved because importing Playwright from this path requires a new
+   entry in architecture/boundaries.json, which tools/dependency-change-gate.mjs lists in
+   SENSITIVE_EXACT and states cannot be satisfied by a DELEGATED_AGENT record: an agent edit there
+   fails the gate rather than clearing it. tests/next-studio.test.mjs is already admitted for the
+   specifier and carries the same createWorkspaceServer fixture and the same
+   existsSync(chromium.executablePath()) skip convention, so the leg runs unchanged there and no
+   assertion was dropped, widened or skipped in transit. Nothing about the tripwire above changed. */

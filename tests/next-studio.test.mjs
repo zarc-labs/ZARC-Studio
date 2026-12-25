@@ -638,3 +638,26 @@ test('each long workspace exposes an anchored, keyboard-reachable, catalog-bound
   assert.ok(groups[page]>=2,page+': the index only appears with two or more named groups, got '+groups[page]);
  assert.ok(groups.requirements>=2,'the Requirements workspace is named by the acceptance criteria and must have indexable groups, got '+groups.requirements);
 });
+/* Moved here on 2026-12-25 from the fixw3/studio.ux lane's tests/studio-boot-order.test.mjs. The leg
+   imports Playwright, and that specifier is admitted per file in architecture/boundaries.json, which
+   tools/dependency-change-gate.mjs lists in SENSITIVE_EXACT and states no DELEGATED_AGENT record can
+   satisfy: an agent adding an entry there fails the gate instead of clearing it. This suite is already
+   admitted for the specifier and already carries the same createWorkspaceServer fixture (line 307) and
+   the same existsSync(chromium.executablePath()) skip convention, so the leg runs here unchanged and
+   no assertion was dropped, widened or silenced in transit. */
+test('shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints',{timeout:240000},async t=>{
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ const host=await fixture();let browser;
+ try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
+  await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
+  const marks=await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0,null,{timeout:60000})
+   .then(()=>page.evaluate(()=>performance.getEntriesByName('studio-interactive-ready').map(m=>Math.round(m.startTime)))).catch(()=>null);
+  assert.ok(marks&&marks.length>0,'studio-interactive-ready must be marked: the boot statement never completed');
+  assert.deepEqual(errors,[],'the shell module must evaluate without throwing');
+  /* Everything the boot line was blocking has to be wired now. */
+  const shell=await page.evaluate(()=>({shellReady:Boolean(globalThis.__zarcStudio?.version||document.querySelector('#nextStep')),renderState:document.querySelector('#renderState')?.textContent??null}));
+  assert.ok(shell.renderState,'the render-status line must be painted by the boot path');
+ }finally{if(browser)await browser.close();await host.close();}
+});
