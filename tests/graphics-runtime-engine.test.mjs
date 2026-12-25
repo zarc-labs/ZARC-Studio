@@ -431,7 +431,10 @@ test('the documented smoke run refuses a skipped install instead of accepting th
    than as an unexplained 60s timeout on a Chromium leg. The two instruments still waiting on the
    retired literal — tools/accessibility-browser.mjs:63 and tools/r3b-demo-browser-verification.mjs:75
    — are outside this lane's ownership and are reported CROSS-LANE; this pin is what they must be
-   converted to. */
+   converted to.
+   CORRECTION, same wave: the tools lane named by the lead made that conversion, and the loop below now holds
+   both of them to this list in the same commit that converts them. The paragraph above is kept as the record
+   of why the pin existed before either instrument read it. */
 test('the terminal renderer states an instrument waits on are exactly the states the app paints',()=>{
  // Read only the FIRST argument of each paintRenderHooks call: the later arguments carry unrelated
  // quoted words ('renderUnavailable', 'true', 'false') that are not lifecycle states.
@@ -455,6 +458,88 @@ test('the terminal renderer states an instrument waits on are exactly the states
  const listed=waited[1].split(',').map((s)=>s.trim().replace(/^'|'$/g,'')).sort();
  assert.deepEqual(listed,[...states].sort(),
   'the smoke waits on '+JSON.stringify(listed)+' but the app paints '+JSON.stringify([...states].sort()));
+ // LEAD-044, the two instruments converted onto this list by the tools lane: the same list is load-bearing
+ // for them, so an app lifecycle change must not leave either waiting on a state that no longer exists. That
+ // is exactly how both came to wait on a sentence the app stopped writing — nothing tied their wait to the
+ // lifecycle, so the drift was silent. A converted instrument that drops a state fails here, legibly.
+ const instrumentWait=/waitForFunction\(\(\)=>\[([^\]]*)\]\.includes\(document\.querySelector\('#renderState'\)\??\.dataset\.renderState\)/;
+ for(const instrument of ['tools/accessibility-browser.mjs','tools/r3b-demo-browser-verification.mjs']){
+  const source=realRead(instrument);
+  assert.ok(source,instrument+' must be present for the instrument wait pin');
+  const waitedOn=instrumentWait.exec(source);
+  assert.ok(waitedOn,instrument+' must wait on the terminal data-render-state list, not on the absence of a localised sentence');
+  const waits=waitedOn[1].split(',').map((s)=>s.trim().replace(/^'|'$/g,'')).sort();
+  assert.deepEqual(waits,[...states].sort(),
+   instrument+' waits on '+JSON.stringify(waits)+' but the app paints '+JSON.stringify([...states].sort()));
+  assert.doesNotMatch(source,/Initializing renderer/,instrument+' must not wait on the retired initializing literal');
+  assert.doesNotMatch(source,/startsWith\('3D unavailable|includes\('3D unavailable/,
+   instrument+' must not key a branch off a localised render sentence');
+ }
+});
+
+/* LEAD-044, the other half of the conversion: waiting for a terminal state only helps if the instrument then
+   asserts on that state. A wait that lands on the machine hook and still compares prose is the original defect
+   with a longer timeout — the retired r3b assertion passed on "Starting the 3D preview" because that sentence
+   contains "3D". These pins hold the three reads the proven tools/browser-smoke.mjs form depends on. */
+test('the converted instruments read the renderer off the machine hooks and refuse off the machine flag',()=>{
+ const accessibility=realRead('tools/accessibility-browser.mjs');
+ const r3b=realRead('tools/r3b-demo-browser-verification.mjs');
+ for(const [name,source] of [['tools/accessibility-browser.mjs',accessibility],['tools/r3b-demo-browser-verification.mjs',r3b]]){
+  assert.ok(source,name+' must be present for the machine-hook pin');
+  assert.match(source,/getAttribute\('data-engine'\)/,
+   name+' must read the backend off the data-engine hook, never off a localised status sentence');
+  assert.match(source,/getAttribute\('data-render-state'\)/,
+   name+' must record the lifecycle off the data-render-state hook');
+  assert.match(source,/getAttribute\('data-engine-missing'\)==='true'/,
+   name+' must key the skipped-install refusal off data-engine-missing, not off the localised refusal prefix');
+ }
+ assert.match(r3b,/report\.engineMissing\)throw Error\('the admitted 3D engine is not installed[^']*'/,
+  'the r3b instrument must refuse a skipped install outright, as the smoke does');
+ assert.match(r3b,/npm ci --ignore-scripts/,'the r3b refusal must name the remedy');
+ // The retired form was a prose match on a variable that no longer exists; losing it must not be silent.
+ assert.doesNotMatch(r3b,/assert\.match\(renderState,\/WebGL\|WebGPU\|renderer\|3D\//,
+  'the r3b renderer leg must not claim a backend out of a localised sentence again');
+ assert.match(r3b,/assert\.match\(renderEngine,\/WebGL\|WebGPU\/,/,
+  'the r3b backend assertion must run on the data-engine hook with the smoke\'s regex');
+ assert.match(accessibility,/assert\.equal\(report\.engineMissing,false,'the admitted 3D engine is not installed[^']*'/,
+  'the accessibility instrument must record the skipped install as a FAIL finding rather than scanning an unrendered page silently');
+ assert.match(accessibility,/npm ci --ignore-scripts/,'the accessibility refusal must name the remedy');
+});
+
+test('the browser instruments take their origin from the environment and keep the documented default',()=>{
+ // LEAD-045. A browser instrument that hard-codes one loopback port cannot run concurrently with itself, and
+ // the collision reads as a product defect: the wave-6 studio.browser lane lost a byte-match leg to another
+ // lane's server on the same port. Two things must hold together, and this pins both — no instrument may bind
+ // a bare literal origin, and the DEFAULT must stay the documented loopback port, because
+ // .github/workflows/lab-browser.yml starts `node tools/serve.mjs 8760` and
+ // tests/dev-server-compression.test.mjs:216 pins that literal (it is what keeps the smoke's Content-Encoding
+ // assertion live). The natural long-term home for this leg is that census file, which this lane does not own;
+ // it lands here because tests/graphics-runtime-engine.test.mjs is the only gate this lane may extend.
+ const shared=['tools/browser-smoke.mjs','tools/accessibility-browser.mjs'];
+ for(const instrument of [...shared,'tools/r3b-demo-browser-verification.mjs']){
+  const source=realRead(instrument);
+  assert.ok(source,instrument+' must be present for the origin pin');
+  assert.match(source,/process\.env\.ZARC_STUDIO_ORIGIN/,instrument+' must take the origin from ZARC_STUDIO_ORIGIN');
+  assert.match(source,/process\.env\.ZARC_STUDIO_PORT/,instrument+' must take the loopback port from ZARC_STUDIO_PORT');
+  assert.doesNotMatch(source,/const origin='http:/,instrument+' must not hard-code its origin again');
+  assert.match(source,/\borigin,/,instrument+' must record the origin the run actually used in its report');
+  assert.match(source,/index\.html; serve THIS checkout|the loopback static server did not come up at/,
+   instrument+' must answer an unreachable server with the origin and the remedy, not an opaque fetch stack');
+ }
+ // The two CI-driven instruments require a server that is already running, so their default is load-bearing
+ // for the pinned workflow leg and may not drift away from the documented port.
+ for(const instrument of shared){
+  const source=realRead(instrument);
+  assert.match(source,/'http:\/\/127\.0\.0\.1:8760'/,instrument+' must keep the documented loopback origin as its default');
+ }
+ // r3b self-hosts, so it takes an OS-assigned loopback port when the operator names none. The census that
+ // forbids numeric .listen()/.bind() covers tests/**; this is the tools-side counterpart, listening on 0.
+ const r3b=realRead('tools/r3b-demo-browser-verification.mjs');
+ assert.match(r3b,/process\.env\.R3B_ORIGIN/,'the existing --origin/R3B_ORIGIN contract must survive');
+ assert.match(r3b,/\.listen\(0,'127\.0\.0\.1'/,'the self-hosted port must be OS-assigned, never a fixed literal');
+ assert.doesNotMatch(r3b,/'http\.server','\d+'/,'the self-started server must not be pinned to a hard-coded port');
+ assert.match(r3b,/assert\.ok\(originPort,/,
+  'a self-hosted origin must carry an explicit port before a server is started on it');
 });
 
 test('the renderer lifecycle is mirrored on non-localised machine hooks',()=>{

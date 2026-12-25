@@ -8,9 +8,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync,mkdirSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
-const origin='http://127.0.0.1:8760';
+// LEAD-045: environment-driven origin so a concurrent lane can drive its own server. The default stays the
+// documented loopback origin because .github/workflows/wp06-accessibility.yml serves 8760; override with
+// ZARC_STUDIO_ORIGIN (full URL) or ZARC_STUDIO_PORT (loopback port), the same knobs tools/browser-smoke.mjs
+// reads, and `node tools/serve.mjs 0` prints the port it bound.
+const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.env.ZARC_STUDIO_PORT;
+ if(url&&url.trim())return url.trim().replace(/\/+$/,'');
+ if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
+ return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
+const origin=studioOrigin();
 const output=mkdtempSync((mkdirSync('build/browser',{recursive:true}),'build/browser/accessibility-'));
-const report={schema:'zarc-studio.accessibility/1',revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
+const report={schema:'zarc-studio.accessibility/1',origin,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),axeVersion:axe.version,startedAt:new Date().toISOString(),conformance:'NOT ESTABLISHED',manualAssistiveTechnology:'NOT RUN',checks:[],scans:[],sources:{},errors:[]};
 let browser,page;
 // A showModal() dialog makes the rest of the document inert, so one failed keyboard assertion
 // would otherwise leave the dialog open and turn a single defect into a cascade of unrelated
@@ -25,7 +33,11 @@ const check=async(id,fn,activePage=page,checks=report.checks)=>{try{const observ
 const views=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 try{
- for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk);report.sources[path]=createHash('sha256').update(disk).digest('hex');}
+ // LEAD-045: name the origin on the preflight and the byte-match assertions: a shared port held by another
+ // worktree is a harness collision, and it must read that way instead of as an accessibility defect.
+ const probe=await fetch(origin+'/index.html',{signal:AbortSignal.timeout(5000)}).catch(()=>null);
+ assert.ok(probe&&probe.status===200,'no ZARC Studio static server answered '+origin+'/index.html; serve THIS checkout (node tools/serve.mjs <port> --bind 127.0.0.1 prints the port it bound) or point this run at one with ZARC_STUDIO_ORIGIN/ZARC_STUDIO_PORT');
+ for(const path of ['index.html','studio/app.mjs','studio/style.css']){const disk=readFileSync(path),res=await fetch(origin+'/'+path);assert.equal(res.status,200,path+' from '+origin);assert.deepEqual(Buffer.from(await res.arrayBuffer()),disk,path+' served by '+origin+' differs from the bytes in this checkout; if another worktree owns that port, re-run against your own with ZARC_STUDIO_PORT');report.sources[path]=createHash('sha256').update(disk).digest('hex');}
  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,serviceWorkers:'block'});page=await context.newPage();
  page.on('pageerror',e=>report.errors.push(e.message));
@@ -60,7 +72,23 @@ try{
  const go=async id=>{await page.locator('#nav button[data-page-id='+id+']').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('[data-page='+id+']').isVisible());};
  const scan=async label=>{try{await page.evaluate(axe.source);const result=await page.evaluate(tags=>window.axe.run(document,{runOnly:{type:'tag',values:tags}}),tags);report.scans.push({label,violations:result.violations,incomplete:result.incomplete,passes:result.passes.map(r=>r.id),inapplicable:result.inapplicable.map(r=>r.id)});}catch(e){report.scans.push({label,error:String(e)});}};
  await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#nav')?.children.length===11);
- await page.waitForFunction(()=>document.querySelector('#renderState').textContent!=='Initializing renderer',{},{timeout:60000});
+ // LEAD-044: this used to wait for the ABSENCE of a literal the application stopped writing, so it returned
+ // on the first frame while the renderer was still initialising and the axe scans ran a frame early. It now
+ // waits for a TERMINAL machine state — the same list studio/app.mjs paints through paintRenderHooks, pinned
+ // by tests/graphics-runtime-engine.test.mjs — and the renderer facts come off the non-localised hooks, never
+ // off user-facing copy.
+ await page.waitForFunction(()=>['idle','running','unavailable'].includes(document.querySelector('#renderState').dataset.renderState),{},{timeout:60000});
+ report.rendererState=await page.locator('#renderState').getAttribute('data-render-state');
+ report.renderer=await page.locator('#renderState').getAttribute('data-engine');
+ report.rendererStatusLine=await page.locator('#renderState').textContent();
+ report.engineMissing=await page.locator('#renderState').getAttribute('data-engine-missing')==='true';
+ await check('admitted-3d-engine-installed',async()=>{
+   // STUDIO-REV-000008 parity with the smoke: a skipped dependency install is refused, and it is refused off
+   // the machine flag rather than off the localised sentence the app no longer writes.
+   assert.equal(report.engineMissing,false,'the admitted 3D engine is not installed in this checkout; run npm ci --ignore-scripts before the accessibility checks');
+   assert.ok(['idle','running','unavailable'].includes(String(report.rendererState)),'the renderer lifecycle must end on a terminal machine state, got '+JSON.stringify(report.rendererState));
+   return {rendererState:report.rendererState,engine:report.renderer,engineMissing:report.engineMissing,scope:'Render lifecycle read from the data-render-state/data-engine hooks; axe scans run after it settles'};
+ });
  report.browser=await browser.version();
  await check('modal-recovery-regression',async()=>{
    const fixture=await context.newPage(),findings=[];
