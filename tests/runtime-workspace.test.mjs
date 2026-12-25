@@ -265,7 +265,13 @@ test('requirements studio browser: explicit local save, reload, stale save refus
   const restored=await open();assert.match(await restored.locator('#draftRows').textContent(),/PRQ-LOCAL/);
   const downloaded=restored.waitForEvent('download');await restored.locator('#draftReqif').click();const xml=await downloaded;
   const bytes=await readFile(await xml.path());assert.match(bytes.toString('utf8'),/A &amp; B &lt; C/);
-  await restored.getByText('Review project requirement exchange',{exact:true}).click();
+  // 1a0f2e13 (PRD-095) added the in-page section index, which made this text a strict-mode
+  // violation: the index link and the details>summary it points at carry the same label. The
+  // summary is the thing that opens the exchange group, so target it by the id the indexer
+  // assigns it and keep the index itself under test with the count assertions.
+  assert.equal(await restored.locator('.page-index a[href="#sec-requirements-review-project-requirement-exchange"]').count(),1);
+  assert.equal(await restored.locator('#sec-requirements-review-project-requirement-exchange').count(),1);
+  await restored.locator('#sec-requirements-review-project-requirement-exchange').click();
   await restored.locator('#draftExchange').setInputFiles({name:'roundtrip.reqif',mimeType:'application/xml',buffer:bytes});
   await restored.waitForFunction(()=>document.querySelector('#draftExchangeStatus').textContent.includes('Preview ready'));
   assert.match(await restored.locator('#draftState').textContent(),/revision 1/);
