@@ -284,7 +284,7 @@ export function mountNativeRuntime($,notify,download,openMeasurement,t,nativeArc
  clearProcessorEvidence();
  function clearMemoryView(){
   memoryEpoch++;$('nativeMemoryFile').value='';$('nativeMemoryPin').value='';$('nativeMemoryRows').replaceChildren();
-  $('nativeMemoryState').textContent='UNAVAILABLE — no independently pinned memory summary inspected.';$('nativeMemoryOpen').disabled=false;
+  $('nativeMemoryState').textContent='UNAVAILABLE — '+t('offlineMemoryEvidence')+' · '+t('memorySummaryJson')+' + SHA-256 — '+t('inspectMemorySummary')+'.';$('nativeMemoryOpen').disabled=false;
  }
  $('nativeMemoryClear').onclick=clearMemoryView;
  $('nativeMemoryOpen').onclick=async()=>{

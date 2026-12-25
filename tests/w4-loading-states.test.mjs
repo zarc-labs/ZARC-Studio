@@ -342,7 +342,9 @@ test('the table empty state names its cause instead of always blaming a filter',
  assert.ok(table,'table must accept an optional empty-state context');
  assert.match(table[0],/classifyEmptyState\(\{visible:0,total:emptyContext\?\.total\?\?null,phase:emptyContext\?\.phase\?\?'ready'\}\)/,
   'a caller that supplies no total must not be allowed to claim a filter excluded records');
- assert.match(table[0],/root\.append\(emptyStateBlock\(kind\)\)/,'the table must append its empty state too');
+ // PRD-276: the table may also forward a caller-supplied recovery action (emptyContext.action) so the
+ // empty region can offer the control that fills it; the cause classification rule is unchanged.
+ assert.match(table[0],/root\.append\(emptyStateBlock\(kind,emptyContext\?\.action\?\?null\)\)/,'the table must append its empty state too');
 });
 
 test('the new states consume the shared token surface and declare no custom property',()=>{

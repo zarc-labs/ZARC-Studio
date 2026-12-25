@@ -103,11 +103,37 @@ const busyMonitor=createBusyMonitor({announceAfterMs:DEFAULT_ANNOUNCE_AFTER_MS,n
 let busyIndicator=null;
 const guard=async fn=>{const release=busyMonitor.begin();try{await fn();}catch(e){notify(e?.message??String(e),'error');}finally{release();}};
 function emptyStateCopy(){return{loading:t('emptyStateLoading'),'no-data':t('emptyStateNoData'),filtered:t('emptyStateFiltered'),failed:t('emptyStateFailed')};}
+/* PRD-276/376: a next action must be one the application itself can take, and it must be localized.
+   The label is read from the live control (data-i18n-bound nodes re-localize for free, the S2-043
+   borrow pattern), falling back to the catalog key the control's own label span already uses — file
+   inputs carry no textContent, their caption lives on a sibling span. No new catalog keys are added
+   here; every phrase is a key the thirteen locales already ship. */
+function actionLabel(id,key){const own=$(id)?String($(id).textContent??'').trim():'';if(own)return own;const phrase=t(key);return phrase==='['+key+']'?key:phrase;}
+/* PRD-276/376: index.html ships the first-paint status literals; the shell may rewrite them once state is
+   known. applyEmptyStateGuidance replaces a region's shipped shorthand with "what this region is — the
+   control that fills it" ONLY while the node still holds that exact shorthand, so a live status from a
+   real render is never clobbered and the guidance goes dormant if a later binding owns the node. Every
+   sentence part is an existing catalog key or the live control label (the thirteen locales already ship
+   them); the glue is punctuation, so the i18n-lint prose ratchet does not move. Triggers are matcher
+   regexes, not copy. */
+const emptyStateGuidance=[
+ [/^\s*Not loaded\.\s*$/,'traceStatus',()=>t('quickTraceHelp')+' — '+t('loadTrace')+'. '],
+ [/^\s*History not inspected\.\s*$/,'revisionHistoryStatus',()=>t('reviewHistory')+' — '+actionLabel('revisionHistoryCapture','revisionHistoryCapture')+'. '],
+ [/^\s*Interface disconnected\.\s*$/,'w2MixedStatus',()=>actionLabel('w2MixedConnect','w2MixedConnect')+' · '+actionLabel('w2MixedTick','w2MixedTick')+'. '],
+ [/^\s*No dataset loaded\.\s*$/,'diagnosticStatus',()=>t('helpDiagnostics')+' — '+t('importDataset')+'. '],
+ [/^\s*No retained diagnostic reviews\.\s*$/,'diagnosticInventoryStatus',()=>t('helpDiagnostics')+' — '+t('importDataset')+'. '],
+ [/^\s*No component trace reviewed\.\s*$/,'diagnosticTraceStatus',()=>actionLabel('diagnosticTraceRefresh','diagnosticTraceRefresh')+' — '+t('helpDiagnostics')+'. '],
+ [/^\s*No comparison retained\.\s*$/,'diagnosticCompareStatus',()=>t('importComparison')+' — '+actionLabel('diagnosticCompare','diagnosticCompare')+'. '],
+ [/^\s*No virtual session started\.\s*$/,'diagSessionStatus',()=>actionLabel('diagReadHealth','diagReadHealth')+' — '+t('helpDiagnostics')+'. ']
+];
+const guidanceText=id=>{const entry=emptyStateGuidance.find(x=>x[1]===id);return entry?String(entry[2]()??''):'';};
+function applyEmptyStateGuidance(){for(const [re,id,build] of emptyStateGuidance){const node=$(id);if(!node)continue;if(!re.test(String(node.textContent??'')))continue;const next=String(build()??'').trim();if(next)node.textContent=next;}}
 function emptyStateBlock(kind,action=null){
  const block=buildEmptyState({doc:document,kind,copy:emptyStateCopy(),action}).block;
- // buildEmptyState renders a control only for a retryable kind, and a filtered state is not a
- // retry, so a caller's recovery affordance would never appear. It is appended here instead.
- if(kind==='filtered'&&action&&typeof action.label==='string'&&action.label.length&&typeof action.run==='function'){
+ // buildEmptyState renders a control only for a retryable kind, and neither a filter miss nor an
+ // untouched region is a retry, so a caller's recovery affordance would never appear. It is
+ // appended here instead (PRD-276: an empty region must offer the action that fills it).
+ if((kind==='filtered'||kind==='no-data')&&action&&typeof action.label==='string'&&action.label.length&&typeof action.run==='function'){
   const control=document.createElement('button');
   control.type='button';control.className='empty-state-action';control.textContent=action.label;
   control.onclick=()=>action.run();block.append(control);
@@ -203,7 +229,7 @@ function table(root,headers,rows,emptyContext){
  // skeleton, and always said "no matching records" whether or not anything had been filtered.
  // The cause is now named: a caller that knows how many records existed before filtering may
  // pass {total} and get the filtered verdict; every other caller gets an honest no-data state.
- if(!rows.length){const kind=classifyEmptyState({visible:0,total:emptyContext?.total??null,phase:emptyContext?.phase??'ready'});root.append(emptyStateBlock(kind));}
+ if(!rows.length){const kind=classifyEmptyState({visible:0,total:emptyContext?.total??null,phase:emptyContext?.phase??'ready'});root.append(emptyStateBlock(kind,emptyContext?.action??null));}
 }
 function opts(id,rows){const s=$(id),old=s.value;const same=s.options.length===rows.length&&rows.every(([v,l],i)=>s.options[i].value===v&&s.options[i].text===l);if(!same){s.replaceChildren(...rows.map(([value,label])=>new Option(label,value)));if(rows.some(([v])=>v===old))s.value=old;}s.disabled=!rows.length;}
 const pages=['vehicle','architecture','hardware','software','simulation','measurement','diagnostics','requirements','verification','project','assistant'];
@@ -332,7 +358,7 @@ function paintPageIndex(section){
  nav.append(title,list);
  section.insertAdjacentElement('afterbegin',nav);
 }
-function renderPages(){syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
+function renderPages(){applyEmptyStateGuidance();syncExplorerIdentity();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
@@ -380,8 +406,12 @@ const nextStepRules=[
  {seen:()=>projectIds.length===0,target:'newProject'},
  {seen:()=>dirty,target:'saveProject'},
  {seen:()=>page==='requirements'&&!trace,target:'loadTrace'},
- {seen:()=>(page==='simulation'||page==='vehicle')&&!recording&&!capturing,target:'capture'}
+ {seen:()=>(page==='simulation'||page==='vehicle')&&!recording&&!capturing,target:'capture'},
+ {seen:()=>page==='diagnostics'&&!diagnosticModel,target:'diagnosticOpen'},
+ {seen:()=>page==='measurement'&&!recording,target:'measurementOpen'},
+ {seen:()=>page==='verification'&&!scenarioReport,target:'scenarioRun'}
 ];
+const nextStepFileCaptions={diagnosticOpen:'importDataset',measurementOpen:'importRecording'};
 function refreshNextStep(){
  const strip=$('nextStep'),scope=$('nextStepScope'),action=$('nextStepAction');
  if(!strip||!scope||!action)return;
@@ -390,7 +420,10 @@ function refreshNextStep(){
  if(!rule||!target){strip.hidden=true;return;}
  strip.hidden=false;
  scope.textContent='· '+pageLabel(page);
- action.textContent=rule.target==='quickStart'?t('getStarted'):target.textContent.trim();
+ // File inputs carry no textContent of their own (the caption lives on a sibling span), so their
+ // strip label comes from the catalog key that span already binds; every other target borrows the
+ // live, already-localized control text.
+ action.textContent=rule.target==='quickStart'?t('getStarted'):(String(target.textContent??'').trim()||(nextStepFileCaptions[rule.target]?t(nextStepFileCaptions[rule.target]):rule.target));
  action.dataset.nextTarget=rule.target;
  action.disabled=rule.target!=='quickStart'&&target.disabled===true;
 }
@@ -688,7 +721,7 @@ function workspaceClone(){const w=createProjectWorkspace();w.restore(workspace.e
 function switchProject(next,{stored=false}={}){const w=workspaceClone(),ids=projectIds.slice();if(stored){if(hasScratch(currentArtifacts())&&!confirm(t('confirmReplaceProject')+' '+sessionRiskNotice()))throw Error('Stored project replacement declined.');w.replace(serializeProject(next));const old=projectId;ids[w.selected()]=crypto.randomUUID();return activateWorkspace(w,ids,{stored:true,retainCurrent:false,removeId:old});}w.add(serializeProject(next));ids.push(crypto.randomUUID());return activateWorkspace(w,ids);}
 function selectProject(index){if(index===workspace.selected())return true;const w=workspaceClone();w.select(index);return activateWorkspace(w,projectIds.slice());}
 function renderWorkspace(){const list=workspace.list();opts('activeProject',list.map(p=>[String(p.index),p.name+' · '+p.kind]));$('activeProject').value=String(workspace.selected());$('projectClose').disabled=list.length<=1;table($('workspaceList'),[t('project'),t('vehicle'),t('architecture'),'State'],list.map(p=>[p.index===workspace.selected()?p.name:button(p.name,()=>selectProject(p.index)),p.kind,p.architecture,(p.index===workspace.selected()?'Active · ':'')+(savedIds.has(projectIds[p.index])?'Configuration retained':'Not exported')]));}
-function recoveryControls(message){try{const enabled=recovery.enabled(),retained=recovery.retained()!==null;$('recoveryEnable').disabled=enabled||retained;$('recoveryStop').disabled=!enabled;$('recoveryRestore').disabled=enabled||!retained;$('recoveryDiscard').disabled=enabled||!retained;$('recoveryStatus').textContent=message??(enabled?'Recovery on · configurations only.':retained?'Retained configuration copy available.':'Recovery off.');}catch(e){for(const id of ['recoveryEnable','recoveryStop','recoveryRestore','recoveryDiscard'])$(id).disabled=true;$('recoveryStatus').textContent='Local recovery unavailable: '+e.message;}}
+function recoveryControls(message){try{const enabled=recovery.enabled(),retained=recovery.retained()!==null;$('recoveryEnable').disabled=enabled||retained;$('recoveryStop').disabled=!enabled;$('recoveryRestore').disabled=enabled||!retained;$('recoveryDiscard').disabled=enabled||!retained;$('recoveryStatus').textContent=message??(enabled?'Recovery on · configurations only.':retained?t('helpRecovery')+' — '+actionLabel('recoveryRestore','restoreRetainedCopy')+'. ':t('helpRecovery')+' — '+actionLabel('recoveryEnable','enableRecovery')+'. ');}catch(e){for(const id of ['recoveryEnable','recoveryStop','recoveryRestore','recoveryDiscard'])$(id).disabled=true;$('recoveryStatus').textContent='Local recovery unavailable: '+e.message;}}
 function persistRecovery(){try{if(recovery.enabled())recovery.save(workspace.exportText());recoveryControls();}catch(e){recoveryControls('Recovery stopped: '+e.message);}checkpointScratch();}
 const REVISION_HISTORY_KEY='zarc.studio.configuration-history/1',REVISION_HISTORY_LIMIT=2000000;
 let revisionHistoryRaw=null,revisionHistoryRows=[],revisionHistoryInspected=false,revisionHistoryBusy=false;
@@ -714,7 +747,7 @@ function renderRevisionHistory(){
 function inspectRevisionHistory(){
  revisionHistoryInspected=false;revisionHistoryRows=[];revisionHistoryRaw=null;renderRevisionHistory();
  const {raw,rows}=readRevisionHistory();revisionHistoryRaw=raw;revisionHistoryRows=rows;revisionHistoryInspected=true;renderRevisionHistory();
- $('revisionHistoryStatus').textContent=rows.length+' / 5 retained configuration checkpoints. Digests checked before use.';
+ $('revisionHistoryStatus').textContent=(rows.length?rows.length+' / 5 retained configuration checkpoints. Digests checked before use.':'No checkpoint retained yet · '+actionLabel('revisionHistoryCapture','revisionHistoryCapture')+' · '+t('reviewHistory'));
 }
 function commitRevisionHistory(expected,rows){
  if(rows.length>5)throw Error('History is full; remove a checkpoint explicitly.');
@@ -860,7 +893,7 @@ function renderComponentList(){
  list.replaceChildren(...visible.map(componentButton));
  if(visible.length)return;
  const kind=classifyEmptyState({visible:0,total:p.ecus.length});
- list.append(emptyStateBlock(kind,kind==='filtered'?{label:t('emptyStateClearFilter'),run:()=>{$('componentSearch').value='';renderComponentList();}}:null));
+ list.append(emptyStateBlock(kind,kind==='filtered'?{label:t('emptyStateClearFilter'),run:()=>{$('componentSearch').value='';renderComponentList();}}:kind==='no-data'?{label:t('newProject'),run:()=>$('newProject').click()}:null));
 }
 $('componentSearch').oninput=()=>renderComponentList();
 $('newProject').onclick=()=>$('newDialog').showModal();$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
@@ -1392,7 +1425,7 @@ function ensureDiagnosticSession(){
 }
 function renderDiagnosticSession(){
  const status=$('diagSessionStatus');
- if(!diagSession){status.textContent='No virtual session started.';return;}
+ if(!diagSession){status.textContent=guidanceText('diagSessionStatus');return;}
  status.textContent='Session '+diagSession.state+' · kind '+diagSession.kind+' · '+diagSession.requestLog.length+' logged requests · SIMULATED, acceptance NOT RUN';
  const log=$('diagSessionLog');log.replaceChildren();
  const entries=diagSession.requestLog.slice(-25);
@@ -1529,7 +1562,7 @@ function resetDiagnosticComparison(){
  const targets=diagnosticInventory.filter(e=>JSON.stringify(e.review)!==JSON.stringify(diagnosticModel));
  $('diagnosticCompareTarget').replaceChildren(...targets.map(e=>new Option(e.review.datasetId+' · '+e.id.slice(0,8),e.id)));
  $('diagnosticCompareTarget').disabled=$('diagnosticCompare').disabled=!diagnosticModel||!targets.length;
- $('diagnosticCompareStatus').textContent='No comparison retained.';
+ $('diagnosticCompareStatus').textContent=guidanceText('diagnosticCompareStatus');
 }
 $('diagnosticCompareTarget').onchange=()=>{diagnosticComparison=null;$('diagnosticCompareRows').replaceChildren();$('diagnosticCompareExport').disabled=true;$('diagnosticCompareStatus').textContent='Selection changed; compare again.';};
 $('diagnosticCompare').onclick=()=>guard(()=>{
@@ -1559,7 +1592,7 @@ function renderDiagnosticInventory(){
  const active=diagnosticInventory.find(entry=>entry.review===diagnosticModel||JSON.stringify(entry.review)===JSON.stringify(diagnosticModel));
  select.value=diagnosticInventory.some(e=>e.id===prior)?prior:active?.id??diagnosticInventory[0]?.id??'';
  for(const id of ['diagnosticInventory','diagnosticSelect','diagnosticRemove','diagnosticInventoryExport'])$(id).disabled=!diagnosticInventory.length;
- $('diagnosticInventoryStatus').textContent=diagnosticInventory.length+' / 5 retained offline reviews · no provider connection or physical health inference.';
+ $('diagnosticInventoryStatus').textContent=diagnosticInventory.length?'All '+diagnosticInventory.length+' / 5 retained offline reviews · no provider connection or physical health inference.':'No retained diagnostic reviews · '+t('importDataset')+' · '+t('helpDiagnostics');
 }
 $('diagnosticSelect').onclick=()=>guard(()=>{
  const entry=diagnosticInventory.find(e=>e.id===$('diagnosticInventory').value);if(!entry)throw Error('Select a retained review.');
@@ -1577,7 +1610,7 @@ $('diagnosticInventoryExport').onclick=()=>guard(()=>{
  if(!diagnosticInventory.length)return;
  download('zarc-project-diagnostic-inventory.json',json({schema:'zarc.studio.diagnostic-inventory/1',scope:'LOCAL_OFFLINE_OBSERVATION_REVIEWS',reviews:diagnosticInventory.map(e=>e.review),acceptance:'NOT RUN'}),'application/json');
 });
-function renderDiagnostics(){clearDiagnosticTrace();renderDiagnosticInventory();resetDiagnosticComparison();const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent='No dataset loaded in this project.';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
+function renderDiagnostics(){clearDiagnosticTrace();renderDiagnosticInventory();resetDiagnosticComparison();const root=$('diagnosticResult');root.replaceChildren();$('diagnosticCards').replaceChildren();$('diagnosticExport').disabled=!diagnosticModel;$('diagnosticRaw').textContent=diagnosticModel?json(diagnosticModel):'';if(!diagnosticModel){$('diagnosticStatus').textContent=t('helpDiagnostics')+' — '+t('importDataset')+'. ';return;}const d=diagnosticModel,q=$('diagnosticFilter').value.trim().toLowerCase(),matches=x=>!q||JSON.stringify(x).toLowerCase().includes(q);$('diagnosticStatus').textContent=d.datasetId+' · '+d.origin+' · acceptance '+d.acceptance+' · no physical health inference';$('diagnosticCards').append(metric('ECUs',d.inventory.length),metric('Fault records',d.faults.length),metric('Communication records',d.messages.length),metric('Dataset session',d.session.state));const sections=[['ECU inventory',['Identifier','Label','State'],d.inventory.filter(matches).map(x=>[x.id,x.label,x.state])],['Faults',['ID','ECU','Code','State','Description'],d.faults.filter(matches).map(x=>[x.id,x.ecu,x.code,x.state,x.description??'Unknown code'])],['Freeze frames',['Fault','Availability','Samples'],d.freezeFrames.filter(matches).map(x=>[x.faultId,x.availability,x.samples===null?'Unavailable':x.samples.map(s=>s.name+': '+s.value+' '+s.unit).join('; ')])],['Communication history',['Sequence','Source time (ms)','ECU','Observation'],d.messages.filter(matches).map(x=>[x.sequence,x.timeMs,x.ecu,x.label])]];for(const [title,headers,rows] of sections){const part=text('section','');part.append(text('h2',title));const body=text('div','');table(body,headers,rows.slice(0,500));part.append(body);if(rows.length>500)part.append(text('p','First 500 matching records; export retains all.','hint'));root.append(part);}}
 onFile('diagnosticOpen',2000000,data=>{
  const next=buildReviewModel(parseDatasetText(data)),existing=diagnosticInventory.find(e=>JSON.stringify(e.review)===JSON.stringify(next));
  if(existing){diagnosticModel=existing.review;renderDiagnostics();return;}
@@ -1774,7 +1807,7 @@ let tracePage=0;
 const TRACE_FIELDS=[['id','Identifier'],['domain','Domain'],['statement','Statement'],['acceptance','Acceptance'],['verificationId','Verification link'],['method','Method'],['status','Recorded state'],['recordedEvidence','Recorded evidence'],['tracePresent','Trace present'],['evidencePresent','Evidence present'],['featureIds','Feature links'],['featureUpstreamIds','Upstream feature links'],['directUpstreamIds','Direct upstream links'],['tests','Tests'],['docs','Documents'],['evidenceInputs','Evidence inputs'],['directSourcePaths','Source paths'],['directTestSelectors','Test selectors'],['gaps','Gaps'],['integrity','Integrity']];
 function traceFieldList(row){const dl=document.createElement('dl');for(const [key,name] of TRACE_FIELDS){if(!Object.hasOwn(row,key))continue;const value=row[key];const shown=Array.isArray(value)?value.length?value.join(' · '):'None':value===null?'None':String(value);dl.append(text('dt',name),text('dd',shown));}return dl;}
 function renderTrace(){
- if(!trace)return;const rows=filterRows(trace.rows,{query:$('traceFilter').value}),window=accessibleSamplePage(rows,tracePage,100);tracePage=window.page;
+ if(!trace){const st=$('traceStatus');if(st)st.textContent=guidanceText('traceStatus')||st.textContent;return;}const rows=filterRows(trace.rows,{query:$('traceFilter').value}),window=accessibleSamplePage(rows,tracePage,100);tracePage=window.page;
  const status=$('traceStatus'),message=rows.length+' of '+trace.rows.length+' controlled rows · '+trace.traceStatus+' · upstream '+trace.upstreamApproval+' · evidence integrity not independently checked';if(status.textContent!==message)status.textContent=message;
  const range=$('tracePageStatus'),rangeMessage=window.count?'Rows '+(window.start+1)+'–'+window.end+' of '+window.count:'No matching controlled rows.';if(range.textContent!==rangeMessage)range.textContent=rangeMessage;$('tracePrevious').disabled=!window.hasPrevious;$('traceNext').disabled=!window.hasNext;$('tracePageControls').hidden=false;
  const focused=document.activeElement,focusId=$('traceRows').contains(focused)?focused.dataset.traceId:null;
