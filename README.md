@@ -38,8 +38,13 @@ hardened serving path — measured 2026-12-24 over the admitted module graph:
 ETag that answers a reload with a bodyless 304, and a Content-Security-Policy
 on every response (the runtime engine
 is never vendored, and the dependency step above is
-`npm ci --ignore-scripts`):
-`npm run start:workspace`. Promoting it to the documented default is a
+`npm ci --ignore-scripts`). That 2026-12-24 pair excludes
+`node_modules/babylonjs/babylon.js`; re-derived 2026-12-25 from the host's own
+allowlist it is 136 files / 12,681,787 identity bytes against 3,879,767 as the
+host actually serves them, and a live browser first load through the running
+host is 1,974,697 wire bytes against 10,132,664 decoded
+([getting started](docs/getting-started.md)).
+That path is `npm run start:workspace`. Promoting it to the documented default is a
 product-entrypoint change that `tools/dependency-change-gate.mjs` reserves to
 an OWNER approval record, and it needs operator arguments the plain quick start
 does not supply; no such record exists, so the numbers are stated here and the
