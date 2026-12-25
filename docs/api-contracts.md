@@ -120,6 +120,11 @@ export const LIMITS = {
 };
 
 // Enumeration constants (all frozen arrays)
+// OPERATION_STATUS is a provider lifecycle status, not an OAIF contract outcome. Three of its five members
+// are spelled identically to outcome categories the interface grammar admits on a member and mean something
+// else there; which status may stand for which outcome, and which outcomes have no counterpart on this axis,
+// is recorded in docs/governance/oaif-outcome-vocabulary-mapping-2026-12-25.md and held by
+// tests/oaif200-outcome-vocabulary-mapping.test.mjs. Do not translate the two lists by spelling.
 export const OPERATION_STATUS, FINAL_OPERATION_STATUS, CANCELLATION_REASONS;
 export const SEVERITIES, PROVIDER_HEALTH, AUTHORIZATION_STATES;
 export const PANEL_REGIONS, ENTITY_TYPES, RESOURCE_TYPES;

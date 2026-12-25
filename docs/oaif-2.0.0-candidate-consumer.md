@@ -219,6 +219,19 @@ Profiles and the profiles document are arguments, not constants. The 19 profile
 names live in `examples/oaif-2.0.0/schemas/profiles.json`; hard-coding them into
 `core/` would duplicate authority that this package does not hold.
 
+The engine has no outcomes construct, and that is a measured property of the
+revision it was copied from, not an omission here. The 2.0.0 candidate grammar
+carries no outcome enumeration, and the member key table in
+`core/oaif200-validate.mjs` therefore reports `MEMBER_UNKNOWN_KEY` for a member
+that declares one. The current OAIF interface grammar does carry twelve outcome
+categories, which is why Studio's five-value `OPERATION_STATUS` and those twelve
+categories have never met in a checked place. They meet now in
+`docs/governance/oaif-outcome-vocabulary-mapping-2026-12-25.md`, which states
+which provider status may stand for which outcome and which have no counterpart,
+and `tests/oaif200-outcome-vocabulary-mapping.test.mjs` refuses an unmapped value
+in either list. Adding an `outcomes` key to this engine's member table is a
+contract change against the pinned candidate and is not what that record decides.
+
 ## Display model
 
 `buildDisplayModel({contract, profilesDocument, report, digest})` returns plain

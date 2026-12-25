@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 520,
- "testCount": 3713,
+ "suiteCount": 521,
+ "testCount": 3720,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3837,6 +3837,20 @@
     "the code-unit sweep still catches a production-path canonicaliser (positive control)",
     "the exempted site feeds no digest in this tree",
     "the test control in the sibling suite needs no exemption and stays a refused negative"
+   ]
+  },
+  {
+   "file": "tests/oaif200-outcome-vocabulary-mapping.test.mjs",
+   "bytes": 21209,
+   "sha256": "3aff7c7ffe34b628936db4874d8aa1551a7f52b1332f73c9e18295b6cb000f08",
+   "titles": [
+    "the record exists, parses, and names itself and its authority",
+    "the two vocabularies are accounted for completely, against the live code",
+    "the premise is real: three spellings overlap, and the overlap is exactly three",
+    "the pre-terminal statuses carry no outcome and the collapsed one carries three",
+    "seven categories are recorded as unreachable from the status axis, each with a location",
+    "Studio has no in-band outcomes construct, measured through the live validator",
+    "the gate is live: an unmapped value in either list is refused"
    ]
   },
   {

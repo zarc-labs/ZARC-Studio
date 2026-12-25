@@ -163,6 +163,14 @@ queued → running → succeeded
 - **running:** The adapter's `run()` function has been called.
 - **succeeded/failed/cancelled:** Terminal states. A terminal status is final — the operation cannot return to `running`.
 
+These five words are a **provider lifecycle status**, not an OAIF contract outcome. `succeeded`, `failed` and
+`cancelled` are also names in the twelve-category outcome vocabulary the interface grammar admits on a member,
+and they do not mean the same thing there: read
+[the mapping record](governance/oaif-outcome-vocabulary-mapping-2026-12-25.md) before translating one to the
+other by spelling. That record states which status may stand for which outcome (a `failed` status carries the
+`failed`, `timeout` and `invalid` categories at once, distinguished only by the newest diagnostic code), and
+which categories the status axis does not carry at all.
+
 ### 5.2 Timeout Contract
 
 `createOperationRunner` enforces a timeout:
