@@ -4386,8 +4386,8 @@
   },
   {
    "file": "tests/qa-dated-review-register.test.mjs",
-   "bytes": 29153,
-   "sha256": "a4df0167121c7681efbd9efbaba4201be93345ce84e2b66e212b68e43b70fe8f",
+   "bytes": 29299,
+   "sha256": "26bab4c3e438cc70c4699ec4ffbb25813c0ec5b9ed5b49a4554709d8ca0c1d1e",
    "titles": [
     "the dated register is tracked and is not silently removed or relocated",
     "the bound revision is a real commit in this history and an ancestor of HEAD",
