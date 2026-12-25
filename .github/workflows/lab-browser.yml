@@ -82,7 +82,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/browser
-          python -m http.server 8760 --bind 127.0.0.1 > build/browser/server.log 2>&1 &
+          # PRD-263: this leg is where tools/browser-smoke.mjs runs, and that smoke
+          # only asserts Content-Encoding when the server self-identifies through the
+          # `X-ZARC-Dev-Server` marker. `python -m http.server` never sends that marker
+          # and never compresses, so the assertion sat dormant in CI while the same
+          # first load transferred 10,132,664 decoded bytes (measured live with
+          # Playwright chromium on 2026-12-25: 113 responses, every one identity).
+          # tools/serve.mjs serves the SAME tree on the SAME loopback port with
+          # gzip/brotli negotiation (measured same method: 2,016,598 encoded bytes of
+          # 10,132,664 decoded, 2,050,198 with response headers), and its per-request
+          # log is uploaded as evidence of the encoding actually served. Loopback-only
+          # by construction: the tool refuses a non-loopback --bind.
+          node tools/serve.mjs 8760 --bind 127.0.0.1 > build/browser/server.log 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8760/ > /dev/null && break; sleep 1; done

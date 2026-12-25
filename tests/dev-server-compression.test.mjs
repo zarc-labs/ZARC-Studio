@@ -200,3 +200,28 @@ test('first-load census: gzip over the served graph fits the 3 MB acceptance the
   process.stdout.write('S2-006 census ['+FLAVOUR+'] '+identity.requests+' GETs: identity '+identity.transferBytes+' B, gzip '+gzip.transferBytes+' B ('+saved+'% less)\n');
  });
 });
+
+/* PRD-263 second half: the browser smoke only ASSERTS Content-Encoding when the
+   server it is talking to carries the `X-ZARC-Dev-Server` marker. Started against
+   `python -m http.server` the probe still runs but records `identity` for every
+   source and the assertion never fires, which is how a 10 MB uncompressed first
+   load stayed green. This guard is a source-level pin on the leg that runs the
+   smoke (`.github/workflows/lab-browser.yml` → tools/qa-browser-controls.mjs →
+   tools/browser-smoke.mjs); it does not start a server and does not depend on
+   ZARC_S2006_SERVER. */
+test('the browser leg serves its first load through the negotiating server',()=>{
+ const workflow=readFileSync(join(ROOT,'.github','workflows','lab-browser.yml'),'utf8');
+ const serveLine=workflow.split(/\r?\n/).map(line=>line.trim()).filter(line=>!line.startsWith('#')).filter(line=>/http\.server|tools\/serve\.mjs/.test(line));
+ assert.ok(serveLine.length>0,'lab-browser.yml starts no static server at all; the browser gates cannot reach the app');
+ assert.ok(serveLine.some(line=>/node\s+\S*tools\/serve\.mjs\s+8760/.test(line)),
+  'the browser leg must start tools/serve.mjs on 8760, or the smoke\'s Content-Encoding assertion stays dormant: '+JSON.stringify(serveLine));
+ assert.ok(!serveLine.some(line=>/-m\s+http\.server/.test(line)),
+  'the browser leg must not also start python -m http.server on the same port: '+JSON.stringify(serveLine));
+ assert.ok(serveLine.some(line=>/--bind\s+127\.0\.0\.1/.test(line)||/serve\.mjs\s+8760/.test(line)),
+  'the leg must stay on the loopback interface');
+ const smoke=readFileSync(join(ROOT,'tools','browser-smoke.mjs'),'utf8');
+ assert.match(smoke,/x-zarc-dev-server/i,'the smoke must read the dev-server marker');
+ assert.match(smoke,/content-encoding/i,'the smoke must read Content-Encoding');
+ assert.match(smoke,/report\.compression/,'the smoke must record the compression state in its report');
+});
+
