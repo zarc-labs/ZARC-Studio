@@ -170,3 +170,41 @@ test('lineSpans indexes every line of a document without inventing or dropping a
   for(const s of spans){assert.ok(s.end>=s.start,'a span never ends before it starts');assert.ok(s.end<=doc.length,'a span stays inside the document');}
  }
 });
+
+/* PRD-090 impact / PRD-253 coupling census (slice 2, 2026-12-25, tests only — no product file is
+   touched here). The row's stated impact is that "repeated id lookups mean a renamed element fails at
+   interaction time rather than at load". That is only true if the ids currently resolve at all, so this
+   is the measurement that answers it: studio/app.mjs reads 565 distinct literal element ids, every one
+   of them is declared in the single shipped index.html document, and that document carries 1,002 id
+   attributes with zero duplicates. The gate below turns that measured fact into a load-time tripwire
+   without a browser: renaming or deleting an element the composition root looks up now fails a Node
+   test instead of a click. The PRD-253 part is the coupling this documents — the per-page census at
+   this base is vehicle 179, measurement 139, software 84, project 67, requirements 75, verification 65,
+   simulation 70, architecture 55, diagnostics 34, hardware 7, assistant 1, with 226 ids outside every
+   data-page section, so roughly a fifth of the element surface is shared shell that no per-page split
+   of the document can move. The exact counts are recorded in comments rather than asserted because
+   asserting them would invent a bound nobody owns; the assertions below are invariants. */
+test('every element id the composition root looks up statically is declared in the shipped document',()=>{
+ const app=read('studio/app.mjs'),html=read('index.html');
+ const looked=new Set();
+ for(const m of app.matchAll(/\$\(\s*'([^']+)'\s*\)/g))looked.add(m[1]);
+ for(const m of app.matchAll(/getElementById\(\s*'([^']+)'\s*\)/g))looked.add(m[1]);
+ assert.ok(looked.size>=500,'the extractor must reach the lookup sites; measured '+looked.size);
+ const htmlIds=new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));
+ assert.ok(htmlIds.size>=900,'the document must be read whole; measured '+htmlIds.size);
+ assert.deepEqual([...looked].filter(id=>!htmlIds.has(id)),[],
+  'studio/app.mjs looks up an element id that index.html does not declare');
+ // A template-literal prefix is not a lookup: the composition root mints ids at runtime from these.
+ const minted=new Set([...app.matchAll(/\.id\s*=\s*'([^']+)'/g)].map(m=>m[1]));
+ assert.deepEqual([...minted].sort(),['panel-','requires-','tab-','traceDialogTitle'],
+  'only these id literals are assigned inside studio/app.mjs');
+});
+
+test('the single shipped document has no duplicate element ids at this base [PRD-253]',()=>{
+ const html=read('index.html');
+ const seen=new Set(),duplicates=new Set();
+ for(const m of html.matchAll(/\sid="([^"]+)"/g)){if(seen.has(m[1]))duplicates.add(m[1]);seen.add(m[1])}
+ assert.deepEqual([...duplicates],[],'a duplicated id makes one of the two lookups ambiguous');
+ assert.equal(new Set([...html.matchAll(/data-page="([a-z]+)"/g)].map(m=>m[1])).size,11,
+  'the document ships eleven page surfaces behind one router');
+});
