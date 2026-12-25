@@ -80,6 +80,7 @@ and the per-response `Content-Encoding` header. 113 responses, all 200:
 |---|---|---|---|---|
 | `python -m http.server` (`npm start`) | absent on all 113 | 10,132,664 B | 10,132,664 B | 10,166,264 B |
 | `node tools/serve.mjs 8760` | `br` on all 113 | 10,132,664 B | 2,016,598 B | 2,050,198 B |
+| `node tools/serve.mjs 8760`, client forced to `Accept-Encoding: gzip` | `gzip` on all 113 | 10,132,664 B | 2,451,921 B | not separately recorded |
 
 The live browser eager graph is 113 requests / 10,132,664 decoded bytes, three
 requests and ~160 KB below the 116-request census graph: the census walks modules
