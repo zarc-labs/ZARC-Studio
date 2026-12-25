@@ -24,7 +24,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import net from 'node:net';
-import {mkdtempSync,rmSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,rmSync,writeFileSync,readFileSync,existsSync,readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -223,5 +223,36 @@ test('the browser leg serves its first load through the negotiating server',()=>
  assert.match(smoke,/x-zarc-dev-server/i,'the smoke must read the dev-server marker');
  assert.match(smoke,/content-encoding/i,'the smoke must read Content-Encoding');
  assert.match(smoke,/report\.compression/,'the smoke must record the compression state in its report');
+});
+
+/* LEAD-045. Measured in the wave-6 studio.browser lane and re-read at this tip: a browser instrument
+   that binds one port cannot run concurrently with itself, and the collision looks like a product
+   defect (tools/browser-smoke.mjs:28 pins origin=http://127.0.0.1:8760, tools/accessibility-browser.mjs:11
+   pins the same, tools/r3b-demo-browser-verification.mjs:25 falls back to it). This lane owns tests/**
+   and nothing there binds a fixed port today — every server in tests/ reserves via listen(0,'127.0.0.1')
+   and tests/native-shell-harness.mjs even publishes freePort() — but nothing kept it that way, and one
+   fixed bind inside the suite reproduces the same false failure for every lane the campaign runs in
+   parallel. This pins the rule for the paths this lane owns. tools/** is reported CROSS-LANE (no wave-8
+   brief owns it) and is deliberately NOT asserted away here: a gate over it would be red on landing.
+   The check is on bind calls only; a package.json start script quoted as fixture data (e.g.
+   tests/graphics-runtime-engine.test.mjs:98) is not a bind and must stay legal. */
+const partial=(file)=>file.slice(ROOT.length+1).split("\\").join('/');
+test('no instrument under tests binds a fixed TCP port',()=>{
+ const dir=join(ROOT,'tests');
+ const files=[];
+ const walk=(d)=>{for(const entry of readdirSync(d,{withFileTypes:true})){
+   const p=join(d,entry.name);
+   if(entry.isDirectory())walk(p);
+   else if(/\.(mjs|py)$/.test(entry.name))files.push(p);
+ }};
+ walk(dir);
+ assert.ok(files.length>=100,'expected the instruments under tests/, found '+files.length);
+ const offenders=[];
+ for(const file of files){
+  const text=readFileSync(file,'utf8');
+  for(const m of text.matchAll(/\.listen\(\s*(\d+)/g)) if(m[1]!=='0') offenders.push(partial(file)+': .listen('+m[1]+')');
+  for(const m of text.matchAll(/\.bind\(\s*(\d{4,5})\b/g)) offenders.push(partial(file)+': .bind('+m[1]+')');
+ }
+ assert.deepEqual(offenders,[],'fixed-port binds make a concurrent run a false failure, not a product signal: '+offenders.join(', '));
 });
 
