@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 520,
- "testCount": 3713,
+ "suiteCount": 521,
+ "testCount": 3721,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4382,6 +4382,21 @@
     "every cited reference exists and still cites the registered path",
     "no Python source imports a hyphenated module name",
     "the register is deterministic and hand-reviewable"
+   ]
+  },
+  {
+   "file": "tests/qa-dated-review-register.test.mjs",
+   "bytes": 29153,
+   "sha256": "a4df0167121c7681efbd9efbaba4201be93345ce84e2b66e212b68e43b70fe8f",
+   "titles": [
+    "the dated register is tracked and is not silently removed or relocated",
+    "the bound revision is a real commit in this history and an ancestor of HEAD",
+    "the artifact states within itself that it is a historical snapshot with a superseding rule",
+    "every recorded blob digest, mode and size matches the tree at the bound revision",
+    "the evidence source digests reproduce from the bound tree and the evidence register",
+    "the register bytes are pinned so a re-publish is a deliberate act",
+    "a currency claim is refused while the checked-out tree drifts from the bound revision",
+    "the gates refuse a perturbed digest, a flipped currency claim and an unreported edit"
    ]
   },
   {
