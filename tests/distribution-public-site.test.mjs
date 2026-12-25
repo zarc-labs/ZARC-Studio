@@ -5,11 +5,14 @@
 // native packaging candidates, and every reference it makes must resolve in-repo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
 
 const root=new URL('../',import.meta.url);
 const page=readFileSync(new URL('public-site/index.html',root),'utf8');
 const sitemap=readFileSync(new URL('public-site/sitemap.xml',root),'utf8');
+// X2-028: the bar applies to every published page, so the set is enumerated from the published
+// directory rather than named here. A second page joined the surface silently before; it cannot now.
+const pages=readdirSync(new URL('public-site/',root)).filter(name=>name.endsWith('.html')).sort();
 
 test('the public site is a static surface with no scripts or remote execution',()=>{
  assert.ok(!/<script/i.test(page),'public site must not carry script elements');
@@ -55,4 +58,59 @@ test('the public site keeps its basic accessibility surface',()=>{
   assert.match(image,/width="\d+"/);
   assert.match(image,/height="\d+"/);
  }
+});
+
+// X2-028, responsive limb: a phone must not need a desktop viewport. The breakpoint bounds are
+// asserted in both directions, so neither a `@media (max-width:200px)` token nor a lone `min-width`
+// query can satisfy the check, and an empty media block cannot either.
+test('every published page declares a small-screen breakpoint and no fixed desktop width',()=>{
+ assert.ok(pages.length>0,'the published surface must contain at least one HTML page');
+ for(const name of pages){
+  const html=readFileSync(new URL('public-site/'+name,root),'utf8');
+  const styles=[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(match=>match[1]).join('\n');
+  assert.ok(styles.length>0,name+' must carry its styles inline; the published site has no CSS build step');
+  const conditions=[...styles.matchAll(/@media([^{]*)\{/g)].map(match=>match[1]);
+  assert.ok(conditions.length>0,name+' declares no @media condition at all');
+  const widths=conditions.flatMap(condition=>[...condition.matchAll(/\(\s*max-width\s*:\s*(\d+(?:\.\d+)?)\s*(rem|em|px)?\s*\)/g)]
+   .map(value=>value[2]==='px'?Number(value[1]):Number(value[1])*16));
+  assert.ok(widths.some(width=>width>=320&&width<=768),
+   name+' has no small-screen max-width breakpoint covering a 320px phone viewport; measured '+JSON.stringify(widths));
+  const declarations=[...styles.matchAll(/@media[^{]*\{\s*((?:[^{}]*\{[^}]*\})+)/g)].map(match=>match[1]).join('');
+  assert.match(declarations,/grid-template-columns|flex-direction|display\s*:|padding|max-width|width\s*:|font-size/,
+   name+' declares a media condition that can reflow nothing');
+  assert.doesNotMatch(styles,/(?:^|[;{])width:\s*\d{3,}px/,name+' pins a fixed desktop pixel width');
+ }
+});
+
+// X2-028, metadata limb: search summarisation and link previews need the head properties, and the
+// landmark plus skip link are what the structural acceptance names. Measured per page, not once.
+test('every published page is discoverable: language, one title, one main landmark, viewport, description, Open Graph tags and a working skip link',()=>{
+ for(const name of pages){
+  const html=readFileSync(new URL('public-site/'+name,root),'utf8');
+  const count=pattern=>(html.match(pattern)??[]).length;
+  assert.match(html,/<html[^>]*\blang="[A-Za-z]{2}(?:-[A-Za-z0-9-]+)*"/,name+' must declare a document language');
+  assert.equal(count(/<title(?:\s[^>]*)?>/gi),1,name+' must declare exactly one <title>');
+  assert.ok((html.match(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/i)?.[1]??'').trim(),name+' the <title> must not be empty');
+  assert.equal(count(/<main(?:\s|>)/gi),1,name+' must expose exactly one main landmark');
+  assert.match(html,/<meta\s+name="viewport"\s+content="[^"]*width=device-width/,name+' must request the device width instead of a desktop viewport');
+  assert.match(html,/<meta\s+name="description"\s+content="[^"]{20,}"/,name+' must publish a substantive meta description');
+  for(const property of ['og:type','og:site_name','og:title','og:description','og:url'])
+   assert.ok(html.includes('property="'+property+'"'),name+' is missing the Open Graph property '+property);
+  assert.match(html,/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/,name+' must declare a canonical URL');
+  const skip=html.match(/<a[^>]*\bclass="[^"]*\bskip\b[^"]*"[^>]*href="#([^"]+)"/i)??html.match(/<a[^>]*\bhref="#([^"]+)"[^>]*\bclass="[^"]*\bskip\b[^"]*"/i);
+  assert.ok(skip,name+' must publish a skip link pointing at its main landmark');
+  assert.ok(html.includes('id="'+skip[1]+'"'),name+' skip link targets #'+skip[1]+', which no element declares');
+ }
+});
+
+// The acceptance is a check "executed by the site workflow instead of nothing", so the workflow that
+// publishes these pages must be the thing that runs this suite. Pinned inside this existing suite
+// rather than in a new file: a new admitted leg is an owner decision, and the leg count stays 24.
+test('the publishing workflow executes the structural suite on the path that gates publication',()=>{
+ const workflow=readFileSync(new URL('.github/workflows/public-information-site.yml',root),'utf8');
+ assert.match(workflow,/- name: Check published page structure\n {8}run: node --test tests\/distribution-public-site\.test\.mjs/,
+  'public-information-site.yml must run the structural suite, not only the static file-set check');
+ const step=workflow.indexOf('Check published page structure');
+ assert.ok(step>=0&&step<workflow.indexOf('\n  publish:'),
+  'the structural check must run in the validate job that gates the publish job');
 });
