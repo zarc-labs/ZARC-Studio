@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 134 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 136 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 512 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 514 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -411,6 +411,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
 - `tools/evidence-package-sign.mjs` imports: none
 - `tools/evidence-package-verify.mjs` imports: none
+- `tools/first-load-census.mjs` imports: none
 - `tools/graphics-dependency.mjs` imports: none
 - `tools/host-support-matrix.mjs` imports: none
 - `tools/inspect-oaif-review.mjs` imports: lab/oaif-review-inspection.mjs
@@ -460,6 +461,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/scenario-tool.mjs` imports: lab/scenario-batch.mjs, lab/scenario-document.mjs, lab/scenario-opendrive.mjs, lab/scenario-openscenario.mjs, lab/scenario-simulation.mjs
 - `tools/scene-manipulation-benchmark.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/scene-model.mjs
 - `tools/self-host-deploy.mjs` imports: tools/w3-delivery-package.mjs
+- `tools/serve.mjs` imports: none
 - `tools/simulation-headless.mjs` imports: lab/domain.mjs, lab/simulation-engine.mjs, lab/simulation-reference.mjs, lab/simulation-sweep.mjs
 - `tools/startup-budgets.mjs` imports: lab/measurement.mjs, tools/de-project-load-benchmark.mjs
 - `tools/twin-campaign.mjs` imports: lab/twin-components.mjs, lab/twin-functions.mjs, lab/twin-imports.mjs, lab/twin-persistence.mjs, lab/twin-registry.mjs, lab/twin-vehicle-classes.mjs, lab/twin-vehicle-parameters.mjs
@@ -538,6 +540,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/automotive-pbr.test.mjs` imports: lab/gltf.mjs
 - `tests/baseline.test.mjs` imports: none
 - `tests/benchmark.test.mjs` imports: none
+- `tests/browser-fixture-import-binding.test.mjs` imports: none
 - `tests/build-evidence.test.mjs` imports: desktop/build-evidence.mjs
 - `tests/build-log-navigation.test.mjs` imports: tools/build-log-navigation.mjs
 - `tests/c01-desktop-workspace-i18n.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs
@@ -676,6 +679,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/desktop-static-allowlist.test.mjs` imports: desktop/main.mjs
 - `tests/desktop-static-transfer.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
 - `tests/desktop-workspace-layout.test.mjs` imports: desktop/workspace-layout.mjs
+- `tests/dev-server-compression.test.mjs` imports: tools/first-load-census.mjs, tools/serve.mjs
 - `tests/dia-019-ecu-update-provider.test.mjs` imports: services/ecu-update-provider.mjs
 - `tests/diag-session-start.test.mjs` imports: desktop/main.mjs, diagnostics/injection.mjs, diagnostics/session.mjs
 - `tests/diagnostic-fault-tree.test.mjs` imports: diagnostics/fault-tree.mjs

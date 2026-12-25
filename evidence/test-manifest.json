@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 512,
- "testCount": 3636,
+ "suiteCount": 514,
+ "testCount": 3647,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -358,6 +358,14 @@
     "an evaluated family without a Studio gap is rejected",
     "an unevaluated family that carries claims is rejected",
     "a hand-edited benchmark report is rejected as stale"
+   ]
+  },
+  {
+   "file": "tests/browser-fixture-import-binding.test.mjs",
+   "bytes": 4123,
+   "sha256": "ce34fd729e8af7e5aa2f6f53c98b6c5df2b6bb951da0e459aae5e0635885acd0",
+   "titles": [
+    "${name} rebinds every relative import in its module graph"
    ]
   },
   {
@@ -2175,6 +2183,22 @@
     "whole-window reattachment rejects self, unknown, collision, and invalid ratio",
     "display recovery updates every window atomically without changing layout trees",
     "shared desktop perspective catalog supports all eleven tabs and assistant detachment"
+   ]
+  },
+  {
+   "file": "tests/dev-server-compression.test.mjs",
+   "bytes": 11898,
+   "sha256": "1b38884c22f6acf2590c04930c571afa3c52ee412aef82dd5061ea6a03362334",
+   "titles": [
+    "encoding negotiation is opt-in and never invents an offer",
+    "content types stay correct for every served extension class",
+    "path traversal is refused by construction, not by a filter list",
+    "a served tree outside the root stays unreachable over the socket",
+    "identity requests carry no Content-Encoding and match the bytes on disk",
+    "an offered encoding is honoured, shrinks the transfer, and round-trips byte for byte",
+    "the server prints and headers the compression state it served",
+    "conditional repeat against the same representation answers 304 with no body",
+    "first-load census: gzip over the served graph fits the 3 MB acceptance the row asks for"
    ]
   },
   {
@@ -4701,8 +4725,8 @@
   },
   {
    "file": "tests/runtime-workspace.test.mjs",
-   "bytes": 47375,
-   "sha256": "83b452e751e1a4b354b8426ecb5aba6d75fef273b82972d199bd13f879655bf1",
+   "bytes": 47972,
+   "sha256": "d710e59fe7170a341c2f88e79b758b7a43762dd916ffcd2ef6f3287e10841fcc",
    "titles": [
     "loopback transport rejects missing token, foreign origin and non-admitted files",
     "real local HTTP transport carries authorized operations and provenance through client contract",
@@ -5390,14 +5414,15 @@
   },
   {
    "file": "tests/studio-shell-ux.test.mjs",
-   "bytes": 22075,
-   "sha256": "36a0f145fadca6c1de5cfdec3a3f9fb41544f5206113a9b5c1ffba9fac012d91",
+   "bytes": 25157,
+   "sha256": "6b3628efcaf17079e2822a83a5c3616922611021385b1406b18396ab660aefb9",
    "titles": [
     "the motion system carries deliberate duration and easing tokens",
     "interactive, pressed, panel-collapse and dialog surfaces each transition on a token",
     "the dialog fade lands inside the 120-160ms band the finding asked for",
     "the reduced-motion kill-switch is untouched and still wins",
     "the shell grid changes at an intermediate breakpoint as well as the two originals",
+    "the shell grid that survives the cascade at a 320px viewport is one column",
     "the narrow-shell rules keep a floor on the workbench instead of clipping it",
     "number inputs in the coordinate row cannot overflow their grid track at narrow widths",
     "the cockpit notification badge owns a stacking context",
