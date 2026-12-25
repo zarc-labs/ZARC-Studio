@@ -30,17 +30,97 @@ checkout. Read the row label, not the status name, to know what is being claimed
 | At `IMPLEMENTED` | 1111 | 908 | 0 (none permitted) | 1050 |
 | At `TESTED` | 82 | 14 | 79 | 10 |
 
-**Known inconsistency (recorded, not resolved).** A `TESTED` status is a stronger
-claim than `IMPLEMENTED`, yet it is the weaker-evidenced population in this register:
-most `TESTED` rows name no full commit revision, while the majority of `IMPLEMENTED`
-rows already have their planned artefact on disk. `IMPLEMENTED` carries no recorded
+**Rule now enforced (PRD-087).** `TESTED` is the strongest status an agent may
+record without an owner signature, and it is a stronger claim than `IMPLEMENTED`.
+It is therefore revision-bound like the owner-side statuses: the validator refuses
+a `TESTED` row unless it names a full 40-hex commit **and** carries an `evidence`
+entry that resolves to a file in this checkout. `IMPLEMENTED` carries no recorded
 evidence at all by rule — the validator refuses evidence on a status that claims
-nothing was executed — so the comparison is between a planned artefact that exists
-and a recorded result that is not pinned to a revision. `docs/governance.md` states
-this openly rather than presenting either column as readiness. The gap is not closed
-by re-labelling rows: it needs the actual revisions and evidence runs recorded by the
-people who performed them, and no agent may invent them. Until then, readiness figures
-quoted from this page name which of the three populations they use.
+nothing was executed — so the comparison below is between a planned artefact that
+exists and a recorded result that must now be pinned to a revision.
+
+The refusal is published as a list, not absorbed by re-labelling rows. Closing it
+needs the actual revisions and evidence runs recorded by the people who performed
+them, and no agent may invent them. Until then, readiness figures quoted from this
+page name which of the three populations they use, and a `TESTED` row that is
+refused below may not be quoted as production-readiness evidence at all.
+
+### Rows refused by the revision gate: 68 of 1207
+
+| Task | Status | Missing |
+|---|---|---|
+| `EXEC-001` | `TESTED` | no full 40-hex revision; no evidence entry that resolves to a file |
+| `REP-001` | `TESTED` | no full 40-hex revision |
+| `REP-002` | `TESTED` | no full 40-hex revision |
+| `REP-003` | `TESTED` | no full 40-hex revision |
+| `REP-004` | `TESTED` | no full 40-hex revision |
+| `REP-005` | `TESTED` | no full 40-hex revision |
+| `REP-006` | `TESTED` | no full 40-hex revision |
+| `REP-007` | `TESTED` | no full 40-hex revision |
+| `REP-008` | `TESTED` | no full 40-hex revision |
+| `REP-009` | `TESTED` | no full 40-hex revision |
+| `REP-010` | `TESTED` | no full 40-hex revision |
+| `REP-011` | `TESTED` | no full 40-hex revision |
+| `REP-012` | `TESTED` | no full 40-hex revision |
+| `REP-013` | `TESTED` | no full 40-hex revision |
+| `REP-014` | `TESTED` | no full 40-hex revision |
+| `REP-015` | `TESTED` | no full 40-hex revision |
+| `REP-016` | `TESTED` | no full 40-hex revision |
+| `REP-017` | `TESTED` | no full 40-hex revision |
+| `REP-018` | `TESTED` | no full 40-hex revision |
+| `REP-019` | `TESTED` | no full 40-hex revision |
+| `REP-020` | `TESTED` | no full 40-hex revision |
+| `REP-021` | `TESTED` | no full 40-hex revision |
+| `REP-022` | `TESTED` | no full 40-hex revision |
+| `REP-024` | `TESTED` | no full 40-hex revision |
+| `REP-025` | `TESTED` | no full 40-hex revision |
+| `REP-026` | `TESTED` | no full 40-hex revision |
+| `REP-027` | `TESTED` | no full 40-hex revision |
+| `REP-028` | `TESTED` | no full 40-hex revision |
+| `REP-029` | `TESTED` | no full 40-hex revision |
+| `REP-030` | `TESTED` | no full 40-hex revision |
+| `REQ-001` | `TESTED` | no full 40-hex revision |
+| `REQ-002` | `TESTED` | no full 40-hex revision |
+| `REQ-003` | `TESTED` | no full 40-hex revision |
+| `REQ-004` | `TESTED` | no full 40-hex revision |
+| `REQ-005` | `TESTED` | no full 40-hex revision |
+| `REQ-006` | `TESTED` | no full 40-hex revision |
+| `REQ-007` | `TESTED` | no full 40-hex revision |
+| `REQ-008` | `TESTED` | no full 40-hex revision |
+| `REQ-009` | `TESTED` | no full 40-hex revision |
+| `REQ-010` | `TESTED` | no full 40-hex revision |
+| `REQ-011` | `TESTED` | no full 40-hex revision |
+| `REQ-012` | `TESTED` | no full 40-hex revision |
+| `REQ-013` | `TESTED` | no full 40-hex revision |
+| `REQ-014` | `TESTED` | no full 40-hex revision |
+| `REQ-015` | `TESTED` | no full 40-hex revision |
+| `REQ-016` | `TESTED` | no full 40-hex revision |
+| `REQ-017` | `TESTED` | no full 40-hex revision |
+| `REQ-018` | `TESTED` | no full 40-hex revision |
+| `REQ-019` | `TESTED` | no full 40-hex revision |
+| `REQ-020` | `TESTED` | no full 40-hex revision |
+| `REQ-021` | `TESTED` | no full 40-hex revision |
+| `REQ-022` | `TESTED` | no full 40-hex revision |
+| `REQ-023` | `TESTED` | no full 40-hex revision |
+| `REQ-024` | `TESTED` | no full 40-hex revision |
+| `REQ-025` | `TESTED` | no full 40-hex revision |
+| `REQ-026` | `TESTED` | no full 40-hex revision |
+| `REQ-027` | `TESTED` | no full 40-hex revision |
+| `REQ-030` | `TESTED` | no full 40-hex revision |
+| `ARC-018` | `TESTED` | no full 40-hex revision |
+| `CTL-001` | `TESTED` | no full 40-hex revision; no evidence entry that resolves to a file |
+| `CTL-002` | `TESTED` | no full 40-hex revision; no evidence entry that resolves to a file |
+| `CTL-003` | `TESTED` | no full 40-hex revision |
+| `CTL-007` | `TESTED` | no full 40-hex revision |
+| `CTL-013` | `TESTED` | no full 40-hex revision |
+| `CTL-015` | `TESTED` | no full 40-hex revision |
+| `CTL-016` | `TESTED` | no full 40-hex revision |
+| `CTL-019` | `TESTED` | no full 40-hex revision |
+| `CTL-020` | `TESTED` | no full 40-hex revision |
+
+None of these rows was demoted to make the gate pass; each is listed
+with the specific field its owner has to record. `python tools/tasks.py`
+refuses the register while any row remains in this table.
 
 ## By phase
 
