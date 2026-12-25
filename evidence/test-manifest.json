@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 514,
- "testCount": 3647,
+ "suiteCount": 518,
+ "testCount": 3666,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2673,6 +2673,17 @@
    ]
   },
   {
+   "file": "tests/first-load-preload-hints.test.mjs",
+   "bytes": 5047,
+   "sha256": "4e62691ac8d75207aa4c149a457376b27b87c35718a1a8fae38a9b44fa1a8821",
+   "titles": [
+    "the preload hints are exactly the statically imported module closure",
+    "every hint resolves on disk and stays inside the document origin",
+    "the hints are parsed before the entry scripts they cover",
+    "the hint set is recorded so its cost is visible, not assumed away"
+   ]
+  },
+  {
    "file": "tests/fleet-management-surface.test.mjs",
    "bytes": 4787,
    "sha256": "11c24cf1a86c9edb9b2fec2e1cc2b1c4ee8df433e5d94976002cea90dc793e2e",
@@ -2944,6 +2955,19 @@
     "no hardcoded visible string duplicates a value the catalog already owns (studio and ui sources)",
     "no static markup string duplicates a value the catalog already owns (index.html)",
     "unbound visible copy does not grow beyond the recorded debt (ratchet)"
+   ]
+  },
+  {
+   "file": "tests/i18n-visible-coverage.test.mjs",
+   "bytes": 11080,
+   "sha256": "fd9fe4b997bd548416c10a088172acc6b8d2ac48f02f73a82dee061b44469e63",
+   "titles": [
+    "every visible unbound English node is named in the exemption ledger",
+    "the ledger carries no exemption that nothing needs any more",
+    "no exemption may cover copy the catalog already translates",
+    "each ledger exemption states a reason that is one of the known classes",
+    "the gate is not vacuous: an unbound visible node is reported, a bound or lang-marked one is not",
+    "the measured remainder is stated where the ledger is read"
    ]
   },
   {
@@ -3509,8 +3533,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 59748,
-   "sha256": "c34589552671cd8d81e746a84ddc60d00451eb58ed0e4c87939c32642f3d6b7d",
+   "bytes": 61948,
+   "sha256": "fe1c84088bcd9453e2c9629fb05b333d7cdae5c99a5491aeb876609f97840837",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3533,7 +3557,8 @@
     "index.html keeps one page-level polite live region",
     "the explorer rail heading declares its cross-workspace scope",
     "the vehicle workspace puts the 3D viewport before its secondary actions",
-    "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index"
+    "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index",
+    "shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints"
    ]
   },
   {
@@ -3829,6 +3854,20 @@
     "the CLI refuses to run without an explicit output path",
     "the CLI writes the record for the real repository input",
     "the CLI resolves its own repository root by default (no --repo-root needed)"
+   ]
+  },
+  {
+   "file": "tests/onboarding-next-step.test.mjs",
+   "bytes": 10448,
+   "sha256": "675aba940e1119d2ef03a51309a00d2f5035a5838aa3c580f30f1659efa25679",
+   "titles": [
+    "the strip target follows the session state, not a fixed sentence",
+    "the strip label is borrowed from the control it drives, so no locale gains new English copy",
+    "the strip cannot offer a step the application itself refuses to take",
+    "closing Quick start retires the first-visit rule so onboarding cannot loop",
+    "the rules cover the whole workspace set the acceptance names, in a fixed precedence",
+    "markup and style expose the strip without shipping unbound English",
+    "every catalog key the strip depends on is non-empty in all thirteen locales"
    ]
   },
   {
@@ -5410,6 +5449,14 @@
     "describeEcuImpact states declared availability loss and nothing more",
     "describeAllocation renders the declared CPU plan without asserting enforcement",
     "sameDock compares the retained binding identity and keeps its falsy operand"
+   ]
+  },
+  {
+   "file": "tests/studio-boot-order.test.mjs",
+   "bytes": 5473,
+   "sha256": "9b03e21458a44f54d63d4405d0197213207e494a167e8ed69ba4a13c9d71aa1a",
+   "titles": [
+    "the boot statement does not reach a top-level binding declared after it (TDZ tripwire)"
    ]
   },
   {
