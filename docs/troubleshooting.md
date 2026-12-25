@@ -25,7 +25,7 @@ Rerun `bash tools/verify-offline-install.sh build/offline-install-evidence` with
 ## Server failures
 
 **Port 8760 is already in use.**
-`npm start` binds `127.0.0.1:8760` only. Diagnose with `netstat -ano | findstr 8760` (Windows) or `ss -ltnp` (Linux). Resolution: stop the process holding the port, or serve on another loopback port with `python -m http.server <port> --bind 127.0.0.1` and open the matching URL. Never bind to a non-loopback interface.
+`npm start` binds `127.0.0.1:8760` only. Diagnose with `netstat -ano | findstr 8760` (Windows) or `ss -ltnp` (Linux). Resolution: stop the process holding the port, or serve on another loopback port with `python -m http.server <port> --bind 127.0.0.1` (or `node tools/serve.mjs <port>`, which serves the same tree and negotiates gzip/brotli) and open the matching URL. Never bind to a non-loopback interface; `tools/serve.mjs` refuses a non-loopback `--bind` outright.
 
 **The page loads but the lab is blank.**
 Confirm the dependency set is intact (`npm ci --ignore-scripts`), then run `npm run smoke` to exercise the headless browser path. Babylon.js is served locally from the pinned lockfile; a CDN or network fetch is never expected. The smoke runner also needs playwright, which is deliberately not a declared dependency: `npm ci` does not install it, and the smoke refuses to start without it and prints the install command (`npm install --no-save --no-package-lock playwright@1.58.2`, then `npx playwright install --with-deps chromium`). That install is transient by design (`--no-save --no-package-lock`) and never modifies the committed dependency set.

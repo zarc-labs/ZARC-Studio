@@ -18,9 +18,24 @@ python tools/verify.py
 
 ```sh
 npm start          # python -m http.server 8760 --bind 127.0.0.1
+node tools/serve.mjs   # same tree, same port, gzip/brotli negotiation (tools/serve.mjs)
 ```
 
 The server binds to loopback only. Open `http://127.0.0.1:8760/`; that serves `index.html`, the product frontend. `http://127.0.0.1:8760/lab/` returns HTTP 200 but serves a directory listing titled `Directory listing for /lab/`, not a virtual lab — `lab/index.html` was removed in commit `122205d0` ("Retire previous frontend applications and legacy tree"). Stop with Ctrl+C. Never expose private project files through this server; there is no authentication or TLS on the plain development server.
+
+`tools/serve.mjs` is the compression-capable form of the same loopback server. It
+negotiates `gzip`/`br` against `Accept-Encoding`, names the state it served in the
+`X-ZARC-Dev-Compression` header and on its console, refuses path traversal with `400`,
+and refuses to bind a non-loopback address. Measured on this checkout on 2026-12-25, the
+first load of `index.html` transfers 10,280,000 B across 116 served responses with either
+server when the client sends no encoding or when the Python server answers a `gzip` offer
+(10,280,000 B again, uncompressed); `tools/serve.mjs` answers the same graph at 2,486,139 B
+with `Accept-Encoding: gzip` and 2,049,156 B when brotli is offered. The census command and
+the per-server table are in [getting started](getting-started.md); the gate that re-measures
+them is `tests/dev-server-compression.test.mjs`. `npm start` keeps the Python command
+because `package.json` is a sensitive surface under
+[the dependency/contract change gate](dependency-change-gate.md) and the entrypoint
+declaration test pins its exact string, so repointing the default is an owner decision.
 
 ## Display, scaling and rendering
 
