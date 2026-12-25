@@ -49,9 +49,35 @@ function atRuleBodies(prefix){
  }
  return found;
 }
-// A breakpoint counts only when it really restates the shell grid.
-const shellGrids=maxWidth=>atRuleBodies('@media(max-width:'+maxWidth+'px)')
+// A breakpoint counts only when it really restates the shell grid. The match is on the width
+// condition rather than a whole `@media(...)` prefix because a bounded block writes
+// `@media(min-width:741px) and (max-width:1280px)`; the leading `(` keeps 280 from matching 1280.
+const shellGrids=maxWidth=>atRuleBodies('(max-width:'+maxWidth+'px)')
  .filter(block=>/\.shell[^{]*\{[^}]*grid-template-columns/.test(block.body)).map(block=>block.body);
+
+// Every @media(...) block that is true at `width`, in source order: no max-width below it and no
+// min-width above it. Blocks without width features (print, forced colors, motion) are excluded.
+function blocksMatching(width){
+ const out=[];
+ for(const m of CSS.matchAll(/@media([^{]*)\{/g)){
+  const mins=[...m[1].matchAll(/min-width:\s*(\d+)px/g)].map(x=>+x[1]);
+  const maxs=[...m[1].matchAll(/max-width:\s*(\d+)px/g)].map(x=>+x[1]);
+  if(!mins.length&&!maxs.length)continue;
+  if(!maxs.every(v=>width<=v)||!mins.every(v=>width>=v))continue;
+  let depth=0,index=m.index+m[0].length-1; // the header's own opening brace
+  for(;index<CSS.length;index+=1){
+   if(CSS[index]==='{')depth+=1;
+   else if(CSS[index]==='}'){depth-=1;if(depth===0)break;}
+  }
+  out.push({condition:m[1].trim(),body:CSS.slice(m.index+m[0].length,index)});
+ }
+ return out;
+}
+// Track count of a grid-template-columns value: split on whitespace that is not inside a
+// function, so minmax(0, 1fr) and min(max(112px,8rem),160px) each stay one track.
+function trackCount(value){
+ return value.trim().split(/\s+(?![^(]*\))/).filter(Boolean).length;
+}
 
 test('the motion system carries deliberate duration and easing tokens',()=>{
  const durations=[...new Set(RULES.flatMap(r=>declarations(r.body))
@@ -108,6 +134,29 @@ test('the shell grid changes at an intermediate breakpoint as well as the two or
   '.shell no longer restates grid-template-columns at max-width:'+width+'px');
  assert.ok(shellGrids(1280).length>=1,'.shell has no intermediate breakpoint at 1280px; '
   +'between 1100 and 1440 the rails keep their full fixed widths');
+});
+
+// The cascade, not the breakpoint list, is what broke on 2026-12-25. aa3cf1ce added the 1280 and
+// 1024 shell blocks BELOW the max-width:740px collapse, and at equal specificity the later rule
+// wins, so a 320px viewport resolved to six tracks and the document measured 498px wide (parent
+// 0ae79303: 320px). The blocks are now bounded with a 741px min-width; this test pins the
+// invariant itself, so any future wide breakpoint that reaches the narrow viewport fails here
+// without needing a browser.
+test('the shell grid that survives the cascade at a 320px viewport is one column',()=>{
+ const matching=blocksMatching(320).filter(block=>/\.shell[^{]*\{[^}]*grid-template-columns/.test(block.body));
+ assert.ok(matching.length>=1,'no media block that matches 320px restates the shell grid at all');
+ // These declarations share the same specificity, so the last one in source order is the one the
+ // browser applies. Checking that block, rather than every block, is what keeps the pre-existing
+ // max-width:1100px rules (three tracks, also true at 320px) from being a false red.
+ const last=matching[matching.length-1];
+ const declared=[...last.body.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .flatMap(rule=>declarations(rule[2]).filter(([key])=>key==='grid-template-columns')
+   .map(([,value])=>({selector:rule[1].trim().replace(/\s+/g,' '),value})));
+ assert.ok(declared.length>=1,'the last matching block has no grid-template-columns to read');
+ for(const rule of declared)assert.equal(trackCount(rule.value),1,
+  '@media'+last.condition+' is the last shell-grid block true at 320px, and it gives '+
+  rule.selector+' '+trackCount(rule.value)+' tracks ("'+rule.value+'"), which outranks the '+
+  'max-width:740px collapse by source order');
 });
 
 test('the narrow-shell rules keep a floor on the workbench instead of clipping it',()=>{

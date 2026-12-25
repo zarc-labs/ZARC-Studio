@@ -87,7 +87,10 @@ button,input,select,textarea,summary{min-height:24px}input[type=checkbox],input[
 #assistantWorkspace input[type=checkbox]{width:24px;min-width:24px;height:24px;min-height:24px;flex:0 0 24px}
 #assistantWorkspace input[type=file]{width:100%;max-width:100%}
 #assistantWorkspace legend{overflow-wrap:anywhere}
-@media(forced-colors:active){.brand span,.mode-label,.eyebrow,.vehicle-hud .eyebrow,.vehicle-hud #hudSpeed,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}
+/* Forced colors: the muted topbar text kept its author colour and measured 1.6:1 (#cccccc on #ffffff)
+   in the 2026-12-25 axe pass under forced-colors/vehicle. Same treatment this block already gives the
+   other muted surfaces — the system text and canvas colours, not a new fixed hex. */
+@media(forced-colors:active){.brand span,.brand small,#projectMeta,.active-project span,.mode-label,.eyebrow,.vehicle-hud .eyebrow,.vehicle-hud #hudSpeed,#sessionScopeWarning{color:CanvasText;background-color:Canvas;forced-color-adjust:auto}}
 
 /* Allow enlarged user text to reflow in both sidebars instead of expanding their grid tracks. */
 .inspector,.explorer{min-inline-size:0;max-inline-size:100%}
@@ -216,16 +219,19 @@ nav button,#componentList button{padding:0.5em 0.6em}
    631px wide behind 336px of rails, and at 1024x768 the document measured 6311px tall with
    #ecuX/#ecuY/#ecuZ overflowing their tracks by 12/7/12px. 1280 shrinks the rails and the splitter
    gutters; 1024 moves the inspector into a full-width row under the workbench, reusing the
-   grid-template-areas treatment this stylesheet already ships for 1100. These blocks sit after the
-   PRD-361 base rule on purpose: equal specificity, later position, so the narrow layouts win. */
-@media(max-width:1280px){
+   grid-template-areas treatment this stylesheet already ships for 1100. Both blocks are bounded at
+   741px: they sit after the PRD-361 base rule, so at equal specificity their later position beat the
+   max-width:740px single-column collapse and the document measured 498px wide at a 320px viewport on
+   2026-12-25 (the parent revision 0ae79303 measured 320px). The floor keeps the intermediate layouts
+   for 741-1280px and leaves the narrow collapse to the rules that own it. */
+@media(min-width:741px) and (max-width:1280px){
 .shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
 .hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 4px min(var(--inspector-width),18vw)}
 .hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(112px,8rem),160px) min(var(--explorer-width),18vw) 4px minmax(0,1fr) 0 0}
 .focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .focus .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(112px,8rem),160px) 0 0 minmax(0,1fr) 0 0}
 .page{padding:var(--ux-space-4)}
 }
-@media(max-width:1024px){
+@media(min-width:741px) and (max-width:1024px){
 .shell,:root[data-arrangement=reverse] .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav inspector inspector'}
 .hide-explorer .shell,:root[data-arrangement=reverse] .hide-inspector .shell,.focus .shell,:root[data-arrangement=reverse] .focus .shell,.hide-explorer.hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer.hide-inspector .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(0,1fr);grid-template-areas:'nav workbench' 'nav inspector'}
 .hide-inspector .shell,:root[data-arrangement=reverse] .hide-explorer .shell{grid-template-columns:min(max(108px,7.5rem),150px) minmax(150px,18vw) minmax(0,1fr);grid-template-areas:'nav explorer workbench' 'nav workbench'}
