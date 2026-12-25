@@ -29,10 +29,24 @@ const FIXTURES = [
   {name: 'the UI-040 nested-docking Chromium fixture', file: 'tests/nested-docking-browser-test.py'},
 ];
 
-// Repo-relative .mjs paths quoted in the fixture are the modules it ships into the page.
-const MAP_PATTERN = /['"]((?:core|studio|domain|lib)\/[A-Za-z0-9._/-]+\.mjs)['"]/g;
+// Repo-relative .mjs paths quoted in the fixture are the modules it ships into the page. The
+// first path segment is deliberately NOT restricted to a whitelist of top-level directories:
+// a whitelist silently drops any module mounted from a directory nobody thought of, and a
+// dropped module makes the closure check below pass vacuously — which is the exact failure mode
+// this file exists to prevent. Anchored to the opening quote so the relative specifiers the
+// fixtures rebind ('./errors.mjs', '../core/assistant-policy.mjs') are not mistaken for map
+// entries — the first segment may not begin with a dot for exactly that reason; the closure walk
+// reaches those through the imported module's own source.
+const MAP_PATTERN = /['"]([A-Za-z0-9_-][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)+\.mjs)['"]/g;
 // A module's own relative imports: from './x.mjs', from '../y/z.mjs', import './x.mjs'.
 const IMPORT_PATTERN = /(?:from|import)\s*['"](\.{1,2}\/[^'"]+\.mjs)['"]/g;
+// Blob URLs the fixture creates, and the identifiers it revokes, in either shape the fixtures use:
+// an `url(src)` helper over a JS arrow (assistant) or a direct URL.createObjectURL (docking).
+// Declaration-anchored so an arrow parameter that *calls* createObjectURL (`s=>URL.createObjectURL(…)`)
+// is not mistaken for a created URL.
+const CREATED_PATTERN = /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:url|URL\.createObjectURL)\(|,\s*([A-Za-z_$][\w$]*)\s*=\s*(?:url|URL\.createObjectURL)\(/g;
+const REVOKED_DIRECT = /revokeObjectURL\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
+const REVOKED_LOOP = /for\s*\(\s*(?:const|let)\s+([\w$]+)\s+of\s*\[([^\]]*)\][^;]*revokeObjectURL\(\s*\1\s*\)/g;
 
 const posix = (p) => p.split(sep).join('/');
 
@@ -69,5 +83,26 @@ for (const {name, file} of FIXTURES) {
       }
     }
     assert.deepEqual(failures, [], `unrebound blob-URL module graph:\n${failures.join('\n')}`);
+  });
+}
+
+// 24c0552e had to extend the revoke list when it extended the graph, and nothing pinned that the
+// two stayed in step. A leaked blob URL survives the about:blank document, so the leak is invisible
+// to the fixture's own assertions and only shows up as a page that keeps holding module source.
+for (const {name, file} of FIXTURES) {
+  test(`${name} revokes every blob URL it creates`, async () => {
+    const text = await readFile(join(ROOT, file), 'utf8');
+    const created = new Set();
+    for (const m of text.matchAll(CREATED_PATTERN)) created.add(m[1] ?? m[2]);
+    assert.ok(created.size >= 2, `expected the fixture to create at least two blob URLs, found ${created.size}`);
+    const revoked = new Set();
+    const loopVars = new Set();
+    for (const m of text.matchAll(REVOKED_LOOP)) {
+      loopVars.add(m[1]);
+      for (const id of m[2].split(',')) if (id.trim()) revoked.add(id.trim());
+    }
+    for (const m of text.matchAll(REVOKED_DIRECT)) if (!loopVars.has(m[1])) revoked.add(m[1]);
+    assert.deepEqual([...created].filter((id) => !revoked.has(id)), [],
+      `blob URLs created but never revoked: ${[...created].filter((id) => !revoked.has(id)).join(', ')}`);
   });
 }
