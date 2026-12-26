@@ -229,6 +229,16 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         for(const name of verdict.helpers)for(const v of PINNED_PREDICATE_INPUTS)
           assert.equal(PRD245_HELPERS[name](v),PINNED_PREDICATE_FORMS[name](v),
             row.requirement_id+' '+a.path+' '+name+' diverges from the predicate it replaced on '+Object.prototype.toString.call(v));
+      }else if(a.path==='tests/scenario-regression.test.mjs'&&a.blob==='18ba218894b2090100a195a05b6821906552766d'){
+        // #952 added a numerical-tolerance regression after every previously traced test.
+        // Preserve the pinned bytes (apart from SPDX lines) and admit only the exact append-only
+        // successor landed by #952; the original selector still resolves below.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'02ce359638206d7f6ef099ed5a3896bca4ca333b');
+        const prior=stripSpdxHeaderLines(blobText(a.blob));
+        const current=stripSpdxHeaderLines(b.toString('utf8'));
+        assert.ok(current.startsWith(prior+'\n'),row.requirement_id+' '+a.path+' pinned bytes changed');
+        assert.equal(current.slice(prior.length).split('optional numerical review keeps exact differences and replays its policy').length,2);
       }else if(a.path==='tests/next-studio.test.mjs'&&a.blob==='6ceb49c51b4f5c4baf1bbd8177816d2da540c91e'){
         // The S2-001/S2-003 stylesheet-cascade lane appended new gates to this pinned test file and
         // widened its node:fs import with readdirSync. Preserve the historical pin, re-assert it from
