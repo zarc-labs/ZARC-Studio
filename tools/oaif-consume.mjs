@@ -50,7 +50,9 @@ const VERIFICATION_STATES = Object.freeze({
 });
 
 const extra = process.argv.slice(2);
-if (extra.length !== 0) throw Error('usage: node tools/oaif-consume.mjs');
+// Explicit normative commands never call the legacy candidate resolver.
+// The no-argument report retains its historical, read-only meaning.
+
 
 /** Read the candidate pin by path as data. Every failure names itself. */
 async function loadCandidatePin() {
@@ -120,6 +122,10 @@ async function verifyVendoredSet(pin) {
  };
 }
 
+if (extra.length !== 0) {
+ const {runOaif4Command}=await import('./oaif4-consume.mjs');
+ process.exitCode=await runOaif4Command(extra);
+} else {
 const pinDocument = await loadCandidatePin();
 const vendored = await verifyVendoredSet(pinDocument.pin);
 const root = await inspectOaifRoot();
@@ -153,3 +159,4 @@ console.log(JSON.stringify({
  },
  report,
 }, null, 1));
+}

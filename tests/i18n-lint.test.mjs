@@ -107,7 +107,28 @@ const RATCHET = {
   // Externalizing them means authoring 12 more locales' worth of translations nobody has
   // reviewed, so the ceiling was tracked to the measurement instead of prose being invented to
   // satisfy a lint. The entry stays ratcheted, so any further bare string still fails.
-  'studio/oaif-review-panel.mjs': 15,
+  // 2026-12-26: raised 15 -> 17 for the same reason, measured again by this extractor. Net +2 is
+  // three additions (studio/oaif-review-panel.mjs:23 "Invalid local JSON record.", :20
+  // "Choose a nonempty local JSON contract or review record of at most 2 MiB.", :155
+  // "Local input verified against supplied digest. Source authenticity and product acceptance
+  // are not established.") and one reword away ("Review verified against supplied digest. …"),
+  // all landed by commit a3034b75 on PR #956.
+  'studio/oaif-review-panel.mjs': 17,
+  // 2026-12-26: new entries, both measured by this extractor at commit a3034b75 (PR #956), which
+  // added the files. These 17 strings are the strict OAIF-4 ingress validator's refusal reasons
+  // (`need(...)` / `throw new Oaif4Refusal(...)`, studio/oaif4-contract.mjs:7-8). They are not
+  // purely internal: studio/oaif-review-panel.mjs:29 rewraps a refusal as TypeError(error.message)
+  // and :155 renders that message into the panel status line, so translating them properly means
+  // authoring 12 non-English locales of a 13-locale table (measured from localeSpecifiers in
+  // studio/i18n-locales.mjs) that nobody has reviewed. tests/oaif4-consumer.test.mjs asserts the
+  // Oaif4Refusal TYPE only, never this text, so nothing here is pinned by a test either way.
+  // Tracked to the measurement rather than externalized to satisfy a lint; any new bare string in
+  // this file still fails.
+  'studio/oaif4-contract.mjs': 17,
+  // 2026-12-26: same measurement and same remedy as studio/oaif4-contract.mjs — seven refusal
+  // reasons passed to `need(...)` in this validator (e.g. "invalid number", "not calculation"),
+  // reached through the panel status path described above.
+  'studio/oaif4-values.mjs': 7,
   'studio/requirements.mjs': 32,
   'studio/runtime-observation.mjs': 117,
   'studio/runtime.mjs': 55,

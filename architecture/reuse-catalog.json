@@ -861,9 +861,10 @@
         "studio/oaif-review-panel.mjs"
       ],
       "tests": [
-        "tests/oaif-review-panel.test.mjs"
+        "tests/oaif-review-panel.test.mjs",
+        "tests/oaif4-consumer.test.mjs"
       ],
-      "rationale": "Display only verified review rows in transient independent presentation state; no live signal or project mutation."
+      "rationale": "Display verified historical review records and release-pinned normative declarations in transient independent presentation state; no live signal or project mutation. Agent-authored implementation, not a product acceptance or qualification."
     },
     {
       "id": "project-watch",
@@ -2096,6 +2097,20 @@
         "tests/studio-shell-ux.test.mjs"
       ],
       "rationale": "Reuse of one authored glyph set by the running shell, against a measured gap rather than a taste claim: PRD-359 (S2-026) counted 2 <svg> elements in 3,859 rendered nodes, 0 <img> and 0 icon glyphs, so eleven workspaces in a 126 px rail, the view modes and the tab controls were carried by text alone. Measured surface at this revision: 18 authored kinds in GLYPHS, 11 NAV_KINDS, 7 ACTION_ICONS pairs, and the exports SVG_NS, GLYPHS, icon(), NAV_KINDS, ACTION_ICONS, decorateIcons(); the single importer is studio/app.mjs, which the same suite pins at the import-statement level. Provenance is the reason it is classified here and not fetched: every glyph is built from primitive shapes (rect, circle, line, path) on a 24-unit grid inside this file, so no third-party icon pack, icon font or binary asset enters the distribution and no upstream licence condition attaches; the module carries the repository Apache-2.0 notice, which tests/studio-shell-ux.test.mjs asserts as text (header, copyright, LF-only, trailing newline) and again by requiring every authored kind to be reachable from the shell. An unknown kind returns null so the caller leaves the text-only button as it was, which is why no glyph can be an empty placeholder. Stated limits: this classifies an authored, licence-clean presentation component; it does not prove visual appropriateness, recognisability, or that a user prefers an icon to a text label, and it records no reviewer, approver, accessibility conformance or acceptance claim."
+    },
+    {
+      "id": "oaif-release-declaration-consumer",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/oaif4-authority.mjs",
+        "studio/oaif4-contract.mjs",
+        "studio/oaif4-values.mjs"
+      ],
+      "tests": [
+        "tests/oaif4-consumer.test.mjs"
+      ],
+      "rationale": "Pinned normative release grammar, offline declaration and exact role value checks. No transport, provider execution, cutover, production acceptance or qualification."
     }
   ]
 }

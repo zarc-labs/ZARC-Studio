@@ -685,3 +685,5 @@ export function createOaifConsumer({ read, pin = null, requirePinned = false } =
   },
  });
 }
+// The normative declaration path is distinct from historic 2.0 review records.
+export {openOaifContract,releaseAuthority,OAIF_FORMAT} from './oaif4-contract.mjs';

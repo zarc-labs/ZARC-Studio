@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 520,
- "testCount": 3718,
+ "suiteCount": 521,
+ "testCount": 3724,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2965,8 +2965,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 8735,
-   "sha256": "a43318d64f868eb27dd434cff33c6c9bff66abba68d623a761938748c1fc433b",
+   "bytes": 10470,
+   "sha256": "0f423b5e2d5af3e9a1084efdf0b61eafa710e3f77badf28948c5b85939d08950",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3887,6 +3887,18 @@
     "the refusal set cannot be quietly rewritten into a claim",
     "the code coverage of this suite is stated by the set itself",
     "no assertion here depends on a sibling checkout"
+   ]
+  },
+  {
+   "file": "tests/oaif4-consumer.test.mjs",
+   "bytes": 4429,
+   "sha256": "68592fce49f54364096b5b104abac63085978836a5be4af76237723272f7710b",
+   "titles": [
+    "OAIF release-pinned fixtures cover every study and engineering role",
+    "OAIF admission binds declaration digest, interaction role and exact numeric value",
+    "OAIF declarations refuse legacy dialects, recursive types and semantic gaps",
+    "OAIF parser refuses duplicate keys, unsafe integer tokens, floats, Unicode and excess depth",
+    "Studio pinned review panel consumes the normative declaration without reinterpreting legacy records"
    ]
   },
   {
@@ -7264,8 +7276,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 29914,
-   "sha256": "b31bf653860375fec66015abbd69f2a78f05b86dc335e27e1e31e0739ca2861d",
+   "bytes": 35618,
+   "sha256": "317ee458c2814abf91fef9563f487232b5f0fa9ee097c50b9f9d155dd7950cd7",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -7281,6 +7293,7 @@
     "the published schemas resolve through the vendored registry with the platform refusals",
     "the shared dialect is the platform keyword subset plus the one declared extension",
     "record types declared not-shared have no hand-written duplicate in Studio sources",
+    "the vendor-carrier exemption is proven, narrow and still needed",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
