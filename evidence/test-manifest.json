@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3713,
+ "testCount": 3716,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4673,8 +4673,8 @@
   },
   {
    "file": "tests/runtime-bridge.test.mjs",
-   "bytes": 23715,
-   "sha256": "9876f16448610f56eee6a7c4dcc5afb8d94c5d97cf9c9b579bfa05668a3c4cf8",
+   "bytes": 24076,
+   "sha256": "77b527a009d8e6b60a5d553c1a614eff512b3f54af424f50866b6ae42d519976",
    "titles": [
     "runtime supervisor negative and real process tests",
     "revision discovery and actual native runtime session",
@@ -5012,15 +5012,16 @@
   },
   {
    "file": "tests/scenario-regression.test.mjs",
-   "bytes": 5356,
-   "sha256": "9ce444259cf534287a65c3f1313b0344b9606c78f420ba738289a6bba5ec328d",
+   "bytes": 6571,
+   "sha256": "2d9941f1fda3839f272332745268c6dd4bcdcd1e22204c5a165fb9197f0e518d",
    "titles": [
     "distinct equivalent retained synthetic runs compare without mutation",
     "changed final values and frame contents are reported, missing is not match",
     "reject same run, changed configuration or stimuli, inconsistent assertion evidence",
     "unsigned evidence package binds every embedded UTF-8 record to actual SHA-256",
     "verify exported unsigned package and refuse altered or missing embedded records",
-    "rehashed inconsistent comparison is refused even when manifest matches"
+    "rehashed inconsistent comparison is refused even when manifest matches",
+    "optional numerical review keeps exact differences and replays its policy"
    ]
   },
   {
@@ -6041,8 +6042,8 @@
   },
   {
    "file": "tests/w2-scenario-simulation.test.mjs",
-   "bytes": 8758,
-   "sha256": "c12b42f4290ee6995488705309481251b57fb64c4c53a46722203119e2d5ec8a",
+   "bytes": 10301,
+   "sha256": "74920f6a726c41d2b9cdd2d71ca739faa0571b4b40464fa484fa3a1100917a03",
    "titles": [
     "runs are deterministic and byte-identical for a fixed seed",
     "different seeds may diverge but every run stays self-consistent",
@@ -6060,7 +6061,9 @@
     "pointAtS and projectOntoRoad behave on the reference road",
     "the provider honours the engine contract and checkpoint/restore",
     "step other than the fixed 100 ms step is rejected",
-    "runScenario rejects invalid documents before any engine step"
+    "runScenario rejects invalid documents before any engine step",
+    "headway uses both centre offsets and the completed tick in either update order",
+    "free-road braking is bounded and converges to the target without overshoot"
    ]
   },
   {
