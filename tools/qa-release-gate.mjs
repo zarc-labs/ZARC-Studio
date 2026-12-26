@@ -95,6 +95,52 @@ export function verifyArtifactBytes(policy, report, root) {
   return {...result,status:failures.length?'BLOCKED':'ARTIFACT_BYTES_MATCH',failures,limitation:'Local artifact bytes match declared digests only; authenticate provenance and approve independently.'};
 }
 
+// Strict opt-in review of industrial evidence. The policy (including budgets)
+// must be trusted independently. A passing manifest still cannot confer approval.
+export function assessIndustrialEvidence(policy,report,register,trace,ledger){
+ const result=assessGate(policy,report);
+ if(result.status==='BLOCKED')return result;
+ const failures=[],fail=message=>failures.push(message);
+ const positive=x=>Number.isFinite(x)&&x>0;
+ const named=x=>typeof x==='string'&&x.trim().length>0;
+ const requirements=register?.requirements,records=trace?.records;
+ if(!Array.isArray(requirements)||!requirements.length||!Array.isArray(records)||!named(trace.status)||trace.status==='DRAFT'||!named(trace.upstream_allocation)||trace.upstream_allocation==='NOT ASSESSED'){
+  fail('TRACE_NOT_ACCEPTED');
+ }else{
+  const byId=new Map(records.map(row=>[row?.requirement_id,row]));
+  if(records.length!==requirements.length||byId.size!==records.length)fail('TRACE_CARDINALITY');
+  for(const item of requirements){
+   const record=byId.get(item?.id);
+   if(!named(item?.id)||!named(item?.verification_id)||record?.verification_id!==item.verification_id||
+       item.status!=='ACCEPTED'||!named(record?.evidence)||record.evidence==='NOT RUN'||record.evidence!==item.evidence)fail('MISSING_ACCEPTANCE:'+item?.id);
+  }
+ }
+ if(!Array.isArray(ledger?.records)||!ledger.records.length||ledger.basis?.upstream_commit!==policy.upstreamSha)fail('UNBOUND_ALLOCATION');
+ else for(const row of ledger.records){
+  if(!['APPLICABLE','PARTIAL','NOT_APPLICABLE'].includes(row?.disposition)||!named(row.reviewer)||!named(row.rationale))fail('UNREVIEWED_ALLOCATION:'+row?.id);
+ }
+ const kinds=['bridge','delivery','bench','handset','gpu','register','applicability'];
+ for(const kind of kinds){
+  const checks=policy.checks.filter(row=>row.kind===kind);
+  if(!checks.length)fail('MISSING_PROFILE:'+kind);
+  for(const check of checks){
+   const row=report.checks.find(entry=>entry.id===check.id);
+   if(row.skipped!==0||!Number.isSafeInteger(row.executed)||row.executed<1)fail('INCOMPLETE_EXECUTION:'+check.id);
+   if(kind==='delivery'&&(row.signatureVerified!==true||row.cleanInstall!==true||
+       (check.offlineRequired===true&&row.networkDisabled!==true)))fail('DELIVERY_UNPROVEN:'+check.id);
+   if(kind==='bench'&&(!named(row.benchId)||!named(check.unit)||check.unit!==row.unit||
+       !positive(check.maxError)||!Number.isFinite(row.maxError)||row.maxError<0||
+       row.maxError>check.maxError||row.roundTrip!==true))fail('CORRELATION_OUT_OF_BOUNDS:'+check.id);
+   if(kind==='handset'||kind==='gpu'){
+    if(!named(row.device)||row.softwareRasterizer!==false||row.fallbackTested!==true||
+       !positive(check.p95FrameMs)||!positive(row.p95FrameMs)||row.p95FrameMs>check.p95FrameMs||
+       !positive(check.peakMiB)||!positive(row.peakMiB)||row.peakMiB>check.peakMiB)fail('DEVICE_OUT_OF_BOUNDS:'+check.id);
+   }
+  }
+ }
+ return {...result,failures,status:failures.length?'BLOCKED':'MANIFEST_CONSISTENT'};
+}
+
 export function selfTest() {
   const policy={studioSha:'a'.repeat(40),upstreamSha:'b'.repeat(40),checks:[{id:'native',provider:'native-service',toolchain:'gcc fixture',artifacts:['run.json']},{id:'browser',provider:'chromium',toolchain:'pinned fixture',artifacts:['report.json']}]};
   const baseline={studioSha:policy.studioSha,upstreamSha:policy.upstreamSha,checks:policy.checks.map(p=>({id:p.id,provider:p.provider,toolchain:p.toolchain,studioSha:policy.studioSha,upstreamSha:policy.upstreamSha,status:'passed',runId:'synthetic-'+p.id,artifacts:p.artifacts.map(name=>({name,sha256:'c'.repeat(64)}))}))};
@@ -132,6 +178,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const args=process.argv.slice(2);
     if(args.length===1 && args[0]==='--self-test') console.log(JSON.stringify(selfTest(),null,2));
+    else if(args.length===4 && args[0]==='--industrial'){
+      const [policy,report]=args.slice(2).map(path=>JSON.parse(readFileSync(path,'utf8')));
+      const inputs=['register','trace','upstream-applicability'].map(name=>
+        JSON.parse(readFileSync(new URL('../requirements/'+name+'.json',import.meta.url),'utf8')));
+      const review=assessIndustrialEvidence(policy,report,...inputs);
+      const result=review.status==='BLOCKED'?review:verifyArtifactBytes(policy,report,args[1]);
+      console.log(JSON.stringify(result,null,2));
+      if(result.status!=='ARTIFACT_BYTES_MATCH')process.exitCode=1;
+    }
     else if(args.length===4 && args[0]==='--artifacts') {
       const result=verifyArtifactBytes(...args.slice(2).map(path=>JSON.parse(readFileSync(path,'utf8'))),args[1]);
       console.log(JSON.stringify(result,null,2));
@@ -140,7 +195,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const result=assessGate(...args.map(path=>JSON.parse(readFileSync(path,'utf8'))));
       console.log(JSON.stringify(result,null,2));
       if(result.status!=='MANIFEST_CONSISTENT') process.exitCode=1;
-    } else throw new Error('Usage: --self-test or [--artifacts ROOT] policy.json report.json');
+    } else throw new Error('Usage: --self-test or [--artifacts ROOT | --industrial ROOT] policy.json report.json');
   } catch(error) {
     console.error(JSON.stringify({status:'BLOCKED',acceptance:'NOT_RUN',error:String(error)}));
     process.exitCode=1;

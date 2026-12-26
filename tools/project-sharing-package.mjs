@@ -29,6 +29,30 @@ export function inspectProjectSharingPackage(packageText,expectedProjectSha256){
  if(serializeProject(snapshot)!==e.projectText)fail('Noncanonical or out-of-scope project data');
  return {schema:'zarc-studio.project-sharing-inspection/1',scope:'CONFIGURATION_ONLY',projectSha256:expectedProjectSha256,configuration:snapshot,integrity:'DIGEST_MATCH',sourceAuthentication:'NOT VERIFIED',acceptance:'NOT RUN'};
 }
+// A separate, explicit local sidecar. Never embed transient content in PRJ-022,
+// scan the workspace, persist browser state or execute restored payloads.
+const MAX_SESSION_BYTES=8*1024*1024;
+const sessionFields=['notes','layout','recordings','captures','drafts','source'];
+function selectedText(fields){
+ if(!fields||typeof fields!=='object'||Array.isArray(fields)||Object.getPrototypeOf(fields)!==Object.prototype)fail('Expected session text fields');
+ const names=Object.keys(fields).sort();
+ if(!names.length||names.some(k=>!sessionFields.includes(k)||typeof fields[k]!=='string'))fail('Select only supported session text fields');
+ return Object.fromEntries(names.map(k=>[k,fields[k]]));
+}
+export function exportSessionSidecar(projectText,fields,consent=false){
+ if(consent!==true)fail('Explicit local export consent required');
+ const projectSha256=hash(serializeProject(parseProject(projectText)));
+ const text=JSON.stringify({schema:'zarc-studio.local-session/1',projectSha256,fields:selectedText(fields)});
+ if(Buffer.byteLength(text,'utf8')>MAX_SESSION_BYTES)fail('Session byte limit');
+ return {text,sha256:hash(text)};
+}
+export function restoreSessionSidecar(projectText,text,expectedSha256){
+ if(typeof text!=='string'||Buffer.byteLength(text,'utf8')>MAX_SESSION_BYTES||!digest(expectedSha256)||hash(text)!==expectedSha256)fail('Session digest or size mismatch');
+ const payload=JSON.parse(text);
+ if(!exact(payload,['schema','projectSha256','fields'])||payload.schema!=='zarc-studio.local-session/1')fail('Invalid local session');
+ if(hash(serializeProject(parseProject(projectText)))!==payload.projectSha256)fail('Session belongs to a different project revision');
+ return selectedText(payload.fields);
+}
 function readLocal(path,max){
  const fd=openSync(path,constants.O_RDONLY|(constants.O_NONBLOCK??0));
  try{
@@ -44,6 +68,14 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   const args=process.argv.slice(2);
   if(args[0]==='create'&&args.length===2)console.log(createProjectSharingPackage(readLocal(args[1],MAX_PROJECT_BYTES)));
   else if(args[0]==='inspect'&&args.length===3)console.log(JSON.stringify(inspectProjectSharingPackage(readLocal(args[1],MAX_SHARING_BYTES),args[2]),null,2));
+  else if(args[0]==='session-export'&&args.length===4&&args[3]==='--include-selected-text'){
+   const sidecar=exportSessionSidecar(readLocal(args[1],MAX_PROJECT_BYTES),JSON.parse(readLocal(args[2],MAX_SESSION_BYTES)),true);
+   process.stdout.write(sidecar.text);
+   console.error(sidecar.sha256);
+  }else if(args[0]==='session-restore'&&args.length===4){
+   const fields=restoreSessionSidecar(readLocal(args[1],MAX_PROJECT_BYTES),readLocal(args[2],MAX_SESSION_BYTES),args[3]);
+   console.log(JSON.stringify(fields));
+  }
   else throw Error('Usage: node tools/project-sharing-package.mjs create project.json | inspect package.json EXPECTED_PROJECT_SHA256');
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
