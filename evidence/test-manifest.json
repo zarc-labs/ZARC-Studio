@@ -548,8 +548,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 24294,
-   "sha256": "268821e46c9465384e770b5f023e8215c7aa9e7819e06b8536a6c88099f15057",
+   "bytes": 24979,
+   "sha256": "33403af0e2f145b56c959e7e012f82484d8da47138cae72698e31c5c8409ffea",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
@@ -5353,8 +5353,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 25817,
-   "sha256": "f5ed41a34caf48e7bacea5340e43b5bd05cd8c57aea1090078a1bd25a2a33291",
+   "bytes": 26737,
+   "sha256": "3faa0f17558b713be43586af2e434acaf2bbf7bd50f9e457f9e2c3a073e0dd88",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
