@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
+import {openOaifContract,OAIF_FORMAT} from './oaif4-contract.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -12,6 +13,32 @@ const PAGE_SIZE=50;
 // to infer that a verified 1.0.0 review identity says anything about 2.0.0.
 // render() therefore states the enforced epoch and the recorded candidate
 // dispositions on every successful load.
+
+// Different record families must not be reinterpreted as a new dialect. The
+// preview parse is only a dispatcher; the normative consumer verifies the exact
+// supplied digest and re-parses the bytes under closed OAIF rules.
+export async function inspectPinnedInput(bytes,pin){
+ let preview;
+ try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+ catch{throw new TypeError('Invalid local JSON record.');}
+ if(preview&&Object.hasOwn(preview,'format')){
+  if(preview.format!==OAIF_FORMAT)throw new TypeError('Unsupported OAIF declaration dialect.');
+  try{
+   const contract=await openOaifContract(bytes,{sourceSha256:pin});
+   return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
+  }catch(error){throw new TypeError(error.message);}
+ }
+ return inspectPinnedReview(bytes,pin);
+}
+export function contractView(model,filter='',page=0){
+ const query=String(filter).slice(0,128).toLowerCase();
+ const all=Object.entries(model.interactions).map(([name,member])=>
+  [name,member.kind,member.availability,Object.entries(member.roles).map(([role,typ])=>role+': '+typ).join(' · ')]);
+ const filtered=all.filter(row=>row.some(value=>value.toLowerCase().includes(query)));
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+ const current=Math.min(pages-1,Math.max(0,Number.isSafeInteger(page)?page:0));
+ return {headers:['Interaction','Kind','Availability','Typed roles'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),count:filtered.length,page:current,pages};
+}
 
 // Only validated projections reach this presentation model. Groups never
 // combine different clocks, epochs, quantities, units or measurement IDs.
@@ -39,14 +66,14 @@ export function reviewView(model, filter='', page=0) {
 }
 
 // A late completion cannot replace a newer selection or restore cleared data.
-export function createReviewSession(inspect=inspectPinnedReview){
+export function createReviewSession(inspect=inspectPinnedInput){
  let generation=0,model=null;
  return Object.freeze({
   clear(){generation++;model=null;},
   get model(){return model;},
   async load(file,pin){
    const ticket=++generation;model=null;
-   if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>MAX_REVIEW_BYTES)throw new TypeError('Choose a nonempty local record of at most 2 MiB.');
+   if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>MAX_REVIEW_BYTES)throw new TypeError('Choose a nonempty local JSON contract or review record of at most 2 MiB.');
    if(typeof pin!=='string'||!/^[a-f0-9]{64}$/.test(pin))throw new TypeError('Enter the separately supplied lowercase SHA-256 pin.');
    try{
     const bytes=new Uint8Array(await file.arrayBuffer());
@@ -77,6 +104,17 @@ export function mountReviewPanel(root){
   const m=session.model;
   result.replaceChildren();filter.disabled=previous.disabled=next.disabled=!m;
   if(!m)return;
+  if(m.kind==='NORMATIVE_CONTRACT'){
+   const v=contractView(m,filter.value,page);page=v.page;
+   result.append(el('p','OAIF declaration · '+m.identity+' · revision '+m.revision));
+   result.append(el('p','Normative format '+m.format+' · release '+m.release+' · upstream '+m.oaif_commit));
+   result.append(el('p','Exact source SHA-256: '+m.source_sha256));
+   result.append(el('p','Canonical declaration SHA-256: '+m.declaration_sha256));
+   result.append(el('p','Offline declaration validation only · Consumer cutover '+m.consumer_cutover+' · Qualification '+m.qualification));
+   result.append(table(v.headers,v.rows,'Declared interactions — '+v.count+' matching, page '+(page+1)+' of '+v.pages));
+   previous.disabled=page===0;next.disabled=page+1>=v.pages;
+   return;
+  }
   const v=reviewView(m,filter.value,page);page=v.page;
   result.append(el('p','Review identity matched · '+m.target.contract+' · revision '+m.target.revision));
   result.append(el('p','Exact record SHA-256: '+m.source_record_sha256));
@@ -113,7 +151,7 @@ export function mountReviewPanel(root){
   const ticket=++request;reset('Verifying local bytes and review identity…');
   try{const accepted=await session.load(file.files?.[0],pin.value);
    if(ticket!==request||!accepted)return;
-   render();status.textContent='Review verified against supplied digest. Source authenticity and product acceptance are not established.';
+   render();status.textContent='Local input verified against supplied digest. Source authenticity and product acceptance are not established.';
   }catch(error){if(ticket===request){render();status.textContent=error instanceof TypeError?error.message:'Review inspection failed.';}}
  });
  render();

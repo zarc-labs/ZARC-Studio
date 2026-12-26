@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 520,
- "testCount": 3718,
+ "suiteCount": 521,
+ "testCount": 3723,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3887,6 +3887,18 @@
     "the refusal set cannot be quietly rewritten into a claim",
     "the code coverage of this suite is stated by the set itself",
     "no assertion here depends on a sibling checkout"
+   ]
+  },
+  {
+   "file": "tests/oaif4-consumer.test.mjs",
+   "bytes": 4429,
+   "sha256": "68592fce49f54364096b5b104abac63085978836a5be4af76237723272f7710b",
+   "titles": [
+    "OAIF release-pinned fixtures cover every study and engineering role",
+    "OAIF admission binds declaration digest, interaction role and exact numeric value",
+    "OAIF declarations refuse legacy dialects, recursive types and semantic gaps",
+    "OAIF parser refuses duplicate keys, unsafe integer tokens, floats, Unicode and excess depth",
+    "Studio pinned review panel consumes the normative declaration without reinterpreting legacy records"
    ]
   },
   {

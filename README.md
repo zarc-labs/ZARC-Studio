@@ -92,6 +92,10 @@ pins the 3 MB acceptance and the CI serve command.
 - [Native runtime bridge](runtime/README.md) for revision-pinned upstream
   ZARC execution on a Linux host.
 
+## OAIF contract consumption
+
+Use the [release-pinned OAIF declaration and typed-value consumer](docs/oaif4-consumption.md) in the Measurement page or local CLI. The normative offline grammar is separate from historical candidate review and no runtime cutover or qualification is claimed.
+
 ## Architecture
 
 - [System architecture](docs/architecture.md), [technology
