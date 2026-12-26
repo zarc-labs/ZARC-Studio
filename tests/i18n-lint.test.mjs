@@ -112,7 +112,12 @@ const RATCHET = {
   'studio/runtime-observation.mjs': 117,
   'studio/runtime.mjs': 55,
   'studio/scenario-editor.mjs': 2,
-  'studio/scenario-regression.mjs': 19,
+  // 2026-12-26: raised 19 -> 20, measured by this file's own extractor. The one addition is the
+  // exception prefix in reviewTolerance() ('Invalid tolerance for '), landed with eb86f183's
+  // numeric comparison policies. It is a thrown Error string, not a rendered surface string, so it
+  // never reaches a locale catalog; inventing a catalog key for it would publish an untranslated
+  // entry. The entry stays ratcheted, so any further bare string still fails.
+  'studio/scenario-regression.mjs': 20,
   'studio/scenario-worker.mjs': 1,
   'studio/scene-editor.mjs': 5,
   'studio/scratch-recovery.mjs': 6,
