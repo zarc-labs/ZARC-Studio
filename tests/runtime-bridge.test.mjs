@@ -16,6 +16,12 @@ test('runtime supervisor negative and real process tests',{skip:process.platform
 const config={source:process.env.ZARC_SOURCE,commit:process.env.ZARC_COMMIT,timeout:240};
 const enabled=process.platform==='linux'&&!!config.source&&!!config.commit;
 const evidenceRoot=process.env.ZARC_RUNTIME_EVIDENCE;
+// The ordinary unit suite can run without a peer. An evidence-producing job
+// must never silently omit integration just because a prerequisite vanished.
+if(evidenceRoot){
+ assert.ok(enabled,'Runtime evidence requires Linux, ZARC_SOURCE and ZARC_COMMIT');
+ assert.match(config.commit,/^[a-f0-9]{40}$/,'Runtime evidence requires an immutable ZARC revision');
+}
 async function retain(output,name,extras=[]){
  if(!evidenceRoot)return;
  const dest=join(evidenceRoot,name);

@@ -170,11 +170,17 @@ export class ScenarioTrafficProvider{
       if(actor.updateEveryMs!==SCENARIO_STEP_MS&&state.timeMs%actor.updateEveryMs!==0)continue;
       this.#updateActor(actor,s,positions,actor.updateEveryMs/1000);
     }
-    this.#checkRules(positions);
+    this.#checkRules();
     this.#fireSchedules();
     this.#checkTermination();
     state.series.push(this.#sampleSeries(state.timeMs));
     return structuredClone(this.summary());
+  }
+  // Spawn and trajectory points are actor centres. This longitudinal proxy
+  // assumes aligned vehicles. It is not a swept or oriented collision model.
+  #gap(actor,follower,leader){
+    const lead=this.#doc.actors.find(a=>a.id===actor.controller.leadActorId);
+    return Math.max(0,dist(follower,leader)-(actor.dimensions.lengthM+lead.dimensions.lengthM)/2);
   }
   #updateActor(actor,s,positions,dtSec){
     const c=actor.controller,timeMs=this.#state.timeMs;
@@ -193,19 +199,18 @@ export class ScenarioTrafficProvider{
       }
       case 'car-following':{
         const lead=positions[c.leadActorId];
-        const gap=lead?Math.max(0,dist(s,lead)-actor.dimensions.lengthM):Infinity;
+        const gap=lead?this.#gap(actor,s,lead):Infinity;
         const desired=c.desiredSpeedMps*s.speedFactor;
         const targetGap=Math.max(c.minGapM,desired*0.5+2);
         let accel;
         if(gap<c.minGapM)accel=-c.maxDecelMps2;
         else if(gap<targetGap)accel=-c.maxDecelMps2*clamp((targetGap-gap)/targetGap,0,1);
+        else if(speed>desired)accel=-Math.min(c.maxDecelMps2,(speed-desired)/dtSec);
         else accel=c.maxAccelMps2*clamp((desired-speed)/Math.max(1,desired),0,1);
         speed=clamp(speed+accel*dtSec,0,33);
         s.speed=speed;
         s.x+=speed*Math.cos(s.heading)*dtSec;s.y+=speed*Math.sin(s.heading)*dtSec;
         s.travel+=speed*dtSec;
-        const headway=gap;
-        s.headwayMin=s.headwayMin===null?headway:Math.min(s.headwayMin,headway);
         break;
       }
       case 'crossing':{
@@ -250,7 +255,7 @@ export class ScenarioTrafficProvider{
     }
     s.maxSpeed=Math.max(s.maxSpeed,s.speed);
   }
-  #checkRules(positions){
+  #checkRules(){
     const doc=this.#doc,state=this.#state,timeMs=state.timeMs;
     if(doc.trafficRules.speedLimits){
       for(const actor of doc.actors){
@@ -286,15 +291,15 @@ export class ScenarioTrafficProvider{
         if(!state.collisionPairs[key]){state.collisionPairs[key]=true;this.#violation('collision',ids[i],ids[j],`actors ${ids[i]} and ${ids[j]} within contact distance`);}
       }
     }
-    // Minimum headway rule for car-following actors.
-    if(doc.trafficRules.minHeadwayM>0){
-      for(const actor of doc.actors){
-        if(actor.controller.type!=='car-following')continue;
-        const s=state.actors[actor.id],lead=positions[actor.controller.leadActorId];
-        if(!lead)continue;
-        const gap=Math.max(0,dist(s,lead)-actor.dimensions.lengthM);
-        if(gap<doc.trafficRules.minHeadwayM&&s.speed>STOPPED_SPEED)this.#violation('headway',actor.id,actor.controller.leadActorId,`headway ${gap.toFixed(2)} m below ${doc.trafficRules.minHeadwayM} m`);
-      }
+    // Controllers consume a common pre-step snapshot. Rule checks and metrics
+    // use only the completed tick, including actors held at a slower cadence.
+    for(const actor of doc.actors){
+      if(actor.controller.type!=='car-following')continue;
+      const s=state.actors[actor.id],lead=state.actors[actor.controller.leadActorId];
+      if(!lead)continue;
+      const gap=this.#gap(actor,s,lead);
+      s.headwayMin=s.headwayMin===null?gap:Math.min(s.headwayMin,gap);
+      if(gap<doc.trafficRules.minHeadwayM&&s.speed>STOPPED_SPEED)this.#violation('headway',actor.id,actor.controller.leadActorId,`headway ${gap.toFixed(2)} m below ${doc.trafficRules.minHeadwayM} m`);
     }
   }
   #conditionHolds(cond){
