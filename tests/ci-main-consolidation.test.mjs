@@ -263,6 +263,15 @@ test('the admitted drift leg carries the committed-metadata freshness checks the
   'the drift leg must not mutate the shipped SBOM');
  assert.match(drift,/- name: Re-derive the committed metadata and reject drift\n {8}run: \|\n {10}set -euo pipefail/,
   'the freshness step must fail on the first drifting command');
+ // The generated patch is only a repair candidate. A failed gate stays failed and the
+ // artifact is bounded, scoped to generated files and bound to the exact input revision.
+ assert.match(drift,/if: failure\(\) && steps\.drift\.outcome == 'failure'/);
+ assert.match(drift,/node tools\/de-generate-all\.mjs/);
+ assert.match(drift,/git rev-parse HEAD > "\$output\/source-revision\.txt"/);
+ assert.match(drift,/git diff --binary -- "\$\{paths\[@\]\}" > "\$output\/generated\.patch"/);
+ assert.match(drift,/20971520/);
+ assert.match(drift,/if: failure\(\) && steps\.regenerate\.outcome == 'success'/);
+ assert.doesNotMatch(drift,/continue-on-error:\s*true|contents:\s*write|git push/);
  // The heavy build now also executes on the required path (X2-013), but the fast read-only
  // checks stay here: the pre-main push leg is the only place they run before promotion, and the
  // drift job does not need a full distribution build to catch a stale SBOM or declaration.
