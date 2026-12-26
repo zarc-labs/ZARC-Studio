@@ -49,3 +49,23 @@ test('rehashed inconsistent comparison is refused even when manifest matches',as
  const entry=pkg.manifest.find(r=>r.name==='comparison.json');entry.bytes=Buffer.byteLength(content);entry.sha256=createHash('sha256').update(content).digest('hex');
  await assert.rejects(()=>verifyScenarioRegressionPackage(pkg,webcrypto.subtle),/recomputed/);
 });
+
+test('optional numerical review keeps exact differences and replays its policy',async()=>{
+ const base=fixture('a'),policy={speed:{absolute:0.25,relative:0.25}};
+ for(const [speed,expected] of [[2.25,'WITHIN'],[2.5,'WITHIN'],[2.51,'OUTSIDE'],[1.49,'OUTSIDE']]){
+  const result=compareScenarioRuns(base,fixture('b',speed),policy);
+  assert.equal(result.status,'DIFFERENT');
+  assert.equal(result.numericReview.status,expected);
+  assert.equal(result.numericReview.results[0].limit,0.5);
+ }
+ const pkg=await buildScenarioRegressionPackage(fixture('a',0),fixture('b',0.25),webcrypto.subtle,policy);
+ const verified=await verifyScenarioRegressionPackage(pkg,webcrypto.subtle);
+ assert.equal(verified.comparison.numericReview.status,'WITHIN');
+ assert.equal(verified.comparison.numericReview.results[0].limit,0.25);
+ const missing=fixture('b');
+ delete missing.output.final.model.vehicle.heading;
+ assert.equal(compareScenarioRuns(base,missing,{heading:{absolute:1,relative:0}}).numericReview.status,'NOT RUN');
+ for(const bad of [null,{}, {typo:policy.speed},{speed:{absolute:-1,relative:0}},{speed:{absolute:0,relative:Infinity}}]){
+  assert.throws(()=>compareScenarioRuns(base,fixture('b'),bad),/tolerance/);
+ }
+});

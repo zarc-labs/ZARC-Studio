@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3713,
+ "testCount": 3718,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4306,11 +4306,12 @@
   },
   {
    "file": "tests/project-sharing-package.test.mjs",
-   "bytes": 2085,
-   "sha256": "3a6fb25ee626a174ebf99a40fc435348f13a61936ce08ca4c2c1c8392afef9c9",
+   "bytes": 3037,
+   "sha256": "0869a23ce2e3a52ac49f80ca6f89c4167367eed2bf3a87946216f1d7e9bb534a",
    "titles": [
     "PRJ-022 shares only canonical admitted configuration with independently supplied digest",
-    "PRJ-022 refuses mismatches, additional members, invalid project scope and oversized input"
+    "PRJ-022 refuses mismatches, additional members, invalid project scope and oversized input",
+    "local session sidecars require explicit selection and match only their original project"
    ]
   },
   {
@@ -4412,12 +4413,13 @@
   },
   {
    "file": "tests/qa-release-gate.test.mjs",
-   "bytes": 2252,
-   "sha256": "77be341453dda2937185cee3e43e2370a527ccf2f6120771e35286c559449050",
+   "bytes": 4129,
+   "sha256": "ed4039df8e23187e8e95ab1de0e928d7109ed16c8c29b70530b7e2a371216f88",
    "titles": [
     "QA manifest gate synthetic regression cases",
     "QA gate cannot assert acceptance even for malformed input",
-    "artifact byte matching refuses absent, changed, unsafe or linked files"
+    "artifact byte matching refuses absent, changed, unsafe or linked files",
+    "industrial evidence requires complete allocations, signed install, hardware and measured budgets"
    ]
   },
   {
@@ -4673,8 +4675,8 @@
   },
   {
    "file": "tests/runtime-bridge.test.mjs",
-   "bytes": 23715,
-   "sha256": "9876f16448610f56eee6a7c4dcc5afb8d94c5d97cf9c9b579bfa05668a3c4cf8",
+   "bytes": 24076,
+   "sha256": "77b527a009d8e6b60a5d553c1a614eff512b3f54af424f50866b6ae42d519976",
    "titles": [
     "runtime supervisor negative and real process tests",
     "revision discovery and actual native runtime session",
@@ -5012,15 +5014,16 @@
   },
   {
    "file": "tests/scenario-regression.test.mjs",
-   "bytes": 5356,
-   "sha256": "9ce444259cf534287a65c3f1313b0344b9606c78f420ba738289a6bba5ec328d",
+   "bytes": 6571,
+   "sha256": "2d9941f1fda3839f272332745268c6dd4bcdcd1e22204c5a165fb9197f0e518d",
    "titles": [
     "distinct equivalent retained synthetic runs compare without mutation",
     "changed final values and frame contents are reported, missing is not match",
     "reject same run, changed configuration or stimuli, inconsistent assertion evidence",
     "unsigned evidence package binds every embedded UTF-8 record to actual SHA-256",
     "verify exported unsigned package and refuse altered or missing embedded records",
-    "rehashed inconsistent comparison is refused even when manifest matches"
+    "rehashed inconsistent comparison is refused even when manifest matches",
+    "optional numerical review keeps exact differences and replays its policy"
    ]
   },
   {
@@ -6041,8 +6044,8 @@
   },
   {
    "file": "tests/w2-scenario-simulation.test.mjs",
-   "bytes": 8758,
-   "sha256": "c12b42f4290ee6995488705309481251b57fb64c4c53a46722203119e2d5ec8a",
+   "bytes": 10301,
+   "sha256": "74920f6a726c41d2b9cdd2d71ca739faa0571b4b40464fa484fa3a1100917a03",
    "titles": [
     "runs are deterministic and byte-identical for a fixed seed",
     "different seeds may diverge but every run stays self-consistent",
@@ -6060,7 +6063,9 @@
     "pointAtS and projectOntoRoad behave on the reference road",
     "the provider honours the engine contract and checkpoint/restore",
     "step other than the fixed 100 ms step is rejected",
-    "runScenario rejects invalid documents before any engine step"
+    "runScenario rejects invalid documents before any engine step",
+    "headway uses both centre offsets and the completed tick in either update order",
+    "free-road braking is bounded and converges to the target without overshoot"
    ]
   },
   {

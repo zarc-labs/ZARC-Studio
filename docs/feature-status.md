@@ -13,7 +13,7 @@ Labels: **Planned** means not implemented. **Prototype** means implemented and s
 | Adaptive graphics with reported degradation and list fallback | Prototype: degradation is reported; handset and GPU benchmarks outstanding |
 | Portable project lifecycle: named creation, validated open, configuration-only export, confirmation and session reset | Prototype: domain tests and the browser smoke passed on software rasterization |
 | Extension lifecycle store, version coexistence, offline local discovery and SDK contracts | Prototype: internal unit tests passed; declarative admission boundaries unchanged |
-| Scenario validation, regression evidence packages and architecture trade-off comparison | Prototype: internal unit tests passed; comparison tolerances not yet modeled |
+| Scenario validation, regression evidence packages and architecture trade-off comparison | Prototype: internal unit tests passed; optional final-value tolerances in the comparison API, exact differences retained |
 | Signal views, declarative simulation fidelity, co-simulation, environment and fault-injection contracts | Prototype: internal unit tests passed; declarative educational scope, no physical qualification |
 | Security event recording, advisory assistant policy and release record manifest | Prototype: internal unit tests passed; release approval remains pending and unsigned |
 | Accessibility, viewport camera and SDV signal binding contracts | Prototype: internal unit tests passed; browser-level re-verification outstanding, XR not implemented |
@@ -27,3 +27,34 @@ Labels: **Planned** means not implemented. **Prototype** means implemented and s
 
 No feature is verified. The published `1.0.0` artifacts are an unsigned candidate, not an accepted
 release, and they distribute source only. See evidence/README.md and docs/premium-3d.md.
+
+## Industrial evidence preflight
+
+Use `node tools/qa-release-gate.mjs --industrial ROOT policy.json report.json`
+on the corresponding checkout with a separately reviewed policy. This is a
+stricter mode of the manifest and artifact byte check. It requires the existing
+`studioSha`, `upstreamSha`, provider, toolchain, run and artifact bindings.
+Every required check has a policy `kind` and reports positive integer
+`executed` and zero `skipped`. All seven kinds must be present.
+
+| Kind | Additional evidence |
+| --- | --- |
+| register | Current register validation including revision-bound authority |
+| applicability | Exact-snapshot upstream ledger validation with reviewed allocations |
+| bridge | Paired execution at the pinned revisions |
+| delivery | `signatureVerified` and `cleanInstall`, plus `networkDisabled` if policy sets `offlineRequired` |
+| bench | Named `benchId`, successful `roundTrip`, matching `unit` and measured `maxError` within the policy limit |
+| handset, gpu | Named `device`, hardware rendering (`softwareRasterizer: false`), `fallbackTested`, measured `p95FrameMs` and `peakMiB` inside the policy limits |
+
+Budget values must be supplied by the program. The checker reads the controlled
+register, trace and allocation ledger and blocks incomplete decisions. Input
+reports are declarations. Verify their link to actual runs and inspect signed
+material independently. This mode does not sign packages, approve requirements,
+supply devices or perform bench measurements.
+
+For synthetic comparisons pass a third argument to `compareScenarioRuns` or
+a fourth to `buildScenarioRegressionPackage`, for example
+`{speed:{absolute:0.1,relative:0.02}}`. The allowed difference is the greater
+of the absolute threshold in field units and the relative fraction of baseline
+magnitude. `numericReview` covers only the requested final fields. The original
+exact comparison remains unchanged. Package inspection recomputes both results.

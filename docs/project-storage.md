@@ -123,3 +123,21 @@ The [owner direction](governance/cr-006-retention-direction.json) defines local-
 ## Saved-project evidence associations
 
 The trusted local host exposes the saved active project context when workspace storage and an exact upstream revision are configured, even without development execution authorization. Requirements, measurement, source development/debugger and runtime panels offer an explicit local association export. The envelope retains the exact stored configuration identity, the UTF-8 payload text and its SHA-256; stale saved revisions are refused before export. Existing import/export formats remain unchanged. The association is operator-declared and does not infer a runtime/project binding, source authenticity, requirement acceptance or measurement provenance. It does not write into the workspace or to a target. Credentials remain in memory. Standalone offline pages still work without the host; association is optional.
+
+## Optional local session text handoff
+
+The configuration export remains unchanged. To preserve selected work separately,
+prepare a private JSON object containing only the text fields you choose from
+`notes`, `layout`, `recordings`, `captures`, `drafts` and `source`.
+For example, `{"notes":"Review brakes","layout":"two panes"}`. Keep private
+material out of shared folders. The unencrypted sidecar is limited to 8 MiB.
+
+```sh
+node tools/project-sharing-package.mjs session-export project.json selected.json --include-selected-text > session.json
+node tools/project-sharing-package.mjs session-restore project.json session.json EXPECTED_SHA256 > restored.json
+```
+
+Record the SHA-256 printed on stderr separately. Restore checks both that value
+and the exact canonical configuration before returning the selected text. Use
+new output paths. No files are discovered automatically, no content is executed,
+and the browser workspace is unchanged. The digest checks consistency only.

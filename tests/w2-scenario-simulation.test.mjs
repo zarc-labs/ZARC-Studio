@@ -183,3 +183,41 @@ test('runScenario rejects invalid documents before any engine step',()=>{
   const bad=structuredClone(urban);bad.seed='twelve';
   assert.throws(()=>runScenario(bad),/seed/);
 });
+test('headway uses both centre offsets and the completed tick in either update order',()=>{
+  for(const [leadLength,followLength] of [[4,4],[6,2],[2,6]]){
+    for(const reverse of [false,true]){
+      const input=structuredClone(platoon);
+      const [lead,follow]=input.actors;
+      lead.dimensions={lengthM:leadLength,widthM:1.9};
+      follow.dimensions={lengthM:followLength,widthM:1.9};
+      follow.updateEveryMs=100;
+      follow.spawn.x=-9;
+      follow.spawn.speed=5;
+      if(reverse)input.actors.reverse();
+      for(const threshold of [4.75,5.1]){
+        input.trafficRules.minHeadwayM=threshold;
+        const report=runScenario(input,{seed:23});
+        assert.ok(Math.abs(report.metrics.actors.follower.minHeadwayM-5)<1e-10);
+        assert.equal(report.violations.some(v=>v.kind==='headway'),threshold>5);
+      }
+    }
+  }
+});
+
+test('free-road braking is bounded and converges to the target without overshoot',()=>{
+  for(const target of [0,2]){
+    const input=structuredClone(platoon),follow=input.actors[1];
+    follow.spawn.x=-50;
+    follow.spawn.speed=10;
+    follow.controller.desiredSpeedMps=target;
+    const report=runScenario(input,{seed:23});
+    let previous=10;
+    for(const sample of report.series){
+      const speed=sample.actors.find(a=>a.id===follow.id).speed;
+      assert.ok(speed>=target-1e-10&&speed<=previous+1e-10);
+      assert.ok(previous-speed<=follow.controller.maxDecelMps2*follow.updateEveryMs/1000+1e-10);
+      previous=speed;
+    }
+    assert.ok(Math.abs(previous-target)<1e-10);
+  }
+});

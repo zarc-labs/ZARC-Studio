@@ -18,7 +18,24 @@ export function admitScenarioRun(report){
  if(!report.output.final.model.vehicle||typeof report.output.final.model.vehicle!=='object'||Array.isArray(report.output.final.model.vehicle))throw Error('Missing final vehicle state');
  return {report,inputs,definitions};
 }
-export function compareScenarioRuns(baseline,current){
+// Optional final-value review is separate from exact snapshot/frame equality.
+// Absolute limits use the field unit. Relative limits scale by baseline magnitude.
+function reviewTolerance(rows,policy){
+ if(!policy||typeof policy!=='object'||Array.isArray(policy)||!Object.keys(policy).length)throw Error('Expected nonempty tolerance policy');
+ const tolerances={},results=[];
+ for(const field of Object.keys(policy).sort()){
+  const entry=policy[field];
+  if(!Object.hasOwn(fields,field)||!exactKeys(entry,['absolute','relative'])||
+     !Number.isFinite(entry.absolute)||entry.absolute<0||
+     !Number.isFinite(entry.relative)||entry.relative<0||entry.relative>1)throw Error('Invalid tolerance for '+field);
+  const {absolute,relative}=entry,row=rows.find(r=>r.field===field);
+  const limit=row.baseline===null?null:Math.max(absolute,relative*Math.abs(row.baseline));
+  tolerances[field]={absolute,relative};
+  results.push({field,unit:row.unit,limit,status:row.delta===null?'NOT RUN':Math.abs(row.delta)<=limit?'WITHIN':'OUTSIDE'});
+ }
+ return {tolerances,results,status:results.some(r=>r.status==='OUTSIDE')?'OUTSIDE':results.some(r=>r.status==='NOT RUN')?'NOT RUN':'WITHIN'};
+}
+export function compareScenarioRuns(baseline,current,tolerances=undefined){
  const left=admitScenarioRun(baseline),right=admitScenarioRun(current);
  if(baseline.runId===current.runId)throw Error('Select two distinct scenario runs');
  if(json(baseline.project)!==json(current.project))throw Error('Exact serialized project configuration differs');
@@ -31,10 +48,10 @@ export function compareScenarioRuns(baseline,current){
  });
  const retainedFramesMatch=json(baseline.output.frames)===json(current.output.frames),finalSnapshotMatch=json(baseline.output.final)===json(current.output.final);
  const status=rows.some(r=>r.status==='DIFFERENT')||!retainedFramesMatch||!finalSnapshotMatch?'DIFFERENT':rows.some(r=>r.status==='NOT RUN')?'NOT RUN':'MATCH';
- return {schema:'zarc-studio.synthetic-regression/1',classification:'LOCAL_SYNTHETIC_COMPARISON_NOT_QUALIFICATION',baselineRunId:baseline.runId,currentRunId:current.runId,status,rows,retainedFramesMatch,finalSnapshotMatch,retainedFrames:current.output.frames.length,droppedFrames:current.output.dropped,assertionStatus:{baseline:baseline.assertionReview.status,current:current.assertionReview.status},limitations:['Exact serialized project, expanded stimuli and assertion definitions must match.','Only the retained frame suffix and final snapshot are compared; dropped frames are not verified.','Imported results are user-supplied records; matching is not independent execution, authenticity, or product acceptance.']};
+ return {schema:'zarc-studio.synthetic-regression/1',classification:'LOCAL_SYNTHETIC_COMPARISON_NOT_QUALIFICATION',baselineRunId:baseline.runId,currentRunId:current.runId,status,rows,...(tolerances===undefined?{}:{numericReview:reviewTolerance(rows,tolerances)}),retainedFramesMatch,finalSnapshotMatch,retainedFrames:current.output.frames.length,droppedFrames:current.output.dropped,assertionStatus:{baseline:baseline.assertionReview.status,current:current.assertionReview.status},limitations:['Exact serialized project, expanded stimuli and assertion definitions must match.','Only the retained frame suffix and final snapshot are compared; dropped frames are not verified.','Imported results are user-supplied records; matching is not independent execution, authenticity, or product acceptance.']};
 }
-export async function buildScenarioRegressionPackage(baseline,current,subtle=globalThis.crypto?.subtle){
- const comparison=compareScenarioRuns(baseline,current);
+export async function buildScenarioRegressionPackage(baseline,current,subtle=globalThis.crypto?.subtle,tolerances=undefined){
+ const comparison=compareScenarioRuns(baseline,current,tolerances);
  if(typeof subtle?.digest!=='function')throw Error('SHA-256 unavailable; evidence package not exported');
  const files={'baseline.json':JSON.stringify(baseline,null,2),'current.json':JSON.stringify(current,null,2),'comparison.json':JSON.stringify(comparison,null,2)};
  const encoder=new TextEncoder(),manifest=[];let total=0;
@@ -75,7 +92,8 @@ export async function verifyScenarioRegressionPackage(pkg,subtle=globalThis.cryp
   if(actual!==entries.get(name).sha256)throw Error('Embedded SHA-256 differs: '+name);
   verified.push(entries.get(name));
  }
- const read=name=>JSON.parse(files.get(name).content),comparison=compareScenarioRuns(read('baseline.json'),read('current.json'));
- if(json(comparison)!==json(read('comparison.json')))throw Error('Embedded comparison differs from recomputed retained results');
+ const read=name=>JSON.parse(files.get(name).content),embedded=read('comparison.json');
+ const comparison=compareScenarioRuns(read('baseline.json'),read('current.json'),embedded?.numericReview?.tolerances);
+ if(json(comparison)!==json(embedded))throw Error('Embedded comparison differs from recomputed retained results');
  return {schema:'zarc-studio.synthetic-regression-package-review/1',classification:'UNSIGNED_CONTENT_CONSISTENCY_ONLY',integrity:'VERIFIED',authenticity:'NOT VERIFIED',execution:'NOT VERIFIED',acceptance:'NOT RUN',manifest:verified,comparison};
 }
