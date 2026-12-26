@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 521,
- "testCount": 3723,
+ "testCount": 3724,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -7276,8 +7276,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 29914,
-   "sha256": "b31bf653860375fec66015abbd69f2a78f05b86dc335e27e1e31e0739ca2861d",
+   "bytes": 35618,
+   "sha256": "317ee458c2814abf91fef9563f487232b5f0fa9ee097c50b9f9d155dd7950cd7",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -7293,6 +7293,7 @@
     "the published schemas resolve through the vendored registry with the platform refusals",
     "the shared dialect is the platform keyword subset plus the one declared extension",
     "record types declared not-shared have no hand-written duplicate in Studio sources",
+    "the vendor-carrier exemption is proven, narrow and still needed",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
