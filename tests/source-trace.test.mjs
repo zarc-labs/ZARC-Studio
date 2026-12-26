@@ -218,7 +218,17 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // the scope page restates the eleven admitted fields the declaration now
         // carries. The session-state scope claims the design anchored are unchanged.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        sameUpToSpdxHeader(b.toString('utf8'),'8ad5e1b310527cab63992cadae7923599d6c5294',row.requirement_id+' '+a.path);
+        const docPrior='8ad5e1b310527cab63992cadae7923599d6c5294';
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',docPrior])),docPrior,row.requirement_id+' '+a.path+' admitted successor missing from history');
+        // 2026-12-26 #953 documented the opt-in session-text handoff. Admit that successor only as
+        // an append: every previously pinned paragraph survives byte-for-byte in place, and the
+        // added region is exactly the one named section. No described storage behaviour was
+        // rewritten, so the design claim the historical pin anchored still holds.
+        const docPriorText=stripSpdxHeaderLines(blobText(docPrior));
+        const docCurrentText=stripSpdxHeaderLines(b.toString('utf8'));
+        assert.ok(docCurrentText.startsWith(docPriorText+'\n'),row.requirement_id+' '+a.path+' pinned bytes changed');
+        assert.equal(docCurrentText.slice(docPriorText.length).split('## Optional local session text handoff').length,2,row.requirement_id+' '+a.path+' appended beyond the session-text section');
+        assert.equal(gitBlob(b),'6f19b708e487d4573f1b523a45acd8686a369c29',row.requirement_id+' '+a.path+' diverged from the admitted append-only successor');
       }else if(PRD245_PINNED_BLOBS.has(a.blob)){
         // PRD-245 predicate extraction: see prd245Extraction above. The pinned blob stays in
         // history, the current file must differ from it ONLY by that substitution, and each helper
@@ -229,6 +239,16 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         for(const name of verdict.helpers)for(const v of PINNED_PREDICATE_INPUTS)
           assert.equal(PRD245_HELPERS[name](v),PINNED_PREDICATE_FORMS[name](v),
             row.requirement_id+' '+a.path+' '+name+' diverges from the predicate it replaced on '+Object.prototype.toString.call(v));
+      }else if(a.path==='tests/scenario-regression.test.mjs'&&a.blob==='18ba218894b2090100a195a05b6821906552766d'){
+        // #952 added a numerical-tolerance regression after every previously traced test.
+        // Preserve the pinned bytes (apart from SPDX lines) and admit only the exact append-only
+        // successor landed by #952; the original selector still resolves below.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
+        assert.equal(gitBlob(b),'02ce359638206d7f6ef099ed5a3896bca4ca333b');
+        const prior=stripSpdxHeaderLines(blobText(a.blob));
+        const current=stripSpdxHeaderLines(b.toString('utf8'));
+        assert.ok(current.startsWith(prior+'\n'),row.requirement_id+' '+a.path+' pinned bytes changed');
+        assert.equal(current.slice(prior.length).split('optional numerical review keeps exact differences and replays its policy').length,2);
       }else if(a.path==='tests/next-studio.test.mjs'&&a.blob==='6ceb49c51b4f5c4baf1bbd8177816d2da540c91e'){
         // The S2-001/S2-003 stylesheet-cascade lane appended new gates to this pinned test file and
         // widened its node:fs import with readdirSync. Preserve the historical pin, re-assert it from

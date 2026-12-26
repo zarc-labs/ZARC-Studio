@@ -49,9 +49,40 @@ jobs:
         with:
           python-version: '3.12'
       - name: Re-derive every generated surface and compare it with the committed bytes
+        id: drift
         run: |
           set -euo pipefail
           node tools/de-generated-surface-drift.mjs
+      # Preserve a red verdict. The generator can propose a repair on the ephemeral runner
+      # after the read-only comparison fails, but never changes a repository ref, grants
+      # approval, or auto-promotes the proposal. Download and inspect/apply the patch against
+      # the named revision, then re-run the original gate on the resulting commit.
+      - name: Generate a bounded repair proposal after drift
+        id: regenerate
+        if: failure() && steps.drift.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          node tools/de-generate-all.mjs
+          output="${RUNNER_TEMP}/generated-repair"
+          mkdir -p "$output"
+          git rev-parse HEAD > "$output/source-revision.txt"
+          # Include new SDK files as well as modifications and removals, but never source files.
+          paths=(docs/architecture-boundaries.md docs/licences.md evidence/test-manifest.json
+                 sdk/ docs/maturity-ladder.md docs/maturity-ladder.json docs/completion-dashboard.md
+                 evidence/completion-dashboard.json 'docs/governance/*stale-reference-register*.json')
+          git add -N -- "${paths[@]}"
+          git diff --binary -- "${paths[@]}" > "$output/generated.patch"
+          test -s "$output/generated.patch"
+          test "$(wc -c < "$output/generated.patch")" -le 20971520
+          git diff --stat -- "${paths[@]}"
+      - name: Retain the proposed generated repair, not a passing verdict
+        if: failure() && steps.regenerate.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-surface-repair
+          path: ${{ runner.temp }}/generated-repair/
+          if-no-files-found: error
+          retention-days: 14
       # PRD-296. The SBOM and the platform-support declaration were regenerated and diff-compared only
       # inside the distribution builder, whose job is gated on `if: inputs.execute`, so on every push
       # that job reports "skipped" and neither document is compared with anything: a dependency or
