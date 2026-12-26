@@ -2965,8 +2965,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 8267,
-   "sha256": "654c0d3a3e312fa2ddc1e1c4b5e3f906ff2e2aea78cca108726e5c21c9f9e17e",
+   "bytes": 8735,
+   "sha256": "a43318d64f868eb27dd434cff33c6c9bff66abba68d623a761938748c1fc433b",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -5353,8 +5353,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 26737,
-   "sha256": "3faa0f17558b713be43586af2e434acaf2bbf7bd50f9e457f9e2c3a073e0dd88",
+   "bytes": 27833,
+   "sha256": "cc2f294a1d41d29e9986ae469a695e8b87f152cf0c2f2724825ab526e042784b",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
