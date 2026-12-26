@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3716,
+ "testCount": 3718,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -4306,11 +4306,12 @@
   },
   {
    "file": "tests/project-sharing-package.test.mjs",
-   "bytes": 2085,
-   "sha256": "3a6fb25ee626a174ebf99a40fc435348f13a61936ce08ca4c2c1c8392afef9c9",
+   "bytes": 3037,
+   "sha256": "0869a23ce2e3a52ac49f80ca6f89c4167367eed2bf3a87946216f1d7e9bb534a",
    "titles": [
     "PRJ-022 shares only canonical admitted configuration with independently supplied digest",
-    "PRJ-022 refuses mismatches, additional members, invalid project scope and oversized input"
+    "PRJ-022 refuses mismatches, additional members, invalid project scope and oversized input",
+    "local session sidecars require explicit selection and match only their original project"
    ]
   },
   {
@@ -4412,12 +4413,13 @@
   },
   {
    "file": "tests/qa-release-gate.test.mjs",
-   "bytes": 2252,
-   "sha256": "77be341453dda2937185cee3e43e2370a527ccf2f6120771e35286c559449050",
+   "bytes": 4129,
+   "sha256": "ed4039df8e23187e8e95ab1de0e928d7109ed16c8c29b70530b7e2a371216f88",
    "titles": [
     "QA manifest gate synthetic regression cases",
     "QA gate cannot assert acceptance even for malformed input",
-    "artifact byte matching refuses absent, changed, unsafe or linked files"
+    "artifact byte matching refuses absent, changed, unsafe or linked files",
+    "industrial evidence requires complete allocations, signed install, hardware and measured budgets"
    ]
   },
   {

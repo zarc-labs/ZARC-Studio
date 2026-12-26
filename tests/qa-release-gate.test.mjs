@@ -6,7 +6,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {assessGate,selfTest,verifyArtifactBytes} from '../tools/qa-release-gate.mjs';
+import {assessIndustrialEvidence,assessGate,selfTest,verifyArtifactBytes} from '../tools/qa-release-gate.mjs';
 
 test('QA manifest gate synthetic regression cases',()=>{
  const result=selfTest();
@@ -42,4 +42,33 @@ test('artifact byte matching refuses absent, changed, unsafe or linked files',()
   report.checks[0].artifacts[0].name='../outside.json';
   assert.equal(run().status,'BLOCKED');
  }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('industrial evidence requires complete allocations, signed install, hardware and measured budgets',()=>{
+ const pins={studioSha:'a'.repeat(40),upstreamSha:'b'.repeat(40)};
+ const checks=['bridge','delivery','bench','handset','gpu','register','applicability'].map(kind=>({
+  kind,id:kind,provider:'fixture',toolchain:'fixture',artifacts:['data.json'],
+  unit:'m',maxError:0.1,p95FrameMs:30,peakMiB:256,offlineRequired:true
+ }));
+ const policy={...pins,checks};
+ const report={...pins,checks:checks.map(c=>({...c,...pins,status:'passed',runId:'synthetic',
+  artifacts:[{name:'data.json',sha256:'c'.repeat(64)}],skipped:0,executed:1,
+  signatureVerified:true,cleanInstall:true,networkDisabled:true,roundTrip:true,benchId:'synthetic',
+  device:'synthetic',softwareRasterizer:false,fallbackTested:true}))};
+ const register={requirements:[{id:'S',verification_id:'V',status:'ACCEPTED',evidence:'INTERNAL TEST'}]};
+ const trace={status:'ACCEPTED',upstream_allocation:'ASSESSED',records:[{requirement_id:'S',verification_id:'V',evidence:'INTERNAL TEST'}]};
+ const ledger={basis:{upstream_commit:pins.upstreamSha},records:[{id:'R',reviewer:'fixture',rationale:'fixture',disposition:'PARTIAL'}]};
+ const run=()=>assessIndustrialEvidence(policy,report,register,trace,ledger);
+ assert.equal(run().status,'MANIFEST_CONSISTENT');
+ assert.equal(run().acceptance,'NOT_RUN');
+ for(const [index,key,value] of [[0,'skipped',1],[1,'signatureVerified',false],[1,'networkDisabled',false],
+     [2,'maxError',0.11],[3,'p95FrameMs',31],[4,'peakMiB',257],[4,'softwareRasterizer',true]]){
+  const row=report.checks[index],before=row[key];
+  row[key]=value;
+  assert.equal(run().status,'BLOCKED');
+  row[key]=before;
+ }
+ ledger.records[0].disposition='PENDING';
+ trace.status='DRAFT';
+ assert.deepEqual(run().failures,['TRACE_NOT_ACCEPTED','UNREVIEWED_ALLOCATION:R']);
 });
