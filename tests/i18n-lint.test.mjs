@@ -101,7 +101,7 @@ const RATCHET = {
   'studio/layout-recovery.mjs': 7,
   'studio/measurement-tools.mjs': 10,
   'studio/nested-docking.mjs': 6,
-  // 2026-12-31: the OAIF 5.0.0 surfaces, measured by this file's own extractor. These strings are
+  // 2026-12-27: the OAIF 5.0.0 surfaces, measured by this file's own extractor. These strings are
   // contract vocabulary and status words taken from the vendored release (clause text, refusal
   // needles, NOT_AUTHORIZED / NOT_RUN), plus the labels of the zonal lab panel. Externalizing them
   // would mean authoring twelve locales' worth of unreviewed translations of upstream normative
@@ -122,22 +122,18 @@ const RATCHET = {
   // "Local input verified against supplied digest. Source authenticity and product acceptance
   // are not established.") and one reword away ("Review verified against supplied digest. …"),
   // all landed by commit a3034b75 on PR #956.
-  'studio/oaif-review-panel.mjs': 17,
-  // 2026-12-26: new entries, both measured by this extractor at commit a3034b75 (PR #956), which
-  // added the files. These 17 strings are the strict OAIF-4 ingress validator's refusal reasons
-  // (`need(...)` / `throw new Oaif4Refusal(...)`, studio/oaif4-contract.mjs:7-8). They are not
-  // purely internal: studio/oaif-review-panel.mjs:29 rewraps a refusal as TypeError(error.message)
-  // and :155 renders that message into the panel status line, so translating them properly means
-  // authoring 12 non-English locales of a 13-locale table (measured from localeSpecifiers in
-  // studio/i18n-locales.mjs) that nobody has reviewed. tests/oaif4-consumer.test.mjs asserts the
-  // Oaif4Refusal TYPE only, never this text, so nothing here is pinned by a test either way.
-  // Tracked to the measurement rather than externalized to satisfy a lint; any new bare string in
-  // this file still fails.
-  'studio/oaif4-contract.mjs': 17,
-  // 2026-12-26: same measurement and same remedy as studio/oaif4-contract.mjs — seven refusal
-  // reasons passed to `need(...)` in this validator (e.g. "invalid number", "not calculation"),
-  // reached through the panel status path described above.
-  'studio/oaif4-values.mjs': 7,
+  // 2026-12-27: raised 17 -> 18, measured again by this extractor (control: studio/oaif5-zonal-lab.mjs
+  // still reads 34 against its committed row). The one addition is the refusal line the panel renders
+  // for an admitted declaration, whose six field labels come from the carrier, not from this file.
+  'studio/oaif-review-panel.mjs': 18,
+  // 2026-12-27: 35 refusal reasons and clause strings in the offline admission module, measured by this
+  // extractor. Same remedy as the rows above and for the same reason: the strings are the release's own
+  // vocabulary (`NOT_AUTHORIZED`, `NOT_RUN`, the grammar's member labels) plus the refusals this module
+  // raises when a declaration asks for something the pin does not grant. Translating an upstream clause
+  // into twelve unreviewed locales would replace the clause with a paraphrase of it.
+  // tests/oaif5-contract.test.mjs asserts the refusal TYPE and named FIELD, never this text, so nothing
+  // here is pinned by a test either way. Tracked to the measurement; a new bare string still fails.
+  'studio/oaif5-contract.mjs': 35,
   'studio/requirements.mjs': 32,
   'studio/runtime-observation.mjs': 117,
   'studio/runtime.mjs': 55,

@@ -75,6 +75,11 @@ export const DECLARATION_GRAMMARS = Object.freeze([
  {payload: 'schema:interface.schema.json', originPath: VOCABULARY_SOURCES.interface},
  {payload: 'schema:value.schema.json', originPath: 'schemas/value.schema.json'},
 ]);
+/** The record of what this vendored set IS NOT. The carrier copies the pin's own words rather than
+    restating them, so the panel cannot drift ahead of the governance record that made the claim. */
+export const RELEASE_PIN = 'docs/oaif-5.0.0-release-pin.json';
+export const RELEASE_REFUSALS = Object.freeze(['consumer_cutover', 'normative_admission',
+ 'release_authorization', 'rights_clearance', 'independent_review', 'qualification']);
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const text = (relative) => readFileSync(join(ROOT, relative), 'utf8');
@@ -310,6 +315,24 @@ function extractModel({files: indexFiles, rows}) {
  };
 }
 
+/** Read the release pin's refusal fields. A missing field is a generation failure, not a default:
+    the carrier's whole point is that it states what the vendored bytes do NOT establish, and a silent
+    omission there would read as an absence of the refusal. */
+export function readReleaseRefusals() {
+ let pin;
+ try {
+  pin = JSON.parse(text(RELEASE_PIN));
+ } catch (error) {
+  throw Error('the carrier cannot state its refusals without the release pin: ' + RELEASE_PIN + ' — ' + error.message);
+ }
+ const refusals = {};
+ for (const field of RELEASE_REFUSALS) {
+  if (!Object.hasOwn(pin, field)) throw Error(RELEASE_PIN + ' states no ' + field + '; the carrier refuses to invent one');
+  refusals[field] = pin[field];
+ }
+ return refusals;
+}
+
 /** The carrier payload set: name -> {path, bytes, sha256, text}. */
 export function collectCarrier() {
  const {index, rows} = readIndex();
@@ -349,12 +372,12 @@ export function collectCarrier() {
    if (!payloads.some((p) => p.name === wanted)) throw Error('tracked_file source is not carried: ' + vector.input.path);
   }
  }
- return {index, model, payloads, sourceCount: sources.length, vectorCount: vectors.length,
-  grammarCount: DECLARATION_GRAMMARS.length};
+ return {index, model, payloads, refusals: readReleaseRefusals(), sourceCount: sources.length,
+  vectorCount: vectors.length, grammarCount: DECLARATION_GRAMMARS.length};
 }
 
 /** Emit the carrier module. Deterministic: the payload order is sorted by name. */
-export function renderCarrier({model, payloads}) {
+export function renderCarrier({model, payloads, refusals}) {
  const sorted = [...payloads].sort((a, b) => a.name < b.name ? -1 : 1);
  const pins = sorted.map(({name, originPath, bytes, sha256: digest, gitBlob}) =>
   ' ' + JSON.stringify(name) + ': ' + JSON.stringify({originPath, bytes, sha256: digest, gitBlob})).join(',\n');
@@ -368,9 +391,10 @@ export function renderCarrier({model, payloads}) {
   + '// imports nothing, so the studio layer stays free of Node built-ins and of any\n'
   + '// edge to services/ or tooling/ (architecture/boundaries.json).\n'
   + '//\n'
-  + '// The bytes are a released upstream artefact, not an admission. Studio carries no\n'
-  + '// rights clearance, no independent review and no release authorization for them;\n'
-  + '// consumers_cutover stays NOT_AUTHORIZED and qualification stays NOT_RUN.\n'
+  + '// The bytes are a released upstream artefact, not an admission. CARRIER_REFUSALS below restates\n'
+  + '// the refusal fields of ' + RELEASE_PIN + ' verbatim — no rights clearance, no independent review,\n'
+  + '// no release authorization, no normative admission, no consumer cutover, no qualification — so a\n'
+  + '// consumer quotes the recorded stance instead of paraphrasing it.\n'
   + 'export const OAIF_AUTHORITY = ' + JSON.stringify(model, null, 1) + ';\n\n'
   + 'export const OAIF_CARRIER_PINS = Object.freeze({\n' + pins + '\n});\n\n'
   + 'const PAYLOADS = {\n' + bodies + '\n};\n\n'
@@ -395,8 +419,9 @@ export function renderCarrier({model, payloads}) {
   + ' if (typeof body !== "string") throw new Error("no such carried payload: " + String(name));\n'
   + ' return encoder.encode(body);\n'
   + '}\n\n'
-  + 'export const CARRIER_CONSUMER_CUTOVER = "NOT_AUTHORIZED";\n'
-  + 'export const CARRIER_QUALIFICATION = "NOT_RUN";\n\n'
+  + 'export const CARRIER_REFUSALS = ' + JSON.stringify(refusals, null, 1) + ';\n'
+  + 'export const CARRIER_CONSUMER_CUTOVER = CARRIER_REFUSALS.consumer_cutover;\n'
+  + 'export const CARRIER_QUALIFICATION = CARRIER_REFUSALS.qualification;\n\n'
   + '/**\n'
   + ' * Recompute every embedded payload against the pins the carrier itself states.\n'
   + ' * This is the check that makes the carrier a proof rather than a copy: it runs in\n'
@@ -421,8 +446,8 @@ export function renderCarrier({model, payloads}) {
 
 export function main({argv = process.argv.slice(2)} = {}) {
  const check = argv.includes('--check');
- const {index, model, payloads, vectorCount, sourceCount, grammarCount} = collectCarrier();
- const out = renderCarrier({model, payloads});
+ const {index, model, payloads, refusals, vectorCount, sourceCount, grammarCount} = collectCarrier();
+ const out = renderCarrier({model, payloads, refusals});
  const destination = join(ROOT, CARRIER);
  if (check) {
   if (readFileSync(destination, 'utf8') !== out) throw Error(CARRIER + ' is stale: re-run node tools/oaif5-authority.mjs');

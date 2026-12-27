@@ -6,9 +6,10 @@
 // imports nothing, so the studio layer stays free of Node built-ins and of any
 // edge to services/ or tooling/ (architecture/boundaries.json).
 //
-// The bytes are a released upstream artefact, not an admission. Studio carries no
-// rights clearance, no independent review and no release authorization for them;
-// consumers_cutover stays NOT_AUTHORIZED and qualification stays NOT_RUN.
+// The bytes are a released upstream artefact, not an admission. CARRIER_REFUSALS below restates
+// the refusal fields of docs/oaif-5.0.0-release-pin.json verbatim — no rights clearance, no independent review,
+// no release authorization, no normative admission, no consumer cutover, no qualification — so a
+// consumer quotes the recorded stance instead of paraphrasing it.
 export const OAIF_AUTHORITY = {
  "release": "5.0.0",
  "origin_repository": "zarc-labs/OAIF",
@@ -560,8 +561,16 @@ export function payloadBytes(name) {
  return encoder.encode(body);
 }
 
-export const CARRIER_CONSUMER_CUTOVER = "NOT_AUTHORIZED";
-export const CARRIER_QUALIFICATION = "NOT_RUN";
+export const CARRIER_REFUSALS = {
+ "consumer_cutover": "NOT_AUTHORIZED",
+ "normative_admission": false,
+ "release_authorization": "NOT_GRANTED",
+ "rights_clearance": "NOT_RECORDED",
+ "independent_review": "NOT_RUN",
+ "qualification": "NOT_RUN"
+};
+export const CARRIER_CONSUMER_CUTOVER = CARRIER_REFUSALS.consumer_cutover;
+export const CARRIER_QUALIFICATION = CARRIER_REFUSALS.qualification;
 
 /**
  * Recompute every embedded payload against the pins the carrier itself states.

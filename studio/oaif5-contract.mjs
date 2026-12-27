@@ -30,7 +30,7 @@
        keyword this evaluator does not implement is refused as `GRAMMAR_KEYWORD` instead of having
        that constraint silently ignored. */
 import {
-  CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION, OAIF_AUTHORITY, OAIF_CARRIER_PINS, payload,
+  CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION, CARRIER_REFUSALS, OAIF_AUTHORITY, OAIF_CARRIER_PINS, payload,
 } from './oaif5-authority.mjs';
 import {
   OaifRefusal, canonicalBytes, decodeSourceBytes, encodeCanonical, parseStrictJson, sha256Hex,
@@ -384,7 +384,10 @@ const NAMED_REFUSALS = Object.freeze({
   'exactEndpoint/pattern': 'INVALID_RANGE_ENDPOINT',
   'outcome/enum': 'UNKNOWN_OUTCOME',
   'namedType/oneOf': 'INVALID_TYPE_FORM',
-  'member/oneOf': 'UNKNOWN_MEMBER_KIND',
+  /* Not UNKNOWN_MEMBER_KIND: the vocabulary gate above refuses a kind the release does not declare
+     before any grammar position is read, so a member that reaches this alternative set with a known
+     kind and still matches none of them has a bad SHAPE, and naming the kind would mispoint it. */
+  'member/oneOf': 'INVALID_MEMBER_SHAPE',
   'facets/type': 'INVALID_FACET',
 });
 
@@ -619,6 +622,7 @@ export async function openOaifContract(source, {sourceSha256 = null} = {}) {
        a consumer cutover, and the panel has to say so on every successful load. */
     consumer_cutover: CARRIER_CONSUMER_CUTOVER,
     qualification: CARRIER_QUALIFICATION,
+    refusals: {...CARRIER_REFUSALS},
   };
   /* The canonical text is the same bytes the digest above covers, from the single canonicaliser:
      keys by code point, no insignificant space, no trailing newline. */
@@ -627,7 +631,7 @@ export async function openOaifContract(source, {sourceSha256 = null} = {}) {
     declarationSha256,
     declaration: () => structuredClone(doc),
     canonical: () => canonicalText,
-    inspect: () => ({...info, interactions: {...interactions}}),
+    inspect: () => ({...info, refusals: {...CARRIER_REFUSALS}, interactions: {...interactions}}),
     /** Admit one member of an already-admitted declaration: its declared shape, the typed positions
         the grammar found on it, and the envelope a value for it would have to declare itself as.
         The envelope is reported, never evaluated — see the header. */
