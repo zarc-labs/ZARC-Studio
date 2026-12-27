@@ -69,10 +69,12 @@ One authority, one carrier, vendored bytes:
 ## Registers that had to move with it
 
 - `docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json`: 49 rows → 24. The sweep now
-  covers 2,761 of 3,119 tracked paths and finds 24 rows with hits — 6 `MIGRATED_CANDIDATE`,
+  covers 2,762 of 3,112 tracked paths and finds 24 rows with hits — 6 `MIGRATED_CANDIDATE`,
   7 `PRESERVE_AUTHORIZED_PATH`, 2 `BLOCKED_PENDING_APPROVAL`, 9 `HISTORICAL_IMMUTABLE`, 0 `UNCLASSIFIED`.
   Regenerating it required committing the deletions first: the generator reads the index, and an
-  unstaged deletion still enumerates as a live path.
+  unstaged deletion still enumerates as a live path. The scope had to be re-derived a second time
+  after this own record became a tracked path — a dated governance file added to the tree is itself
+  swept — while the 24 rows and their dispositions did not move.
 - Retargeting `tests/oaif200-stale-reference.test.mjs` found a defect in that suite's own
   `citations` object: `'core/canonical-order.mjs'` was a key twice, so JavaScript kept only the second
   assertion and the first citation had never executed. Both entries are replaced by three independent
