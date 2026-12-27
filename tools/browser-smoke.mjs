@@ -124,7 +124,10 @@ try{
   const bytes=Buffer.from(JSON.stringify(record)),pin=createHash('sha256').update(bytes).digest('hex');
   await page.locator('#oaifReviewFile').setInputFiles({name:'review.json',mimeType:'application/json',buffer:bytes});
   await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
-  await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.startsWith('Review verified'));
+  // LEAD-040 again: a3034b75 reworded this status to "Local input verified …", so the old
+  // startsWith('Review verified') could never fire. Keyed off the phrase both wordings share
+  // plus the filter leaving its disabled state, which only a loaded review model causes.
+  await page.waitForFunction(()=>{const st=document.querySelector('#oaifReviewStatus'),f=document.querySelector('#oaifReviewFilter');return f.disabled===false&&st.textContent.includes('verified against supplied digest');});
   assert.match(await page.locator('#oaifReviewResult').textContent(),/Acceptance NOT RUN/);
   assert.match(await page.locator('#oaifReviewResult').textContent(),/Cross-domain time ordering NOT ESTABLISHED/);
   assert.ok((await page.locator('#oaifReviewResult').textContent()).includes(pin));
