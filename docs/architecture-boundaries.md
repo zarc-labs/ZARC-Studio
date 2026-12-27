@@ -6,18 +6,18 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 27 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| core | 28 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 191 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 53 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 57 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 22 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 139 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 521 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 524 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -35,7 +35,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/desktop-layout.mjs` imports: none
 - `core/errors.mjs` imports: none
+- `core/oaif-canonical.mjs` imports: core/oaif-yaml.mjs
 - `core/oaif-revision.mjs` imports: none
+- `core/oaif-yaml.mjs` imports: none
 - `core/oaif2-canonical.mjs` imports: none
 - `core/oaif2-pin.mjs` imports: core/oaif-revision.mjs, core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
 - `core/oaif2-validate.mjs` imports: core/oaif2-canonical.mjs
@@ -44,7 +46,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/oaif200-model.mjs` imports: core/contracts.mjs, core/oaif200-validate.mjs
 - `core/oaif200-pins.mjs` imports: core/contracts.mjs, core/oaif200-canonical.mjs
 - `core/oaif200-validate.mjs` imports: core/contracts.mjs
-- `core/oaif200-yaml.mjs` imports: none
 - `core/portable-project-paths.mjs` imports: none
 - `core/project-context.mjs` imports: none
 - `core/saved-project-build.mjs` imports: core/project-context.mjs
@@ -260,7 +261,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### studio
 
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
-- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/instruments.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/icons.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-simulation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/w4-loading-states.mjs, studio/workspace-presets.mjs
+- `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/instruments.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/icons.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/oaif5-zonal-lab.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-simulation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/w4-loading-states.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs, studio/i18n.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
@@ -295,6 +296,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/oaif4-authority.mjs` imports: none
 - `studio/oaif4-contract.mjs` imports: studio/oaif4-authority.mjs, studio/oaif4-values.mjs
 - `studio/oaif4-values.mjs` imports: none
+- `studio/oaif5-authority.mjs` imports: none
+- `studio/oaif5-conformance.mjs` imports: core/oaif-canonical.mjs, studio/oaif5-authority.mjs
+- `studio/oaif5-zonal-lab.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal.mjs
+- `studio/oaif5-zonal.mjs` imports: studio/oaif5-authority.mjs
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
@@ -327,7 +332,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `services/ecu-update-provider.mjs` imports: none
 - `services/fleet-management-surface.mjs` imports: none
 - `services/oaif-compatibility.mjs` imports: core/contracts.mjs
-- `services/oaif-deep-consumer.mjs` imports: core/contracts.mjs, core/oaif-revision.mjs, core/oaif2-canonical.mjs, core/oaif200-yaml.mjs
+- `services/oaif-deep-consumer.mjs` imports: core/contracts.mjs, core/oaif-revision.mjs, core/oaif-yaml.mjs, core/oaif2-canonical.mjs
 - `services/ota-deployment-surface.mjs` imports: none
 - `services/runtime-bridge-transport.mjs` imports: runtime/bridge.mjs
 - `services/runtime-loopback-transport.mjs` imports: none
@@ -456,6 +461,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/oaif200-pin.mjs` imports: core/oaif-revision.mjs
 - `tools/oaif200-stale-reference-scan.mjs` imports: none
 - `tools/oaif4-consume.mjs` imports: studio/oaif4-contract.mjs
+- `tools/oaif5-authority.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs
+- `tools/oaif5-pin.mjs` imports: core/oaif-revision.mjs
 - `tools/observation-handoff.mjs` imports: none
 - `tools/performance-harness.mjs` imports: none
 - `tools/project-migration.mjs` imports: core/schema.mjs, lab/project.mjs
@@ -796,7 +803,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
 - `tests/oaif-200-format-tokens-regen.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-format-tokens.mjs
 - `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
-- `tests/oaif-deep-consumer.test.mjs` imports: core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-pins.mjs, core/oaif200-yaml.mjs, services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs, tools/oaif-consumer-source.mjs
+- `tests/oaif-deep-consumer.test.mjs` imports: core/oaif-yaml.mjs, core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-pins.mjs, services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs, tools/oaif-consumer-source.mjs
 - `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
@@ -804,13 +811,16 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif2-canonical-order.test.mjs` imports: core/canonical-order.mjs, core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs, core/oaif200-canonical.mjs, tools/oaif-200-rule.mjs
 - `tests/oaif2-canonical.test.mjs` imports: core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
 - `tests/oaif2-upstream-conformance-facts.test.mjs` imports: tools/oaif-conformance-hook.mjs
-- `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-validate.mjs, core/oaif200-yaml.mjs
-- `tests/oaif200-canonical-depth.test.mjs` imports: core/canonical-order.mjs, core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-validate.mjs, core/oaif200-yaml.mjs, lab/safety-project.mjs, services/oaif-deep-consumer.mjs, tools/oaif-200-rule.mjs, tools/oaif-consumer-source.mjs, tools/safety-approval.mjs
+- `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif-yaml.mjs, core/oaif200-canonical.mjs, core/oaif200-validate.mjs
+- `tests/oaif200-canonical-depth.test.mjs` imports: core/canonical-order.mjs, core/oaif-yaml.mjs, core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-validate.mjs, lab/safety-project.mjs, services/oaif-deep-consumer.mjs, tools/oaif-200-rule.mjs, tools/oaif-consumer-source.mjs, tools/safety-approval.mjs
 - `tests/oaif200-canonical-order.test.mjs` imports: core/canonical-order.mjs, lab/adas-sha256.mjs, lab/hw-board-registry.mjs, tools/oaif-200-rule.mjs, tools/safety-approval.mjs
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
 - `tests/oaif200-vocabulary-parity.test.mjs` imports: core/oaif200-validate.mjs
-- `tests/oaif200-yaml-refusals.test.mjs` imports: core/oaif200-canonical.mjs, core/oaif200-yaml.mjs
+- `tests/oaif200-yaml-refusals.test.mjs` imports: core/oaif-yaml.mjs, core/oaif200-canonical.mjs
 - `tests/oaif4-consumer.test.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif4-contract.mjs
+- `tests/oaif5-conformance.test.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs
+- `tests/oaif5-zonal-lab.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs
+- `tests/oaif5-zonal.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-zonal.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs
 - `tests/onboarding-next-step.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/ota-deployment-surface.test.mjs` imports: services/ota-deployment-surface.mjs

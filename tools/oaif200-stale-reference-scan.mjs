@@ -29,6 +29,13 @@ const SCHEMA='zarc-studio.oaif200-stale-reference-register/1';
    quietly shrinking the count. */
 const NOT_SWEPT=[
  {pattern:'examples/oaif-2.0.0/',reason:'vendored upstream bytes; they are the subject of the pin, not a Studio reference to it'},
+ /* The 5.0.0 vendoring is upstream bytes under the same discipline and the same tool contract
+    (`tools/oaif5-pin.mjs` is its only writer). It also settles a false class on its own: three of
+    these paths matched `conformance/`, which is on the 2.0.0 candidate's absent-top-level list but
+    is LIVE at the release -- `examples/oaif-5.0.0/conformance/` ships `manifest.json` and `vectors/`
+    -- so scoring vendored release bytes as a stale reference to a retired layout would be the
+    register claiming Studio must migrate a path the authority itself publishes. */
+ {pattern:'examples/oaif-5.0.0/',reason:'vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it'},
  {pattern:'sdk/',reason:'generated mirror of core/, reproduced by tools/de-sdk-package.mjs'},
  {pattern:'node_modules/',reason:'third-party sources, untracked'},
  {pattern:'build/',reason:'generated output, untracked'},
@@ -151,8 +158,17 @@ export function classify(path,hits){
     landed candidate module rather than on drift. */
  const isCandidate=/^(core\/oaif200|core\/canonical-order\.mjs|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
  const isAuthority=path==='docs/oaif-review-pin.json'||path==='docs/oaif-review-manifest.json';
+ /* The 5.0.0 counterparts of `isAuthority`, given their own limb instead of widening that one:
+    `docs/oaif-5.0.0-release-pin.json` records the vendored tree against commit f449a2425 / tree
+    0209f4d6e with a per-file byte count, SHA-256 and blob id, and `tools/oaif5-pin.mjs` is the ONLY
+    writer of that tree and carries the same `conformance/` paths with their digests. Both name
+    `conformance/` because the release has that root, so their reason is not the candidate-era
+    "editing it is the cutover decision" but "editing it is a re-vendor act" — a different decision
+    with a different owner, stated separately rather than folded into a shared string. */
+ const isRelease5Authority=path==='docs/oaif-5.0.0-release-pin.json'||path==='tools/oaif5-pin.mjs';
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};
+ if(isRelease5Authority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live 5.0.0 release pin and the only writer of its vendored tree; they name the release\'s own roots, and editing either is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
  if(isLegacySurface)return {disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision',basis:'rule'};
  if(isCandidate)return {disposition:'MIGRATED_CANDIDATE',reason:'part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing',basis:'rule'};
  if(isRecord)return {disposition:'HISTORICAL_IMMUTABLE',reason:'dated governance/evidence capture, kept verbatim for the revision it was taken at',basis:'rule'};

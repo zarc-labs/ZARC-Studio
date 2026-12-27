@@ -53,7 +53,7 @@ import {canonicalBytes, digestBytes} from '../core/oaif200-canonical.mjs';
 // The generation services/oaif-deep-consumer.mjs still parses through, so the
 // parity of the two canonicalisers over its real inputs is checked here.
 import {canonicalBytes as retiredCanonicalBytes, parseStrictJson} from '../core/oaif2-canonical.mjs';
-import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
+import {parseControlledYaml} from '../core/oaif-yaml.mjs';
 import {compareRevisions, analyzeContractPair, COMPARISON_SCHEMA} from '../services/oaif-compatibility.mjs';
 
 const REPOSITORY_ROOT=resolve(fileURLToPath(new URL('.',import.meta.url)),'..');
@@ -631,7 +631,7 @@ test('the retired-root classifier agrees with the pinned reference and the vendo
 });
 
 /* PRD-244 (audit 2026-12-24): this service reads YAML through the current
-   generation (core/oaif200-yaml.mjs) but parses and canonicalises through the
+   generation (core/oaif-yaml.mjs) but parses and canonicalises through the
    retired one (core/oaif2-canonical.mjs), so one deep-consumption record is
    produced across two independent implementations. Collapsing it onto a single
    declared generation is a contract-generation question that belongs to the OAIF

@@ -50,7 +50,7 @@
 
 import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';
 import {isStrictPlainObject} from '../core/contracts.mjs';
-import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
+import {parseControlledYaml} from '../core/oaif-yaml.mjs';
 import {parseStrictJson} from '../core/oaif2-canonical.mjs';
 
 export const DEEP_SCHEMA='studio.oaif200-deep-consumption/2';

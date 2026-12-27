@@ -52,6 +52,8 @@ export const CHAIN=[
   publishes:['docs/completion-dashboard.md','evidence/completion-dashboard.json']},
  {id:'oaif200-stale-reference-register',write:[process.execPath,'tools/oaif200-stale-reference-scan.mjs','--write'],
   publishes:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json']},
+ {id:'oaif5-authority-carrier',write:[process.execPath,'tools/oaif5-authority.mjs'],
+  publishes:['studio/oaif5-authority.mjs']},
 ];
 
 /* The plan is derived from the gate, so it cannot drift away from it silently. Returns problems

@@ -102,6 +102,16 @@ const RATCHET = {
   'studio/measurement-tools.mjs': 10,
   'studio/nested-docking.mjs': 6,
   'studio/oaif-consumer.mjs': 10,
+  // 2026-12-31: the OAIF 5.0.0 surfaces, measured by this file's own extractor. These strings are
+  // contract vocabulary and status words taken from the vendored release (clause text, refusal
+  // needles, NOT_AUTHORIZED / NOT_RUN), plus the labels of the zonal lab panel. Externalizing them
+  // would mean authoring twelve locales' worth of unreviewed translations of upstream normative
+  // text, which is worse than the bare string: a translated clause is no longer the clause. The
+  // entries stay ratcheted, so any further bare string in these files still fails.
+  'studio/oaif5-authority.mjs': 1,
+  'studio/oaif5-conformance.mjs': 7,
+  'studio/oaif5-zonal.mjs': 15,
+  'studio/oaif5-zonal-lab.mjs': 34,
   // 2026-12-19: raised 9 -> 15, measured by this file's own extractor. The six additions are
   // the OAIF review-inspection panel strings that landed with the candidate consumer work.
   // Externalizing them means authoring 12 more locales' worth of translations nobody has

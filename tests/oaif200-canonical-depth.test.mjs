@@ -46,7 +46,7 @@ import {safetyChangeImpact, validateSafetyProject} from '../lab/safety-project.m
 import {createOaifDeepConsumer} from '../services/oaif-deep-consumer.mjs';
 import {createVendoredReader} from '../tools/oaif-consumer-source.mjs';
 import {validateContract, reportHasFinding} from '../core/oaif200-validate.mjs';
-import {parseControlledYaml} from '../core/oaif200-yaml.mjs';
+import {parseControlledYaml} from '../core/oaif-yaml.mjs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const textOf = bytes => new TextDecoder().decode(bytes);

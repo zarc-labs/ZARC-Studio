@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 
-/* A dependency-free reader for the controlled YAML subset of OAIF 2.0.0.
+/* A dependency-free reader for the controlled YAML subset of the `restricted-yaml`
+   read dialect.
 
    WHY THIS MODULE EXISTS, AND WHY IT IS NOT THE OTHER PARSER
    Studio already has a YAML reader, `parseYamlText` in
@@ -20,8 +21,8 @@
    for tidiness.
 
    THE ORACLE
-   `parse_yaml` in `oaif/contract.py` at zarc-labs/OAIF
-   932cdee7d47ff94adbf844ca27daca90bb932a30, which composes with PyYAML's
+   `parse_yaml` in `oaif/contract.py` at the pinned OAIF release (the one
+   revision `core/oaif-revision.mjs` names), which composes with PyYAML's
    `BaseLoader` and then resolves every scalar itself. Scalar resolution here
    matches THAT function, because it is the path that produces a contract digest.
    It is not identical to PyYAML `safe_load`, which `oaif/models.py` uses: the
@@ -47,14 +48,14 @@ export const SAFE_INT=Number.MAX_SAFE_INTEGER;
  * `code` is a stable machine identifier for the refused rule, so a caller can
  * distinguish one refusal from another without matching on prose.
  */
-export class Oaif200YamlRefusal extends Error{
+export class OaifYamlRefusal extends Error{
  constructor(code,detail,line){
-  super('oaif200 yaml refused: '+detail+(line?' (line '+line+')':''));
-  this.name='Oaif200YamlRefusal';this.code=code;this.detail=detail;this.line=line??null;
+  super('oaif yaml refused: '+detail+(line?' (line '+line+')':''));
+  this.name='OaifYamlRefusal';this.code=code;this.detail=detail;this.line=line??null;
  }
 }
 
-const fail=(detail,line)=>{throw new Oaif200YamlRefusal(detail,line)};
+const fail=(detail,line)=>{throw new OaifYamlRefusal(detail,line)};
 
 /* `INT_RX` and `NUM_LIKE` from `oaif/contract.py`. */
 const INT_RX=/^-?(?:0|[1-9][0-9]*)$/;

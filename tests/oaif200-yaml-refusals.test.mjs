@@ -28,7 +28,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {parseControlledYaml,MAX_BYTES,MAX_DEPTH as YAML_MAX_DEPTH} from '../core/oaif200-yaml.mjs';
+import {parseControlledYaml,MAX_BYTES,MAX_DEPTH as YAML_MAX_DEPTH} from '../core/oaif-yaml.mjs';
 import {canonicalBytes,MAX_NODES,MAX_DEPTH} from '../core/oaif200-canonical.mjs';
 
 const ROOT = new URL('../', import.meta.url);

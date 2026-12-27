@@ -30,7 +30,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {parseControlledYaml,Oaif200YamlRefusal,MAX_BYTES} from '../core/oaif200-yaml.mjs';
+import {parseControlledYaml,OaifYamlRefusal,MAX_BYTES} from '../core/oaif-yaml.mjs';
 import {canonicalBytes,digestBytes,verifyDigestHex,compareCodePoints,Oaif200Refusal,MAX_DEPTH,MAX_NODES} from '../core/oaif200-canonical.mjs';
 import {validateContract,reportHasFinding,codesOf,MEMBER_KINDS,PRIMITIVES,TYPE_KINDS} from '../core/oaif200-validate.mjs';
 
@@ -208,7 +208,7 @@ test('a YAML construct outside the controlled subset throws with its own code',(
   ['an empty document','\n# only a comment\n','DOCUMENT_EMPTY'],
  ];
  for(const [label,text,code] of cases){
-  assert.throws(()=>parseControlledYaml(text),error=>error instanceof Oaif200YamlRefusal&&error.code===code,label+': not refused with code '+code);
+  assert.throws(()=>parseControlledYaml(text),error=>error instanceof OaifYamlRefusal&&error.code===code,label+': not refused with code '+code);
  }
  // YAML 1.1 boolean spellings stay TEXT here, exactly as the upstream contract
  // reader resolves them; robot_observation.yaml uses a bare `y` as a field name

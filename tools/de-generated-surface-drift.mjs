@@ -82,6 +82,16 @@ export const LEGS=[
   generators:['tools/licence.mjs'],
   surfaces:['docs/licences.md'],
   note:'admitted dependency table against the committed lockfile'},
+ /* The OAIF 5.0.0 carrier is the one studio-layer surface whose bytes are copied rather than
+    authored: `architecture/boundaries.json` gives `studio` no filesystem edge, so the vendored
+    release bytes reach the browser only through `tools/oaif5-authority.mjs`. Payload digests are
+    recomputed by tests/oaif5-conformance.test.mjs on every run, which proves the carried BYTES;
+    this leg proves the CARRIER itself is the generator's output rather than a hand-edited copy of
+    it, which is the distinction the tool's header exists to make observable. */
+ {id:'oaif5-authority-carrier',command:process.execPath,args:['tools/oaif5-authority.mjs','--check'],
+  generators:['tools/oaif5-authority.mjs'],
+  surfaces:['studio/oaif5-authority.mjs'],
+  note:'browser carrier re-derived from examples/oaif-5.0.0 and compared to the committed bytes'},
 ];
 
 /* Registers this gate deliberately does NOT run, named by generator with the measured reason.

@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 521,
- "testCount": 3724,
+ "suiteCount": 524,
+ "testCount": 3745,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2965,8 +2965,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 10470,
-   "sha256": "0f423b5e2d5af3e9a1084efdf0b61eafa710e3f77badf28948c5b85939d08950",
+   "bytes": 11183,
+   "sha256": "55e825f82def1b7199300b7e98dede39b2774757315fff7e7a274b2370c87f88",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3639,8 +3639,8 @@
   },
   {
    "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 42534,
-   "sha256": "1aebf16e23ecdffcb39b4bd947a9fe334a49a1a73a8b61203194332c3920d095",
+   "bytes": 42528,
+   "sha256": "d605080499c76f08981a5ad95eef434dfee46b088e7dba5ef57a6bb51724c513",
    "titles": [
     "the extended plan covers seven 2.0.0 areas over vendored bytes only",
     "every planned artifact is a tracked file named by the candidate pin",
@@ -3768,8 +3768,8 @@
   },
   {
    "file": "tests/oaif200-candidate-engine.test.mjs",
-   "bytes": 35618,
-   "sha256": "82c8b53f77a1472e6b555492a9cd566e5cf271bd74e17a70a1e452a2ec262a43",
+   "bytes": 35609,
+   "sha256": "0aaa318efb1ea9ef526987547fb165e6d2c986ef02406e6f37f2689d2b5d2e48",
    "titles": [
     "the harness can inject a real SHA-256 (the core layer holds none itself)",
     "the canonical digest of ",
@@ -3802,8 +3802,8 @@
   },
   {
    "file": "tests/oaif200-canonical-depth.test.mjs",
-   "bytes": 20129,
-   "sha256": "dac827d74ba8cd1d1f54e018bea7c4fa3dc0f8fb4c4d310bbda1aad737f26825",
+   "bytes": 20126,
+   "sha256": "5708d547d19e3968af88cf73c88c9450804589a156f13000acfc4322dc6ee452",
    "titles": [
     "sortedMemberNames gives code-point order the engine would reverse",
     "approvalDigest orders integer-like members by code point, not by engine enumeration",
@@ -3874,8 +3874,8 @@
   },
   {
    "file": "tests/oaif200-yaml-refusals.test.mjs",
-   "bytes": 15074,
-   "sha256": "3be05903a85611798bac97c550e607479b457c67a9b339f928b096a6eb2856f6",
+   "bytes": 15071,
+   "sha256": "f78452ade54cff909e17e42769115f8fbd9076fc390fa7348ce20d5fd9e5adaf",
    "titles": [
     "the refusal set is the shared bytes and not a local copy of them",
     "the companion JSON leg is the same frozen vector set ZARC reads",
@@ -3899,6 +3899,48 @@
     "OAIF declarations refuse legacy dialects, recursive types and semantic gaps",
     "OAIF parser refuses duplicate keys, unsafe integer tokens, floats, Unicode and excess depth",
     "Studio pinned review panel consumes the normative declaration without reinterpreting legacy records"
+   ]
+  },
+  {
+   "file": "tests/oaif5-conformance.test.mjs",
+   "bytes": 12064,
+   "sha256": "4c5cedfedfa7c0104c0bb3000686b7e9b7e4c9e4eda35c0e37ca369d6555117e",
+   "titles": [
+    "every carried payload equals the vendored upstream file it claims",
+    "the carrier states one authority, and it is the single revision home",
+    "the corpus the browser scores is the vendored 35-vector corpus, unaltered",
+    "all 35 vectors score PASS against the real engine, with no mock in the path",
+    "the digest is consumed, not assumed: a fake SHA-256 cannot reproduce the pins",
+    "a tampered expectation turns that vector leg red and leaves the others green",
+    "a vector that claims another profile is refused before any byte is canonicalised",
+    "the refusal the corpus pins is the refusal the engine throws, at the pinned stage"
+   ]
+  },
+  {
+   "file": "tests/oaif5-zonal-lab.test.mjs",
+   "bytes": 8036,
+   "sha256": "8625b9365a1fc551be388a5f7585469fc709fc2548a06f847ef03730f2e4fb2e",
+   "titles": [
+    "the lab exposes the released zone vocabulary rather than a Studio list",
+    "the described deployment is admitted by the real placement law and spans every zone",
+    "evaluateDeployment reports a refusal instead of throwing on unusable input",
+    "mounting the lab renders the carried authority, the law, the zones and the corpus"
+   ]
+  },
+  {
+   "file": "tests/oaif5-zonal.test.mjs",
+   "bytes": 16142,
+   "sha256": "9b3e5cfa1b418696a41bd424d6d26ffa22c2d132d7c57199e8a748381853ffa6",
+   "titles": [
+    "the projected vocabularies are the released ones, not a Studio list",
+    "the placement law is the seven clauses with their released enforcement classes",
+    "the 29 SDV classes stay unenumerated: Studio invents none",
+    "a deployment over the real vocabulary is admitted and reports its zones",
+    "every refusal the clauses state actually fires",
+    "external ownership is reported with the components it reaches through",
+    "a reservation is recorded when it makes the placement legal rather than silent",
+    "evolution is classified from the closed vocabulary and never as compatibility",
+    "a described architecture is never reported as supported or exercised"
    ]
   },
   {

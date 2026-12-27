@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2786,
-  "tracked_paths_total": 3066,
-  "rows_with_hits": 46,
+  "tracked_paths_swept": 2865,
+  "tracked_paths_total": 3145,
+  "rows_with_hits": 49,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -111,11 +111,11 @@
   "UNCLASSIFIED"
  ],
  "counts": {
-  "MIGRATED_CANDIDATE": 27,
+  "MIGRATED_CANDIDATE": 25,
   "PRESERVE_AUTHORIZED_PATH": 2,
   "BLOCKED_PENDING_APPROVAL": 8,
   "HISTORICAL_IMMUTABLE": 9,
-  "UNCLASSIFIED": 0
+  "UNCLASSIFIED": 5
  },
  "rows": [
   {
@@ -128,18 +128,6 @@
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
     "reason": "shared implementation of specification/core.md:26 for every Studio canonical serialiser that emits digest-bearing bytes; names 932cdee7 / tree 69285762 in its header authority block (lines 8-9) as recorded by docs/oaif-2.0.0-candidate-pin.json, reads no retired root, and is imported by a from-edge from 11 tracked non-test modules in lab/, runtime/, services/, studio/ and tools/",
-    "basis": "explicit adjudication"
-   }
-  },
-  {
-   "path": "core/oaif-revision.mjs",
-   "revisions": [
-    "932cdee7"
-   ],
-   "retired_roots": [],
-   "disposition": {
-    "disposition": "MIGRATED_CANDIDATE",
-    "reason": "the single textual home of the pinned candidate revision, added by 23240210 after this register was cut: it exports OAIF_UPSTREAM_REPOSITORY and PINNED_OAIF_REVISION=932cdee7d47ff94adbf844ca27daca90bb932a30 and nothing that decides anything, names no retired root, is imported by a from-edge from 9 tracked non-test modules (core/oaif2-pin, services/oaif-deep-consumer, studio/oaif-consumer, tools/oaif-200-rule, tools/oaif-conformance-hook, tools/oaif-consumer-source, tools/oaif-model-map, tools/oaif200-pin, tools/xrepo-sdk-bindings), and tests/e03-oaif-consumer.test.mjs:573 is the single-home test whose :593 scan exempts this path by name",
     "basis": "explicit adjudication"
    }
   },
@@ -157,18 +145,6 @@
   },
   {
    "path": "core/oaif200-canonical.mjs",
-   "revisions": [
-    "932cdee7"
-   ],
-   "retired_roots": [],
-   "disposition": {
-    "disposition": "MIGRATED_CANDIDATE",
-    "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
-    "basis": "rule"
-   }
-  },
-  {
-   "path": "core/oaif200-yaml.mjs",
    "revisions": [
     "932cdee7"
    ],
@@ -348,6 +324,18 @@
    }
   },
   {
+   "path": "docs/oaif-5.0.0-release-pin.json",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "UNCLASSIFIED",
+    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
+    "basis": "none"
+   }
+  },
+  {
    "path": "docs/oaif-review-pin.json",
    "revisions": [
     "9040bd3f"
@@ -385,6 +373,42 @@
     "disposition": "HISTORICAL_IMMUTABLE",
     "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
     "basis": "rule"
+   }
+  },
+  {
+   "path": "examples/oaif-5.0.0/governance/artifact-status.json",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "UNCLASSIFIED",
+    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
+    "basis": "none"
+   }
+  },
+  {
+   "path": "examples/oaif-5.0.0/index.json",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "UNCLASSIFIED",
+    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
+    "basis": "none"
+   }
+  },
+  {
+   "path": "examples/oaif-5.0.0/specification/core.md",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "UNCLASSIFIED",
+    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
+    "basis": "none"
    }
   },
   {
@@ -749,6 +773,18 @@
     "disposition": "MIGRATED_CANDIDATE",
     "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
     "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif5-pin.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "UNCLASSIFIED",
+    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
+    "basis": "none"
    }
   },
   {
