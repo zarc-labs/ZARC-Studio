@@ -350,12 +350,20 @@ function renderWorkbench(doc, status) {
 }
 
 function renderEvolution(doc, status) {
+  /* The defaults are read from the released vocabulary rather than authored, so the panel opens
+     on the classifier working instead of refusing its own input. The change both drops one
+     declared profile and adds another, which is the case the clause makes subtraction outrank
+     addition for. */
+  const declared = zonalVocabulary().profiles;
+  const dropped = declared[0];
+  const shared = declared.filter((name) => name !== dropped).slice(0, 3);
+  const gained = declared.find((name) => name !== dropped && !shared.includes(name));
   const before = el(doc, 'input');
   before.id = 'oaif5EvolutionBefore';
-  before.value = 'core, distributed, secure';
+  before.value = [...shared, dropped].join(', ');
   const after = el(doc, 'input');
   after.id = 'oaif5EvolutionAfter';
-  after.value = 'core, distributed, observability, secure';
+  after.value = [...shared, gained].join(', ');
   const out = el(doc, 'div');
   out.id = 'oaif5EvolutionResult';
   const go = el(doc, 'button', 'Classify the change');
