@@ -29,17 +29,25 @@
    "change": "tests/next-studio.test.mjs adds ONE call-form omission site, force-open guarded by ZARC_REQUIRE_NEXT_STUDIO_BROWSER. Commit e60ae79c moved the shell-boot-order browser leg here verbatim from tests/studio-boot-order.test.mjs, where the fixw3/studio.ux lane (2557cf0a) had shipped it as an unregistered unguarded t.skip(reason). The moved site shares its (file, form, reason, guard) key with the leg already recorded at tests/next-studio.test.mjs:317, so it folds into that entry instead of creating one: occurrences 1 -> 2; the entries (47) and files (29) counts do not move. Totals moved as measured: sites: 59 -> 60; call_form: 23 -> 24; force_open_guarded: 7 -> 8.",
    "unchanged": "The unguarded count stayed 52 and the option-form count stayed 32, so the undisclosed debt this register exists to cap did not grow: the move deleted the unguarded predecessor from tests/studio-boot-order.test.mjs, which now carries no omission site, and the recorded ceiling was not raised. No assertion, threshold or bound in tests/test-skip-disclosure.test.mjs was changed. The capture at 2ba29488 and the 2026-12-23 and earlier 2026-12-25 appends are kept verbatim; this is an append, not a rewrite.",
    "admission": "Recorded, not approved. A guarded omission is still an omission: nothing here shows the moved boot-order browser leg ever ran; hosts that do not set ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 skip it."
+  },
+  {
+   "on": "2026-12-27",
+   "derived_at_base_revision": "229687e79f12ffe15ce4876dea0db2ab95486878",
+   "method": "Re-derived with the module's own exports (discoverSkipSites + buildSkipRegister) over tools/run-tests.mjs discoverTests; no entry was hand-authored.",
+   "change": "The single-contract consolidation deleted three suites, and each carried omission sites. Removed: tests/oaif2-canonical.test.mjs (3 entr(ies), 3 site(s), call x1, call x1, option x1, unguarded); tests/oaif2-upstream-conformance-facts.test.mjs (1 entr(ies), 1 site(s), call x1, 1 force-open guarded); tests/xrepo-oaif-bindings.test.mjs (3 entr(ies), 3 site(s), call x1, option x1, option x1, unguarded). Totals moved as measured: sites: 60 -> 53; entries: 47 -> 40; files: 29 -> 26; call_form: 24 -> 20; option_form: 32 -> 29; logged_return_form: 4 -> 4; force_open_guarded: 8 -> 7; unguarded: 52 -> 46.",
+   "unchanged": "No suite gained a site and no recorded entry on a surviving file changed its form, reason wording, guard state or occurrence count (measured: 0 changed). logged_return_form stays 4. Every movement is a reduction, including the two counts this register caps against regression: unguarded 52 -> 46 and option_form 32 -> 29. The capture at 2ba29488 and the earlier re_derived rows are kept verbatim; this is an append, not a rewrite.",
+   "admission": "A retired suite retires its omissions only if the verification it skipped is gone with it. These seven sites are retired by their own recorded reasons: two 'ZARC authority record not present' guards plus one \"!haveVectors && 'no vectors'\" guard in tests/oaif2-canonical.test.mjs (cross-repo blob identity against the ZARC authority record, and the era vector corpus), one force-open-guarded 'String(reason)' leg in tests/oaif2-upstream-conformance-facts.test.mjs (the OAIF sibling conformance-facts leg), and three guards in tests/xrepo-oaif-bindings.test.mjs for the absent 2.0.0 candidate reference file, a missing Python 3 interpreter and an unresolved sibling OAIF checkout (the JS/Python binding-parity probe against the retired 2.0.0 candidate layout). Each omitted verification of a subject the consolidation deleted, so each omission retires rather than converts into a pass. No new omission is admitted here, and a green npm test still does not imply the python gate passed."
   }
  ],
  "totals": {
-  "sites": 60,
-  "entries": 47,
-  "files": 29,
-  "call_form": 24,
-  "option_form": 32,
+  "sites": 53,
+  "entries": 40,
+  "files": 26,
+  "call_form": 20,
+  "option_form": 29,
   "logged_return_form": 4,
-  "force_open_guarded": 8,
-  "unguarded": 52
+  "force_open_guarded": 7,
+  "unguarded": 46
  },
  "skips": [
   {
@@ -190,34 +198,6 @@
    "occurrences": 2
   },
   {
-   "file": "tests/oaif2-canonical.test.mjs",
-   "form": "call",
-   "reason": "'ZARC authority record not present in this checkout, so its derivation cannot be compared'",
-   "force_open_guard": false,
-   "occurrences": 1
-  },
-  {
-   "file": "tests/oaif2-canonical.test.mjs",
-   "form": "call",
-   "reason": "'ZARC authority record not present, so cross-repo blob identity cannot be measured'",
-   "force_open_guard": false,
-   "occurrences": 1
-  },
-  {
-   "file": "tests/oaif2-canonical.test.mjs",
-   "form": "option",
-   "reason": "!haveVectors && 'no vectors'",
-   "force_open_guard": false,
-   "occurrences": 1
-  },
-  {
-   "file": "tests/oaif2-upstream-conformance-facts.test.mjs",
-   "form": "call",
-   "reason": "String(reason)",
-   "force_open_guard": true,
-   "occurrences": 1
-  },
-  {
    "file": "tests/runtime-bridge-transport.test.mjs",
    "form": "option",
    "reason": "!enabled",
@@ -342,27 +322,6 @@
    "reason": "os.platform()!=='linux'",
    "force_open_guard": false,
    "occurrences": 2
-  },
-  {
-   "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "form": "call",
-   "reason": "'docs/oaif-2.0.0-candidate-reference.json is absent in this checkout; the retired-layout fact is UNRUN, not passed'",
-   "force_open_guard": false,
-   "occurrences": 1
-  },
-  {
-   "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "form": "option",
-   "reason": "'no Python 3 interpreter on PATH; JS/Python binding parity is unrun, not passed'",
-   "force_open_guard": false,
-   "occurrences": 1
-  },
-  {
-   "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "form": "option",
-   "reason": "'sibling OAIF checkout unresolved: ' + verified.checkout.reason",
-   "force_open_guard": false,
-   "occurrences": 1
   },
   {
    "file": "tests/zarc-peer-interop-report.test.mjs",
