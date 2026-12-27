@@ -50,10 +50,15 @@ export const CHAIN=[
   publishes:['docs/maturity-ladder.md','docs/maturity-ladder.json']},
  {id:'completion-dashboard',write:[python,'tools/completion-dashboard.py'],
   publishes:['docs/completion-dashboard.md','evidence/completion-dashboard.json']},
- {id:'oaif200-stale-reference-register',write:[process.execPath,'tools/oaif200-stale-reference-scan.mjs','--write'],
-  publishes:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json']},
+ /* The carrier is the one studio-layer surface whose bytes are copied rather than authored, and the
+    register below derives rows by scanning tracked paths — including `studio/oaif5-authority.mjs`, whose
+    disposition fields come from the text this step writes. So the carrier moves first and the register
+    stays last: a register derived before the file it reads records the previous carrier. */
  {id:'oaif5-authority-carrier',write:[process.execPath,'tools/oaif5-authority.mjs'],
   publishes:['studio/oaif5-authority.mjs']},
+ {id:'oaif200-stale-reference-register',write:[process.execPath,'tools/oaif200-stale-reference-scan.mjs','--write'],
+  requires:['oaif5-authority-carrier'],
+  publishes:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json']},
 ];
 
 /* The plan is derived from the gate, so it cannot drift away from it silently. Returns problems

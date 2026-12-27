@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 524,
- "testCount": 3745,
+ "testCount": 3746,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2407,8 +2407,8 @@
   },
   {
    "file": "tests/e03-oaif-consumer.test.mjs",
-   "bytes": 33728,
-   "sha256": "b2a914c23526c206fcce605b041f67825e36fda6b4e2d299a87a3c37f0f147fa",
+   "bytes": 39695,
+   "sha256": "ac14b2bd3c560f0594370e37e044440b823dc34a610c8497cf47ce34a4fc2b71",
    "titles": [
     "the consumption plan covers the six plan 7.3 areas over draft artifacts only",
     "a complete draft surface is consumed read-only with no admission claim",
@@ -3579,8 +3579,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 65696,
-   "sha256": "cc6bbc14f488333293a75bbed4a9537fe84b4b4853fbb10f34e75b25d8e666e8",
+   "bytes": 68883,
+   "sha256": "e86ac1f82de120e408cad576b1ba4627b94e127ec0d4d4b55add47942707cb98",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3605,7 +3605,8 @@
     "the vehicle workspace puts the 3D viewport before its secondary actions",
     "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index",
     "shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints",
-    "the app.mjs citation beside the sort comparator points at the comparator pins"
+    "the app.mjs citation beside the sort comparator points at the comparator pins",
+    "no frontend module reads through a DOM method that returns undefined"
    ]
   },
   {
@@ -3841,8 +3842,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 21709,
-   "sha256": "52ce1617a05b8944b5acfe0e8946c7b1eac4afb759fdf8c63e2b6b51f029586b",
+   "bytes": 22368,
+   "sha256": "e5f35f9b64119c90273cd98cb1d24d7b8aef07125a8b0413af2f0d411a2dc755",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -5883,8 +5884,8 @@
   },
   {
    "file": "tests/version-single-source-guard.test.mjs",
-   "bytes": 10519,
-   "sha256": "64065834231cebac257bafe479af1b47ec55ceaf347496391b147d54c9a4d73c",
+   "bytes": 14458,
+   "sha256": "307df3e489245fad22647f788ef14c7f36b9fd301f273cce4beb18e9107a2222",
    "titles": [
     "no tracked path names our own baseline with a version component",
     "the external-upstream allowlist stays scoped to the vendored OAIF revision",
