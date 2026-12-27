@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 510,
- "testCount": 3550,
+ "testCount": 3555,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2927,8 +2927,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 11149,
-   "sha256": "5c7088e05bb2f8242e1820601db7225fca1e27dbdd07c2e64136a44c52552b50",
+   "bytes": 10980,
+   "sha256": "e34cbd89e83b8a29281ee2ae09fe3c7da9ea6802181176260cbd3149d591ca57",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3676,18 +3676,6 @@
    ]
   },
   {
-   "file": "tests/oaif4-consumer.test.mjs",
-   "bytes": 4429,
-   "sha256": "68592fce49f54364096b5b104abac63085978836a5be4af76237723272f7710b",
-   "titles": [
-    "OAIF release-pinned fixtures cover every study and engineering role",
-    "OAIF admission binds declaration digest, interaction role and exact numeric value",
-    "OAIF declarations refuse legacy dialects, recursive types and semantic gaps",
-    "OAIF parser refuses duplicate keys, unsafe integer tokens, floats, Unicode and excess depth",
-    "Studio pinned review panel consumes the normative declaration without reinterpreting legacy records"
-   ]
-  },
-  {
    "file": "tests/oaif5-conformance.test.mjs",
    "bytes": 12064,
    "sha256": "4c5cedfedfa7c0104c0bb3000686b7e9b7e4c9e4eda35c0e37ca369d6555117e",
@@ -3700,6 +3688,23 @@
     "a tampered expectation turns that vector leg red and leaves the others green",
     "a vector that claims another profile is refused before any byte is canonicalised",
     "the refusal the corpus pins is the refusal the engine throws, at the pinned stage"
+   ]
+  },
+  {
+   "file": "tests/oaif5-contract.test.mjs",
+   "bytes": 20663,
+   "sha256": "09b6bca7052e84e7a2fd1ac743d6e8e827a71fecfeed6099cb74704dddbf788a",
+   "titles": [
+    "the release\\'s own declaration is admitted from the carried bytes against its true digest",
+    "admission states the pin\\'s refusals instead of implying clearance",
+    "the module restates no revision, format or ceiling of its own",
+    "every other document the release ships is refused by name, never read as an interface",
+    "historical dialects are refused, never converted or downgraded",
+    "the carried grammar decides structure, and each failure earns its own class",
+    "every source-level refusal fires on bytes before any declaration is read",
+    "a member is admitted as a declaration and its value envelope is reported, not resolved",
+    "the panel routes a declaration to the release pin and never to the review path",
+    "the local command admits, prints canonical bytes and refuses without inventing a provider"
    ]
   },
   {
@@ -7082,8 +7087,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 35618,
-   "sha256": "317ee458c2814abf91fef9563f487232b5f0fa9ee097c50b9f9d155dd7950cd7",
+   "bytes": 33711,
+   "sha256": "1803185b45779d2ddbb6e95d1a4622d5c402df5509a305d692616dfbb0ab838e",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -7099,7 +7104,7 @@
     "the published schemas resolve through the vendored registry with the platform refusals",
     "the shared dialect is the platform keyword subset plus the one declared extension",
     "record types declared not-shared have no hand-written duplicate in Studio sources",
-    "the vendor-carrier exemption is proven, narrow and still needed",
+    "the OAIF 5.0.0 carrier needs no exemption from the not-shared ban",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",

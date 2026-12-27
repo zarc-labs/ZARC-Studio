@@ -145,6 +145,22 @@ One authority, one carrier, vendored bytes:
   by Node suites only. Both paths are now walked in the browser, with every expected string recomputed in
   Node from the same carrier and modules the page imports, so no revision, format, or refusal word is
   duplicated into an assertion.
+- The stale-reference census in *Registers that had to move with it* — "2,762 of 3,112 tracked paths" —
+  was itself the index-state artifact that bullet warns about, caught on re-measurement rather than by a
+  gate: the register that commit published enumerated 8 paths more than its own tree carried (3,112
+  against 3,104; `git ls-tree -r` measures 3,104 at both revisions of this branch from the retirement
+  commit onward). Re-derived against the tree here it reads 2,754 of 3,104, with the same 24
+  rows and the same disposition split (6 / 7 / 2 / 9 / 0), so the conclusion is unchanged and only the
+  denominator was wrong. The superseded pair is kept above as written rather than rewritten. The same
+  regeneration caught up two manifest digests recorded before their suites were last edited
+  (`tests/i18n-lint.test.mjs`, `tests/zarc-contract-package.test.mjs`) and replaced the row for the retired
+  `tests/oaif4-consumer.test.mjs` with the 10 titles of `tests/oaif5-contract.test.mjs` — 510 suites
+  either way, 3,550 declared titles becoming 3,555. Two figures in that same bullet move for the same
+  reason: the published studio layer is 54 files, not the 56 recorded there — that 56 still enumerated the
+  three `studio/oaif4-*.mjs` modules `8c482cbd` retires and did not yet carry `studio/oaif5-contract.mjs`
+  from `2f949dbc`, so the publication was taken from a tree earlier in the wave than the commit publishing
+  it — and the graph is 976 classified files over 14 layers and 1,729 edges, not 978 / 1,721. `core` 20,
+  `services` 21, `tooling` 132 and `test` 509 hold as written.
 - What this correction does not claim: it changes no authorization state. `consumer_cutover`,
   `qualification`, `normative_admission`, `release_authorization`, `rights_clearance` and
   `independent_review` hold the same refused values they held before, `reviewer` stays `NOT_RECORDED`,

@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 20 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 191 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 56 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 54 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -283,12 +283,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
-- `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif4-contract.mjs
-- `studio/oaif4-authority.mjs` imports: none
-- `studio/oaif4-contract.mjs` imports: studio/oaif4-authority.mjs, studio/oaif4-values.mjs
-- `studio/oaif4-values.mjs` imports: none
+- `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
 - `studio/oaif5-authority.mjs` imports: none
 - `studio/oaif5-conformance.mjs` imports: core/oaif-canonical.mjs, studio/oaif5-authority.mjs
+- `studio/oaif5-contract.mjs` imports: core/oaif-canonical.mjs, studio/oaif5-authority.mjs
 - `studio/oaif5-zonal-lab.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal.mjs
 - `studio/oaif5-zonal.mjs` imports: studio/oaif5-authority.mjs
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
@@ -387,7 +385,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/artifact-signing.mjs` imports: none
 - `tools/assessment-ledger.mjs` imports: none
-- `tools/browser-smoke.mjs` imports: studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
+- `tools/browser-smoke.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs, studio/oaif5-zonal.mjs, studio/workspace-presets.mjs, tools/qa-control-snapshot.mjs, tools/qa-dialog-plan.mjs, tools/qa-visual-artifact.mjs, tools/qa-workspace-coverage.mjs
 - `tools/build-log-navigation.mjs` imports: none
 - `tools/comm-end-to-end-workflow.mjs` imports: diagnostics/export.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/comm-asc.mjs, lab/comm-can.mjs, lab/measurement.mjs
 - `tools/comm-reference-run.mjs` imports: lab/comm-asc.mjs, lab/comm-compatibility.mjs, lab/comm-exporters.mjs, lab/comm-faults.mjs, lab/comm-network.mjs, lab/comm-pcap.mjs, lab/comm-transports.mjs, lab/comm-zarc-native.mjs
@@ -444,8 +442,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
 - `tools/oaif-conformance-hook.mjs` imports: core/oaif-revision.mjs
 - `tools/oaif200-stale-reference-scan.mjs` imports: none
-- `tools/oaif4-consume.mjs` imports: studio/oaif4-contract.mjs
 - `tools/oaif5-authority.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs
+- `tools/oaif5-consume.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-contract.mjs
 - `tools/oaif5-pin.mjs` imports: core/oaif-revision.mjs
 - `tools/observation-handoff.mjs` imports: none
 - `tools/performance-harness.mjs` imports: none
@@ -789,8 +787,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/oaif-single-authority.test.mjs` imports: core/oaif-revision.mjs
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
-- `tests/oaif4-consumer.test.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif4-contract.mjs
 - `tests/oaif5-conformance.test.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs
+- `tests/oaif5-contract.test.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif5-authority.mjs, studio/oaif5-contract.mjs, tools/oaif5-consume.mjs
 - `tests/oaif5-zonal-lab.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs
 - `tests/oaif5-zonal.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-zonal.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs
