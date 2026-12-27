@@ -69,8 +69,16 @@ function revisionSet(){
  add(reference.candidate_tree,'candidate tree object at the frozen commit','docs/oaif-2.0.0-candidate-reference.json candidate_tree');
  add(reference.upstream_integrity_record?.recorded_source_revision,'upstream integrity record source revision','docs/oaif-2.0.0-candidate-reference.json upstream_integrity_record.recorded_source_revision');
  add(reference.canonical_register?.commit,'canonical digest register commit','docs/oaif-2.0.0-candidate-reference.json canonical_register.commit');
- const xrepo=text('tools/xrepo-sdk-bindings.mjs').match(/PINNED_[A-Z_]*(?:COMMIT|REVISION)\s*=\s*'([0-9a-f]{7,40})'/);
- add(xrepo&&xrepo[1],'revision pinned by the cross-repo SDK binding surface','tools/xrepo-sdk-bindings.mjs pinned constant');
+ /* The cross-repo binding module was retired with the 2.0.0 consumption island, but the revision it
+    pinned is still a retired identity every tracked path is scored against, so it may not simply
+    leave the vocabulary: the derived set would shrink from seven prefixes to six and the sweep would
+    stop seeing d5e841f8 references. Its value is read from the dated acceptance record instead, which
+    carries the same object id (measured: evidence/xrepo-sdk-bindings-20261217.json pinned_revision
+    equals the constant the retired module stated). A dated record is a legitimate source for a
+    revision here — that is what the `identity` field is for — and the read stays fail-closed rather
+    than optional, because a silently missing prefix reads exactly like a clean sweep. */
+ const xrepo=json('evidence/xrepo-sdk-bindings-20261217.json');
+ add(xrepo.pinned_revision,'revision pinned by the cross-repo SDK binding surface (module retired; value carried by its dated acceptance record)','evidence/xrepo-sdk-bindings-20261217.json pinned_revision');
  const e03=text('docs/governance/prog-e/E03-track-report.md').match(/checkout at `([0-9a-f]{7,40})`/);
  add(e03&&e03[1],'revision the E03 §4 sibling-checkout capture was taken at','docs/governance/prog-e/E03-track-report.md §4');
  const byPrefix=new Map();
