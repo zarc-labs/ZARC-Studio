@@ -702,3 +702,47 @@ test('the app.mjs citation beside the sort comparator points at the comparator p
  assert.match(cited,/the comparator breaks ties/, 'studio/app.mjs cites '+start+'-'+end+', not the comparator tie assertion');
  assert.match(cited,/text ordering is locale-aware/, 'studio/app.mjs cites '+start+'-'+end+', not the locale-aware ordering assertion');
 });
+/* LEAD-063 successor, measured on consolidated verification run 52154879664 at 479bf79e: four browser
+   legs (lab-browser, zarc-browser-cutover, replay-browser, wp06-accessibility) and every shell-booting
+   journey in the node battery went red together. The cause is one line in studio/oaif5-zonal-lab.mjs —
+   it assigned colSpan onto the return value of Element.append(), and append() returns undefined in the
+   DOM, so the assignment threw a TypeError while the module body ran. That aborts studio/app.mjs before
+   its boot statement (the line that carries the mark, studio/app.mjs:2079 at this revision), so
+   studio-interactive-ready is never marked, #renderState is never painted and the page carries an
+   uncaught error; every leg that waits on any of those three goes red on the same throw. Nothing in
+   the node battery could see it, because the lab's
+   own suite drives a text-recording DOM fake whose append() returns the node.
+
+   This pin reads the SHIPPED source instead of a fake, so no stub can mask it again. It is not a
+   browser assertion: it runs wherever the suite runs, which is why it sits beside the boot-order
+   journey rather than inside it. Stated limit: it proves no frontend module dereferences the return of
+   the void methods listed below; it says nothing about the correctness of any other DOM call, and it
+   proves parseability and this hazard class only, not measured browser behaviour. */
+const VOID_DOM_METHODS=['append','prepend','setAttribute','removeAttribute','addEventListener','removeEventListener','insertAdjacentHTML','remove'];
+function voidReturnReads(text){
+ const hits=[];
+ for(const name of VOID_DOM_METHODS){
+  const call='.'+name+'(';let at=0;
+  while((at=text.indexOf(call,at))!==-1){
+   at+=call.length;
+   let depth=1,index=at;
+   while(index<text.length&&depth>0){const ch=text[index];if(ch==='(')depth++;else if(ch===')')depth--;index++}
+   if(depth!==0)continue;
+   const after=text.slice(index).replace(/^[ \t\r\n]+/,'');
+   if(/^[?.][A-Za-z_$]/.test(after))hits.push(name+'() then '+after.slice(0,24));
+  }
+ }
+ return hits;
+}
+test('no frontend module reads through a DOM method that returns undefined',()=>{
+ const files=[];
+ for(const dir of ['studio','lab','ui'])for(const name of readdirSync(new URL('../'+dir,import.meta.url)))if(name.endsWith('.mjs'))files.push(dir+'/'+name);
+ assert.ok(files.length>200,'the scan saw almost nothing: '+files.length+' modules');
+ const offenders=[];
+ for(const file of files){const hits=voidReturnReads(read(file));for(const hit of hits)offenders.push(file+': '+hit)}
+ assert.deepEqual(offenders,[],'a void DOM method returns undefined, so reading a property off it throws in the browser and aborts the shell boot: '+offenders.join(' | '));
+ /* The pin must not be vacuous: this is the shape that made four legs red. */
+ const planted=voidReturnReads("body.insertRow().append(el(doc,'td','none')).colSpan = headers.length;");
+ assert.equal(planted.length,1,'the pin must report exactly the planted read: '+planted.join(' | '));
+ assert.match(planted.join(' '),/^append\(\) then \.colSpan/,'the pin stopped catching the defect it was written for: '+planted.join(' | '));
+});

@@ -171,9 +171,19 @@ function table(doc, caption, headers, rows) {
   const body = node.createTBody();
   const shown = rows.slice(0, MAX_REPORT_ROWS);
   for (const row of shown) body.insertRow().append(...row.map((value) => el(doc, 'td', value)));
-  if (!shown.length) body.insertRow().append(el(doc, 'td', '— none —')).colSpan = headers.length;
+  /* Element.append() returns undefined in the DOM (unlike appendChild()), so the spanning cell is
+     built as its own node and the colSpan lands on the cell, where the attribute belongs. Setting
+     it on append()'s return value throws a TypeError during boot, which aborts studio/app.mjs before
+     performance.mark('studio-interactive-ready') and takes every browser leg down with it. */
+  if (!shown.length) {
+    const cell = el(doc, 'td', '— none —');
+    cell.colSpan = headers.length;
+    body.insertRow().append(cell);
+  }
   if (rows.length > shown.length) {
-    body.insertRow().append(el(doc, 'td', (rows.length - shown.length) + ' further row(s) not shown')).colSpan = headers.length;
+    const cell = el(doc, 'td', (rows.length - shown.length) + ' further row(s) not shown');
+    cell.colSpan = headers.length;
+    body.insertRow().append(cell);
   }
   node.setAttribute('lang', 'en');
   wrap.append(node);
