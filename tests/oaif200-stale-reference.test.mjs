@@ -212,13 +212,17 @@ await test('a live path that names an OAIF revision is never absorbed by a catch
 test('the explicitly adjudicated rows are the known set and their citations still hold',()=>{
  /* Two failures matter here: a path that drifts out of ADJUDICED silently reverts to a glob, and
     a reason that cites bytes which no longer exist becomes a claim without evidence. Both are
-    pinned, so an adjudication cannot rot into the guess it replaced. */
+    pinned, so an adjudication cannot rot into the guess it replaced.
+    The list below is the register's explicit-adjudication set measured at the single-contract
+    commit: ten rows. core/oaif-revision.mjs dropped out of it because the cutover moved the home
+    to the released 5.0.0 revision, so no retired candidate identity is stated there to adjudicate;
+    its replacement coverage is the measured absence plus the single-home equality asserted directly
+    below and in tests/e03-oaif-consumer.test.mjs. */
  const adjudicated=register().rows
   .filter(row=>row.disposition.basis==='explicit adjudication')
   .map(row=>row.path).sort();
  assert.deepEqual(adjudicated,[
   'core/canonical-order.mjs',
-  'core/oaif-revision.mjs',
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
@@ -247,12 +251,10 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'core/canonical-order.mjs':['zarc-labs/OAIF commit 932cdee7d47ff94adbf844ca27daca90bb932a30 (tree',
    '69285762bd0720a38ba51d8f2b89a501153d3cf2), as recorded by',
    '`docs/oaif-2.0.0-candidate-pin.json`','specification/core.md:26'],
-  /* The oaif-revision row is the newest adjudication and the one most exposed to drift: it exists
-     because the module is the single textual home, so its reason claims exactly two exports, no
-     retired root, 9 non-test importers, and that the e03 suite both reads it and exempts it by name.
-     Each claim is pinned here, so the row cannot survive as an assertion the tree no longer supports. */
-  'core/oaif-revision.mjs':["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
-   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
+  /* The single home has no row and therefore no citation to defend: after the cutover it states
+     the released revision only. The measured claims that justified its former row — one statement
+     of the revision, identifiers and no verdict, nine importers — are re-derived below rather than
+     carried forward as a citation against bytes that no longer exist. */
  };
  const orderRow=register().rows.find(row=>row.path==='core/canonical-order.mjs');
  assert.ok(orderRow,'core/canonical-order.mjs must be a row: it names the frozen candidate in its header');
@@ -264,21 +266,24 @@ test('the explicitly adjudicated rows are the known set and their citations stil
  assert.equal(orderImporters.length,11,
   'the row states 11 non-test modules import core/canonical-order.mjs by a from-edge, measured '
    +orderImporters.length);
- /* Same shape for the single home: the row's whole justification is that exactly one module states
-    the revision and the rest import it, so both halves of that sentence are measured here rather than
-    asserted in prose. The importer regex is line-anchored on `import` because the scan tool's own
-    adjudication reasons quote import statements as text. */
+ /* Same shape for the single home, which is no longer a register row. The absence is asserted as
+    a measured fact — if the home starts naming a retired candidate again it must come back as an
+    adjudicated row, not as an unadjudicated literal — and both halves of the row's original
+    justification stay pinned here: exactly one module states the revision, the rest import it. */
  const revisionRow=register().rows.find(row=>row.path==='core/oaif-revision.mjs');
- assert.ok(revisionRow,'core/oaif-revision.mjs must be a row: it is the path that states the revision');
- assert.deepEqual(revisionRow.retired_roots,[],
-  'the single-home row claims it reads no retired root; if that changes the adjudication must be re-read');
- assert.deepEqual([...revisionRow.revisions],['932cdee7'],
-  'the single-home row states the revision once; a second literal means the home split');
+ assert.equal(revisionRow,undefined,
+  'core/oaif-revision.mjs is a stale-reference row again: the single home states a retired revision and must be re-adjudicated');
  const revisionSource=read('core/oaif-revision.mjs');
- assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()),
+ assert.ok(!revisionSource.includes('932cdee7d47ff94adbf844ca27daca90bb932a30'),
+  'the frozen 2.0.0 candidate has moved back into the single home; the era surfaces own that identity, not the home');
+ assert.equal((revisionSource.match(/export const PINNED_OAIF_REVISION = '[0-9a-f]{40}';/g)||[]).length,1,
+  'the single home states the revision once; a second statement means the home split');
+ assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()).slice(0,2),
   ["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
-   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
-  'the row says the module exports the two identifiers and nothing that decides anything');
+   "export const PINNED_OAIF_REVISION = '"+json('docs/oaif-5.0.0-release-pin.json').commit+"';"],
+  'the home states the repository and the live revision first; the identifiers after them are edition identity, never a verdict');
+ assert.ok(!/approval|authorized|NOT_RUN|PENDING/.test(revisionSource.replace(/^\/\/.*$/gm,'')),
+  'the single home must state identifiers only; a status word in code position belongs to the pin records');
  const revisionImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
   &&!file.startsWith('tests/')
   &&/^import[^\n]*from\s*['"]\.\.?\/[^'"]*oaif-revision\.mjs['"]/m.test(read(file)));

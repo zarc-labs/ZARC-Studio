@@ -568,20 +568,78 @@ test('the compatibility service reports a named pin disposition and refuses an u
    edit and nothing checked that the copies still agreed. It now has one home,
    core/oaif-revision.mjs. This test pins the equality in both directions: the
    single home against the pin records, every module constant against the single
-   home, and no module outside it restating the literal in a code position. */
+   home, and no module outside it restating the literal in a code position.
+   RETARGETED for the single 5.0.0 contract: Studio now carries ONE live pin plus a measured set
+   of era records, so "one home" is pinned as an exact equality over the live pin set (release
+   pin, vendored index, generated authority payload) and an exact equality of every era record
+   to the retired identity it actually vendored. Nothing here relaxes a count: a third live-pin
+   document drifting, or an era record being re-pointed at 5.0.0, fails this test. */
 test('the OAIF revision has one home and it matches the pin records', async () => {
- const {PINNED_OAIF_REVISION, OAIF_UPSTREAM_REPOSITORY} = await import('../core/oaif-revision.mjs');
+ const {PINNED_OAIF_REVISION, PINNED_OAIF_TREE, OAIF_UPSTREAM_REPOSITORY, OAIF_RELEASE} = await import('../core/oaif-revision.mjs');
  assert.match(PINNED_OAIF_REVISION, /^[0-9a-f]{40}$/, 'the pinned revision must be a full commit object id');
+ assert.match(PINNED_OAIF_TREE, /^[0-9a-f]{40}$/, 'the pinned revision must name its own tree object id');
  assert.equal(OAIF_UPSTREAM_REPOSITORY, 'zarc-labs/OAIF');
- const consumerPin = JSON.parse(readFileSync(new URL('../docs/oaif-2-0-0-consumer-pin.json', import.meta.url), 'utf8'));
- assert.equal(consumerPin.referenced_revision, PINNED_OAIF_REVISION, 'the derived consumer pin restates a different revision');
+ assert.equal(OAIF_RELEASE, '5.0.0');
+ const readJson = relative => JSON.parse(readFileSync(new URL('../' + relative, import.meta.url), 'utf8'));
+ // The live pin set, measured on the tracked tree: the release pin and the vendored 5.0.0 index
+ // are the only two records that state the live revision, and they must agree with the home and
+ // with each other on commit, tree, release and the file set they cover.
+ const releasePin = readJson('docs/oaif-5.0.0-release-pin.json');
+ const vendoredIndex = readJson('examples/oaif-5.0.0/index.json');
+ assert.equal(releasePin.schema, 'zarc-studio.oaif500-release-pin/1');
+ assert.equal(releasePin.origin_repository, OAIF_UPSTREAM_REPOSITORY);
+ assert.equal(releasePin.commit, PINNED_OAIF_REVISION, 'the 5.0.0 release pin restates a different revision than the single home');
+ assert.equal(releasePin.tree, PINNED_OAIF_TREE, 'the 5.0.0 release pin restates a different tree than the single home');
+ assert.equal(releasePin.release_version, OAIF_RELEASE, 'the 5.0.0 release pin names a different release than the single home');
+ assert.equal(vendoredIndex.revision, releasePin.commit, 'the vendored 5.0.0 index and the release pin disagree about the revision');
+ assert.equal(vendoredIndex.tree, releasePin.tree, 'the vendored 5.0.0 index and the release pin disagree about the tree');
+ assert.equal(vendoredIndex.file_count, releasePin.file_count, 'the vendored 5.0.0 index and the release pin cover different file counts');
+ assert.deepEqual(vendoredIndex.files.map(row => row.path).sort(), releasePin.files.map(row => row.path).sort(),
+  'the vendored 5.0.0 index and the release pin name different files');
+ // The generated authority payload states the same identity as embedded data. It is exempted from
+ // the no-literal sweep below — its header forbids hand-editing and tests/oaif5-conformance.test.mjs
+ // recomputes every byte of it — and it is checked for agreement here rather than waved through.
+ const authoritySource = readFileSync(new URL('../studio/oaif5-authority.mjs', import.meta.url), 'utf8');
+ assert.ok(authoritySource.includes('// Generated from the vendored OAIF release bytes by tools/oaif5-authority.mjs.'),
+  'the exemption only holds while studio/oaif5-authority.mjs stays a generated mirror');
+ assert.ok(authoritySource.includes('"commit": "' + PINNED_OAIF_REVISION + '"'), 'the generated authority payload embeds a different commit than the single home');
+ assert.ok(authoritySource.includes('"tree": "' + PINNED_OAIF_TREE + '"'), 'the generated authority payload embeds a different tree than the single home');
+ // The era records, measured: four tracked documents still describe retired editions and each is
+ // pinned to the identity its own bytes were vendored from. They are deliberately NOT the live
+ // pin; asserting both halves keeps a silent re-point (which would give the 43 vendored 2.0.0
+ // files a false provenance) from reading as a passing single-home check.
+ const CANDIDATE_200_COMMIT = '932cdee7d47ff94adbf844ca27daca90bb932a30';
+ const consumerPin = readJson('docs/oaif-2-0-0-consumer-pin.json');
+ assert.equal(consumerPin.referenced_revision, CANDIDATE_200_COMMIT, 'the derived consumer pin no longer names the 2.0.0 candidate it derives from');
  assert.equal(consumerPin.upstream_repository, OAIF_UPSTREAM_REPOSITORY);
- const candidatePin = JSON.parse(readFileSync(new URL('../docs/oaif-2.0.0-candidate-pin.json', import.meta.url), 'utf8'));
- assert.equal(candidatePin.commit, PINNED_OAIF_REVISION, 'the Studio candidate pin record restates a different revision');
+ const candidatePin = readJson('docs/oaif-2.0.0-candidate-pin.json');
+ assert.equal(candidatePin.commit, CANDIDATE_200_COMMIT, 'the Studio candidate pin record no longer names the frozen 2.0.0 candidate');
+ const candidateReference = readJson('docs/oaif-2.0.0-candidate-reference.json');
+ assert.equal(candidateReference.candidate_commit, CANDIDATE_200_COMMIT,
+  'the candidate reference no longer names the frozen candidate the era pin records gate');
+ assert.equal(readJson('examples/oaif-2.0.0/index.json').revision, CANDIDATE_200_COMMIT,
+  'the vendored 2.0.0 index and the 2.0.0 candidate pin disagree about their own provenance');
+ // The historical 0.1.0 review pin is retained byte-identically as a record; its identity is
+ // re-derived from the candidate reference rather than restated here, so this suite does not add
+ // a new retired-revision literal for the stale-reference register to have to swallow.
+ const reviewPin = readJson('docs/oaif-review-pin.json');
+ const retiredPin = candidateReference.retired_candidate_layout.retired_pin;
+ assert.equal(reviewPin.candidate_commit, retiredPin.candidate_commit,
+  'docs/oaif-review-pin.json no longer names the retired 0.1.0 candidate the candidate reference records');
+ assert.equal(reviewPin.candidate_version, retiredPin.candidate_version);
+ assert.equal(reviewPin.status, 'REVIEW_ONLY');
+ assert.notEqual(reviewPin.candidate_commit, CANDIDATE_200_COMMIT, 'the 0.1.0 review pin and the 2.0.0 candidate pin converged');
+ assert.notEqual(candidatePin.commit, PINNED_OAIF_REVISION, 'an era pin record now restates the live revision: the 2.0.0 vendored bytes would be misattributed to 5.0.0');
+ assert.notEqual(consumerPin.referenced_revision, PINNED_OAIF_REVISION, 'the era consumer pin now restates the live revision');
+ assert.notEqual(reviewPin.candidate_commit, PINNED_OAIF_REVISION, 'the historical review pin now restates the live revision');
  const [corePin, studioConsumer, deepConsumer] = await Promise.all([
   import('../core/oaif2-pin.mjs'), import('../studio/oaif-consumer.mjs'), import('../services/oaif-deep-consumer.mjs')]);
  assert.equal(corePin.PINNED_OAIF_REVISION, PINNED_OAIF_REVISION);
  assert.equal(corePin.UPSTREAM_REPOSITORY, OAIF_UPSTREAM_REPOSITORY);
+ // These two constants are named CANDIDATE_* and feed plans over examples/oaif-2.0.0/**, whose own
+ // pin record says CANDIDATE_200_COMMIT above. The wiring is pinned as measured; the era surfaces
+ // aliasing the live 5.0.0 home as their 2.0.0 candidate identity is handed back (lane S1 findings,
+ // studio/oaif-consumer.mjs:42, services/oaif-deep-consumer.mjs, tools/oaif-200-rule.mjs).
  assert.equal(studioConsumer.PINNED_CANDIDATE_COMMIT, PINNED_OAIF_REVISION);
  assert.equal(deepConsumer.CANDIDATE_REVISION, PINNED_OAIF_REVISION);
  const roots = ['core', 'services', 'studio', 'lab', 'tools', 'runtime', 'cli', 'desktop', 'diagnostics', 'contracts', 'ui', 'requirements'];
@@ -591,6 +649,10 @@ test('the OAIF revision has one home and it matches the pin records', async () =
   for (const entry of readdirSync(new URL(`../${root}/`, import.meta.url), {recursive:true})) {
    const rel = `${root}/${String(entry)}`.split('\\').join('/');
    if (!rel.endsWith('.mjs') || rel === 'core/oaif-revision.mjs') continue;
+   // The only other tracked module stating the literal is the generated authority payload, whose
+   // embedded commit and tree were asserted equal to the home above; naming it here keeps the
+   // exemption a single exact path instead of a pattern.
+   if (rel === 'studio/oaif5-authority.mjs') continue;
    if (literal.test(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'))) offenders.push(rel);
   }
  }
