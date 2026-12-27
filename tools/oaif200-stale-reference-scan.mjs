@@ -161,14 +161,27 @@ export function classify(path,hits){
  /* The 5.0.0 counterparts of `isAuthority`, given their own limb instead of widening that one:
     `docs/oaif-5.0.0-release-pin.json` records the vendored tree against commit f449a2425 / tree
     0209f4d6e with a per-file byte count, SHA-256 and blob id, and `tools/oaif5-pin.mjs` is the ONLY
-    writer of that tree and carries the same `conformance/` paths with their digests. Both name
-    `conformance/` because the release has that root, so their reason is not the candidate-era
-    "editing it is the cutover decision" but "editing it is a re-vendor act" — a different decision
-    with a different owner, stated separately rather than folded into a shared string. */
- const isRelease5Authority=path==='docs/oaif-5.0.0-release-pin.json'||path==='tools/oaif5-pin.mjs';
+    writer of that tree and carries the same `conformance/` paths with their digests. The three
+    surfaces added by the 5.0.0 consumer wave join the list on the same measured ground:
+    `tools/oaif5-authority.mjs:236` pushes `conformance/manifest.json` into the carrier,
+    `studio/oaif5-authority.mjs:383` is that carrier's own generated payload row, and
+    `tests/oaif5-conformance.test.mjs:74` reads the same path off disk to recompute the digest the
+    carrier claims. All five name `conformance/` because the release HAS that root, so their reason
+    is not the candidate-era "editing it is the cutover decision" but "editing it is a re-vendor
+    act" — a different decision with a different owner, stated separately rather than folded into a
+    shared string. Enumerated path by path rather than by an `oaif5` prefix on purpose: a prefix
+    would admit the next 5.0.0 file that turns up a stale candidate pin, which is the exact case the
+    fail-closed limb below exists to catch. */
+ const isRelease5Authority=[
+  'docs/oaif-5.0.0-release-pin.json',
+  'tools/oaif5-pin.mjs',
+  'tools/oaif5-authority.mjs',
+  'studio/oaif5-authority.mjs',
+  'tests/oaif5-conformance.test.mjs',
+ ].includes(path);
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};
- if(isRelease5Authority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live 5.0.0 release pin and the only writer of its vendored tree; they name the release\'s own roots, and editing either is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
+ if(isRelease5Authority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a 5.0.0 release-pin or vendored-reading surface: it names the release\'s own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
  if(isLegacySurface)return {disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision',basis:'rule'};
  if(isCandidate)return {disposition:'MIGRATED_CANDIDATE',reason:'part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing',basis:'rule'};
  if(isRecord)return {disposition:'HISTORICAL_IMMUTABLE',reason:'dated governance/evidence capture, kept verbatim for the revision it was taken at',basis:'rule'};

@@ -4,13 +4,17 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2865,
-  "tracked_paths_total": 3145,
+  "tracked_paths_swept": 2797,
+  "tracked_paths_total": 3155,
   "rows_with_hits": 49,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
     "reason": "vendored upstream bytes; they are the subject of the pin, not a Studio reference to it"
+   },
+   {
+    "pattern": "examples/oaif-5.0.0/",
+    "reason": "vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it"
    },
    {
     "pattern": "sdk/",
@@ -112,10 +116,10 @@
  ],
  "counts": {
   "MIGRATED_CANDIDATE": 25,
-  "PRESERVE_AUTHORIZED_PATH": 2,
+  "PRESERVE_AUTHORIZED_PATH": 7,
   "BLOCKED_PENDING_APPROVAL": 8,
   "HISTORICAL_IMMUTABLE": 9,
-  "UNCLASSIFIED": 5
+  "UNCLASSIFIED": 0
  },
  "rows": [
   {
@@ -330,9 +334,9 @@
     "conformance"
    ],
    "disposition": {
-    "disposition": "UNCLASSIFIED",
-    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
-    "basis": "none"
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "basis": "rule"
    }
   },
   {
@@ -373,42 +377,6 @@
     "disposition": "HISTORICAL_IMMUTABLE",
     "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
     "basis": "rule"
-   }
-  },
-  {
-   "path": "examples/oaif-5.0.0/governance/artifact-status.json",
-   "revisions": [],
-   "retired_roots": [
-    "conformance"
-   ],
-   "disposition": {
-    "disposition": "UNCLASSIFIED",
-    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
-    "basis": "none"
-   }
-  },
-  {
-   "path": "examples/oaif-5.0.0/index.json",
-   "revisions": [],
-   "retired_roots": [
-    "conformance"
-   ],
-   "disposition": {
-    "disposition": "UNCLASSIFIED",
-    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
-    "basis": "none"
-   }
-  },
-  {
-   "path": "examples/oaif-5.0.0/specification/core.md",
-   "revisions": [],
-   "retired_roots": [
-    "conformance"
-   ],
-   "disposition": {
-    "disposition": "UNCLASSIFIED",
-    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
-    "basis": "none"
    }
   },
   {
@@ -453,6 +421,18 @@
    "disposition": {
     "disposition": "BLOCKED_PENDING_APPROVAL",
     "reason": "pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "studio/oaif5-authority.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -645,6 +625,18 @@
    }
   },
   {
+   "path": "tests/oaif5-conformance.test.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "basis": "rule"
+   }
+  },
+  {
    "path": "tests/xrepo-oaif-bindings.test.mjs",
    "revisions": [
     "69285762",
@@ -767,11 +759,24 @@
     "d5e841f8"
    ],
    "retired_roots": [
-    "candidates"
+    "candidates",
+    "conformance"
    ],
    "disposition": {
     "disposition": "MIGRATED_CANDIDATE",
     "reason": "part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "tools/oaif5-authority.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -782,9 +787,9 @@
     "conformance"
    ],
    "disposition": {
-    "disposition": "UNCLASSIFIED",
-    "reason": "names a retired OAIF root and matches no rule; adjudicate it explicitly",
-    "basis": "none"
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "basis": "rule"
    }
   },
   {

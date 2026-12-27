@@ -50,7 +50,7 @@ export const SAFE_INT=Number.MAX_SAFE_INTEGER;
  */
 export class OaifYamlRefusal extends Error{
  constructor(code,detail,line){
-  super('oaif200 yaml refused: '+detail+(line?' (line '+line+')':''));
+  super('oaif yaml refused: '+detail+(line?' (line '+line+')':''));
   this.name='OaifYamlRefusal';this.code=code;this.detail=detail;this.line=line??null;
  }
 }
