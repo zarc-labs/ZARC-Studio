@@ -187,3 +187,37 @@ mirror is refused instead of silently reordered.
 ` to `os.linesep`, while `tools/maturity.py`, `tools/register.py` and `tools/tasks.py` all already pass `newline="
 "`. The generator now matches them, the two files regenerate with 0 CR on this host, and a test pins the convention for every Python writer this chain drives, with `tools/package-native.py` as its positive control that the matcher fires. `.gitattributes` would have normalized the committed blobs anyway, so this was a host-dependent publication rather than a repo-wide renormalization: 16 other unnormalized writers exist under `tools/` outside this chain and are untouched here.
 - Not claimed: this addendum is not a review or an approval, and no consolidated `main` verdict is asserted here for the revision it lands on — the hosted run for that revision is the record. `docs/test-command-mapping.md` remains classified `AUTHORED` in `docs/governance/source-hygiene-2026-12-18.json`: no script under `tools/` writes it, and this addendum was written by hand for exactly that reason.
+
+## Addendum, 2026-12-27: the gate gained its OAIF 5.0.0 leg and the register stopped misclassifying the release
+
+Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-27`. No reviewer, review date or approval is recorded
+here; none was supplied. The 2026-12-20 and 2026-12-24 rows above stay as those dates' measurements.
+
+- `node -e "import('./tools/de-generated-surface-drift.mjs').then(m=>console.log(m.LEGS.length))"`
+  returns **9**: the eighth-leg state recorded on 2026-12-24 plus `oaif5-authority-carrier`, which runs
+  `node tools/oaif5-authority.mjs --check` over `studio/oaif5-authority.mjs`. The gate now reports
+  **11 rows** — 9 legs plus `register-pin-digests` and `generated-register-coverage` — all PASS at this
+  tree. The carrier leg exists because `architecture/boundaries.json` gives the `studio` layer no
+  filesystem edge, so the vendored release bytes reach the browser only as a copy; the conformance
+  suite already recomputes each payload digest, and this leg is what proves the carrier is the
+  generator's output rather than a hand-edited copy of it. Measured output: `carrier verified: 55
+  payloads, 35 vectors, 19 sources`.
+- The register was **not** clean when the 5.0.0 wave landed: it reported 5 unclassified rows, then 3
+  more as the new files became tracked. All eight named `conformance/`, which sits on the 2.0.0
+  candidate's `absent_top_level_paths` and is **live at 5.0.0** — `examples/oaif-5.0.0/conformance/`
+  ships `manifest.json` and `vectors/`. Scoring a vendored release byte, or the surface that reads it,
+  as a stale reference to a retired layout asks the contributor to migrate a path the authority itself
+  publishes. `examples/oaif-5.0.0/` is therefore out of sweep scope for the reason the 2.0.0 tree
+  already states, and the five release-pin/vendored-reading surfaces are classified
+  `PRESERVE_AUTHORIZED_PATH` by an enumerated rule, not by an `oaif5` prefix: a prefix would admit the
+  next 5.0.0 file that turns up a stale candidate pin, which is what the fail-closed limb exists to
+  catch. Re-measured: 49 rows, **0 unclassified**, `PRESERVE_AUTHORIZED_PATH` 2 → 7, swept census
+  2,797 of 3,155.
+- `node tools/de-generate-all.mjs` at this tip re-derived `sdk/core/oaif-yaml.mjs`,
+  `sdk/sdk-manifest.json`, `docs/maturity-ladder.json`, `evidence/completion-dashboard.json` and the
+  stale-reference register; `node tools/de-test-manifest.mjs --check` reports **524 suites, 3,745
+  tests**. Line endings were checked rather than assumed: `git ls-files --eol` reports `i/lf w/lf` for
+  every module this wave added, so the 2026-12-24 host-dependent-publication defect did not recur.
+- Not run here: the full `npm test` corpus and the Python suites. This addendum records gate
+  measurements and file-level re-derivation, not a whole-corpus execution; the hosted run for the
+  revision it lands on is the record.
