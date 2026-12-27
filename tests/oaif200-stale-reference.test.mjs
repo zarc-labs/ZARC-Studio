@@ -289,7 +289,8 @@ test('the explicitly adjudicated rows are the known set and their citations stil
     a reason that cites bytes which no longer exist becomes a claim without evidence. Both are
     pinned, so an adjudication cannot rot into the guess it replaced.
     The list below is the register's explicit-adjudication set measured after the 2.0.0 consumption
-    island was retired: six rows, down from ten. Four dropped out because the adjudication described
+    island was retired, less the canonical-order row recorded at the end of this note: five rows, down
+    from ten. Four dropped out because the adjudication described
     their own bytes and those bytes are gone (tools/oaif-200-rule.mjs, tools/oaif-model-map.mjs,
     tests/oaif-model-map.test.mjs, tests/zarc-oaif-200-format-tokens.test.mjs); that is the intended
     outcome of the retirement, not a lost control, because
@@ -297,12 +298,15 @@ test('the explicitly adjudicated rows are the known set and their citations stil
     from creeping back. core/oaif-revision.mjs had already dropped out at the single-contract commit,
     because the cutover moved the home to the released 5.0.0 revision, so no retired candidate
     identity is stated there to adjudicate; its replacement coverage is the measured absence plus the
-    single-home equality asserted directly below and in tests/oaif-single-authority.test.mjs. */
+    single-home equality asserted directly below and in tests/oaif-single-authority.test.mjs.
+ core/canonical-order.mjs dropped out at 229687e7, which put the member-order law on the vendored 5.0.0
+    bytes and took the frozen candidate's commit and tree out of its header authority block. A module
+    that names no retired revision is not a stale-reference row, so its absence is pinned below as a
+    measured fact instead of carried forward as a citation against bytes that no longer exist. */
  const adjudicated=register().rows
   .filter(row=>row.disposition.basis==='explicit adjudication')
   .map(row=>row.path).sort();
  assert.deepEqual(adjudicated,[
-  'core/canonical-order.mjs',
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
@@ -310,31 +314,30 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'tools/oaif-conformance-hook.mjs',
  ]);
  const citations={
-  'core/canonical-order.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
-   '69285762bd0720a38ba51d8f2b89a501153d3cf2','`docs/oaif-2.0.0-candidate-pin.json`'],
   'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
-  /* The canonical-order row rests on two measured facts: the revisions it names sit in its header
-     authority block, and the module is live rather than historical. Pinned as citations so the reason
-     cannot rot into a claim without evidence. */
-  'core/canonical-order.mjs':['zarc-labs/OAIF commit 932cdee7d47ff94adbf844ca27daca90bb932a30 (tree',
-   '69285762bd0720a38ba51d8f2b89a501153d3cf2), as recorded by',
-   '`docs/oaif-2.0.0-candidate-pin.json`','specification/core.md:26'],
   /* The single home has no row and therefore no citation to defend: after the cutover it states
      the released revision only. The measured claims that justified its former row — one statement
      of the revision, identifiers and no verdict, nine importers — are re-derived below rather than
      carried forward as a citation against bytes that no longer exist. */
  };
+ /* Measured absence, not a remembered one: if the member-order law starts naming a retired revision
+    again it must come back as an adjudicated row, and the two identifiers below are what would put it
+    back. The former citation list carried this path twice, so only its second entry was ever read; the
+    pair is retired with the row rather than left as a key nothing consults. */
  const orderRow=register().rows.find(row=>row.path==='core/canonical-order.mjs');
- assert.ok(orderRow,'core/canonical-order.mjs must be a row: it names the frozen candidate in its header');
- assert.deepEqual(orderRow.retired_roots,[],
-  'the canonical-order row claims it reads no retired root; if that changes the adjudication must be re-read');
+ assert.equal(orderRow,undefined,
+  'core/canonical-order.mjs is a stale-reference row again: it states a retired revision and must be re-adjudicated');
+ const orderSource=read('core/canonical-order.mjs');
+ assert.ok(!orderSource.includes('932cdee7d47ff94adbf844ca27daca90bb932a30')
+  &&!orderSource.includes('69285762bd0720a38ba51d8f2b89a501153d3cf2'),
+  'the frozen 2.0.0 candidate has moved back into the member-order law; docs/oaif-5.0.0-release-pin.json owns that identity');
  const orderImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
   &&!file.startsWith('tests/')&&!file.startsWith('tools/oaif200-')
   &&/from\s*['"][^'"]*canonical-order\.mjs['"]/.test(read(file)));
- assert.equal(orderImporters.length,11,
-  'the row states 11 non-test modules import core/canonical-order.mjs by a from-edge, measured '
+ assert.equal(orderImporters.length,12,
+  '12 non-test modules import core/canonical-order.mjs by a from-edge, measured '
    +orderImporters.length);
  /* Same shape for the single home, which is no longer a register row. The absence is asserted as
     a measured fact — if the home starts naming a retired candidate again it must come back as an
