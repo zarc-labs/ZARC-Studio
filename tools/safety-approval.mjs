@@ -39,7 +39,7 @@ const sha=value=>createHash('sha256').update(value).digest('hex');
 // whatever insertion order `Object.fromEntries` used, so the rebuild silently
 // re-orders members the comparator had already placed. This was recorded as an
 // open limitation in docs/governance/oaif-200-canonical-order-2026-12-19.md and
-// tests/oaif200-canonical-depth.test.mjs now pins it closed.
+// tests/oaif-canonical-order.test.mjs now pins it closed.
 //
 // Key and leaf escaping stays this tool's own JSON.stringify choice, so a
 // document with no integer-like member name digests byte-identically to the

@@ -28,6 +28,12 @@ const rowFor=path=>{
  return row;
 };
 const trackedPaths=()=>new Set(execFileSync('git',['-C',ROOT,'ls-files'],{encoding:'utf8'}).split('\n').filter(Boolean));
+/* The committed capture is a dated register: it is only re-derived by its own generator, so a lane
+   that deletes tracked surfaces sees rows for paths that no longer exist until that step runs. The
+   two residue controls below therefore read the LIVE sweep from build() rather than the committed
+   capture — that is what makes them true both before and after the re-derivation, instead of only
+   after it. Everything else in this suite still audits the committed file, which is the point. */
+const derivedRows=async()=>(await import('../tools/oaif200-stale-reference-scan.mjs')).build().rows;
 
 // Reading the module must not run it. The tool carries a CLI tail, and an unguarded top-level
 // block prints the whole register on import, which makes any future test that imports build()
@@ -84,14 +90,22 @@ test('the disposition tally is a measurement over the rows, not a constant zero'
 
 test('the sweep finds the references this campaign proved exist',()=>{
  /* Positive control. Every matcher regression so far produced an empty column that read as
-    "no findings". These rows are known-true from the E03 addendum and the pin records. */
- const legacy=rowFor('studio/oaif-consumer.mjs');
- assert.equal(legacy.disposition.disposition,'BLOCKED_PENDING_APPROVAL');
+    "no findings". These rows are known-true from the E03 addendum and the pin records. Two of the
+    original anchors — studio/oaif-consumer.mjs and tools/xrepo-sdk-bindings.mjs — were retired
+    with the 2.0.0 consumption island, so the control moved to rows that still exist and carry the
+    same shape: a four-root prose row, a dated capture carrying the cross-repo revision, and a live
+    module whose blocked class is earned by reading a retired root. */
+ const legacy=rowFor('docs/governance/prog-e/E03-studio-oaif.md');
+ assert.equal(legacy.disposition.disposition,'HISTORICAL_IMMUTABLE');
  assert.deepEqual(legacy.retired_roots,['candidates','metamodel','registry','test-vectors']);
- const xrepo=rowFor('tools/xrepo-sdk-bindings.mjs');
- assert.equal(xrepo.disposition.disposition,'BLOCKED_PENDING_APPROVAL');
- assert.deepEqual(xrepo.retired_roots,['candidates','registry','test-vectors']);
+ const xrepo=rowFor('evidence/xrepo-sdk-bindings-20261217.json');
+ assert.equal(xrepo.disposition.disposition,'HISTORICAL_IMMUTABLE');
+ assert.deepEqual(xrepo.retired_roots,['test-vectors']);
  assert.ok(xrepo.revisions.includes('d5e841f8'),'the xrepo pinned revision is not in its row');
+ const hook=rowFor('tools/oaif-conformance-hook.mjs');
+ assert.equal(hook.disposition.disposition,'BLOCKED_PENDING_APPROVAL');
+ assert.deepEqual(hook.retired_roots,['conformance']);
+ assert.ok(hook.revisions.includes('932cdee7'),'the conformance hook row lost the candidate revision it names');
  const authorized=rowFor('docs/oaif-review-pin.json');
  assert.equal(authorized.disposition.disposition,'PRESERVE_AUTHORIZED_PATH');
  assert.ok(authorized.revisions.includes('9040bd3f'),'the live authorized review pin revision is not in its row');
@@ -99,6 +113,48 @@ test('the sweep finds the references this campaign proved exist',()=>{
  assert.equal(candidate.disposition.disposition,'MIGRATED_CANDIDATE');
  assert.ok(candidate.revisions.includes('932cdee7'),'the frozen candidate revision is not in its row');
  for(const row of register().rows)assert.ok(row.revisions.length||row.retired_roots.length,row.path+' is a row with nothing in it');
+});
+
+test('the retired consumption island leaves no named surface and no planned path',async()=>{
+ /* The residue half of the control, added when the island was deleted. It must hold after the
+    register is re-derived: the retired paths stop being rows because they stop being tracked, and
+    the candidate-layout paths the island planned may not reappear in a surviving module. The
+    planned-path list was measured from the retired surfaces' own bytes (9 for the studio consumer,
+    7 for the cross-repo binding surface, deduplicated here); pinning the strings rather than the
+    counts means a reintroduction names itself. */
+ const retired=['core/oaif2-canonical.mjs','core/oaif2-pin.mjs','core/oaif2-validate.mjs',
+  'core/oaif2-yaml-subset.mjs','core/oaif200-canonical.mjs','core/oaif200-model.mjs',
+  'core/oaif200-pins.mjs','core/oaif200-validate.mjs','services/oaif-deep-consumer.mjs',
+  'studio/oaif-consumer.mjs','tools/oaif-200-rule.mjs','tools/oaif-200-format-tokens.mjs',
+  'tools/oaif-consume.mjs','tools/oaif-consumer-source.mjs','tools/oaif-model-map.mjs',
+  'tools/oaif200-pin.mjs','tools/xrepo-sdk-bindings.mjs'];
+ const tracked=trackedPaths();
+ const rows=await derivedRows();
+ for(const path of retired)assert.ok(!tracked.has(path),path+' is tracked again after the retirement');
+ for(const path of retired)assert.ok(!rows.some(row=>row.path===path),
+  path+' still sweeps as a register row, which means a retired surface came back');
+ /* Built from parts, so this census cannot match its own source text — the same discipline the
+    retired island's own suite used. */
+ const planned=[['candidates','0.1.0-candidate.1/delivery.json'],['candidates','0.1.0-candidate.1/manifest.json'],
+  ['metamodel','compatibility-review-01/matrix.json'],['registry','draft-interfaces.json'],
+  ['test-vectors','draft-diagnostic-correlation-v1.json'],['test-vectors','draft-governed-service-v1.json'],
+  ['test-vectors','draft-observation-envelope-v1.json'],['test-vectors','draft-observation-v1.json'],
+  ['test-vectors','draft-resource-measurement-v1.json'],['test-vectors','draft-stateful-v1.json']]
+  .map(([root,body])=>root+'/'+body);
+ const readers=[...tracked].filter(path=>path.endsWith('.mjs')&&!path.startsWith('sdk/')
+  &&planned.some(entry=>read(path).includes("'"+entry+"'")));
+ assert.deepEqual(readers,['tests/zarc-contract-package.test.mjs'],
+  'the retired candidate paths the island planned are quoted by an unexpected module: '+readers.join(', ')
+  +' — one exception is admitted by name: tests/zarc-contract-package.test.mjs is an explicitly adjudicated '
+  +'PRESERVE_AUTHORIZED_PATH row that pins the 0.1.0 candidate manifest as upstream identity, not as a path it consumes');
+ // The single live OAIF leg that survived (tools/demo-c-live.mjs) must resolve the vendored carrier,
+ // never a sibling checkout, because a moving dependency read at runtime is what this register exists
+ // to make visible. Comments may name what is barred (the file explains why); executable lines may not.
+ const demo=read('tools/demo-c-live.mjs').split('\n').filter(line=>!/^\s*(?:\/\/|\*|\/\*)/.test(line)).join('\n');
+ assert.ok(!/consumeSiblingOaif|oaif-consumer-source|OAIF_STUDIO_ROOT/.test(demo),
+  'tools/demo-c-live.mjs is back to resolving a sibling OAIF checkout at runtime');
+ assert.ok(/from\s*['"]\.\.\/studio\/oaif5-authority\.mjs['"]/.test(demo),
+  'tools/demo-c-live.mjs no longer consumes the vendored 5.0.0 carrier it was retargeted onto');
 });
 
 test('roots are only counted where a literal names a path, not where prose uses the word',()=>{
@@ -147,29 +203,48 @@ test('each revision prefix is sourced from a tracked authority record',()=>{
  assert.ok(prefixes.includes('9040bd3f'),'the live authorized review pin is missing from the derived revision set');
 });
 
-test('the register and the per-site retired-path ledger agree about which surfaces are blocked',()=>{
- /* tests/zarc-oaif-200-reference.test.mjs counts planned retired PATHS per site. That is a
-    different quantity from the register's named ROOTS: a comment mentioning `idl/` names a root
-    without planning a path. The relationship between them is what must hold. */
- const authority=json('docs/oaif-2.0.0-candidate-reference.json');
- const absent=new Set(authority.retired_candidate_layout.absent_top_level_paths);
- const sites={'services/oaif-deep-consumer.mjs':0,'tools/oaif-model-map.mjs':0,'studio/oaif-consumer.mjs':9,'tools/xrepo-sdk-bindings.mjs':7};
- for(const [path,expected] of Object.entries(sites)){
-  const source=read(path);
-  const planned=new Set();
-  for(const match of source.matchAll(/'((?:test-vectors|candidates|specifications|conformance|registry|idl|metamodel|api)\/[^']+)'/g))planned.add(match[1]);
-  const retired=[...planned].filter(entry=>absent.has(entry.split('/')[0]));
-  assert.equal(retired.length,expected,path+' plans '+retired.length+' retired paths, expected '+expected);
-  const trackedInRegister=register().rows.some(row=>row.path===path);
-  if(retired.length){
-   assert.equal(rowFor(path).disposition.disposition,'BLOCKED_PENDING_APPROVAL',
-    path+' plans retired paths but the register does not call it blocked');
-   assert.match(source,/BLOCKED_PENDING_APPROVAL/,path+' must state the blocked disposition in its own bytes');
-  }else if(trackedInRegister){
-   assert.notEqual(rowFor(path).disposition.disposition,'BLOCKED_PENDING_APPROVAL',
-    path+' plans no retired path yet the register calls it blocked');
-  }
+test('a blocked class is earned by the module\'s own bytes, and a live-at-5.0.0 root is not blocked',async()=>{
+ /* tests/zarc-oaif-200-reference.test.mjs used to count planned retired PATHS per consumption site,
+    and this test related that count to the register's named ROOTS. The four sites it measured
+    (services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs, studio/oaif-consumer.mjs,
+    tools/xrepo-sdk-bindings.mjs) were retired with the island, so the per-site ledger is gone and
+    its residue assertion moved to the test above. What still has to hold, and is the failure mode
+    the original was written against, is that a class is never claimed by location alone: every
+    BLOCKED row must name a retired revision, and a module that only quotes a root the 5.0.0 release
+    itself publishes must not be swept into BLOCKED. The sweep is read live from build(), so this
+    holds before and after the capture is re-derived. */
+ const doc={rows:await derivedRows()};
+ const blocked=doc.rows.filter(row=>row.disposition.disposition==='BLOCKED_PENDING_APPROVAL');
+ assert.ok(blocked.length>0,'a vocabulary class with no row is dead, not clean');
+ for(const row of blocked){
+  assert.ok(row.revisions.includes('932cdee7')||row.revisions.includes('d5e841f8'),
+   row.path+' is BLOCKED without naming a retired revision: '+JSON.stringify(row.revisions));
+  assert.ok(row.disposition.reason.length>20,row.path+' is BLOCKED without a reason');
  }
+ const liveModules=blocked.filter(row=>row.path.endsWith('.mjs')&&!row.path.startsWith('tests/'));
+ assert.deepEqual(liveModules.map(row=>row.path).sort(),
+  ['lab/oaif-review-inspection.mjs','tools/oaif-conformance-hook.mjs'],
+  'the live blocked set changed; re-read each row instead of extending the expectation');
+ for(const row of liveModules){
+  const source=read(row.path);
+  assert.ok(source.includes('932cdee7'),row.path+' is blocked on the candidate revision it no longer states');
+  if(row.retired_roots.length)assert.ok(source.includes('conformance'),
+   row.path+' is recorded reading a retired root it never names');
+ }
+ /* `conformance/` is on the 2.0.0 candidate's absent-top-level list and is LIVE at the 5.0.0 release,
+    so quoting it is not by itself a stale reference: the five release surfaces that name it are
+    PRESERVE_AUTHORIZED_PATH, and the one row that is BLOCKED is blocked because it resolves the path
+    against a sibling checkout at runtime, not because a string appears. Promoting a release surface
+    on a string match is the prose-noise failure the `docs` root was declared out of scope for. */
+ const conformance=doc.rows.filter(entry=>entry.retired_roots.includes('conformance'));
+ assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='PRESERVE_AUTHORIZED_PATH')
+  .map(entry=>entry.path).sort(),
+  ['docs/oaif-5.0.0-release-pin.json','studio/oaif5-authority.mjs','tests/oaif5-conformance.test.mjs',
+   'tools/oaif5-authority.mjs','tools/oaif5-pin.mjs'],
+  'the 5.0.0 surfaces quoting the conformance root changed class; re-read the register rather than the expectation');
+ assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='BLOCKED_PENDING_APPROVAL')
+  .map(entry=>entry.path),['tools/oaif-conformance-hook.mjs'],
+  'a second conformance-quoting surface became blocked; a string match is not a reason, a runtime resolution is');
 });
 
 test('the register references the cross-repo authority instead of duplicating it',()=>{
@@ -212,87 +287,96 @@ await test('a live path that names an OAIF revision is never absorbed by a catch
 test('the explicitly adjudicated rows are the known set and their citations still hold',()=>{
  /* Two failures matter here: a path that drifts out of ADJUDICED silently reverts to a glob, and
     a reason that cites bytes which no longer exist becomes a claim without evidence. Both are
-    pinned, so an adjudication cannot rot into the guess it replaced. */
+    pinned, so an adjudication cannot rot into the guess it replaced.
+    The list below is the register's explicit-adjudication set measured after the 2.0.0 consumption
+    island was retired, less the canonical-order row recorded at the end of this note: five rows, down
+    from ten. Four dropped out because the adjudication described
+    their own bytes and those bytes are gone (tools/oaif-200-rule.mjs, tools/oaif-model-map.mjs,
+    tests/oaif-model-map.test.mjs, tests/zarc-oaif-200-format-tokens.test.mjs); that is the intended
+    outcome of the retirement, not a lost control, because
+    "the retired consumption island leaves no named surface and no planned path" is what keeps them
+    from creeping back. core/oaif-revision.mjs had already dropped out at the single-contract commit,
+    because the cutover moved the home to the released 5.0.0 revision, so no retired candidate
+    identity is stated there to adjudicate; its replacement coverage is the measured absence plus the
+    single-home equality asserted directly below and in tests/oaif-single-authority.test.mjs.
+ core/canonical-order.mjs dropped out at 229687e7, which put the member-order law on the vendored 5.0.0
+    bytes and took the frozen candidate's commit and tree out of its header authority block. A module
+    that names no retired revision is not a stale-reference row, so its absence is pinned below as a
+    measured fact instead of carried forward as a citation against bytes that no longer exist. */
  const adjudicated=register().rows
   .filter(row=>row.disposition.basis==='explicit adjudication')
   .map(row=>row.path).sort();
  assert.deepEqual(adjudicated,[
-  'core/canonical-order.mjs',
-  'core/oaif-revision.mjs',
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
-  'tests/oaif-model-map.test.mjs',
   'tests/zarc-contract-package.test.mjs',
-  'tests/zarc-oaif-200-format-tokens.test.mjs',
-  'tools/oaif-200-rule.mjs',
   'tools/oaif-conformance-hook.mjs',
-  'tools/oaif-model-map.mjs',
  ]);
  const citations={
-  'core/canonical-order.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
-   '69285762bd0720a38ba51d8f2b89a501153d3cf2','`docs/oaif-2.0.0-candidate-pin.json`'],
   'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
-  'tools/oaif-model-map.mjs':["export const PINNED_CANDIDATE_COMMIT=PINNED_OAIF_REVISION;",
-   "import {PINNED_OAIF_REVISION} from '../core/oaif-revision.mjs';"],
-  'tools/oaif-200-rule.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
-  'tests/oaif-model-map.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30'],
-  'tests/zarc-oaif-200-format-tokens.test.mjs':['932cdee7d47ff94adbf844ca27daca90bb932a30',
-   '69285762bd0720a38ba51d8f2b89a501153d3cf2'],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
-  /* The canonical-order row rests on two measured facts: the revisions it names sit in its header
-     authority block, and the module is live rather than historical. Pinned as citations so the reason
-     cannot rot into a claim without evidence. */
-  'core/canonical-order.mjs':['zarc-labs/OAIF commit 932cdee7d47ff94adbf844ca27daca90bb932a30 (tree',
-   '69285762bd0720a38ba51d8f2b89a501153d3cf2), as recorded by',
-   '`docs/oaif-2.0.0-candidate-pin.json`','specification/core.md:26'],
-  /* The oaif-revision row is the newest adjudication and the one most exposed to drift: it exists
-     because the module is the single textual home, so its reason claims exactly two exports, no
-     retired root, 9 non-test importers, and that the e03 suite both reads it and exempts it by name.
-     Each claim is pinned here, so the row cannot survive as an assertion the tree no longer supports. */
-  'core/oaif-revision.mjs':["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
-   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
+  /* The single home has no row and therefore no citation to defend: after the cutover it states
+     the released revision only. The measured claims that justified its former row — one statement
+     of the revision, identifiers and no verdict, nine importers — are re-derived below rather than
+     carried forward as a citation against bytes that no longer exist. */
  };
+ /* Measured absence, not a remembered one: if the member-order law starts naming a retired revision
+    again it must come back as an adjudicated row, and the two identifiers below are what would put it
+    back. The former citation list carried this path twice, so only its second entry was ever read; the
+    pair is retired with the row rather than left as a key nothing consults. */
  const orderRow=register().rows.find(row=>row.path==='core/canonical-order.mjs');
- assert.ok(orderRow,'core/canonical-order.mjs must be a row: it names the frozen candidate in its header');
- assert.deepEqual(orderRow.retired_roots,[],
-  'the canonical-order row claims it reads no retired root; if that changes the adjudication must be re-read');
+ assert.equal(orderRow,undefined,
+  'core/canonical-order.mjs is a stale-reference row again: it states a retired revision and must be re-adjudicated');
+ const orderSource=read('core/canonical-order.mjs');
+ assert.ok(!orderSource.includes('932cdee7d47ff94adbf844ca27daca90bb932a30')
+  &&!orderSource.includes('69285762bd0720a38ba51d8f2b89a501153d3cf2'),
+  'the frozen 2.0.0 candidate has moved back into the member-order law; docs/oaif-5.0.0-release-pin.json owns that identity');
  const orderImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
   &&!file.startsWith('tests/')&&!file.startsWith('tools/oaif200-')
   &&/from\s*['"][^'"]*canonical-order\.mjs['"]/.test(read(file)));
- assert.equal(orderImporters.length,11,
-  'the row states 11 non-test modules import core/canonical-order.mjs by a from-edge, measured '
+ assert.equal(orderImporters.length,12,
+  '12 non-test modules import core/canonical-order.mjs by a from-edge, measured '
    +orderImporters.length);
- /* Same shape for the single home: the row's whole justification is that exactly one module states
-    the revision and the rest import it, so both halves of that sentence are measured here rather than
-    asserted in prose. The importer regex is line-anchored on `import` because the scan tool's own
-    adjudication reasons quote import statements as text. */
+ /* Same shape for the single home, which is no longer a register row. The absence is asserted as
+    a measured fact — if the home starts naming a retired candidate again it must come back as an
+    adjudicated row, not as an unadjudicated literal — and both halves of the row's original
+    justification stay pinned here: exactly one module states the revision, the rest import it. */
  const revisionRow=register().rows.find(row=>row.path==='core/oaif-revision.mjs');
- assert.ok(revisionRow,'core/oaif-revision.mjs must be a row: it is the path that states the revision');
- assert.deepEqual(revisionRow.retired_roots,[],
-  'the single-home row claims it reads no retired root; if that changes the adjudication must be re-read');
- assert.deepEqual([...revisionRow.revisions],['932cdee7'],
-  'the single-home row states the revision once; a second literal means the home split');
+ assert.equal(revisionRow,undefined,
+  'core/oaif-revision.mjs is a stale-reference row again: the single home states a retired revision and must be re-adjudicated');
  const revisionSource=read('core/oaif-revision.mjs');
- assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()),
+ assert.ok(!revisionSource.includes('932cdee7d47ff94adbf844ca27daca90bb932a30'),
+  'the frozen 2.0.0 candidate has moved back into the single home; the era surfaces own that identity, not the home');
+ assert.equal((revisionSource.match(/export const PINNED_OAIF_REVISION = '[0-9a-f]{40}';/g)||[]).length,1,
+  'the single home states the revision once; a second statement means the home split');
+ assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()).slice(0,2),
   ["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
-   "export const PINNED_OAIF_REVISION = '932cdee7d47ff94adbf844ca27daca90bb932a30';"],
-  'the row says the module exports the two identifiers and nothing that decides anything');
+   "export const PINNED_OAIF_REVISION = '"+json('docs/oaif-5.0.0-release-pin.json').commit+"';"],
+  'the home states the repository and the live revision first; the identifiers after them are edition identity, never a verdict');
+ assert.ok(!/approval|authorized|NOT_RUN|PENDING/.test(revisionSource.replace(/^\/\/.*$/gm,'')),
+  'the single home must state identifiers only; a status word in code position belongs to the pin records');
  const revisionImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
   &&!file.startsWith('tests/')
   &&/^import[^\n]*from\s*['"]\.\.?\/[^'"]*oaif-revision\.mjs['"]/m.test(read(file)));
- assert.equal(revisionImporters.length,9,
-  'the row states 9 non-test modules import core/oaif-revision.mjs by a from-edge, measured '
+ assert.equal(revisionImporters.length,1,
+  'the single home is imported by 1 non-test module after the island was retired, measured '
    +revisionImporters.length);
- /* The census excludes tests/ and sdk/, so the e03 suite is not part of that nine; it is checked
-    separately because it is the suite that enforces the single-home rule, in both directions. The
-    nine themselves are the regex's positive control: a pattern that could not match would report 0. */
- const e03=read('tests/e03-oaif-consumer.test.mjs');
- assert.ok(/await import\(['"]\.\.\/core\/oaif-revision\.mjs['"]\)/.test(e03),
-  'the row cites tests/e03-oaif-consumer.test.mjs:573 as the test that reads both constants from the home');
- assert.ok(/rel === 'core\/oaif-revision\.mjs'/.test(e03),
-  'the row states that the e03 single-home scan names this path in its own exemption; without it the '
+ /* The census excludes tests/ and sdk/. It was nine while the 2.0.0 consumption surfaces imported
+    the home as their own candidate identity — core/oaif2-pin.mjs, studio/oaif-consumer.mjs,
+    services/oaif-deep-consumer.mjs and the rest — and it is one now that they are gone:
+    tools/oaif-conformance-hook.mjs, still blocked on the revision it states. The count moved because
+    the aliasing did, not because a reader was lost: the module itself is the regex's positive
+    control, and a pattern that could not match would report 0. The suite that enforces the single-home
+    rule in both directions is tests/oaif-single-authority.test.mjs, carried out of the retired e03
+    pair with this census named in its own bytes. */
+ const home=read('tests/oaif-single-authority.test.mjs');
+ assert.ok(/await import\(['"]\.\.\/core\/oaif-revision\.mjs['"]\)/.test(home),
+  'tests/oaif-single-authority.test.mjs must read both constants from the home; that is the carried '
+   +'half of the single-home control retired out of tests/e03-oaif-consumer.test.mjs');
+ assert.ok(/rel === 'core\/oaif-revision\.mjs'/.test(home),
+  'the single-home scan must still name this path in its own exemption; without it the '
    +'module would fail the no-restated-literal rule it is cited as satisfying');
  for(const [path,needles] of Object.entries(citations)){
   const source=read(path);

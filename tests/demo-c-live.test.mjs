@@ -9,6 +9,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -96,13 +97,19 @@ test('bridge and ZARC-peer sections carry honest host status, never fake interop
  assert.equal(mdf.studio_projection_preflight.mf4_not_written,true);
  assert.ok(['PASS','PARTIAL','NOT-RUN'].includes(mdf.status));
  const consumption=report.oaif_comm_surface.consumption;
- assert.ok(['CONSUMED','SKIPPED-EXPLICIT'].includes(consumption.status));
- if(consumption.status==='SKIPPED-EXPLICIT'){
-  assert.ok(consumption.reason.length>0); // explicit skip, never silent zero-consumption
- }else{
-  assert.ok(consumption.totals.artifacts>0);
- }
+ // The leg is the vendored OAIF 5.0.0 carrier, never a sibling checkout read at run time: a
+ // moving dependency resolves at generation, and its digest travels with the report.
+ assert.equal(consumption.status,'CONSUMED');
+ assert.equal(consumption.source.kind,'VENDORED-CARRIER');
+ assert.equal(consumption.source.revision,JSON.parse(readFileSync(fileURLToPath(new URL('../docs/oaif-5.0.0-release-pin.json',import.meta.url)),'utf8')).commit);
+ assert.equal(consumption.source.tree,JSON.parse(readFileSync(fileURLToPath(new URL('../docs/oaif-5.0.0-release-pin.json',import.meta.url)),'utf8')).tree);
+ assert.ok(consumption.totals.artifacts>0);
+ assert.equal(consumption.normative_admission,false);
+ assert.equal(consumption.acceptance,'NOT RUN');
  assert.equal(report.oaif_comm_surface.export.schema,COMM_SURFACE_EXPORT_SCHEMA);
+ const runnerSource=readFileSync(fileURLToPath(new URL('../tools/demo-c-live.mjs',import.meta.url)),'utf8');
+ assert.ok(!/consumeSiblingOaif|oaif-consumer-source/.test(runnerSource),
+  'the Demo C OAIF leg must not resolve a sibling checkout at runtime');
 });
 
 test('a requested bridge run refuses missing prerequisites instead of falling back to a fixture',async()=>{

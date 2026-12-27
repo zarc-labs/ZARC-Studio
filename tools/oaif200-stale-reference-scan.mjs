@@ -29,6 +29,13 @@ const SCHEMA='zarc-studio.oaif200-stale-reference-register/1';
    quietly shrinking the count. */
 const NOT_SWEPT=[
  {pattern:'examples/oaif-2.0.0/',reason:'vendored upstream bytes; they are the subject of the pin, not a Studio reference to it'},
+ /* The 5.0.0 vendoring is upstream bytes under the same discipline and the same tool contract
+    (`tools/oaif5-pin.mjs` is its only writer). It also settles a false class on its own: three of
+    these paths matched `conformance/`, which is on the 2.0.0 candidate's absent-top-level list but
+    is LIVE at the release -- `examples/oaif-5.0.0/conformance/` ships `manifest.json` and `vectors/`
+    -- so scoring vendored release bytes as a stale reference to a retired layout would be the
+    register claiming Studio must migrate a path the authority itself publishes. */
+ {pattern:'examples/oaif-5.0.0/',reason:'vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it'},
  {pattern:'sdk/',reason:'generated mirror of core/, reproduced by tools/de-sdk-package.mjs'},
  {pattern:'node_modules/',reason:'third-party sources, untracked'},
  {pattern:'build/',reason:'generated output, untracked'},
@@ -62,8 +69,16 @@ function revisionSet(){
  add(reference.candidate_tree,'candidate tree object at the frozen commit','docs/oaif-2.0.0-candidate-reference.json candidate_tree');
  add(reference.upstream_integrity_record?.recorded_source_revision,'upstream integrity record source revision','docs/oaif-2.0.0-candidate-reference.json upstream_integrity_record.recorded_source_revision');
  add(reference.canonical_register?.commit,'canonical digest register commit','docs/oaif-2.0.0-candidate-reference.json canonical_register.commit');
- const xrepo=text('tools/xrepo-sdk-bindings.mjs').match(/PINNED_[A-Z_]*(?:COMMIT|REVISION)\s*=\s*'([0-9a-f]{7,40})'/);
- add(xrepo&&xrepo[1],'revision pinned by the cross-repo SDK binding surface','tools/xrepo-sdk-bindings.mjs pinned constant');
+ /* The cross-repo binding module was retired with the 2.0.0 consumption island, but the revision it
+    pinned is still a retired identity every tracked path is scored against, so it may not simply
+    leave the vocabulary: the derived set would shrink from seven prefixes to six and the sweep would
+    stop seeing d5e841f8 references. Its value is read from the dated acceptance record instead, which
+    carries the same object id (measured: evidence/xrepo-sdk-bindings-20261217.json pinned_revision
+    equals the constant the retired module stated). A dated record is a legitimate source for a
+    revision here — that is what the `identity` field is for — and the read stays fail-closed rather
+    than optional, because a silently missing prefix reads exactly like a clean sweep. */
+ const xrepo=json('evidence/xrepo-sdk-bindings-20261217.json');
+ add(xrepo.pinned_revision,'revision pinned by the cross-repo SDK binding surface (module retired; value carried by its dated acceptance record)','evidence/xrepo-sdk-bindings-20261217.json pinned_revision');
  const e03=text('docs/governance/prog-e/E03-track-report.md').match(/checkout at `([0-9a-f]{7,40})`/);
  add(e03&&e03[1],'revision the E03 §4 sibling-checkout capture was taken at','docs/governance/prog-e/E03-track-report.md §4');
  const byPrefix=new Map();
@@ -151,8 +166,30 @@ export function classify(path,hits){
     landed candidate module rather than on drift. */
  const isCandidate=/^(core\/oaif200|core\/canonical-order\.mjs|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
  const isAuthority=path==='docs/oaif-review-pin.json'||path==='docs/oaif-review-manifest.json';
+ /* The 5.0.0 counterparts of `isAuthority`, given their own limb instead of widening that one:
+    `docs/oaif-5.0.0-release-pin.json` records the vendored tree against commit f449a2425 / tree
+    0209f4d6e with a per-file byte count, SHA-256 and blob id, and `tools/oaif5-pin.mjs` is the ONLY
+    writer of that tree and carries the same `conformance/` paths with their digests. The three
+    surfaces added by the 5.0.0 consumer wave join the list on the same measured ground:
+    `tools/oaif5-authority.mjs:236` pushes `conformance/manifest.json` into the carrier,
+    `studio/oaif5-authority.mjs:383` is that carrier's own generated payload row, and
+    `tests/oaif5-conformance.test.mjs:74` reads the same path off disk to recompute the digest the
+    carrier claims. All five name `conformance/` because the release HAS that root, so their reason
+    is not the candidate-era "editing it is the cutover decision" but "editing it is a re-vendor
+    act" — a different decision with a different owner, stated separately rather than folded into a
+    shared string. Enumerated path by path rather than by an `oaif5` prefix on purpose: a prefix
+    would admit the next 5.0.0 file that turns up a stale candidate pin, which is the exact case the
+    fail-closed limb below exists to catch. */
+ const isRelease5Authority=[
+  'docs/oaif-5.0.0-release-pin.json',
+  'tools/oaif5-pin.mjs',
+  'tools/oaif5-authority.mjs',
+  'studio/oaif5-authority.mjs',
+  'tests/oaif5-conformance.test.mjs',
+ ].includes(path);
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};
+ if(isRelease5Authority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a 5.0.0 release-pin or vendored-reading surface: it names the release\'s own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
  if(isLegacySurface)return {disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision',basis:'rule'};
  if(isCandidate)return {disposition:'MIGRATED_CANDIDATE',reason:'part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing',basis:'rule'};
  if(isRecord)return {disposition:'HISTORICAL_IMMUTABLE',reason:'dated governance/evidence capture, kept verbatim for the revision it was taken at',basis:'rule'};

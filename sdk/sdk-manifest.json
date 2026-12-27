@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "6abb5c6addc3a111fa578b8d3205fcf29a0efa05",
-  "generated": "2026-12-26",
-  "generatedFrom": "commit date of revision 6abb5c6addc3a111fa578b8d3205fcf29a0efa05; reproducible, not a build timestamp",
+  "revision": "229687e79f12ffe15ce4876dea0db2ab95486878",
+  "generated": "2026-12-27",
+  "generatedFrom": "commit date of revision 229687e79f12ffe15ce4876dea0db2ab95486878; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -95,7 +95,7 @@
     {
       "path": "core/canonical-order.mjs",
       "exports": [
-        "OAIF_CANONICAL_ORDER_CLAUSE",
+        "OAIF_CANONICAL_ORDER_RULE",
         "compareCodePoints",
         "compareCodeUnits",
         "sortedMemberNames"
@@ -220,120 +220,50 @@
       ]
     },
     {
-      "path": "core/oaif-revision.mjs",
+      "path": "core/oaif-canonical.mjs",
       "exports": [
-        "OAIF_UPSTREAM_REPOSITORY",
-        "PINNED_OAIF_REVISION"
-      ]
-    },
-    {
-      "path": "core/oaif2-canonical.mjs",
-      "exports": [
-        "InvalidContract",
-        "OAIF2_LIMITS",
-        "assertSurrogateFree",
+        "OAIF_CANONICAL_PROFILE",
+        "OAIF_CANONICAL_PROFILE_VERSION",
+        "OAIF_INPUT_MODES",
+        "OAIF_LIMITS",
+        "OAIF_NORMALIZATION_RULES",
+        "OAIF_READERS",
+        "OaifRefusal",
         "canonicalBytes",
         "canonicalFileBytes",
-        "checkTree",
-        "compareCodePointStrings",
-        "digestHex",
+        "compareCodePoints",
+        "decodeSourceBytes",
+        "digestCanonicalHex",
         "encodeCanonical",
+        "encodeString",
+        "hexToBytes",
         "parseStrictJson",
-        "scanJsonNesting",
-        "sha256HexOfBytes",
+        "readOaifSource",
+        "readOaifText",
+        "sha256Hex",
         "sortedKeys",
         "strictInt"
       ]
     },
     {
-      "path": "core/oaif2-pin.mjs",
+      "path": "core/oaif-revision.mjs",
       "exports": [
-        "ARTIFACT_STATE",
-        "AUTHORITY_PIN_PATH",
-        "AUTHORITY_PIN_SCHEMA",
-        "AUTHORITY_REPOSITORY",
-        "CONSUMER_PIN_SCHEMA",
-        "CONTRACT_FORMAT",
-        "NOT_AUTHORIZED_STATUSES",
+        "OAIF_CANONICAL_PROFILE",
+        "OAIF_CANONICAL_PROFILE_VERSION",
+        "OAIF_INTERFACE_FORMAT",
+        "OAIF_RELEASE",
+        "OAIF_SCHEMA_ID_BASE",
+        "OAIF_UPSTREAM_REPOSITORY",
         "PINNED_OAIF_REVISION",
-        "UPSTREAM_REPOSITORY",
-        "deriveStatus",
-        "parseAuthorityRecord",
-        "parseConsumerPin",
-        "resolveArtifacts"
+        "PINNED_OAIF_TREE"
       ]
     },
     {
-      "path": "core/oaif2-validate.mjs",
-      "exports": [
-        "ANNOTATION_KEYWORDS",
-        "APPLICABLE_KEYWORDS",
-        "SchemaDefinitionError",
-        "collectSchemaKeywords",
-        "isSupportedSchema",
-        "validateStructural"
-      ]
-    },
-    {
-      "path": "core/oaif2-yaml-subset.mjs",
-      "exports": [
-        "parseYamlSubset",
-        "resolvePlain"
-      ]
-    },
-    {
-      "path": "core/oaif200-canonical.mjs",
-      "exports": [
-        "MAX_DEPTH",
-        "MAX_NODES",
-        "Oaif200Refusal",
-        "SAFE_INT",
-        "canonicalBytes",
-        "compareCodePoints",
-        "digestBytes",
-        "digestHex",
-        "verifyDigestHex"
-      ]
-    },
-    {
-      "path": "core/oaif200-model.mjs",
-      "exports": [
-        "AUTHORITY_BANNER",
-        "CANDIDATE_VERSION",
-        "DISPOSITIONS",
-        "MODEL_SCHEMA",
-        "SOURCE_AUTHORITY",
-        "buildDisplayModel"
-      ]
-    },
-    {
-      "path": "core/oaif200-pins.mjs",
-      "exports": [
-        "INDEX_SCHEMA",
-        "PIN_STATUS",
-        "checkIndexShape",
-        "verifyPinnedSet"
-      ]
-    },
-    {
-      "path": "core/oaif200-validate.mjs",
-      "exports": [
-        "MAX_TYPE_GRAPH_DEPTH",
-        "MEMBER_KINDS",
-        "NUMERIC",
-        "PRIMITIVES",
-        "TYPE_KINDS",
-        "codesOf",
-        "reportHasFinding",
-        "validateContract"
-      ]
-    },
-    {
-      "path": "core/oaif200-yaml.mjs",
+      "path": "core/oaif-yaml.mjs",
       "exports": [
         "MAX_BYTES",
         "MAX_DEPTH",
-        "Oaif200YamlRefusal",
+        "OaifYamlRefusal",
         "SAFE_INT",
         "parseControlledYaml"
       ]
@@ -3043,7 +2973,7 @@
     },
     {
       "path": "core/canonical-order.mjs",
-      "sha256": "cfafdf4e0731d6be75595fa69864e6e0d1ee525cb6b8764a45b44269ec4de4fe"
+      "sha256": "15a8f6b6a21a8083844cc3549f8e275bc8b0f240e7c99612553608839af84e01"
     },
     {
       "path": "core/clock.mjs",
@@ -3062,44 +2992,16 @@
       "sha256": "694e16d50cb63f30bd3582da6bf0cecae2e65cef478f4cea1062877964f3ac28"
     },
     {
+      "path": "core/oaif-canonical.mjs",
+      "sha256": "54edb8a6a3282a12ff052d673423ec0086668b5888ed394f088bcd6a27a7f8c0"
+    },
+    {
       "path": "core/oaif-revision.mjs",
-      "sha256": "8d4375caf03c17768477253c1866fd0d8dc22b0360d6814b3eac37b24d8b74dc"
+      "sha256": "f09aa6c155ae365c6e4a32f5278c2f137b5075a9b320904e2e650e4230463749"
     },
     {
-      "path": "core/oaif2-canonical.mjs",
-      "sha256": "d647cfc766608f2c99989b53a6e8cca5b44aa4ef023e4ae1d1e41486acb2d4c2"
-    },
-    {
-      "path": "core/oaif2-pin.mjs",
-      "sha256": "a4a75bffa918e4352854e0ba1814f4ef34b086e3a2ef02739975f49f89efbf0b"
-    },
-    {
-      "path": "core/oaif2-validate.mjs",
-      "sha256": "fa5379880c207789dd457687bba2adb0ddd8d8ae3be4cacd1c6104f80f7d61d3"
-    },
-    {
-      "path": "core/oaif2-yaml-subset.mjs",
-      "sha256": "52d9b5c84236573b4834cc27e325b99bc52180a5cf0733453dede8ad0e6126df"
-    },
-    {
-      "path": "core/oaif200-canonical.mjs",
-      "sha256": "e98c0795130ea503ed524bb0b9bb8ac6253c48baeb395d86444b69ecbf2a5745"
-    },
-    {
-      "path": "core/oaif200-model.mjs",
-      "sha256": "faadd28386345ebe5da661850bae80320ef18772189d57a241c37849c283b1b9"
-    },
-    {
-      "path": "core/oaif200-pins.mjs",
-      "sha256": "8ef69f2b8a568bd950e609fcc2109f9359367988a5037b8b7de31a51a28ba2d7"
-    },
-    {
-      "path": "core/oaif200-validate.mjs",
-      "sha256": "593f73ce3ae19e4ae42e926e9688c5fc0177c4f863ebcde2fba40f8980418bca"
-    },
-    {
-      "path": "core/oaif200-yaml.mjs",
-      "sha256": "70b7721297bad50e4ceca20e1b54e882896ac63132ad3fa792ad1746d431c9ff"
+      "path": "core/oaif-yaml.mjs",
+      "sha256": "a81fe35b38828aa58e771f4ba8be46bb4dc2f6029d38c0264172243defb71845"
     },
     {
       "path": "core/portable-project-paths.mjs",
@@ -3539,7 +3441,7 @@
     },
     {
       "path": "lab/safety-project.mjs",
-      "sha256": "da4e4cc58d81a58b46914524eb895bbefe2b50996309ff0d30a77a9566985a81"
+      "sha256": "ba497b3f7ac0bccd58238da743d4a61b5317c9c2cb83d3b33b4b9f0df72f1085"
     },
     {
       "path": "lab/safety-reference-cases.mjs",

@@ -28,9 +28,9 @@
         "core/canonical-order.mjs"
       ],
       "tests": [
-        "tests/oaif200-canonical-order.test.mjs"
+        "tests/oaif-canonical-order.test.mjs"
       ],
-      "rationale": "One reviewed member-ordering comparator for OAIF 2.0.0 specification/core.md:26 code-point order, reused by the twelve production and test canonicalisers that feed SHA-256; it fixes ordering only, carries no serializer and no digest, and holds no OAIF authority bytes."
+      "rationale": "One reviewed member-ordering comparator for the pinned oaif-canonical-json/1 rule object-keys-sorted-by-code-point, reused by the twelve production modules and two suites that feed SHA-256, including core/oaif-canonical.mjs, which imports it rather than keeping a second implementation; it fixes ordering only, carries no serializer and no digest, and holds no OAIF authority bytes."
     },
     {
       "id": "source-model",
@@ -804,18 +804,6 @@
       "rationale": "Reuse the frozen presentation presets that choose pages, tabs and panel sizes per named audience; they never alter project data, authorization or evidence."
     },
     {
-      "id": "studio-oaif-consumption",
-      "decision": "adapter",
-      "layer": "studio",
-      "paths": [
-        "studio/oaif-consumer.mjs"
-      ],
-      "tests": [
-        "tests/e03-oaif-consumer.test.mjs"
-      ],
-      "rationale": "Adapt the read-only OAIF DRAFT contract surface to Studio consumption across the six plan 7.3 areas; every artifact stays DRAFT or an experimental review candidate, contract approval is PENDING, and no admission, acceptance, equivalence or physical qualification claim follows."
-    },
-    {
       "id": "native-workspace-client",
       "decision": "adapter",
       "layer": "ui",
@@ -839,6 +827,23 @@
         "tests/zarc-contract-package.test.mjs"
       ],
       "rationale": "Adapt the vendored, integrity-pinned ZARC interface package instead of hand-copying field lists: every vendored file is re-hashed against contracts/integrity.json, the file set must equal the published coverage manifest, and records are validated with the ported platform keyword subset so both repositories apply one dialect. Cross-repository exchange is admitted only for the delivery record type; the remaining record types stay ad-hoc and are enumerated as defects in the coverage manifest rather than claimed as covered."
+    },
+    {
+      "id": "studio-oaif5-zonal-lab",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/oaif5-authority.mjs",
+        "studio/oaif5-conformance.mjs",
+        "studio/oaif5-zonal.mjs",
+        "studio/oaif5-zonal-lab.mjs"
+      ],
+      "tests": [
+        "tests/oaif5-conformance.test.mjs",
+        "tests/oaif5-zonal.test.mjs",
+        "tests/oaif5-zonal-lab.test.mjs"
+      ],
+      "rationale": "Adapter over the vendored OAIF 5.0.0 release bytes, so that Studio shows the release instead of restating it. studio/oaif5-authority.mjs is the single carrier and is generated: tools/oaif5-authority.mjs is its only writer, it emits no code that reads the filesystem, and it pins each of its 55 payloads by byte count, SHA-256 and git blob id against examples/oaif-5.0.0 at the revision core/oaif-revision.mjs names, so the carrier imports nothing and the studio layer keeps its no-Node-builtins rule. studio/oaif5-conformance.mjs scores the 35 vectors carried in that payload through core/oaif-canonical.mjs and reads every expectation, refusal needle and stage from the corpus itself; nothing in it is a canned result. studio/oaif5-zonal.mjs applies the placement clauses the release carries (OAIF2-083..OAIF2-089) to a deployment document and derives its zone, substrate, timing and profile vocabularies from the carrier, refusing where the release is silent, and it reads the architecture-class count as a claim from the release rather than a number Studio asserts. studio/oaif5-zonal-lab.mjs is the visual-lab surface for that law: mounted by studio/app.mjs into the panel the shell declares in index.html and served by desktop/main.mjs, so the surface is reachable rather than dead code. It is honest about what the release does not enumerate: the SDV architecture-class count is reported ABSENT_FROM_RELEASE_BYTES because no vendored file enumerates it, the profile evolution vocabulary is labelled Studio-origin because no vendored file names those members, and every result carries the release's own standing statuses consumers_cutover NOT_AUTHORIZED and qualification NOT_RUN, with coverage supported:false and exercised:false because OAIF2-088 forbids reporting a described architecture as supported or exercised. No admission, certification, or conformance pass is claimed by this entry."
     },
     {
       "id": "oaif-review-projection",
@@ -1225,13 +1230,13 @@
       "decision": "adapter",
       "layer": "services",
       "paths": [
-        "services/oaif-deep-consumer.mjs",
         "services/oaif-compatibility.mjs"
       ],
       "tests": [
-        "tests/oaif-deep-consumer.test.mjs"
+        "tests/oaif-compatibility.test.mjs",
+        "tests/oaif5-conformance.test.mjs"
       ],
-      "rationale": "Read-only REVIEW_ONLY consumption of OAIF draft artifacts (contract approval PENDING) and Studio-side revision comparison; no normative admission, no conformance claim beyond the OAIF repository own review scripts."
+      "rationale": "The surviving OAIF consumption service: read-only revision comparison over the vendored 5.0.0 bytes, with contract approval staying PENDING. This entry used to cover services/oaif-deep-consumer.mjs and tests/oaif-deep-consumer.test.mjs as well; both were retired on 2026-12-27 with the OAIF 2.0.0-era consumption island, so the id now names one module and the assertions the retired suite carried on the surviving service were carried into tests/oaif-compatibility.test.mjs rather than dropped. No normative admission, no consumer cutover, no conformance or qualification claim beyond the OAIF repository's own review scripts."
     },
     {
       "id": "demo-c-campaign-service",
@@ -2007,36 +2012,19 @@
       "rationale": "Reuse the bounded, role-gated virtual ECU update provider surface per owner decisions 2026-12-17 decisions 1 and 12; declared-synthetic providers only, physical-target updates refuse with stated reasons (DIA-019)."
     },
     {
-      "id": "core-oaif200-candidate-consumption",
+      "id": "core-oaif5-single-contract-canonical",
       "decision": "adapter",
       "layer": "core",
       "paths": [
-        "core/oaif200-canonical.mjs",
-        "core/oaif200-model.mjs",
-        "core/oaif200-pins.mjs",
-        "core/oaif200-validate.mjs",
-        "core/oaif200-yaml.mjs"
+        "core/oaif-yaml.mjs",
+        "core/oaif-canonical.mjs"
       ],
       "tests": [
-        "tests/oaif200-candidate-engine.test.mjs",
-        "tests/oaif-deep-consumer.test.mjs"
+        "tests/oaif5-conformance.test.mjs",
+        "tests/oaif-conformance-hook.test.mjs",
+        "tests/oaif-canonical-order.test.mjs"
       ],
-      "rationale": "Adapter over the frozen OAIF 2.0.0 review candidate only: strict controlled YAML, bounded canonical JSON with a Unicode code-point key order, candidate-pin row resolution and declared-surface validation, so Studio consumes the same digest basis as ZARC instead of defining a second contract model. Everything admitted stays CANDIDATE_NOT_AUTHORIZED with approval PENDING: no normative admission, no consumer cutover, no conformance or qualification claim. core/oaif200-model.mjs is data-only and is NOT yet consumed by a view; it is recorded here as unwired staging, not as delivered UI."
-    },
-    {
-      "id": "oaif2-independent-canonical-core",
-      "decision": "retain-only",
-      "layer": "core",
-      "paths": [
-        "core/oaif2-canonical.mjs",
-        "core/oaif2-pin.mjs",
-        "core/oaif2-validate.mjs",
-        "core/oaif2-yaml-subset.mjs"
-      ],
-      "tests": [
-        "tests/oaif2-canonical.test.mjs"
-      ],
-      "rationale": "Retained as a second, independent Node implementation of the candidate canonicalisation rules, not as Studio's consumer path. PR #820 relocated this tree from oaif2/*.mjs into the covered core layer as core/oaif2-*.mjs; the paths here are the live ones, measured by import search on this tree. No production module imports it: the only reader is its own suite, so it is review evidence of cross-implementation agreement and nothing more, and it stays inside core's environment-neutrality rule (no Node built-ins, no imports outside itself). Studio's live candidate consumption is core/oaif200-*.mjs (see core-oaif200-candidate-consumption), which is the pinned path. The vendored digest table this suite reads is tests/fixtures/oaif200/golden-vectors.json, which is NOT the byte-identical ZARC authority copy at tests/fixtures/oaif-200/vectors.json; the authority fixture is unchanged and remains the load-bearing one. Nothing here is authorized: CANDIDATE_NOT_AUTHORIZED, no normative admission, no consumer cutover, no conformance or qualification claim."
+      "rationale": "Adapter over the canonicalisation rules of the pinned OAIF 5.0.0 release, written to the release's own vocabulary and nothing else. core/oaif-canonical.mjs implements the released profile oaif-canonical-json/1 at profile_version 4.0.0: a recursive-descent strict-JSON reader that refuses trailing content, duplicate members, non-finite numbers, unescaped control characters and surrogates, a byte-bounded UTF-8 validator, an encoder whose key order is the release's code-point order, the OAIF_LIMITS ceilings read from the release, and a SHA-256 entry point that takes the digest provider from the caller and fails closed with no digest synthesised when it is absent; its member ordering is imported from core/canonical-order.mjs rather than restated, so the engine and the twelve production canonicalisers that use that comparator cannot drift. core/oaif-yaml.mjs is the controlled-YAML reader formerly named core/oaif200-yaml.mjs; it was renamed and its refusal class made era-neutral because a single contract cannot have two YAML readers, and it is imported by core/oaif-canonical.mjs, so it is inventoried here once with its live layer rather than under the revision it was written for. The 2.0.0 consumer service that also imported it was retired on 2026-12-27 with the era island. Both modules stay inside the core environment-neutrality rule: no Node built-ins, no imports outside core, so the same code runs in the browser, in the desktop main process and under Node. Classification is a code-reuse reading only: it admits no normative status for any revision, authorizes no consumer cutover, and claims no conformance, certification or qualification result; the conformance verdict lives in studio/oaif5-conformance.mjs and is reported there with its standing NOT_RUN statuses."
     },
     {
       "id": "virtual-simulation-composition",
@@ -2082,9 +2070,10 @@
         "core/oaif-revision.mjs"
       ],
       "tests": [
-        "tests/e03-oaif-consumer.test.mjs"
+        "tests/oaif-single-authority.test.mjs",
+        "tests/oaif5-conformance.test.mjs"
       ],
-      "rationale": "Reuse of one stated identifier, not an admission. The module exports OAIF_UPSTREAM_REPOSITORY and PINNED_OAIF_REVISION and nothing else that decides anything: measured at this revision it carries no status field, no gate result and no verdict, and a cutover that used to be a hand-edited string in ten modules is now a one-line change here. Its importers are core/oaif2-pin.mjs (the consumer-pin resolver that derives status from ZARC's governance pin record), studio/oaif-consumer.mjs and services/oaif-deep-consumer.mjs; tests/e03-oaif-consumer.test.mjs pins the equality in both directions and names the module explicitly in its own scan, so the constant cannot silently stop being the single home. Authority stays outside the repository: docs/governance/oaif-2-0-0-candidate-pin.json in zarc-labs/ZARC is the pin record and docs/oaif-2-0-0-consumer-pin.json is Studio's derived consumer pin. Reuse here is a code-reuse classification only: it authorizes nothing, admits no normative status for the pinned revision, and records no reviewer, approver or acceptance."
+      "rationale": "Reuse of one stated identity, not an admission. The module exports OAIF_UPSTREAM_REPOSITORY, PINNED_OAIF_REVISION, PINNED_OAIF_TREE, OAIF_RELEASE, OAIF_INTERFACE_FORMAT, OAIF_CANONICAL_PROFILE, OAIF_CANONICAL_PROFILE_VERSION and OAIF_SCHEMA_ID_BASE, and nothing else that decides anything: measured at this revision it carries no status field, no gate result and no verdict, and a cutover that used to be a hand-edited string in ten modules is now a one-line change here. Its live importers are core/oaif-yaml.mjs, tools/oaif-conformance-hook.mjs, tools/oaif5-authority.mjs, tools/oaif5-pin.mjs and tools/oaif200-stale-reference-scan.mjs; the era consumers this entry used to name (core/oaif2-pin.mjs, studio/oaif-consumer.mjs, services/oaif-deep-consumer.mjs) were retired on 2026-12-27 with the 2.0.0 island, and tests/oaif-single-authority.test.mjs now carries the both-directions equality pin that suite held, so the constant cannot silently stop being the single home. Authority is recorded in docs/oaif-5.0.0-release-pin.json and the vendored examples/oaif-5.0.0/index.json it describes, which that suite cross-checks against this module. Reuse here is a code-reuse classification only: it authorizes nothing, admits no normative status for the pinned revision, and records no reviewer, approver or acceptance."
     },
     {
       "id": "authored-shell-glyphs",
