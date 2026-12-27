@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+// The zonal lab is only wired if mounting it produces the released content. This suite drives
+// studio/oaif5-zonal-lab.mjs the way the page does — through its exported mount — and then checks
+// that what appears on screen is derived from the vendored release bytes, not typed into the panel.
+// The document below is a rendering target with no behaviour of its own: it records the text nodes the
+// module asks for. Every verdict and every vocabulary word asserted here is re-read from the carrier or
+// from the vendored schema in the same run, so a stub cannot make this pass on its own.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join, resolve, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {OAIF_AUTHORITY} from '../studio/oaif5-authority.mjs';
+import {
+  declaredZones, buildReferenceDeployment, evaluateDeployment, renderOaif5ZonalLab,
+} from '../studio/oaif5-zonal-lab.mjs';
+import {scoreCorpus} from '../studio/oaif5-conformance.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
+
+/* A text-recording DOM: createElement, append, table scaffolding and a click queue. It stores
+   textContent exactly as the module sets it and concatenates on append, which is all the probe needs. */
+function makeDocument() {
+  const nodes = [];
+  const mk = (tag) => {
+    const node = {
+      tag, children: [], text: '', attrs: {}, listeners: [], rows: [],
+      get textContent() {
+        return this.text + this.children.map((child) => child.textContent).join('');
+      },
+      set textContent(value) {
+        this.text = String(value);
+        this.children = [];
+      },
+      append(...rest) {
+        for (const child of rest) {
+          if (child && child.tag) this.children.push(child);
+          else this.text += String(child);
+        }
+        return this;
+      },
+      appendChild(child) {
+        return this.append(child);
+      },
+      setAttribute(name, value) {
+        this.attrs[name] = String(value);
+      },
+      getAttribute(name) {
+        return this.attrs[name];
+      },
+      addEventListener(type, handler) {
+        this.listeners.push({type, handler});
+      },
+      /* Real DOM createCaption/createTHead/createTBody attach to the table, so the text they carry
+         is part of the table's textContent. The stub keeps that property or the probe would miss
+         content the browser really renders. */
+      createCaption() {
+        const caption = mk('caption');
+        this.append(caption);
+        return caption;
+      },
+      createTHead() {
+        const head = mk('thead');
+        this.append(head);
+        return head;
+      },
+      createTBody() {
+        const body = mk('tbody');
+        this.append(body);
+        return body;
+      },
+      insertRow() {
+        const row = mk('tr');
+        this.rows.push(row);
+        this.append(row);
+        return row;
+      },
+    };
+    nodes.push(node);
+    return node;
+  };
+  return {createElement: mk, nodes};
+}
+
+test('the lab exposes the released zone vocabulary rather than a Studio list', () => {
+  const schema = vendored('schemas/interface.schema.json');
+  const scopes = schema.$defs.facets.properties.distribution.properties.scope.enum;
+  assert.deepEqual(declaredZones(), scopes, 'the panel shows zones the release does not declare');
+  assert.ok(scopes.length >= 2, 'the released scope set is empty');
+});
+
+test('the described deployment is admitted by the real placement law and spans every zone', () => {
+  const deployment = buildReferenceDeployment();
+  assert.equal(deployment.components.length, declaredZones().length + 1);
+  const outcome = evaluateDeployment(JSON.stringify(deployment));
+  assert.equal(outcome.error, undefined, 'the reference deployment did not evaluate: ' + outcome.error);
+  const report = outcome.report;
+  assert.deepEqual(report.refusals, [], 'the released vocabulary refused its own described map: '
+    + JSON.stringify(report.refusals));
+  assert.equal(report.result, 'ADMITTED');
+  assert.deepEqual(report.zones, [...declaredZones()].sort());
+  assert.equal(report.coverage.supported, false);
+  assert.equal(report.coverage.exercised, false);
+  assert.equal(report.consumer_cutover, 'NOT_AUTHORIZED');
+  assert.equal(report.qualification, 'NOT_RUN');
+  assert.equal(report.sdv_classes.carried_in_release_bytes, 0);
+  assert.equal(report.change_vocabulary_origin.named_in_release_bytes, false);
+  /* A component naming an undeclared profile must be refused, so the panel is not a rubber stamp. */
+  const invented = evaluateDeployment(JSON.stringify({
+    components: [{...deployment.components[0], name: 'invented', profiles: ['not_a_released_profile']}],
+  }));
+  assert.equal(invented.report.result, 'REFUSED');
+  assert.ok(invented.report.refusals.some((row) => row.clause === 'OAIF2-084'));
+});
+
+test('evaluateDeployment reports a refusal instead of throwing on unusable input', () => {
+  assert.match(evaluateDeployment(undefined).error, /no deployment text/);
+  assert.match(evaluateDeployment('{not json').error, /not valid JSON/);
+  assert.match(evaluateDeployment('{"components":[]}').error ?? '', /^$/);
+  const empty = evaluateDeployment('{"components":[]}');
+  assert.equal(empty.report.result, 'REFUSED');
+  assert.match(evaluateDeployment(JSON.stringify({components: [{name: 'x'.repeat(70_000)}]})).error, /exceeds/);
+});
+
+test('mounting the lab renders the carried authority, the law, the zones and the corpus', () => {
+  const doc = makeDocument();
+  const root = doc.createElement('div');
+  renderOaif5ZonalLab(doc, root);
+  const rendered = root.textContent;
+  for (const value of [
+    OAIF_AUTHORITY.release, OAIF_AUTHORITY.interface_format, OAIF_AUTHORITY.canonical_profile,
+    OAIF_AUTHORITY.canonical_profile_version, OAIF_AUTHORITY.commit, OAIF_AUTHORITY.tree,
+  ]) assert.ok(rendered.includes(value), 'the panel never shows the carried value ' + value);
+  for (const clause of Object.keys(OAIF_AUTHORITY.placement_clauses)) {
+    assert.ok(rendered.includes(clause), clause + ' is carried but never rendered');
+    assert.ok(rendered.includes(OAIF_AUTHORITY.placement_clauses[clause].slice(0, 40)),
+      clause + ' is rendered without its released text');
+  }
+  for (const scope of declaredZones()) assert.ok(rendered.includes('zone-' + scope), scope + ' is not in the map');
+  for (const device of OAIF_AUTHORITY.compute_devices) {
+    assert.ok(rendered.includes(device), 'the released substrate ' + device + ' never appears');
+  }
+  for (const timing of OAIF_AUTHORITY.timing_classes) {
+    assert.ok(rendered.includes(timing), 'the released timing class ' + timing + ' never appears');
+  }
+  assert.ok(rendered.includes('NOT_AUTHORIZED') && rendered.includes('NOT_RUN'),
+    'the panel rendered its results without the standing status words');
+  assert.ok(rendered.includes(String(OAIF_AUTHORITY.sdv_class_claim.claimed_count)),
+    'the architecture-class count is not stated on screen');
+  /* The corpus leg is driven by a button; clicking it must actually run the real runner. */
+  const scorer = doc.nodes.find((node) => node.tag === 'button' && node.text.includes('Score the carried corpus'));
+  assert.ok(scorer, 'the corpus leg was not rendered');
+  const run = scorer.listeners.find((entry) => entry.type === 'click');
+  assert.ok(run, 'the corpus button carries no handler');
+  return run.handler().then(async () => {
+    const score = await scoreCorpus();
+    assert.equal(score.failed, 0, 'the corpus the panel would show has failing vectors: ' + score.failing.join(', '));
+    const after = root.textContent;
+    assert.ok(after.includes(score.profile), 'clicking did not render the scored profile');
+    assert.ok(after.includes(String(score.vectors)), 'clicking did not render the vector count');
+  });
+});

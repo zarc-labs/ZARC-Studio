@@ -2,7 +2,7 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readdirSync,readFileSync,mkdtempSync} from 'node:fs';
+import {readdirSync,readFileSync,mkdtempSync,existsSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,relative,sep} from 'node:path';
@@ -216,9 +216,33 @@ test('every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declare
   }
  }
  const variables=[...new Set([...sites.keys(),...enforced.keys(),...record.gates.map(row=>row.variable)])].sort();
- assert.ok(variables.length>=5,'expected the measured five force-open variables, found '+variables.length);
+ // Re-measured 2026-12-27: the OAIF-sibling flag retired with the 2.0.0-era suite that read it, and
+ // the record's dated corrections entry keeps its substance. The floor is a tripwire against a silent
+ // mass drop; the deepEqual below is what pins the set to the census exactly.
+ assert.ok(variables.length>=4,'expected the measured four force-open variables, found '+variables.length);
  assert.deepEqual(record.gates.map(row=>row.variable),variables,
   'the register must enumerate exactly the variables the census finds');
+ // A row may not outlive the surface it describes: every recorded omission site must still be a tracked
+ // file. This is the drift that the retired sibling flag reached — a row citing a retired suite.
+ for(const row of record.gates){
+  assert.ok(row.testFiles.length>0,row.variable+' records no test file, so its capability claim is unchecked');
+  for(const file of row.testFiles){
+   assert.ok(existsSync(join(REPO_ROOT,file)),
+    row.variable+' is recorded against '+file+', which is not on disk; retire the row and state the '
+    + 'disposition in the record\'s dated corrections instead of leaving a dangling omission site');
+  }
+ }
+ // The other direction: a correction may only retire a variable that genuinely stopped existing, so the
+ // corrections array cannot be used to park a live gate out of the census.
+ for(const entry of record.corrections??[]){
+  assert.ok(!variables.includes(entry.variable),
+   'corrections retire '+entry.variable+' but the census still finds it');
+  for(const file of [entry.supersededTestFile??[]].flat()){
+   assert.ok(!existsSync(join(REPO_ROOT,file)),
+    'corrections retire '+entry.variable+' while '+file+' is still on disk');
+  }
+  assert.ok((entry.date??'').length>=10,'a correction must be dated, retiring '+entry.variable);
+ }
  for(const variable of variables){
   const row=record.gates.find(entry=>entry.variable===variable);
   assert.ok(row,'no register row for '+variable);

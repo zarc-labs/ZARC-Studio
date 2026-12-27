@@ -162,9 +162,9 @@ export function safetyChangeImpact(before,after){
  // Canonicalises to TEXT, not to a rebuilt object: an ECMAScript object enumerates
  // integer-like own keys numerically and ahead of all others whatever insertion order
  // Object.fromEntries used, so rebuilding after sortedMemberNames silently undoes the
- // code-point order that OAIF 2.0.0 specification/core.md:26 requires. Recorded as an
+ // code-point order the pinned oaif-canonical-json/1 profile requires. Recorded as an
  // open limitation in docs/governance/oaif-200-canonical-order-2026-12-19.md and pinned
- // closed by tests/oaif200-canonical-depth.test.mjs. Escaping stays this module's own
+ // closed by tests/oaif-canonical-order.test.mjs. Escaping stays this module's own
  // JSON.stringify choice, so non-integer-keyed values compare exactly as before.
  const present=value=>value!==undefined&&typeof value!=='function'&&typeof value!=='symbol';
  const canonical=value=>{

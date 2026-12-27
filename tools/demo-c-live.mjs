@@ -12,8 +12,11 @@
 //  - ZARC Python peers (shared-memory mailbox, MDF 4.10 reader check) run as
 //    subprocesses with PYTHONPATH=src set explicitly; unavailable peers are
 //    recorded NOT RUN with the captured reason.
-//  - The OAIF comm-surface export is consumed through the admitted sibling
-//    reader; an absent checkout is an explicit skip record with its reason.
+//  - The OAIF comm-surface leg consumes the VENDORED OAIF 5.0.0 release bytes
+//    through the generated authority carrier. It resolves no sibling checkout,
+//    no ambient root and no environment path: a moving dependency must never be
+//    read at runtime, and the carrier is pinned by commit, tree and per-payload
+//    digest (studio/oaif5-authority.mjs, docs/oaif-5.0.0-release-pin.json).
 //  - The session ledger is hash-chained and re-verified end to end; the
 //    digest is committed evidence. Acceptance stays NOT RUN everywhere.
 import {writeFileSync} from 'node:fs';
@@ -25,10 +28,11 @@ import {createLoopbackTransport} from '../services/runtime-loopback-transport.mj
 import {createBridgeTransport} from '../services/runtime-bridge-transport.mjs';
 import {createMemoryLedger,verifyLedgerChain} from '../services/runtime-session-manager.mjs';
 import {runZarcPeerInterop} from '../lab/demo-runtime-interop.mjs';
-import {consumeSiblingOaif} from './oaif-consumer-source.mjs';
+import {CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION, OAIF_AUTHORITY, OAIF_CARRIER_PINS, corpus, payloadNames} from '../studio/oaif5-authority.mjs';
 
 export const DEMO_C_LIVE_SCHEMA='zarc-studio.demo-c-live/1';
 export const COMM_SURFACE_EXPORT_SCHEMA='zarc-studio.demo-c-comm-surface-export/1';
+export const OAIF_LEG_SCHEMA='zarc-studio.demo-c-oaif-leg/1';
 
 const REPO_ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sha256=text=>createHash('sha256').update(text,'utf8').digest('hex');
@@ -67,7 +71,37 @@ export function buildCommSurfaceExport(campaign){
  });
 }
 
-export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oaifEnv=process.env,bridgeEnv=process.env,interop=true,transport:transportName='loopback',runtimeOutput=null}={}){
+// The Demo C OAIF leg, read off the generated authority carrier. Every byte it
+// reports is pinned three times over — by commit and tree in
+// docs/oaif-5.0.0-release-pin.json, and per payload by OAIF_CARRIER_PINS — and
+// the carrier itself is re-derived by tools/oaif5-authority.mjs, which
+// tools/de-generated-surface-drift.mjs runs as a leg. Nothing here touches the
+// filesystem, the environment or a sibling checkout at run time. The release is
+// vendored, not admitted: consumer cutover and qualification statuses are the
+// carrier's own, never a Demo C verdict.
+export function consumeVendoredOaif(){
+ const names=payloadNames();
+ const {manifest,vectors}=corpus();
+ const counts=manifest.counts??{};
+ return Object.freeze({
+  schema:OAIF_LEG_SCHEMA,
+  status:'CONSUMED',
+  source:Object.freeze({available:true,kind:'VENDORED-CARRIER',carrier:'studio/oaif5-authority.mjs',
+   root:'examples/oaif-5.0.0',revision:OAIF_AUTHORITY.commit,tree:OAIF_AUTHORITY.tree,
+   release:OAIF_AUTHORITY.release,payloads:names.length,pinned:Object.keys(OAIF_CARRIER_PINS).length}),
+  totals:Object.freeze({artifacts:names.length,vectors:vectors.length,
+   accept:counts.accept??0,refuse:counts.refuse??0}),
+  scope:Object.freeze({corpus:manifest.corpus,profile:manifest.profile,
+   profile_version:manifest.profile_version,upstream_status:manifest.status,
+   origin_repository:OAIF_AUTHORITY.origin_repository}),
+  normative_admission:false,
+  consumer_cutover:CARRIER_CONSUMER_CUTOVER,
+  qualification:CARRIER_QUALIFICATION,
+  acceptance:'NOT RUN',
+ });
+}
+
+export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,bridgeEnv=process.env,interop=true,transport:transportName='loopback',runtimeOutput=null}={}){
  if(!['loopback','bridge'].includes(transportName))throw new TypeError('unknown Demo C transport: '+String(transportName));
  const probe=probeBridgeTransport({env:bridgeEnv});
  if(transportName==='bridge'&&probe.status!=='AVAILABLE')throw new TypeError('bridge transport unavailable: '+probe.reason);
@@ -93,16 +127,7 @@ export async function runDemoCLive({ledger=createMemoryLedger(),zarcRoot=null,oa
    honesty:{acceptance:'NOT RUN'}})
   :runZarcPeerInterop({zarcRoot,studioRoot:REPO_ROOT});
  const exportRecord=buildCommSurfaceExport(campaign);
- const consumption=await consumeSiblingOaif({env:oaifEnv});
- const oaif=Object.freeze({
-  export:exportRecord,
-  consumption:consumption.source.available
-   ?Object.freeze({status:'CONSUMED',source:Object.freeze({available:true,root:consumption.source.root,revision:consumption.source.revision??null,source:consumption.source.source}),
-     totals:consumption.report.totals,scope:consumption.report.scope,normative_admission:false,acceptance:consumption.report.acceptance})
-   :Object.freeze({status:'SKIPPED-EXPLICIT',reason:consumption.source.reason,
-     source:Object.freeze({available:false,root:consumption.source.root??null,source:consumption.source.source??null}),
-     note:'An absent OAIF checkout is an explicit skip record, never a silent zero-consumption success.'}),
- });
+ const oaif=Object.freeze({export:exportRecord,consumption:consumeVendoredOaif()});
 
  return Object.freeze({
   schema:DEMO_C_LIVE_SCHEMA,

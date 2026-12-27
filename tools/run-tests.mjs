@@ -2,9 +2,11 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 // HONESTY NOTE: `npm test` (this runner) discovers and executes ONLY `.test.mjs`
 // JavaScript suites; it never runs a `.py` file itself. That is NOT the same claim as
-// "no Python runs here". Measured 2026-12-24 at this revision, 23 of the discovered suites
+// "no Python runs here". Measured 2026-12-24 as 23, re-measured 2026-12-27: 22 of the discovered suites
 // re-invoke the Python interpreter as a subprocess, so `npm test` needs Python 3.10+ reachable
-// (PATH, or PYTHON pointing at one) even though package.json declares no Python dependency.
+// (PATH, or PYTHON pointing at one) even though package.json declares no Python dependency. The
+// cross-repo OAIF bindings suite was the 23rd and retired with the era packages it probed; nothing
+// here gained a bridge.
 // The two the audit names are tests/diagnostic-odx.test.mjs -> tests/test_diagnostic_odx.py and
 // tests/register-provenance.test.mjs -> tests/test_register_provenance.py; each probes the
 // interpreter through tests/python-bridge.mjs requirePython(), so a missing one is an actionable
