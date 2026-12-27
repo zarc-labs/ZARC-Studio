@@ -58,13 +58,36 @@ function trackedPaths(){
 const VERSION_IN_SEGMENT=/(?:^|\/)[^/]*\d+\.\d+\.\d+[^/]*(?:\/|$)/;
 
 /* The ONLY versioned paths this repository may carry name an EXTERNAL upstream
-   revision that was vendored for provenance, not our own baseline. Each prefix
-   is a directory or file stem owned by the OAIF 2.0.0 candidate upstream. */
+   revision that was vendored for provenance, not our own baseline. Each prefix is a
+   directory or file stem that belongs to a vendored OAIF release, and every token in
+   the list is checked against the pin record that declares that release: the allowlist
+   may not admit a revision the pin does not name, nor a root the pin did not vendor.
+   Studio consolidated onto edition 5.0.0 and vendored its bytes under the same rule the
+   2.0.0 candidate was vendored under, so both revisions are admitted here and both are
+   pinned; neither is the product version, which package.json holds alone. */
 const EXTERNAL_UPSTREAM_PREFIXES=Object.freeze([
  'examples/oaif-2.0.0/',
  'docs/oaif-2.0.0-',
  'docs/governance/oaif-2.0.0-',
+ 'examples/oaif-5.0.0/',
+ 'docs/oaif-5.0.0-',
 ]);
+
+/* Revision token -> the pin record that declares that vendored external release. The token in every
+   admitted path must appear here, so widening the allowlist above without vendoring a release (or
+   bumping a pin) turns this guard red rather than admitting the path by omission. */
+const EXTERNAL_UPSTREAM_PINS=Object.freeze({
+ '2.0.0':{record:'docs/oaif-2.0.0-candidate-pin.json',versionField:'candidate_version'},
+ '5.0.0':{record:'docs/oaif-5.0.0-release-pin.json',versionField:'release_version'},
+});
+
+/* The revision a versioned path claims to name, read from the `oaif-<MAJOR.MINOR.PATCH>` segment
+   the allowlist prefixes are built on. Returns null when the path carries a version component that
+   does not name an OAIF release at all — which is the case this guard exists to refuse. */
+function claimedRevision(path){
+ const match=/(?:^|\/)oaif-(\d+\.\d+\.\d+)[-./]/.exec(path);
+ return match?match[1]:null;
+}
 
 test('no tracked path names our own baseline with a version component',()=>{
  const paths=trackedPaths();
@@ -96,9 +119,42 @@ test('the external-upstream allowlist stays scoped to the vendored OAIF revision
  const admitted=versioned.filter(path=>EXTERNAL_UPSTREAM_PREFIXES.some(p=>path.startsWith(p)));
  assert.equal(admitted.length,versioned.length,
   'every versioned tracked path must be an admitted external-upstream path');
- for(const path of admitted)
-  assert.match(path,/oaif-2\.0\.0/,
-   `versioned path ${path} does not name the OAIF 2.0.0 upstream revision`);
+ // The allowlist is scoped to the revision each pin DECLARES, not to a string a reviewer has to
+ // trust. A prefix that names an unpinned revision, or an examples root the pin did not vendor, is
+ // a stale or widened allowlist and fails here; `tools/oaif5-pin.mjs` is the only writer of the
+ // 5.0.0 record, so a re-vendor that changes the declared revision has to move this table too.
+ const tracked=new Set(paths);
+ for(const [revision,pin] of Object.entries(EXTERNAL_UPSTREAM_PINS)){
+  assert.ok(tracked.has(pin.record),`allowlist revision ${revision} names no tracked pin record: ${pin.record}`);
+  assert.equal(readJson(pin.record)[pin.versionField],revision,
+   `allowlist revision ${revision} is not the version ${pin.record} declares`);
+  assert.ok(versioned.some(path=>path.startsWith('examples/oaif-'+revision+'/')),
+   `allowlist revision ${revision} has no vendored example tree under examples/oaif-${revision}/`);
+ }
+ // Our own baseline must stay out of the admitted set: the guard's whole claim is that no path
+ // version describes the product version the authority holds.
+ for(const revision of Object.keys(EXTERNAL_UPSTREAM_PINS))
+  assert.notEqual(revision,authority,
+   `the allowlist admits revision ${revision}, which is now the product version in package.json; a versioned path may not name our own baseline`);
+ for(const path of admitted){
+  const revision=claimedRevision(path);
+  assert.ok(revision,`versioned path ${path} carries a version component that names no oaif-<MAJOR.MINOR.PATCH> release`);
+  assert.ok(EXTERNAL_UPSTREAM_PINS[revision],
+   `versioned path ${path} names revision ${revision}, which no pin record declares as vendored`);
+  assert.ok(EXTERNAL_UPSTREAM_PREFIXES.some(prefix=>path.startsWith(prefix)),
+   `versioned path ${path} is admitted without matching an allowlist prefix`);
+ }
+ // The guard still bites on its own terms: a path that names the product version is never admitted,
+ // whatever the allowlist says, so this assertion proves the check is not vacuous.
+ for(const planted of ['docs/zarc-studio-'+authority+'-notes.md','examples/oaif-'+authority+'/index.json',
+  'docs/'+authority+'-baseline.md']){
+  assert.ok(VERSION_IN_SEGMENT.test('/'+planted),planted+' should be read as a versioned path');
+  assert.ok(!EXTERNAL_UPSTREAM_PREFIXES.some(prefix=>planted.startsWith(prefix)),
+   'the allowlist admits a path naming our own baseline: '+planted);
+  const plantedRevision=claimedRevision(planted);
+  assert.ok(!plantedRevision||!EXTERNAL_UPSTREAM_PINS[plantedRevision],
+   plantedRevision+' is pinned as an external release, so the guard can no longer refuse a path that names our own baseline');
+ }
 });
 
 test('the product version is declared in exactly one hand-authored place',()=>{
