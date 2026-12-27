@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 524,
- "testCount": 3746,
+ "suiteCount": 510,
+ "testCount": 3550,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -548,8 +548,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 24979,
-   "sha256": "33403af0e2f145b56c959e7e012f82484d8da47138cae72698e31c5c8409ffea",
+   "bytes": 26556,
+   "sha256": "fb697774f8cb03332b51eeddc8484249487ed7e69f78bd4b1514c365c97ffbcc",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
@@ -1826,8 +1826,8 @@
   },
   {
    "file": "tests/demo-c-live.test.mjs",
-   "bytes": 7576,
-   "sha256": "2d6fd5e5cd571562153d06599970256df0bed080bcb9df502ff5f55ded70ed3d",
+   "bytes": 8353,
+   "sha256": "1c707bc62c9e56a514156b9a76954de5e7a12feb76f4374df6e4fa9ad0cc12ef",
    "titles": [
     "the bridge probe records exact fail-closed reasons off Linux",
     "the comm-surface export record is deterministic and REVIEW_ONLY honest",
@@ -2391,44 +2391,6 @@
    ]
   },
   {
-   "file": "tests/e03-oaif-consumer-source.test.mjs",
-   "bytes": 16213,
-   "sha256": "e5fac7c99bee4fd98da3420b101fb561bc4b09290e84b29a999ecb2f481e9769",
-   "titles": [
-    "the checkout root comes from the environment or the documented default",
-    "an absent or non-directory checkout is reported with an actionable reason",
-    "the sibling reader is read-only, bounded and refuses paths that leave the checkout",
-    "an absent checkout skips every area with the checkout reason instead of failing",
-    "the real sibling checkout is consumed or skipped with an explicit reason",
-    "the command line report is reproducible and never fails on a missing checkout",
-    "the command line report names the candidate pin state and never degrades silently",
-    "the sibling checkout is a digest-gated cache and never an authority"
-   ]
-  },
-  {
-   "file": "tests/e03-oaif-consumer.test.mjs",
-   "bytes": 39695,
-   "sha256": "ac14b2bd3c560f0594370e37e044440b823dc34a610c8497cf47ce34a4fc2b71",
-   "titles": [
-    "the consumption plan covers the six plan 7.3 areas over draft artifacts only",
-    "a complete draft surface is consumed read-only with no admission claim",
-    "an absent checkout skips every area with the explicit reason it was given",
-    "a refusing, empty or unusable reader is reported rather than swallowed",
-    "a malformed, non-JSON or oversized artifact is refused or skipped, never passed through",
-    "row bounds are enforced instead of silently truncated",
-    "negative vectors and refused correlation collections are not validated as records",
-    "the studio consumption layer holds no filesystem or host authority",
-    "an injected candidate pin is normalised into named states and never a silent pass",
-    "resolveArtifactPin separates a missing pin, an absent row, no digest and a mismatch",
-    "a pinned resolution verifies a matching cache row and refuses every other path",
-    "a cache row whose bytes moved is reported as a digest mismatch, never consumed",
-    "an absent pin is the named pre-main state and never degrades into coverage",
-    "an unpinned run still names the pin state on every artifact it consumes",
-    "the compatibility service reports a named pin disposition and refuses an unresolved one",
-    "the OAIF revision has one home and it matches the pin records"
-   ]
-  },
-  {
    "file": "tests/e05-architecture-campaign.test.mjs",
    "bytes": 5431,
    "sha256": "af451ecdc7e5a8d833696009753f6b122218ee978b1a7fc329a27d2980f9961d",
@@ -2965,8 +2927,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 11183,
-   "sha256": "55e825f82def1b7199300b7e98dede39b2774757315fff7e7a274b2370c87f88",
+   "bytes": 11149,
+   "sha256": "5c7088e05bb2f8242e1820601db7225fca1e27dbdd07c2e64136a44c52552b50",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3610,6 +3572,28 @@
    ]
   },
   {
+   "file": "tests/oaif-canonical-order.test.mjs",
+   "bytes": 7736,
+   "sha256": "8d8344a1b87c66c59e078ed88f1312ea13a3a655bcc71408934d7cfe594ab4c3",
+   "titles": [
+    "the ordering rule is read from the pinned corpus, not typed into the module",
+    "one comparator implementation is shared by both core modules",
+    "code-point order and UTF-16 code-unit order disagree, which makes the rule measurable",
+    "the comparator is a total order that agrees with an independent code-point reference",
+    "sortedMemberNames fixes the integer-like key order JavaScript imposes on a rebuild",
+    "every flat pinned vector canonicalises to the key order this comparator produces"
+   ]
+  },
+  {
+   "file": "tests/oaif-compatibility.test.mjs",
+   "bytes": 6167,
+   "sha256": "fb6be202a290ac4956730aa50885bbdefeacab32a15b1275c7866512053c8755",
+   "titles": [
+    "the compatibility service reports a named pin disposition and refuses an unresolved one",
+    "Studio-side revision comparison is non-normative Studio logic"
+   ]
+  },
+  {
    "file": "tests/oaif-conformance-hook.test.mjs",
    "bytes": 27065,
    "sha256": "8d3b32c59b1b285921af6e980f9efafd7e74627c9280fcb4f0bff7035fda5e5c",
@@ -3639,42 +3623,6 @@
    ]
   },
   {
-   "file": "tests/oaif-deep-consumer.test.mjs",
-   "bytes": 42528,
-   "sha256": "d605080499c76f08981a5ad95eef434dfee46b088e7dba5ef57a6bb51724c513",
-   "titles": [
-    "the extended plan covers seven 2.0.0 areas over vendored bytes only",
-    "every planned artifact is a tracked file named by the candidate pin",
-    "the pinned bytes of every vendored file reproduce from this repository alone",
-    "the vendored 2.0.0 surface is consumed read-only, seven of seven areas",
-    "the report claims nothing beyond review of a frozen candidate",
-    "declared contract digests resolve to the vendored bytes that carry them",
-    "a deleted vendored file is unavailable with kind absent, never a pass",
-    "a wholesale absence is counted, and the reader may not guess it away",
-    "reading only the first artifact of each area is partial, never seven",
-    "a mutated or truncated vendored byte is detected, not silently accepted",
-    "a same-length byte edit yields one DIGEST_MISMATCH row naming that file",
-    "a document that stops declaring itself review-only is refused",
-    "an empty or oversized artifact body is unavailable, never consumed",
-    "Studio-side revision comparison is non-normative Studio logic",
-    "this suite depends on no sibling checkout, no ambient root and no skip",
-    "the retired-root classifier agrees with the pinned reference and the vendored plan is not retired",
-    "both canonical generations agree byte for byte on this service real inputs"
-   ]
-  },
-  {
-   "file": "tests/oaif-model-map.test.mjs",
-   "bytes": 7628,
-   "sha256": "655b32af96869cddddcf845ca42e45cf414daf30ffcaf5ac15f2ca4a59370f27",
-   "titles": [
-    "the Demo C engineering model maps onto sdv bindings with honest labels",
-    "unprojectible members are reported as unmapped, never silently dropped",
-    "the OAIF reference mirrors the deep-consumer domain-examples area",
-    "the reference names the vendored candidate, never the retired 0.1.0 surface",
-    "the mapping tool refuses malformed, duplicate and oversized inputs"
-   ]
-  },
-  {
    "file": "tests/oaif-review-inspection.test.mjs",
    "bytes": 6400,
    "sha256": "5aa8a2072a325502d6176834534d235ccc63b5200abb848f34fcbcb834767e1c",
@@ -3699,195 +3647,32 @@
    ]
   },
   {
-   "file": "tests/oaif-root-discovery.test.mjs",
-   "bytes": 10988,
-   "sha256": "4d95dc46785776d8402c5b045786cf3423a262bff7350ad8385a02c9c19d635e",
+   "file": "tests/oaif-single-authority.test.mjs",
+   "bytes": 11779,
+   "sha256": "d5a31dc21e185c42b9e75da3bfb4ba5c0cfb188f814cf8f53dafdfbc3eb9bc35",
    "titles": [
-    "remote URLs are parsed into repository names without touching git",
-    "the environment override wins and a blank value falls back to the default",
-    "the documented default resolves when it exists",
-    "a relocated worktree finds the OAIF checkout by sibling discovery",
-    "an explicit environment override is never replaced by discovery",
-    "with nothing to find the reason names the expected sibling layout",
-    "automatic discovery refuses named impostors and ambiguous verified checkouts",
-    "the conformance hook restates the same root contract as the consumer source",
-    "the conformance hook reports an unresolvable sibling instead of degrading silently",
-    "the conformance hook CLI emits a machine-readable UNRESOLVED report on an absent checkout"
-   ]
-  },
-  {
-   "file": "tests/oaif2-canonical-order.test.mjs",
-   "bytes": 27058,
-   "sha256": "9049f298de179e92c8713a0ef2a06ca34250737fcdf083a7135cb9fc732c65f7",
-   "titles": [
-    "vector C-02 separates code-point from code-unit order for this core",
-    "the Node core reproduces vector C-02 and refuses its published code-unit digest",
-    "member ordering is a total order that survives numeric key slots",
-    "ordering is independent of insertion order at every depth",
-    "non-finite, negative-zero and out-of-range numbers are refused, not approximated",
-    "strictInt reproduces the reference token grammar",
-    "the JSON text path refuses the constants and forms core.md:24 names",
-    "the read path enforces the text nesting limit in the candidate\\'s own unit",
-    "the two candidate depth gates refuse different documents, and both are enforced",
-    "the node and byte limits refuse before the document is walked to completion",
-    "the JSON text path and the controlled YAML path agree on one document",
-    "canonicalisation is a fixed point and the file form differs only by the LF",
-    "the remaining published canonical negatives stay distinct through this core",
-    "the three Studio implementations of core.md:26 still emit one byte string",
-    "the two candidate-bounded cores refuse what the reference canonical() refuses at the serializer",
-    "the nesting limits of the three paths are measured, not assumed equal"
-   ]
-  },
-  {
-   "file": "tests/oaif2-canonical.test.mjs",
-   "bytes": 8120,
-   "sha256": "cf969b0300a23d4a512c26e5c38b5c08fb321f800fbd91068eebd46e0cad186b",
-   "titles": [
-    "the vendored fixture is the pinned upstream bytes, not a transcription",
-    "consumer pin derives its status from the ZARC authority record",
-    "the superseded 0.1.0 pin keeps its historical claims auditable",
-    "consumer pin is not a byte-for-byte copy of the ZARC authority record",
-    "all 13 pinned examples canonicalize to upstream semantic digests",
-    "canonical bytes exclude the trailing LF that the file form adds",
-    "keys sort by unicode code point",
-    "astral keys order by code point, not utf-16 code unit",
-    "lone surrogates are refused rather than well-formed",
-    "non-integer structural numbers are refused",
-    "array order changes the digest while object order does not",
-    "yaml numeric tokens that are not structural integers are refused",
-    "ambiguous yaml scalars stay strings rather than being coerced",
-    "restricted yaml refuses structure outside the subset"
-   ]
-  },
-  {
-   "file": "tests/oaif2-upstream-conformance-facts.test.mjs",
-   "bytes": 13576,
-   "sha256": "d9e26981945436ef20c457af3017c73f842396ac50e0bd9ffc1071e023cc4fdc",
-   "titles": [
-    "the "
-   ]
-  },
-  {
-   "file": "tests/oaif200-candidate-engine.test.mjs",
-   "bytes": 35609,
-   "sha256": "0aaa318efb1ea9ef526987547fb165e6d2c986ef02406e6f37f2689d2b5d2e48",
-   "titles": [
-    "the harness can inject a real SHA-256 (the core layer holds none itself)",
-    "the canonical digest of ",
-    "the 15 rows are individually measured, and collapse only where upstream says so",
-    "object key order does not change the canonical bytes",
-    "array order does change the canonical bytes",
-    "no canonical output ever ends in a newline",
-    "keys sort by Unicode code point, which UTF-16 code unit order gets wrong",
-    "a non-finite or non-integer number is refused before a byte is written",
-    "the frozen examples keep exact quantities as strings, which is why they digest",
-    "a YAML construct outside the controlled subset throws with its own code",
-    "a structurally inadmissible document throws from the canonical layer",
-    "the digest path cannot be fed a non-Uint8Array or a missing SHA-256",
-    "unknown mandatory semantics are refused with a named finding, never passed",
-    "the profiles authority is passed in, never duplicated in the engine",
-    "a YAML document round-trips through the canonical form to the pinned digest",
-    "the canonical form is a fixed point of itself",
-    "the candidate pin records the candidate as NOT authorized",
-    "the candidate pin does not supersede or repin the live review pin",
-    "every anchor file is present in the pin with the pinned byte count and SHA-256",
-    "the pin records the canonicalisation rules this engine implements",
-    "Studio vendored bytes contain no gate document, and the pin says so rather than implying otherwise",
-    "the candidate pin carries every gate upstream declares, invents none, and paraphrases none",
-    "the pin names the revision and blob identity it read, and they are the measured ones",
-    "Studio\\'s two candidate records agree about upstream\\'s gates without either grading the other",
-    "closing the omission moved no gate, added no approval, and bought Studio no readiness",
-    "the pin cannot be quoted as current upstream state",
-    "this suite depends on no sibling checkout and no network"
-   ]
-  },
-  {
-   "file": "tests/oaif200-canonical-depth.test.mjs",
-   "bytes": 20126,
-   "sha256": "5708d547d19e3968af88cf73c88c9450804589a156f13000acfc4322dc6ee452",
-   "titles": [
-    "sortedMemberNames gives code-point order the engine would reverse",
-    "approvalDigest orders integer-like members by code point, not by engine enumeration",
-    "approvalDigest is byte-deterministic across repeated calls and unmoved for BMP-only documents",
-    "safetyChangeImpact is insensitive to member insertion order and still value-sensitive",
-    "neither migrated canonicaliser rebuilds a sorted document through an object again",
-    "parseStrictJson refuses a duplicate member instead of taking the last value",
-    "the strict read path enforces the nesting bound before building a tree",
-    "a lone surrogate fails closed instead of being escaped into the canonical form",
-    "an over-deep document fails closed on the encode side too",
-    "unknown mandatory semantics fail closed rather than being coerced or ignored",
-    "the deep OAIF artifact reader refuses a duplicate member it used to lose silently",
-    "the deep OAIF artifact reader still admits every vendored artifact",
-    "canonical JSON is idempotent: JSON -> canonical -> parse -> canonical is byte-stable",
-    "YAML -> canonical JSON -> canonical JSON round-trips to identical bytes",
-    "the rule encoder and Studio encoders agree for the astral/BMP separation pair"
-   ]
-  },
-  {
-   "file": "tests/oaif200-canonical-order.test.mjs",
-   "bytes": 26888,
-   "sha256": "04fee424107c1d18ef9f24a69b0ed683540312843ea7c1d87b94b7dfa00cd817",
-   "titles": [
-    "the published C-02 key pair genuinely separates the two orders",
-    "migrated Studio canonicalisers reproduce vector C-02 and refuse its code-unit negative",
-    "the migration left the rest of the canonical class intact (C-03, C-04, C-06)",
-    "the digest covers the compact bytes without the file final LF (vector C-05)",
-    "the shared comparator and the independent rule implementation agree",
-    "sortedMemberNames is a pure code-point order and leaves the source object alone",
-    "no canonicaliser outside the named owner-gated exemption orders members by code unit",
-    "the code-unit sweep still catches a production-path canonicaliser (positive control)",
-    "the exempted site feeds no digest in this tree",
-    "the test control in the sibling suite needs no exemption and stays a refused negative"
+    "the OAIF revision has one home and it matches the pin records",
+    "the retired 2.0.0 consumption island stays off the tracked tree"
    ]
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 22368,
-   "sha256": "e5f35f9b64119c90273cd98cb1d24d7b8aef07125a8b0413af2f0d411a2dc755",
+   "bytes": 29629,
+   "sha256": "c1b455b5618b5b68602ef0c5927b805da2698d610c8f8ae696c6e35d33f8bf80",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
     "every row is a tracked path inside the declared sweep scope",
     "the disposition tally is a measurement over the rows, not a constant zero",
     "the sweep finds the references this campaign proved exist",
+    "the retired consumption island leaves no named surface and no planned path",
     "roots are only counted where a literal names a path, not where prose uses the word",
     "scope narrowing is declared and the retired vocabulary stays complete",
     "each revision prefix is sourced from a tracked authority record",
-    "the register and the per-site retired-path ledger agree about which surfaces are blocked",
+    "a blocked class is earned by the module\\'s own bytes, and a live-at-5.0.0 root is not blocked",
     "the register references the cross-repo authority instead of duplicating it",
     "a live path that names an OAIF revision is never absorbed by a catch-all",
     "the explicitly adjudicated rows are the known set and their citations still hold"
-   ]
-  },
-  {
-   "file": "tests/oaif200-vocabulary-parity.test.mjs",
-   "bytes": 10256,
-   "sha256": "10e78825116421c64f301f9f7188fa2b4dfb274986260ce8656f9e19d99b1b8d",
-   "titles": [
-    "the five member kinds are the schema branches, in neither direction more nor less",
-    "the twelve named-type kinds are the schema branches, in neither direction more nor less",
-    "the primitives are derived from the schema except the one declared divergence",
-    "NUMERIC is exactly PRIMITIVES minus bool and unit, as the validator documents",
-    "the copied patterns equal the schema patterns after anchor normalisation",
-    "the stated length bounds are the schema maxLength values",
-    "the parity gate is live: it refuses a vocabulary the schema does not state"
-   ]
-  },
-  {
-   "file": "tests/oaif200-yaml-refusals.test.mjs",
-   "bytes": 15071,
-   "sha256": "f78452ade54cff909e17e42769115f8fbd9076fc390fa7348ce20d5fd9e5adaf",
-   "titles": [
-    "the refusal set is the shared bytes and not a local copy of them",
-    "the companion JSON leg is the same frozen vector set ZARC reads",
-    "every recorded input digest reproduces from the bytes this suite reads",
-    "each row is refused or accepted exactly as the set records for this reader",
-    "the admitted rows admit a document and not an accident",
-    "the resource limits refuse at the limit the clause records, not one step away",
-    "the two controlled readers disagree on exactly the recorded rows, and only there",
-    "the refusal set cannot be quietly rewritten into a claim",
-    "the code coverage of this suite is stated by the set itself",
-    "no assertion here depends on a sibling checkout"
    ]
   },
   {
@@ -7296,28 +7081,6 @@
    ]
   },
   {
-   "file": "tests/xrepo-oaif-bindings.test.mjs",
-   "bytes": 25447,
-   "sha256": "f6b8e96e426875190b2578e9b4408ef607dbb2f1d803315a886cf79c19245a7a",
-   "titles": [
-    "the binding verification report is bounded, read-only and draft-level",
-    "the 2.0.0 candidate authority leg is never gated on a sibling checkout and reports the retired layout",
-    "the sibling checkout is gated to the pinned OAIF revision or skipped with a reason",
-    "the OAIF binding surface is present and the same draft vectors the Studio consumer admits are consumed",
-    "the envelope binding and the Studio projection agree field-for-field on the admitted subset",
-    "the d07 operation catalog covers the mapped Studio-admitted contract surface",
-    "the ratio-unit scales agree arithmetically with the Studio-admitted ppm bound",
-    "the experimental one-to-many-delivery contract byte-pins to the manifest the Studio consumer projects",
-    "malformed vectors and unknown binding lookups fail closed at both layers",
-    "the Python binding agrees with the JavaScript binding at the pinned revision",
-    "an absent checkout skips every legacy check with a blocked reason instead of failing",
-    "a checkout at an unpinned revision fails closed and never evaluates bindings",
-    "the command line report skips cleanly on an unresolved checkout",
-    "the committed evidence artifact records the acceptance report line at the pinned revision",
-    "the retired 0.1.0 candidate layout is recorded absent without consulting a sibling checkout"
-   ]
-  },
-  {
    "file": "tests/zarc-contract-package.test.mjs",
    "bytes": 35618,
    "sha256": "317ee458c2814abf91fef9563f487232b5f0fa9ee097c50b9f9d155dd7950cd7",
@@ -7341,63 +7104,6 @@
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",
     "published delivery product coverage is explicitly scoped and recorded evidence is not acceptance"
-   ]
-  },
-  {
-   "file": "tests/zarc-oaif-200-format-tokens.test.mjs",
-   "bytes": 12199,
-   "sha256": "f220fa429f091f1381b3013c6d619257fbca7278a5418bac93c9e8344226d4a9",
-   "titles": [
-    "the copied format-token fixture is byte-identical to the steward publication",
-    "the fixture declares the frozen candidate authority the reference pin already gates",
-    "the census in the fixture is thirteen tokens: ten carried by instances, three const-only",
-    "Studio reproduces parse, canonicalization and schema acceptance for all ten tokens",
-    "all forty refusal inputs refuse through Studio code for the stated reason",
-    "the shared vector set stays untouched at its published identity",
-    "the golden-vector carry names thirteen published oaif/2.0.0 documents at the pinned revision",
-    "the committed coverage record equals a fresh live derivation byte for byte",
-    "the record classes no row above what Studio actually measured",
-    "schema-const-only tokens are inventoried and refused exercise, never asserted",
-    "the record counts describe the rows they sit next to"
-   ]
-  },
-  {
-   "file": "tests/zarc-oaif-200-reference.test.mjs",
-   "bytes": 25138,
-   "sha256": "56121cfed38f13aa30292ff92a623d1dc99708f453c3b61832164d89a0971f0f",
-   "titles": [
-    "the OAIF 2.0.0 candidate reference pin agrees with the upstream OAIF authority digests",
-    "the reference pin records the candidate gates as unauthorised and carries no claim word",
-    "the reference pin records that the integrity record names a different source revision than the freeze commit",
-    "Studio references the ZARC canonical register instead of mirroring vendored candidate bytes",
-    "the reference pin records the retired candidate layout as absent from the pinned tree",
-    "the legacy pin is proven self-referential against the true OAIF-side blob",
-    "the Studio copy of the retired candidate manifest diverges from upstream by the recorded delta",
-    "every retired-layout artifact path Studio still plans is absent at the pinned candidate",
-    "the retired-layout sites report a truthfully blocked disposition rather than a silent success",
-    "a sibling OAIF checkout is re-measured against the pinned revision or reported NOT_RUN"
-   ]
-  },
-  {
-   "file": "tests/zarc-oaif-200-vectors.test.mjs",
-   "bytes": 55091,
-   "sha256": "3dbcf291e2c08955a39e619b4186aa0a9295fa2df10fe992aad506aa7d289293",
-   "titles": [
-    "the shared vector set in Studio is byte-identical to the steward publication",
-    "the copy declares the frozen candidate authority the reference pin already gates",
-    "every rule the vectors cite resolves to a recorded clause and is claimed by an implementor",
-    "the six canonical vectors reproduce their published digests and canonical text through Studio rules",
-    "key order, array order and raw non-ASCII follow the clause rather than the JavaScript defaults",
-    "C-05 shows the authoring order it claims, and Studio pins the correction that made it so",
-    "every negative control differs from its positive digest and is reproduced by the wrong implementation it names",
-    "the strict reader refuses all eight refusal vectors under the clause that forbids them",
-    "the strict reader admits the in-range boundary beside the refusals, and nothing else",
-    "live control: JSON.parse cannot enforce the read clause and the code-unit comparator reproduces the published negative",
-    "the canonicaliser inventory is migrated to code-point order, with one named owner-gated exception",
-    "Studio accepts every published projection and reproduces its structural verdict in full",
-    "the catalog truthfulness vector is reported NOT_RUN, never skipped and never faked",
-    "the gate vector agrees with Studio record, labelled AGREEMENT_NOT_INDEPENDENT",
-    "the published gate map is ordered by code point, where both comparators agree"
    ]
   },
   {

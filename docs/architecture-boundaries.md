@@ -6,18 +6,18 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 28 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| core | 20 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 191 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 57 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
-| services | 22 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
+| studio | 56 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 139 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 524 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 509 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -35,17 +35,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/contracts.mjs` imports: core/errors.mjs
 - `core/desktop-layout.mjs` imports: none
 - `core/errors.mjs` imports: none
-- `core/oaif-canonical.mjs` imports: core/oaif-yaml.mjs
+- `core/oaif-canonical.mjs` imports: core/canonical-order.mjs, core/oaif-yaml.mjs
 - `core/oaif-revision.mjs` imports: none
 - `core/oaif-yaml.mjs` imports: none
-- `core/oaif2-canonical.mjs` imports: none
-- `core/oaif2-pin.mjs` imports: core/oaif-revision.mjs, core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
-- `core/oaif2-validate.mjs` imports: core/oaif2-canonical.mjs
-- `core/oaif2-yaml-subset.mjs` imports: core/oaif2-canonical.mjs
-- `core/oaif200-canonical.mjs` imports: core/contracts.mjs
-- `core/oaif200-model.mjs` imports: core/contracts.mjs, core/oaif200-validate.mjs
-- `core/oaif200-pins.mjs` imports: core/contracts.mjs, core/oaif200-canonical.mjs
-- `core/oaif200-validate.mjs` imports: core/contracts.mjs
 - `core/portable-project-paths.mjs` imports: none
 - `core/project-context.mjs` imports: none
 - `core/saved-project-build.mjs` imports: core/project-context.mjs
@@ -291,7 +283,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
-- `studio/oaif-consumer.mjs` imports: core/contracts.mjs, core/oaif-revision.mjs, studio/oaif4-contract.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif4-contract.mjs
 - `studio/oaif4-authority.mjs` imports: none
 - `studio/oaif4-contract.mjs` imports: studio/oaif4-authority.mjs, studio/oaif4-values.mjs
@@ -332,7 +323,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `services/ecu-update-provider.mjs` imports: none
 - `services/fleet-management-surface.mjs` imports: none
 - `services/oaif-compatibility.mjs` imports: core/contracts.mjs
-- `services/oaif-deep-consumer.mjs` imports: core/contracts.mjs, core/oaif-revision.mjs, core/oaif-yaml.mjs, core/oaif2-canonical.mjs
 - `services/ota-deployment-surface.mjs` imports: none
 - `services/runtime-bridge-transport.mjs` imports: runtime/bridge.mjs
 - `services/runtime-loopback-transport.mjs` imports: none
@@ -421,7 +411,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/demo-b-headless.mjs` imports: lab/adas-demo-b.mjs
 - `tools/demo-b-live.mjs` imports: lab/adas-demo-b.mjs, lab/adas-sha256.mjs, lab/comm-transports.mjs, lab/demo-comms-blf.mjs, lab/demo-comms-canxl.mjs, lab/demo-comms-ipc.mjs, lab/demo-comms-mqtt-tcp.mjs, lab/demo-comms-ptp.mjs, lab/demo-comms-serial.mjs, lab/demo-comms-ws.mjs, lab/demo-environment-core.mjs, lab/physics-vehicle.mjs, lab/sensor-views.mjs
 - `tools/demo-c-campaign.mjs` imports: services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs
-- `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, tools/oaif-consumer-source.mjs
+- `tools/demo-c-live.mjs` imports: lab/demo-runtime-interop.mjs, services/demo-c-campaign.mjs, services/runtime-bridge-transport.mjs, services/runtime-loopback-transport.mjs, services/runtime-session-manager.mjs, studio/oaif5-authority.mjs
 - `tools/demo-d-live.mjs` imports: diagnostics/export.mjs, lab/demo-diagnostics-view.mjs, tools/demo-d.mjs
 - `tools/demo-d.mjs` imports: diagnostics/export.mjs, diagnostics/fault-tree.mjs, diagnostics/history.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, lab/measurement-advanced.mjs, lab/measurement.mjs, tools/w2-file-store.mjs
 - `tools/demo-e-live.mjs` imports: lab/demo-render-coverage.mjs, lab/demo-render-daynight.mjs, lab/render-features.mjs, lab/sensor-models.mjs, tools/w3-demo-e.mjs
@@ -452,13 +442,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
 - `tools/module-usage.mjs` imports: none
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
-- `tools/oaif-200-format-tokens.mjs` imports: tools/oaif-200-rule.mjs
-- `tools/oaif-200-rule.mjs` imports: core/oaif-revision.mjs
 - `tools/oaif-conformance-hook.mjs` imports: core/oaif-revision.mjs
-- `tools/oaif-consume.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/oaif4-consume.mjs
-- `tools/oaif-consumer-source.mjs` imports: core/oaif-revision.mjs, studio/oaif-consumer.mjs
-- `tools/oaif-model-map.mjs` imports: core/contracts.mjs, core/oaif-revision.mjs, lab/sdv-bindings.mjs
-- `tools/oaif200-pin.mjs` imports: core/oaif-revision.mjs
 - `tools/oaif200-stale-reference-scan.mjs` imports: none
 - `tools/oaif4-consume.mjs` imports: studio/oaif4-contract.mjs
 - `tools/oaif5-authority.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs
@@ -522,7 +506,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/wp09-twin-search-benchmark.mjs` imports: lab/digital-twin.mjs
 - `tools/wp09-virtual-browser.mjs` imports: none
 - `tools/wp09-windowed-browser.mjs` imports: lab/domain.mjs, lab/project.mjs, lab/simulation-reference.mjs
-- `tools/xrepo-sdk-bindings.mjs` imports: core/oaif-revision.mjs, studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
 - `tools/zarc-peer-interop-report.mjs` imports: lab/demo-runtime-interop.mjs
 
 ### diagnostics
@@ -721,8 +704,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/distribution-obligations.test.mjs` imports: tools/distribution-obligations.mjs
 - `tests/distribution-public-site.test.mjs` imports: none
 - `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
-- `tests/e03-oaif-consumer-source.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs
-- `tests/e03-oaif-consumer.test.mjs` imports: core/oaif-revision.mjs, core/oaif2-pin.mjs, services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs, studio/oaif-consumer.mjs
 - `tests/e05-architecture-campaign.test.mjs` imports: tools/e05-architecture-campaign.mjs
 - `tests/ecu-impact-preview.test.mjs` imports: lab/domain.mjs
 - `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, studio/ecu-replacement.mjs
@@ -801,22 +782,13 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/network-observations.test.mjs` imports: lab/network-observations.mjs
 - `tests/network-topology-view.test.mjs` imports: lab/network-observations.mjs
 - `tests/next-studio.test.mjs` imports: desktop/main.mjs, studio/analysis.mjs, studio/engineering.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs, studio/workspace-presets.mjs, tools/qa-workspace-coverage.mjs
-- `tests/oaif-200-format-tokens-regen.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-format-tokens.mjs
+- `tests/oaif-canonical-order.test.mjs` imports: core/canonical-order.mjs, core/oaif-canonical.mjs
+- `tests/oaif-compatibility.test.mjs` imports: services/oaif-compatibility.mjs
 - `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
-- `tests/oaif-deep-consumer.test.mjs` imports: core/oaif-yaml.mjs, core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-pins.mjs, services/oaif-compatibility.mjs, services/oaif-deep-consumer.mjs, tools/oaif-consumer-source.mjs
-- `tests/oaif-model-map.test.mjs` imports: services/demo-c-campaign.mjs, services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
-- `tests/oaif-root-discovery.test.mjs` imports: tools/oaif-conformance-hook.mjs, tools/oaif-consumer-source.mjs
-- `tests/oaif2-canonical-order.test.mjs` imports: core/canonical-order.mjs, core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs, core/oaif200-canonical.mjs, tools/oaif-200-rule.mjs
-- `tests/oaif2-canonical.test.mjs` imports: core/oaif2-canonical.mjs, core/oaif2-yaml-subset.mjs
-- `tests/oaif2-upstream-conformance-facts.test.mjs` imports: tools/oaif-conformance-hook.mjs
-- `tests/oaif200-candidate-engine.test.mjs` imports: core/oaif-yaml.mjs, core/oaif200-canonical.mjs, core/oaif200-validate.mjs
-- `tests/oaif200-canonical-depth.test.mjs` imports: core/canonical-order.mjs, core/oaif-yaml.mjs, core/oaif2-canonical.mjs, core/oaif200-canonical.mjs, core/oaif200-validate.mjs, lab/safety-project.mjs, services/oaif-deep-consumer.mjs, tools/oaif-200-rule.mjs, tools/oaif-consumer-source.mjs, tools/safety-approval.mjs
-- `tests/oaif200-canonical-order.test.mjs` imports: core/canonical-order.mjs, lab/adas-sha256.mjs, lab/hw-board-registry.mjs, tools/oaif-200-rule.mjs, tools/safety-approval.mjs
+- `tests/oaif-single-authority.test.mjs` imports: core/oaif-revision.mjs
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
-- `tests/oaif200-vocabulary-parity.test.mjs` imports: core/oaif200-validate.mjs
-- `tests/oaif200-yaml-refusals.test.mjs` imports: core/oaif-yaml.mjs, core/oaif200-canonical.mjs
 - `tests/oaif4-consumer.test.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif4-contract.mjs
 - `tests/oaif5-conformance.test.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs
 - `tests/oaif5-zonal-lab.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs
@@ -1058,11 +1030,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/wp09-plot.test.mjs` imports: studio/analysis.mjs
 - `tests/wp09-renderer-frame.test.mjs` imports: lab/renderer.mjs
 - `tests/wp09-retained-native.test.mjs` imports: desktop/native-documents.mjs, desktop/native-performance.mjs, studio/analysis.mjs
-- `tests/xrepo-oaif-bindings.test.mjs` imports: studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/xrepo-sdk-bindings.mjs
 - `tests/zarc-contract-package.test.mjs` imports: contracts/contract-package.mjs, contracts/schema-subset.mjs, core/contracts.mjs
-- `tests/zarc-oaif-200-format-tokens.test.mjs` imports: contracts/schema-subset.mjs, tools/oaif-200-format-tokens.mjs, tools/oaif-200-rule.mjs
-- `tests/zarc-oaif-200-reference.test.mjs` imports: services/oaif-deep-consumer.mjs, studio/oaif-consumer.mjs, tools/oaif-consumer-source.mjs, tools/oaif-model-map.mjs
-- `tests/zarc-oaif-200-vectors.test.mjs` imports: contracts/schema-subset.mjs, core/canonical-order.mjs, tools/oaif-200-rule.mjs
 - `tests/zarc-peer-interop-report.test.mjs` imports: tools/zarc-peer-interop-report.mjs
 
 ### collaboration

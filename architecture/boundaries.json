@@ -270,7 +270,6 @@
         "services/ecu-update-provider.mjs",
         "services/fleet-management-surface.mjs",
         "services/oaif-compatibility.mjs",
-        "services/oaif-deep-consumer.mjs",
         "services/ota-deployment-surface.mjs",
         "services/runtime-bridge-transport.mjs",
         "services/runtime-loopback-transport.mjs",
