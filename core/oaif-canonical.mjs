@@ -67,18 +67,12 @@ function fail(message) {
 
 /* ------------------------------------------------------------------ encoding */
 
-/** Code-point ordering, never UTF-16 unit ordering: U+1F600 sorts AFTER U+FFFF. */
-export function compareCodePoints(a, b) {
-  const left = Array.from(a);
-  const right = Array.from(b);
-  const shared = Math.min(left.length, right.length);
-  for (let index = 0; index < shared; index += 1) {
-    const x = left[index].codePointAt(0);
-    const y = right[index].codePointAt(0);
-    if (x !== y) return x < y ? -1 : 1;
-  }
-  return left.length === right.length ? 0 : left.length < right.length ? -1 : 1;
-}
+/** Code-point ordering, never UTF-16 unit ordering: U+1F600 sorts AFTER U+FFFF.
+    Imported rather than restated, so this engine and every Studio serialiser that
+    only needs the ORDER cannot drift apart. */
+import { compareCodePoints } from './canonical-order.mjs';
+
+export { compareCodePoints };
 
 export function sortedKeys(keys) {
   return [...keys].sort(compareCodePoints);
