@@ -203,7 +203,7 @@ here; none was supplied. The 2026-12-20 and 2026-12-24 rows above stay as those 
   generator's output rather than a hand-edited copy of it. Measured output: `carrier verified: 55
   payloads, 35 vectors, 19 sources`.
 - The register was **not** clean when the 5.0.0 wave landed: it reported 5 unclassified rows, then 3
-  more as the new files became tracked. All eight named `conformance/`, which sits on the 2.0.0
+  more as the new files became tracked. All eight named the `conformance` root, which sits on the 2.0.0
   candidate's `absent_top_level_paths` and is **live at 5.0.0** — `examples/oaif-5.0.0/conformance/`
   ships `manifest.json` and `vectors/`. Scoring a vendored release byte, or the surface that reads it,
   as a stale reference to a retired layout asks the contributor to migrate a path the authority itself
