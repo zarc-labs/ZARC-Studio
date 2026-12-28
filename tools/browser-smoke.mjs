@@ -5,6 +5,15 @@
    loopback origin http://127.0.0.1:8760. */
 import {snapshotControls} from './qa-control-snapshot.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
+/* OAIF 5.0.0: the browser legs below assert against the SAME carrier the page loads, so every
+   expected string is recomputed from the pinned release bytes at this moment. A pin bump changes
+   these assertions instead of silently invalidating them, and nothing here quotes a revision,
+   format or refusal word that the carrier does not itself supply. */
+import {OAIF_AUTHORITY,payload} from '../studio/oaif5-authority.mjs';
+import {buildReferenceDeployment,evaluateDeployment} from '../studio/oaif5-zonal-lab.mjs';
+import {classifyEvolution,zonalVocabulary,CHANGE_VOCABULARY_ORIGIN} from '../studio/oaif5-zonal.mjs';
+import {describeScore,scoreCorpus,conformanceLimits} from '../studio/oaif5-conformance.mjs';
+import {inspectPinnedInput,contractView} from '../studio/oaif-review-panel.mjs';
 import {createDialogPlan} from './qa-dialog-plan.mjs';
 import {identifyVisualArtifacts,verifyVisualArtifactIdentity} from './qa-visual-artifact.mjs';
 import {reconcileWorkspaces,REVIEW_VIEWPORTS,assessVisualMatrix} from './qa-workspace-coverage.mjs';
@@ -36,7 +45,7 @@ const studioOrigin=()=>{const url=process.env.ZARC_STUDIO_ORIGIN,port=process.en
  if(url&&url.trim())return url.trim().replace(/\/+$/,'');
  if(port&&!/^\d{1,5}$/.test(port))throw Error('ZARC_STUDIO_PORT must be a bare TCP port number, got '+JSON.stringify(port));
  return port?'http://127.0.0.1:'+port:'http://127.0.0.1:8760'};
-const origin=studioOrigin(),sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
+const origin=studioOrigin(),sources=['index.html','studio/app.mjs','studio/style.css','studio/runtime.mjs','studio/requirements.mjs','studio/project-services.mjs','studio/development.mjs','studio/analysis.mjs','studio/scenario-worker.mjs','studio/engineering.mjs','studio/measurement-tools.mjs','studio/oaif-review-panel.mjs','studio/oaif5-authority.mjs','studio/oaif5-contract.mjs','studio/oaif5-zonal.mjs','studio/oaif5-zonal-lab.mjs','studio/oaif5-conformance.mjs','lab/oaif-review-inspection.mjs','studio/assistant-workspace.mjs','studio/workspace-presets.mjs','studio/ecu-replacement.mjs','studio/service-allocation.mjs','core/assistant-policy.mjs','core/semantic-rename.mjs','lab/simulation-sweep.mjs','lab/safety-project.mjs','lab/dbc-profile.mjs','lab/network-observations.mjs','lab/domain.mjs','lab/project.mjs','lab/renderer.mjs','lab/vehicle-geometry.mjs','lab/measurement.mjs'];
 mkdirSync('build/browser',{recursive:true});const output=mkdtempSync('build/browser/studio-');
 const report={schema:'zarc-studio.browser-smoke/2',origin,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),acceptance:'NOT RUN',classification:'synthetic browser verification candidate',checks:[],sources:{},compression:{sources:{},stateCounts:{},identityBytes:0,transferBytes:0,server:null,advertisesCompression:false},transfer:null,status:'incomplete',startedAt:new Date().toISOString()};
 let browser;const check=(id)=>report.checks.push({id,status:'passed'});const dialogs=createDialogPlan();report.dialogDecisions=dialogs.records;report.dialogFailures=dialogs.failures;
@@ -102,6 +111,68 @@ try{
  if(report.rendererState==='unavailable'){assert.equal(await page.locator('#renderFallback').isVisible(),true);report.graphics='fallback only';}else{assert.match(report.renderer,/WebGL|WebGPU/);report.graphics='renderer initialized; hardware qualification not asserted';}
  await go('architecture');assert.ok(await page.locator('#architectureGraph svg line').count()>0);await page.locator('#architectureGraph g[role=button]').first().click();assert.match(await page.locator('#selectedInfo').textContent(),/ecu-/);check('architecture-selection');
  await page.locator('#architectureGraphLayer').selectOption('network');assert.ok(await page.locator('#architectureGraph svg line').count()>0);await page.locator('#architectureGraphLayer').selectOption('power');assert.equal(await page.locator('#architectureGraph svg line').count(),0);await page.locator('#architectureGraphLayer').selectOption('all');await page.locator('details').filter({has:page.locator('#softwareDependencyGraph')}).locator('summary').click();assert.match(await page.locator('#componentDependencyTitle').textContent(),/ecu-0/);assert.match(await page.locator('#softwareDependencyRows').textContent(),/motion/);assert.match(await page.locator('#softwareDependencyRows').textContent(),/drive/);assert.equal(await page.locator('#softwareDependencyGraph svg line').count(),5);await page.locator('#architectureComponents [data-ecu-id="ecu-1"]').click();assert.match(await page.locator('#componentDependencyTitle').textContent(),/ecu-1/);assert.equal(await page.locator('#softwareDependencyGraph svg line').count(),1);await page.locator('#architectureComponents [data-ecu-id="ecu-0"]').click();check('selected-component-network-electrical-software-graphs');
+ {
+ // OAIF2-083..088: the zonal lab must render the RELEASED vocabulary and refuse a name the release
+ // does not declare. Every expectation is recomputed from the digest-pinned carrier in this process,
+ // so the browser is checked against the same engine the Node suites run rather than against prose.
+ const reference=buildReferenceDeployment();
+ const admitted=evaluateDeployment(JSON.stringify(reference)).report;
+ const admittedLine=admitted.result+' · '+admitted.components+' component(s) · '+admitted.refusals.length
+  +' refusal(s) · consumers_cutover '+admitted.consumer_cutover+' · qualification '+admitted.qualification;
+ const declared=zonalVocabulary().profiles,dropped=declared[0];
+ const shared=declared.filter((name)=>name!==dropped).slice(0,3);
+ const gained=declared.find((name)=>name!==dropped&&!shared.includes(name));
+ const list=(value)=>String(value).split(',').map((row)=>row.trim()).filter(Boolean);
+ const identity='zarc-studio:described-declaration';
+ const evolution=classifyEvolution({id:identity,profiles:list([shared,dropped].flat().join(', '))},
+  {id:identity,profiles:list([shared,gained].flat().join(', '))});
+ assert.equal(evolution.result,'CLASSIFIED','the lab opens on an evolution its own defaults refuse: '+evolution.detail);
+ assert.equal(evolution.change,'profile_removed','the derived defaults no longer show subtraction outranking addition');
+ await page.locator('#oaif5ZonalLab > summary').click();
+ assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),evolution.result+' — '+evolution.change,
+  'the lab did not open classified on the released profile vocabulary');
+ const rendered=await page.locator('#oaif5ZonalLab').textContent();
+ for(const scope of zonalVocabulary().distribution_scopes)assert.ok(rendered.includes('zone-'+scope),scope+' is a released zone the map never shows');
+ for(const device of OAIF_AUTHORITY.compute_devices)assert.ok(rendered.includes(device),'released substrate '+device+' never appears');
+ for(const timing of OAIF_AUTHORITY.timing_classes)assert.ok(rendered.includes(timing),'released timing class '+timing+' never appears');
+ for(const clause of Object.keys(OAIF_AUTHORITY.placement_clauses)){
+  assert.ok(rendered.includes(clause),clause+' is carried but never rendered');
+  assert.ok(rendered.includes(OAIF_AUTHORITY.placement_clauses[clause].slice(0,40)),clause+' is rendered without its released text');
+ }
+ assert.ok(rendered.includes('DESCRIBED_ARCHITECTURE_ONLY'),'the coverage limit of a described architecture is not stated on screen');
+ assert.ok(rendered.includes(CHANGE_VOCABULARY_ORIGIN.labels+'-supplied'),'the evolution vocabulary is shown without its STUDIO origin');
+ assert.equal(await page.locator('#oaif5EvolutionBefore').inputValue(),[...shared,dropped].join(', '),'the before list is not built from the released vocabulary');
+ assert.equal(await page.locator('#oaif5EvolutionAfter').inputValue(),[...shared,gained].join(', '),'the after list is not built from the released vocabulary');
+ await page.locator('#oaif5ZonalLab button').filter({hasText:'Admit the described deployment'}).click();
+ assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),admittedLine,'admitting the released deployment did not report the carrier state');
+ const admittedResult=await page.locator('#oaif5ZonalResult').textContent();
+ for(const row of admitted.canonical_keys)assert.ok(admittedResult.includes(row.key),'the canonical key of '+row.component+' is not shown');
+ // An undeclared substrate scope is refused by the clause that governs it, and the refusal names it.
+ const unmapped=structuredClone(reference);
+ unmapped.components[0].facets.distribution.scope='not-a-zone';
+ await page.locator('#oaif5ZonalInput').fill(JSON.stringify(unmapped));
+ await page.locator('#oaif5ZonalLab button').filter({hasText:'Admit the described deployment'}).click();
+ assert.match(await page.locator('#oaif5ZonalStatus').textContent(),/^REFUSED/,'a scope the release does not declare was admitted');
+ const refusedResult=await page.locator('#oaif5ZonalResult').textContent();
+ assert.ok(refusedResult.includes('OAIF2-086')&&refusedResult.includes('zone-local states no declared substrate scope'),
+  'the refusal does not name the clause and the component it comes from');
+ await page.locator('#oaif5ZonalLab button').filter({hasText:'Restore the released vocabulary'}).click();
+ assert.equal(await page.locator('#oaif5ZonalInput').inputValue(),JSON.stringify(buildReferenceDeployment(),null,1),'restore did not return the derived deployment');
+ assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),admittedLine,'restore did not re-admit the released vocabulary');
+ check('oaif5-zonal-vocabulary-placement-and-refusal');
+ // The canonicalisation corpus runs in the page, on the same bytes and the same engine as Node.
+ const scored=await scoreCorpus();
+ await page.locator('#oaif5ZonalLab button').filter({hasText:'Score the carried corpus'}).click();
+ await page.waitForFunction(()=>document.querySelector('#oaif5ZonalStatus').textContent.includes('vectors matched'),{},{timeout:60000});
+ assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),describeScore(scored),
+  'the browser score disagrees with the score this process computes from the same carrier');
+ const conformanceText=await page.locator('#oaif5ConformanceResult').textContent();
+ assert.ok(conformanceText.includes(scored.profile)&&conformanceText.includes(String(scored.vectors)),
+  'clicking the scorer did not render the profile or the vector count');
+ assert.ok(conformanceText.includes(String(conformanceLimits().maxSourceBytes)),'the source byte ceiling is not shown with the score');
+ assert.equal(scored.failed,0,'the corpus the panel would show has failing vectors: '+scored.failing.join(', '));
+ check('oaif5-canonicalisation-corpus-in-browser');
+ }
  const ecuBefore=await page.locator('#selectedInfo').textContent(),impactBefore=await page.locator('#selectedImpact').textContent();assert.match(impactBefore,/Newly unavailable services:.*motion/);assert.match(impactBefore,/newly unavailable signals:.*speed/);await confirmClick('ecuToggle','newly unavailable signals:','dismiss');assert.equal(await page.locator('#selectedInfo').textContent(),ecuBefore);assert.equal(await page.locator('#selectedImpact').textContent(),impactBefore);assert.equal(await page.locator('#ecuToggle').textContent(),'Disable ECU');check('ecu-removal-preview-refusal-preserves-selection');
  await page.locator('details').filter({has:page.locator('#ecuReplacementType')}).locator('summary').click();await page.locator('#ecuReplacementType').selectOption('reference');const originalConfiguration=await page.locator('#projectJson').textContent();await confirmClick('ecuReplace','Replace virtual ECU','dismiss');assert.equal(await page.locator('#projectJson').textContent(),originalConfiguration);await confirmClick('ecuReplace','Replace virtual ECU','accept');const replacedConfiguration=JSON.parse(await page.locator('#projectJson').textContent());assert.equal(replacedConfiguration.ecus[0].name,'Reference virtual controller');assert.deepEqual(replacedConfiguration.services,JSON.parse(originalConfiguration).services);await page.locator('#undo').click();assert.equal(await page.locator('#projectJson').textContent(),originalConfiguration);check('virtual-ecu-replacement-refusal-apply-undo');
  await page.locator('#serviceChoice').selectOption('drive');await page.locator('#hostChoice').selectOption('ecu-1');assert.equal(await page.locator('#applyServiceAllocation').isDisabled(),true);await page.locator('#hostChoice').selectOption('ecu-2');assert.match(await page.locator('#allocationPreview').textContent(),/declared-path/);const allocationBefore=await page.locator('#projectJson').textContent();await confirmClick('applyServiceAllocation','Apply virtual service allocation?','dismiss');assert.equal(await page.locator('#projectJson').textContent(),allocationBefore);await confirmClick('applyServiceAllocation','Apply virtual service allocation?','accept');assert.equal(JSON.parse(await page.locator('#projectJson').textContent()).services.find(s=>s.id==='drive').ecu,'ecu-2');await page.locator('#undo').click();assert.equal(await page.locator('#projectJson').textContent(),allocationBefore);check('validated-service-allocation-preview-refusal-apply-undo');
@@ -159,6 +230,60 @@ try{
  assert.equal(await page.locator('#oaifReviewFilter').isDisabled(),true);
  assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
  assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
+ {
+ // OAIF2-079: the same panel must route a 5.0.0 normative DECLARATION to the carrier and never fall
+ // through to the review-record path — the silent misroute the single-contract era exists to close.
+ const bytes=Buffer.from(payload('source:examples/temperature.json'));
+ const pin=createHash('sha256').update(bytes).digest('hex');
+ const model=await inspectPinnedInput(new Uint8Array(bytes),pin);
+ assert.equal(model.kind,'NORMATIVE_CONTRACT','the carried example is not what this checkout thinks it admits');
+ const lines=[
+  'OAIF declaration · '+model.identity+' · revision '+model.revision,
+  'Normative format '+model.format+' · release '+model.release+' · upstream '+model.oaif_commit,
+  'Admitted against the carried grammar '+model.grammar_origin_path+' · '+model.grammar_sha256,
+  'Exact source SHA-256: '+model.source_sha256+' (matched the supplied pin)',
+  'Canonical declaration SHA-256: '+model.declaration_sha256,
+ ];
+ const view=contractView(model);
+ await page.locator('#oaifReviewFile').setInputFiles({name:'temperature.json',mimeType:'application/json',buffer:bytes});
+ await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>{const st=document.querySelector('#oaifReviewStatus'),f=document.querySelector('#oaifReviewFilter');return f.disabled===false&&st.textContent.includes('verified against supplied digest');});
+ const shown=await page.locator('#oaifReviewResult').textContent();
+ for(const line of lines)assert.ok(shown.includes(line),'the declaration panel never renders: '+line);
+ const refusals=model.refusals;
+ const refusalLine='Offline declaration admission only · consumer cutover '+refusals.consumer_cutover
+  +' · normative admission '+refusals.normative_admission+' · release authorisation '+refusals.release_authorization
+  +' · rights clearance '+refusals.rights_clearance+' · independent review '+refusals.independent_review
+  +' · qualification '+refusals.qualification;
+ assert.ok(shown.includes(refusalLine),'the six recorded refusals are not stated together in the carrier\'s own words');
+ // The review record's own copy must not appear for a declaration, or the paths have merged.
+ for(const retired of ['Review identity matched','Cross-domain time ordering NOT ESTABLISHED','Enforced review identity']){
+  assert.ok(!shown.includes(retired),'the declaration path rendered review-record copy: '+retired);
+ }
+ const contractRows=page.locator('#oaifReviewResult table').last().locator('tbody tr');
+ assert.equal(await contractRows.count(),view.rows.length,'the declared interaction count on screen disagrees with the carrier');
+ for(const [index,row] of view.rows.entries())for(const [cell,value] of row.entries()){
+  assert.equal(await contractRows.nth(index).locator('td').nth(cell).textContent(),value,'rendered interaction cell '+index+','+cell);
+ }
+ assert.ok(shown.includes('Declared interactions — '+view.count+' matching'),'the interaction table is captioned without its count');
+ await page.locator('#oaifReviewFilter').fill('zzz');assert.equal(await contractRows.count(),0);
+ await page.locator('#oaifReviewFilter').fill('float');assert.equal(await contractRows.count(),1);
+ await page.locator('#oaifReviewFilter').fill('');
+ // A declaration whose pin does not match is refused with no stale output, as the review path is.
+ await page.locator('#oaifReviewPin').fill('0'.repeat(64));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('digest mismatch'));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'','a refused declaration left its previous rendering on screen');
+ await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewResult').textContent.includes(model.identity));
+ await page.locator('#oaifReviewClear').click();
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ assert.equal(await page.locator('#oaifReviewPin').inputValue(),'');
+ assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
+ assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
+ check('oaif5-normative-declaration-panel-path');
+ }
  await page.locator('#oaifReviewPanel > summary').click();
  check('oaif-review-diagnostic-quality-clear-and-workspace-isolation');
  }

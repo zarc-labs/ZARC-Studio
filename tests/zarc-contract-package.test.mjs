@@ -336,57 +336,34 @@ test('the shared dialect is the platform keyword subset plus the one declared ex
     'an undeclared keyword must be refused, not ignored');
 });
 
-/* Vendor-carrier exemption (2026-12-26). A Studio module may inline an upstream OAIF document
-   byte-for-byte so the browser lane can import it without a build step — the same reason the
-   interface package above is vendored instead of fetched. That upstream text cites ZARC record
-   identifiers inside its own provenance block, which the ban below would otherwise report as a
-   hand-written shape. The exemption is conditional, never nominal: the gate recomputes each embedded
-   document's byte length and SHA-256 against the authority pins the carrier itself ships, and only
-   the pinned payload leaves scope — the carrier's own code stays banned from naming an identifier or
-   restating a key pattern. A carrier that edits one byte, mis-exports its payload, or names an
-   identifier outside the payload fails. Nothing here touches a non-carrier file. */
-const VENDOR_CARRIERS = [
-  {file: 'studio/oaif4-authority.mjs', documents: [
-    {pin: 'collection/dialect4/schema.json', exportName: 'schemaText'},
-    {pin: 'collection/dialect4/syntax-classes.json', exportName: 'syntaxText'},
-  ]},
-];
+/* No vendor-carrier exemption survives the 4.0.0 era it was written for. The retiring authority
+   embedded upstream OAIF collection documents byte-for-byte, and that upstream text cited ZARC record
+   identifiers inside its own provenance block, so the ban below needed a digest-proven carve-out for
+   that one file. The 5.0.0 carrier embeds its grammar bytes for the same no-build-step reason, but
+   none of them name a not-shared identifier or restate a bound pattern, so every Studio source is read
+   by the unexempted scan. A future carrier whose embedded upstream text does cite an identifier has to
+   go through the contract package rather than widen this ban. */
+const GENERIC_PATTERNS = new Set(['^[0-9a-f]{64}$', '^[a-f0-9]{64}$', '^[0-9]{4}-[0-9]{2}-[0-9]{2}$']);
 
-/* Throw if any embedded document no longer matches the authority pin it claims to carry. */
-function checkPinnedPayloads(carrierFile, docs, pins) {
-  for (const doc of docs) {
-    const row = pins[doc.pin];
-    assert.ok(row, carrierFile + ': the authority ships no pin row for ' + doc.pin);
-    const bytes = Buffer.from(doc.text, 'utf8');
-    assert.equal(bytes.length, row.bytes, carrierFile + ': ' + doc.pin + ' byte count drifted from its authority pin');
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), row.sha256,
-      carrierFile + ': ' + doc.pin + ' digest drifted from its authority pin');
-  }
+/* Every `pattern` a published record schema binds, minus the conventions shared by all records. */
+function identityPatterns(schema) {
+  const patterns = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (typeof node.pattern === 'string' && !GENERIC_PATTERNS.has(node.pattern)) patterns.add(node.pattern);
+    for (const child of Object.values(node)) walk(child);
+  };
+  walk(schema);
+  return [...patterns];
 }
 
-/* The carrier source with each pinned payload's escaped form deleted, so a hit that survives here is
-   Studio's own text rather than upstream's. Returns null when a payload is not embedded verbatim. */
-function carrierResidue(fileText, docs) {
-  let residue = fileText;
-  for (const doc of docs) {
-    const escaped = JSON.stringify(doc.text).slice(1, -1);
-    if (!residue.includes(escaped)) return null;
-    residue = residue.split(escaped).join('');
-  }
-  return residue;
-}
-
-async function vendorCarriers() {
-  const out = new Map();
-  for (const carrier of VENDOR_CARRIERS) {
-    const mod = await import(new URL('../' + carrier.file, import.meta.url).href);
-    checkPinnedPayloads(carrier.file, carrier.documents.map((d) => ({pin: d.pin, text: mod[d.exportName]})),
-      JSON.parse(mod.authorityText).files);
-    const residue = carrierResidue(read(carrier.file), carrier.documents.map((d) => ({text: mod[d.exportName]})));
-    assert.notEqual(residue, null, carrier.file + ': a pinned payload is not embedded verbatim, so the exemption cannot be proven');
-    out.set(carrier.file, residue);
-  }
-  return out;
+/* The record types the manifest claims Studio handles none of, each with its identity and patterns. */
+function notSharedRecords(pkg) {
+  return Object.entries(pkg.rows)
+    .filter(([, row]) => row.status === 'not-shared' && row.kind === 'record-schema')
+    .map(([source, row]) => ({source, patterns: identityPatterns(pkg.published[source]),
+      identity: row.schema_id.slice(0, row.schema_id.lastIndexOf('/'))}));
 }
 
 test('record types declared not-shared have no hand-written duplicate in Studio sources', async () => {
@@ -394,9 +371,9 @@ test('record types declared not-shared have no hand-written duplicate in Studio 
      than asserted: no Studio source outside the governed trees names the published schema identifier,
      and no Studio source restates one of the identity patterns the schema binds its keys to. If a
      hand-written shape for one of these records appears, this gate fails and points at the package.
-     A digest-proven vendor carrier is read in two parts: upstream payload excused, Studio code not. */
+     Nothing is excused from this scan: no Studio module embeds upstream text that cites a record. */
   const pkg = await load();
-  const vendor = await vendorCarriers();
+  const records = notSharedRecords(pkg);
   const trees = ['core', 'lab', 'services', 'studio', 'runtime', 'desktop', 'cli', 'collaboration', 'ui',
     'requirements', 'tools'];
   const sources = [];
@@ -406,28 +383,13 @@ test('record types declared not-shared have no hand-written duplicate in Studio 
     }
   }
   assert.ok(sources.length > 100, 'the scan has to cover the Studio source trees, found ' + sources.length);
-  /* A bare content hash is a shared convention, not an identity marker of any one record type. */
-  const generic = new Set(['^[0-9a-f]{64}$', '^[a-f0-9]{64}$', '^[0-9]{4}-[0-9]{2}-[0-9]{2}$']);
-  for (const [source, row] of Object.entries(pkg.rows)) {
-    if (row.status !== 'not-shared' || row.kind !== 'record-schema') continue;
-    const schema = pkg.published[source];
-    const patterns = new Set();
-    const walk = (node) => {
-      if (!node || typeof node !== 'object') return;
-      if (Array.isArray(node)) return node.forEach(walk);
-      if (typeof node.pattern === 'string' && !generic.has(node.pattern)) patterns.add(node.pattern);
-      for (const child of Object.values(node)) walk(child);
-    };
-    walk(schema);
+  for (const {source, identity, patterns} of records) {
     /* Every published record type is addressed by a `zarc.<record>` identifier. A Studio source that
        names it is claiming to handle that record, so it has to go through the package. */
-    const identity = row.schema_id.slice(0, row.schema_id.lastIndexOf('/'));
     for (const [file, text] of sources) {
-      const watched = vendor.has(file) ? vendor.get(file) : text;
-      assert.ok(!watched.includes(identity), source + ' is declared not-shared but ' + file +
-        (vendor.has(file) ? ' names ' + identity + ' in its own code, outside the payload its pins prove'
-          : ' names ' + identity + ' without consuming the contract package'));
-      const hit = [...patterns].filter((pattern) => watched.includes(pattern));
+      assert.ok(!text.includes(identity), source + ' is declared not-shared but ' + file +
+        ' names ' + identity + ' without consuming the contract package');
+      const hit = patterns.filter((pattern) => text.includes(pattern));
       assert.deepEqual(hit, [], source + ' is declared not-shared but ' + file + ' restates ' + hit.join(', '));
     }
   }
@@ -438,38 +400,43 @@ test('record types declared not-shared have no hand-written duplicate in Studio 
   assert.ok(sources.length > 0);
 });
 
-/* The exemption above is only safe if it is narrow, proven and load-bearing, so this test attacks it
-   from all three sides instead of trusting the enumeration. */
-test('the vendor-carrier exemption is proven, narrow and still needed', async () => {
+/* The ban above now reads every Studio source with no carve-out, which is only honest if the surviving
+   OAIF module really is a carrier and really cites nothing. Both halves are measured: the 5.0.0 authority
+   embeds upstream release bytes and ships a pin for each, and none of those bytes — nor any OAIF-facing
+   Studio module — names a not-shared record identity or restates a pattern one binds. The planted control
+   at the end keeps a clean result from being an artefact of a predicate that reports nothing. */
+test('the OAIF 5.0.0 carrier needs no exemption from the not-shared ban', async () => {
   const pkg = await load();
-  const notShared = Object.entries(pkg.rows)
-    .filter(([, row]) => row.status === 'not-shared' && row.kind === 'record-schema')
-    .map(([source, row]) => [source, row.schema_id.slice(0, row.schema_id.lastIndexOf('/'))]);
-  assert.ok(notShared.length > 0, 'the manifest has to declare not-shared record schemas for this to mean anything');
-  const carriers = await vendorCarriers();
-  assert.equal(carriers.size, VENDOR_CARRIERS.length, 'every enumerated carrier must be provable');
-  for (const carrier of VENDOR_CARRIERS) {
-    const mod = await import(new URL('../' + carrier.file, import.meta.url).href);
-    const pins = JSON.parse(mod.authorityText).files;
-    const docs = carrier.documents.map((d) => ({pin: d.pin, text: mod[d.exportName]}));
-    /* Control 1: one byte inside a payload has to break the proof, so the exemption cannot hold an
-       edited copy of upstream. The digest limb is what fires when a byte keeps the length. */
-    const edited = {pin: docs[0].pin, text: docs[0].text.replace(/\d/, (c) => (Number(c) + 1) % 10)};
-    assert.throws(() => checkPinnedPayloads(carrier.file, [edited], pins), /drifted from its authority pin/,
-      carrier.file + ': an edited payload still satisfied its pin');
-    /* Control 2: a payload that is no longer embedded verbatim must lose the scope reduction rather
-       than silently widening it. */
-    assert.equal(carrierResidue(read(carrier.file), [docs[0], {pin: docs[1].pin, text: docs[1].text + ' '}]), null,
-      carrier.file + ': a non-verbatim payload still produced a carrier scope');
-    /* The exemption has to be load-bearing: if the pinned payloads stopped citing a not-shared
-       identifier, the entry would be exempting nothing and belongs deleted, not kept. */
-    const identities = notShared.map(([, identity]) => identity);
-    const cited = docs.some((d) => identities.some((identity) => d.text.includes(identity)));
-    assert.ok(cited, carrier.file + ': no not-shared identifier appears in its pinned payloads, so remove the exemption');
-    const residue = carriers.get(carrier.file);
-    assert.ok(!identities.some((identity) => residue.includes(identity)),
-      carrier.file + ': names a not-shared identifier in its own code');
+  const records = notSharedRecords(pkg);
+  assert.ok(records.length >= 12, 'the manifest declares only ' + records.length + ' not-shared record schemas');
+  const mod = await import(new URL('../studio/oaif5-authority.mjs', import.meta.url).href);
+  const names = mod.payloadNames();
+  assert.ok(names.length >= 50, 'the carrier ships ' + names.length + ' payloads, so it is a carrier, not an absence');
+  for (const name of names) {
+    assert.ok(mod.OAIF_CARRIER_PINS[name]?.originPath, name + ': embedded bytes ship without an upstream origin path');
   }
+  const watched = [['the embedded upstream payloads', names.map((name) => mod.payload(name)).join('')]];
+  for (const file of ['studio/oaif5-authority.mjs', 'studio/oaif5-contract.mjs', 'studio/oaif5-zonal-lab.mjs',
+    'studio/oaif5-conformance.mjs', 'studio/oaif-review-panel.mjs', 'tools/oaif5-consume.mjs']) {
+    const text = read(file);
+    assert.ok(text.length > 0, file + ': the OAIF surface scanned here is empty');
+    watched.push([file, text]);
+  }
+  for (const [file, text] of watched) {
+    for (const {source, identity, patterns} of records) {
+      assert.ok(!text.includes(identity), file + ' cites the ' + source + ' identity ' + identity +
+        ' although the manifest declares that record not-shared');
+      assert.deepEqual(patterns.filter((pattern) => text.includes(pattern)), [],
+        file + ' restates an identity pattern bound by ' + source);
+    }
+  }
+  /* Control: the predicate must report a planted identifier and a planted pattern, or the pass above
+     would say nothing about the bytes it read. */
+  const binding = records.find(({patterns}) => patterns.length > 0);
+  assert.ok(binding, 'no not-shared schema binds an identity pattern, so the pattern limb cannot be tested');
+  const planted = JSON.stringify({schema: binding.identity, key: binding.patterns[0]});
+  assert.ok(planted.includes(binding.identity) && binding.patterns.some((p) => planted.includes(p)),
+    'the not-shared predicate reports no hit even against a planted record identity');
 });
 
 test('the existing hand-written Studio assertions are still in force', async () => {

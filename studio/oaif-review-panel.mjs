@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
-import {openOaifContract,OAIF_FORMAT} from './oaif4-contract.mjs';
+import {openOaifContract} from './oaif5-contract.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -10,19 +10,22 @@ const PAGE_SIZE=50;
 // browser presentation of bytes the user selects locally plus a pin they supply
 // separately. It resolves no repository path and reads no OAIF checkout, so it
 // has no silent-degradation path to close; what it must not do is leave a reader
-// to infer that a verified 1.0.0 review identity says anything about 2.0.0.
+// to infer that a verified 1.0.0 review identity says anything about 2.0.0, or that
+// an admitted 5.0.0 declaration says anything about consumption or admission.
 // render() therefore states the enforced epoch and the recorded candidate
-// dispositions on every successful load.
+// dispositions on every successful load, and the refusal set from the release pin
+// on every admitted declaration.
 
-// Different record families must not be reinterpreted as a new dialect. The
-// preview parse is only a dispatcher; the normative consumer verifies the exact
-// supplied digest and re-parses the bytes under closed OAIF rules.
+// Different record families must not be reinterpreted as a new dialect. The preview
+// parse is only a dispatcher: WHICH dialect the release admits is decided by
+// studio/oaif5-contract.mjs against the carried grammar bytes, never by a dialect
+// constant restated here. Restating one is exactly what made this panel refuse
+// `oaif/3.0.0`, the only declaration format the OAIF 5.0.0 release writes.
 export async function inspectPinnedInput(bytes,pin){
  let preview;
  try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
  catch{throw new TypeError('Invalid local JSON record.');}
  if(preview&&Object.hasOwn(preview,'format')){
-  if(preview.format!==OAIF_FORMAT)throw new TypeError('Unsupported OAIF declaration dialect.');
   try{
    const contract=await openOaifContract(bytes,{sourceSha256:pin});
    return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
@@ -108,9 +111,15 @@ export function mountReviewPanel(root){
    const v=contractView(m,filter.value,page);page=v.page;
    result.append(el('p','OAIF declaration · '+m.identity+' · revision '+m.revision));
    result.append(el('p','Normative format '+m.format+' · release '+m.release+' · upstream '+m.oaif_commit));
-   result.append(el('p','Exact source SHA-256: '+m.source_sha256));
+   result.append(el('p','Admitted against the carried grammar '+m.grammar_origin_path+' · '+m.grammar_sha256));
+   result.append(el('p','Exact source SHA-256: '+m.source_sha256+(m.source_pin_verified?' (matched the supplied pin)':' (no pin supplied)')));
    result.append(el('p','Canonical declaration SHA-256: '+m.declaration_sha256));
-   result.append(el('p','Offline declaration validation only · Consumer cutover '+m.consumer_cutover+' · Qualification '+m.qualification));
+   // Every refusal below is the release pin's own recorded word, imported through the carrier.
+   const r=m.refusals??{};
+   result.append(el('p','Offline declaration admission only · consumer cutover '+r.consumer_cutover
+    +' · normative admission '+r.normative_admission+' · release authorisation '+r.release_authorization
+    +' · rights clearance '+r.rights_clearance+' · independent review '+r.independent_review
+    +' · qualification '+r.qualification));
    result.append(table(v.headers,v.rows,'Declared interactions — '+v.count+' matching, page '+(page+1)+' of '+v.pages));
    previous.disabled=page===0;next.disabled=page+1>=v.pages;
    return;

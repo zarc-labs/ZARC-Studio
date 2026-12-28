@@ -31,7 +31,7 @@
 //     described architecture MUST NOT be reported as a supported or exercised
 //     platform, so every report carries `supported: false`, `exercised: false` and
 //     the enforcement class of each clause it relied on.
-import {OAIF_AUTHORITY} from './oaif5-authority.mjs';
+import {OAIF_AUTHORITY, CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION} from './oaif5-authority.mjs';
 
 export const ZONAL_SCHEMA = 'zarc-studio.oaif5-zonal/1';
 /** The clause keys, in the order the carrier stated them when it read core.md. */
@@ -171,8 +171,8 @@ export function classifyEvolution(before, after) {
     /* The clause forbids reporting this as a compatibility verdict, so the field is
        present and permanently refuses to take a value. */
     compatibility: 'NOT_REPORTED',
-    consumer_cutover: 'NOT_AUTHORIZED',
-    qualification: 'NOT_RUN',
+    consumer_cutover: CARRIER_CONSUMER_CUTOVER,
+    qualification: CARRIER_QUALIFICATION,
   };
 }
 
@@ -365,8 +365,8 @@ export function admitDeployment(deployment) {
       clause: 'OAIF2-088',
       limit: 'every check above projects declared vocabulary; nothing here ran on a vehicle, an ECU, an accelerator or an admitted reference tool',
     },
-    consumer_cutover: 'NOT_AUTHORIZED',
-    qualification: 'NOT_RUN',
+    consumer_cutover: CARRIER_CONSUMER_CUTOVER,
+    qualification: CARRIER_QUALIFICATION,
   };
 }
 

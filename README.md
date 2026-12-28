@@ -94,7 +94,15 @@ pins the 3 MB acceptance and the CI serve command.
 
 ## OAIF contract consumption
 
-Use the [release-pinned OAIF declaration and typed-value consumer](docs/oaif4-consumption.md) in the Measurement page or local CLI. The normative offline grammar is separate from historical candidate review and no runtime cutover or qualification is claimed.
+An OAIF 5.0.0 declaration is admitted offline against the release bytes carried by
+`studio/oaif5-authority.mjs`: load it in the Measurement page's OAIF panel, or run
+`node tools/oaif5-consume.mjs <inspect|canonical|admit> <file> [member] [--source-sha256 <hex>]`.
+The revision this carrier was built from is [docs/oaif-5.0.0-release-pin.json](docs/oaif-5.0.0-release-pin.json),
+and [docs/oaif-offline-review-inspection.md](docs/oaif-offline-review-inspection.md) covers the separate
+historical review-record path. That pin records consumer cutover `NOT_AUTHORIZED`, normative admission
+`false`, release authorisation `NOT_GRANTED`, rights clearance `NOT_RECORDED`, independent review
+`NOT_RUN` and qualification `NOT_RUN`; nothing here claims a runtime cutover, an acceptance or a
+qualification, and the carrier states those refusals rather than inventing replacements.
 
 ## Architecture
 

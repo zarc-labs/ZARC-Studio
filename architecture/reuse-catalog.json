@@ -867,7 +867,7 @@
       ],
       "tests": [
         "tests/oaif-review-panel.test.mjs",
-        "tests/oaif4-consumer.test.mjs"
+        "tests/oaif5-contract.test.mjs"
       ],
       "rationale": "Display verified historical review records and release-pinned normative declarations in transient independent presentation state; no live signal or project mutation. Agent-authored implementation, not a product acceptance or qualification."
     },
@@ -2092,14 +2092,12 @@
       "decision": "adapter",
       "layer": "studio",
       "paths": [
-        "studio/oaif4-authority.mjs",
-        "studio/oaif4-contract.mjs",
-        "studio/oaif4-values.mjs"
+        "studio/oaif5-contract.mjs"
       ],
       "tests": [
-        "tests/oaif4-consumer.test.mjs"
+        "tests/oaif5-contract.test.mjs"
       ],
-      "rationale": "Pinned normative release grammar, offline declaration and exact role value checks. No transport, provider execution, cutover, production acceptance or qualification."
+      "rationale": "Offline admission of an OAIF 5.0.0 declaration against the grammar bytes carried by studio/oaif5-authority.mjs: which dialect is admitted, which interaction roles and typed values a member declares, and what the release pin refuses. The module restates no grammar keyword and no version literal, so the carrier is the only authority it consults and tools/oaif5-consume.mjs is its thin local entry point. No transport, provider execution, cutover, production acceptance or qualification: the pin records consumer_cutover NOT_AUTHORIZED, normative_admission false, release_authorization NOT_GRANTED, rights_clearance NOT_RECORDED, independent_review NOT_RUN and qualification NOT_RUN, and tests/oaif5-contract.test.mjs asserts each refusal type and named field against a positive control."
     }
   ]
 }

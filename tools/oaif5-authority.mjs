@@ -28,9 +28,18 @@
                `examples/**.{json,yaml}` at this pin. Only 6 of them are named by a
                `tracked_file` vector, but the accept vectors replay from sources and
                a reader may want any of them, so the whole indexed set travels.
+     schemas — the two declaration grammars a consumer admits a user document
+               against: `schemas/interface.schema.json` (the `oaif/3.0.0` declaration
+               grammar) and `schemas/value.schema.json` (the `oaif.value/4.0.0`
+               envelope). They travel as PAYLOAD TEXT, not as a re-derived model
+               vocabulary, on purpose: a hand-selected subset of an upstream schema is
+               a second dialect, and the release's rule text is the thing Studio must
+               not paraphrase. `model.schema_payloads` names them so a consumer reads
+               the payload id instead of typing one.
 
    Nothing here interprets a JSON Schema and nothing here validates a contract:
-   a declared vocabulary is not a validator.
+   a declared vocabulary is not a validator, and neither is an embedded schema —
+   the validator is studio/oaif5-contract.mjs, which reads these bytes.
 
    Usage: node tools/oaif5-authority.mjs [--check] */
 import {createHash} from 'node:crypto';
@@ -56,6 +65,21 @@ export const VOCABULARY_SOURCES = Object.freeze({
 });
 /** The clause keys the zonal surface is built on, in the order the spec states them. */
 export const PLACEMENT_CLAUSES = Object.freeze(['OAIF2-083','OAIF2-084','OAIF2-085','OAIF2-086','OAIF2-087','OAIF2-088','OAIF2-089']);
+/** The grammar documents the carrier holds verbatim, as payload name -> vendored origin path.
+    `interface` is the grammar a `oaif/3.0.0` declaration is admitted against; `value` is the
+    envelope a value document declares itself into, which resolves no type reference and applies
+    no range or size rule of its own (its own `description` says so, and names the reference tool
+    as the party that does). Studio carries it so a consumer can quote that limit rather than
+    imply a value-admission it does not perform. */
+export const DECLARATION_GRAMMARS = Object.freeze([
+ {payload: 'schema:interface.schema.json', originPath: VOCABULARY_SOURCES.interface},
+ {payload: 'schema:value.schema.json', originPath: 'schemas/value.schema.json'},
+]);
+/** The record of what this vendored set IS NOT. The carrier copies the pin's own words rather than
+    restating them, so the panel cannot drift ahead of the governance record that made the claim. */
+export const RELEASE_PIN = 'docs/oaif-5.0.0-release-pin.json';
+export const RELEASE_REFUSALS = Object.freeze(['consumer_cutover', 'normative_admission',
+ 'release_authorization', 'rights_clearance', 'independent_review', 'qualification']);
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const text = (relative) => readFileSync(join(ROOT, relative), 'utf8');
@@ -82,6 +106,28 @@ function namedKindTable(markdown) {
   const cells = line.split('|').map((cell) => cell.trim());
   if (cells.length < 3 || !cells[1]) throw Error('unparsable named-kind row: ' + line);
   names.push(cells[1]);
+ }
+ return names;
+}
+
+/** The reserved primitive type names from the `| Primitive | Value space |` table in the
+    vendored core.md §3, in documented order. The table groups widths into one row
+    (`int8/int16/int32/int64`), so the names come from splitting the cell. Returns [] when the
+    table is gone, which the caller treats as a disagreement, not as an empty vocabulary. */
+function primitiveTable(markdown) {
+ const lines = markdown.split('\n');
+ const at = lines.findIndex((line) => /^\s*\|\s*Primitive\s*\|/.test(line));
+ if (at < 0) return [];
+ const names = [];
+ for (let i = at + 2; i < lines.length; i += 1) {
+  const line = lines[i];
+  if (!/^\s*\|/.test(line)) break;
+  const cells = line.split('|').map((cell) => cell.trim());
+  if (cells.length < 3 || !cells[1]) throw Error('unparsable primitive row: ' + line);
+  for (const name of cells[1].split('/')) {
+   if (!/^[a-z][a-z0-9]*$/.test(name)) throw Error('unreadable primitive name in the core.md primitive table: ' + name);
+   names.push(name);
+  }
  }
  return names;
 }
@@ -143,6 +189,39 @@ function extractModel({files: indexFiles, rows}) {
   if (!row) throw Error('no named type variant declares ' + property + ' (' + label + ')');
   return row.properties[property];
  };
+ /* The reserved primitive names — what a type reference may resolve to without being declared in
+    `types`. `specification/core.md` §3 states them as a table and states that "primitive names are
+    reserved"; the interface schema enumerates the same names in one place only (the tensor element
+    set, which §3 describes as "numeric or bool primitive"). The carrier restates an upstream
+    vocabulary only where two upstream files agree on it, so the two are cross-checked as SETS here,
+    with `unit` — a primitive no tensor takes — reconciled against the documented value space rather
+    than dropped. A consumer that resolved a type reference against the tensor enum alone would
+    refuse `unit`, which the release declares as a primitive. */
+ const primitives = primitiveTable(core);
+ if (!primitives.length) throw Error('core.md no longer states the primitive type table');
+ if (new Set(primitives).size !== primitives.length) throw Error('core.md primitive table names one type twice');
+ const elementEnum = enumAt(variantProp('element', 'tensor element'), 'tensor element');
+ const numericPrimitives = primitives.filter((name) => elementEnum.includes(name));
+ if (numericPrimitives.slice().sort().join(',') !== elementEnum.slice().sort().join(',')) {
+  throw Error('core.md primitives [' + primitives.join(',') + '] do not cover the schema tensor element enum [' + elementEnum.join(',') + ']');
+ }
+ if (elementEnum.includes('unit') || primitives.length !== elementEnum.length + 1) {
+  throw Error('core.md primitive table and the schema tensor element enum differ by more than the documented unit type');
+ }
+ const scalarBases = enumAt(variantProp('base', 'scalar base'), 'scalar base');
+ for (const name of scalarBases) {
+  if (!primitives.includes(name)) throw Error('core.md primitive table omits a declared scalar base: ' + name);
+ }
+ /* §3 states the reference-graph rule in prose — "The reference tool limits the longest named-type
+    graph path to N nodes" — and a consumer that refuses a deep type graph has to read N from the
+    release instead of choosing one. Parsed per run; a reworded §3 is a build failure, not a silent
+    loss of the limit. */
+ const pathSentence = core.match(/limits the longest named-type graph path to (\d+) nodes/);
+ if (!pathSentence) throw Error('core.md §3 no longer states the named-type graph path limit');
+ const namedTypePathLimit = Number(pathSentence[1]);
+ if (!Number.isSafeInteger(namedTypePathLimit) || namedTypePathLimit < 1) {
+  throw Error('unreadable named-type graph path limit: ' + pathSentence[1]);
+ }
  /* The timing ladder is carried, not restated by the consumer. OAIF2-087 makes the
     declared order load-bearing (a ceiling stricter than the class it sits in needs a
     stated reservation), so the index of each class is a fact about the release and
@@ -179,14 +258,29 @@ function extractModel({files: indexFiles, rows}) {
   input_modes: [...OAIF_INPUT_MODES],
   limits: {...OAIF_LIMITS},
   profiles: enumAt(schema?.properties?.profiles?.items, 'profiles'),
-  element_types: enumAt(variantProp('element', 'tensor element'), 'tensor element'),
-  scalar_bases: enumAt(variantProp('base', 'scalar base'), 'scalar base'),
+  element_types: elementEnum,
+  scalar_bases: [...scalarBases],
+  /* The reserved names a type reference resolves to without a declaration: core.md §3's primitive
+     table, which is wider than `element_types` by the single-value `unit` type. */
+  primitive_types: [...primitives],
   member_kinds: declared(memberVariants.map((row) => row?.properties?.kind), 'member kind'),
   member_availability: declared(memberVariants.map((row) => row?.properties?.availability), 'member availability'),
+  /* The access a declaration may state. The release narrowed this to a single const (the schema's
+     own $comment records the owner fork and the corpus measurement behind it), so the vocabulary is
+     read from that const rather than remembered: a consumer that typed "read" itself would be
+     stating a rule it does not own. */
+  member_access: declared(memberVariants.map((row) => row?.properties?.access), 'member access'),
   member_required_fields: Object.fromEntries(memberVariants
    .map((row) => [row.properties.kind.const, [...(row.required ?? [])]])
    .sort((a, b) => a[0] < b[0] ? -1 : 1)),
   named_type_forms: namedTypeForms,
+  /* The rule the reference graph check enforces, with the file it was parsed out of, so a refusal
+     can cite §3 rather than the number alone. */
+  named_type_path_limit: {nodes: namedTypePathLimit, source: VOCABULARY_SOURCES.core},
+  /* Which carried payload holds which grammar, so a consumer resolves the grammar by reading the
+     authority instead of typing a payload id. The digests of these payloads live in
+     OAIF_CARRIER_PINS, which is the one place a pin for them is stated. */
+  declaration_grammars: DECLARATION_GRAMMARS.map(({payload, originPath}) => ({payload, origin_path: originPath})),
   outcomes: enumAt(schema?.$defs?.outcome, 'outcome'),
   facet_keys: Object.keys(schema?.$defs?.facets?.properties ?? {}).sort(),
   distribution_scopes: enumAt(schema?.$defs?.facets?.properties?.distribution?.properties?.scope, 'distribution scope'),
@@ -221,6 +315,24 @@ function extractModel({files: indexFiles, rows}) {
  };
 }
 
+/** Read the release pin's refusal fields. A missing field is a generation failure, not a default:
+    the carrier's whole point is that it states what the vendored bytes do NOT establish, and a silent
+    omission there would read as an absence of the refusal. */
+export function readReleaseRefusals() {
+ let pin;
+ try {
+  pin = JSON.parse(text(RELEASE_PIN));
+ } catch (error) {
+  throw Error('the carrier cannot state its refusals without the release pin: ' + RELEASE_PIN + ' — ' + error.message);
+ }
+ const refusals = {};
+ for (const field of RELEASE_REFUSALS) {
+  if (!Object.hasOwn(pin, field)) throw Error(RELEASE_PIN + ' states no ' + field + '; the carrier refuses to invent one');
+  refusals[field] = pin[field];
+ }
+ return refusals;
+}
+
 /** The carrier payload set: name -> {path, bytes, sha256, text}. */
 export function collectCarrier() {
  const {index, rows} = readIndex();
@@ -245,6 +357,10 @@ export function collectCarrier() {
   .filter((row) => /examples\/.*\.(json|yaml)$/.test(row.originPath))
   .map((row) => row.originPath).sort();
  for (const originPath of sources) push('source:' + originPath, originPath, text(join(VENDORED, originPath)));
+ /* The grammars last: a schema payload is what studio/oaif5-contract.mjs validates a user document
+    against, so it must be present before anything that reads one, and `push` above has already
+    refused a path the vendored index does not pin. */
+ for (const grammar of DECLARATION_GRAMMARS) push(grammar.payload, grammar.originPath, text(join(VENDORED, grammar.originPath)));
  const model = extractModel({files: index.files, rows});
  /* The corpus names exactly which sources it needs; a missing one is a build
     failure, never a skipped vector. */
@@ -256,11 +372,12 @@ export function collectCarrier() {
    if (!payloads.some((p) => p.name === wanted)) throw Error('tracked_file source is not carried: ' + vector.input.path);
   }
  }
- return {index, model, payloads, sourceCount: sources.length, vectorCount: vectors.length};
+ return {index, model, payloads, refusals: readReleaseRefusals(), sourceCount: sources.length,
+  vectorCount: vectors.length, grammarCount: DECLARATION_GRAMMARS.length};
 }
 
 /** Emit the carrier module. Deterministic: the payload order is sorted by name. */
-export function renderCarrier({model, payloads}) {
+export function renderCarrier({model, payloads, refusals}) {
  const sorted = [...payloads].sort((a, b) => a.name < b.name ? -1 : 1);
  const pins = sorted.map(({name, originPath, bytes, sha256: digest, gitBlob}) =>
   ' ' + JSON.stringify(name) + ': ' + JSON.stringify({originPath, bytes, sha256: digest, gitBlob})).join(',\n');
@@ -274,9 +391,10 @@ export function renderCarrier({model, payloads}) {
   + '// imports nothing, so the studio layer stays free of Node built-ins and of any\n'
   + '// edge to services/ or tooling/ (architecture/boundaries.json).\n'
   + '//\n'
-  + '// The bytes are a released upstream artefact, not an admission. Studio carries no\n'
-  + '// rights clearance, no independent review and no release authorization for them;\n'
-  + '// consumers_cutover stays NOT_AUTHORIZED and qualification stays NOT_RUN.\n'
+  + '// The bytes are a released upstream artefact, not an admission. CARRIER_REFUSALS below restates\n'
+  + '// the refusal fields of ' + RELEASE_PIN + ' verbatim — no rights clearance, no independent review,\n'
+  + '// no release authorization, no normative admission, no consumer cutover, no qualification — so a\n'
+  + '// consumer quotes the recorded stance instead of paraphrasing it.\n'
   + 'export const OAIF_AUTHORITY = ' + JSON.stringify(model, null, 1) + ';\n\n'
   + 'export const OAIF_CARRIER_PINS = Object.freeze({\n' + pins + '\n});\n\n'
   + 'const PAYLOADS = {\n' + bodies + '\n};\n\n'
@@ -301,8 +419,9 @@ export function renderCarrier({model, payloads}) {
   + ' if (typeof body !== "string") throw new Error("no such carried payload: " + String(name));\n'
   + ' return encoder.encode(body);\n'
   + '}\n\n'
-  + 'export const CARRIER_CONSUMER_CUTOVER = "NOT_AUTHORIZED";\n'
-  + 'export const CARRIER_QUALIFICATION = "NOT_RUN";\n\n'
+  + 'export const CARRIER_REFUSALS = ' + JSON.stringify(refusals, null, 1) + ';\n'
+  + 'export const CARRIER_CONSUMER_CUTOVER = CARRIER_REFUSALS.consumer_cutover;\n'
+  + 'export const CARRIER_QUALIFICATION = CARRIER_REFUSALS.qualification;\n\n'
   + '/**\n'
   + ' * Recompute every embedded payload against the pins the carrier itself states.\n'
   + ' * This is the check that makes the carrier a proof rather than a copy: it runs in\n'
@@ -327,17 +446,17 @@ export function renderCarrier({model, payloads}) {
 
 export function main({argv = process.argv.slice(2)} = {}) {
  const check = argv.includes('--check');
- const {index, model, payloads, vectorCount, sourceCount} = collectCarrier();
- const out = renderCarrier({model, payloads});
+ const {index, model, payloads, refusals, vectorCount, sourceCount, grammarCount} = collectCarrier();
+ const out = renderCarrier({model, payloads, refusals});
  const destination = join(ROOT, CARRIER);
  if (check) {
   if (readFileSync(destination, 'utf8') !== out) throw Error(CARRIER + ' is stale: re-run node tools/oaif5-authority.mjs');
-  console.log('carrier verified: ' + payloads.length + ' payloads, ' + vectorCount + ' vectors, ' + sourceCount + ' sources');
+  console.log('carrier verified: ' + payloads.length + ' payloads, ' + vectorCount + ' vectors, ' + sourceCount + ' sources, ' + grammarCount + ' grammars');
   return;
  }
  writeFileSync(destination, out);
  console.log('wrote ' + CARRIER + ': ' + payloads.length + ' payloads (' + vectorCount + ' vectors, '
-  + sourceCount + ' sources) from ' + index.revision + ' — ' + Buffer.byteLength(out, 'utf8') + ' bytes written');
+  + sourceCount + ' sources, ' + grammarCount + ' grammars) from ' + index.revision + ' — ' + Buffer.byteLength(out, 'utf8') + ' bytes written');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
