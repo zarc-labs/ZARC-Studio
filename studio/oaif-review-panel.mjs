@@ -2,6 +2,8 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 import {openOaifContract} from './oaif5-contract.mjs';
+import {decodeSourceBytes,parseStrictJson,sha256Hex} from '../core/oaif-canonical.mjs';
+import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles} from './edition6-candidate-schema.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -16,17 +18,53 @@ const PAGE_SIZE=50;
 // dispositions on every successful load, and the refusal set from the release pin
 // on every admitted declaration.
 
-// Different record families must not be reinterpreted as a new dialect. The preview
-// parse is only a dispatcher: WHICH dialect the release admits is decided by
-// studio/oaif5-contract.mjs against the carried grammar bytes, never by a dialect
-// constant restated here. Restating one is exactly what made this panel refuse
-// `oaif/3.0.0`, the only declaration format the OAIF 6.0.0 release writes.
+// Candidate structural validation and source identity only: the upstream
+// semantic admission and realized provider remain external to this workbench.
+const EDITION6_FORMAT='oaif/6.0.0';
+export async function inspectEdition6Candidate(bytes,pin){
+ const sourceSha256=await sha256Hex(bytes);
+ if(sourceSha256!==pin)throw new TypeError('SOURCE_DIGEST_MISMATCH');
+ const sourceText=decodeSourceBytes(bytes);
+ const bundle=parseStrictJson(sourceText,{edition6Numbers:true});
+ if(bundle.format!==EDITION6_FORMAT)throw new TypeError('EDITION6_FORMAT_REQUIRED');
+ const structure=checkEdition6Structure(bundle);
+ const core=checkEdition6CoreRules(bundle,structure);
+ const c=bundle.contract;
+ const text=value=>typeof value==='string'?value:'—';
+ const members=(Array.isArray(c?.members)?c.members:[]).map(member=>
+  [text(member?.name),text(member?.kind),text(member?.type),text(member?.unit),text(member?.meaning),text(member?.access)]);
+ const sections=Object.entries(bundle).filter(([key])=>key!=='format'&&key!=='contract').map(([key,value])=>
+  [key,Array.isArray(value)?String(value.length):value&&typeof value==='object'?String(Object.keys(value).length):'1']);
+ const encoder=new TextEncoder();
+ const bundleDigest=await sha256Hex(encoder.encode(edition6CanonicalText(bundle)));
+ const contractDigest=c&&typeof c==='object'&&!Array.isArray(c)?await sha256Hex(encoder.encode(edition6CanonicalText(c))):null;
+ return {kind:'EDITION6_CANDIDATE_PREVIEW',format:bundle.format,identity:text(c?.id),revision:text(c?.version),
+  source_sha256:sourceSha256,source_text:sourceText,sections,members,type_count:Array.isArray(c?.types)?c.types.length:0,
+  bundle_digest:'sha256:'+bundleDigest,contract_digest:contractDigest?'sha256:'+contractDigest:null,structure,core,
+  source_pin_verified:true,admission:'NOT_RUN',qualification:'NOT_RUN'};
+}
+export async function analyseEdition6Draft(source){
+ const bytes=new TextEncoder().encode(source);
+ const model=await inspectEdition6Candidate(bytes,await sha256Hex(bytes));
+ // A draft's locally derived digest is not a separately supplied source pin.
+ return {...model,source_pin_verified:false};
+}
+export function edition6CandidateView(model,filter='',page=0){
+ const query=String(filter).slice(0,128).toLowerCase();
+ const filtered=model.members.filter(row=>row.some(value=>value.toLowerCase().includes(query)));
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+ const current=Math.min(pages-1,Math.max(0,Number.isSafeInteger(page)?page:0));
+ return {headers:['Member','Kind','Type','Unit','Meaning','Access'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),
+  count:filtered.length,page:current,pages};
+}
+// Different record families must not be reinterpreted as a new dialect.
 export async function inspectPinnedInput(bytes,pin){
  let preview;
  try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
  catch{throw new TypeError('Invalid local JSON record.');}
  if(preview&&Object.hasOwn(preview,'format')){
   try{
+   if(preview.format===EDITION6_FORMAT)return await inspectEdition6Candidate(bytes,pin);
    const contract=await openOaifContract(bytes,{sourceSha256:pin});
    return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
   }catch(error){throw new TypeError(error.message);}
@@ -106,7 +144,29 @@ export function mountReviewPanel(root){
  function render(){
   const m=session.model;
   result.replaceChildren();filter.disabled=previous.disabled=next.disabled=!m;
+  const useSource=get('edition6DraftUseSource');if(useSource)useSource.disabled=m?.kind!=='EDITION6_CANDIDATE_PREVIEW';
   if(!m)return;
+  if(m.kind==='EDITION6_CANDIDATE_PREVIEW'){
+   const v=edition6CandidateView(m,filter.value,page);page=v.page;
+   result.append(el('h3',m.identity+' · '+m.revision));
+   result.append(el('p',m.format+' · '+m.structure.status+' · '+m.core.status+' · SEMANTIC_ADMISSION_NOT_RUN'));
+   result.append(el('p','Source SHA-256: '+m.source_sha256));
+   result.append(el('p','OAIF revision: '+EDITION6_SOURCE.revision));
+   result.append(el('p','Schema SHA-256: '+EDITION6_SOURCE.schema_sha256));
+   result.append(el('p','Bundle digest: '+m.bundle_digest));
+   result.append(el('p','Contract digest: '+(m.contract_digest??'UNAVAILABLE')));
+   const summary=el('div');summary.className='metric-grid';
+   for(const [label,count] of [['Members',m.members.length],['Named types',m.type_count],['Additional sections',m.sections.length]]){
+    const card=el('div');card.append(el('strong',count),el('p',label));summary.append(card);
+   }
+   result.append(summary);
+   result.append(table(v.headers,v.rows,'Declared members — '+v.count+' · '+(page+1)+' / '+v.pages));
+   result.append(table(['Section','Declared entries'],m.sections,'Additional sections'));
+   if(m.structure.issues.length)result.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Structural issues'));
+   if(m.core.issues.length)result.append(table(['Path','Code','Detail'],m.core.issues.map(x=>[x.path||'/',x.code,x.detail]),'Core rule issues'));
+   previous.disabled=page===0;next.disabled=page+1>=v.pages;
+   return;
+  }
   if(m.kind==='NORMATIVE_CONTRACT'){
    const v=contractView(m,filter.value,page);page=v.page;
    result.append(el('p','OAIF declaration · '+m.identity+' · revision '+m.revision));
@@ -163,6 +223,56 @@ export function mountReviewPanel(root){
    render();status.textContent='Local input verified against supplied digest. Source authenticity and product acceptance are not established.';
   }catch(error){if(ticket===request){render();status.textContent=error instanceof TypeError?error.message:'Review inspection failed.';}}
  });
+ const draftText=get('edition6DraftText'),draftStatus=get('edition6DraftStatus'),draftResult=get('edition6DraftResult'),
+  draftExport=get('edition6DraftExport'),draftExample=get('edition6DraftExample'),draftUseSource=get('edition6DraftUseSource'),
+  draftCheck=get('edition6DraftCheck'),draftClear=get('edition6DraftClear');
+ if(draftText&&draftStatus&&draftResult&&draftExport&&draftExample&&draftUseSource&&draftCheck&&draftClear){
+  let draftGeneration=0;
+  function resetDraft(){
+   draftGeneration++;draftResult.replaceChildren();draftStatus.textContent='NOT CHECKED';
+   draftExport.disabled=!draftText.value.trim();
+  }
+  function setDraft(source){
+   draftText.value=source;resetDraft();
+  }
+  draftText.addEventListener('input',resetDraft);
+  draftExample.addEventListener('click',()=>setDraft(SPEED_EXAMPLE_TEXT));
+  draftUseSource.addEventListener('click',()=>{
+   if(session.model?.kind==='EDITION6_CANDIDATE_PREVIEW')setDraft(session.model.source_text);
+  });
+  draftClear.addEventListener('click',()=>setDraft(''));
+  draftCheck.addEventListener('click',async()=>{
+   const generation=++draftGeneration;
+   draftStatus.textContent='CHECKING';draftResult.replaceChildren();
+   try{
+    const m=await analyseEdition6Draft(draftText.value);
+    if(generation!==draftGeneration)return;
+    draftStatus.textContent=m.structure.status+' · '+m.core.status+' · SEMANTIC_ADMISSION_NOT_RUN';
+    draftResult.append(el('p','Bundle digest: '+m.bundle_digest),el('p','Contract digest: '+(m.contract_digest??'UNAVAILABLE')));
+    if(m.structure.issues.length)draftResult.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Structural issues'));
+    if(m.core.issues.length)draftResult.append(table(['Path','Code','Detail'],m.core.issues.map(x=>[x.path||'/',x.code,x.detail]),'Core rule issues'));
+    const baseline=session.model;
+    if(baseline?.kind==='EDITION6_CANDIDATE_PREVIEW'){
+     const before=parseStrictJson(baseline.source_text,{edition6Numbers:true});
+     const after=parseStrictJson(m.source_text,{edition6Numbers:true});
+     const diff=compareEdition6Bundles(before,after);
+     draftResult.append(el('h4','Compatibility comparison'),el('p',diff.status+' · '+diff.member_result+' · ADMISSION_NOT_RUN'),
+      el('p','Baseline SHA-256: '+baseline.source_sha256));
+     if(diff.rows.length)draftResult.append(table(['Member / type','Change','Fields'],diff.rows.map(row=>[row.name,row.kind,row.fields.join(', ')]),'Declaration changes'));
+     if(diff.side_sections.length)draftResult.append(table(['Section'],diff.side_sections.map(section=>[section]),'Side sections requiring reassessment'));
+    }
+
+    const overview=edition6CandidateView(m);
+    draftResult.append(table(overview.headers,overview.rows,'Members · '+overview.count));
+   }catch(error){if(generation===draftGeneration)draftStatus.textContent=error instanceof Error?error.message:'CHECK_FAILED';}
+  });
+  draftExport.addEventListener('click',()=>{
+   if(!draftText.value.trim())return;
+   const url=URL.createObjectURL(new Blob([draftText.value],{type:'application/json'}));
+   const a=el('a');a.href=url;a.download='oaif6-draft.json';root.ownerDocument.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),0);
+  });
+ }
  render();
  return session;
 }

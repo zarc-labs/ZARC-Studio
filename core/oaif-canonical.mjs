@@ -226,7 +226,7 @@ const SIMPLE_ESCAPES = {'"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n
  * members, non-integer or non-finite numeric tokens, lone surrogates, a
  * non-object top level, trailing content, and both ceilings are refused.
  */
-export function parseStrictJson(text) {
+export function parseStrictJson(text, {edition6Numbers = false} = {}) {
   let pos = 0;
   let nodes = 0;
   let line = 1;
@@ -274,7 +274,11 @@ export function parseStrictJson(text) {
       if (text[pos] !== ':') fail('expecting value: line ' + line + ' column ' + column() + ' (char ' + pos + ')');
       pos += 1;
       if (Object.prototype.hasOwnProperty.call(result, key)) fail("duplicate key '" + key + "'");
-      result[key] = parseValue(depth + 1);
+      const value = parseValue(depth + 1);
+      if (edition6Numbers) {
+        assertScalarStrings(key, key);
+        Object.defineProperty(result, key, {value, enumerable:true, writable:true, configurable:true});
+      } else result[key] = value;
       ws();
       if (text[pos] === ',') { pos += 1; continue; }
       if (text[pos] === '}') { pos += 1; return result; }
@@ -334,6 +338,12 @@ export function parseStrictJson(text) {
     const token = match[0];
     pos += token.length;
     at(depth);
+    if (edition6Numbers) {
+      const numeric = Number(token);
+      if (!Number.isFinite(numeric)) fail('nonfinite number');
+      if (!/[.eE]/.test(token) && !Number.isSafeInteger(numeric)) fail('integer outside interoperable range');
+      return numeric;
+    }
     if (/[.eE]/.test(token)) {
       fail("non-integer or non-finite numeric token '" + token + "'; use a quoted exact value");
     }

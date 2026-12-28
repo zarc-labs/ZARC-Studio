@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
-import {reviewView,createReviewSession,MAX_REVIEW_BYTES} from '../studio/oaif-review-panel.mjs';
+import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft} from '../studio/oaif-review-panel.mjs';
+import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles} from '../studio/edition6-candidate-schema.mjs';
 const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract:'draft.oaif.resource-measurement/1',revision:'1.0.0'};
 const row={contract:target.contract,revision:target.revision,measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
 const record=records=>({schema:'zarc.oaif-observation-review/1',scope:'READ_ONLY_REVIEW',authority:'zarc-labs/ZARC',normative_admission:false,acceptance:'NOT RUN',target,provenance:{},records,source_summary:{}});
@@ -73,4 +74,135 @@ test('the model carries every field the panel renders as an honesty line',async(
  // Positive control: the paginated projection the panel also renders is unchanged.
  const v=reviewView(model);
  assert.equal(v.count,1);assert.equal(v.pages,1);assert.equal(v.diagnostic,false);
+});
+
+// Edition 6 source preview is distinct from legacy admission.
+test('edition 6 preview preserves declared identity, semantics and explicit non-admission',async()=>{
+ const b=bytes({format:'oaif/6.0.0',contract:{id:'org.example.vehicle',version:'1.0.0',
+  members:[{name:'speed',kind:'property',type:'float32',unit:'km/h',meaning:'vehicle-ground-speed',access:'read'}]},
+  twin:[{measured:[42.25]}]});
+ const model=await inspectPinnedInput(b,pin(b));
+ assert.equal(model.kind,'EDITION6_CANDIDATE_PREVIEW');
+ assert.equal(model.admission,'NOT_RUN');
+ assert.equal(model.source_sha256,pin(b));
+ assert.deepEqual(edition6CandidateView(model,'speed').rows,[['speed','property','float32','km/h','vehicle-ground-speed','read']]);
+ assert.equal(edition6CandidateView(model,'missing').count,0);
+ assert.deepEqual(model.sections,[['twin','1']]);
+});
+test('edition 6 source preview rejects a mismatched pin and duplicate keys',async()=>{
+ const b=bytes({format:'oaif/6.0.0',contract:{id:'org.example.vehicle',version:'1.0.0',members:[]}});
+ await assert.rejects(inspectPinnedInput(b,'0'.repeat(64)),TypeError);
+ const duplicate=new TextEncoder().encode('{"format":"oaif/6.0.0","contract":{"id":"a","id":"b","version":"1.0.0","members":[]}}');
+ await assert.rejects(inspectPinnedInput(duplicate,pin(duplicate)),TypeError);
+});
+
+test('pinned Edition 6 source and example have their recorded exact byte identities',()=>{
+ assert.equal(createHash('sha256').update(BUNDLE_SCHEMA_TEXT).digest('hex'),EDITION6_SOURCE.schema_sha256);
+ assert.equal(createHash('sha256').update(SPEED_EXAMPLE_TEXT).digest('hex'),EDITION6_SOURCE.example_sha256);
+ assert.equal(EDITION6_SOURCE.revision,'154a7585881b06a0e45547a9b7536eec277e62d3');
+});
+test('upstream speed example receives structural result but no semantic or qualification claim',async()=>{
+ const b=new TextEncoder().encode(SPEED_EXAMPLE_TEXT);
+ const model=await inspectPinnedInput(b,pin(b));
+ assert.equal(model.structure.status,'STRUCTURE_ACCEPTED');
+ assert.equal(model.structure.issues.length,0);
+ assert.equal(model.source_pin_verified,true);
+ assert.equal(model.admission,'NOT_RUN');
+ assert.equal(model.qualification,'NOT_RUN');
+ const draft=await analyseEdition6Draft(SPEED_EXAMPLE_TEXT);
+ assert.equal(draft.source_pin_verified,false);
+ assert.equal(draft.bundle_digest,model.bundle_digest);
+ assert.equal(draft.contract_digest,model.contract_digest);
+ assert.equal(draft.source_text,SPEED_EXAMPLE_TEXT);
+});
+test('closed fields and missing mandatory member properties appear in structural issue paths',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.contract.extra=true;
+ delete bundle.contract.members[0].meaning;
+ const outcome=checkEdition6Structure(bundle);
+ assert.equal(outcome.status,'STRUCTURE_REFUSED');
+ assert.ok(outcome.issues.some(x=>x.path==='/contract/extra'&&x.code==='ADDITIONAL_PROPERTY'));
+ assert.ok(outcome.issues.some(x=>x.path==='/contract/members/0/meaning'&&x.code==='REQUIRED'));
+ assert.equal(outcome.semantic_admission,'NOT_RUN');
+});
+test('canonical identities are independent of source key order but not array order',async()=>{
+ const draft=JSON.parse(SPEED_EXAMPLE_TEXT);
+ const m=await analyseEdition6Draft(SPEED_EXAMPLE_TEXT);
+ const reordered=await analyseEdition6Draft(JSON.stringify({contract:draft.contract,format:draft.format}));
+ assert.notEqual(m.source_sha256,reordered.source_sha256);
+ assert.equal(m.bundle_digest,reordered.bundle_digest);
+ assert.equal(m.contract_digest,reordered.contract_digest);
+ assert.notEqual(edition6CanonicalText([1,2]),edition6CanonicalText([2,1]));
+});
+test('draft edits cannot imply approval or replace original source digest',async()=>{
+ const one=await analyseEdition6Draft(SPEED_EXAMPLE_TEXT);
+ const edited=JSON.parse(SPEED_EXAMPLE_TEXT);
+ edited.contract.members[0].name='editedSpeed';
+ const two=await analyseEdition6Draft(JSON.stringify(edited));
+ assert.notEqual(one.contract_digest,two.contract_digest);
+ assert.notEqual(one.source_sha256,two.source_sha256);
+ assert.equal(two.admission,'NOT_RUN');
+ assert.equal(two.source_pin_verified,false);
+});
+
+test('candidate core checks preserve explicit non-admission',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ const outcome=checkEdition6CoreRules(bundle);
+ assert.equal(outcome.status,'CORE_RULES_CHECKED');
+ assert.equal(outcome.semantic_admission,'NOT_RUN');
+ assert.equal(outcome.issues.length,0);
+ bundle.contract.members.push(structuredClone(bundle.contract.members[0]));
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='DUPLICATE'));
+ bundle.contract.members.pop();
+ bundle.contract.members[0].type='@Missing';
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='UNKNOWN_TYPE'));
+});
+test('candidate type graphs distinguish a cycle and a chain over 64 levels',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.contract.types=[{name:'Loop',kind:'optional',element:'@Loop'}];
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='TYPE_CYCLE_OR_DEPENDENCY'));
+ bundle.contract.types=Array.from({length:64},(_,i)=>({name:'T'+i,kind:'optional',element:i===63?'uint8':'@T'+(i+1)}));
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ bundle.contract.types.unshift({name:'Longer',kind:'optional',element:'@T0'});
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='TYPE_DEPTH'));
+});
+test('candidate exact decimal range order and flag width do not round integer strings',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.contract.members[0].range=['9007199254740993','9007199254740992'];
+ bundle.contract.types=[{name:'Bits',kind:'flags',bits:8,symbols:[{name:'Invalid',value:3},{name:'TooWide',value:256}]}];
+ const issues=checkEdition6CoreRules(bundle).issues;
+ assert.ok(issues.some(issue=>issue.code==='RANGE_ORDER'));
+ assert.ok(issues.some(issue=>issue.code==='FLAG_SINGLE_BIT'));
+ assert.ok(issues.some(issue=>issue.code==='ENUM_WIDTH'));
+});
+test('selected profile requires the declared sections; invalid structure is not a core pass',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.profiles=['automotive'];
+ const structural=checkEdition6Structure(bundle);
+ assert.ok(structural.issues.some(issue=>issue.code==='REQUIRED'&&issue.path==='/mapping'));
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_NOT_RUN');
+ bundle.profiles=['embedded'];
+ const result=checkEdition6CoreRules(bundle);
+ assert.ok(result.issues.some(issue=>issue.code==='EMBEDDED_WIRE_REQUIRED'));
+ delete bundle.contract.members[0].meaning;
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_NOT_RUN');
+});
+test('comparison reports member additions, breaking edits and side-section changes separately',()=>{
+ const before=JSON.parse(SPEED_EXAMPLE_TEXT),after=structuredClone(before);
+ after.contract.members.push({...after.contract.members[0],name:'anotherSpeed'});
+ assert.equal(compareEdition6Bundles(before,after).status,'MEMBER_ADDITIONS');
+ after.profiles=['core'];
+ const sides=compareEdition6Bundles(before,after);
+ assert.equal(sides.status,'REASSESS_SIDE_SECTIONS');
+ assert.equal(sides.member_result,'COMPATIBLE_MEMBER_SCOPE');
+ assert.deepEqual(sides.side_sections,['profiles']);
+ after.contract.members[0].meaning='newMeaning';
+ const changed=compareEdition6Bundles(before,after);
+ assert.equal(changed.status,'BREAKING');
+ assert.ok(changed.rows.some(row=>row.kind==='CHANGED'&&row.fields.includes('meaning')));
+ assert.equal(changed.admission,'NOT_RUN');
+ after.contract.id='other.contract';
+ assert.equal(compareEdition6Bundles(before,after).status,'DIFFERENT_CONTRACT');
+ delete after.contract.members;
+ assert.equal(compareEdition6Bundles(before,after).status,'COMPARISON_REFUSED');
 });

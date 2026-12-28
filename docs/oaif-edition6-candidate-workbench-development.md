@@ -1,0 +1,26 @@
+# Edition 6 draft workbench — development increment
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-28.
+
+This is unverified implementation source on a candidate feature branch. No build, test, workflow, provider or qualification has run as part of this increment. It does not update the existing legacy authority pin or approve normative consumption.
+
+## Scope
+
+The existing Measurement OAIF panel now distinguishes actual Edition 6 source bundles from historical declarations and observation records. An embedded candidate schema and a minimal speed example derive from OAIF main 154a7585881b06a0e45547a9b7536eec277e62d3. Their raw UTF-8 bytes and SHA-256 values are preserved in studio/edition6-candidate-schema.mjs. The schema-specific structural checker handles the keywords present in that candidate schema and reports JSON pointer paths. It is not a semantic verifier or an independent review. The schema's annotations and optional profile tables still require a dedicated semantic pass.
+
+The authoring controls provide an editable local JSON draft, a source example, copying inspected source into the draft, a structural check with separate draft and source identity, and export of exact editor text. No draft is represented as source-pin verified. The interface displays canonical bundle/contract hashes as candidate identities, not conformance evidence. The first-pass implementation reuses the bounded legacy UTF-8/JSON reader with a separate number mode; those ingress limits are Studio authoring limits and not Edition 6 normative limits.
+
+The code's structural result, canonical calculation, accessibility, localization, browser behavior and regression fixtures have not been executed. The authority artifact must be refreshed reproducibly when OAIF main changes. Production rights and upstream publication decisions are not resolved by this increment. No operational backend or vehicle command is introduced.
+
+## Candidate declaration and comparison increment
+
+On the rebased feature branch, core declaration checks cover duplicate member and type names, unresolved named types, graph cycles and dependency depth, duplicate fields and symbol codes, variant optional alternatives, flag single-bit and enum width constraints, tensor dimension and element-count checks, exact decimal range ordering, operation/call access and selected flow rules, and profile section presence. Tensor byte storage, wire layout, full value typing and all side-section semantics remain outside this subset. A checked subset is not semantic admission.
+
+The draft editor can compare against an imported Edition 6 source using its recorded source hash. The comparison reports existing-member modifications/removals, additions, named type changes and changed side sections separately. It is conservative about changes to the complete named type table. It does not declare migration, projection or rollout admission. Regression cases are authored in the existing review-panel suite and not executed.
+
+## Outstanding
+
+- Full source-line review, generated surface reconciliation, semantic verifier parity and complete Edition 6 authority-carrier lifecycle.
+- Complete authoring workflows, graphical model editing, migration, projection/results, integration with the shared project and all other engineering perspectives.
+- Full localization and accessibility, architecture publications, generated manifests and browser/runtime evidence.
+- All WP01–WP16 exit criteria still need source disposition and hosted verification. Pre-main integration must wait for the full implementation and repository-required approvals. No dependency or controlled authority approval is asserted.
