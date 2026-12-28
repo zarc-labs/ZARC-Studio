@@ -92,10 +92,14 @@ They are marked CANDIDATE in the provenance ledger and are never required by the
 
 ## Automated demonstration checks
 
-- `node --test tests/standalone-external-origins.test.mjs` — closure and origin gate, with four
-  injected-origin positive controls running against scratch copies outside the checkout.
+- `node --test tests/standalone-external-origins.test.mjs` — closure and origin gate over the
+  first-party module graph, with nine positive controls that inject a violation into a scratch copy
+  outside the checkout, plus the vendor-carrier legs: the pinned `babylonjs` bundle is admitted only by
+  measured identity (path, version re-read from `package.json`, byte length, SHA-256) and every origin
+  it names must be refused by the served document's own CSP.
 - `node --test tests/standalone-no-backend.test.mjs` — no Node-only import, no host requirement to
-  boot, pinned host-call surface, and the Python-free invocation check.
+  boot, pinned host-call surface, and the Python-free invocation check, with five injected-violation
+  controls.
 - `node --test tests/standalone-provenance.test.mjs` — every data-bearing view carries a provenance
   class, candidate output and limits are marked, and the derived view set cannot grow unlabelled.
 - `npm run smoke` runs `tools/browser-smoke.mjs`, the internal browser smoke check.
@@ -120,6 +124,9 @@ They are marked CANDIDATE in the provenance ledger and are never required by the
   control that makes such a request fail closed, and it is enforced in the browser, not by these tests.
 - Synthetic simulation is longitudinal + kinematic yaw only — an educational reference, not a validated
   simulator. Browser checks are internal smoke evidence, not independent qualification.
-- Provenance labels are authoritative in the ledger and rendered nowhere yet; see
-  [standalone provenance](standalone-provenance.md) for the exact interface edit that is owed.
+- Provenance labels are rendered: each of the 11 page views and the 19 regions whose class differs from
+  its page carries a visible chip, enforced by `tests/standalone-provenance.test.mjs` (static, over the
+  served markup) and by the driven-browser assertion in `tests/next-studio.test.mjs`. The chip words are
+  untranslated catalog-free label vocabulary; see [standalone provenance](standalone-provenance.md) for
+  the recorded i18n hand-back.
 - For evidence handling and verdict language, follow [verification](verification.md).
