@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {EDITION6_ARTIFACTS} from '../studio/edition6-candidate-authority.mjs';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
 import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView} from '../studio/oaif-review-panel.mjs';
 import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue} from '../studio/edition6-candidate-schema.mjs';
@@ -295,4 +297,20 @@ test('catalogue is a searchable independent copy of the exact pinned declaration
  assert.equal(edition6CatalogueView('not-a-catalogue-entry').length,0);
  const copy=edition6MappingCatalogue();copy[0].target='incorrect';
  assert.equal(edition6MappingCatalogue()[0].target,authoritative[0].target);
+});
+
+test('candidate corpus carries every declared artifact with exact object identities',()=>{
+ const corpus=JSON.parse(readFileSync(new URL('../docs/oaif-edition6-candidate-corpus.json',import.meta.url),'utf8'));
+ const actual=corpus.artifacts.map(({text,...row})=>{
+  const data=Buffer.from(text,'utf8');
+  assert.equal(data.length,row.bytes,row.path);
+  assert.equal(createHash('sha256').update(data).digest('hex'),row.sha256,row.path);
+  assert.equal(createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),row.blob,row.path);
+  return row;
+ });
+ assert.deepEqual(actual,EDITION6_ARTIFACTS);
+ const release=JSON.parse(corpus.artifacts.find(row=>row.path==='edition6/release.json').text);
+ assert.deepEqual(Object.fromEntries(actual.map(row=>[row.path,row.classification])),release.artifacts);
+ assert.equal(EDITION6_SOURCE.artifact_count,actual.length);
+ assert.equal(release.publication,'blocked');
 });

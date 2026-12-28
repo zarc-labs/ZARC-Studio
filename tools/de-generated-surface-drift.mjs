@@ -92,6 +92,10 @@ export const LEGS=[
   generators:['tools/oaif5-authority.mjs'],
   surfaces:['studio/oaif5-authority.mjs'],
   note:'browser carrier re-derived from examples/oaif-6.0.0 and compared to the committed bytes'},
+ {id:'oaif6-candidate-authority-carrier',command:process.execPath,args:['tools/oaif6-candidate-authority.mjs','--check'],
+  generators:['tools/oaif6-candidate-authority.mjs'],
+  surfaces:['docs/oaif-edition6-candidate-corpus.json','studio/edition6-candidate-authority.mjs'],
+  note:'candidate corpus inventory and bytes checked against its frozen pin and browser carrier re-derived; no normative cutover'},
 ];
 
 /* Registers this gate deliberately does NOT run, named by generator with the measured reason.

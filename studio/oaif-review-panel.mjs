@@ -247,7 +247,7 @@ export function mountReviewPanel(root){
    result.append(el('h3',m.identity+' · '+m.revision));
    result.append(el('p',m.format+' · '+m.structure.status+' · '+m.core.status+' · SEMANTIC_ADMISSION_NOT_RUN'));
    result.append(el('p','Source SHA-256: '+m.source_sha256));
-   result.append(el('p','OAIF revision: '+EDITION6_SOURCE.revision));
+   result.append(el('p','OAIF revision: '+EDITION6_SOURCE.revision+' · '+EDITION6_SOURCE.artifact_count+' pinned candidate artifacts'));
    result.append(el('p','Schema SHA-256: '+EDITION6_SOURCE.schema_sha256));
    result.append(el('p','Bundle digest: '+m.bundle_digest));
    result.append(el('p','Contract digest: '+(m.contract_digest??'UNAVAILABLE')));

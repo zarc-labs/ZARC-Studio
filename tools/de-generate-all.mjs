@@ -56,8 +56,10 @@ export const CHAIN=[
     stays last: a register derived before the file it reads records the previous carrier. */
  {id:'oaif5-authority-carrier',write:[process.execPath,'tools/oaif5-authority.mjs'],
   publishes:['studio/oaif5-authority.mjs']},
+ {id:'oaif6-candidate-authority-carrier',write:[process.execPath,'tools/oaif6-candidate-authority.mjs'],
+  publishes:['studio/edition6-candidate-authority.mjs']},
  {id:'oaif200-stale-reference-register',write:[process.execPath,'tools/oaif200-stale-reference-scan.mjs','--write'],
-  requires:['oaif5-authority-carrier'],
+  requires:['oaif5-authority-carrier','oaif6-candidate-authority-carrier'],
   publishes:['docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json']},
 ];
 

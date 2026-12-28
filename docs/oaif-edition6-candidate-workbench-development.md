@@ -30,6 +30,12 @@ An explicit meaning map allows reversible migration of the documented read-only 
 
 All new regression cases were authored against the exact upstream declaration objects and have not been executed. Browser accessibility and responsiveness remain unverified. Storage is session-local and history is bounded, not a persisted project revision system.
 
+## Separate candidate authority inventory
+
+The writer tools/oaif6-candidate-authority.mjs derives the complete 27-artifact corpus from exact Git blobs at OAIF main 154a7585881b06a0e45547a9b7536eec277e62d3 (tree 6b3383249af01d112cf28739d8de2ceb5b4786de). The generated docs/oaif-edition6-candidate-corpus.json preserves UTF-8 bytes, manifest classification, Git blob, SHA-256 and length. The compact browser carrier studio/edition6-candidate-authority.mjs derives its schemas, example, identity and verifier pin from that corpus; the historical carrier is unchanged. The full corpus is not loaded by the UI. A fixed inventory digest prevents the offline writer from silently accepting a different inventory.
+
+Use `node tools/oaif6-candidate-authority.mjs --from-repo PATH` against a local checkout containing the immutable commit to recreate both publications, or run the writer without arguments to regenerate the browser module from the retained corpus. Its read-only check has been wired into the existing generated-surface chain. The writer was run for generation only; no read-only check, test or hosted workflow was invoked. This is a separate candidate lane, not approval of the normative pin, rights, publication or verifier parity.
+
 ## Outstanding
 
 - Full source-line review, generated surface reconciliation, semantic verifier parity and complete Edition 6 authority-carrier lifecycle.
