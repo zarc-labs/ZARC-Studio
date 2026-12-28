@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 132 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 509 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 515 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -904,6 +904,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/source-trace.test.mjs` imports: core/contracts.mjs, requirements/trace-model.mjs
 - `tests/source-workbench.test.mjs` imports: core/source-workbench.mjs
 - `tests/sso-identity-provider.test.mjs` imports: services/collaboration-credentials.mjs, services/sso-identity-provider.mjs
+- `tests/standalone-external-origins.test.mjs` imports: none
+- `tests/standalone-no-backend.test.mjs` imports: none
+- `tests/standalone-provenance.test.mjs` imports: none
 - `tests/startup-budgets.test.mjs` imports: tools/startup-budgets.mjs
 - `tests/storage.test.mjs` imports: lab/project.mjs, services/storage.mjs
 - `tests/stu-3d-002-views.test.mjs` imports: lab/electronic-assembly.mjs, lab/renderer.mjs, lab/vehicle-geometry.mjs
@@ -1028,6 +1031,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/wp09-plot.test.mjs` imports: studio/analysis.mjs
 - `tests/wp09-renderer-frame.test.mjs` imports: lab/renderer.mjs
 - `tests/wp09-retained-native.test.mjs` imports: desktop/native-documents.mjs, desktop/native-performance.mjs, studio/analysis.mjs
+- `tests/wp13-paired-declaration.test.mjs` imports: core/canonical-order.mjs, core/oaif-canonical.mjs, studio/oaif5-authority.mjs, studio/oaif5-contract.mjs, studio/oaif5-zonal.mjs
+- `tests/wp13-paired-product.test.mjs` imports: core/oaif-canonical.mjs, lab/project.mjs, studio/oaif-review-panel.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-contract.mjs, studio/oaif5-zonal.mjs, tools/project-migration.mjs
+- `tests/wp13-paired-representation.test.mjs` imports: core/canonical-order.mjs, core/oaif-canonical.mjs, studio/oaif5-authority.mjs, studio/oaif5-contract.mjs
 - `tests/zarc-contract-package.test.mjs` imports: contracts/contract-package.mjs, contracts/schema-subset.mjs, core/contracts.mjs
 - `tests/zarc-peer-interop-report.test.mjs` imports: tools/zarc-peer-interop-report.mjs
 

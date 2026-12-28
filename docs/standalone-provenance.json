@@ -1,0 +1,820 @@
+{
+  "schema": "zarc-studio.standalone-provenance/1",
+  "purpose": "Source of truth for the provenance class of every data-bearing view in the standalone browser demonstration (issue S#875, benchmark T2 / STU-UX-005). Pinned by tests/standalone-provenance.test.mjs, which re-derives the view set from index.html and studio/*.mjs and refuses a view without a class.",
+  "authorship": "hand-authored record in this repository; no generator writes this file",
+  "measuredAt": {
+    "revision": "4dc5a9e618596c1fdd9620ffe81b0127cedfa5c3",
+    "method": "static derivation over index.html plus studio/*.mjs; no browser, no server",
+    "pages": 11,
+    "regions": 74,
+    "reviewer": null,
+    "reviewStatus": "NOT_RECORDED"
+  },
+  "scope": "The served workspace document (index.html) and the studio modules in its first-load closure. Not in scope: the desktop native shell, the CLI, the retired lab entry points, and any vendor or OAIF upstream checkout.",
+  "classes": {
+    "AUTHORED": "Text or structure a person wrote into this repository (reference project templates, catalogs, this record). Its authority is the repository revision, not a measurement.",
+    "SYNTHETIC": "Produced at run time by the built-in educational models: procedural geometry, the reference simulation, the closed virtual hardware and diagnostic fixtures, synthetic scenario assertions. Never presented as a measurement of a real vehicle, device or vendor tool.",
+    "RECORDED": "Captured bytes admitted as an operator file or as a host-reported record: measurement JSON/CSV/P01 imports, vendor recordings, host-admitted runtime and build reports. Recording provenance travels with the file; Studio does not upgrade its trust level.",
+    "IMPORTED_CONTRACT": "Bytes whose shape is defined by an external specification (GLTF, ARXML, DBC, ReqIF, KiCad, OAIF review documents). Import is operator-file driven; the external specification is never fetched.",
+    "DERIVED": "Computed by a pure function over other displayed data: statistics, comparisons, topology inspections, reports, previews. A derived view inherits the class and the limits of the data it was computed from.",
+    "CANDIDATE": "Output of a path whose qualification is explicitly not granted: native runtime and development results, OAIF 5.0.0 candidate usage, retained evidence, anything whose manifest says acceptance NOT RUN. A CANDIDATE label is not a failure marker; it is the statement that no independent qualification exists."
+  },
+  "classNotes": [
+    "The four-class vocabulary already used by the diagnostic layer, diagnostics/session.mjs:19 INFORMATION_CLASSES = SYNTHETIC | SIMULATED | RECORDED | MEASURED, is a data-record vocabulary and stays authoritative for those records. This ledger is a view-level vocabulary; SIMULATED and MEASURED map onto SYNTHETIC and RECORDED here, and AUTHORED, IMPORTED_CONTRACT, DERIVED and CANDIDATE have no record-level equivalent.",
+    "A view may carry more than one class because the same surface shows different sources after an explicit operator switch. Every multi-class entry states the switch rule in `switch`, which is what STU-UX-005 acceptance asks for: \"Switch sources; verify labels and mixed-source provenance.\"",
+    "The standalone demonstration never displays LIVE data: with no host bound and no operator import, every value on screen is SYNTHETIC or AUTHORED. `standaloneDefault` records the class the documented demo path actually shows."
+  ],
+  "qualificationValues": [
+    "CANDIDATE",
+    "UNVERIFIED",
+    "ILLUSTRATIVE"
+  ],
+  "uiRendering": {
+    "state": "NOT_RENDERED",
+    "measured": "index.html carries no data-provenance attribute on any <section data-page> element at the pinned revision",
+    "blocker": "NEEDS-INTEGRATION: index.html and studio/app.mjs belong to the Studio-firstload lane. The exact required edit is recorded in docs/standalone-provenance.md and repeated in the lane findings file: add data-provenance plus a visible class chip per data-page section, and a per-region chip rendered from this ledger.",
+    "chipTextContract": "A rendered chip MUST show the class name and, where qualification is CANDIDATE, the word CANDIDATE with a tooltip or adjacent sentence carrying the entry's limits text.",
+    "testHint": "tests/standalone-provenance.test.mjs switches to the RENDERED branch once all eleven page sections declare data-provenance; a partial rollout fails."
+  },
+  "entries": [
+    {
+      "id": "page:vehicle",
+      "kind": "page",
+      "classes": [
+        "SYNTHETIC",
+        "AUTHORED",
+        "IMPORTED_CONTRACT"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "ILLUSTRATIVE",
+      "limits": "Procedural reference geometry and repository-authored illustrative twin data. No manufacturer asset, no photorealistic or physical-accuracy claim; visualProvenance() reports physicalAccuracy NOT ASSERTED.",
+      "switch": "reference model = SYNTHETIC; repository catalog = AUTHORED; operator-imported GLTF/asset file = IMPORTED_CONTRACT"
+    },
+    {
+      "id": "page:architecture",
+      "kind": "page",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "standaloneDefault": "AUTHORED",
+      "qualification": "ILLUSTRATIVE",
+      "limits": "The reference E/E topology is a repository template, not a production architecture. Inspections, variant matrices and trade-off rows are DERIVED from the open configuration and inherit its illustrative status; no vendor architecture dataset is loaded.",
+      "switch": "template content = AUTHORED; every inspection, matrix and report over it = DERIVED"
+    },
+    {
+      "id": "page:hardware",
+      "kind": "page",
+      "classes": [
+        "SYNTHETIC",
+        "RECORDED"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "ILLUSTRATIVE",
+      "limits": "Closed virtual hardware fixture (ECUs, relays, lamps, motors, isolation faults). No physical board, bus or sensor is addressed. Vendor extensions appear only after an operator import and stay RECORDED.",
+      "switch": "virtual fixture = SYNTHETIC; imported vendor package or recording = RECORDED"
+    },
+    {
+      "id": "page:software",
+      "kind": "page",
+      "classes": [
+        "AUTHORED",
+        "RECORDED",
+        "DERIVED"
+      ],
+      "standaloneDefault": "AUTHORED",
+      "qualification": "CANDIDATE",
+      "limits": "Source documents are in-session operator files. Compiler profiles and native development results need a bound local host plus an operator token; without them the panel states NOT RUN and nothing is fetched.",
+      "switch": "operator source = AUTHORED; host-reported build/compiler output = RECORDED (CANDIDATE); symbol and diff views = DERIVED"
+    },
+    {
+      "id": "page:simulation",
+      "kind": "page",
+      "classes": [
+        "SYNTHETIC",
+        "RECORDED"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "CANDIDATE",
+      "limits": "Longitudinal plus kinematic-yaw educational model only; it is not a validated simulator. The native observation twin projects host-admitted recorded reports and is explicitly not physical telemetry.",
+      "switch": "built-in runner = SYNTHETIC; runtime-observation panels = RECORDED and CANDIDATE"
+    },
+    {
+      "id": "page:measurement",
+      "kind": "page",
+      "classes": [
+        "RECORDED",
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "CANDIDATE",
+      "limits": "The reference recording shipped with the demo is synthetic, not a measurement of anything real. Imported JSON, CSV or P01 campaign bytes are RECORDED and keep the trust level of their file; Studio neither verifies nor upgrades them, and no imported capture becomes evidence by being displayed. Statistics, plots and comparisons are DERIVED.",
+      "switch": "built-in reference recording = SYNTHETIC; operator import or admitted host capture = RECORDED; statistics, plots and comparisons = DERIVED"
+    },
+    {
+      "id": "page:diagnostics",
+      "kind": "page",
+      "classes": [
+        "SYNTHETIC",
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "UNVERIFIED",
+      "limits": "Virtual diagnostic environment with declared information classes. Imported datasets are operator files whose provenance is asserted by the importer, not verified here; no real vehicle bus or ECU is contacted.",
+      "switch": "virtual session = SYNTHETIC; imported dataset = IMPORTED_CONTRACT; interpreted views = DERIVED"
+    },
+    {
+      "id": "page:requirements",
+      "kind": "page",
+      "classes": [
+        "AUTHORED",
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "standaloneDefault": "AUTHORED",
+      "qualification": "UNVERIFIED",
+      "limits": "Requirement drafts are local authoring records, not approved requirements. ReqIF or ARXML exchange content is IMPORTED_CONTRACT and carries its unverified origin. A draft statement is never a compliance claim.",
+      "switch": "local draft = AUTHORED; exchange import = IMPORTED_CONTRACT; trace and reports = DERIVED"
+    },
+    {
+      "id": "page:verification",
+      "kind": "page",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED",
+        "CANDIDATE"
+      ],
+      "standaloneDefault": "SYNTHETIC",
+      "qualification": "CANDIDATE",
+      "limits": "Scenario runs execute the built-in educational simulator, so their results are synthetic evidence. Retained evidence references are digest pointers to local records; they are not qualification, and acceptance stays NOT RUN.",
+      "switch": "scenario run = SYNTHETIC; regression and sweep tables = DERIVED; retained evidence and package review = CANDIDATE"
+    },
+    {
+      "id": "page:assistant",
+      "kind": "page",
+      "classes": [
+        "CANDIDATE",
+        "DERIVED"
+      ],
+      "standaloneDefault": "CANDIDATE",
+      "qualification": "CANDIDATE",
+      "limits": "Not part of the zero-backend standalone path: the assistant mounts, but every request needs a local host session and an operator token, and refuses before it touches the network without them. Provider-reported usage is not billing evidence and no model output is approval.",
+      "switch": "assembled engineering context = DERIVED; assistant turns = CANDIDATE"
+    },
+    {
+      "id": "page:project",
+      "kind": "page",
+      "classes": [
+        "AUTHORED",
+        "DERIVED",
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "standaloneDefault": "AUTHORED",
+      "qualification": "CANDIDATE",
+      "limits": "Inventory, review export and integrated report are derived from the open session and are plaintext, not acceptance. Native storage, build and artifact rows exist only against a bound local host and are host-reported RECORDED values whose qualification is not established here.",
+      "switch": "open configuration = AUTHORED; reports and previews = DERIVED; host storage and build rows = RECORDED and CANDIDATE"
+    },
+    {
+      "id": "region:vehicle.assetTextSummary",
+      "classes": [
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "limits": "Summary of an operator-selected local asset file; digests and counts are DERIVED from those bytes.",
+      "switch": "page"
+    },
+    {
+      "id": "region:vehicle.assetProvenanceState",
+      "classes": [
+        "AUTHORED",
+        "SYNTHETIC",
+        "IMPORTED_CONTRACT"
+      ],
+      "limits": "referenceAssetProvenance() (studio/app.mjs) states REPOSITORY_AUTHORED_ILLUSTRATIVE with externalModel false and physicalAccuracy NOT ASSERTED; an admitted asset overrides the entry.",
+      "switch": "no asset admitted = AUTHORED; procedural fallback = SYNTHETIC; admitted file = IMPORTED_CONTRACT"
+    },
+    {
+      "id": "region:architecture.architectureComponents",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Component list of the open configuration; template-originated rows stay AUTHORED.",
+      "switch": "page"
+    },
+    {
+      "id": "region:architecture.referenceArchitectureDetail",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Repository reference architecture plus the derived review text; illustrative, not a production design.",
+      "switch": "page"
+    },
+    {
+      "id": "region:architecture.tradeoffBomRows",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Trade-off rows are computed from operator-entered route, wire-cost, power and duration assumptions; figures are illustrative arithmetic, not a quotation.",
+      "switch": "page"
+    },
+    {
+      "id": "region:architecture.architectureSnapshotPreview",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Preview of an exported architecture snapshot before it is staged; no file is written by the preview."
+    },
+    {
+      "id": "region:architecture.architectureReport",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Inspection report over the open configuration; warnings are model statements, not a design approval."
+    },
+    {
+      "id": "region:architecture.mappingResult",
+      "classes": [
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "limits": "DBC/ARXML network mapping result; the imported definition keeps its own unverified provenance.",
+      "switch": "page"
+    },
+    {
+      "id": "region:hardware.hardwareObserved",
+      "classes": [
+        "SYNTHETIC",
+        "RECORDED"
+      ],
+      "limits": "Observed values from the closed virtual fixture; an admitted vendor recording replaces them and is labelled RECORDED.",
+      "switch": "virtual fixture = SYNTHETIC; admitted vendor recording = RECORDED"
+    },
+    {
+      "id": "region:software.workspaceSymbolRows",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Symbol index built from in-session source documents only.",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.sourceResults",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Search and completion results over operator source text; nothing is fetched.",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.compilerNavigation",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Compiler diagnostic navigation; requires a bound local host, otherwise the panel states NOT RUN.",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.compilerResult",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Host-reported compiler planning output; candidate evidence, not a build result.",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.diffResult",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Diff of in-session document revisions; DERIVED from operator text.",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.devResult",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Native development action result reported by the local host behind an operator token; acceptance is NOT RUN by contract (studio/development.mjs checks v.acceptance==='NOT RUN').",
+      "switch": "page"
+    },
+    {
+      "id": "region:software.debugResult",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Interactive debug observation from the bound local host; no independent qualification of the debugged binary.",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.simulationStatus",
+      "classes": [
+        "SYNTHETIC"
+      ],
+      "limits": "State of the built-in educational runner."
+    },
+    {
+      "id": "region:simulation.virtualEcuRows",
+      "classes": [
+        "SYNTHETIC"
+      ],
+      "limits": "Virtual ECU inventory of the closed fixture; not a device inventory."
+    },
+    {
+      "id": "region:simulation.w2MixedRows",
+      "classes": [
+        "SYNTHETIC",
+        "RECORDED"
+      ],
+      "limits": "Mixed virtual and host-admitted channel integration; each row keeps its own source class.",
+      "switch": "virtual channel = SYNTHETIC; admitted host channel = RECORDED"
+    },
+    {
+      "id": "region:simulation.w2MixedPending",
+      "classes": [
+        "SYNTHETIC"
+      ],
+      "limits": "Pending synthetic ticks of the mixed integration model."
+    },
+    {
+      "id": "region:simulation.nativeCapability",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Host-declared capability report; host-reported, not verified by Studio.",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.nativeResourceSummary",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Host-reported resource evidence for a bounded profile; provider-reported figures, not measured by this repository.",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.nativeMemoryRows",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Host-reported memory observations from a fixed revision-pinned scenario.",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.nativeTwinValues",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Projection of admitted native observations; explicitly not physical telemetry (lab/native-twin-observations.mjs classification).",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.nativeTwinStats",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Counters over the admitted observation twin; no live target hardware.",
+      "switch": "page"
+    },
+    {
+      "id": "region:simulation.nativeObservationPosition",
+      "classes": [
+        "RECORDED"
+      ],
+      "limits": "Logical position inside an already admitted recorded report; replay, not observation."
+    },
+    {
+      "id": "region:simulation.nativeReport",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Runtime report returned by the bound local host; candidate until independently reproduced.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.measurementViews",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Saved view definitions of the current session.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.cursorResult",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Cursor readout over the admitted recording; a synthetic reference recording keeps the SYNTHETIC class of its source.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.signalStats",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Statistics computed over the displayed samples; inherits the recording's trust level.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.comparisonSummary",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Comparison of two admitted recordings; both sides keep their own provenance.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.comparisonRows",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Per-signal comparison rows over admitted recordings.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.advancedResult",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Derived expression analysis over the admitted recording.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.calibrationDiffResult",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Offline calibration comparison; calibration data here is repository-authored unless the operator imports it.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.calibrationRows",
+      "classes": [
+        "AUTHORED",
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "limits": "Offline calibration table rows; an imported A2L or calibration file is IMPORTED_CONTRACT and unverified.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.overlaySummary",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Overlay summary over retained samples.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.overlaySampleTable",
+      "classes": [
+        "RECORDED"
+      ],
+      "limits": "Retained sample rows exactly as admitted; no resampling here."
+    },
+    {
+      "id": "region:measurement.histogramRows",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Histogram bins derived from the admitted recording.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.trackCharts",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Track charts drawn from the admitted recording (studio/measurement-tools.mjs).",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.recordedRows",
+      "classes": [
+        "RECORDED",
+        "SYNTHETIC"
+      ],
+      "limits": "Recording contents; the demo's built-in reference recording is synthetic and says so.",
+      "switch": "reference recording = SYNTHETIC; imported capture = RECORDED"
+    },
+    {
+      "id": "region:measurement.eventSignals",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Signal list of the event replay source.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.eventRows",
+      "classes": [
+        "RECORDED",
+        "DERIVED"
+      ],
+      "limits": "Event replay rows from the admitted recording, in recorded order.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.campaignNodes",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "P01 campaign nodes admitted from a host record; acceptance NOT RUN is carried with the campaign.",
+      "switch": "page"
+    },
+    {
+      "id": "region:measurement.campaignEvidence",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Campaign evidence digest text; candidate, and not an independent reproduction of the run.",
+      "switch": "page"
+    },
+    {
+      "id": "region:diagnostics.diagnosticCards",
+      "classes": [
+        "SYNTHETIC",
+        "IMPORTED_CONTRACT",
+        "DERIVED"
+      ],
+      "limits": "Interpreted DTC review over the virtual environment or an imported dataset.",
+      "switch": "page"
+    },
+    {
+      "id": "region:diagnostics.diagnosticTraceRows",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "limits": "Append-only virtual diagnostic history rendered as a trace; logical clock only.",
+      "switch": "page"
+    },
+    {
+      "id": "region:diagnostics.diagnosticCompareRows",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Comparison of two admitted synthetic reviews; the guard in studio/app.mjs refuses non-SYNTHETIC origins here."
+    },
+    {
+      "id": "region:diagnostics.diagSessionResult",
+      "classes": [
+        "SYNTHETIC"
+      ],
+      "limits": "Result of a request against the closed virtual diagnostic environment."
+    },
+    {
+      "id": "region:diagnostics.diagnosticRaw",
+      "classes": [
+        "IMPORTED_CONTRACT",
+        "SYNTHETIC"
+      ],
+      "limits": "Raw dataset text as parsed; operator-imported bytes keep their own origin.",
+      "switch": "page"
+    },
+    {
+      "id": "region:requirements.draftInspection",
+      "classes": [
+        "AUTHORED",
+        "IMPORTED_CONTRACT"
+      ],
+      "limits": "Validated local draft or imported exchange document; no approval recorded.",
+      "switch": "local draft = AUTHORED; ReqIF import = IMPORTED_CONTRACT"
+    },
+    {
+      "id": "region:requirements.draftReport",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Draft completeness report computed from the local register.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.scenarioAssertionRows",
+      "classes": [
+        "SYNTHETIC",
+        "AUTHORED"
+      ],
+      "limits": "Assertion outcomes of a scenario run; the scenario definition itself is authored.",
+      "switch": "assertion outcome = SYNTHETIC; scenario definition text = AUTHORED"
+    },
+    {
+      "id": "region:verification.scenarioResult",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "limits": "Run result of the educational simulator; not evidence about a real vehicle.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.scenarioRegressionRows",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "limits": "Regression comparison against a retained local baseline; a baseline is a recorded local file, not a qualification.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.evidenceReferenceDetails",
+      "classes": [
+        "CANDIDATE",
+        "DERIVED"
+      ],
+      "limits": "Digest pointers to retained local evidence; qualification limits stay with the referenced record.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.scenarioPackageReview",
+      "classes": [
+        "CANDIDATE",
+        "IMPORTED_CONTRACT"
+      ],
+      "limits": "Review of an exported or re-imported evidence package; signature verification status is reported as observed, not asserted.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.safetyResult",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "HARA-style review text derived from operator input; an engineering aid, not a safety case or a legal determination.",
+      "switch": "page"
+    },
+    {
+      "id": "region:verification.sweepRows",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "limits": "Parameter sweep over the educational model; unrun rows are printed as NOT RUN.",
+      "switch": "page"
+    },
+    {
+      "id": "region:assistant.assistantWorkspace",
+      "classes": [
+        "CANDIDATE",
+        "DERIVED"
+      ],
+      "limits": "Assistant transcript and context manifest; refuses to send anything without an operator token and a host session.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.artifactInventoryRows",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Inventory of local project artifacts derived from the open session."
+    },
+    {
+      "id": "region:project.portableSessionRows",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Preview of a portable session file; import replaces the open session only after explicit review.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.integratedReportDetails",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Configuration-bound summary; counts and recorded results are not qualification or formal acceptance."
+    },
+    {
+      "id": "region:project.workflowRows",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Readiness checklist derived from current local records; it starts no build, test or device operation."
+    },
+    {
+      "id": "region:project.projectJson",
+      "classes": [
+        "AUTHORED"
+      ],
+      "limits": "Complete portable project configuration as edited in-session."
+    },
+    {
+      "id": "region:project.buildReport",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Exact stored project build report from the bound local host; pre-fill is NOT RUN until a host answers it.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.summary",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Open-configuration summary computed from the project document.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.selectedInfo",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Inspector view of the current selection in the open configuration.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.metrics",
+      "classes": [
+        "SYNTHETIC",
+        "DERIVED"
+      ],
+      "limits": "Reference signal monitor over the synthetic runner; values are model output.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.liveSampleTable",
+      "classes": [
+        "SYNTHETIC",
+        "RECORDED"
+      ],
+      "limits": "Retained sample table; the live-looking label is a display mode over the synthetic runner, never a live vehicle feed.",
+      "switch": "reference runner = SYNTHETIC; admitted recording = RECORDED"
+    },
+    {
+      "id": "region:project.scratchReviewRows",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Optional local scratch checkpoint review; plaintext local browser storage, off by default.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.nativeDocumentRows",
+      "classes": [
+        "RECORDED",
+        "CANDIDATE"
+      ],
+      "limits": "Host-reported document rows from a bound native workspace; requires an operator token.",
+      "switch": "page"
+    },
+    {
+      "id": "region:project.commandCount",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Count of commands the current session can offer; UI metadata, not project data."
+    },
+    {
+      "id": "region:project.commandList",
+      "classes": [
+        "DERIVED"
+      ],
+      "limits": "Command palette listing derived from the wired session handlers."
+    },
+    {
+      "id": "region:project.currentLayoutPreview",
+      "classes": [
+        "AUTHORED",
+        "DERIVED"
+      ],
+      "limits": "Presentation-state layout review record; restores arrangement only, never project data, authority or evidence.",
+      "switch": "page"
+    }
+  ]
+}

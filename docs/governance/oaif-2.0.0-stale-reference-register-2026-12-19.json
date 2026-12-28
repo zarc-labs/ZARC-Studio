@@ -4,9 +4,9 @@
  "candidate_commit": "932cdee7d47ff94adbf844ca27daca90bb932a30",
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
-  "tracked_paths_swept": 2754,
-  "tracked_paths_total": 3104,
-  "rows_with_hits": 24,
+  "tracked_paths_swept": 2765,
+  "tracked_paths_total": 3115,
+  "rows_with_hits": 26,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
@@ -116,9 +116,9 @@
  ],
  "counts": {
   "MIGRATED_CANDIDATE": 6,
-  "PRESERVE_AUTHORIZED_PATH": 7,
+  "PRESERVE_AUTHORIZED_PATH": 8,
   "BLOCKED_PENDING_APPROVAL": 2,
-  "HISTORICAL_IMMUTABLE": 9,
+  "HISTORICAL_IMMUTABLE": 10,
   "UNCLASSIFIED": 0
  },
  "rows": [
@@ -175,6 +175,18 @@
     "932cdee7"
    ],
    "retired_roots": [],
+   "disposition": {
+    "disposition": "HISTORICAL_IMMUTABLE",
+    "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
+    "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/governance/oaif5-100pct-wave-2026-12-28.md",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
    "disposition": {
     "disposition": "HISTORICAL_IMMUTABLE",
     "reason": "dated governance/evidence capture, kept verbatim for the revision it was taken at",
@@ -393,6 +405,18 @@
     "disposition": "PRESERVE_AUTHORIZED_PATH",
     "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
+   }
+  },
+  {
+   "path": "tests/wp13-paired-product.test.mjs",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "a WP13 paired acceptance suite reading the pinned 5.0.0 carrier through its readVendorText call on conformance/manifest.json at tests/wp13-paired-product.test.mjs:395. The `conformance` root is retired in the Studio 2.0.0 layout but is a root the 5.0.0 release itself ships, and the suite grades published corpus status against those bytes; retargeting the string would point the acceptance at a revision the authority does not pin. Not a legacy read path and not a migration candidate.",
+    "basis": "explicit adjudication"
    }
   },
   {

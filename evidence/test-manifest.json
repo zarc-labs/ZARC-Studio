@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 510,
- "testCount": 3555,
+ "suiteCount": 516,
+ "testCount": 3634,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3541,8 +3541,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 68883,
-   "sha256": "e86ac1f82de120e408cad576b1ba4627b94e127ec0d4d4b55add47942707cb98",
+   "bytes": 86132,
+   "sha256": "a6252b4710860a992ae6a478387c2c627ee7ce2dd73d3802fb139d3df2280e31",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3568,7 +3568,9 @@
     "each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index",
     "shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints",
     "the app.mjs citation beside the sort comparator points at the comparator pins",
-    "no frontend module reads through a DOM method that returns undefined"
+    "no frontend module reads through a DOM method that returns undefined",
+    "first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them",
+    "the compressing server is a drop-in for the documented start path over the shipped graph"
    ]
   },
   {
@@ -3657,8 +3659,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 29629,
-   "sha256": "c1b455b5618b5b68602ef0c5927b805da2698d610c8f8ae696c6e35d33f8bf80",
+   "bytes": 29794,
+   "sha256": "94cc3bd9949e567362bfb739037271fd536ece58d90673f054e59f91b21d61b7",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3692,8 +3694,8 @@
   },
   {
    "file": "tests/oaif5-contract.test.mjs",
-   "bytes": 20663,
-   "sha256": "09b6bca7052e84e7a2fd1ac743d6e8e827a71fecfeed6099cb74704dddbf788a",
+   "bytes": 21345,
+   "sha256": "db547b46eed2d7215e5852b2eebe15b02601d168b52084c76dcc587470f95e79",
    "titles": [
     "the release\\'s own declaration is admitted from the carried bytes against its true digest",
     "admission states the pin\\'s refusals instead of implying clearance",
@@ -5240,6 +5242,66 @@
     "token validation fails closed on every forged, expired or misbound token",
     "role mapping feeds the existing collaboration credential handling without escalation",
     "the bearer authenticator is fail-closed for anything but a fully valid token"
+   ]
+  },
+  {
+   "file": "tests/standalone-external-origins.test.mjs",
+   "bytes": 27097,
+   "sha256": "c3999faa54baf4d07371f351095470fad1c4814b7624732469ea14812167a546",
+   "titles": [
+    "the standalone first-load closure is measured, not assumed",
+    "the origin scan is non-empty, so a clean result means something",
+    "every absolute origin in the standalone closure is on the justified allowlist",
+    "every allowlist entry still matches real closure content (no stale allowance)",
+    "no network call site in the standalone closure targets an absolute or protocol-relative origin",
+    "the served document declares no remote subresource and pins every connection to itself",
+    "the bundled graphics engine is a local dependency path, never a CDN URL",
+    "control: an injected absolute fetch target turns the scan red",
+    "control: an injected protocol-relative preload and remote script src turn the scan red",
+    "control: a preload the extractor cannot see turns the coverage guard red",
+    "control: an injected analytics beacon turns the call-site scan red",
+    "control: the walker follows a module edge it has never seen before",
+    "the controls ran on copies: this checkout is unchanged"
+   ]
+  },
+  {
+   "file": "tests/standalone-no-backend.test.mjs",
+   "bytes": 19404,
+   "sha256": "d23e9162c9b20f9ab982d55d00d6e5c2f7f1a9462c1aafafc8411487b6470f23",
+   "titles": [
+    "the standalone closure is substantial enough that a clean result means something",
+    "no module in the standalone browser closure imports a Node built-in",
+    "core/ in the standalone closure stays free of Node-only operations (mandate §6 WP10)",
+    "the browser closure stays out of the host-only layers",
+    "no module in the closure shells out or spawns a process",
+    "the host-call surface is a pinned inventory, so a new call site is a review event",
+    "every request target in the closure is same-origin, never an assembled absolute URL",
+    "every /api/ route the closure can name is behind an operator-token guard",
+    "host requests are pinned same-origin, credential-free and non-redirecting",
+    "a Python-free standalone invocation exists and the server is loopback-only static file serving",
+    "the served document does not depend on a backend to boot",
+    "control: an injected Node built-in import is caught by the same check",
+    "control: an injected unguarded host route is caught by the guard check",
+    "control: an injected absolute request target is caught by the target check",
+    "the controls ran on copies: this checkout is unchanged"
+   ]
+  },
+  {
+   "file": "tests/standalone-provenance.test.mjs",
+   "bytes": 15652,
+   "sha256": "0bbed37334ecb783862df16f9ca8a22124869e12597c51277536418118f4767c",
+   "titles": [
+    "the view derivation is real: the numbers the document quotes come from this walk",
+    "every data-bearing view has exactly one provenance entry, and no entry is stale",
+    "every entry names a known class and states its qualification limits",
+    "page entries carry the standalone default and the qualification mark the mandate asks for",
+    "the demo-shown default is never LIVE: the standalone path has no live source",
+    "the view vocabulary is reconciled against the record-level vocabulary it sits beside",
+    "the rendered-label gap is declared, and a partial label rollout stays red",
+    "control: a new data-page section is caught as an unlabelled view",
+    "control: a new studio-written container region is caught as an unlabelled view",
+    "control: a removed ledger entry turns the completeness check red",
+    "the controls ran on copies: the ledger and the served document are untouched"
    ]
   },
   {
@@ -7083,6 +7145,65 @@
    "titles": [
     "immutable historical range reuses calculations with exact gaps, extrema and histogram counts",
     "native diagnostics opt in and normalize counters without sensitive source fields"
+   ]
+  },
+  {
+   "file": "tests/wp13-paired-declaration.test.mjs",
+   "bytes": 21937,
+   "sha256": "e2676ada76feb96c17355777125259f098b94a16137ee6dae2e647ee2db5db1c",
+   "titles": [
+    "wp13-e the grammar declares the extension rules this suite asserts against",
+    "wp13-e permitted opaque extension data survives import and re-export untouched",
+    "wp13-e a mandatory-extension gap earns the grammar rule that bound it",
+    "wp13-e GAP: Studio does not yet refuse an extension it cannot admit, though core.md requires it",
+    "wp13-f every member category the release declares is admitted from a released example",
+    "wp13-f named scalar inheritance across type forms is accepted and projected",
+    "wp13-f a conflicting or under-bounded member refuses at the member",
+    "wp13-g the evolution clause and its enforcement class come from the pinned bytes",
+    "wp13-g a mixed change is classified from the closed vocabulary with both sides listed",
+    "wp13-g the change labels stay labelled as Studio names for the release slots",
+    "wp13-g different identities are refused as evolution, never classified"
+   ]
+  },
+  {
+   "file": "tests/wp13-paired-product.test.mjs",
+   "bytes": 27236,
+   "sha256": "a09959ed192a0b37bba81552f00168a70415b0decf009630eb9ef4734edae385",
+   "titles": [
+    "wp13-b a studio-authored edit changes only the intended semantics and keeps the rest stable",
+    "wp13-b a refused edit names the rule that bound it, taken from the carried grammar",
+    "wp13-h the released binding document canonicalises to the pinned bytes and re-exports unchanged",
+    "wp13-h Studio refuses the binding dialect by name and states its own limitation",
+    "wp13-h contradictory derived facts refuse the same way from either direction",
+    "wp13-i the released composition pins every member contract digest the engine reproduces",
+    "wp13-i declared dependencies resolve inside the composition and an unresolved obligation is visible",
+    "wp13-j a synthetic session replay keeps its declared sequence and time basis",
+    "wp13-j the pinned review-value document replays to the published canonical bytes",
+    "wp13-k a refused repeat import restores nothing and changes nothing byte-for-byte",
+    "wp13-k an interrupted migration writes nothing, and a reopen rolls back byte-for-byte",
+    "wp13-l the paired modules reach no filesystem, network or node built-in",
+    "wp13-l the whole pinned corpus scores from carried bytes with no filesystem read",
+    "wp13-l a missing digest provider refuses instead of inventing a pass",
+    "wp13-l the declaration projection the panel shows is the admitted one"
+   ]
+  },
+  {
+   "file": "tests/wp13-paired-representation.test.mjs",
+   "bytes": 29483,
+   "sha256": "93b85a951913eb2d04ab2ad976662556fedb44345ed908c331befd70ab326162",
+   "titles": [
+    "wp13-a every pinned accept vector survives an unchanged re-export byte-for-byte",
+    "wp13-a the release declaration round-trips through admission with identity, values and state intact",
+    "wp13-a the file form adds only the declared delimiter and re-reads to the same document",
+    "wp13-c the pinned yaml vectors agree with the json reader on the same published bytes",
+    "wp13-c the release ships one declaration as yaml and json and both forms agree exactly",
+    "wp13-c non-ascii keys stay raw, ordered by code point, per the pinned vectors",
+    "wp13-c the exact tokens of the pinned release survive the canonical form unchanged",
+    "wp13-d every pinned refusal vector refuses at the pinned stage in the pinned words",
+    "wp13-d the ingress ceilings come from the vendored specification text, not from the engine",
+    "wp13-d an unresolved reference refuses at the rule, and nothing is left admitted",
+    "wp13-d duplicate, unknown, malformed and oversize inputs refuse without a partial result",
+    "wp13-a the committed cross-product anchor table agrees with the pinned carrier"
    ]
   },
   {

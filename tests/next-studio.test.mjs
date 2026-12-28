@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {reconcileWorkspaces} from '../tools/qa-workspace-coverage.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import net from 'node:net';import {spawn} from 'node:child_process';import {gunzipSync} from 'node:zlib';import {dirname,join,resolve} from 'node:path';import {fileURLToPath} from 'node:url';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
@@ -745,4 +746,195 @@ test('no frontend module reads through a DOM method that returns undefined',()=>
  const planted=voidReturnReads("body.insertRow().append(el(doc,'td','none')).colSpan = headers.length;");
  assert.equal(planted.length,1,'the pin must report exactly the planted read: '+planted.join(' | '));
  assert.match(planted.join(' '),/^append\(\) then \.colSpan/,'the pin stopped catching the defect it was written for: '+planted.join(' | '));
+});
+
+/* WP11-6 (mandate §6 item 6) — the geometric leg the three S2 layout pins say does not exist.
+   The 2026-12-24 beta defects were spatial: the workspace rail leaked over the workbench because an
+   unscoped `nav button` rule sized the menu bar, #workspaceTabs showed ~45 px of a ~1,089 px
+   scrollWidth (S2-33), and a guard() notice was written at y=3123 of a 1,080 px viewport (S2-19)
+   because #notice sits at the end of a ~3.1 thousand px document. The tree fixed all three, but every
+   gate over them reads committed bytes and says so — see the "committed bytes only — no rendering, no
+   measured pixel boxes" limits above this file's browser legs, and the same admission beside the
+   .action-feedback rules in studio/style.css. This leg closes that stated gap: it boots the shipped
+   shell in a real browser on the trusted loopback host at 1440x900 and measures boxes, so a regression
+   of any of the three shapes fails a number rather than a regex.
+   Idiom: reuses this file's fixture() (desktop/main.mjs createWorkspaceServer, which listens on port 0
+   — tests/dev-server-compression.test.mjs LEAD-045 forbids a fixed bind under tests/), the same
+   browserReason skip as the legs at line 337 and line 669, and the same getBoundingClientRect
+   measurement shape the render suites use (tests/stu-3d-002-views.test.mjs,
+   tests/de-environment-render.test.mjs, tests/desktop-workspace-layout.test.mjs).
+   Stated limits: a PASS is a set of measured box relations in headless Chromium at one viewport size.
+   It is not a visual approval, it does not qualify another viewport, and product acceptance NOT RUN.
+   Hosted legs that execute this: .github/workflows/lab-browser.yml job "browser" (npm test with
+   ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1) and .github/workflows/zarc-browser-cutover.yml job
+   "verify-cutover" (node --test tests/next-studio.test.mjs with the same gate). */
+const stripDeclaration=()=>{
+ const css=read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g,'');
+ /* Cascade position decides the winner at equal specificity, and an @media block does not apply at
+    1440x900, so the unconditional rules are the declaration a 1440x900 box has to honour. */
+ const unconditional=css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g,'');
+ const rules=[...unconditional.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(m=>[m[1].trim().split(',').map(s=>s.trim()).join(','),m[2]])
+  .filter(([sel])=>sel==='.tab-bar .workspace-tabs');
+ assert.ok(rules.length>=1,'the tab strip needs an unconditional .tab-bar .workspace-tabs rule to be declared against');
+ const body=rules[rules.length-1][1];
+ const basis=/(?:^|;)\s*flex\s*:[^;]*?(\d+)px/.exec(body);
+ const minWidth=/(?:^|;)\s*min-width\s*:\s*(\d+)px/.exec(body);
+ return {flexBasis:basis?Number(basis[1]):0,minWidth:minWidth?Number(minWidth[1]):0,declared:body.replace(/\s+/g,' ').trim()};
+};
+test('first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them',{timeout:240000},async t=>{
+ /* The declaration half of the S2-33 pin needs no browser, so it runs in every leg; only the measured
+    box relations below wait for one. */
+ const declared=stripDeclaration();
+ assert.ok(declared.minWidth>=240,'the unconditional tab-strip min-width is '+declared.minWidth+'px; S2-33 collapsed to a 45px box precisely because the declaration did not hold: '+declared.declared);
+ assert.ok(declared.flexBasis>=240,'the unconditional tab-strip flex basis is '+declared.flexBasis+'px (declared: '+declared.declared+'); a basis under 240px lets the strip be squeezed below the width it declares');
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ const host=await fixture();let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
+  await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
+  await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0&&document.querySelectorAll('#nav button').length>=11,null,{timeout:60000});
+  const shell=await page.evaluate(()=>{
+   const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
+   const overlapWithNav=a=>{const n=navBox;return Math.max(0,Math.min(a.right,n.right)-Math.max(a.x,n.x))*Math.max(0,Math.min(a.bottom,n.bottom)-Math.max(a.y,n.y));};
+   const nav=document.getElementById('nav'),main=document.getElementById('workbench'),strip=document.getElementById('workspaceTabs');
+   const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
+   const tabs=[...strip.children].map(box);
+   return {viewport:{w:innerWidth,h:innerHeight},
+    nav:navBox,navArea:navBox.w*navBox.h,workbench:mainBox,
+    navButtonsInsideWorkbench:buttons.filter(x=>overlapWithNav(x)>0).length,
+    railOverlapsWorkbench:overlapWithNav(mainBox)>0,
+    navInsideViewport:navBox.x>=0&&navBox.y>=0&&navBox.right<=innerWidth+1&&navBox.bottom<=innerHeight+1,
+    navButtons:buttons.length,
+    navButtonZeroArea:buttons.filter(x=>x.w<=0||x.h<=0).length,
+    strip:{...box(strip),clientHeight:strip.clientHeight,scrollHeight:strip.scrollHeight,clientWidth:strip.clientWidth,scrollWidth:strip.scrollWidth},
+    tabs:tabs.length,tallestTab:tabs.reduce((m,x)=>Math.max(m,x.h),0),
+    footerNotice:box(document.getElementById('notice'))};
+  });
+  const strip=shell.strip;
+  /* (1) S2 nav leak: the rail is a grid sibling of #workbench, so no rail button may share a pixel
+     with it, the rail must not overlap it, and it must be inside the viewport rather than stretched
+     across the page. This is the box relation the unscoped `nav button` rule violated. */
+  assert.equal(shell.railOverlapsWorkbench,false,'the workspace rail overlaps #workbench: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
+  assert.equal(shell.navButtonsInsideWorkbench,0,shell.navButtons+' workspace-rail buttons share a pixel with the #workbench box: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
+  assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify(shell.nav));
+  assert.ok(shell.navArea>0,'the workspace rail has no box at all');
+  assert.equal(shell.navButtonZeroArea,0,'every rail button must have a visible box; a zero-area one is unreachable');
+  /* (2) S2-33 tab strip: the visible box must be as wide as the declaration and as tall as the content
+     it declares, which is exactly the two relations a clipped strip violated. */
+  assert.ok(strip.w>=declared.minWidth,'the tab strip is '+strip.w.toFixed(1)+'px wide; studio/style.css declares min-width '+declared.minWidth+'px, and a narrower box is the S2-33 collapse returning');
+  assert.ok(strip.clientWidth>=declared.minWidth,'the tab strip shows '+strip.clientWidth+'px of client width against a declared '+declared.minWidth+'px min-width');
+  assert.ok(strip.h>=shell.tallestTab-1,'the tab strip is '+strip.h.toFixed(1)+'px tall but its tallest tab needs '+shell.tallestTab.toFixed(1)+'px: the strip is shorter than the content it declares');
+  assert.ok(strip.scrollHeight<=strip.clientHeight+1,'the tab strip clips '+strip.scrollHeight+'px of content into a '+strip.clientHeight+'px box; the visible height must equal the declared height');
+  assert.ok(strip.h>0&&shell.tabs>0,'the tab strip must actually render its tabs, got '+shell.tabs+' children at '+strip.h+'px');
+  /* (3) S2-19 guard notice: #notice still sits where the footer puts it (below the fold, which is the
+     defect that made the mirror necessary), so the mirrored toast region is the one that must be on
+     screen. Invoke the real handler with an empty undo stack and measure the toast it writes. */
+  assert.ok(shell.footerNotice.y>shell.viewport.h,'#notice must stay the footer log below the fold (y='+shell.footerNotice.y.toFixed(0)+' > '+shell.viewport.h+'); this leg pins the mirror, not the footer');
+  await page.evaluate(()=>{document.getElementById('undo').onclick();});
+  await page.waitForSelector('.action-feedback .toast[data-level=error]',{timeout:15000});
+  const toasts=await page.evaluate(()=>[...document.querySelectorAll('.action-feedback .toast')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,text:el.textContent.slice(0,60)};}));
+  assert.ok(toasts.length>0,'guard() wrote no viewport-anchored toast');
+  for(const toast of toasts){
+   assert.ok(toast.w>0&&toast.h>0,'a guard() notice has no visible box: '+JSON.stringify(toast));
+   assert.ok(toast.y>=0,'a guard() notice starts above the viewport at y='+toast.y.toFixed(1)+': '+JSON.stringify(toast));
+   assert.ok(toast.bottom<=shell.viewport.h+1,'a guard() notice ends below the fold at y='+toast.bottom.toFixed(1)+' of '+shell.viewport.h+' — this is S2-19 returning: '+JSON.stringify(toast));
+   assert.ok(toast.x>=0&&toast.right<=shell.viewport.w+1,'a guard() notice leaves the viewport sideways at x='+toast.x.toFixed(1)+' right='+toast.right.toFixed(1)+': '+JSON.stringify(toast));
+  }
+  assert.deepEqual(errors,[],'the shell must evaluate and paint without a page error: '+errors.join(' | '));
+ }finally{if(browser)await browser.close();await host.close();}
+});
+
+/* WP11-5 (mandate §6 item 5, S2-006 follow-up) — the compressing server must be proven a drop-in for
+   the documented start path before that path is allowed to name it. `npm start` is
+   `python -m http.server 8760 --bind 127.0.0.1`, which never sends Content-Encoding, while
+   tools/serve.mjs is the tested compressing server over the same tree on the same port. package.json is
+   outside this lane's ownership, so the one-line switch is a NEEDS-INTEGRATION act; what this leg owns
+   is the evidence that the switch changes nothing except the encoding. It starts tools/serve.mjs on a
+   reserved free port (LEAD-045 in tests/dev-server-compression.test.mjs forbids a fixed bind under
+   tests/) and demands of the SHIPPED graph: the product document answers at `/` as the Python handler
+   answers it, every parse-time hint and every literal dynamic import of studio/app.mjs answers 200 with
+   a module media type and round-trips to the bytes on disk, an offered encoding is honoured and
+   strictly smaller, and no offer means no Content-Encoding at all. The package.json assertions are
+   read-only and hold on both sides of the switch: they pin the port, the loopback bind and the
+   entrypoint URL the switch must preserve.
+   Stated limits: a served-bytes measurement over one loopback socket, not a browser load and not a
+   transfer-budget acceptance — the browser-side first-load transfer stays tools/browser-smoke.mjs in
+   the lab-browser leg. Product acceptance NOT RUN. */
+const SERVE_ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const freeServePort=()=>new Promise((solve,reject)=>{const probe=net.createServer();probe.on('error',reject);probe.listen(0,'127.0.0.1',()=>{const {port}=probe.address();probe.close(()=>solve(port));});});
+const rawFetch=(port,path,acceptEncoding='')=>new Promise((solve,reject)=>{
+ const socket=net.connect(port,'127.0.0.1',()=>{socket.write('GET '+path+' HTTP/1.1\r\nHost: 127.0.0.1\r\nAccept-Encoding: '+acceptEncoding+'\r\nConnection: close\r\n\r\n');});
+ const chunks=[];
+ socket.on('data',chunk=>chunks.push(chunk));
+ socket.on('end',()=>{
+  const raw=Buffer.concat(chunks),cut=raw.indexOf('\r\n\r\n');
+  const text=raw.slice(0,cut).toString('latin1');
+  const [statusLine,...headerLines]=text.split('\r\n');
+  const headers={};
+  for(const line of headerLines){const i=line.indexOf(':');if(i>0)headers[line.slice(0,i).toLowerCase()]=line.slice(i+1).trim();}
+  const body=raw.slice(cut+4);
+  const gz=/^content-encoding:\s*gzip$/im.test(text);
+  solve({status:Number(/\s(\d{3})\s/.exec(statusLine)[1]),headers,body,wireBytes:body.length,identity:gz?gunzipSync(body):body});
+ });
+ socket.on('error',reject);
+});
+test('the compressing server is a drop-in for the documented start path over the shipped graph',async()=>{
+ const pkg=JSON.parse(read('package.json'));
+ assert.equal(pkg.productEntrypoint.url,'http://127.0.0.1:8760/','the documented product URL is the loopback origin the switch must preserve');
+ assert.match(pkg.scripts.start,/8760/,'the documented start script must carry the entrypoint port: '+pkg.scripts.start);
+ assert.match(pkg.scripts.start,/--bind 127\.0\.0\.1|serve\.mjs 8760/,'the documented start script must stay loopback-bound: '+pkg.scripts.start);
+ const serve=read('tools/serve.mjs');
+ assert.match(serve,/const DEFAULT_PORT = 8760;/,'tools/serve.mjs must default to the documented port, or the switch is more than one line');
+ assert.match(serve,/LOOPBACK_HOSTS = new Set\(\['127\.0\.0\.1', 'localhost', '::1'\]\)/,'tools/serve.mjs must refuse a non-loopback bind, or the switch widens the trusted host boundary');
+ assert.match(serve,/'X-ZARC-Dev-Compression'/,'the server must name the encoding it served so a browser gate can assert it');
+ const onServe=/node\s+\S*tools\/serve\.mjs/.test(pkg.scripts.start);
+ if(!onServe)console.error('WP11-5 OPEN: npm start still runs '+pkg.scripts.start+'; the drop-in proof below stands, so the switch remains a NEEDS-INTEGRATION act for package.json.');
+ else console.error('WP11-5 CLOSED: npm start runs the compressing server on the documented loopback origin.');
+ const html=read('index.html');
+ const hints=[...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m=>m[1]);
+ assert.ok(hints.length>=40,'the shell carries its parse-time hints; measured '+hints.length);
+ const app=read('studio/app.mjs');
+ const dynamic=[...app.matchAll(/import\(['"](\.\/[A-Za-z0-9._-]+\.mjs)['"]\)/g)].map(m=>'studio/'+m[1].slice(2));
+ assert.ok(dynamic.includes('studio/oaif5-zonal-lab.mjs')&&dynamic.includes('studio/virtual-simulation.mjs'),
+  'WP11-4 deferred panels must be literal dynamic imports, or the trusted-host allowlist walk cannot see the edge');
+ const port=await freeServePort();
+ const child=spawn(process.execPath,[join(SERVE_ROOT,'tools','serve.mjs'),String(port),'--quiet'],{cwd:SERVE_ROOT,stdio:'ignore',windowsHide:true});
+ try{
+  let ready=false;
+  for(let attempt=0;attempt<80&&!ready;attempt+=1){
+   try{const probe=await rawFetch(port,'/index.html','');if(probe.status<500)ready=true;}catch{}
+   if(child.exitCode!==null)throw new Error('tools/serve.mjs exited early with '+child.exitCode);
+   if(!ready)await new Promise(done=>setTimeout(done,200));
+  }
+  assert.ok(ready,'tools/serve.mjs never answered on the reserved port');
+  const root=await rawFetch(port,'/','');
+  assert.equal(root.status,200,'the product document must answer at / exactly as the Python handler answers it');
+  assert.match(root.headers['content-type']??'',/^text\/html/,'/ must be served as HTML, not as a directory listing');
+  assert.ok(root.identity.includes('rel="modulepreload"'),'/ must resolve to index.html on the start-path server');
+  for(const path of ['/','/index.html','/studio/app.mjs','/studio/style.css','/lab/design-tokens.css','/studio/i18n-catalogs.mjs']){
+   const disk=readFileSync(join(SERVE_ROOT,path==='/'?'index.html':path.slice(1)));
+   const offered=await rawFetch(port,path,'gzip');
+   assert.equal(offered.status,200,path+' is served');
+   assert.equal(offered.headers['content-encoding'],'gzip',path+' must honour the offered encoding — this is the whole point of the switch');
+   assert.ok(offered.wireBytes<offered.identity.length,path+' gzip transfer '+offered.wireBytes+' B is not smaller than identity '+offered.identity.length+' B');
+   assert.deepEqual(offered.identity,disk,path+' decompressed gzip bytes differ from the file on disk');
+   const plain=await rawFetch(port,path,'');
+   assert.ok(!('content-encoding' in plain.headers),path+' must not be compressed without an offer');
+   assert.equal(plain.wireBytes,disk.length,path+' un-negotiated transfer must equal the on-disk length');
+  }
+  for(const path of hints.concat(dynamic)){
+   const disk=readFileSync(join(SERVE_ROOT,path));
+   const res=await rawFetch(port,'/'+path,'gzip');
+   assert.equal(res.status,200,path+' must be served on the start-path server');
+   assert.match(res.headers['content-type']??'',/^text\/javascript/,path+' needs a module media type or the browser refuses it');
+   assert.deepEqual(res.identity,disk,path+' decompressed bytes differ from the file on disk');
+   const plain=await rawFetch(port,'/'+path,'');
+   assert.equal(plain.status,200,path+' is served without an encoding offer');
+   assert.ok(!('content-encoding' in plain.headers),path+' must stay identity when the client offers nothing');
+   assert.equal(plain.wireBytes,disk.length,path+' transfer must equal the on-disk length');
+  }
+ }finally{child.kill();await new Promise(done=>setTimeout(done,200));}
 });

@@ -330,6 +330,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const address = handle.server.address();
     process.stdout.write(`ZARC dev server: http://${handle.settings.bind}:${address.port}/ root=${handle.settings.root} compression=${handle.settings.compression}\n`);
     process.stdout.write('Serves the whole checkout like `python -m http.server` does — loopback-only, synthetic files only.\n');
+    process.stdout.write('WP11-5: this is the compressing stand-in for the documented start path. Started on the\n'
+      + '           documented port it answers the documented URL (http://127.0.0.1:8760/) with the same\n'
+      + '           tree and the same module routes, and adds Content-Encoding when the client offers one.\n'
+      + '           `npm start` still names the Python handler at this revision; package.json is outside this\n'
+      + '           lane, so the one-line switch is recorded as a NEEDS-INTEGRATION act, not assumed.\n');
   });
   handle.server.on('error', error => { process.stderr.write('dev server: ' + String(error.message) + '\n'); process.exit(1); });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => handle.server.close(() => process.exit(0)));
