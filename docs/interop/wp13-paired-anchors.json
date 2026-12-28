@@ -12,12 +12,12 @@
     "authority": "core/oaif-revision.mjs",
     "carrier_pin_count": 59,
     "index_document": "examples/oaif-6.0.0/index.json",
-    "index_sha256": "65db12e4d08a36e17272b377b41a6310ffccdd2c35eddafc2b47700d1840face",
+    "index_sha256": "1e64b85349ad555a988a1906eae8a44cf5075ad3a65ff5c3dd4e31cbf9fa99f9",
     "refuse_count": 13,
     "release_pin_document": "docs/oaif-6.0.0-release-pin.json",
-    "release_pin_sha256": "d37cb45885a5f4ab805262661ec70f34f9dbf4304e89813c729f642c921bf93c",
+    "release_pin_sha256": "b933da7f3ede1bfd0708b6bc5ce3e6196f8640394733f22acdca7bd408e482f7",
     "vector_count": 35,
-    "vendored_file_count": 78
+    "vendored_file_count": 82
   },
   "composition": {
     "contract_pins": {
@@ -108,7 +108,7 @@
   "source": {
     "canonical_profile": "oaif-canonical-json/1",
     "canonical_profile_version": "4.0.0",
-    "commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
+    "commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
     "disposition": {
       "consumer_cutover": "NOT_AUTHORIZED",
       "corpus_status": "PROPOSED / REVIEW ONLY / NON-NORMATIVE",
@@ -121,7 +121,7 @@
     "product_version_note": "The ZARC product version stays 4.0.0 as declared; the OAIF 6.0.0 edition changes no product version and no interface token.",
     "release": "6.0.0",
     "schema_id_namespace": "https://zarc-labs.github.io/OAIF/schemas/4/",
-    "tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672"
+    "tree": "6b3383249af01d112cf28739d8de2ceb5b4786de"
   },
   "synthetic_content": "none in this file. The only synthetic fixture in the WP13 suites is the review-record replay in tests/wp13-paired-product.test.mjs, labelled inside that record.",
   "vectors": [

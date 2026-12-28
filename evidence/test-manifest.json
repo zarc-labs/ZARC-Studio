@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3729,
+ "testCount": 3731,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2997,8 +2997,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 17311,
-   "sha256": "ad3d782da3435738988e9a55784eb106551edcb07c6e66aaaed5df327d9721a2",
+   "bytes": 18373,
+   "sha256": "1f7f8ef6ee0c0780f0c31e9f4b7e3b7965ceb14920e68ef794371107ec2ee7a5",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3722,11 +3722,12 @@
   },
   {
    "file": "tests/oaif-single-authority.test.mjs",
-   "bytes": 11794,
-   "sha256": "ccad33c8084f0effe5fc2efbee23bda96b433b7ba29fef1357ae419c4f4d5f65",
+   "bytes": 19532,
+   "sha256": "71170e2125a840b1df2fc6e279b44092868eb083c40f6784ec4475b265bec4fc",
    "titles": [
     "the OAIF revision has one home and it matches the pin records",
-    "the retired 2.0.0 consumption island stays off the tracked tree"
+    "the retired 2.0.0 consumption island stays off the tracked tree",
+    "every Edition 6 payload the workbench ships is pinned and every copy of it agrees"
    ]
   },
   {
@@ -3783,8 +3784,8 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 24250,
-   "sha256": "020e203c0d77ea725127852abb116fd212e32525414e13a10249d16536cef8ef",
+   "bytes": 28816,
+   "sha256": "8ce3ce07ab5ecc5f073af42f5a47ce298897033026b3f5951f8f8fc6077bd2c6",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
@@ -3795,7 +3796,8 @@
     "the smoke leg opens the lab block before it clicks or fills inside it",
     "Genesis demonstration is mounted before historical authority and waits for hosted observations",
     "Genesis reference binds exact main source and rejects invented or stale host identity",
-    "the absent zonal vocabulary is measured by a walk that can report presence"
+    "the absent zonal vocabulary is measured by a walk that can report presence",
+    "the bundle schema parses on the derived carrier route and the same bytes still refuse as an instance document"
    ]
   },
   {

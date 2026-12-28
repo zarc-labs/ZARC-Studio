@@ -30,7 +30,7 @@
    canonicalisation of the declared profile and nothing else. consumers_cutover is
    NOT_AUTHORIZED and qualification is NOT_RUN; both words come from the carrier, not from a
    string in this file, and both stay on screen whatever the vectors do. */
-import {OAIF_AUTHORITY, CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION, payloadNames} from './oaif5-authority.mjs';
+import {OAIF_AUTHORITY, CARRIER_CONSUMER_CUTOVER, CARRIER_QUALIFICATION, CARRIER_REFUSALS, payloadNames} from './oaif5-authority.mjs';
 import {scoreCorpus, conformanceLimits, describeScore} from './oaif5-conformance.mjs';
 import {
   SDV_CLASS_AUTHORITY, SUBSTRATE_AXES, CHANGE_VOCABULARY_ORIGIN, placementLaw, zonalVocabulary,
@@ -509,20 +509,34 @@ export function mountOaif5ZonalLab(root) {
    are candidate review inputs, NOT installed schemas, publication or cutover.
    The independent edition 6 verifier remains the admission authority. */
 export const OAIF6_GENESIS_ORIGIN = Object.freeze({
-  /* The three identities with a home elsewhere are READ, not restated. `OAIF_AUTHORITY` is the generated
+  /* The identities with a home elsewhere are READ, not restated. `OAIF_AUTHORITY` is the generated
      carrier at studio/oaif5-authority.mjs — the one module the single-home scan in
      tests/oaif-single-authority.test.mjs exempts from refusing the pinned revision as a literal, because
      its embedded commit and tree are verified equal to core/oaif-revision.mjs by that suite and its bytes
      are re-derived by tools/oaif5-authority.mjs --check on every drift run. Copying them here would make
      the workbench a second authority for a pin it does not own, which is the failure the home exists to
-     prevent. `languageBaseline` and `verifierTree` are stated once, here, because nothing else in this
-     tree records them; they are the workbench's own provenance claim, not a shared pin. */
+     prevent. `cutover` is the carrier's own word for the same field, taken from CARRIER_CONSUMER_CUTOVER,
+     which tools/oaif5-authority.mjs copies out of docs/oaif-6.0.0-release-pin.json: it states a refusal, so
+     restating it here would only add a copy that could go green on its own. */
   repository: OAIF_AUTHORITY.origin_repository, commit: OAIF_AUTHORITY.commit, pullRequest: 507,
   tree: OAIF_AUTHORITY.tree,
-  languageBaseline: 'b78f386513d1b143edf129ffbe020ed0db838687',
+  /* The Edition 6 language text this workbench carries is `edition6/LANGUAGE.md` from the PINNED commit,
+     embedded in OAIF6_INPUTS below and pinned by blob and length in docs/oaif-6.0.0-release-pin.json.
+     A `languageBaseline` naming the proposed v6.0.0 tag target (b78f38651, the commit upstream's
+     `v6.0.0` lightweight tag resolves to) stood here until this re-key. Measured 2026-12-28 in the
+     read-only upstream clone,
+     that peel carries LANGUAGE.md as blob dbec9c917…, while the pinned commit carries cc1b30f2b… — so the
+     field asserted a baseline these bytes did not come from, and no module, test or report reads it: a dead
+     literal naming the wrong axis. The tag and the pin are different axes and neither is relabelled here;
+     the language identity lives in the pinned blob row instead. */
   zarcConsumerPr: 1752, verifier: OAIF_AUTHORITY.edition6.dependencies.verifier,
+  /* The verifier REVISION is read from the carried provenance record above; its TREE is not recorded by
+     OAIF, so it is stated once here. Re-measured 2026-12-28 in the read-only zarc-labs/OAIF-verification
+     clone: `git rev-parse e3abfa19259351655c8884bd89a5faec5eea93ac^{tree}` = 557aec356dd1c01445624504332113847d6e7558,
+     and edition6/provenance.json is byte-identical across the re-key, so the pair still names one
+     environment. The host-reference gate below compares a report against this value; it is not display. */
   verifierTree: '557aec356dd1c01445624504332113847d6e7558',
-  publication: OAIF_AUTHORITY.edition6.publication, authority: 'CANDIDATE_ONLY', cutover: 'NOT_AUTHORIZED',
+  publication: OAIF_AUTHORITY.edition6.publication, authority: 'CANDIDATE_ONLY', cutover: CARRIER_CONSUMER_CUTOVER,
 });
 const OAIF6_INPUTS = {
   "edition6/genesis-zonal.json": {blob: "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9", source: [
@@ -1755,7 +1769,7 @@ const OAIF6_INPUTS = {
     "  }\n",
     "}\n"
   ].join('')},
-  "edition6/bundle.schema.json": {blob: "ef62403bd5c9b2509c531766a24da4be9b446712", source: [
+  "edition6/bundle.schema.json": {blob: "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f", source: [
     "{\n",
     "  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n",
     "  \"type\": \"object\",\n",
@@ -1987,20 +2001,25 @@ const OAIF6_INPUTS = {
     "          \"measured\": {\n",
     "            \"type\": \"array\",\n",
     "            \"items\": {\n",
-    "              \"type\": \"number\"\n",
+    "              \"type\": \"number\",\n",
+    "              \"minimum\": -1.7976931348623157e+308,\n",
+    "              \"maximum\": 1.7976931348623157e+308\n",
     "            },\n",
     "            \"minItems\": 1\n",
     "          },\n",
     "          \"simulated\": {\n",
     "            \"type\": \"array\",\n",
     "            \"items\": {\n",
-    "              \"type\": \"number\"\n",
+    "              \"type\": \"number\",\n",
+    "              \"minimum\": -1.7976931348623157e+308,\n",
+    "              \"maximum\": 1.7976931348623157e+308\n",
     "            },\n",
     "            \"minItems\": 1\n",
     "          },\n",
     "          \"tolerance\": {\n",
     "            \"type\": \"number\",\n",
-    "            \"minimum\": 0\n",
+    "            \"minimum\": 0,\n",
+    "            \"maximum\": 1.7976931348623157e+308\n",
     "          }\n",
     "        },\n",
     "        \"required\": [\n",
@@ -2044,10 +2063,14 @@ const OAIF6_INPUTS = {
     "            \"maximum\": 9007199254740991\n",
     "          },\n",
     "          \"temperatureMc\": {\n",
-    "            \"type\": \"integer\"\n",
+    "            \"type\": \"integer\",\n",
+    "            \"minimum\": -9007199254740991,\n",
+    "            \"maximum\": 9007199254740991\n",
     "          },\n",
     "          \"ceilingMc\": {\n",
-    "            \"type\": \"integer\"\n",
+    "            \"type\": \"integer\",\n",
+    "            \"minimum\": -9007199254740991,\n",
+    "            \"maximum\": 9007199254740991\n",
     "          }\n",
     "        },\n",
     "        \"required\": [\n",
@@ -2749,11 +2772,13 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"next\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"sequence\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"replay\": {\n",
     "          \"type\": \"boolean\"\n",
@@ -2799,26 +2824,31 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"uncertainty_ns\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"deadline_ns\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"freshness_ns\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"stages_ns\": {\n",
     "          \"type\": \"array\",\n",
     "          \"items\": {\n",
     "            \"type\": \"integer\",\n",
-    "            \"minimum\": 0\n",
+    "            \"minimum\": 0,\n",
+    "            \"maximum\": 9007199254740991\n",
     "          }\n",
     "        },\n",
     "        \"age_ns\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"on_miss\": {\n",
     "          \"enum\": [\n",
@@ -2857,15 +2887,18 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"cpu\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"memory\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"bandwidth\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        }\n",
     "      },\n",
     "      \"required\": [\n",
@@ -2891,15 +2924,18 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"cpu\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"memory\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"bandwidth\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"evidence\": {\n",
     "          \"enum\": [\n",
@@ -3091,7 +3127,8 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"retention_days\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"residency\": {\n",
     "          \"type\": \"string\",\n",
@@ -3142,7 +3179,8 @@ const OAIF6_INPUTS = {
     "          \"type\": \"array\",\n",
     "          \"items\": {\n",
     "            \"type\": \"integer\",\n",
-    "            \"minimum\": 1\n",
+    "            \"minimum\": 1,\n",
+    "            \"maximum\": 9007199254740991\n",
     "          }\n",
     "        },\n",
     "        \"precision\": {\n",
@@ -3154,11 +3192,13 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"confidence_ppm\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"threshold_ppm\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 0\n",
+    "          \"minimum\": 0,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        },\n",
     "        \"fallback\": {\n",
     "          \"type\": \"string\",\n",
@@ -3196,7 +3236,8 @@ const OAIF6_INPUTS = {
     "        },\n",
     "        \"revision\": {\n",
     "          \"type\": \"integer\",\n",
-    "          \"minimum\": 1\n",
+    "          \"minimum\": 1,\n",
+    "          \"maximum\": 9007199254740991\n",
     "        }\n",
     "      },\n",
     "      \"required\": [\n",
@@ -3591,7 +3632,9 @@ const OAIF6_INPUTS = {
     "              \"maximum\": 9007199254740991\n",
     "            },\n",
     "            \"offset\": {\n",
-    "              \"type\": \"integer\"\n",
+    "              \"type\": \"integer\",\n",
+    "              \"minimum\": -9007199254740991,\n",
+    "              \"maximum\": 9007199254740991\n",
     "            },\n",
     "            \"rounding\": {\n",
     "              \"enum\": [\n",
@@ -4427,7 +4470,7 @@ const OAIF6_INPUTS = {
     "  ]\n",
     "}\n"
   ].join('')},
-  "edition6/LANGUAGE.md": {blob: "dbec9c9173307b4aa1cb4181853dc3e57d5f2590", source: [
+  "edition6/LANGUAGE.md": {blob: "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e", source: [
     "# Edition 6 language and admission\n",
     "\n",
     "The normative concrete grammar is JSON Schema 2020-12 in bundle.schema.json. Structural validation precedes semantic validation. Interpret x-oaif-profiles and x-oaif-mappings as normative tables for the semantic pass. A generic schema validator alone cannot establish admission.\n",
@@ -4449,7 +4492,7 @@ const OAIF6_INPUTS = {
     "        | machine | twin | power | session | link ;\n",
     "```\n",
     "\n",
-    "Read UTF-8 once. Reject duplicate object keys before validation. Reject unknown fields and formats, nonfinite numbers and integers beyond the exact interoperable JSON range. Hash RFC 8785 bytes with SHA-256. A digest covers either the contract object or the whole bundle as specified. Lists preserve order. Example cases use field replacement on a fresh document. A validator must report refusal when any rule fails. It may report additional errors after the first.\n",
+    "Read UTF-8 once. Reject duplicate object keys before validation. Reject unknown fields and formats, nonfinite numbers and integers outside −9007199254740991 through 9007199254740991. This bound applies to numeric fields including signed offsets, temperatures and counters; use decimal strings where the grammar specifies them. Hash RFC 8785 bytes with SHA-256. A digest covers either the contract object or the whole bundle as specified. Lists preserve order. Example cases use field replacement on a fresh document. A validator must report refusal when any rule fails. It may report additional errors after the first.\n",
     "\n",
     "## Definitions and values\n",
     "\n",
@@ -4550,19 +4593,37 @@ const OAIF6_MAX = 128 * 1024;
 const candidateFail = (message) => { throw new Error(message); };
 const candidateObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const own = (value, key) => Object.hasOwn(value, key);
-const candidateScalar = (value) => {
+/* `carrier` relaxes exactly one rule and nothing else, mirroring ZARC `2d7a7982`
+   (src/engineering/integration/oaif/canonical.py `check_tree(..., carrier=False)`): a JSON Schema
+   carrier states its numeric bounds as JSON numbers, and upstream #508 rewrote the Edition 6
+   bundle schema bounds as the IEEE-754 limits (`1.7976931348623157e+308`), which a double with no
+   fractional part parses to — integer-valued but far outside the interoperable safe range. The
+   instance-document ban on out-of-range integer-valued numbers cannot be applied to upstream's own
+   normative schema without refusing the corpus the pin carries. The relaxation is keyed on the
+   NUMBER SPELLING, not the parsed value: Python separates `1.7976931348623157e+308` (float) from
+   `9007199254740992` (int) and its carrier leg admits only finite floats, so the JS carrier admits
+   only exponent/fraction spellings. An integer-spelled out-of-range token still refuses on BOTH
+   routes; `literal` is the exact matched text. Everything else stays: the non-finite refusal, the
+   surrogate refusal, the byte ceiling, the node/depth ceilings, the duplicate-key refusal and the
+   document-route canonicaliser (a carrier tree still refuses canonicalisation, because
+   `candidateJcs` calls `candidateScalar` without the flag). */
+const candidateScalar = (value, carrier = false, literal = '') => {
   if (typeof value === 'string') {
     // JSON escape sequences may otherwise introduce lone surrogates.
     if (/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value))
       candidateFail('Invalid Unicode surrogate');
   }
+  const floatSpelling = /[.eE]/.test(literal);
   if (typeof value === 'number' && (!Number.isFinite(value) ||
-      (Number.isInteger(value) && !Number.isSafeInteger(value)))) candidateFail('Number outside interoperable JSON range');
+      (Number.isInteger(value) && !Number.isSafeInteger(value) && !(carrier && floatSpelling))))
+    candidateFail('Number outside interoperable JSON range');
   return value;
 };
 
-/** Bounded strict JSON reader: duplicate keys are detected before objects exist. */
-export function parseOaif6Candidate(source) {
+/** Bounded strict JSON reader: duplicate keys are detected before objects exist.
+    `carrier` is internal and reaches only `candidateScalar`; both exported routes below are the
+    public surface, and the document route always parses with the full instance-document rule. */
+function readOaif6Json(source, carrier) {
   if (typeof source !== 'string' || source.length > OAIF6_MAX ||
       new TextEncoder().encode(source).length > OAIF6_MAX) candidateFail('Candidate exceeds input byte limit');
   let i = 0, count = 0;
@@ -4573,7 +4634,7 @@ export function parseOaif6Candidate(source) {
     const match = atom.exec(source);
     if (!match) candidateFail('Invalid JSON token at ' + i);
     i = atom.lastIndex;
-    return candidateScalar(JSON.parse(match[0]));
+    return candidateScalar(JSON.parse(match[0]), carrier, match[0]);
   }
   function value(depth) {
     if (++count > 16000 || depth > 64) candidateFail('Candidate nesting or node ceiling exceeded');
@@ -4607,6 +4668,33 @@ export function parseOaif6Candidate(source) {
   return result;
 }
 
+/** The instance-document route: every ceiling, every refusal. Candidate bundles submitted to the
+    workbench parse here, and the Edition 6 schema bytes REFUSE on this route by design — that
+    refusal is the point of the guard, not a bug to relax. */
+export function parseOaif6Candidate(source) { return readOaif6Json(source, false); }
+
+/* The carrier set is DERIVED from the embedded corpus, never typed here — the same law as ZARC
+   `authority.schema_carriers()` (authority.py:403), which selects from the pinned record by the
+   schema suffix so a schema that leaves the corpus leaves the exemption with it. A path Studio
+   does not embed cannot be parsed as a carrier, and one Studio later embeds is covered without
+   anyone editing this file. */
+const OAIF6_SCHEMA_SUFFIX = '.schema.json';
+export const OAIF6_SCHEMA_CARRIERS = Object.freeze(
+  Object.keys(OAIF6_INPUTS).filter((path) => path.endsWith(OAIF6_SCHEMA_SUFFIX)).sort());
+
+/** The narrow carrier route: pinned schema bytes, declared by corpus membership, not instance
+    documents. Only the numeric-bound clause of `candidateScalar` differs from the document route;
+    the byte/depth/node/duplicate-key limits, the surrogate refusal and the top-level-object rule
+    all still apply, and the parsed carrier tree still refuses canonicalisation, because
+    `candidateJcs` calls `candidateScalar` without the flag. */
+export function parseOaif6SchemaCarrier(source, name) {
+  if (!OAIF6_SCHEMA_CARRIERS.includes(name))
+    candidateFail('Not a pinned schema carrier: ' + name);
+  const value = readOaif6Json(source, true);
+  if (!candidateObject(value)) candidateFail('Carrier top-level document must be an object');
+  return value;
+}
+
 /* JCS for this bounded JSON domain: ECMAScript number serialization, UTF-16
    property ordering and preserved array order. No normalization of strings. */
 function candidateJcs(value) {
@@ -4630,11 +4718,25 @@ async function candidateAuthority() {
       if (actual !== entry.blob) candidateFail('Candidate source blob mismatch: ' + path);
     }
     const release = parseOaif6Candidate(OAIF6_INPUTS['edition6/release.json'].source);
-    if (release.version !== '6.0.0' || release.format !== 'oaif/6.0.0' ||
-        release.dependencies.verifier !== OAIF6_GENESIS_ORIGIN.verifier || release.publication !== 'blocked' ||
-        Object.values(release.decisions).some(value => value !== 'pending') || release.artifacts['edition6/genesis-zonal.json'] !== 'informative')
+    /* Every edition token here is the carrier's value for the SAME released record, not a word typed into
+       the workbench. The carrier's edition6 block is derived by tools/oaif5-authority.mjs from the vendored
+       edition6/release.json bytes, and those bytes are blob-pinned in examples/oaif-6.0.0/index.json, so this
+       leg compares two copies of one upstream file — the failure mode that stale embedded bytes produced.
+       Hand-typing 'oaif/6.0.0' or 'blocked' here would restate an axis the pin owns and could go green on its
+       own; `publication_source_sha256` in the carrier records where the carried words came from. */
+    const edition = OAIF_AUTHORITY.edition6;
+    if (release.version !== edition.version || release.format !== edition.format ||
+        release.dependencies.verifier !== OAIF6_GENESIS_ORIGIN.verifier || release.publication !== edition.publication ||
+        candidateJcs(release.decisions) !== candidateJcs(edition.decisions) ||
+        release.artifacts['edition6/genesis-zonal.json'] !== 'informative')
       candidateFail('Unexpected candidate release control');
-    return parseOaif6Candidate(OAIF6_INPUTS['edition6/bundle.schema.json'].source);
+    /* The bundle schema is a carrier, not a candidate document: since upstream #508 its float
+       bounds are the IEEE-754 limits, which the document route above refuses by design. Read it on
+       the derived carrier route (same split ZARC made in canonical.load_schema_carrier); its bytes
+       are still blob-verified in the loop over OAIF6_INPUTS, and the document route still refuses
+       these very bytes, which is what keeps the exemption narrow. */
+    return parseOaif6SchemaCarrier(OAIF6_INPUTS['edition6/bundle.schema.json'].source,
+      'edition6/bundle.schema.json');
   })();
   return candidateVerification;
 }
@@ -4761,7 +4863,11 @@ export async function inspectOaif6Genesis(source, {rebind = false} = {}) {
   return {bundle, source, contractDigest, bundleDigest:'sha256:' + await candidateHash('SHA-256',candidateJcs(bundle)),
     sourceDigest:'sha256:' + await candidateHash('SHA-256',source), mapping, changedMembers, changedSections,
     change: changedMembers.length ? 'BREAKING_MEMBER_CHANGE' : 'NO_MEMBER_CHANGE_CHECKED',
-    status:'LOCAL_CANDIDATE_CHECK_ONLY', admission:'NOT_RUN', cutover:'NOT_AUTHORIZED'};
+    /* `cutover` is the pin's word, read through the carrier. `admission` is this report's own claim that no
+       admission act was run: the release pin records that same fact as `normative_admission:false`, and a
+       boolean is not a status word, so it is not inherited here — copying the pin's `qualification:'NOT_RUN'`
+       into an admission slot would put one word on two axes. */
+    status:'LOCAL_CANDIDATE_CHECK_ONLY', admission:'NOT_RUN', cutover:CARRIER_CONSUMER_CUTOVER};
 }
 
 const GENESIS_NODE_CROSSWALK = Object.freeze([
@@ -4901,7 +5007,7 @@ export function inspectGenesisHostReport(report, checked) {
   const admission = report.admission;
   const pins = {specification:OAIF6_GENESIS_ORIGIN.commit,specification_tree:OAIF6_GENESIS_ORIGIN.tree,
     verifier:OAIF6_GENESIS_ORIGIN.verifier,verifier_tree:OAIF6_GENESIS_ORIGIN.verifierTree};
-  mainRequire(admission?.status === 'CANDIDATE_ADMITTED' && admission.format === 'oaif/6.0.0',
+  mainRequire(admission?.status === 'CANDIDATE_ADMITTED' && admission.format === OAIF_AUTHORITY.edition6.format,
     'Unexpected admission state');
   for (const key of ['specification','specification_tree','verifier','verifier_tree'])
     mainRequire(admission[key] === pins[key], 'Main pin mismatch: ' + key);
@@ -4911,10 +5017,22 @@ export function inspectGenesisHostReport(report, checked) {
   mainRequire(candidateJcs(report.node_ids) === candidateJcs(nodes) &&
     admission.members === 21 && admission.contract_id === checked.document.contract.id &&
     admission.contract_version === checked.document.contract.version, 'Report inventory mismatch');
-  const authority = {consumer_cutover:'NOT_AUTHORIZED',normative_admission:'NOT_APPROVED',
-    rights_clearance:'NOT_RECORDED',release_authorization:'NOT_GRANTED',independent_review:'NOT_RUN'};
-  for (const [key,value] of Object.entries(authority))
+  /* What a host report must claim about this release's authority. Four of the five expectations are the PIN's
+     own words, read through the carrier: CARRIER_REFUSALS is copied verbatim out of
+     docs/oaif-6.0.0-release-pin.json by tools/oaif5-authority.mjs, so the workbench no longer keeps private
+     copies of refusal tokens it does not own. `normative_admission` is NOT inherited: the pin records that
+     field as boolean false while the host-report schema states the word 'NOT_APPROVED'. Two vocabularies for
+     one fact, and this gate belongs to the report's grammar, so the word stays here instead of the pin's
+     boolean being relabelled into a status word (or the reverse). Derivation cannot make this gate greener,
+     and the shape check below is the proof: every expectation must still be a refusal string, so a pin that
+     ever went green would refuse every hosted observation rather than admit an 'AUTHORIZED' one. */
+  const authority = {consumer_cutover:CARRIER_REFUSALS.consumer_cutover,normative_admission:'NOT_APPROVED',
+    rights_clearance:CARRIER_REFUSALS.rights_clearance,release_authorization:CARRIER_REFUSALS.release_authorization,
+    independent_review:CARRIER_REFUSALS.independent_review};
+  for (const [key,value] of Object.entries(authority)) {
+    mainRequire(typeof value === 'string' && /^NOT[A-Z_]*$/.test(value), 'Host-report refusal expectation lost its shape: ' + key);
     mainRequire(admission.authority?.[key] === value, 'Unexpected authority claim: ' + key);
+  }
   mainRequire(report.data_projections?.length === 3 && report.can_projections?.length === 4 &&
     report.diagnostic?.outcome?.result?.zone === 5 && report.peer?.exchanges?.length === 4 &&
     report.health?.first && candidateJcs(report.health.first) === candidateJcs(report.health.replayed),
