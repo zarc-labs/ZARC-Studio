@@ -353,3 +353,74 @@ test('wp13-d duplicate, unknown, malformed and oversize inputs refuse without a 
   const ok = await openOaifContract(base);
   assert.equal(ok.inspect().status, 'ACCEPTED', 'the control document no longer admits');
 });
+
+/* ---------------------------------------------------------------- anchor table */
+
+test('wp13-a the committed cross-product anchor table agrees with the pinned carrier', () => {
+  /* docs/interop/wp13-paired-anchors.json is the evidence table the WP13 matrix cites. This leg exists so
+     the table cannot drift from the release bytes it claims to quote: it is compared field by field to the
+     carrier, and the carrier is the only place the upstream digests are read from in this repository. */
+  const anchors = JSON.parse(readFileSync(join(ROOT, 'docs/interop/wp13-paired-anchors.json'), 'utf8'));
+  assert.equal(anchors.schema, 'studio.wp13-paired-anchors/1');
+  assert.equal(anchors.source.commit, OAIF_AUTHORITY.commit, 'the anchor table quotes another OAIF commit');
+  assert.equal(anchors.source.tree, OAIF_AUTHORITY.tree, 'the anchor table quotes another OAIF tree');
+  assert.equal(anchors.source.release, OAIF_AUTHORITY.release);
+  assert.equal(anchors.source.interface_format, 'oaif/3.0.0', 'the anchor table moved the interface token');
+  assert.equal(anchors.source.canonical_profile, OAIF_AUTHORITY.canonical_profile);
+  assert.equal(anchors.source.canonical_profile_version, OAIF_AUTHORITY.canonical_profile_version);
+  assert.equal(readVendoredText('VERSION').trim(), anchors.source.release, 'the anchor release is not the vendored VERSION');
+  assert.equal(anchors.source.disposition.consumer_cutover, 'NOT_AUTHORIZED');
+  assert.equal(anchors.source.disposition.qualification, 'NOT_RUN');
+  assert.equal(anchors.carrier.index_sha256, sha(readVendored('index.json')), 'the index digest the table quotes is stale');
+  assert.equal(anchors.carrier.vendored_file_count, INDEX.files.length);
+  assert.equal(anchors.carrier.vector_count, vectors().length, 'the table does not enumerate the whole corpus');
+  assert.equal(anchors.carrier.accept_count + anchors.carrier.refuse_count, vectors().length);
+  assert.equal(anchors.carrier.accept_count, acceptedVectors().length);
+  assert.equal(anchors.carrier.refuse_count, refusedVectors().length);
+  const byId = new Map(vectors().map((row) => [row.vector, row]));
+  assert.deepEqual(anchors.vectors.map((row) => row.vector).sort(), [...byId.keys()].sort(),
+    'the anchor table enumerates a different vector set than the corpus');
+  for (const row of anchors.vectors) {
+    const vector = byId.get(row.vector);
+    assert.equal(row.outcome, vector.outcome, row.vector + ': outcome drifted');
+    assert.equal(row.reader, vector.reader, row.vector + ': reader drifted');
+    assert.equal(row.title, vector.title, row.vector + ': title drifted');
+    assert.deepEqual(vector.normalization_rules, anchors.canonicalisation_rules,
+      row.vector + ': the shared rule list is not the one this vector carries');
+    if (row.source.mode === 'tracked_file') {
+      assert.equal(row.source.source_sha256, vector.input.source_sha256, row.vector + ': source pin drifted');
+      assert.equal(row.source.index_pin_sha256, indexPin(row.source.origin_path).sha256,
+        row.vector + ': the index pin quoted is not the index pin published');
+      assert.equal(sha(payloadBytes('source:' + vector.input.path)), vector.input.source_sha256,
+        row.vector + ': the carried source bytes drifted from the vector pin');
+    } else if (row.source.mode === 'inline_text') {
+      assert.equal(row.source.input_sha256, sha(new TextEncoder().encode(vector.input.text)),
+        row.vector + ': inline input digest drifted');
+    } else {
+      assert.equal(row.source.input_sha256, sha(new TextEncoder().encode(vector.input.hex)),
+        row.vector + ': inline hex digest drifted');
+    }
+    if (vector.outcome === 'ACCEPT') {
+      assert.equal(row.expected.sha256, vector.expected.sha256, row.vector + ': expected digest drifted');
+      assert.equal(row.expected.octets, vector.expected.octets, row.vector + ': expected octets drifted');
+      assert.equal(row.expected.canonical_text_sha256,
+        sha(new TextEncoder().encode(vector.expected.canonical_text)), row.vector + ': published text digest drifted');
+      assert.equal(textOf(canonicalBytes(readOaifSource(vectorSourceBytes(vector), vector.reader))),
+        vector.expected.canonical_text, row.vector + ': the published canonical text no longer reproduces');
+    } else {
+      assert.equal(row.expected.refusal.stage, vector.expected.refusal.stage, row.vector + ': refusal stage drifted');
+      assert.equal(row.expected.refusal.message_contains, vector.expected.refusal.message_contains,
+        row.vector + ': refusal words drifted');
+    }
+  }
+  const composition = JSON.parse(readVendoredText('examples/compositions/mixed_system.json'));
+  assert.deepEqual(anchors.composition.contract_pins, composition.contracts,
+    'the composition pins the table quotes are not the ones the release publishes');
+  assert.equal(anchors.composition.file_sha256, sha(readVendored('examples/compositions/mixed_system.json')));
+  assert.deepEqual(anchors.composition.declared_dependencies.map((row) => row.component).sort(),
+    Object.keys(composition.components).sort(), 'the table lost a composition component');
+  /* The one hand-derived anchor stays hand-derived: it must agree with the released grammar shape, and it
+     is the ONLY expectation in the WP13 suites not read from published bytes. */
+  assert.deepEqual(anchors.hand_derived.code_point_order.keys, ['count', 'ctrl', 'note', 'z_last', 'ünïcode key']);
+  assert.match(anchors.hand_derived.code_point_order.derivation, /not read from core\/canonical-order\.mjs/);
+});

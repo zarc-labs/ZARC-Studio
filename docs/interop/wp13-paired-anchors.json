@@ -1,0 +1,824 @@
+{
+  "canonicalisation_rules": [
+    "object-keys-sorted-by-code-point",
+    "compact-separators-no-insignificant-whitespace",
+    "utf8-no-ascii-escaping-beyond-json-required",
+    "array-order-preserved",
+    "digest-input-has-no-trailing-newline",
+    "sha256-lowercase-hex"
+  ],
+  "carrier": {
+    "accept_count": 22,
+    "authority": "core/oaif-revision.mjs",
+    "carrier_pin_count": 57,
+    "index_document": "examples/oaif-5.0.0/index.json",
+    "index_sha256": "0fdf0b881ea3a7412c02159d8ff6bfca2afbf788c8145e4d381604afe86f9e3a",
+    "refuse_count": 13,
+    "release_pin_document": "docs/oaif-5.0.0-release-pin.json",
+    "release_pin_sha256": "ec5e5e9e41811cc5eefc33878fe054e35497a756208bbc86d2b60c0f3843a667",
+    "vector_count": 35,
+    "vendored_file_count": 76
+  },
+  "composition": {
+    "contract_pins": {
+      "External": {
+        "id": "org.example.external_observation",
+        "sha256": "0afaa0310ec331e5a0b1bf8159ed0c839e43d1b744f0e8f0b8471da7661ac738",
+        "version": "1.0.0"
+      },
+      "Fleet": {
+        "id": "org.example.fleet_events",
+        "sha256": "9ad66026140bedc1839004bf6bc5dfb2ba4465ec84f7105d5f293adda157dfe2",
+        "version": "1.0.0"
+      },
+      "Perception": {
+        "id": "org.example.synthetic_detection",
+        "sha256": "771f685e9e5d142f1cefcb68181564a9e5b8621c4e02560a7787d623638aa776",
+        "version": "1.0.0"
+      },
+      "Speed": {
+        "id": "org.example.bench_wheel_speed",
+        "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529",
+        "version": "1.0.0"
+      }
+    },
+    "declared_dependencies": [
+      {
+        "component": "Sensor",
+        "provides": [
+          "Speed"
+        ],
+        "requires": []
+      },
+      {
+        "component": "Compute",
+        "provides": [
+          "Perception"
+        ],
+        "requires": [
+          "Speed"
+        ]
+      },
+      {
+        "component": "Gateway",
+        "provides": [
+          "Fleet"
+        ],
+        "requires": [
+          "Perception",
+          "External"
+        ]
+      },
+      {
+        "component": "ExternalProvider",
+        "provides": [
+          "External"
+        ],
+        "requires": []
+      },
+      {
+        "component": "Cloud",
+        "provides": [],
+        "requires": [
+          "Fleet"
+        ]
+      }
+    ],
+    "document": "examples/compositions/mixed_system.json",
+    "file_sha256": "24c390dc0a2735fef74e81a08ed6a1c43ff7d5c0d7b35e6816c27e4ef42559b8",
+    "format": "oaif.composition/4.0.0",
+    "id": "org.example.mixed_system",
+    "origin_path": "examples/compositions/mixed_system.json"
+  },
+  "hand_derived": {
+    "code_point_order": {
+      "assertion": "tests/wp13-paired-declaration.test.mjs",
+      "derivation": "Hand-derived pairwise comparisons, not read from core/canonical-order.mjs: count < ctrl because o (U+006F) < t (U+0074); ctrl < note because c (U+0063) < n (U+006E); note < z_last because n (U+006E) < z (U+007A); z_last < the non-ASCII key because z (U+007A) < U+00FC.",
+      "keys": [
+        "count",
+        "ctrl",
+        "note",
+        "z_last",
+        "ünïcode key"
+      ]
+    }
+  },
+  "purpose": "Pinned cross-product expectation table for the WP13 twelve-row paired acceptance matrix. Every value is copied from bytes the OAIF 5.0.0 release publishes, or is hand-derived and labelled as such in hand_derived. No value is produced by the Studio implementation under test.",
+  "schema": "studio.wp13-paired-anchors/1",
+  "source": {
+    "canonical_profile": "oaif-canonical-json/1",
+    "canonical_profile_version": "4.0.0",
+    "commit": "f449a24253748631d7f4e4328a13a9897238bc16",
+    "disposition": {
+      "consumer_cutover": "NOT_AUTHORIZED",
+      "corpus_status": "PROPOSED / REVIEW ONLY / NON-NORMATIVE",
+      "qualification": "NOT_RUN",
+      "release_authorization": "NOT_GRANTED",
+      "rights_clearance": "NOT_RECORDED"
+    },
+    "interface_format": "oaif/3.0.0",
+    "origin_repository": "zarc-labs/OAIF",
+    "product_version_note": "The ZARC product version stays 4.0.0 as declared; the OAIF 5.0.0 edition changes no product version and no interface token.",
+    "release": "5.0.0",
+    "schema_id_namespace": "https://zarc-labs.github.io/OAIF/schemas/4/",
+    "tree": "0209f4d6e6722ae3fb5472566213f774213a2fc6"
+  },
+  "synthetic_content": "none in this file. The only synthetic fixture in the WP13 suites is the review-record replay in tests/wp13-paired-product.test.mjs, labelled inside that record.",
+  "vectors": [
+    {
+      "expected": {
+        "canonical_hex": "7b7d",
+        "canonical_text_octets": 2,
+        "canonical_text_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "octets": 2,
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 2,
+        "input_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "mode": "inline_text"
+      },
+      "title": "empty object is the smallest canonical document",
+      "vector": "OAIF-CAN-001"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2230223a382c2241223a362c225a223a322c225f223a332c225f7a223a342c2261223a312c227e223a397d",
+        "canonical_text_octets": 44,
+        "canonical_text_sha256": "ebf4cdf59cfcad3362d2039f6b80d4c20f7d42e2d6b2dbe2d180a76d03ab0172",
+        "octets": 44,
+        "sha256": "ebf4cdf59cfcad3362d2039f6b80d4c20f7d42e2d6b2dbe2d180a76d03ab0172"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 44,
+        "input_sha256": "06d9066ca258a305f9e806094b60ebf09225a5a7d55a801ea13f9554cca99812",
+        "mode": "inline_text"
+      },
+      "title": "keys sort by Unicode code point across digits, uppercase, low line, lowercase and tilde",
+      "vector": "OAIF-CAN-002"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2241223a322c225a223a342c225f223a332c2261223a312c227a223a357d",
+        "canonical_text_octets": 31,
+        "canonical_text_sha256": "3d0a9ecf6ceccee22fb82f1bb2587ecc6827c9750ba08a2bf9bcfc372a868335",
+        "octets": 31,
+        "sha256": "3d0a9ecf6ceccee22fb82f1bb2587ecc6827c9750ba08a2bf9bcfc372a868335"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 31,
+        "input_sha256": "e08e186b62d0da48b7f4da9c4f2c4378affff7c3b3fa30122c533cf38a246e8e",
+        "mode": "inline_text"
+      },
+      "title": "uppercase precedes lowercase and U+005F sits between U+005A and U+0061",
+      "vector": "OAIF-CAN-003"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2262c3bc223a322c22636166c3a9223a312c22c389223a342c22e4b8ade69687223a337d",
+        "canonical_text_octets": 37,
+        "canonical_text_sha256": "64bb07b0b9a325c4999e9a12c6771be61fb83f33d979d7375bfd13a14684e872",
+        "octets": 37,
+        "sha256": "64bb07b0b9a325c4999e9a12c6771be61fb83f33d979d7375bfd13a14684e872"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 37,
+        "input_sha256": "feb33d256ec498d79d5d4c83e06f52500c6fea4a6af753127d89328284cc7e17",
+        "mode": "inline_text"
+      },
+      "title": "non-ASCII keys are emitted as raw UTF-8 and ordered by code point",
+      "vector": "OAIF-CAN-004"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22612662223a22632664227d",
+        "canonical_text_octets": 13,
+        "canonical_text_sha256": "b053c874bc5af3458b8898ecb19f9819c167fe2d475366ade9ee5dcb0a7697a1",
+        "octets": 13,
+        "sha256": "b053c874bc5af3458b8898ecb19f9819c167fe2d475366ade9ee5dcb0a7697a1"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 13,
+        "input_sha256": "b053c874bc5af3458b8898ecb19f9819c167fe2d475366ade9ee5dcb0a7697a1",
+        "mode": "inline_text"
+      },
+      "title": "U+0026 AMPERSAND is not escaped",
+      "vector": "OAIF-CAN-005"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22613c62223a22633c64227d",
+        "canonical_text_octets": 13,
+        "canonical_text_sha256": "f38b8c10bc223287cb0eeae2d5ca33208841679e3625dd2cff15a2153e6a0a50",
+        "octets": 13,
+        "sha256": "f38b8c10bc223287cb0eeae2d5ca33208841679e3625dd2cff15a2153e6a0a50"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 13,
+        "input_sha256": "f38b8c10bc223287cb0eeae2d5ca33208841679e3625dd2cff15a2153e6a0a50",
+        "mode": "inline_text"
+      },
+      "title": "U+003C LESS-THAN is not escaped",
+      "vector": "OAIF-CAN-006"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22613e62223a22633e64227d",
+        "canonical_text_octets": 13,
+        "canonical_text_sha256": "72045a6ae6d64cce939ffc06242dc9084a2bf96d502590377ecf2a04d4a84cda",
+        "octets": 13,
+        "sha256": "72045a6ae6d64cce939ffc06242dc9084a2bf96d502590377ecf2a04d4a84cda"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 13,
+        "input_sha256": "72045a6ae6d64cce939ffc06242dc9084a2bf96d502590377ecf2a04d4a84cda",
+        "mode": "inline_text"
+      },
+      "title": "U+003E GREATER-THAN is not escaped",
+      "vector": "OAIF-CAN-007"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b226b7f223a22767f227d",
+        "canonical_text_octets": 11,
+        "canonical_text_sha256": "749b3ee5102dd1f28afd6dd73f7b30da5152c3e8869da0b5879774a93f54ade6",
+        "octets": 11,
+        "sha256": "749b3ee5102dd1f28afd6dd73f7b30da5152c3e8869da0b5879774a93f54ade6"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 16,
+        "input_sha256": "74e315834836307cf70747fd41098af29c18d0b29984980cfcbdfc10e754a295",
+        "mode": "inline_text"
+      },
+      "title": "U+007F DELETE is emitted raw, from both a raw source octet and a u-escape",
+      "vector": "OAIF-CAN-008"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2270223a2278e280a879e280a97a227d",
+        "canonical_text_octets": 17,
+        "canonical_text_sha256": "9fc541dc64a25994444192c7cd6acd46ad0f77603a20f4a5964cec2c3f23ca95",
+        "octets": 17,
+        "sha256": "9fc541dc64a25994444192c7cd6acd46ad0f77603a20f4a5964cec2c3f23ca95"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 17,
+        "input_sha256": "9fc541dc64a25994444192c7cd6acd46ad0f77603a20f4a5964cec2c3f23ca95",
+        "mode": "inline_text"
+      },
+      "title": "U+2028 and U+2029 line separators are emitted raw",
+      "vector": "OAIF-CAN-009"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22615c22625c2263223a225c5c642f65227d",
+        "canonical_text_octets": 19,
+        "canonical_text_sha256": "72de3f6365981a8b587907f4db00b67d2f537ac33699d57895c64499798cb55c",
+        "octets": 19,
+        "sha256": "72de3f6365981a8b587907f4db00b67d2f537ac33699d57895c64499798cb55c"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 20,
+        "input_sha256": "24a83e7965051fee5ff109bd323d0b8e1f5302b4c816110126d78208ff88e5d3",
+        "mode": "inline_text"
+      },
+      "title": "quotation mark and reverse solidus are the only non-control ASCII escapes used",
+      "vector": "OAIF-CAN-010"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2274223a225c625c665c6e5c725c745c75303030305c7530303166227d",
+        "canonical_text_octets": 30,
+        "canonical_text_sha256": "634873d795c2edde6796e75d9e4093133061e612e1c1086a9a470bd56e3bd723",
+        "octets": 30,
+        "sha256": "634873d795c2edde6796e75d9e4093133061e612e1c1086a9a470bd56e3bd723"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 30,
+        "input_sha256": "634873d795c2edde6796e75d9e4093133061e612e1c1086a9a470bd56e3bd723",
+        "mode": "inline_text"
+      },
+      "title": "C0 controls use the short forms where JSON names them and lowercase u-escapes otherwise",
+      "vector": "OAIF-CAN-011"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2261223a5b7b226a223a322c226b223a317d2c7b2262223a5b332c312c325d7d5d2c2262223a7b2241223a322c227a223a317d7d",
+        "canonical_text_octets": 53,
+        "canonical_text_sha256": "03c704435ca1bf5763886de763fb21f2c30cf181c39a1cd538ec204307af18c2",
+        "octets": 53,
+        "sha256": "03c704435ca1bf5763886de763fb21f2c30cf181c39a1cd538ec204307af18c2"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 53,
+        "input_sha256": "704ac74741dbb495fdcb2b737898ccab6f76ed96e9039bd19bf887eca4cc73f5",
+        "mode": "inline_text"
+      },
+      "title": "nested objects sort at every depth while array element order is preserved",
+      "vector": "OAIF-CAN-012"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2241223a2241222c2265223a22c3a9222c2267223a22f09f9880227d",
+        "canonical_text_octets": 29,
+        "canonical_text_sha256": "8af3a851c5f28d98801b53a9984ffc3eb93fa03b2306e7601605ddb7b59f6af0",
+        "octets": 29,
+        "sha256": "8af3a851c5f28d98801b53a9984ffc3eb93fa03b2306e7601605ddb7b59f6af0"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 46,
+        "input_sha256": "d0bcfa1b4d7f26da8e9265da0ec109a659af142f082c0f2416646830a139d9d7",
+        "mode": "inline_text"
+      },
+      "title": "input escape forms are decoded to raw UTF-8, including a surrogate pair",
+      "vector": "OAIF-CAN-013"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b226d6178223a393030373139393235343734303939312c226e6567223a2d312c227a65726f223a307d",
+        "canonical_text_octets": 42,
+        "canonical_text_sha256": "14e379f415322b2f353e3ff1f76ccac482f73d56f76a207b1e32580555a3b3ce",
+        "octets": 42,
+        "sha256": "14e379f415322b2f353e3ff1f76ccac482f73d56f76a207b1e32580555a3b3ce"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 42,
+        "input_sha256": "7a0c509c17de1069a9011559c7d7fa19fc730835be4b2a63e3265d437d42562a",
+        "mode": "inline_text"
+      },
+      "title": "the largest accepted structural integer token is 2^53-1, emitted unchanged",
+      "vector": "OAIF-CAN-014"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b2261223a222d30222c2262223a22302e30303030303030303031222c2263223a2239303037313939323534373430393933227d",
+        "canonical_text_octets": 52,
+        "canonical_text_sha256": "ee5b93d46fce5e54d1265f0f1f9443a6b66c648bf5ef0f932e6dc619cdd8335c",
+        "octets": 52,
+        "sha256": "ee5b93d46fce5e54d1265f0f1f9443a6b66c648bf5ef0f932e6dc619cdd8335c"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 52,
+        "input_sha256": "ee5b93d46fce5e54d1265f0f1f9443a6b66c648bf5ef0f932e6dc619cdd8335c",
+        "mode": "inline_text"
+      },
+      "title": "exact quantities are carried as strings, so negative zero and long decimals survive",
+      "vector": "OAIF-CAN-015"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22223a22222c2266223a66616c73652c2274223a747275652c2278223a6e756c6c7d",
+        "canonical_text_octets": 35,
+        "canonical_text_sha256": "5b012210db8af6ff549361a0e6913fbbce07b865314dd13a0198c6d1334fc752",
+        "octets": 35,
+        "sha256": "5b012210db8af6ff549361a0e6913fbbce07b865314dd13a0198c6d1334fc752"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 35,
+        "input_sha256": "e1dc5deedee46ed0c9858dc49326fded28d3ce2155d3c49efeecdefe6b0e1ca6",
+        "mode": "inline_text"
+      },
+      "title": "empty key, null and lowercase boolean literals",
+      "vector": "OAIF-CAN-016"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b226465736372697074696f6e223a225265706f727473207468652063757272656e7420636162696e2074656d70657261747572652e222c22666f726d6174223a226f6169662f332e302e30222c226964223a226f72672e6578616d706c652e636162696e5f74656d7065726174757265222c226d656d62657273223a7b2274656d7065726174757265223a7b22616363657373223a2272656164222c226b696e64223a2270726f7065727479222c2272616e6765223a5b222d3430222c223835225d2c2274797065223a22666c6f61743332222c22756e6974223a2243656c227d7d2c2276657273696f6e223a22312e302e30227d",
+        "canonical_text_octets": 246,
+        "canonical_text_sha256": "496316193dac6dbb886ddeeb39a16c6898bb10b45c52f14c8d3ed0146c844314",
+        "octets": 246,
+        "sha256": "496316193dac6dbb886ddeeb39a16c6898bb10b45c52f14c8d3ed0146c844314"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "git_blob": "01f11f4fcf8a16147f255df024b854e764cff2a3",
+        "index_pin_bytes": 347,
+        "index_pin_sha256": "0d96da4478ef3a73c2e08ad0505717b6a4ac6c8466fa91b72198c3483299acec",
+        "mode": "tracked_file",
+        "origin_path": "examples/temperature.json",
+        "path": "examples/temperature.json",
+        "source_octets": 347,
+        "source_sha256": "0d96da4478ef3a73c2e08ad0505717b6a4ac6c8466fa91b72198c3483299acec"
+      },
+      "title": "a shipped example contract read as RFC 8259 JSON",
+      "vector": "OAIF-CAN-017"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22666f726d6174223a226f6169662e76616c75652f342e302e30222c2274797065223a225265636f7264222c2276616c7565223a7b22626c6f62223a2261626364222c226669786564223a5b222d3332373638222c2230222c223332373637225d2c226974656d73223a5b2230222c22323535225d2c226c6162656c223a6e756c6c2c226d65746164617461223a7b22736f75726365223a2273796e746865746963227d2c2276617269616e74223a7b22746167223a2272656164696e67222c2276616c7565223a22312f33227d7d7d",
+        "canonical_text_octets": 209,
+        "canonical_text_sha256": "c23691dd0cfcb95bec012fd0712b4399ca11c4218436f6e0c60c096a19bdf4ac",
+        "octets": 209,
+        "sha256": "c23691dd0cfcb95bec012fd0712b4399ca11c4218436f6e0c60c096a19bdf4ac"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "git_blob": "7d43d56f6eb78cba1d00700aefd26a8996885568",
+        "index_pin_bytes": 269,
+        "index_pin_sha256": "f5649fc826ffadf50c58d5328b5195ff6de3631ab4ce828035ac78356029c8bd",
+        "mode": "tracked_file",
+        "origin_path": "examples/values/structured.json",
+        "path": "examples/values/structured.json",
+        "source_octets": 269,
+        "source_sha256": "f5649fc826ffadf50c58d5328b5195ff6de3631ab4ce828035ac78356029c8bd"
+      },
+      "title": "a shipped portable review-value document",
+      "vector": "OAIF-CAN-018"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22636f6e7472616374223a7b226964223a226f72672e6578616d706c652e636162696e5f74656d7065726174757265222c22736861323536223a2234393633313631393364616336646262383836646465656233396131366336383938626231306234356335326631346338643365643031343663383434333134222c2276657273696f6e223a22312e302e30227d2c22666f726d6174223a226f6169662e62696e64696e672f342e302e30222c226964223a226f72672e6578616d706c652e74656d70657261747572655f726576696577222c226d656d62657273223a7b2274656d7065726174757265223a7b22617373756d7074696f6e73223a5b5d2c22636c617373696669636174696f6e223a22756e737570706f72746564222c2265766964656e63655f72656673223a5b5d2c226c6f73736573223a5b224e6f20696d706c656d656e746174696f6e206f7220766572696669636174696f6e2063616d706169676e225d2c22746172676574223a6e756c6c7d7d2c22737461747573223a227265766965775f6f6e6c79222c22746563686e6f6c6f6779223a22556e696d706c656d656e746564206578616d706c65206d617070696e67222c22746563686e6f6c6f67795f76657273696f6e223a2270726f706f73616c222c2276657273696f6e223a22312e302e30227d",
+        "canonical_text_octets": 496,
+        "canonical_text_sha256": "39fd2c99776d70e12eeda900aeb8f97ecbf3719592f5d697c415a220353783f1",
+        "octets": 496,
+        "sha256": "39fd2c99776d70e12eeda900aeb8f97ecbf3719592f5d697c415a220353783f1"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "git_blob": "565362cc3ee35ab6a267e9533f2fcdc8ee8ec93f",
+        "index_pin_bytes": 621,
+        "index_pin_sha256": "bb84ee0dc168651eea0a58bf07cfc63d424460d8dc905ddb0abdfca83a8ae785",
+        "mode": "tracked_file",
+        "origin_path": "examples/temperature.binding.json",
+        "path": "examples/temperature.binding.json",
+        "source_octets": 621,
+        "source_sha256": "bb84ee0dc168651eea0a58bf07cfc63d424460d8dc905ddb0abdfca83a8ae785"
+      },
+      "title": "Canonical representation of examples/temperature.binding.json",
+      "vector": "OAIF-CAN-019"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b22636f6d706f6e656e7473223a7b22436c6f7564223a7b2270726f7669646573223a5b5d2c227265717569726573223a5b22466c656574225d7d2c22436f6d70757465223a7b2270726f7669646573223a5b2250657263657074696f6e225d2c227265717569726573223a5b225370656564225d7d2c2245787465726e616c50726f7669646572223a7b2270726f7669646573223a5b2245787465726e616c225d2c227265717569726573223a5b5d7d2c2247617465776179223a7b2270726f7669646573223a5b22466c656574225d2c227265717569726573223a5b2250657263657074696f6e222c2245787465726e616c225d7d2c2253656e736f72223a7b2270726f7669646573223a5b225370656564225d2c227265717569726573223a5b5d7d7d2c22636f6e6e656374696f6e73223a5b7b22636f6e73756d6572223a22436f6d70757465222c22636f6e7472616374223a225370656564222c2270726f7669646572223a2253656e736f72227d2c7b22636f6e73756d6572223a2247617465776179222c22636f6e7472616374223a2250657263657074696f6e222c2270726f7669646572223a22436f6d70757465227d2c7b22636f6e73756d6572223a2247617465776179222c22636f6e7472616374223a2245787465726e616c222c2270726f7669646572223a2245787465726e616c50726f7669646572227d2c7b22636f6e73756d6572223a22436c6f7564222c22636f6e7472616374223a22466c656574222c2270726f7669646572223a2247617465776179227d5d2c22636f6e747261637473223a7b2245787465726e616c223a7b226964223a226f72672e6578616d706c652e65787465726e616c5f6f62736572766174696f6e222c22736861323536223a2230616661613033313065633333316535613062316266383135396564306338333965343364316237343466306538663062383437316461373636316163373338222c2276657273696f6e223a22312e302e30227d2c22466c656574223a7b226964223a226f72672e6578616d706c652e666c6565745f6576656e7473222c22736861323536223a2239616436363032363134306265646331383339303034626636626335646662326261343436356563383466373130356435663239336164646131353764666532222c2276657273696f6e223a22312e302e30227d2c2250657263657074696f6e223a7b226964223a226f72672e6578616d706c652e73796e7468657469635f646574656374696f6e222c22736861323536223a2237373166363835653965356431343266316365666362363831383135363461396535623836323163346530323536306137373837643632333633386161373736222c2276657273696f6e223a22312e302e30227d2c225370656564223a7b226964223a226f72672e6578616d706c652e62656e63685f776865656c5f7370656564222c22736861323536223a2234366464653634373834336461363561613062336362383864386364623134393931656439336132333564333735663033373465666665323239333865353239222c2276657273696f6e223a22312e302e30227d7d2c226465736372697074696f6e223a2253796e7468657469632068657465726f67656e656f757320696e746567726174696f6e207265766965773b206e6f206465706c6f796d656e74206f722072756e74696d6520617070726f76616c2e222c22666f726d6174223a226f6169662e636f6d706f736974696f6e2f342e302e30222c226964223a226f72672e6578616d706c652e6d697865645f73797374656d222c2276657273696f6e223a22312e302e30227d",
+        "canonical_text_octets": 1342,
+        "canonical_text_sha256": "2b29a1ecb34a4c773ed70abdb444eb0e762ec5f1e4b376e9de62535873ec37f1",
+        "octets": 1342,
+        "sha256": "2b29a1ecb34a4c773ed70abdb444eb0e762ec5f1e4b376e9de62535873ec37f1"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "git_blob": "1dd289960b16ab1c975b26ad6e0611c0831942dc",
+        "index_pin_bytes": 1913,
+        "index_pin_sha256": "24c390dc0a2735fef74e81a08ed6a1c43ff7d5c0d7b35e6816c27e4ef42559b8",
+        "mode": "tracked_file",
+        "origin_path": "examples/compositions/mixed_system.json",
+        "path": "examples/compositions/mixed_system.json",
+        "source_octets": 1913,
+        "source_sha256": "24c390dc0a2735fef74e81a08ed6a1c43ff7d5c0d7b35e6816c27e4ef42559b8"
+      },
+      "title": "Canonical representation of examples/compositions/mixed_system.json",
+      "vector": "OAIF-CAN-020"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b226465736372697074696f6e223a2253796e746865746963206e6f6e2d616374756174696e67207363616c6172206f62736572766174696f6e20666f7220636f6e74726163742077697265206578616d706c65732e222c22666f726d6174223a226f6169662f332e302e30222c226964223a226f72672e6578616d706c652e776972655f6f62736572766174696f6e222c226d656d62657273223a7b22636f756e74223a7b22616363657373223a2272656164222c226b696e64223a2270726f7065727479222c2274797065223a2275696e743332227d2c226f62736572766564223a7b226b696e64223a226576656e74222c2274797065223a2275696e743332227d7d2c2276657273696f6e223a22312e302e30227d",
+        "canonical_text_octets": 280,
+        "canonical_text_sha256": "ecf3969ea3e04c63f4d03d211a52ce80fdebfdde26c467e2e5b9d1142c643e4f",
+        "octets": 280,
+        "sha256": "ecf3969ea3e04c63f4d03d211a52ce80fdebfdde26c467e2e5b9d1142c643e4f"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "restricted-yaml",
+      "source": {
+        "git_blob": "abc776e579971fea943ef9e8fe7b3f3d1e8f8d2c",
+        "index_pin_bytes": 269,
+        "index_pin_sha256": "108276b03ee422c1c3a3aefff43d74c48bee067ab2d1e3e1183483b6dbe9286f",
+        "mode": "tracked_file",
+        "origin_path": "examples/observation.yaml",
+        "path": "examples/observation.yaml",
+        "source_octets": 269,
+        "source_sha256": "108276b03ee422c1c3a3aefff43d74c48bee067ab2d1e3e1183483b6dbe9286f"
+      },
+      "title": "Canonical representation of examples/observation.yaml",
+      "vector": "OAIF-CAN-021"
+    },
+    {
+      "expected": {
+        "canonical_hex": "7b226465736372697074696f6e223a2253796e7468657469632062656e636820776865656c2d73706565642073616d706c65733b206e6f2061637475616c2076656869636c6520636f6e74726f6c2e222c22666163657473223a7b2264656c6976657279223a7b2264656475706c69636174696f6e223a226e6f6e65222c22686973746f7279223a312c226f72646572696e67223a227065725f736f75726365222c226f766572666c6f77223a2264726f705f6f6c64657374222c2271756575655f6465707468223a382c2272656c696162696c697479223a22626573745f6566666f7274227d2c227265736f75726365223a7b22616c6c6f636174696f6e223a22737461746963222c226d61785f636f6e63757272656e6379223a312c226d61785f6d656d6f72795f6279746573223a343039362c226d61785f7061796c6f61645f6279746573223a31367d2c2274696d696e67223a7b22636c617373223a2268617264222c22636c6f636b223a7b226964223a226c6f63616c5f6d6f6e6f222c226b696e64223a226d6f6e6f746f6e6963227d2c22646561646c696e655f6e73223a2235303030303030222c2266726573686e6573735f6e73223a223230303030303030222c226a69747465725f6e73223a2231303030303030222c226f6e5f6d697373223a2264697363617264222c22706572696f645f6e73223a223130303030303030227d7d2c22666f726d6174223a226f6169662f332e302e30222c226964223a226f72672e6578616d706c652e62656e63685f776865656c5f7370656564222c226d656d62657273223a7b227370656564223a7b226b696e64223a2273747265616d222c2272616e6765223a5b2230222c22343030225d2c2274797065223a2275696e743136222c22756e6974223a226b6d2f68227d7d2c2270726f66696c6573223a5b22656d626564646564222c227265616c74696d65222c2273747265616d696e67225d2c2276657273696f6e223a22312e302e30227d",
+        "canonical_text_octets": 735,
+        "canonical_text_sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529",
+        "octets": 735,
+        "sha256": "46dde647843da65aa0b3cb88d8cdb14991ed93a235d375f0374effe22938e529"
+      },
+      "outcome": "ACCEPT",
+      "profile": "oaif-canonical-json/1",
+      "reader": "restricted-yaml",
+      "source": {
+        "git_blob": "985149cfc2bff74f567b0a78d7d750ffe7ce5d79",
+        "index_pin_bytes": 766,
+        "index_pin_sha256": "b3dd3482d97d359a9903249b1b7700080801a92245b47068a597d45816528eae",
+        "mode": "tracked_file",
+        "origin_path": "examples/embedded_speed.yaml",
+        "path": "examples/embedded_speed.yaml",
+        "source_octets": 766,
+        "source_sha256": "b3dd3482d97d359a9903249b1b7700080801a92245b47068a597d45816528eae"
+      },
+      "title": "a shipped embedded example contract",
+      "vector": "OAIF-CAN-022"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "duplicate key",
+          "reference_message": "source: duplicate key 'a'",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 13,
+        "input_sha256": "1c53ee0df7b12fd4d65b976120c7fa6b847dc41dffd7f0331c3237a1ceab1756",
+        "mode": "inline_text"
+      },
+      "title": "duplicate name in one object",
+      "vector": "OAIF-REF-001"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "non-integer or non-finite",
+          "reference_message": "source: non-integer or non-finite numeric token 'NaN'; use a quoted exact value",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 9,
+        "input_sha256": "0ce896293703c00486a61416514acc94d2919f4bd42141dedcca7ddfb97ec422",
+        "mode": "inline_text"
+      },
+      "title": "NaN is not a JSON value and is not an exact quantity",
+      "vector": "OAIF-REF-002"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "non-integer or non-finite",
+          "reference_message": "source: non-integer or non-finite numeric token 'Infinity'; use a quoted exact value",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 14,
+        "input_sha256": "02c7562cb7c8ca861c2534a206877f2e085e3ff3ce60362735791b0c1b4582b4",
+        "mode": "inline_text"
+      },
+      "title": "Infinity is not a JSON value",
+      "vector": "OAIF-REF-003"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "non-integer or non-finite",
+          "reference_message": "source: non-integer or non-finite numeric token '1.5'; use a quoted exact value",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 9,
+        "input_sha256": "3b1cb40b22933d83e9242f8ac724f114d812ddd49909917b365375c24b69a455",
+        "mode": "inline_text"
+      },
+      "title": "a fractional number token is refused; exact quantities use strings",
+      "vector": "OAIF-REF-004"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "non-integer or non-finite",
+          "reference_message": "source: non-integer or non-finite numeric token '1e2'; use a quoted exact value",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 9,
+        "input_sha256": "43a058f361d595b0c583bc02ab61c16bb21e776ce5f188398d93bafc89015947",
+        "mode": "inline_text"
+      },
+      "title": "an exponent number token is refused",
+      "vector": "OAIF-REF-005"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "integer token exceeds interoperable range",
+          "reference_message": "source: integer token exceeds interoperable range; use a string for exact quantities",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 22,
+        "input_sha256": "d509df67f639ccc7538a0e52d149de6b89e9a93e16d350095bb4478957f410ca",
+        "mode": "inline_text"
+      },
+      "title": "an integer token beyond 2^53-1 is refused",
+      "vector": "OAIF-REF-006"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "noncanonical or oversized integer token",
+          "reference_message": "source: noncanonical or oversized integer token",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 8,
+        "input_sha256": "dbd681e539ad171ed90bfe0b80b788200b28a669b886b868605c53fb1ee9a962",
+        "mode": "inline_text"
+      },
+      "title": "negative zero is not a canonical integer token",
+      "vector": "OAIF-REF-007"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "Extra data",
+          "reference_message": "source: Extra data: line 1 column 9 (char 8)",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 15,
+        "input_sha256": "b3583052341ed170ea8562a471af03e16ec9c256320c606f52a67736d1192409",
+        "mode": "inline_text"
+      },
+      "title": "a second document after the first is trailing content",
+      "vector": "OAIF-REF-008"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "invalid Unicode surrogate",
+          "reference_message": "source: invalid Unicode surrogate",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 14,
+        "input_sha256": "89f8ca88ea20e6cd48ed0ab6b731b66377cab0c8fb9a7187ea96ac6813ed24e4",
+        "mode": "inline_text"
+      },
+      "title": "a lone surrogate escape is refused",
+      "vector": "OAIF-REF-009"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "BOM",
+          "reference_message": "source: Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 10,
+        "input_sha256": "12d25d0a17c0ad6e507451084aaabc7cac04c5d08349574d635a694db2c0d0b5",
+        "mode": "inline_hex"
+      },
+      "title": "a UTF-8 byte order mark is not stripped",
+      "vector": "OAIF-REF-010"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "codec can't decode",
+          "reference_message": "source: 'utf-8' codec can't decode byte 0xff in position 7: invalid start byte",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 11,
+        "input_sha256": "bbbc2d6b0d222d9ee8dd7084291103b74ffe5fa6098bb37cd48dd85a5286149f",
+        "mode": "inline_hex"
+      },
+      "title": "input that is not valid UTF-8 is refused",
+      "vector": "OAIF-REF-011"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "top-level document must be an object",
+          "reference_message": "source: top-level document must be an object",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 5,
+        "input_sha256": "49a64717d5d4cb19952e6eac2946415cf6879adacf9908e7d872332d32c6e684",
+        "mode": "inline_text"
+      },
+      "title": "the top level of a document must be an object",
+      "vector": "OAIF-REF-012"
+    },
+    {
+      "expected": {
+        "refusal": {
+          "message_contains": "nesting limit exceeded",
+          "reference_message": "source: document nesting limit exceeded",
+          "stage": "read-or-canonicalise"
+        }
+      },
+      "outcome": "REFUSE",
+      "profile": "oaif-canonical-json/1",
+      "reader": "strict-json",
+      "source": {
+        "input_octets": 367,
+        "input_sha256": "38fc567cb16c0bae6b0afea3f0cc5e6c54532acc153a970fb38050b0d7ade0cf",
+        "mode": "inline_hex"
+      },
+      "title": "nesting beyond the declared ceiling is refused",
+      "vector": "OAIF-REF-013"
+    }
+  ]
+}
