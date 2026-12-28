@@ -613,3 +613,78 @@ export async function inspectHostProcessorEvidence(text,pin,{digest=memorySha256
   summary:{wall_ns:wall,process_cpu_ns:r.process_cpu_ns,calling_thread_cpu_ns:r.calling_thread_cpu_ns,average_process_core_equivalents:wall?r.process_cpu_ns/wall:null,calling_thread_cpu_to_wall_ratio:wall&&r.calling_thread_cpu_ns!==null?r.calling_thread_cpu_ns/wall:null},
   association:'OFFLINE_SUPPLIED_EVIDENCE',sourceAuthentication:'NOT VERIFIED',interpretation:'Supplied whole-host core accounting (all workloads), current-process and calling-thread CPU clocks, and two thermal driver readings. No ECU attribution, authenticated continuity, calibrated temperature or measured thermal peak. Guest time is not double counted; steal, idle and iowait are not active ticks.',acceptance:'NOT RUN'};
 }
+
+/* Genesis #1734 capture reader: raw central UART bytes, not a live provider.
+   Candidate grammar: ZARC ff29ab9d8140e15a93dd019968ad785bdf38e184,
+   src/engineering/simulation/genesis_capture.py. No producer authentication. */
+export const MAX_GENESIS_CAPTURE_BYTES=32*1024*1024;
+export const GENESIS_CAPTURE_ROLES=Object.freeze(['front-left','front-right','rear-left','rear-right','cabin']);
+const genesisPrefix='ZARC-GENESIS-HPC ';
+const genesisSeq='([1-9][0-9]{0,9})';
+const genesisSample=new RegExp('^'+genesisPrefix+'SAMPLE seq='+genesisSeq+' zone=([1-5]) value=([01])$');
+const genesisMissing=new RegExp('^'+genesisPrefix+'UNAVAILABLE seq='+genesisSeq+' zone=([1-5])$');
+const genesisAck=new RegExp('^'+genesisPrefix+'(ACK|NO_ACK) seq='+genesisSeq+' zone=([1-5]) led=([01])$');
+const genesisRound=new RegExp('^'+genesisPrefix+'ROUND seq='+genesisSeq+' complete=([01]) warning=([01])$');
+function genesisNeed(condition,message){if(!condition)throw Error(message);}
+async function genesisByteDigest(bytes){
+ genesisNeed(globalThis.crypto?.subtle,'SHA-256 unavailable in this browser context');
+ return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function inspectGenesisNativeCapture(raw,expectedSha256){
+ genesisNeed(raw instanceof Uint8Array&&raw.length>0&&raw.length<=MAX_GENESIS_CAPTURE_BYTES,'Select a bounded raw UART capture');
+ genesisNeed(typeof expectedSha256==='string'&&/^[a-f0-9]{64}$/.test(expectedSha256),'Independent lowercase capture SHA-256 required');
+ // Keep the hashed bytes identical to the bytes interpreted, including CR/LF.
+ const bytes=new Uint8Array(raw);
+ genesisNeed(await genesisByteDigest(bytes)===expectedSha256,'Capture digest mismatch');
+ let ready=false,samples=new Map(),acks=new Map(),sequence=1;
+ const rounds=[];
+ function complete(){return samples.size===5&&[...samples.values()].every(v=>v!==null);}
+ function warning(){return complete()&&Boolean(samples.get(1)||samples.get(2));}
+ function inspectLine(start,end){
+  genesisNeed(end-start<=4096,'Capture line exceeds bound');
+  if(end-start<genesisPrefix.length)return;
+  for(let i=0;i<genesisPrefix.length;i++)if(bytes[start+i]!==genesisPrefix.charCodeAt(i))return;
+  const line=bytes.subarray(start,end);
+  genesisNeed(line.every(b=>b<128),'Non-ASCII Genesis observation');
+  const text=String.fromCharCode(...line);
+  if(text===genesisPrefix+'READY zones=5'){
+   genesisNeed(!ready&&rounds.length===0,'Duplicate central boot marker');ready=true;return;
+  }
+  genesisNeed(ready,'Observation before central boot marker');
+  const sample=genesisSample.exec(text),missing=sample?null:genesisMissing.exec(text);
+  if(sample||missing){
+   const row=sample||missing,zone=Number(row[2]);
+   genesisNeed(Number(row[1])===sequence&&acks.size===0&&!samples.has(zone),'Out-of-order or duplicate zone sample');
+   samples.set(zone,sample?Number(sample[3]):null);return;
+  }
+  const ack=genesisAck.exec(text);
+  if(ack){
+   const zone=Number(ack[3]),command=Number(ack[4]);
+   genesisNeed(Number(ack[2])===sequence&&samples.size===5&&samples.has(zone)&&samples.get(zone)!==null&&!acks.has(zone),'Unexpected or duplicate acknowledgement');
+   const expected=complete()?(zone===5?Number(warning()):samples.get(zone)):0;
+   genesisNeed(command===expected,'Command contradicts declared bench logic');
+   acks.set(zone,Object.freeze({command,acknowledged:ack[1]==='ACK'}));return;
+  }
+  const round=genesisRound.exec(text);
+  genesisNeed(round,'Unrecognized Genesis observation');
+  genesisNeed(Number(round[1])===sequence&&samples.size===5,'Incomplete or out-of-order round');
+  genesisNeed([...samples].every(([zone,value])=>acks.has(zone)===(value!==null)),'Missing acknowledgement disposition');
+  genesisNeed(Number(round[2])===Number(complete())&&Number(round[3])===Number(warning()),'Round summary contradicts samples');
+  genesisNeed(rounds.length<3600,'Capture round limit exceeded');
+  rounds.push(Object.freeze({sequence,all_zones_observed:complete(),warning:warning(),zones:Object.freeze(GENESIS_CAPTURE_ROLES.map((id,index)=>{
+   const button=samples.get(index+1);
+   return Object.freeze({id,button,quality:button===null?'unavailable':'valid',led:acks.get(index+1)??null});
+  }))}));
+  sequence++;samples=new Map();acks=new Map();
+ }
+ let start=0;
+ for(let i=0;i<bytes.length;i++){
+  if(bytes[i]===10||bytes[i]===13){inspectLine(start,i);if(bytes[i]===13&&bytes[i+1]===10)i++;start=i+1;}
+  else genesisNeed(i-start<4096,'Capture line exceeds bound');
+ }
+ if(start<bytes.length)inspectLine(start,bytes.length);
+ genesisNeed(ready,'Central boot marker absent');
+ return Object.freeze({schema:'zarc.genesis-native-capture/1',capture_sha256:expectedSha256,rounds:Object.freeze(rounds),completed_rounds:rounds.length,
+  trailing_round_incomplete:Boolean(samples.size||acks.size),observed_scope:'CAPTURED_CENTRAL_UDP_REPORTS_NOT_INDEPENDENT_GPIO_READBACK',
+  producer_authenticity:'NOT_ESTABLISHED',clock_order:'SEQUENCE_ONLY',acceptance:'NOT RUN'});
+}

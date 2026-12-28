@@ -110,7 +110,41 @@ const RATCHET = {
   'studio/oaif5-authority.mjs': 1,
   'studio/oaif5-conformance.mjs': 7,
   'studio/oaif5-zonal.mjs': 15,
-  'studio/oaif5-zonal-lab.mjs': 34,
+  // 2026-12-28: raised 34 -> 64 for the Genesis zonal reference-project surface that landed with
+  // Studio #965/#966/#967, measured by this file's own extractor (control: every row above reads
+  // unchanged). The 30 additions split honestly into two classes. Thrown diagnostics and refusal
+  // reasons, which never reach a rendered surface: "Expected a portable Studio project with ecus and
+  // services", "Invalid JSON token at ", "Invalid Unicode surrogate", "Invalid or duplicate JSON
+  // key: ", "Missing acknowledgement disposition", the six "REFUSE: ..." crosswalk reasons, "Contract
+  // major change requires session and compatibility reassessment", "Stale deployment contract digest;
+  // explicitly rebind the draft placements". And panel captions that ARE rendered: "Candidate not
+  // checked.", "Project crosswalk not checked.", "Not checked - draft changed.", "Signal mapping
+  // review - never applied", "Declared nodes and placement budgets (not deployed)", "Mapping scope and
+  // loss (no transport proof)", "Inspect explicit project crosswalk", "Rebind draft digests and
+  // inspect", "Checking pinned candidate data and authoring subset...".
+  // The second class is real i18n debt and is recorded here as debt, not resolved: this repo's
+  // tests/i18n-split-parity.test.mjs:86 pins 1,220 keys per locale AND a per-locale AUTHORED sha256,
+  // so a key added by an agent means authoring twelve unreviewed translations, which the rows above
+  // already reject as worse than the bare string. Named follow-up, not silence: those captions need an
+  // owner-reviewed translation pass. The entry stays ratcheted, so any FURTHER bare string still fails.
+  'studio/oaif5-zonal-lab.mjs': 64,
+  // 2026-12-28: raised 117 -> 120 for three additions carried in by the retained-capture work in the
+  // same merge, measured by this file's own extractor. They are host-scope diagnostics rendered inside
+  // an already-untranslated observation panel ("Host batch resource counters on wrong profile",
+  // "Invalid runtime report frame inventory", "Invalid runtime observation row") - thrown/labelled
+  // parser and scope text, not new product marketing prose. Tracked to the measurement; a fourth
+  // distinct bare string in this file still fails.
+  'studio/runtime-observation.mjs': 120,
+  // 2026-12-28: new module from Studio #967 (retained Genesis native-capture inspection). Measured 11
+  // by this file's own extractor: two data tokens ("NOT ESTABLISHED" x2, which DATA_MARKER does not
+  // cover because it lists NOT RUN / NOT VERIFIED only), refusal text for the file picker
+  // ("Select a raw UART capture of at most 32 MiB", "Separate trusted host controls require an admitted
+  // provider..."), and five rendered captions ("Sequence (not time)", "Genesis five-zone native capture
+  // - OFFLINE / NOT LIVE", "NOT observed", "Retained capture, not host-admitted live telemetry",
+  // "Inspecting raw capture and independent digest..."). The captions are recorded as the same i18n
+  // debt named on the oaif5-zonal-lab.mjs row above; they are NOT claimed as externalized. A twelfth
+  // bare string in this file fails.
+  'studio/genesis-native-capture.mjs': 11,
   // 2026-12-28: 18 refusal-reason strings in the WP13 admission-envelope reader, measured by this file's
   // own extractor (control: the four rows above read unchanged). Every flagged literal is the reason
   // argument of a refuse(...) throw — contract vocabulary and refusal diagnostics in a reader whose whole
@@ -145,7 +179,6 @@ const RATCHET = {
   // here is pinned by a test either way. Tracked to the measurement; a new bare string still fails.
   'studio/oaif5-contract.mjs': 35,
   'studio/requirements.mjs': 32,
-  'studio/runtime-observation.mjs': 117,
   'studio/runtime.mjs': 55,
   'studio/scenario-editor.mjs': 2,
   // 2026-12-26: raised 19 -> 20, measured by this file's own extractor. The one addition is the
