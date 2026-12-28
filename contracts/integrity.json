@@ -2,7 +2,7 @@
   "schema": "zarc.studio-contract-integrity/1.0.0",
   "purpose": "Byte pins for the ZARC interface package vendored under contracts/zarc-interfaces. contracts/contract-package.mjs re-computes every digest from the vendored bytes and refuses a mismatch, so a vendored copy that drifts from the published contract fails the gate instead of silently validating against a local dialect.",
   "source_repository": "zarc-labs/ZARC",
-  "source_commit": "0818501a8aa2f6d12a183753824b22545d8ae3c3",
+  "source_commit": "badefcd43619892d507567db17a9ebf2c3d2acbf",
   "package": "zarc.interfaces/schemas",
   "coverage_manifest": "contracts/zarc-interfaces/coverage-manifest.json",
   "digest_method": {
@@ -12,9 +12,9 @@
   "files": {
     "interfaces/schemas/coverage-manifest.json": {
       "vendored_path": "contracts/zarc-interfaces/coverage-manifest.json",
-      "bytes": 41049,
-      "git_blob": "83d2d61e4bddd38c0507c2ea1118e6704e390a1a",
-      "sha256": "27f2037625e90a39c638d9587585b6506cc8b40ba0808fdb5b607038e87bc3a4"
+      "bytes": 41047,
+      "git_blob": "0e9a4edd1e9d425055e64fc5ee117664c63a1ae7",
+      "sha256": "8e1624e29af56e98ba76d0793a50cec75de5b18bd3b28f4cc5ad83453bcfb758"
     },
     "interfaces/schemas/engineering-exchange/delivery.json": {
       "vendored_path": "contracts/zarc-interfaces/engineering-exchange/delivery.json",
