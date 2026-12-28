@@ -798,14 +798,16 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0&&document.querySelectorAll('#nav button').length>=11,null,{timeout:60000});
   const shell=await page.evaluate(()=>{
    const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-   const overlapWithNav=a=>{const n=navBox;return Math.max(0,Math.min(a.right,n.right)-Math.max(a.x,n.x))*Math.max(0,Math.min(a.bottom,n.bottom)-Math.max(a.y,n.y));};
+   const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
    const nav=document.getElementById('nav'),main=document.getElementById('workbench'),strip=document.getElementById('workspaceTabs');
    const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
    const tabs=[...strip.children].map(box);
    return {viewport:{w:innerWidth,h:innerHeight},
     nav:navBox,navArea:navBox.w*navBox.h,workbench:mainBox,
-    navButtonsInsideWorkbench:buttons.filter(x=>overlapWithNav(x)>0).length,
-    railOverlapsWorkbench:overlapWithNav(mainBox)>0,
+    navButtonsInsideWorkbench:buttons.filter(x=>overlap(x,mainBox)>0).length,
+    navButtonsInsideNav:buttons.filter(x=>overlap(x,navBox)>0).length,
+    railOverlapsWorkbench:overlap(navBox,mainBox)>0,
+    navWorkbenchOverlap:overlap(navBox,mainBox),
     navInsideViewport:navBox.x>=0&&navBox.y>=0&&navBox.right<=innerWidth+1&&navBox.bottom<=innerHeight+1,
     navButtons:buttons.length,
     navButtonZeroArea:buttons.filter(x=>x.w<=0||x.h<=0).length,
@@ -819,6 +821,13 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
      across the page. This is the box relation the unscoped `nav button` rule violated. */
   assert.equal(shell.railOverlapsWorkbench,false,'the workspace rail overlaps #workbench: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
   assert.equal(shell.navButtonsInsideWorkbench,0,shell.navButtons+' workspace-rail buttons share a pixel with the #workbench box: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
+  /* Positive control for the relation above. The same helper, the same measured button boxes, must
+     report every rail button as inside the rail it is a child of. If `overlap` collapsed to 0 the
+     workbench assertion would pass vacuously, and this is the line that would go red instead. The
+     disjointness premise is reported too: a future rule that coincides the two boxes turns the
+     control below from "inside nav, outside workbench" into an overlap the test names. */
+  assert.equal(shell.navButtonsInsideNav,shell.navButtons,'the rail contains '+shell.navButtonsInsideNav+' of '+shell.navButtons+' of its own buttons; the box walk is not measuring the elements it claims');
+  assert.ok(shell.navWorkbenchOverlap>=0&&shell.navButtons>0,'control premise: no rail buttons were measured');
   assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify(shell.nav));
   assert.ok(shell.navArea>0,'the workspace rail has no box at all');
   assert.equal(shell.navButtonZeroArea,0,'every rail button must have a visible box; a zero-area one is unreachable');
