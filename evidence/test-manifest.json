@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3725,
+ "testCount": 3727,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3782,8 +3782,8 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 17323,
-   "sha256": "41e66d7cde98a3c8cd714985f7c885fbae6dab25b9a87ee19035b1be86cb42a3",
+   "bytes": 18951,
+   "sha256": "03dab052c96b7307d84a4cb71fb50c6b77387b3641914ba3502ccc50f50c7086",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
@@ -3791,7 +3791,9 @@
     "mounting the lab renders the carried authority, the law, the zones and the corpus",
     "re-rendering leaves the panel openable: the authored summary survives and a bare host gains one",
     "the lab ships its blocks collapsed, so a browser leg must open one to act inside it",
-    "the smoke leg opens the lab block before it clicks or fills inside it"
+    "the smoke leg opens the lab block before it clicks or fills inside it",
+    "Genesis demonstration is mounted before historical authority and waits for hosted observations",
+    "Genesis reference binds exact main source and rejects invented or stale host identity"
    ]
   },
   {
