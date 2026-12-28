@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3649,
+ "testCount": 3651,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3712,14 +3712,16 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 13571,
-   "sha256": "06f954a470d65cd6dbd2453cadbb2fe7d8aacb2771f4aa58ca0043dd93e7aa58",
+   "bytes": 17323,
+   "sha256": "41e66d7cde98a3c8cd714985f7c885fbae6dab25b9a87ee19035b1be86cb42a3",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
     "evaluateDeployment reports a refusal instead of throwing on unusable input",
     "mounting the lab renders the carried authority, the law, the zones and the corpus",
-    "re-rendering leaves the panel openable: the authored summary survives and a bare host gains one"
+    "re-rendering leaves the panel openable: the authored summary survives and a bare host gains one",
+    "the lab ships its blocks collapsed, so a browser leg must open one to act inside it",
+    "the smoke leg opens the lab block before it clicks or fills inside it"
    ]
   },
   {

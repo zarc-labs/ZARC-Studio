@@ -244,3 +244,60 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   assert.ok(holdsId(details, 'oaif5ZonalStatus'), 'the authored host lost its status line, which the legs write their verdict into');
   assert.ok(String(details.children.item(0).textContent).length > 0, 'the re-emitted summary lost its caption');
 });
+
+/* A Playwright click and fill wait for VISIBILITY, which no Node fake can express: a control inside a
+   closed <details> still answers textContent and inputValue, and is still unclickable. Pilot 52238795563
+   died exactly there — tools/browser-smoke.mjs:168, TimeoutError, "element is not visible" — while every
+   Node leg stayed green, because the read-only assertions in that block all pass against a collapsed
+   section. Two facts have to be pinned together: this lab ships its blocks collapsed, and the browser leg
+   opens the block it is about to act inside. Measured 2026-12-28 over CDP in a real browser: with the host
+   open, #oaif5ZonalInput and the Admit button were checkVisibility()===false and turned true only after
+   their own section's summary was clicked. */
+test('the lab ships its blocks collapsed, so a browser leg must open one to act inside it', () => {
+  const doc = makeDocument();
+  const host = doc.createElement('details');
+  const caption = doc.createElement('summary');
+  caption.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  host.append(caption);
+  renderOaif5ZonalLab(doc, host);
+  /* Positive control: the fake must be ABLE to record an open details, or the closedness assertion below
+     proves nothing about the product and only reflects an unimplemented property. */
+  const control = doc.createElement('details');
+  control.open = true;
+  assert.equal(Boolean(control.open), true, 'this fake cannot record an open <details>, so closedness is unmeasured here');
+  const blocks = [];
+  const walk = (node) => {
+    const kids = node.children;
+    for (let index = 0; index < kids.length; index += 1) {
+      const child = kids.item(index);
+      if (String(child.tag ?? '').toLowerCase() === 'details') blocks.push(child);
+      walk(child);
+    }
+  };
+  walk(host);
+  assert.ok(blocks.length >= 2, 'the lab renders no collapsible blocks, so this pin measures nothing');
+  for (const id of ['oaif5ZonalInput', 'oaif5ConformanceResult']) {
+    const block = blocks.filter((candidate) => holdsId(candidate, id))[0];
+    assert.ok(block, '#' + id + ' is no longer inside a collapsible block, so the browser leg that clicks a '
+      + 'summary before touching it is clicking for nothing');
+    assert.ok(!block.open, '#' + id + ' now renders inside an OPEN block: keep the smoke helper idempotent, '
+      + 'or its summary click closes the section it was meant to reveal');
+  }
+});
+
+test('the smoke leg opens the lab block before it clicks or fills inside it', () => {
+  const smoke = readFileSync(join(ROOT, 'tools/browser-smoke.mjs'), 'utf8');
+  const pairs = [["openLabSection('#oaif5ZonalInput')", "'Admit the described deployment'}).click()"],
+    ["openLabSection('#oaif5ConformanceResult')", "'Score the carried corpus'}).click()"]];
+  for (const [open, act] of pairs) {
+    assert.ok(smoke.includes(open), 'the browser leg lost the disclosure ' + open
+      + ', so the action that follows it targets a control a browser considers invisible');
+    assert.ok(smoke.indexOf(open) < smoke.indexOf(act), open + ' must run before ' + act
+      + ': clicking or filling inside a collapsed section can only time out');
+    assert.ok(smoke.indexOf(act) > -1, 'the leg lost ' + act + ', so this pin has no ordering to measure');
+  }
+  assert.match(smoke, /if\(!await box\.evaluate\(\(node\)=>node\.open\)\)await box\.locator\('> summary'\)\.click\(\);/,
+    'the disclosure helper must open a CLOSED block only, so a block that is already open is not clicked shut');
+  assert.match(smoke, /assert\.equal\(await box\.evaluate\(\(node\)=>node\.open\),true,/,
+    'the helper must prove the block opened, so the next failure names the collapsed section instead of timing out');
+});
