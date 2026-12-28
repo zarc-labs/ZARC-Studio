@@ -522,7 +522,7 @@ export const OAIF6_GENESIS_ORIGIN = Object.freeze({
   languageBaseline: 'b78f386513d1b143edf129ffbe020ed0db838687',
   zarcConsumerPr: 1752, verifier: OAIF_AUTHORITY.edition6.dependencies.verifier,
   verifierTree: '557aec356dd1c01445624504332113847d6e7558',
-  publication: 'blocked', authority: 'CANDIDATE_ONLY', cutover: 'NOT_AUTHORIZED',
+  publication: OAIF_AUTHORITY.edition6.publication, authority: 'CANDIDATE_ONLY', cutover: 'NOT_AUTHORIZED',
 });
 const OAIF6_INPUTS = {
   "edition6/genesis-zonal.json": {blob: "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9", source: [
