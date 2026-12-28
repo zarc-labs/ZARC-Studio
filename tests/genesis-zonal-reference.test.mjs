@@ -197,6 +197,17 @@ test('genesis reference has no dangling zone, service or link reference', () => 
   const dependent = doc.services.filter((s) => s.ecu === hub && s.requires.length > 0);
   assert.ok(dependent.length > 0, 'the hub carries a service with prerequisites, so cross-zone traffic exists');
   for (const s of dependent) assert.notEqual(s.requires[0], s.id);
+  // Coordination root: the one declared service that nothing else is a prerequisite of is required
+  // by the rest. In a zonal partition that root must be the hub, or zones would coordinate sideways.
+  const required = new Set(doc.services.flatMap((s) => s.requires));
+  const roots = doc.services.filter((s) => s.requires.length === 0 && required.has(s.id));
+  assert.equal(roots.length, 1, 'expected exactly one coordination root');
+  assert.equal(roots[0].ecu, hub, 'the coordination root is not hosted by the link hub');
+  for (const service of doc.services) {
+    if (!ZONE_ROLES.some((role) => service.id.startsWith(role + '-'))) continue;
+    assert.ok(service.requires.includes(roots[0].id),
+      `zone service ${service.id} does not coordinate through the hub root`);
+  }
 });
 
 test('genesis reference respects its own cpu budget per compute node', () => {
