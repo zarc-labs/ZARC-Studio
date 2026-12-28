@@ -783,9 +783,12 @@ const stripDeclaration=()=>{
  return {flexBasis:basis?Number(basis[1]):0,minWidth:minWidth?Number(minWidth[1]):0,declared:body.replace(/\s+/g,' ').trim()};
 };
 test('first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them',{timeout:240000},async t=>{
- if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ /* The declaration half of the S2-33 pin needs no browser, so it runs in every leg; only the measured
+    box relations below wait for one. */
  const declared=stripDeclaration();
  assert.ok(declared.minWidth>=240,'the unconditional tab-strip min-width is '+declared.minWidth+'px; S2-33 collapsed to a 45px box precisely because the declaration did not hold: '+declared.declared);
+ assert.ok(declared.flexBasis>=240,'the unconditional tab-strip flex basis is '+declared.flexBasis+'px (declared: '+declared.declared+'); a basis under 240px lets the strip be squeezed below the width it declares');
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
  const host=await fixture();let browser;
  try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
