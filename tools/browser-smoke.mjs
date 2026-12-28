@@ -310,7 +310,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('digest mismatch'));
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'','a refused declaration left its previous rendering on screen');
  await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
- await page.waitForFunction(()=>document.querySelector('#oaifReviewResult').textContent.includes(model.identity));
+ await page.waitForFunction(ident=>document.querySelector('#oaifReviewResult').textContent.includes(ident),model.identity);
  await page.locator('#oaifReviewClear').click();
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
  assert.equal(await page.locator('#oaifReviewPin').inputValue(),'');

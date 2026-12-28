@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3651,
+ "testCount": 3652,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3541,8 +3541,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 100294,
-   "sha256": "a0ac1ea8f111942aae9075b860f25775da68ce70d80bd56e7737fd252bb8e852",
+   "bytes": 101872,
+   "sha256": "c871d7786c4fbd4edcb0f632701e7e24580c4257fbe0c37e9048ea417d728ad8",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3571,7 +3571,8 @@
     "no frontend module reads through a DOM method that returns undefined",
     "first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them",
     "every view states its provenance class as text in the served page",
-    "the compressing server is a drop-in for the documented start path over the shipped graph"
+    "the compressing server is a drop-in for the documented start path over the shipped graph",
+    "page-context predicates in the browser harness receive their values as arguments"
    ]
   },
   {
