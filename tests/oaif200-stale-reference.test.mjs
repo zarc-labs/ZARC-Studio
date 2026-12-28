@@ -240,7 +240,7 @@ test('a blocked class is earned by the module\'s own bytes, and a live-at-5.0.0 
  assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='PRESERVE_AUTHORIZED_PATH')
   .map(entry=>entry.path).sort(),
   ['docs/oaif-5.0.0-release-pin.json','studio/oaif5-authority.mjs','tests/oaif5-conformance.test.mjs',
-   'tools/oaif5-authority.mjs','tools/oaif5-pin.mjs'],
+   'tests/wp13-paired-product.test.mjs','tools/oaif5-authority.mjs','tools/oaif5-pin.mjs'],
   'the 5.0.0 surfaces quoting the conformance root changed class; re-read the register rather than the expectation');
  assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='BLOCKED_PENDING_APPROVAL')
   .map(entry=>entry.path),['tools/oaif-conformance-hook.mjs'],
@@ -310,6 +310,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'docs/oaif-2-0-0-consumer-pin.json',
   'docs/vendor-neutrality-assessment.md',
   'lab/oaif-review-inspection.mjs',
+  'tests/wp13-paired-product.test.mjs',
   'tests/zarc-contract-package.test.mjs',
   'tools/oaif-conformance-hook.mjs',
  ]);
@@ -317,6 +318,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'tools/oaif-conformance-hook.mjs':["join(root,'conformance')"],
   'lab/oaif-review-inspection.mjs':['is NOT the 2.0.0 candidate authority'],
   'docs/vendor-neutrality-assessment.md':['Formal assessment produced 2026-12-16'],
+  'tests/wp13-paired-product.test.mjs':["readVendorText('conformance/manifest.json')"],
   /* The single home has no row and therefore no citation to defend: after the cutover it states
      the released revision only. The measured claims that justified its former row — one statement
      of the revision, identifiers and no verdict, nine importers — are re-derived below rather than
