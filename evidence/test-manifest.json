@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3727,
+ "testCount": 3729,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2457,8 +2457,8 @@
   },
   {
    "file": "tests/e2e/ux-stability-modern.test.mjs",
-   "bytes": 36503,
-   "sha256": "71076426e598982698b94e719c5d9403105295214a9c43d8e6fdd6950868cf95",
+   "bytes": 41369,
+   "sha256": "a7d884ce46c3fc514fc614d7fcf87fc66e5d1f964a54202d9653b188c2d723ce",
    "titles": [
     "a double mount of the virtual simulation panel is byte-stable",
     "a double mount of a virtual window differs only by its session serial",
@@ -2474,6 +2474,7 @@
     "virtual window ranges stay bounded and deterministic under seeded randomness",
     "the stylesheet cascade is token-driven and correctly ordered",
     "the CSS surface carries modern adaptivity and accessibility features",
+    "the split index cannot overlay a target and relationship rows clear 24px of separation",
     "a pressed toggle and the current-page marker are distinct visual states",
     "reduced motion is decided once and both mechanisms declare the same values",
     "every progress bar renders on the token surface, determinate or not"
@@ -2996,8 +2997,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 15073,
-   "sha256": "d5ea92fad2e13ccfce6ca250edeeca97d46b9fe54741122bc550ffd2f911a60b",
+   "bytes": 17311,
+   "sha256": "ad3d782da3435738988e9a55784eb106551edcb07c6e66aaaed5df327d9721a2",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3782,8 +3783,8 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 18951,
-   "sha256": "bc77dc3e19498ce57f9d1aba227d520257028273cd99eebfc3ea334a42f76046",
+   "bytes": 21138,
+   "sha256": "1479d4cfc6f45a7db1b1106f8e966a70b160ab904a6d1baa7a9834e33bd28f14",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
@@ -3793,7 +3794,8 @@
     "the lab ships its blocks collapsed, so a browser leg must open one to act inside it",
     "the smoke leg opens the lab block before it clicks or fills inside it",
     "Genesis demonstration is mounted before historical authority and waits for hosted observations",
-    "Genesis reference binds exact main source and rejects invented or stale host identity"
+    "Genesis reference binds exact main source and rejects invented or stale host identity",
+    "the absent zonal vocabulary is measured by a walk that can report presence"
    ]
   },
   {
@@ -5322,8 +5324,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 60240,
-   "sha256": "78cdf5b2891bab77a6e0416854fa0dd5e06655476e003e52ac773810d7075a6b",
+   "bytes": 62957,
+   "sha256": "fc751ba295fb131ef90ad8b62b154fc602606cd5b7079acaf2ead38982518613",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
