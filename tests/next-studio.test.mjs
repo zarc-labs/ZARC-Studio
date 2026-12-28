@@ -803,13 +803,15 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
    const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
    const tabs=[...strip.children].map(box);
    /* The rail is a scroll container by declaration (studio/style.css:230 sets
-      max-height:calc(100vh - 132px);overflow:auto;position:sticky), so a child legitimately sits
-      below its visible box. Measure containment against the rail's scrollable content box instead:
-      the same overlap helper, the same live boxes, so a helper that collapsed to 0 still goes red. */
+      max-height:calc(100vh - var(--rail-chrome,132px));overflow:auto;position:sticky), so a child
+      legitimately sits below its visible box. Measure containment against the rail's scrollable content
+      box instead: the same overlap helper, the same live boxes, so a helper that collapsed to 0 still
+      goes red. */
    const scrollBox={...navBox,bottom:navBox.y+Math.max(navBox.h,nav.scrollHeight),h:Math.max(navBox.h,nav.scrollHeight)};
    return {viewport:{w:innerWidth,h:innerHeight},
     nav:{...navBox,scrollHeight:nav.scrollHeight,clientHeight:nav.clientHeight,
          overflowY:getComputedStyle(nav).overflowY,scrollNeeded:nav.scrollHeight>nav.clientHeight+1},
+    railChrome:getComputedStyle(document.documentElement).getPropertyValue('--rail-chrome').trim(),
     navArea:navBox.w*navBox.h,workbench:mainBox,
     navButtonsInsideWorkbench:buttons.filter(x=>overlap(x,mainBox)>0).length,
     navButtonsInsideNav:buttons.filter(x=>overlap(x,scrollBox)>0).length,
@@ -826,7 +828,7 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   const strip=shell.strip;
   /* One red run should describe the whole first screen, not only the first limb that broke: the
      assertions below are sequential, so without this snapshot a rail failure hides the strip state. */
-  t.diagnostic('geometry snapshot: '+JSON.stringify({rail:shell.nav,buttons:shell.navButtons,insideScrollBox:shell.navButtonsInsideNav,insideHorizontally:shell.navButtonsInsideNavHorizontally,zeroArea:shell.navButtonZeroArea,strip:{w:strip.w,h:strip.h,cw:strip.clientWidth,ch:strip.clientHeight,sw:strip.scrollWidth,sh:strip.scrollHeight},tabs:shell.tabs,tallestTab:shell.tallestTab,notice:{y:shell.footerNotice.y,bottom:shell.footerNotice.bottom},declared}));
+  t.diagnostic('geometry snapshot: '+JSON.stringify({rail:shell.nav,railChrome:shell.railChrome,buttons:shell.navButtons,insideScrollBox:shell.navButtonsInsideNav,insideHorizontally:shell.navButtonsInsideNavHorizontally,zeroArea:shell.navButtonZeroArea,strip:{w:strip.w,h:strip.h,cw:strip.clientWidth,ch:strip.clientHeight,sw:strip.scrollWidth,sh:strip.scrollHeight},tabs:shell.tabs,tallestTab:shell.tallestTab,notice:{y:shell.footerNotice.y,bottom:shell.footerNotice.bottom},declared}));
   /* (1) S2 nav leak: the rail is a grid sibling of #workbench, so no rail button may share a pixel
      with it, the rail must not overlap it, and it must be inside the viewport rather than stretched
      across the page. This is the box relation the unscoped `nav button` rule violated. */
@@ -842,7 +844,11 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   assert.equal(shell.navButtonsInsideNav,shell.navButtons,'the rail contains '+shell.navButtonsInsideNav+' of '+shell.navButtons+' of its own buttons in its scroll box; the box walk is not measuring the elements it claims');
   assert.equal(shell.navButtonsInsideNavHorizontally,shell.navButtons,shell.navButtonsInsideNavHorizontally+' of '+shell.navButtons+' rail buttons are clipped outside the rail sideways at '+JSON.stringify(shell.nav));
   assert.ok(shell.navWorkbenchOverlap>=0&&shell.navButtons>0,'control premise: no rail buttons were measured');
-  assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify(shell.nav));
+  /* The cap is only honest if the live chrome allowance reached the stylesheet: with the variable unset
+     the rail silently falls back to PRD-361's literal 132px and the limb below measures a guess. */
+  assert.match(shell.railChrome,/^\d+px$/,'--rail-chrome is "'+shell.railChrome+'", not a pixel length, so the rail is capped by the static fallback rather than the measured chrome');
+  assert.ok(Math.abs(parseInt(shell.railChrome,10)-shell.nav.y)<=2,'--rail-chrome says '+shell.railChrome+' but the rail box begins at y='+shell.nav.y.toFixed(2)+'px: the allowance no longer describes the chrome above the rail');
+  assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify({nav:shell.nav,railChrome:shell.railChrome}));
   assert.ok(shell.navArea>0,'the workspace rail has no box at all');
   assert.equal(shell.navButtonZeroArea,0,'every rail button must have a visible box; a zero-area one is unreachable');
   /* (1b) Reachability. Overflow is permitted only if the rail actually scrolls and every button under

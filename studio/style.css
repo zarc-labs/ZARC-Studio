@@ -227,7 +227,12 @@ dialog{transition:opacity var(--duration-dialog) var(--ease-standard)}
    becomes its own scroll region so it stops inflating the document. The existing
    overflow-wrap:anywhere on nav button is left alone; that declaration belongs to another lane. */
 .shell{grid-template-columns:min(max(126px,9rem),190px) var(--explorer-width) 5px minmax(0,1fr) 5px var(--inspector-width)}
-.shell>nav{max-height:calc(100vh - 132px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;position:sticky;top:0}
+.shell>nav{max-height:calc(100vh - var(--rail-chrome,132px));overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;position:sticky;top:0}
+/* PRD-361 capped the rail with a literal 132px chrome allowance. Measured 2026-12-28 at 1440x900, the
+   topbar, toolbar, tab strip and breadcrumb put .shell at y=248.84, so 117px of the rail's own box sat
+   below the fold on the first screen -- the rail scrolled internally, but its lower region was only
+   reachable by scrolling the page. app.mjs now derives --rail-chrome from the live layout, so the cap
+   tracks the chrome instead of guessing it; the literal stays as the no-JS fallback. */
 nav button,#componentList button{padding:0.5em 0.6em}
 /* PRD-274 (S2-029) intermediate shell breakpoints. .shell changed columns only at 1100px and 740px,
    so between 1100 and 1440 the rails kept their full fixed widths: at 1280 the workbench was left

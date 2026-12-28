@@ -411,7 +411,13 @@ $('tabsScrollBack').onclick=()=>scrollTabStrip(-1);
 $('tabsScrollForward').onclick=()=>scrollTabStrip(1);
 $('tabOverflow').onchange=event=>{const target=event.target.value;if(!openPages.includes(target))return;navigate(target);$('tab-'+target)?.focus({preventScroll:true});};
 $('workspaceTabs').addEventListener('scroll',()=>syncTabStripAffordances(),{passive:true});
-window.addEventListener('resize',()=>syncTabStripAffordances());
+/* The rail's scroll region must end where the viewport ends. Its cap used a literal chrome allowance
+   (PRD-361: `calc(100vh - 132px)`) while the topbar, toolbar, tab strip and breadcrumb measure ~249px
+   at 1440x900, so 117px of rail sat below the fold until the page was scrolled. Derive the allowance
+   from the live layout instead: `.shell` is never sticky, so its document offset is the rail's static
+   top, and that sum is invariant under scrolling. */
+const syncRailScrollRegion=()=>{const shell=document.querySelector('.shell');if(!shell||!$('nav'))return;document.documentElement.style.setProperty('--rail-chrome',Math.ceil(shell.getBoundingClientRect().top+globalThis.scrollY)+'px');};
+window.addEventListener('resize',()=>{syncTabStripAffordances();syncRailScrollRegion();});
 /* PRD-095: each workspace is a long single-column scroll with no way to reach a named section except
    scrolling. Build a visible section index from the LIVE headings of each shown panel, so sections created
    at runtime by the render functions are indexed too. Anchors are real <a href="#id"> controls, so they are
@@ -2104,7 +2110,7 @@ let assistantMetadataUndo=null;
 // Both lanes repaired the same defect; the shipped site is the graphics-state group at line 218
 // (bdbfc223), which keeps the bindings with the state they describe, so the pair is not re-declared
 // here. tests/studio-boot-order.test.mjs is the tripwire that holds the order.
-graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
+graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();syncRailScrollRegion();performance.mark('studio-interactive-ready');
 // The admitted 3D engine is loaded from the installed dependency, never a remote CDN. This is the
 // single source of the runtime path: tools/graphics-dependency.mjs --check binds it to the declared
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.
