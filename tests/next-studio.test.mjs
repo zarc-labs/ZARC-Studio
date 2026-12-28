@@ -1098,3 +1098,21 @@ test('the compressing server is a drop-in for the documented start path over the
   }
  }finally{child.kill();await new Promise(done=>setTimeout(done,200));}
 });
+
+ test('page-context predicates in the browser harness receive their values as arguments',()=>{
+  // `waitForFunction(()=>…)` and `evaluate(()=>…)` run in the page, where module-scope bindings do not
+  // exist. Measured 2026-12-28: pilot 52241649064 died at tools/browser-smoke.mjs:313 with
+  // `page.waitForFunction: ReferenceError: model is not defined`, because the predicate closed over the
+  // Node-side contract object. No Node test can see this -- there is no page -- and main hides it because
+  // its lab-browser leg fails earlier, at `node --check studio/app.mjs`, so step 14 never runs. The file
+  // already shows the correct shape at :342 (`count=>…===count,trackOptions.length`).
+  const smoke=read('tools/browser-smoke.mjs');
+  const preds=[...smoke.matchAll(/(?:waitForFunction|evaluate)\s*\(\s*\(\s*\)\s*=>[^;]{0,400}/g)].map(m=>m[0]);
+  assert.ok(preds.length>=10,'the scan found only '+preds.length+' zero-parameter page predicates, so it is vacuous -- the harness call shape changed');
+  const leak=/\bmodel\.[a-zA-Z_$]/;
+  for(const p of preds)assert.ok(!leak.test(p),'a predicate evaluated in the page reads the Node-side contract object: '+p.slice(0,90));
+  assert.match(smoke,/waitForFunction\(\s*ident\s*=>[^;]*includes\(ident\)\s*,\s*model\.identity\s*\)/,
+   'the review-result wait must hand the expected identity in as an argument instead of closing over it');
+  assert.ok(leak.test('(()=>document.querySelector("#x").textContent.includes(model.identity))'),
+   'control: this scan must detect the exact shape that failed the pilot');
+ });
