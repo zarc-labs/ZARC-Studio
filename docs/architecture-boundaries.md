@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 133 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 516 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 519 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -721,6 +721,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/first-load-preload-hints.test.mjs` imports: none
 - `tests/fleet-management-surface.test.mjs` imports: services/fleet-management-surface.mjs
 - `tests/generated-surface-drift.test.mjs` imports: tools/de-generate-all.mjs, tools/de-generated-surface-drift.mjs, tools/de-sdk-package.mjs
+- `tests/genesis-native-capture.test.mjs` imports: studio/genesis-native-capture.mjs, studio/runtime-observation.mjs
+- `tests/genesis-observation-integrity.test.mjs` imports: studio/runtime-observation.mjs
+- `tests/genesis-zonal-reference.test.mjs` imports: lab/project.mjs, studio/runtime-observation.mjs
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
 - `tests/graphics-quality-control.test.mjs` imports: lab/render-config.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/graphics-runtime-engine.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs, tools/graphics-dependency.mjs
