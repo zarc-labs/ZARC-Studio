@@ -301,3 +301,27 @@ test('the smoke leg opens the lab block before it clicks or fills inside it', ()
   assert.match(smoke, /assert\.equal\(await box\.evaluate\(\(node\)=>node\.open\),true,/,
     'the helper must prove the block opened, so the next failure names the collapsed section instead of timing out');
 });
+
+test('Genesis demonstration is mounted before historical authority and waits for hosted observations', () => {
+  const doc=makeDocument(); const host=doc.createElement('details');
+  renderOaif5ZonalLab(doc,host);
+  assert.ok(holdsId(host,'oaif6GenesisMainStatus'));
+  assert.match(host.textContent,/Genesis demonstration — OAIF 6\.0\.0/);
+  assert.match(host.textContent,/Awaiting hosted Genesis campaign result/);
+});
+test('Genesis reference binds exact main source and rejects invented or stale host identity', async () => {
+  const {OAIF6_GENESIS_ORIGIN,inspectGenesisMainReference,inspectGenesisHostReport}=await import('../studio/oaif5-zonal-lab.mjs');
+  assert.equal(OAIF6_GENESIS_ORIGIN.commit,'8db91c4f068f02be5e23f890462ee686e042eb05');
+  const checked=await inspectGenesisMainReference();
+  assert.equal(checked.document.format,'oaif/6.0.0');
+  assert.equal(checked.document.node.length,6);
+  assert.equal(checked.document.contract.members.length,21);
+  assert.match(checked.bundle_digest,/^sha256:[0-9a-f]{64}$/);
+  assert.throws(()=>inspectGenesisHostReport({},undefined),/Load exact Genesis/);
+  assert.throws(()=>inspectGenesisHostReport({status:'HOST_REFERENCE_PASS'},checked),/campaign schema/);
+  const stale={schema:'zarc.genesis-oaif6-main-campaign/1',status:'HOST_REFERENCE_PASS',
+    scope:'SYNTHETIC_HOST_REFERENCE_WITH_ACTUAL_LOCAL_SOCKETS',native_ecu_execution:'NOT RUN',
+    physical_timing:'NOT ASSERTED',acceptance:'NOT RUN',
+    admission:{status:'CANDIDATE_ADMITTED',format:'oaif/6.0.0',specification:'old'}};
+  assert.throws(()=>inspectGenesisHostReport(stale,checked),/Main pin mismatch/);
+});
