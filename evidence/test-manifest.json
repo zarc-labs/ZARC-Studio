@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3649,
+ "testCount": 3653,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -348,8 +348,8 @@
   },
   {
    "file": "tests/benchmark.test.mjs",
-   "bytes": 3652,
-   "sha256": "49789552dc371696d802ad2e705f717c0ff1e996950bfde7aee5a090a66e1af5",
+   "bytes": 6027,
+   "sha256": "4d68ecce2acedeb3a184cd0b66ca7c33af083e9a9d3356d423d26bb510b48e39",
    "titles": [
     "self-test rejects every mutation class",
     "the register and publication agree with this repository",
@@ -357,6 +357,10 @@
     "a claim citing a source that does not exist is rejected",
     "an evaluated family without a Studio gap is rejected",
     "an unevaluated family that carries claims is rejected",
+    "a measured target must name a check that exists",
+    "a measured target without a pinned revision or run is rejected",
+    "an unmeasured target must state what is missing",
+    "the published evidence lines are the register own words",
     "a hand-edited benchmark report is rejected as stale"
    ]
   },

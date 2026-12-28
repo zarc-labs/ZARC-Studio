@@ -15,7 +15,16 @@ Evaluated: 3 of 26 families. Partial: 2. Not evaluated: 21. Unevaluated families
 | T5 | Qualified frame rate | frames per second on a named host with a described workload | a recorded measurement exists before any 60 FPS claim is made | STU-PERF-001 (DRAFT) | not measured |
 | T6 | Standalone demonstration | external services required to run the demonstration | zero external services beyond the local static server | STU-DOC-002 (DRAFT) | not measured |
 
-Targets are goals, not results: `not measured` means no run has been recorded, and the benchmark deliberately does not fill the gap with an estimate.
+Targets are goals, not results. A `measured` target states the check that produced the number, the revision it ran at and the GitHub Actions run that recorded it; a `not measured` target says what is missing. The benchmark does not fill a gap with an estimate.
+
+### Target evidence and blockers
+
+- T1: not measured — The scan that would state this is tests/standalone-external-origins.test.mjs, and it runs on the consolidated pilot only: Studio has no pull_request CI, and its browser legs are omitted (and disclosed in docs/governance/test-skip-disclosure-2026-12-19.json) on any host without Playwright, so a local green is not evidence of a served-page origin count. A value may be recorded only from a completed green run at a pinned revision, never from a local estimate.
+- T2: not measured — tests/standalone-provenance.test.mjs pins the served markup against docs/standalone-provenance.json and tests/next-studio.test.mjs proves the chips are on screen, but the on-screen half is a browser leg. The count of labelled data-bearing views has to come from the same completed green pilot run that proves it, which is the honest record of this target; pilots before 2026-12-28 executed the leg and turned it red.
+- T3: not measured — docs/licences.md and tests/licence-review.test.mjs admit the runtime dependency set, and tools/de-generated-surface-drift.mjs re-checks it, but the target number is the count a published run reports. Recording it needs a completed green run at a pinned revision rather than a count taken from a working tree.
+- T4: not measured — Keyboard operability is asserted surface by surface in browser legs (tests/studio-shell-ux.test.mjs, tests/pre-region-focus.test.mjs, the journey leg of tests/next-studio.test.mjs). Those legs omit where Playwright is absent, and an omitted leg is never counted as a pass, so the target stays unmeasured until a completed green pilot enumerates the workflows it proved.
+- T5: not measured — No host-qualified measurement exists. tests/stu-3d-006-adaptive-graphics.test.mjs drives the tier policy from synthetic timings, so it measures degradation and recovery behaviour, not frames per second on a named host with a described workload. Publishing a number here would be an estimate, which BEN-030 and the mandate forbid; a qualified run on a described host is the missing evidence.
+- T6: not measured — tests/standalone-no-backend.test.mjs proves the standalone closure reaches no host-only layer, and tests/standalone-external-origins.test.mjs pins the served document to itself, but the target value is the count of external services a run needed. It becomes recordable from a completed green pilot at a pinned revision, not from the absence of a complaint locally.
 
 ## Families
 
