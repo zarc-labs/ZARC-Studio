@@ -18,7 +18,7 @@ import {
 import {scoreCorpus} from '../studio/oaif5-conformance.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
+const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-6.0.0', relative), 'utf8'));
 
 /* A text-recording DOM: createElement, append, table scaffolding and a click queue. It stores
    textContent exactly as the module sets it and concatenates on append, which is all the probe needs.
@@ -209,7 +209,7 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   const doc = makeDocument();
   const details = doc.createElement('details');
   const authored = doc.createElement('summary');
-  authored.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  authored.textContent = 'OAIF 6.0.0 zonal architecture and canonicalisation lab';
   details.append(authored);
   /* Positive control for the shape this fake now claims: an array method is absent and the collection
      is not iterable, as in a browser. Without these two lines the whole suite would pass against an
@@ -222,7 +222,7 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   const kept = summariesOf(details);
   assert.equal(kept.length, 1, 'the re-render must leave exactly one open control, got ' + kept.length);
   assert.equal(details.children.item(0), kept[0], 'the open control must be the first child, or the panel opens on prose');
-  assert.equal(kept[0].textContent, 'OAIF 5.0.0 zonal architecture and canonicalisation lab',
+  assert.equal(kept[0].textContent, 'OAIF 6.0.0 zonal architecture and canonicalisation lab',
     'the re-render rewrote the caption, so the accessible name of the panel changed under the authoring surface');
   const bare = doc.createElement('div');
   renderOaif5ZonalLab(doc, bare);
@@ -257,7 +257,7 @@ test('the lab ships its blocks collapsed, so a browser leg must open one to act 
   const doc = makeDocument();
   const host = doc.createElement('details');
   const caption = doc.createElement('summary');
-  caption.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  caption.textContent = 'OAIF 6.0.0 zonal architecture and canonicalisation lab';
   host.append(caption);
   renderOaif5ZonalLab(doc, host);
   /* Positive control: the fake must be ABLE to record an open details, or the closedness assertion below

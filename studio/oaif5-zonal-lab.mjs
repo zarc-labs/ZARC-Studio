@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* The OAIF 5.0.0 zonal lab: the browser surface that makes the placement law and the
+/* The OAIF 6.0.0 zonal lab: the browser surface that makes the placement law and the
    conformance corpus visible in the Architecture page.
 
    WHY THIS FILE EXISTS. studio/oaif5-zonal.mjs and studio/oaif5-conformance.mjs are real
@@ -219,6 +219,16 @@ function renderAuthority(doc) {
     ['Carried payloads', String(carried.length)],
     ['Consumer cutover', CARRIER_CONSUMER_CUTOVER],
     ['Qualification', CARRIER_QUALIFICATION],
+    /* The edition axis, printed as the released control records state it. At this release the
+       edition-6 bundle format is admitted while publication stays blocked and the three decisions
+       stay pending, so this panel shows those words rather than a greener one; they come out of
+       OAIF_AUTHORITY.edition6, which tools/oaif5-authority.mjs derives from the vendored bytes and
+       cross-checks against the release pin. Nothing here advances them. */
+    ['Edition bundle format', OAIF_AUTHORITY.edition6.format],
+    ['Edition publication', OAIF_AUTHORITY.edition6.publication],
+    ['Edition decisions', Object.entries(OAIF_AUTHORITY.edition6.decisions)
+      .map(([name, state]) => name + ' ' + state).sort().join(', ')],
+    ['Edition rights', OAIF_AUTHORITY.edition6.rights_decision],
   ]);
 }
 

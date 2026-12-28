@@ -5,15 +5,15 @@
 // This control was carried out of tests/e03-oaif-consumer.test.mjs (lines 566-660), which was
 // retired together with the OAIF 2.0.0-era consumption island it was bolted onto. Deleting that
 // suite must not have deleted the claim, so the equality is re-asserted here over the surfaces that
-// remain: the single home core/oaif-revision.mjs, the live pin set (docs/oaif-5.0.0-release-pin.json
-// plus the vendored examples/oaif-5.0.0/index.json it describes), the generated carrier
+// remain: the single home core/oaif-revision.mjs, the live pin set (docs/oaif-6.0.0-release-pin.json
+// plus the vendored examples/oaif-6.0.0/index.json it describes), the generated carrier
 // studio/oaif5-authority.mjs, and the era records that are deliberately NOT the live pin.
 //
 // What was dropped in the carry, measured: the four assertions that imported core/oaif2-pin.mjs,
 // studio/oaif-consumer.mjs and services/oaif-deep-consumer.mjs to pin their aliases of the live
 // constant. Those modules are gone; nothing else stated them. Every other assertion in the source
 // test is carried unchanged, including the two directions that make the check worth having — an
-// extra live-pin document drifting, or an era record being re-pointed at 5.0.0, both fail here.
+// extra live-pin document drifting, or an era record being re-pointed at the live revision, both fail here.
 //
 // Honesty boundary: this is a consistency check over identifiers Studio already publishes. It
 // authorizes nothing, admits no normative status for any revision, and records no reviewer,
@@ -30,22 +30,22 @@ test('the OAIF revision has one home and it matches the pin records', async () =
  assert.match(PINNED_OAIF_REVISION, /^[0-9a-f]{40}$/, 'the pinned revision must be a full commit object id');
  assert.match(PINNED_OAIF_TREE, /^[0-9a-f]{40}$/, 'the pinned revision must name its own tree object id');
  assert.equal(OAIF_UPSTREAM_REPOSITORY, 'zarc-labs/OAIF');
- assert.equal(OAIF_RELEASE, '5.0.0');
- // The live pin set, measured on the tracked tree: the release pin and the vendored 5.0.0 index
+ assert.equal(OAIF_RELEASE, '6.0.0');
+ // The live pin set, measured on the tracked tree: the release pin and the vendored release index
  // are the only two records that state the live revision, and they must agree with the home and
  // with each other on commit, tree, release and the file set they cover.
- const releasePin = readJson('docs/oaif-5.0.0-release-pin.json');
- const vendoredIndex = readJson('examples/oaif-5.0.0/index.json');
- assert.equal(releasePin.schema, 'zarc-studio.oaif500-release-pin/1');
+ const releasePin = readJson('docs/oaif-6.0.0-release-pin.json');
+ const vendoredIndex = readJson('examples/oaif-6.0.0/index.json');
+ assert.equal(releasePin.schema, 'zarc-studio.oaif600-release-pin/1');
  assert.equal(releasePin.origin_repository, OAIF_UPSTREAM_REPOSITORY);
- assert.equal(releasePin.commit, PINNED_OAIF_REVISION, 'the 5.0.0 release pin restates a different revision than the single home');
- assert.equal(releasePin.tree, PINNED_OAIF_TREE, 'the 5.0.0 release pin restates a different tree than the single home');
- assert.equal(releasePin.release_version, OAIF_RELEASE, 'the 5.0.0 release pin names a different release than the single home');
- assert.equal(vendoredIndex.revision, releasePin.commit, 'the vendored 5.0.0 index and the release pin disagree about the revision');
- assert.equal(vendoredIndex.tree, releasePin.tree, 'the vendored 5.0.0 index and the release pin disagree about the tree');
- assert.equal(vendoredIndex.file_count, releasePin.file_count, 'the vendored 5.0.0 index and the release pin cover different file counts');
+ assert.equal(releasePin.commit, PINNED_OAIF_REVISION, 'the release pin restates a different revision than the single home');
+ assert.equal(releasePin.tree, PINNED_OAIF_TREE, 'the release pin restates a different tree than the single home');
+ assert.equal(releasePin.release_version, OAIF_RELEASE, 'the release pin names a different release than the single home');
+ assert.equal(vendoredIndex.revision, releasePin.commit, 'the vendored release index and the release pin disagree about the revision');
+ assert.equal(vendoredIndex.tree, releasePin.tree, 'the vendored release index and the release pin disagree about the tree');
+ assert.equal(vendoredIndex.file_count, releasePin.file_count, 'the vendored release index and the release pin cover different file counts');
  assert.deepEqual(vendoredIndex.files.map(row => row.path).sort(), releasePin.files.map(row => row.path).sort(),
-  'the vendored 5.0.0 index and the release pin name different files');
+  'the vendored release index and the release pin name different files');
  // The generated authority payload states the same identity as embedded data. It is exempted from
  // the no-literal sweep below — its header forbids hand-editing and tests/oaif5-conformance.test.mjs
  // recomputes every byte of it — and it is checked for agreement here rather than waved through.
@@ -84,7 +84,7 @@ test('the OAIF revision has one home and it matches the pin records', async () =
  assert.equal(reviewPin.candidate_version, retiredPin.candidate_version);
  assert.equal(reviewPin.status, 'REVIEW_ONLY');
  assert.notEqual(reviewPin.candidate_commit, CANDIDATE_200_COMMIT, 'the 0.1.0 review pin and the 2.0.0 candidate pin converged');
- assert.notEqual(candidatePin.commit, PINNED_OAIF_REVISION, 'an era pin record now restates the live revision: the 2.0.0 vendored bytes would be misattributed to 5.0.0');
+ assert.notEqual(candidatePin.commit, PINNED_OAIF_REVISION, 'an era pin record now restates the live revision: the 2.0.0 vendored bytes would be misattributed to the live release');
  assert.notEqual(consumerPin.referenced_revision, PINNED_OAIF_REVISION, 'the era consumer pin now restates the live revision');
  assert.notEqual(reviewPin.candidate_commit, PINNED_OAIF_REVISION, 'the historical review pin now restates the live revision');
  const roots = ['core', 'services', 'studio', 'lab', 'tools', 'runtime', 'cli', 'desktop', 'diagnostics', 'contracts', 'ui', 'requirements'];

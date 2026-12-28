@@ -5,7 +5,7 @@
    loopback origin http://127.0.0.1:8760. */
 import {snapshotControls} from './qa-control-snapshot.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
-/* OAIF 5.0.0: the browser legs below assert against the SAME carrier the page loads, so every
+/* OAIF 6.0.0: the browser legs below assert against the SAME carrier the page loads, so every
    expected string is recomputed from the pinned release bytes at this moment. A pin bump changes
    these assertions instead of silently invalidating them, and nothing here quotes a revision,
    format or refusal word that the carrier does not itself supply. */
@@ -265,7 +265,7 @@ try{
  assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
  assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
  {
- // OAIF2-079: the same panel must route a 5.0.0 normative DECLARATION to the carrier and never fall
+ // OAIF2-079: the same panel must route a 6.0.0 normative DECLARATION to the carrier and never fall
  // through to the review-record path — the silent misroute the single-contract era exists to close.
  const bytes=Buffer.from(payload('source:examples/temperature.json'));
  const pin=createHash('sha256').update(bytes).digest('hex');

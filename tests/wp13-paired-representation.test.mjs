@@ -4,9 +4,9 @@
 // canonical output, (d) refuse at the intended rule with no partial state.
 //
 // WHY THE EXPECTATIONS ARE NOT REGENERATED HERE. Every value this suite compares against is either
-// (i) a field of a pinned upstream vector in examples/oaif-5.0.0/conformance/vectors — bytes published
-// by the release, whose own file digests are pinned by examples/oaif-5.0.0/conformance/manifest.json
-// and whose sources are pinned by examples/oaif-5.0.0/index.json — or (ii) a ceiling or token quoted
+// (i) a field of a pinned upstream vector in examples/oaif-6.0.0/conformance/vectors — bytes published
+// by the release, whose own file digests are pinned by examples/oaif-6.0.0/conformance/manifest.json
+// and whose sources are pinned by examples/oaif-6.0.0/index.json — or (ii) a ceiling or token quoted
 // from the vendored specification text, or (iii) the identity of two runs of the code under test
 // (a fixed point), which needs no expected value at all. Nothing in this file asks core/oaif-canonical
 // .mjs what it produces and then writes that answer down as the expectation; the engine is never its
@@ -33,7 +33,7 @@ import {sortedMemberNames} from '../core/canonical-order.mjs';
 import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = 'examples/oaif-5.0.0';
+const VENDOR = 'examples/oaif-6.0.0';
 const readVendored = (relative) => readFileSync(join(ROOT, VENDOR, relative));
 const readVendoredText = (relative) => readFileSync(join(ROOT, VENDOR, relative), 'utf8');
 const INDEX = JSON.parse(readVendoredText('index.json'));
@@ -239,7 +239,7 @@ test('wp13-d every pinned refusal vector refuses at the pinned stage in the pinn
 
 test('wp13-d the ingress ceilings come from the vendored specification text, not from the engine', () => {
   const spec = readVendoredText('specification/core.md');
-  const pinFile = JSON.parse(readFileSync(join(ROOT, 'docs/oaif-5.0.0-release-pin.json'), 'utf8'));
+  const pinFile = JSON.parse(readFileSync(join(ROOT, 'docs/oaif-6.0.0-release-pin.json'), 'utf8'));
   assert.equal(pinFile.commit, OAIF_AUTHORITY.commit, 'the release pin describes another revision than the carrier');
   for (const [field, clause] of [['max_source_bytes', '1 MiB'], ['max_nesting_levels', '48'], ['max_parsed_nodes', '50,000']]) {
     assert.ok(spec.includes(clause), 'the pinned specification no longer states the ' + field + ' ceiling (' + clause + ')');

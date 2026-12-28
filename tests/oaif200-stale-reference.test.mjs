@@ -154,7 +154,7 @@ test('the retired consumption island leaves no named surface and no planned path
  assert.ok(!/consumeSiblingOaif|oaif-consumer-source|OAIF_STUDIO_ROOT/.test(demo),
   'tools/demo-c-live.mjs is back to resolving a sibling OAIF checkout at runtime');
  assert.ok(/from\s*['"]\.\.\/studio\/oaif5-authority\.mjs['"]/.test(demo),
-  'tools/demo-c-live.mjs no longer consumes the vendored 5.0.0 carrier it was retargeted onto');
+  'tools/demo-c-live.mjs no longer consumes the vendored release carrier it was retargeted onto');
 });
 
 test('roots are only counted where a literal names a path, not where prose uses the word',()=>{
@@ -203,14 +203,14 @@ test('each revision prefix is sourced from a tracked authority record',()=>{
  assert.ok(prefixes.includes('9040bd3f'),'the live authorized review pin is missing from the derived revision set');
 });
 
-test('a blocked class is earned by the module\'s own bytes, and a live-at-5.0.0 root is not blocked',async()=>{
+test('a blocked class is earned by the module\'s own bytes, and a live-at-the-pinned-release root is not blocked',async()=>{
  /* tests/zarc-oaif-200-reference.test.mjs used to count planned retired PATHS per consumption site,
     and this test related that count to the register's named ROOTS. The four sites it measured
     (services/oaif-deep-consumer.mjs, tools/oaif-model-map.mjs, studio/oaif-consumer.mjs,
     tools/xrepo-sdk-bindings.mjs) were retired with the island, so the per-site ledger is gone and
     its residue assertion moved to the test above. What still has to hold, and is the failure mode
     the original was written against, is that a class is never claimed by location alone: every
-    BLOCKED row must name a retired revision, and a module that only quotes a root the 5.0.0 release
+    BLOCKED row must name a retired revision, and a module that only quotes a root the pinned release
     itself publishes must not be swept into BLOCKED. The sweep is read live from build(), so this
     holds before and after the capture is re-derived. */
  const doc={rows:await derivedRows()};
@@ -231,7 +231,7 @@ test('a blocked class is earned by the module\'s own bytes, and a live-at-5.0.0 
   if(row.retired_roots.length)assert.ok(source.includes('conformance'),
    row.path+' is recorded reading a retired root it never names');
  }
- /* `conformance/` is on the 2.0.0 candidate's absent-top-level list and is LIVE at the 5.0.0 release,
+ /* `conformance/` is on the 2.0.0 candidate's absent-top-level list and is LIVE at the pinned release,
     so quoting it is not by itself a stale reference: the five release surfaces that name it are
     PRESERVE_AUTHORIZED_PATH, and the one row that is BLOCKED is blocked because it resolves the path
     against a sibling checkout at runtime, not because a string appears. Promoting a release surface
@@ -239,9 +239,9 @@ test('a blocked class is earned by the module\'s own bytes, and a live-at-5.0.0 
  const conformance=doc.rows.filter(entry=>entry.retired_roots.includes('conformance'));
  assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='PRESERVE_AUTHORIZED_PATH')
   .map(entry=>entry.path).sort(),
-  ['docs/oaif-5.0.0-release-pin.json','studio/oaif5-authority.mjs','tests/oaif5-conformance.test.mjs',
+  ['docs/oaif-6.0.0-release-pin.json','studio/oaif5-authority.mjs','tests/oaif5-conformance.test.mjs',
    'tests/wp13-paired-product.test.mjs','tools/oaif5-authority.mjs','tools/oaif5-pin.mjs'],
-  'the 5.0.0 surfaces quoting the conformance root changed class; re-read the register rather than the expectation');
+  'the release surfaces quoting the conformance root changed class; re-read the register rather than the expectation');
  assert.deepEqual(conformance.filter(entry=>entry.disposition.disposition==='BLOCKED_PENDING_APPROVAL')
   .map(entry=>entry.path),['tools/oaif-conformance-hook.mjs'],
   'a second conformance-quoting surface became blocked; a string match is not a reason, a runtime resolution is');
@@ -296,10 +296,10 @@ test('the explicitly adjudicated rows are the known set and their citations stil
     outcome of the retirement, not a lost control, because
     "the retired consumption island leaves no named surface and no planned path" is what keeps them
     from creeping back. core/oaif-revision.mjs had already dropped out at the single-contract commit,
-    because the cutover moved the home to the released 5.0.0 revision, so no retired candidate
+    because the cutover moved the home to the released revision, so no retired candidate
     identity is stated there to adjudicate; its replacement coverage is the measured absence plus the
     single-home equality asserted directly below and in tests/oaif-single-authority.test.mjs.
- core/canonical-order.mjs dropped out at 229687e7, which put the member-order law on the vendored 5.0.0
+ core/canonical-order.mjs dropped out at 229687e7, which put the member-order law on the vendored release
     bytes and took the frozen candidate's commit and tree out of its header authority block. A module
     that names no retired revision is not a stale-reference row, so its absence is pinned below as a
     measured fact instead of carried forward as a citation against bytes that no longer exist. */
@@ -334,7 +334,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
  const orderSource=read('core/canonical-order.mjs');
  assert.ok(!orderSource.includes('932cdee7d47ff94adbf844ca27daca90bb932a30')
   &&!orderSource.includes('69285762bd0720a38ba51d8f2b89a501153d3cf2'),
-  'the frozen 2.0.0 candidate has moved back into the member-order law; docs/oaif-5.0.0-release-pin.json owns that identity');
+  'the frozen 2.0.0 candidate has moved back into the member-order law; docs/oaif-6.0.0-release-pin.json owns that identity');
  const orderImporters=[...trackedPaths()].filter(file=>file.endsWith('.mjs')&&!file.startsWith('sdk/')
   &&!file.startsWith('tests/')&&!file.startsWith('tools/oaif200-')
   &&/from\s*['"][^'"]*canonical-order\.mjs['"]/.test(read(file)));
@@ -355,7 +355,7 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'the single home states the revision once; a second statement means the home split');
  assert.deepEqual(revisionSource.split('\n').filter(line=>line.startsWith('export')).map(line=>line.trim()).slice(0,2),
   ["export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';",
-   "export const PINNED_OAIF_REVISION = '"+json('docs/oaif-5.0.0-release-pin.json').commit+"';"],
+   "export const PINNED_OAIF_REVISION = '"+json('docs/oaif-6.0.0-release-pin.json').commit+"';"],
   'the home states the repository and the live revision first; the identifiers after them are edition identity, never a verdict');
  assert.ok(!/approval|authorized|NOT_RUN|PENDING/.test(revisionSource.replace(/^\/\/.*$/gm,'')),
   'the single home must state identifiers only; a status word in code position belongs to the pin records');

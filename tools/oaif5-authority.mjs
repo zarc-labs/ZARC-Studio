@@ -4,7 +4,7 @@
 
    Why a carrier exists at all: `architecture/boundaries.json` gives the `studio`
    layer `may_import_node: false` and no edge to `services`, `tooling` or the
-   filesystem, so a Studio module cannot read `examples/oaif-5.0.0/` and cannot
+   filesystem, so a Studio module cannot read `examples/oaif-6.0.0/` and cannot
    import the Node-side vendoring tool. The bytes Studio executes are therefore
    COPIED here from the vendored tree, and this tool is what copies them, so a
    hand-edited carrier is distinguishable from a generated one: the emitted file
@@ -28,6 +28,13 @@
                `examples/**.{json,yaml}` at this pin. Only 6 of them are named by a
                `tracked_file` vector, but the accept vectors replay from sources and
                a reader may want any of them, so the whole indexed set travels.
+     edition — the two edition-6 control records (edition6/release.json,
+               edition6/provenance.json). This is how the browser can show the edition
+               axis at all: the format token, the publication state, the open decisions
+               and the dependency revisions are UPSTREAM words read out of those bytes,
+               so `blocked` and `pending` stay exactly that. The derived summary is then
+               cross-checked against docs/oaif-6.0.0-release-pin.json, so the two
+               generated surfaces cannot disagree about one release.
      schemas — the two declaration grammars a consumer admits a user document
                against: `schemas/interface.schema.json` (the `oaif/3.0.0` declaration
                grammar) and `schemas/value.schema.json` (the `oaif.value/4.0.0`
@@ -53,7 +60,7 @@ import {
 import {OAIF_LIMITS, OAIF_READERS, OAIF_INPUT_MODES} from '../core/oaif-canonical.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const VENDORED = 'examples/oaif-5.0.0';
+export const VENDORED = 'examples/oaif-6.0.0';
 export const CARRIER = 'studio/oaif5-authority.mjs';
 export const VECTORS = 35;
 /** The upstream document each extracted vocabulary came from. */
@@ -77,7 +84,12 @@ export const DECLARATION_GRAMMARS = Object.freeze([
 ]);
 /** The record of what this vendored set IS NOT. The carrier copies the pin's own words rather than
     restating them, so the panel cannot drift ahead of the governance record that made the claim. */
-export const RELEASE_PIN = 'docs/oaif-5.0.0-release-pin.json';
+export const RELEASE_PIN = 'docs/oaif-6.0.0-release-pin.json';
+/** The edition-6 control records, carried so the browser can read the edition axis out of
+    released bytes. Which paths those are is upstream's classification, not a name match:
+    the artifacts map in edition6/release.json labels exactly these two rows `control`, and
+    deriveEdition6 below refuses any other pairing. */
+export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/provenance.json']);
 export const RELEASE_REFUSALS = Object.freeze(['consumer_cutover', 'normative_admission',
  'release_authorization', 'rights_clearance', 'independent_review', 'qualification']);
 
@@ -318,19 +330,97 @@ function extractModel({files: indexFiles, rows}) {
 /** Read the release pin's refusal fields. A missing field is a generation failure, not a default:
     the carrier's whole point is that it states what the vendored bytes do NOT establish, and a silent
     omission there would read as an absence of the refusal. */
-export function readReleaseRefusals() {
- let pin;
+export function readReleasePin() {
  try {
-  pin = JSON.parse(text(RELEASE_PIN));
+  return JSON.parse(text(RELEASE_PIN));
  } catch (error) {
   throw Error('the carrier cannot state its refusals without the release pin: ' + RELEASE_PIN + ' — ' + error.message);
  }
+}
+
+/** Read the pin's refusal fields. A missing field is a generation failure, not a default:
+    the carrier's whole point is that it states what the vendored bytes do NOT establish, and a silent
+    omission there would read as an absence of the refusal. */
+export function readReleaseRefusals(pin = readReleasePin()) {
  const refusals = {};
  for (const field of RELEASE_REFUSALS) {
   if (!Object.hasOwn(pin, field)) throw Error(RELEASE_PIN + ' states no ' + field + '; the carrier refuses to invent one');
   refusals[field] = pin[field];
  }
  return refusals;
+}
+
+/* Stable projection: key order is a property of how a file was written, not of the state it
+   describes, so two independent derivations of one release compare equal here. */
+const canonical = (value) => JSON.stringify(value, (key, inner) =>
+ inner && typeof inner === 'object' && !Array.isArray(inner)
+  ? Object.fromEntries(Object.keys(inner).sort().map((name) => [name, inner[name]])) : inner);
+
+/* The payload table of the run in flight. deriveEdition6 reads the embedded bytes back instead of
+   re-opening the filesystem, so the value it states is the one a browser actually receives. */
+let CARRIED = new Map();
+let CARRIED_PINS = {};
+const payloadFromCarrier = (name) => {
+ if (!CARRIED.has(name)) throw Error('the carrier holds no edition payload: ' + name);
+ return CARRIED.get(name);
+};
+
+/**
+ * The edition-6 block for the carrier: derived from the two control records this tool
+ * embedded, then cross-checked field by field against the block the pin tool derived from
+ * the same vendored bytes. Two independent readings that agree is the claim; copying one
+ * into the other would prove nothing, so a disagreement — including a pin that stopped
+ * stating an edition6 block at all — is a generation failure rather than a fallback.
+ */
+export function deriveEdition6({pin}) {
+ const release = JSON.parse(payloadFromCarrier('edition:release.json'));
+ const provenance = JSON.parse(payloadFromCarrier('edition:provenance.json'));
+ if (release.version !== OAIF_RELEASE) {
+  throw Error('edition6/release.json version ' + release.version + ' disagrees with the release axis ' + OAIF_RELEASE);
+ }
+ const classes = Object.entries(release.artifacts ?? {});
+ const control = classes.filter(([, cls]) => cls === 'control').map(([path]) => path).sort();
+ if (canonical(control) !== canonical([...EDITION_RECORDS].sort())) {
+  throw Error('the carried control records do not match upstream classification: carried '
+   + [...EDITION_RECORDS].sort().join('|') + ', upstream classifies ' + control.join('|'));
+ }
+ const tally = {};
+ for (const [, cls] of classes) tally[cls] = (tally[cls] ?? 0) + 1;
+ const derived = {
+  source_records: [...EDITION_RECORDS],
+  format: release.format,
+  version: release.version,
+  proposed_tag: release.proposedTag,
+  publication: release.publication,
+  decisions: {...release.decisions},
+  source_baseline: release.sourceBaseline,
+  dependencies: {...release.dependencies},
+  artifact_count: classes.length,
+  artifact_classification: tally,
+  control_artifacts: control,
+  rights_decision: provenance.rightsDecision,
+  provenance_scope: provenance.scope,
+  reference_distribution: Object.fromEntries(Object.entries(provenance.references ?? {})
+   .map(([name, row]) => [name, row.distributed])),
+ };
+ if (!Object.hasOwn(pin, 'edition6')) {
+  throw Error(RELEASE_PIN + ' states no edition6 block; the carrier refuses to be the only surface stating the edition axis');
+ }
+ for (const field of Object.keys(derived)) {
+  if (canonical(derived[field]) !== canonical(pin.edition6[field])) {
+   throw Error('the edition6 ' + field + ' read from the carried bytes disagrees with ' + RELEASE_PIN + ': '
+    + canonical(derived[field]) + ' vs ' + canonical(pin.edition6[field]));
+  }
+ }
+ return {
+  ...derived,
+  /* Quoted, not interpreted: `blocked` is what upstream states at this commit, and no Studio
+     surface may present it as anything else, so the source of each word travels with it. */
+  publication_source: 'edition6/release.json',
+  publication_source_sha256: CARRIED_PINS['edition:release.json'].sha256,
+  note: 'Derived by tools/oaif5-authority.mjs from the carried edition6 control records and cross-checked field by field against '
+   + RELEASE_PIN + '. publication "blocked" and the pending decisions are upstream states, not Studio progress.',
+ };
 }
 
 /** The carrier payload set: name -> {path, bytes, sha256, text}. */
@@ -357,11 +447,18 @@ export function collectCarrier() {
   .filter((row) => /examples\/.*\.(json|yaml)$/.test(row.originPath))
   .map((row) => row.originPath).sort();
  for (const originPath of sources) push('source:' + originPath, originPath, text(join(VENDORED, originPath)));
+ /* The edition control records are payload bytes first and a derived summary second: pushing them
+    through the same `push` means each is refused unless the vendored index pins its exact bytes,
+    blob id and digest. */
+ for (const originPath of EDITION_RECORDS) push('edition:' + originPath.split('/').pop(), originPath, text(join(VENDORED, originPath)));
  /* The grammars last: a schema payload is what studio/oaif5-contract.mjs validates a user document
     against, so it must be present before anything that reads one, and `push` above has already
     refused a path the vendored index does not pin. */
  for (const grammar of DECLARATION_GRAMMARS) push(grammar.payload, grammar.originPath, text(join(VENDORED, grammar.originPath)));
- const model = extractModel({files: index.files, rows});
+ const pin = readReleasePin();
+ CARRIED = new Map(payloads.map((row) => [row.name, row.text]));
+ CARRIED_PINS = Object.fromEntries(payloads.map((row) => [row.name, row]));
+ const model = {...extractModel({files: index.files, rows}), edition6: deriveEdition6({pin})};
  /* The corpus names exactly which sources it needs; a missing one is a build
     failure, never a skipped vector. */
  const manifest = JSON.parse(payloads[0].text);
@@ -372,8 +469,8 @@ export function collectCarrier() {
    if (!payloads.some((p) => p.name === wanted)) throw Error('tracked_file source is not carried: ' + vector.input.path);
   }
  }
- return {index, model, payloads, refusals: readReleaseRefusals(), sourceCount: sources.length,
-  vectorCount: vectors.length, grammarCount: DECLARATION_GRAMMARS.length};
+ return {index, model, payloads, refusals: readReleaseRefusals(pin), sourceCount: sources.length,
+  vectorCount: vectors.length, grammarCount: DECLARATION_GRAMMARS.length, editionCount: EDITION_RECORDS.length};
 }
 
 /** Emit the carrier module. Deterministic: the payload order is sorted by name. */
@@ -446,17 +543,17 @@ export function renderCarrier({model, payloads, refusals}) {
 
 export function main({argv = process.argv.slice(2)} = {}) {
  const check = argv.includes('--check');
- const {index, model, payloads, refusals, vectorCount, sourceCount, grammarCount} = collectCarrier();
+ const {index, model, payloads, refusals, vectorCount, sourceCount, grammarCount, editionCount} = collectCarrier();
  const out = renderCarrier({model, payloads, refusals});
  const destination = join(ROOT, CARRIER);
  if (check) {
   if (readFileSync(destination, 'utf8') !== out) throw Error(CARRIER + ' is stale: re-run node tools/oaif5-authority.mjs');
-  console.log('carrier verified: ' + payloads.length + ' payloads, ' + vectorCount + ' vectors, ' + sourceCount + ' sources, ' + grammarCount + ' grammars');
+  console.log('carrier verified: ' + payloads.length + ' payloads, ' + vectorCount + ' vectors, ' + sourceCount + ' sources, ' + grammarCount + ' grammars, ' + editionCount + ' edition records');
   return;
  }
  writeFileSync(destination, out);
  console.log('wrote ' + CARRIER + ': ' + payloads.length + ' payloads (' + vectorCount + ' vectors, '
-  + sourceCount + ' sources, ' + grammarCount + ' grammars) from ' + index.revision + ' — ' + Buffer.byteLength(out, 'utf8') + ' bytes written');
+  + sourceCount + ' sources, ' + grammarCount + ' grammars, ' + editionCount + ' edition records) from ' + index.revision + ' — ' + Buffer.byteLength(out, 'utf8') + ' bytes written');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

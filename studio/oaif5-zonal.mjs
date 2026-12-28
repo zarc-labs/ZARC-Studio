@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-// The OAIF 5.0.0 zonal surface: the placement law of `specification/core.md`
+// The OAIF 6.0.0 zonal surface: the placement law of `specification/core.md`
 // clauses OAIF2-083..OAIF2-089, projected over the vocabularies the release bytes
 // actually declare. It is mounted by studio/oaif5-zonal-lab.mjs, which page/app.mjs
 // imports, so the surface is reachable in the lab rather than sitting unused; it is
