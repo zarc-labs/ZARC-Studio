@@ -265,3 +265,48 @@ was re-pointed at the new revision.
   `docs/governance/oaif-single-contract-era-purge-2026-12-27.md` still names the previous vendored paths:
   it is a dated record in another lane's path set (`docs/governance/oaif*`), and rewriting a dated purge
   record to make a grep quiet would falsify it. That is an owner decision, not a Studio edit.
+
+## Addendum, 2026-12-28 (second entry): the pinned release moved again to 154a75858 and every surface above re-derived
+
+Provenance: `DELEGATED_AGENT_GENESIS_2026-12-28`. No reviewer, review date or approval is recorded here;
+none was supplied. The addendum above keeps its own numbers as that same day's earlier measurement at the
+superseded pin `8db91c4f0…`; nothing in it was re-pointed retroactively. This entry records the re-key to
+`154a75858` (tree `6b3383249…`), the revision ZARC `2d7a7982` already carries.
+
+- `node tools/oaif5-pin.mjs --repo <OAIF checkout> --revision 154a7585881b06a0e45547a9b7536eec277e62d3`
+  reports `vendored 82 files …`, and the same command with `--check` reports `verified 82 files`. The
+  vendored set grew 78 → 82 rows because the four edition-6 payloads Studio embeds inline in
+  `studio/oaif5-zonal-lab.mjs` (`bundle.schema.json`, `LANGUAGE.md`, `genesis-zonal.json`,
+  `migrated-temperature.json`) are now pinned by path, blob and length; before this pin the embedded
+  copies had no vendored counterpart to compare against, which is how stale embeds went unnoticed. The two
+  control records keep their earlier rows; their selection by the `control` classification is unchanged.
+- Diffing the two vendored trees at `154a75858` over the 78 shared paths: only `specification/core.md`
+  moved (`7df66d63c…` → `adbef9e5b…`, 54,543 → 54,493 bytes — an upstream link deletion, no token
+  change). Of the four newly pinned rows, two changed upstream between the superseded pin and this one:
+  `bundle.schema.json` `ef62403bd…` → `f92a4d8bb…` (59,388 → 60,597 bytes) and `LANGUAGE.md`
+  `dbec9c917…` → `cc1b30f2b…` (8,810 → 8,965 bytes); `genesis-zonal.json` and
+  `migrated-temperature.json` are byte-identical across the window. Corpus facts are unchanged —
+  35 vectors (22 ACCEPT / 13 REFUSE), 19 example sources, 19 profiles — and so are the three axes
+  `oaif/3.0.0`, `oaif-canonical-json/1` at `profile_version` 4.0.0 and `…/schemas/4/`.
+- Upstream #508 rewrote the bundle schema's float bounds as IEEE-754 number literals, which the
+  strict-integer law of `specification/core.md` section 2 refuses in an instance document. The workbench
+  resolves this the way ZARC `2d7a7982` does: `parseOaif6SchemaCarrier` is a narrow carrier route, its
+  member set derived from schema-suffixed corpus membership, relaxing exactly the numeric-bound clause
+  (and only for float spellings), while `parseOaif6Candidate` — the instance-document guard — still
+  refuses the same bytes. Both directions are pinned by a test in `tests/oaif5-zonal-lab.test.mjs`.
+- `node tools/oaif5-authority.mjs --check` reports `carrier verified: 59 payloads, 35 vectors,
+  19 sources, 2 grammars, 2 edition records`; the carrier is 154,365 bytes.
+  `node tools/de-sdk-package.mjs --check` reports the mirror matches a rebuild from this tree
+  (229 mirror files), and re-running the generator writes no further diff. `node tools/de-test-manifest.mjs`
+  re-derived `evidence/test-manifest.json`: 520 suites, 3,731 tests (3,729 before this lane's test adds;
+  +1 from the single-authority chain gate and +1 from the carrier-route test).
+  `node tools/oaif200-stale-reference-scan.mjs --check` reports the register current at 27 rows,
+  0 unclassified.
+- Targeted suite runs on this revision, named files only: `node --test tests/oaif5-zonal-lab.test.mjs`
+  11/11, `node --test tests/oaif-single-authority.test.mjs` 3/3,
+  `node --test tests/wp13-paired-representation.test.mjs` 12/12 (the anchor table
+  `docs/interop/wp13-paired-anchors.json` was re-derived: commit, tree, `index_sha256`,
+  `release_pin_sha256`, `vendored_file_count` 78 → 82; its six blob-pinned example vectors are byte-
+  identical upstream at `154a75858`, verified against the read-only clone),
+  `node --test tests/de-test-manifest.test.mjs` 5/5. The whole-suite `npm test` was not run; no hosted
+  run was executed. `acceptance` stays `NOT RUN` and no publication, cutover or admission state moved.

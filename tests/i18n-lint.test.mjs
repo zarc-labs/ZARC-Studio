@@ -149,7 +149,18 @@ const RATCHET = {
   // per-locale authored sha256). Control: with this ceiling at 71 every other row of the table reads
   // unchanged, verified over all 49 scanned studio/ + cli/ files (sum 849 -> 848, the single delta being
   // this file losing the derived caption). A seventy-second bare string in this file still fails.
-  'studio/oaif5-zonal-lab.mjs': 71,
+  // 2026-12-28 (Edition 6 carrier work): raised 71 -> 74, measured by this file's own extractor on
+  // origin/pre-main and on the merged tree (71 -> 74, exactly the three additions). All three are the
+  // reason argument of a thrown refusal and never reach a rendered surface: :4692 candidateFail("Not a
+  // pinned schema carrier: " + name), :4694 candidateFail("Carrier top-level document must be an
+  // object") and :5033 mainRequire(..., "Host-report refusal expectation lost its shape: " + key),
+  // candidateFail being `throw new Error(message)` at :4593. They are the same class already recorded on
+  // this row and on studio/oaif5-admission-pair.mjs: a pinned carrier's refusal text is the contract
+  // statement, and authoring it into twelve locales nobody has reviewed would replace the clause with a
+  // paraphrase of it. No locale key was added. Control: this is the only row the assertion reports over
+  // ceiling, so every other entry reads unchanged against its committed value. A seventy-fifth bare
+  // string in this file still fails.
+  'studio/oaif5-zonal-lab.mjs': 74,
   // 2026-12-28: raised 117 -> 120 for three additions carried in by the retained-capture work in the
   // same merge, measured by this file's own extractor. They are host-scope diagnostics rendered inside
   // an already-untranslated observation panel ("Host batch resource counters on wrong profile",
