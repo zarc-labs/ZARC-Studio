@@ -13,8 +13,8 @@
 export const OAIF_AUTHORITY = {
  "release": "6.0.0",
  "origin_repository": "zarc-labs/OAIF",
- "commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
- "tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
+ "commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
+ "tree": "6b3383249af01d112cf28739d8de2ceb5b4786de",
  "interface_format": "oaif/3.0.0",
  "canonical_profile": "oaif-canonical-json/1",
  "canonical_profile_version": "4.0.0",
@@ -406,7 +406,7 @@ export const OAIF_AUTHORITY = {
   "enumerating_paths": [],
   "enforcement": "EXTERNAL",
   "count_source": "specification/core.md",
-  "count_source_sha256": "b9563a064b2a979a6249454b15af4a4d49d71b16dea9c0b45a8c7c4192af3516"
+  "count_source_sha256": "f5b4ab74eba3b138f8e78ae8ff12e762453510de7252cee6fc71011ffa25caa1"
  },
  "evolution_vocabulary": {
   "clause": "OAIF2-084",

@@ -1,8 +1,8 @@
 {
   "schema": "zarc-studio.oaif600-release-pin/1",
   "origin_repository": "zarc-labs/OAIF",
-  "commit": "8db91c4f068f02be5e23f890462ee686e042eb05",
-  "tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
+  "commit": "154a7585881b06a0e45547a9b7536eec277e62d3",
+  "tree": "6b3383249af01d112cf28739d8de2ceb5b4786de",
   "release_version": "6.0.0",
   "interface_format": "oaif/3.0.0",
   "grammar_note": "Edition 5.0.0 admits oaif/3.0.0 for interface documents and 4.0.0 for the binding and review record grammars (grammar/identity-token-model.md at the pinned commit). Neither token is the release version.",
@@ -62,7 +62,7 @@
   "vendored_root": "examples/oaif-6.0.0",
   "vendored_index": "examples/oaif-6.0.0/index.json",
   "integrity": "per-file SHA-256 and byte count only; no aggregate digest is recorded, so one changed file names itself",
-  "file_count": 78,
+  "file_count": 82,
   "files": [
     {
       "path": "examples/oaif-6.0.0/LICENSE",
@@ -352,6 +352,34 @@
       "gitBlob": "cd98b1ff0276a846240ea97abe61dde12b828819"
     },
     {
+      "path": "examples/oaif-6.0.0/edition6/LANGUAGE.md",
+      "originPath": "edition6/LANGUAGE.md",
+      "bytes": 8965,
+      "sha256": "dce5e142a448e41882b30d8b43b509b8a865f31b44e58d0a1ba64a21526beb1e",
+      "gitBlob": "cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e"
+    },
+    {
+      "path": "examples/oaif-6.0.0/edition6/bundle.schema.json",
+      "originPath": "edition6/bundle.schema.json",
+      "bytes": 60597,
+      "sha256": "5bc823290ece80ae5ba3cbc78bc4bf7a4102c2d18afe78bf85f3cfb8a2326c96",
+      "gitBlob": "f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f"
+    },
+    {
+      "path": "examples/oaif-6.0.0/edition6/genesis-zonal.json",
+      "originPath": "edition6/genesis-zonal.json",
+      "bytes": 25288,
+      "sha256": "dac1e2f2fb8bfe8514e64c590b6610566df05a6fd31eec7be30e13542a4b5dc6",
+      "gitBlob": "83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9"
+    },
+    {
+      "path": "examples/oaif-6.0.0/edition6/migrated-temperature.json",
+      "originPath": "edition6/migrated-temperature.json",
+      "bytes": 457,
+      "sha256": "fdeb0d7469be266a0f2579f89c9ee3ebf49a23f147b26c1374e4de129c08623c",
+      "gitBlob": "a7e719cc3e201d8eaddcff61db14e0bb6a6a53d8"
+    },
+    {
       "path": "examples/oaif-6.0.0/edition6/provenance.json",
       "originPath": "edition6/provenance.json",
       "bytes": 3467,
@@ -606,9 +634,9 @@
     {
       "path": "examples/oaif-6.0.0/specification/core.md",
       "originPath": "specification/core.md",
-      "bytes": 54543,
-      "sha256": "b9563a064b2a979a6249454b15af4a4d49d71b16dea9c0b45a8c7c4192af3516",
-      "gitBlob": "7df66d63c703d241a25db43e92a8f270d0d3094b"
+      "bytes": 54493,
+      "sha256": "f5b4ab74eba3b138f8e78ae8ff12e762453510de7252cee6fc71011ffa25caa1",
+      "gitBlob": "adbef9e5b2207fd841ea85ecaf32c7b5885439d3"
     }
   ],
   "normative_admission": false,

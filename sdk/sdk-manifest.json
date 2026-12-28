@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "7d4037241f2fe6816abbc2bc7274e0367626705b",
+  "revision": "3d9ded0067f0c8c5348c568138d001823574ade6",
   "generated": "2026-12-28",
-  "generatedFrom": "commit date of revision 7d4037241f2fe6816abbc2bc7274e0367626705b; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 3d9ded0067f0c8c5348c568138d001823574ade6; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2998,7 +2998,7 @@
     },
     {
       "path": "core/oaif-revision.mjs",
-      "sha256": "a62127b75316774da5c79152c3722e177726459f684022953c28bebc4fada500"
+      "sha256": "6562442fbf41a49e2ecb6336f127cca774bd9921ca6db9584148aa9f32136f21"
     },
     {
       "path": "core/oaif-yaml.mjs",

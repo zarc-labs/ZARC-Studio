@@ -12,6 +12,7 @@ import {readFileSync} from 'node:fs';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {OAIF_AUTHORITY} from '../studio/oaif5-authority.mjs';
+import {PINNED_OAIF_REVISION, PINNED_OAIF_TREE} from '../core/oaif-revision.mjs';
 import {
   declaredZones, buildReferenceDeployment, evaluateDeployment, renderOaif5ZonalLab,
 } from '../studio/oaif5-zonal-lab.mjs';
@@ -346,7 +347,14 @@ test('Genesis demonstration is mounted before historical authority and waits for
 });
 test('Genesis reference binds exact main source and rejects invented or stale host identity', async () => {
   const {OAIF6_GENESIS_ORIGIN,inspectGenesisMainReference,inspectGenesisHostReport}=await import('../studio/oaif5-zonal-lab.mjs');
-  assert.equal(OAIF6_GENESIS_ORIGIN.commit,'8db91c4f068f02be5e23f890462ee686e042eb05');
+  // The identity is DERIVED from the single authority home, not restated as a hand-copied literal
+  // here. The literal this line used to carry was a sixth copy of the pinned revision and it went
+  // stale silently on the re-key: the workbench reads commit and tree out of the generated carrier,
+  // the carrier out of the vendored pin, and the pin out of core/oaif-revision.mjs, so comparing the
+  // workbench's own value against the home closes that whole chain in one assertion. A stale embed,
+  // a stale carrier or a stale pin each fail here and name the surface that drifted.
+  assert.equal(OAIF6_GENESIS_ORIGIN.commit, PINNED_OAIF_REVISION, 'the Genesis authority names a revision other than the pinned OAIF release');
+  assert.equal(OAIF6_GENESIS_ORIGIN.tree, PINNED_OAIF_TREE, 'the Genesis authority names a tree other than the pinned OAIF release tree');
   const checked=await inspectGenesisMainReference();
   assert.equal(checked.document.format,'oaif/6.0.0');
   assert.equal(checked.document.node.length,6);
@@ -390,3 +398,48 @@ test('Genesis reference binds exact main source and rejects invented or stale ho
     const clean = genesisAbsentVocabulary(structuredClone(bundle));
     assert.equal(clean.absent.reduce((sum, row) => sum + row.keyMatches, 0), 0, 'the clone diverged from the measured bundle');
   });
+
+test('the bundle schema parses on the derived carrier route and the same bytes still refuse as an instance document', async () => {
+  /* The Edition 6 re-key to 154a75858 collided with the strict-integer guard exactly the way ZARC
+     documented in 2d7a7982: upstream #508 spelled the bundle schema's float bounds as IEEE-754
+     literals, which the instance-document rule of specification/core.md section 2 refuses BY DESIGN,
+     while upstream's own CI reads that schema with a JSON Schema validator. The Studio answer mirrors
+     the ZARC split: a narrow carrier route relaxes ONE clause (out-of-range numbers written with
+     float spelling) for paths that are schema-suffixed MEMBERS OF THE EMBEDDED CORPUS, and every
+     other limit stays. This test pins both directions and each preserved limit. */
+  const {parseOaif6Candidate, parseOaif6SchemaCarrier, OAIF6_SCHEMA_CARRIERS} =
+    await import('../studio/oaif5-zonal-lab.mjs');
+  const carrier = 'edition6/bundle.schema.json';
+  const bytes = readFileSync(join(ROOT, 'examples/oaif-6.0.0', carrier), 'utf8');
+  // The carrier set is derived from the corpus, never typed: exactly the schema-suffixed inputs.
+  assert.deepEqual([...OAIF6_SCHEMA_CARRIERS], [carrier],
+    'the carrier set is not the schema-suffixed membership of the embedded corpus');
+  // Carrier direction: the pinned bytes parse and the IEEE-754 bounds survive as numbers.
+  const schema = parseOaif6SchemaCarrier(bytes, carrier);
+  assert.equal(typeof schema, 'object');
+  assert.ok(JSON.stringify(schema).includes('1.7976931348623157e+308'),
+    'the carrier parse did not carry the float bounds through');
+  // Document direction: the SAME bytes refuse as a candidate instance document — the exemption is
+  // route-scoped, not reader-scoped. This is the assertion a loosened global reader would fail.
+  assert.throws(() => parseOaif6Candidate(bytes), /Number outside interoperable JSON range/,
+    'the instance-document route accepted carrier bytes');
+  // Limits kept on the carrier route, each pinning one clause that was NOT relaxed:
+  assert.throws(() => parseOaif6SchemaCarrier(bytes, 'examples/temperature.json'),
+    /Not a pinned schema carrier/, 'a non-corpus path rode the carrier route');
+  assert.throws(() => parseOaif6SchemaCarrier('{"a":1.7976931348623157e+308,"a":2}', carrier),
+    /duplicate JSON key/, 'the carrier route lost the duplicate-key refusal');
+  assert.throws(() => parseOaif6SchemaCarrier('['.repeat(70) + '1.7976931348623157e+308' + ']'.repeat(70), carrier),
+    /nesting or node ceiling/, 'the carrier route lost the depth ceiling');
+  assert.throws(() => parseOaif6SchemaCarrier('{"b":"' + 'x'.repeat(129 * 1024) + '"}', carrier),
+    /input byte limit/, 'the carrier route lost the byte ceiling');
+  assert.throws(() => parseOaif6SchemaCarrier('[1.7976931348623157e+308]', carrier),
+    /top-level document must be an object/, 'the carrier route lost the top-level object rule');
+  // The relaxation is spelling-keyed, mirroring ZARC's int/float separation: an out-of-range
+  // INTEGER-spelled token refuses on both routes, and a float spelling that parses non-finite does too.
+  assert.throws(() => parseOaif6SchemaCarrier('{"n":9007199254740992}', carrier),
+    /Number outside interoperable JSON range/, 'the carrier route admitted an integer-spelled out-of-range number');
+  assert.throws(() => parseOaif6SchemaCarrier('{"n":1e1000}', carrier),
+    /Number outside interoperable JSON range/, 'the carrier route admitted a non-finite number');
+  assert.throws(() => parseOaif6Candidate('{"n":9007199254740992}'),
+    /Number outside interoperable JSON range/, 'the document route lost the interoperable-range rule');
+});
