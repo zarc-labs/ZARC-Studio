@@ -114,8 +114,12 @@ test('the module restates no revision, format or ceiling of its own', () => {
 });
 
 test('every other document the release ships is refused by name, never read as an interface', async () => {
+  /* Measured against the carrier at OAIF_AUTHORITY.commit: `git ls-tree -r --name-only <carrier> --
+     examples/` yields 20 paths, one of which is examples/README.md, so 19 payloads are scannable and the
+     pin block carries every one of them (`source:` pins = 19). The previous floor of 20 counted the
+     README, which is prose and never presented to the parser, so no carrier can satisfy it. */
   const carried = Object.keys(OAIF_CARRIER_PINS).filter((name) => name.startsWith('source:examples/'));
-  assert.ok(carried.length >= 20, 'the carrier ships only ' + carried.length + ' example payloads to scan');
+  assert.equal(carried.length, 19, 'the carrier ships ' + carried.length + ' example payloads to scan');
   const admitted = [], refused = [];
   for (const name of carried) {
     try {
@@ -229,7 +233,10 @@ test('a member is admitted as a declaration and its value envelope is reported, 
   assert.notEqual(row.value_envelope.format, OAIF_FORMAT);
   assert.equal(row.value_envelope.grammar_sha256, OAIF_CARRIER_PINS['schema:value.schema.json'].sha256);
   assert.equal(row.value_envelope.type_resolution, 'NOT_PERFORMED_IN_STUDIO');
-  await assert.rejects(() => contract.admit('no-such-member'),
+  /* `admit` is a synchronous read, so the refusal surfaces as a throw rather than a rejection;
+     `assert.rejects` hands a synchronous throw back to the caller instead of grading it, which made
+     this assertion never run its predicate at all. Same type, same field, same refusal. */
+  assert.throws(() => contract.admit('no-such-member'),
     (error) => error instanceof Oaif5Refusal && error.type === 'UNKNOWN_MEMBER'
       && error.field === 'members.no-such-member', 'a member the declaration does not state');
   /* Admission reads; it never mutates what the next call sees. */
