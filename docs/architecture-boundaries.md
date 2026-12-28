@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 20 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 191 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 55 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 56 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 133 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 516 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 519 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -262,6 +262,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
+- `studio/genesis-native-capture.mjs` imports: studio/runtime-observation.mjs
 - `studio/i18n-ar.mjs` imports: studio/i18n-registry.mjs
 - `studio/i18n-catalogs.mjs` imports: studio/i18n-ar.mjs, studio/i18n-de.mjs, studio/i18n-en.mjs, studio/i18n-es.mjs, studio/i18n-fr.mjs, studio/i18n-hi.mjs, studio/i18n-it.mjs, studio/i18n-ja.mjs, studio/i18n-ko.mjs, studio/i18n-ml.mjs, studio/i18n-pt.mjs, studio/i18n-zh-Hans.mjs, studio/i18n-zh-Hant.mjs
 - `studio/i18n-de.mjs` imports: studio/i18n-registry.mjs
@@ -293,7 +294,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
-- `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
+- `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/genesis-native-capture.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
 - `studio/scenario-editor.mjs` imports: lab/scenario-document.mjs, lab/scenario-simulation.mjs
 - `studio/scenario-regression.mjs` imports: lab/domain.mjs, studio/analysis.mjs
 - `studio/scenario-worker.mjs` imports: lab/simulation-reference.mjs, lab/simulation-sweep.mjs, studio/analysis.mjs
@@ -720,6 +721,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/first-load-preload-hints.test.mjs` imports: none
 - `tests/fleet-management-surface.test.mjs` imports: services/fleet-management-surface.mjs
 - `tests/generated-surface-drift.test.mjs` imports: tools/de-generate-all.mjs, tools/de-generated-surface-drift.mjs, tools/de-sdk-package.mjs
+- `tests/genesis-native-capture.test.mjs` imports: studio/genesis-native-capture.mjs, studio/runtime-observation.mjs
+- `tests/genesis-observation-integrity.test.mjs` imports: studio/runtime-observation.mjs
+- `tests/genesis-zonal-reference.test.mjs` imports: lab/project.mjs, studio/runtime-observation.mjs
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
 - `tests/graphics-quality-control.test.mjs` imports: lab/render-config.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs
 - `tests/graphics-runtime-engine.test.mjs` imports: studio/i18n-catalogs.mjs, studio/i18n.mjs, tools/graphics-dependency.mjs

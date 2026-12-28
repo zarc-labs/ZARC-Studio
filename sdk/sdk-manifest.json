@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "2941a30688b3e5661ebc1e3712cd8561ca204be5",
+  "revision": "9e22fd477430f889d841dd2e4a74aa1b6f092f02",
   "generated": "2026-12-28",
-  "generatedFrom": "commit date of revision 2941a30688b3e5661ebc1e3712cd8561ca204be5; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 9e22fd477430f889d841dd2e4a74aa1b6f092f02; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -1490,6 +1490,7 @@
         "WORKSPACE_SCHEMA",
         "WORKSPACE_SESSION_STATE_TRANSIENT",
         "WORKSPACE_TRANSIENT_KEYS",
+        "createGenesisProject",
         "createP01NativeProject",
         "createProject",
         "createProjectWorkspace",
@@ -3393,7 +3394,7 @@
     },
     {
       "path": "lab/project.mjs",
-      "sha256": "3ce7ec69973c92e9d8871e2945258fceac465bfab5590777938003b84bd68d8d"
+      "sha256": "532ea391f2816651cd6daa4ca48f015b5a18019627e921146e0b7b4d2545ab77"
     },
     {
       "path": "lab/release-record.mjs",
