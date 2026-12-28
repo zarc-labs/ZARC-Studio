@@ -3716,8 +3716,8 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 9836,
-   "sha256": "97dc7fe1f1fd50aac106e9b5670940de44d7050093d9c14cc91bb6cbec4878c3",
+   "bytes": 13571,
+   "sha256": "06f954a470d65cd6dbd2453cadbb2fe7d8aacb2771f4aa58ca0043dd93e7aa58",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",

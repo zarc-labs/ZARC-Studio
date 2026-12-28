@@ -21,22 +21,34 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
 
 /* A text-recording DOM: createElement, append, table scaffolding and a click queue. It stores
-   textContent exactly as the module sets it and concatenates on append, which is all the probe needs. */
+   textContent exactly as the module sets it and concatenates on append, which is all the probe needs.
+   `children` is deliberately NOT an Array: Element.children is a live HTMLCollection in a browser —
+   length, indexed access and item(), no array methods and no Symbol.iterator — and while this fake
+   handed out a plain Array, two module-level TypeErrors of exactly that shape (Element.append()
+   returning undefined, and (root.children ?? []).map) passed the whole Node battery and then aborted
+   the browser mount. The shape is measured, not assumed: reproduced 2026-12-28 in a headless Chromium
+   against the served page, where #notice read "(root.children ?? []).map is not a function". */
 function makeDocument() {
   const nodes = [];
   const mk = (tag) => {
+    const kids = [];
     const node = {
-      tag, children: [], text: '', attrs: {}, listeners: [], rows: [],
+      tag, text: '', attrs: {}, listeners: [], rows: [],
       get textContent() {
-        return this.text + this.children.map((child) => child.textContent).join('');
+        return this.text + kids.map((child) => child.textContent).join('');
       },
       set textContent(value) {
         this.text = String(value);
-        this.children = [];
+        kids.length = 0;
+      },
+      get children() {
+        const view = {length: kids.length, item: (index) => kids[index]};
+        for (let index = 0; index < kids.length; index += 1) view[index] = kids[index];
+        return view;
       },
       append(...rest) {
         for (const child of rest) {
-          if (child && child.tag) this.children.push(child);
+          if (child && child.tag) kids.push(child);
           else this.text += String(child);
         }
         return this;
@@ -82,6 +94,31 @@ function makeDocument() {
     return node;
   };
   return {createElement: mk, nodes};
+}
+
+/* Descendant walk over the same length/index interface a live HTMLCollection offers, so the probe asks
+   "is this painted inside this host" rather than trusting a flat list of every node the run created. */
+/* Descendant walk over the same length/index interface a live HTMLCollection offers, so the probe asks
+   "is this painted inside this host" rather than trusting a flat list of every node the run created. */
+function holdsId(node, id) {
+  const kids = node.children;
+  for (let index = 0; index < kids.length; index += 1) {
+    const child = kids.item(index);
+    if (child.id === id || holdsId(child, id)) return true;
+  }
+  return false;
+}
+/* Reads a host's children the way the module must: length and indexing only, because a live
+   HTMLCollection supports nothing else. Used by the assertions below so the suite cannot be more
+   generous than the browser it stands in for. */
+function summariesOf(node) {
+  const kids = node.children;
+  const out = [];
+  for (let index = 0; index < kids.length; index += 1) {
+    const child = kids.item(index);
+    if (String(child.tag ?? child.tagName ?? '').toLowerCase() === 'summary') out.push(child);
+  }
+  return out;
 }
 
 test('the lab exposes the released zone vocabulary rather than a Studio list', () => {
@@ -174,16 +211,36 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   const authored = doc.createElement('summary');
   authored.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
   details.append(authored);
+  /* Positive control for the shape this fake now claims: an array method is absent and the collection
+     is not iterable, as in a browser. Without these two lines the whole suite would pass against an
+     ordinary Array and the hazard class would be unmeasured again. */
+  assert.equal(typeof details.children.map, 'undefined',
+    'the fake must not hand out an Array for Element.children, or a module reading .map off it passes here and throws in a browser');
+  assert.throws(() => [...details.children], TypeError,
+    'the fake is iterable, which a live HTMLCollection is not');
   renderOaif5ZonalLab(doc, details);
-  const kept = details.children.filter((node) => node.tag === 'summary');
+  const kept = summariesOf(details);
   assert.equal(kept.length, 1, 'the re-render must leave exactly one open control, got ' + kept.length);
-  assert.equal(details.children[0], kept[0], 'the open control must be the first child, or the panel opens on prose');
+  assert.equal(details.children.item(0), kept[0], 'the open control must be the first child, or the panel opens on prose');
   assert.equal(kept[0].textContent, 'OAIF 5.0.0 zonal architecture and canonicalisation lab',
     'the re-render rewrote the caption, so the accessible name of the panel changed under the authoring surface');
   const bare = doc.createElement('div');
   renderOaif5ZonalLab(doc, bare);
-  const added = bare.children.filter((node) => node.tag === 'summary');
+  const added = summariesOf(bare);
   assert.equal(added.length, 1, 'a host that shipped no summary must be given one, not left unopenable');
   assert.ok(added[0].textContent.includes(String(OAIF_AUTHORITY.release)),
     'the fallback caption must name the carried release rather than invent a version: ' + added[0].textContent);
+  /* The mount has to reach the leg the browser reads: the evolution inputs are created during the same
+     append, so their absence means the render aborted part-way, which is what the browser showed. The
+     status line is asserted through the node the render RETURNS, not a copy, so writing a verdict into a
+     paragraph that never entered the host fails here as it fails on screen. */
+  assert.ok(holdsId(details, 'oaif5EvolutionBefore') && holdsId(details, 'oaif5EvolutionAfter'),
+    'the authored host never painted the evolution inputs, so the mount aborted part-way');
+  assert.ok(holdsId(bare, 'oaif5ZonalInput') && holdsId(bare, 'oaif5ZonalResult'),
+    'the bare host never painted its workbench, so the mount aborted part-way');
+  const second = renderOaif5ZonalLab(doc, bare);
+  assert.ok(holdsId(bare, second.status.id), 'the render writes a status paragraph the host never contains: #'
+    + second.status.id + ' is unreachable, so no page or leg can read a verdict');
+  assert.ok(holdsId(details, 'oaif5ZonalStatus'), 'the authored host lost its status line, which the legs write their verdict into');
+  assert.ok(String(details.children.item(0).textContent).length > 0, 'the re-emitted summary lost its caption');
 });
