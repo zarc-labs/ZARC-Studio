@@ -79,6 +79,61 @@ test('an unevaluated family that carries claims is rejected', () => {
   assert.match(result.stderr, /carries claims/);
 });
 
+test('a measured target must name a check that exists', () => {
+  const root = copyRoot();
+  const document = readBenchmark(root);
+  Object.assign(document.targets[1], {
+    status: 'measured', current: '11 of 11 views labelled', blocker: null,
+    measured_by: 'tests/never-existed.test.mjs: no such leg', at_revision: 'e9926e1e',
+    run: 52232055259, measured_on: '2026-12-28',
+  });
+  writeBenchmark(root, document);
+  const result = run(root);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /names a check that does not exist/);
+});
+
+test('a measured target without a pinned revision or run is rejected', () => {
+  for (const [field, needle] of [['at_revision', /does not pin the revision/], ['run', /no Actions run id/],
+                                 ['measured_on', /no ISO date/]]) {
+    const root = copyRoot();
+    const document = readBenchmark(root);
+    Object.assign(document.targets[1], {
+      status: 'measured', current: '11 of 11 views labelled', blocker: null,
+      measured_by: 'tests/next-studio.test.mjs: every view states its provenance class as text in the served page',
+      at_revision: 'e9926e1e', run: 52232055259, measured_on: '2026-12-28',
+    });
+    delete document.targets[1][field];
+    writeBenchmark(root, document);
+    const result = run(root);
+    assert.notEqual(result.status, 0, `dropping ${field} was accepted`);
+    assert.match(result.stderr, needle);
+  }
+});
+
+test('an unmeasured target must state what is missing', () => {
+  const root = copyRoot();
+  const document = readBenchmark(root);
+  document.targets[4].blocker = '';
+  writeBenchmark(root, document);
+  const result = run(root);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /T5 is unmeasured without naming the blocker/);
+});
+
+test('the published evidence lines are the register own words', () => {
+  const result = run(repo);
+  assert.equal(result.status, 0, result.stderr);
+  const document = readBenchmark(repo);
+  const publication = readFileSync(join(repo, 'docs/competitive-benchmark.md'), 'utf8');
+  for (const target of document.targets) {
+    const evidence = target.status === 'measured'
+      ? `${target['current']}` : `not measured — ${target.blocker}`;
+    assert.ok(publication.includes(`${target.id}: ${evidence}`),
+      `${target.id} states no ${target.status} evidence in the publication`);
+  }
+});
+
 test('a hand-edited benchmark report is rejected as stale', () => {
   const root = copyRoot();
   writeFileSync(join(root, 'docs/competitive-benchmark.md'),

@@ -257,6 +257,13 @@ function parseCsp(source) {
   return directives;
 }
 
+/* The meta elements parseCsp() would read, exposed as a unit so the single-policy count is falsifiable:
+   a control duplicates a weaker policy and this must report two rather than merge them away. */
+function cspMetas(source) {
+  return [...source.matchAll(CSP_META)]
+    .filter(tag => /\bhttp-equiv\s*=\s*["']?content-security-policy["']?/i.test(tag[1]));
+}
+
 /* One CSP source expression against one absolute or protocol-relative URL, decided the way a browser
    refuses the request: only a wildcard, a scheme source, or a host (optionally path-prefixed)
    expression can name an external origin. A quoted keyword ('self', 'none', 'unsafe-inline') can
@@ -458,6 +465,12 @@ test('the served document declares no remote subresource and pins every connecti
     + ' declared preloads; got ' + refs.length + ' references: ' + unseen.join(', '));
   const remote = refs.filter(ref => OFF_ORIGIN.test(ref) || ref.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(ref));
   assert.deepEqual(remote, [], 'remote subresource in index.html: ' + remote.join(', '));
+  const policies = cspMetas(html);
+  /* The read below keeps only the first policy, while parseCsp() — used by the vendor-refusal leg —
+     merges every policy meta it finds, last-wins per directive. A second, weaker meta would therefore
+     change what that leg measures while this leg still saw the pinned text, and a browser enforces
+     both independently of either. One policy, declared once, is the precondition for both verdicts. */
+  assert.equal(policies.length, 1, 'the served document must declare exactly one Content-Security-Policy meta; found ' + policies.length);
   const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i) || [])[1];
   assert.ok(csp, 'the served document must carry its own Content-Security-Policy');
   for (const directive of ['default-src \'self\'', 'script-src \'self\'', 'style-src \'self\'', 'connect-src \'self\'', 'img-src \'self\' blob: data:', 'object-src \'none\'', 'base-uri \'none\'', 'form-action \'none\'']) {
@@ -691,6 +704,21 @@ test('control: widening the served CSP to a carrier origin turns the same input 
   // Exactly one stays refused, and for the right reason: an `https://` source expression never authorises
   // a `wss://` request, so the carrier's socket origin is denied by derivation even here.
   assert.equal(inherited.carriers[0].cspDenied, 1, 'the refused count must track the policy, not the pin; got ' + inherited.carriers[0].cspDenied + ' of ' + inherited.carriers[0].originTokens);
+});
+
+test('control: a duplicated weaker policy meta is counted and would relax the derivation unnoticed', () => {
+  const html = readFileSync(at('index.html'), 'utf8');
+  assert.equal(cspMetas(html).length, 1, 'the served document is this control baseline; it must start with one declared policy');
+  const meta = (html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*>/i) || [])[0];
+  assert.ok(meta, 'the control needs the declared policy meta to duplicate');
+  /* The shape a well-meant hardening commit produces: the pinned policy stays exactly as written and a
+     second, weaker one is appended. Nothing here mutates the checkout; the doubled text is a string. */
+  const doubled = html.replace(meta, meta + '\n' + meta.replace(/content="[^"]*"/i, 'content="connect-src https://*.synthetic.invalid"'));
+  assert.equal(cspMetas(doubled).length, 2, 'the count guard must see a second policy meta');
+  const first = (doubled.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i) || [])[1];
+  assert.ok(first.includes('connect-src \'self\''), 'the directive leg reads the first policy, so it must still pass on the duplicated text — that is the gap');
+  assert.notDeepEqual(parseCsp(doubled).get('connect-src'), ['\'self\''],
+    'the merged map must show connect-src no longer pinned to itself: ' + JSON.stringify(parseCsp(doubled).get('connect-src')));
 });
 
 test('control: a carrier whose bytes differ from the pin turns the gate red', () => {
