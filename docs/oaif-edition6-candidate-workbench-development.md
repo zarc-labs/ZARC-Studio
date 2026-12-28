@@ -22,6 +22,14 @@ The draft editor can compare against an imported Edition 6 source using its reco
 
 The read-only import now dispatches actual oaif.result/1 records to the exact Edition 6 result schema, extracted from the same immutable OAIF main commit. The schema digest and recorded verifier revision are displayed separately from the result's stated revisions. L1–L4 evidence requirements are structural conditions, not establishment of an evidence level. The panel displays recorded outcome, subjects, profiles, checks, limitations, target, participants and reviewer statements as reported data. It does not open referenced evidence, compare results against an imported bundle, validate artifact bytes or certify reviewers. These remaining result-semantic checks are not implemented. Authored regression cases are not run.
 
+## Visual editing, local history and migration
+
+The workbench now supports explicit visual edits of contract identity and basic member fields, addition and removal of members, and bounded undo/redo of the exact JSON source (including invalid intermediate drafts). Visual edits preserve untouched optional fields and side sections; member renaming requires an explicit source edit because references are not rewritten. Advanced type and call/flow authoring remains in JSON. The visual selection is refreshed explicitly to avoid applying changes against stale source.
+
+An explicit meaning map allows reversible migration of the documented read-only float32 property subset with required description and decimal ranges. It refuses unsupported metadata, changed access and mismatched meanings. Original files must be kept for rollback; restoration produces the semantic object, not the original formatting. The catalogue exposes the 32 declaration-only mapping entries from the pinned schema, including scope, loss, selectors and inverse restrictions. It neither implements transports nor certifies projections. When checking a draft against a loaded result, the workbench compares the recorded contract and bundle digests with the draft's calculated identities; evidence verification remains NOT RUN.
+
+All new regression cases were authored against the exact upstream declaration objects and have not been executed. Browser accessibility and responsiveness remain unverified. Storage is session-local and history is bounded, not a persisted project revision system.
+
 ## Outstanding
 
 - Full source-line review, generated surface reconciliation, semantic verifier parity and complete Edition 6 authority-carrier lifecycle.

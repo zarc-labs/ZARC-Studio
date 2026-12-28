@@ -244,3 +244,57 @@ export function compareEdition6Bundles(oldBundle,newBundle){
  const status=member_result==='BREAKING'?'BREAKING':side_sections.length?'REASSESS_SIDE_SECTIONS':rows.length?'MEMBER_ADDITIONS':'MEMBER_SCOPE_UNCHANGED';
  return {status,member_result,rows,side_sections,from_version:from.version,to_version:to.version,admission:'NOT_RUN'};
 }
+
+// Catalogue metadata only; this list does not implement a protocol or a
+// native projection. Return independent objects so an editor cannot mutate the pin.
+export function edition6MappingCatalogue(){
+ return schema['x-oaif-mappings'].map(row=>({...row}));
+}
+
+const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const exactKeys=(value,keys)=>object(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+const migrationFields=['kind','type','access','unit','range'];
+function explicitMeaningMap(names,meanings){
+ if(!exactKeys(meanings,names)||names.some(name=>typeof meanings[name]!=='string'||!meanings[name].trim()))
+  throw new TypeError('MIGRATION_EXPLICIT_MEANINGS_REQUIRED');
+}
+function requireMigrationSubset(bundle){
+ if(checkEdition6Structure(bundle).status!=='STRUCTURE_ACCEPTED'||
+    checkEdition6CoreRules(bundle).status!=='CORE_RULES_CHECKED')throw new TypeError('MIGRATION_INVALID_DECLARATION');
+ if(!exactKeys(bundle,['format','contract'])||
+    !exactKeys(bundle.contract,['id','version','description','members']))
+  throw new TypeError('MIGRATION_UNSUPPORTED_METADATA');
+ for(const member of bundle.contract.members){
+  if(!exactKeys(member,[...migrationFields,'name','meaning'])||
+     member.kind!=='property'||member.type!=='float32'||member.access!=='read')
+   throw new TypeError('MIGRATION_UNSUPPORTED_MEMBER');
+ }
+}
+// Reversible semantic subset from OAIF INTEGRATION.md; never infer meaning or
+// discard unknown fields. Original bytes remain the caller's responsibility.
+export function migrateEdition6TemperatureSubset(legacy,meanings){
+ if(!exactKeys(legacy,['format','id','version','description','members'])||
+    legacy.format!=='oaif/3.0.0'||!object(legacy.members))
+  throw new TypeError('MIGRATION_UNSUPPORTED_LEGACY');
+ const names=Object.keys(legacy.members);
+ explicitMeaningMap(names,meanings);
+ const members=names.map(name=>{
+  const member=legacy.members[name];
+  if(!exactKeys(member,migrationFields))throw new TypeError('MIGRATION_UNSUPPORTED_MEMBER');
+  return {...member,range:Array.isArray(member.range)?[...member.range]:member.range,name,meaning:meanings[name]};
+ });
+ const bundle={format:'oaif/6.0.0',contract:{id:legacy.id,version:legacy.version,description:legacy.description,members}};
+ requireMigrationSubset(bundle);
+ return bundle;
+}
+export function restoreEdition6TemperatureSubset(bundle,meanings){
+ requireMigrationSubset(bundle);
+ const {id,version,description,members}=bundle.contract;
+ explicitMeaningMap(members.map(member=>member.name),meanings);
+ const legacyMembers=Object.fromEntries(members.map(member=>{
+  if(member.meaning!==meanings[member.name])throw new TypeError('MIGRATION_MEANING_MISMATCH');
+  const {name,meaning,...legacy}=member;
+  return [name,{...legacy,range:[...legacy.range]}];
+ }));
+ return {format:'oaif/3.0.0',id,version,description,members:legacyMembers};
+}

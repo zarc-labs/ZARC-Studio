@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
-import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView} from '../studio/oaif-review-panel.mjs';
-import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure} from '../studio/edition6-candidate-schema.mjs';
+import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView} from '../studio/oaif-review-panel.mjs';
+import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue} from '../studio/edition6-candidate-schema.mjs';
 const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract:'draft.oaif.resource-measurement/1',revision:'1.0.0'};
 const row={contract:target.contract,revision:target.revision,measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
 const record=records=>({schema:'zarc.oaif-observation-review/1',scope:'READ_ONLY_REVIEW',authority:'zarc-labs/ZARC',normative_admission:false,acceptance:'NOT RUN',target,provenance:{},records,source_summary:{}});
@@ -243,4 +243,56 @@ test('structurally invalid result does not present an asserted level or outcome'
  assert.equal(model.structure.status,'RESULT_STRUCTURE_REFUSED');
  assert.equal(model.level,null);assert.equal(model.outcome,null);
  assert.deepEqual(model.rows,[]);
+});
+
+// Exact semantic objects from the pinned OAIF temperature example trio.
+const legacyTemperature={"format":"oaif/3.0.0","id":"org.example.cabin_temperature","version":"1.0.0","description":"Reports the current cabin temperature.","members":{"temperature":{"kind":"property","type":"float32","access":"read","unit":"Cel","range":["-40","85"]}}};
+const explicitMeanings={"temperature":"cabin-air-temperature"};
+const migratedTemperature={"format":"oaif/6.0.0","contract":{"id":"org.example.cabin_temperature","version":"1.0.0","description":"Reports the current cabin temperature.","members":[{"kind":"property","type":"float32","access":"read","unit":"Cel","range":["-40","85"],"name":"temperature","meaning":"cabin-air-temperature"}]}};
+
+test('legacy migration and restoration match the pinned semantic subset',()=>{
+ const candidate=migrateEdition6TemperatureSubset(legacyTemperature,explicitMeanings);
+ assert.deepEqual(candidate,migratedTemperature);
+ assert.deepEqual(restoreEdition6TemperatureSubset(candidate,explicitMeanings),legacyTemperature);
+ assert.equal(legacyTemperature.members.temperature.range[0],'-40');
+});
+test('migration refuses missing meanings, changed access, metadata or meaning mismatch',()=>{
+ assert.throws(()=>migrateEdition6TemperatureSubset(legacyTemperature,{}),/MEANINGS_REQUIRED/);
+ assert.throws(()=>migrateEdition6TemperatureSubset({...legacyTemperature,extra:true},explicitMeanings),/UNSUPPORTED_LEGACY/);
+ const changed=structuredClone(legacyTemperature);changed.members.temperature.access='write';
+ assert.throws(()=>migrateEdition6TemperatureSubset(changed,explicitMeanings),/UNSUPPORTED_MEMBER/);
+ assert.throws(()=>restoreEdition6TemperatureSubset(migratedTemperature,{temperature:'other'}),/MEANING_MISMATCH/);
+ assert.throws(()=>restoreEdition6TemperatureSubset({...migratedTemperature,profiles:['core']},explicitMeanings),/UNSUPPORTED_METADATA/);
+});
+test('draft history reproduces original text including invalid intermediate edits',()=>{
+ const history=createEdition6DraftHistory('original',2,100);
+ history.set('{');history.set('{}');
+ assert.equal(history.undo(),'{');assert.equal(history.undo(),'original');assert.equal(history.canUndo,false);
+ assert.equal(history.redo(),'{');history.set('changed');assert.equal(history.canRedo,false);
+ history.set('x');history.set('y');assert.equal(history.undo(),'x');assert.equal(history.undo(),'changed');
+ assert.equal(history.canUndo,false);
+});
+test('visual draft edits preserve non-edited data and reject implicit renaming',()=>{
+ const original=JSON.parse(SPEED_EXAMPLE_TEXT);
+ original.contract.members[0].range=['0','100'];
+ original.profiles=['core'];
+ const source=JSON.stringify(original),identity={id:'org.example.vehicle',version:'1.1.0'};
+ const fields={name:'speed',kind:'property',type:'float32',unit:'km/h',meaning:'vehicle-ground-speed',access:'read'};
+ const edited=JSON.parse(editEdition6Draft(source,0,{...fields,unit:'m/s'},identity));
+ assert.deepEqual(edited.contract.members[0].range,['0','100']);
+ assert.deepEqual(edited.profiles,['core']);
+ assert.equal(edited.contract.version,'1.1.0');assert.equal(original.contract.version,'1.0.0');
+ assert.throws(()=>editEdition6Draft(source,0,{...fields,name:'changed'},identity),/RENAME_REQUIRES_SOURCE_EDIT/);
+ const added=editEdition6Draft(source,-1,{...fields,name:'otherSpeed'},identity);
+ assert.equal(JSON.parse(added).contract.members.length,2);
+ assert.equal(JSON.parse(editEdition6Draft(added,1,null,identity)).contract.members.length,1);
+});
+test('catalogue is a searchable independent copy of the exact pinned declarations',()=>{
+ const authoritative=JSON.parse(BUNDLE_SCHEMA_TEXT)['x-oaif-mappings'];
+ assert.deepEqual(edition6MappingCatalogue(),authoritative);
+ const rows=edition6CatalogueView('Vehicle.Speed');
+ assert.ok(rows.some(row=>row[1]==='VSS'));
+ assert.equal(edition6CatalogueView('not-a-catalogue-entry').length,0);
+ const copy=edition6MappingCatalogue();copy[0].target='incorrect';
+ assert.equal(edition6MappingCatalogue()[0].target,authoritative[0].target);
 });

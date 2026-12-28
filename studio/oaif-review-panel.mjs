@@ -3,7 +3,7 @@
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 import {openOaifContract} from './oaif5-contract.mjs';
 import {decodeSourceBytes,parseStrictJson,sha256Hex} from '../core/oaif-canonical.mjs';
-import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure} from './edition6-candidate-schema.mjs';
+import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure,edition6MappingCatalogue,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset} from './edition6-candidate-schema.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -45,6 +45,7 @@ export async function inspectEdition6Candidate(bytes,pin){
 }
 export async function analyseEdition6Draft(source){
  const bytes=new TextEncoder().encode(source);
+ if(bytes.length>MAX_REVIEW_BYTES)throw new TypeError('DRAFT_SIZE_LIMIT');
  const model=await inspectEdition6Candidate(bytes,await sha256Hex(bytes));
  // A draft's locally derived digest is not a separately supplied source pin.
  return {...model,source_pin_verified:false};
@@ -56,6 +57,69 @@ export function edition6CandidateView(model,filter='',page=0){
  const current=Math.min(pages-1,Math.max(0,Number.isSafeInteger(page)?page:0));
  return {headers:['Member','Kind','Type','Unit','Meaning','Access'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),
   count:filtered.length,page:current,pages};
+}
+// Session-local undo/redo for exact source, including syntactically invalid
+// drafts. Bound both the number of snapshots and the retained character count.
+export function createEdition6DraftHistory(initial='',maxEntries=40,maxCharacters=4*1024*1024){
+ let current=initial,undo=[],redo=[];
+ const prune=stack=>{
+  let count=stack.reduce((sum,value)=>sum+value.length,0);
+  while(stack.length>maxEntries||count>maxCharacters){count-=stack.shift().length;}
+ };
+ return Object.freeze({
+  get value(){return current;},
+  get canUndo(){return undo.length>0;},
+  get canRedo(){return redo.length>0;},
+  set(value){
+   if(typeof value!=='string')throw new TypeError('DRAFT_SOURCE_REQUIRED');
+   if(value===current)return current;
+   undo.push(current);prune(undo);redo=[];current=value;return current;
+  },
+  undo(){if(undo.length){redo.push(current);prune(redo);current=undo.pop();}return current;},
+  redo(){if(redo.length){undo.push(current);prune(undo);current=redo.pop();}return current;}
+ });
+}
+const editableFields=['name','kind','type','unit','meaning','access'];
+function draftObject(source){
+ if(new TextEncoder().encode(source).length>MAX_REVIEW_BYTES)throw new TypeError('DRAFT_SIZE_LIMIT');
+ const bundle=parseStrictJson(source,{edition6Numbers:true});
+ if(bundle?.format!==EDITION6_FORMAT||!Array.isArray(bundle.contract?.members))
+  throw new TypeError('EDITION6_MEMBER_ARRAY_REQUIRED');
+ return bundle;
+}
+// Target one member by its ordered index; preserve every non-edited property
+// and side section. Renaming a member may affect references, so the visual
+// editor only names new members. Rename remains an explicit source edit.
+export function editEdition6Draft(source,index,values,identity){
+ const bundle=draftObject(source);
+ if(!identity||typeof identity.id!=='string'||typeof identity.version!=='string')
+  throw new TypeError('DRAFT_IDENTITY_REQUIRED');
+ if(values===null){
+  if(!Number.isSafeInteger(index)||index<0||index>=bundle.contract.members.length)
+   throw new TypeError('DRAFT_MEMBER_INDEX');
+  bundle.contract.members.splice(index,1);
+ }else{
+  if(!values||editableFields.some(key=>typeof values[key]!=='string'))
+   throw new TypeError('DRAFT_MEMBER_FIELDS_REQUIRED');
+  const next=Object.fromEntries(editableFields.map(key=>[key,values[key]]));
+  if(index===-1)bundle.contract.members.push(next);
+  else{
+   if(!Number.isSafeInteger(index)||index<0||index>=bundle.contract.members.length)
+    throw new TypeError('DRAFT_MEMBER_INDEX');
+   const previous=bundle.contract.members[index];
+   if(previous?.name!==next.name)throw new TypeError('DRAFT_RENAME_REQUIRES_SOURCE_EDIT');
+   bundle.contract.members[index]={...previous,...next};
+  }
+ }
+ bundle.contract.id=identity.id;bundle.contract.version=identity.version;
+ const output=JSON.stringify(bundle,null,2)+'\n';
+ if(new TextEncoder().encode(output).length>MAX_REVIEW_BYTES)throw new TypeError('DRAFT_SIZE_LIMIT');
+ return output;
+}
+export function edition6CatalogueView(filter=''){
+ const query=String(filter).slice(0,128).toLowerCase();
+ const rows=edition6MappingCatalogue().map(row=>[row.id,row.target,row.edition,row.kind,row.scope,row.loss,row.inverse,row.pattern,row.example]);
+ return rows.filter(row=>row.some(value=>value.toLowerCase().includes(query)));
 }
 // Import a result as a read-only record. Referenced evidence paths are displayed
 // as text and are never opened; producer and reviewer statements are unverified.
@@ -98,7 +162,7 @@ export async function inspectPinnedInput(bytes,pin){
    if(preview.format===EDITION6_FORMAT)return await inspectEdition6Candidate(bytes,pin);
    if(preview.format==='oaif.result/1')return await inspectEdition6Result(bytes,pin);
    const contract=await openOaifContract(bytes,{sourceSha256:pin});
-   return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
+   return {kind:'NORMATIVE_CONTRACT',...contract.inspect(),source_text:decodeSourceBytes(bytes)};
   }catch(error){throw new TypeError(error.message);}
  }
  return inspectPinnedReview(bytes,pin);
@@ -176,7 +240,7 @@ export function mountReviewPanel(root){
  function render(){
   const m=session.model;
   result.replaceChildren();filter.disabled=previous.disabled=next.disabled=!m;
-  const useSource=get('edition6DraftUseSource');if(useSource)useSource.disabled=m?.kind!=='EDITION6_CANDIDATE_PREVIEW';
+  const useSource=get('edition6DraftUseSource');if(useSource)useSource.disabled=!['EDITION6_CANDIDATE_PREVIEW','NORMATIVE_CONTRACT'].includes(m?.kind)||typeof m?.source_text!=='string';
   if(!m)return;
   if(m.kind==='EDITION6_CANDIDATE_PREVIEW'){
    const v=edition6CandidateView(m,filter.value,page);page=v.page;
@@ -278,18 +342,130 @@ export function mountReviewPanel(root){
   draftExport=get('edition6DraftExport'),draftExample=get('edition6DraftExample'),draftUseSource=get('edition6DraftUseSource'),
   draftCheck=get('edition6DraftCheck'),draftClear=get('edition6DraftClear');
  if(draftText&&draftStatus&&draftResult&&draftExport&&draftExample&&draftUseSource&&draftCheck&&draftClear){
-  let draftGeneration=0;
+  let draftGeneration=0,formSource=null,formBundle=null;
+  const history=createEdition6DraftHistory(draftText.value);
+  const makeButton=(label,action)=>{const button=el('button',label);button.type='button';button.addEventListener('click',action);return button;};
+  const textField=(label,parent,id,control=el('input'))=>{
+   control.id=id;if(control.tagName==='INPUT')control.type='text';
+   const field=el('label',label);field.htmlFor=id;field.append(control);parent.append(field);return control;
+  };
+  const editor=el('details');editor.append(el('summary','Visual member editor'));
+  editor.append(el('p','Edit a member’s basic declaration or add a new member. Advanced fields stay in JSON. Removing a member may leave references that need review.'));
+  const toolbar=el('div');toolbar.className='view-tools';
+  const refresh=makeButton('Refresh from JSON',()=>refreshForm());toolbar.append(refresh);
+  const undo=makeButton('Undo draft',()=>{draftText.value=history.undo();resetDraft();});
+  const redo=makeButton('Redo draft',()=>{draftText.value=history.redo();resetDraft();});
+  editor.append(toolbar);
+  const historyTools=el('div');historyTools.className='view-tools';historyTools.append(undo,redo);
+  const fields=el('div');fields.className='oaif-draft-fields';
+  const identityId=textField('Contract ID',fields,'edition6VisualId');
+  const identityVersion=textField('Contract version',fields,'edition6VisualVersion');
+  const selector=textField('Member',fields,'edition6VisualMember',el('select'));
+  const controls={};
+  for(const field of editableFields){
+   let input;
+   if(field==='kind'||field==='access'){
+    input=el('select');
+    for(const value of (field==='kind'?['property','event','stream','operation']:['read','write','invoke','read-write'])){
+     const option=el('option',value);option.value=value;input.append(option);
+    }
+   }else input=el('input');
+   controls[field]=textField(field,fields,'edition6Visual_'+field,input);
+  }
+  editor.append(fields);
+  const formActions=el('div');formActions.className='view-tools';
+  const apply=makeButton('Apply to JSON',()=>applyForm(false));
+  const remove=makeButton('Remove selected member',()=>applyForm(true));
+  formActions.append(apply,remove);editor.append(formActions);
+  const formStatus=el('p');formStatus.setAttribute('role','status');editor.append(formStatus);
+  const draftLabel=root.querySelector('label[for="edition6DraftText"]')??draftText;
+  draftLabel.before(historyTools,editor);
+  function invalidateForm(){
+   formSource=null;formBundle=null;apply.disabled=remove.disabled=true;
+   formStatus.textContent='Refresh from the current JSON before editing.';
+  }
+  function showSelected(){
+   if(!formBundle)return;
+   const index=Number(selector.value),member=index===-1?{name:'',kind:'property',type:'float32',unit:'',meaning:'',access:'read'}:formBundle.contract.members[index];
+   if(!member||typeof member!=='object'||editableFields.some(key=>typeof member[key]!=='string')){
+    apply.disabled=remove.disabled=true;formStatus.textContent='This member must first be corrected in JSON.';return;
+   }
+   for(const key of editableFields)controls[key].value=member[key];
+   controls.name.readOnly=index!==-1;
+   apply.disabled=false;remove.disabled=index===-1;
+   formStatus.textContent=index===-1?'New member: fill all fields before applying.':'Editing selected member. Existing names can be changed only in JSON.';
+  }
+  function refreshForm(selected=-1){
+   try{
+    formBundle=draftObject(draftText.value);formSource=draftText.value;
+    identityId.value=typeof formBundle.contract.id==='string'?formBundle.contract.id:'';
+    identityVersion.value=typeof formBundle.contract.version==='string'?formBundle.contract.version:'';
+    selector.replaceChildren();const fresh=el('option','Add a new member');fresh.value='-1';selector.append(fresh);
+    formBundle.contract.members.forEach((member,index)=>{
+     const option=el('option',(index+1)+' · '+(typeof member?.name==='string'?member.name:'Invalid member'));option.value=String(index);selector.append(option);
+    });
+    selector.value=String(selected>=formBundle.contract.members.length?-1:selected);showSelected();
+   }catch(error){invalidateForm();formStatus.textContent=error instanceof Error?error.message:'FORM_LOAD_FAILED';}
+  }
+  selector.addEventListener('change',showSelected);
+  editor.addEventListener('toggle',()=>{if(editor.open&&formSource===null)refreshForm();});
+  function applyForm(deleting){
+   try{
+    if(formSource!==draftText.value)throw new TypeError('DRAFT_CHANGED_REFRESH_REQUIRED');
+    const index=Number(selector.value),values=deleting?null:Object.fromEntries(editableFields.map(key=>[key,controls[key].value]));
+    if(values&&editableFields.some(key=>!values[key].trim()))throw new TypeError('Fill all member fields.');
+    if(!identityId.value.trim()||!identityVersion.value.trim())throw new TypeError('Fill contract ID and version.');
+    const length=formBundle.contract.members.length;
+    const updated=editEdition6Draft(draftText.value,index,values,{id:identityId.value,version:identityVersion.value});
+    setDraft(updated);refreshForm(deleting?-1:index===-1?length:index);
+    formStatus.textContent='JSON updated. Check the draft before export.';
+   }catch(error){formStatus.textContent=error instanceof Error?error.message:'FORM_EDIT_FAILED';}
+  }
+  const migration=el('details');migration.append(el('summary','Reversible legacy subset'));
+  migration.append(el('p','Load historical source into the JSON editor separately. Enter a complete explicit name-to-meaning JSON object. No other legacy fields are converted. Keep the original file for rollback.'));
+  const meaningField=textField('Explicit meanings JSON',migration,'edition6MigrationMeaning',el('textarea'));
+  meaningField.rows=3;meaningField.spellcheck=false;meaningField.placeholder='{"temperature":"cabin-air-temperature"}';
+  const migrationStatus=el('p');migrationStatus.setAttribute('role','status');
+  const transform=restoring=>{
+   try{
+    const source=draftText.value;
+    if(new TextEncoder().encode(source).length>MAX_REVIEW_BYTES||new TextEncoder().encode(meaningField.value).length>MAX_REVIEW_BYTES)
+     throw new TypeError('DRAFT_SIZE_LIMIT');
+    const input=parseStrictJson(source,{edition6Numbers:true}),meanings=parseStrictJson(meaningField.value,{edition6Numbers:true});
+    const result=restoring?restoreEdition6TemperatureSubset(input,meanings):migrateEdition6TemperatureSubset(input,meanings);
+    const output=JSON.stringify(result,null,2)+'\n';
+    if(new TextEncoder().encode(output).length>MAX_REVIEW_BYTES)throw new TypeError('DRAFT_SIZE_LIMIT');
+    setDraft(output);migrationStatus.textContent=restoring?'Historical semantic object restored; original formatting is not asserted.':'Candidate migrated. Semantic admission NOT RUN.';
+   }catch(error){migrationStatus.textContent=error instanceof Error?error.message:'MIGRATION_REFUSED';}
+  };
+  const migrationActions=el('div');migrationActions.className='view-tools';
+  migrationActions.append(makeButton('Migrate draft to Edition 6',()=>transform(false)),makeButton('Restore historical draft',()=>transform(true)));
+  migration.append(migrationActions,migrationStatus);draftLabel.before(migration);
+  const catalogue=el('details');catalogue.append(el('summary','Edition 6 mapping catalogue'));
+  catalogue.append(el('p','Declaration metadata from the pinned schema, not implemented protocol support. Loss and inverse restrictions are shown explicitly.'));
+  const catalogueQuery=textField('Search target, edition, scope or loss',catalogue,'edition6CatalogueQuery');
+  const catalogueResult=el('div');catalogue.append(catalogueResult);draftText.after(catalogue);
+  function renderCatalogue(){
+   if(!catalogue.open)return;
+   const rows=edition6CatalogueView(catalogueQuery.value);
+   catalogueResult.replaceChildren(table(['Case','Target','Edition','Member kind','Scope','Loss','Inverse','Selector pattern','Example'],rows,'Catalogue · '+rows.length+' entries'));
+  }
+  catalogue.addEventListener('toggle',renderCatalogue);catalogueQuery.addEventListener('input',renderCatalogue);
   function resetDraft(){
    draftGeneration++;draftResult.replaceChildren();draftStatus.textContent='NOT CHECKED';
    draftExport.disabled=!draftText.value.trim();
+   draftExport.textContent='Export exact JSON';
+   undo.disabled=!history.canUndo;redo.disabled=!history.canRedo;
+   migrationStatus.textContent='';invalidateForm();
   }
   function setDraft(source){
-   draftText.value=source;resetDraft();
+   draftText.value=history.set(source);resetDraft();
   }
-  draftText.addEventListener('input',resetDraft);
+  draftText.addEventListener('input',()=>{history.set(draftText.value);resetDraft();});
+  resetDraft();
   draftExample.addEventListener('click',()=>setDraft(SPEED_EXAMPLE_TEXT));
   draftUseSource.addEventListener('click',()=>{
-   if(session.model?.kind==='EDITION6_CANDIDATE_PREVIEW')setDraft(session.model.source_text);
+   if(['EDITION6_CANDIDATE_PREVIEW','NORMATIVE_CONTRACT'].includes(session.model?.kind)&&typeof session.model.source_text==='string')setDraft(session.model.source_text);
   });
   draftClear.addEventListener('click',()=>setDraft(''));
   draftCheck.addEventListener('click',async()=>{
@@ -313,14 +489,19 @@ export function mountReviewPanel(root){
      if(diff.side_sections.length)draftResult.append(table(['Section'],diff.side_sections.map(section=>[section]),'Side sections requiring reassessment'));
     }
 
-    const overview=edition6CandidateView(m);
+    if(baseline?.kind==='EDITION6_RESULT_PREVIEW'&&baseline.structure.status==='RESULT_STRUCTURE_ACCEPTED'){
+    const exactBundle=baseline.bundle===m.bundle_digest,exactContract=baseline.contract===m.contract_digest;
+    draftResult.append(el('h4','Result subject comparison'),
+     el('p','Contract identity '+(exactContract?'MATCH':'MISMATCH')+' · bundle identity '+(exactBundle?'MATCH':'MISMATCH')+' · EVIDENCE_VERIFICATION_NOT_RUN'));
+   }
+   const overview=edition6CandidateView(m);
     draftResult.append(table(overview.headers,overview.rows,'Members · '+overview.count));
    }catch(error){if(generation===draftGeneration)draftStatus.textContent=error instanceof Error?error.message:'CHECK_FAILED';}
   });
   draftExport.addEventListener('click',()=>{
    if(!draftText.value.trim())return;
    const url=URL.createObjectURL(new Blob([draftText.value],{type:'application/json'}));
-   const a=el('a');a.href=url;a.download='oaif6-draft.json';root.ownerDocument.body.append(a);a.click();a.remove();
+   const a=el('a');a.href=url;a.download='oaif-draft.json';root.ownerDocument.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),0);
   });
  }
