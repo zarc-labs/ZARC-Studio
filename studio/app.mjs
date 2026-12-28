@@ -26,7 +26,6 @@ import {mountDevelopment} from './development.mjs';
 import {mountEngineering} from './engineering.mjs';
 import {mountTwin} from './digital-twin.mjs';
 import {mountMeasurementTools} from './measurement-tools.mjs';
-import {mountOaif5ZonalLab} from './oaif5-zonal-lab.mjs';
 import {mountAssistant} from './assistant-workspace.mjs';
 import {admitMetadataChange} from '../core/assistant-context.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,validateViewpoint,expandScenario,validateLayout,overlayRows,accessibleSamplePage,accessibleCamera,createPlotAxis,projectPlotSegments,createRetainedSeriesCache,createPresentationLatch,appendMediaCue,mediaCompanionText,validateScenarioAssertions,evaluateScenarioAssertions,inspectScenarioInput,hasScratch,describeEcuImpact,componentMatches,describeAllocation,sameDock,comparisonSummaryFor,lineSpans} from './analysis.mjs';
@@ -37,7 +36,6 @@ import {mountVirtualWindow} from './virtual-window.mjs';
 import {workspacePreset} from './workspace-presets.mjs';
 import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} from './w2-ux-completion.mjs';
 import {mountCockpit} from './w3-ux-cockpit.mjs';
-import {mountVirtualSimulation} from './virtual-simulation.mjs';
 import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
 import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
@@ -216,7 +214,7 @@ let tablePages=new WeakMap(),tableVirtualModes=new WeakSet(),tableVirtualViews=n
 // cell in it is a primitive; a column holding Node values (buttons, checkboxes) has no defined order.
 const columnSortable=(rows,index)=>rows.every(row=>!(row?.[index] instanceof Node)&&(row?.[index]===null||row?.[index]===undefined||typeof row[index]!=='object'));
 // PRD-090 slice 1: sortCellValue/sortRows were moved to studio/analysis.mjs and put back. Tests
-// next-studio.test.mjs:285-288 pin this comparator's text, including its inline i18n.locale read,
+// next-studio.test.mjs:286-289 pin this comparator's text, including its inline i18n.locale read,
 // inside studio/app.mjs, so relocating it would require rewriting an existing assertion. Left here.
 const sortCellValue=value=>{
  if(value===null||value===undefined)return{key:'',text:''};
@@ -311,6 +309,34 @@ let rendererStatus=null,graphicsUnavailable=false;
 const nestedDock=createNestedDock({deck:$('pageDeck'),label:pageLabel,translate:t,onChange:()=>{syncNestedDock();renderPages();}});
 function syncNestedDock(){page=nestedDock.active;openPages=nestedDock.tabs();secondaryPage=null;if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);}
 const visiblePage=id=>nestedDock.enabled?nestedDock.visible(id):page===id||secondaryPage===id;
+/* WP11-4 (mandate §6, S2-007 follow-up): an off-screen panel must not sit in the parse-time eager
+   payload. index.html is pinned to hint exactly the static-import closure of the three entry scripts
+   (tests/first-load-preload-hints.test.mjs:49), so a hint can only leave when the static edge leaves:
+   the panel module is fetched by a literal dynamic import at mount time, on the pattern the shell
+   already uses for the renderer at the `await import('../lab/renderer.mjs')` inside ensureGraphics().
+   The specifier stays literal because that is what the trusted-host allowlist walk follows
+   (tests/desktop-static-allowlist.test.mjs:33 matches import('literal')), so the surface keeps its
+   served route and stays reachable. A queued mount fires the first time its page becomes visible —
+   every visibility change goes through renderPages() — and an idle pass covers the surface before any
+   user reaches it, so deferring the fetch never defers a wired control: functionality cannot regress
+   into an unreachable panel. Both are memoised per host, so a mount runs exactly once. */
+const lazyPanels=new Map();
+let lazyPassScheduled=false;
+function queueLazyPanel(page,hostId,load){lazyPanels.set(hostId,{page,load});scheduleLazyPass();}
+function scheduleLazyPass(){
+ if(lazyPassScheduled)return;
+ lazyPassScheduled=true;
+ const run=()=>{lazyPassScheduled=false;flushLazyPanels(true);};
+ if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:4000});else setTimeout(run,4000);
+}
+function flushLazyPanels(all){
+ for(const [hostId,panel] of [...lazyPanels]){
+  if(!all&&!visiblePage(panel.page))continue;
+  lazyPanels.delete(hostId);
+  guard(panel.load);
+ }
+}
+function mountPanelWhenSeen(page,hostId,load){queueLazyPanel(page,hostId,load);flushLazyPanels(false);}
 $('nestedDockToggle').onclick=()=>guard(()=>{if(nestedDock.enabled){nestedDock.disable();secondaryPage=null;}else{nestedDock.enable(initialNestedDock({tabs:openPages,page,secondary:secondaryPage,direction:$('splitDirection').value,ratio:Number($('splitRatio').value)}),page);syncNestedDock();}renderPages();});
 function renderTabs(){const root=$('workspaceTabs'),focused=root.contains(document.activeElement)?document.activeElement.id:null;root.replaceChildren(...openPages.map(id=>{const tab=button(pageLabel(id),()=>{navigate(id);$('tab-'+id)?.focus();});tab.id='tab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(page===id));tab.setAttribute('aria-controls','panel-'+id);tab.tabIndex=page===id?0:-1;tab.draggable=true;tab.addEventListener('dragstart',e=>{draggedTab=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';});tab.addEventListener('dragend',()=>{draggedTab=null;});tab.addEventListener('dragover',e=>{if(draggedTab&&draggedTab!==id)e.preventDefault();});tab.addEventListener('drop',e=>{if(!draggedTab||!openPages.includes(draggedTab)||draggedTab===id)return;e.preventDefault();const moving=draggedTab;draggedTab=null;openPages=openPages.filter(x=>x!==moving);openPages.splice(openPages.indexOf(id),0,moving);renderTabs();});if(secondaryPage===id){tab.classList.add('secondary-tab');tab.setAttribute('aria-description','Also visible in split workspace');}tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=openPages.indexOf(id),next=e.key==='Home'?0:e.key==='End'?openPages.length-1:(n+(e.key==='ArrowRight'?1:-1)*(i18n.direction==='rtl'?-1:1)+openPages.length)%openPages.length;const nextId=openPages[next];navigate(nextId);$('tab-'+nextId)?.focus();});return tab;}));const n=openPages.indexOf(page);$('tabEarlier').disabled=n<=0;$('tabLater').disabled=n<0||n===openPages.length-1;$('tabClose').disabled=openPages.length<=1;$('tabClose').setAttribute('aria-label',t('closeTab',{name:pageLabel(page)}));if(focused)($(focused)??$('tab-'+page))?.focus({preventScroll:true});syncTabStripAffordances();}
 function moveActiveTab(delta){const n=openPages.indexOf(page),target=n+delta;if(n<0||target<0||target>=openPages.length)return;[openPages[n],openPages[target]]=[openPages[target],openPages[n]];renderTabs();$('tab-'+page)?.focus();notify(t('a11yTabMoved',{position:i18n.number(target+1),count:i18n.number(openPages.length)}));}
@@ -423,7 +449,7 @@ function paintPageIndex(section){
  nav.append(title,list);
  section.insertAdjacentElement('afterbegin',nav);
 }
-function renderPages(){syncExplorerIdentity();applyEmptyStateGuidance();applyStatusGuidance();const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
+function renderPages(){syncExplorerIdentity();applyEmptyStateGuidance();applyStatusGuidance();flushLazyPanels(false);const previousPanel=document.activeElement?.closest('[data-page]');document.title=t('studioTitle',{name:pageLabel(page)});if(secondaryPage===page)secondaryPage=null;renderBreadcrumb();for(const p of document.querySelectorAll('[data-page]')){p.id='panel-'+p.dataset.page;const secondary=!nestedDock.enabled&&secondaryPage===p.dataset.page;p.setAttribute('role',secondary?'region':'tabpanel');p.setAttribute('aria-label',secondary?pageLabel(p.dataset.page)+' · '+t('secondaryPerspective'):pageLabel(p.dataset.page));if(!nestedDock.enabled){if(!secondary&&openPages.includes(p.dataset.page))p.setAttribute('aria-labelledby','tab-'+p.dataset.page);else p.removeAttribute('aria-labelledby');}p.hidden=!visiblePage(p.dataset.page);p.classList.toggle('secondary-page',secondaryPage===p.dataset.page);p.classList.toggle('primary-page',page===p.dataset.page);if(!p.hidden)paintPageIndex(p);else p.querySelector(':scope > .page-index')?.remove();}$('nestedDockToggle').setAttribute('aria-pressed',String(nestedDock.enabled));$('nestedDockToggle').textContent=t(nestedDock.enabled?'a11yDockDisable':'a11yDockEnable');$('nestedDockToggle').parentElement.classList.toggle('nested-dock-enabled',nestedDock.enabled);$('pageDeck').classList.toggle('split',!nestedDock.enabled&&Boolean(secondaryPage));$('pageDeck').classList.toggle('split-vertical',$('splitDirection').value==='vertical');$('pageDeck').style.setProperty('--split-primary',$('splitRatio').value+'%');$('splitDirection').disabled=$('splitRatio').disabled=!secondaryPage;opts('splitPage',[['',t('off')],...pages.filter(id=>id!==page).map(id=>[id,pageLabel(id)])]);$('splitPage').value=secondaryPage??'';if(nestedDock.enabled)nestedDock.render();else renderTabs();for(const b of $('nav').children){if(b.dataset.pageId===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');} explainDisabledControls();refreshNextStep();
  if(visiblePage('measurement'))drawRecorded();else stopReplay();if(visiblePage('project'))engineering.refresh();if(visiblePage('hardware'))renderTelemetry();if(shellReady&&visiblePage('vehicle')&&!$('vehicleViewport').hidden)ensureGraphics();if(previousPanel&&!visiblePage(previousPanel.dataset.page)&&!document.querySelector('dialog[open]'))($(nestedDock.enabled?'nested-tab-'+page:'tab-'+page)??$('workbench')).focus({preventScroll:true});requestAnimationFrame(()=>globalThis.dispatchEvent(new Event('resize')));}
 const requestedWorkspace=pages.includes(location.hash.slice(11))&&location.hash.startsWith('#workspace=')?location.hash.slice(11):null;
 let presentationSnapshot=null;
@@ -1885,11 +1911,13 @@ const native=mountNativeRuntime($,notify,download,next=>{installRecording(next);
 const draft=mountDraft($,{t,notify,download,table,button,projectScope:()=>({id:projectId,configuration:serializeProject(project.snapshot())}),sourceDocuments:()=>{commitSource();return structuredClone(sourceDocs);}});const development=mountDevelopment($,notify,download,{t,identity:()=>projectId+':'+generation,documents:()=>{commitSource();return structuredClone(sourceDocs);},navigate:(index,expected,start,end)=>{commitSource();const doc=sourceDocs[index];if(!doc||doc.name!==expected.name||doc.text!==expected.text)throw Error('Local document changed.');switchSource(index);const field=$('sourceText');field.focus();field.setSelectionRange(start,end);sourcePosition();},replace:docs=>{assistantSourceEpoch++;sourceDocs=structuredClone(docs);const d=sourceDocs[sourceActive];$('sourceName').value=d.name;$('sourceText').value=d.text;sourceDirty=d.dirty;invalidateSourceTools();sourcePosition();renderSourceDocs();}});
 const measurementTools=mountMeasurementTools($,{table,button,guard,download,onFile,chart,notify,redraw:drawRecorded,applyRange:range=>{stopReplay();windowRange=range.slice();$('windowStart').value=range[0];$('windowEnd').value=range[1];drawRecorded();},t,displayNumber});
 const engineering=mountEngineering($,{onSafetyChange:value=>{allocationSafetyReview=value;renderAllocationPreview();},snapshot:()=>project.snapshot(),projectIdentity:()=>projectId+':'+generation,configurationText:()=>serializeProject(project.snapshot()),draft:()=>draft.snapshot().draft,recording:()=>recording,segments:scenarioSegments,onFile,guard,download,table,notify,t,displayDate:(value,options)=>i18n.date(value,options)});
-// The OAIF 5.0.0 zonal lab is mounted here so the released placement law is reachable in the
-// Architecture page. It reads only the digest-pinned carrier and the vendored bytes; it holds no
-// fixture and decides nothing of its own. A missing container leaves the surface unmounted
-// rather than throwing, so the rest of the page still boots.
-mountOaif5ZonalLab($('oaif5ZonalLab'));
+// The OAIF 5.0.0 zonal lab lives inside a collapsed <details> on the Architecture page, which is
+// hidden at boot (the boot page is `vehicle`, studio/app.mjs:302), so it is a deferred surface:
+// WP11-4 queues the mount and the module fetch instead of a static import edge in the eager closure.
+// It reads only the digest-pinned carrier and the vendored bytes; it holds no fixture and decides
+// nothing of its own. A missing container leaves the surface unmounted rather than throwing, so the
+// rest of the page still boots.
+queueLazyPanel('architecture','oaif5ZonalLab',async()=>{const {mountOaif5ZonalLab}=await import('./oaif5-zonal-lab.mjs');return mountOaif5ZonalLab($('oaif5ZonalLab'));});
 function refreshViewpoints(){opts('savedView',viewpoints.map((v,i)=>[String(i),v.name]));$('saveView').disabled=!renderer;$('loadView').disabled=!renderer||!viewpoints.length;$('removeView').disabled=!viewpoints.length;}
 $('isolateSelected').onclick=()=>guard(()=>{if(!renderer||!selected)throw Error('Select an ECU and initialize the viewport');navigate('vehicle');$('vehicleView').value='isolated';renderer.setView('isolated');});$('inspectSelectedHardware').onclick=()=>navigate('hardware');
 function renderTwinOverlay(p){const rows=overlayRows(p,availability(p));additionalEcus=additionalEcus.filter(id=>p.ecus.some(e=>e.id===id));const root=$('multiEcu');const prior=[...root.options].map(o=>o.value);if(JSON.stringify(prior)!==JSON.stringify(p.ecus.map(e=>e.id)))root.replaceChildren(...p.ecus.map(e=>new Option(e.name+' · '+e.id,e.id)));for(const o of root.options)o.selected=additionalEcus.includes(o.value);renderer?.setSelection(additionalEcus);const mode=$('vehicleView').value;$('twinModeLegend').textContent=({power:'Declared power links only; no power-flow measurement.',allocation:'Declared budget ratio: green <50%, cyan 50–79%, amber 80–100%, red >100%, dark no positive budget. Selected anchors highlighted amber. Not CPU utilization.',services:'Configured service availability: green all, amber mixed, red none, dark no services or disabled. Selected anchors highlighted amber. Not deployment or runtime health.',network:'Configured links and illustrative flow animation; no measured traffic.',xray:'Illustrative transparent reference with configured engineering anchors.',solid:'Exterior reference geometry, not an OEM model.',wireframe:'Reference mesh edges; not certified CAD topology.',transparent:'Transparent illustrative geometry; no physical material calibration.',photorealistic:'Photorealistic candidate stack: real-time rasterizer approximation, not certified photoreal imagery.',exploded:'Illustrative exploded view, not assembly instructions.',isolated:'Configured selection only.'})[mode]??'';table($('twinOverlay'),['ECU','Enabled',t('declaredAllocation'),'Services available / total','Power links'],rows.map(x=>[x.name,x.enabled?'Enabled':'Disabled',x.allocated+' / '+x.budget,x.available+' / '+x.services,x.powerLinks]));$('focusEcu').disabled=!renderer||!selected;}
@@ -2200,7 +2228,9 @@ w2UnitPrefs=w2ux.unitPreferences();
 // Virtual simulation composition: the deterministic scenario engine, the declarative
 // fidelity evaluators and the scenario editor panel, mounted as one surface. Every
 // output stays SIMULATED and VIRTUAL-ONLY; the honesty labels come from the engines.
-const virtualSimulation=mountVirtualSimulation($('virtualSimulationMount'));
+// It lives inside a collapsed <details> on the Verification page, hidden at boot, so WP11-4
+// defers the mount and the module fetch instead of carrying it in the eager preload closure.
+queueLazyPanel('verification','virtualSimulationMount',async()=>{const {mountVirtualSimulation}=await import('./virtual-simulation.mjs');return mountVirtualSimulation($('virtualSimulationMount'));});
 // D-20: one polite live region in the toolbar, hidden until the guard's oldest outstanding
 // operation crosses the announcement threshold. Attached here rather than at module scope so
 // the shell markup stays the single place that decides where shell-wide status is surfaced.
