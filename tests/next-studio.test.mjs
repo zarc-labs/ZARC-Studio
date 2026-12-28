@@ -971,9 +971,16 @@ test('every view states its provenance class as text in the served page',{timeou
   }
   assert.deepEqual(problems,[],'provenance disclosure is not on screen: '+problems.join(' | '));
   const regions=await page.evaluate(()=>[...document.querySelectorAll('.prov-chip[data-provenance-scope=region]')]
-   .map(chip=>[chip.getAttribute('data-provenance-host'),chip.textContent.trim(),chip.closest('[data-page]')?.getAttribute('data-page')??null]));
+   .map(chip=>[chip.getAttribute('data-provenance-host'),chip.textContent.trim(),chip.closest('[data-page]')?.getAttribute('data-page')??null,
+    chip.getAttribute('data-provenance-view')??null]));
   const byHost=new Map(regions.map(row=>[row[0],row]));
   const byId=new Map(ledger.entries.map(entry=>[entry.id,entry]));
+  const chrome=ledger.entries.filter(entry=>entry.surface==='chrome');
+  /* Measured hosted, pilot 52232055259: exactly three regions sit outside every page section — the monitor
+     dock and the two command-dialog surfaces. A chip there cannot name a view without claiming a location the
+     DOM contradicts, so the ledger states them as chrome and this pins the census in both directions: a fourth
+     unexplained surface and a chrome region that moved inside a view are both refusals. */
+  assert.equal(chrome.length,3,'the ledger no longer names three chrome regions: '+chrome.map(e=>e.id).join(','));
   const declaring=ledger.entries.filter(entry=>{
    if(!entry.id.startsWith('region:')||entry.switch==='page')return false;
    const view=byId.get('page:'+/^region:([^.]+)\./.exec(entry.id)[1]);
@@ -986,7 +993,13 @@ test('every view states its provenance class as text in the served page',{timeou
    const row=byHost.get(id);
    if(!row){regionProblems.push(id+': no region chip');continue;}
    if(row[1]!==entry.classes.join(' · '))regionProblems.push(id+': chip reads "'+row[1]+'" for ledger '+entry.classes.join(' · '));
+   if(entry.surface==='chrome'){
+    if(row[2]!==null)regionProblems.push(id+': the ledger states this region is chrome, but it sits inside view '+row[2]);
+    if(row[3]!==null)regionProblems.push(id+': a chrome chip claims view '+row[3]+', which is not where its data is');
+    continue;
+   }
    if(row[2]!==view)regionProblems.push(id+': chip claims view '+row[2]+' but sits in '+view);
+   if(row[3]!==view)regionProblems.push(id+': the chip attribute names view '+row[3]+' while the containing section says '+view);
   }
   assert.equal(regions.length,19,'the number of region chips is not the number of self-declaring regions: '+regions.length);
   assert.deepEqual(regionProblems,[],'region disclosures are wrong: '+regionProblems.join(' | '));

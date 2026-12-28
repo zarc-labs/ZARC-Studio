@@ -125,3 +125,27 @@ The counts below are what the gates re-derive from the tree, not what was intend
 - `reviewStatus` stays `NOT_RECORDED`: no reviewer, approver or review date is recorded here, because none
   was supplied. A rendered label is a disclosure control over data whose qualification is unchanged; it
   qualifies nothing and approves nothing.
+
+### 2026-12-28 (later) — two hosted cycles, and what each one actually proved
+
+The section above stated the pixel claim rests on the pilot. It did, twice, and both runs came back red on
+the chips leg before it went green in design:
+
+- **Pilot `52228844378` at `96c6e6ae`** reported `19 of 30 chips carried their bounds sentence`. Cause:
+  a page section carries its limits sentence on its own `<h1>` — the 400-character window in
+  `tests/next-studio.test.mjs:150` cannot hold it on the section attribute — while `renderProvenanceChips()`
+  read only the host. The renderer now reads the heading too, so a chip never states a class a viewer cannot
+  bound. Same commit fixed the rail-cap re-derivation to also run on the paint path, because `ResizeObserver`
+  callbacks were measured never to be delivered under `chrome --headless --dump-dom` (canary `controlFired=0`),
+  so the observer alone is unprovable locally.
+- **Pilot `52232055259` at `e9926e1e`** reported `liveSampleTable / commandCount / commandList: chip claims
+  view null but sits in project`. This was my gate's error, not the product's: those three surfaces are the
+  monitor dock and the command dialog, which live outside every `<section data-page>`. Their chips correctly
+  state a class with its bounds and refuse to name a view. The ledger now carries that fact per entry as
+  `surface: "chrome"` (three entries, explained in `ledger.uiRendering.regionSurfaces`), and the browser leg
+  pins it in both directions — a fourth unexplained surface is refused, and so is a chrome chip that claims a
+  view or a non-chrome chip whose attribute disagrees with the section actually containing it.
+
+Nothing in the earlier section is rewritten: the counts, the `RENDERED` state and the i18n hand-back stand as
+first recorded. Step 4 remains a hand-back, `reviewStatus` remains `NOT_RECORDED`, and the green claim for the
+browser leg belongs to whichever completed pilot run the commit body names — not to this document.

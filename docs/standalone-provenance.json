@@ -39,7 +39,8 @@
     "localization": "The chip words are this ledger's own declared vocabulary (SYNTHETIC, RECORDED, CANDIDATE, …) and are rendered untranslated with lang=\"en\", the idiom the shipped English-only status regions already use. No catalog key was added: tests/i18n-split-parity.test.mjs pins each locale's digest to the authored catalog at ac11ad22c, and re-baselining that freeze to carry new UI copy is an act for the i18n lane, not for this one. Recorded as a hand-back in docs/standalone-provenance.md rather than done here.",
     "state_before_2026_12_28": "NOT_RENDERED",
     "measured_before_2026_12_28": "index.html carries no data-provenance attribute on any <section data-page> element at the pinned revision",
-    "blocker_before_2026_12_28": "NEEDS-INTEGRATION: index.html and studio/app.mjs belong to the Studio-firstload lane. The exact required edit is recorded in docs/standalone-provenance.md and repeated in the lane findings file: add data-provenance plus a visible class chip per data-page section, and a per-region chip rendered from this ledger."
+    "blocker_before_2026_12_28": "NEEDS-INTEGRATION: index.html and studio/app.mjs belong to the Studio-firstload lane. The exact required edit is recorded in docs/standalone-provenance.md and repeated in the lane findings file: add data-provenance plus a visible class chip per data-page section, and a per-region chip rendered from this ledger.",
+    "regionSurfaces": "Three region entries carry surface: \"chrome\" — region:project.liveSampleTable (inside the monitor dock), region:project.commandCount and region:project.commandList (inside the command dialog). They are shared surfaces that live outside every <section data-page>, so their chip states the class and its bounds but claims no view: an attribute naming a view they do not sit in would disclose a location the DOM contradicts. Their ledger ids still name project because that is the workspace whose data they display. tests/next-studio.test.mjs pins the count at three and refuses a chrome chip that claims a view as well as an unexplained chip with no view."
   },
   "entries": [
     {
@@ -778,7 +779,8 @@
         "RECORDED"
       ],
       "limits": "Retained sample table; the live-looking label is a display mode over the synthetic runner, never a live vehicle feed.",
-      "switch": "reference runner = SYNTHETIC; admitted recording = RECORDED"
+      "switch": "reference runner = SYNTHETIC; admitted recording = RECORDED",
+      "surface": "chrome"
     },
     {
       "id": "region:project.scratchReviewRows",
@@ -803,14 +805,16 @@
       "classes": [
         "DERIVED"
       ],
-      "limits": "Count of commands the current session can offer; UI metadata, not project data."
+      "limits": "Count of commands the current session can offer; UI metadata, not project data.",
+      "surface": "chrome"
     },
     {
       "id": "region:project.commandList",
       "classes": [
         "DERIVED"
       ],
-      "limits": "Command palette listing derived from the wired session handlers."
+      "limits": "Command palette listing derived from the wired session handlers.",
+      "surface": "chrome"
     },
     {
       "id": "region:project.currentLayoutPreview",
