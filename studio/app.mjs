@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 /* Clean-sheet application composition. Existing engineering services are reused directly. */
 import {Project,ecu,availability} from '../lab/domain.mjs';
-import {createProject,parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,createWorkspaceRecovery,MAX_WORKSPACE_BYTES,exportArchitectureSnapshot,parseArchitectureSnapshot,stageArchitectureRestore,resolveArchitectureRestore,MAX_ARCHITECTURE_SNAPSHOT_BYTES,describeUnsavedSessionState,workspaceScopeStatement} from '../lab/project.mjs';
+import {createProject,createGenesisProject,parseProject,serializeProject,MAX_PROJECT_BYTES,createProjectWorkspace,createWorkspaceRecovery,MAX_WORKSPACE_BYTES,exportArchitectureSnapshot,parseArchitectureSnapshot,stageArchitectureRestore,resolveArchitectureRestore,MAX_ARCHITECTURE_SNAPSHOT_BYTES,describeUnsavedSessionState,workspaceScopeStatement} from '../lab/project.mjs';
 import {createVehicleGeometry,encodeReferenceGlb} from '../lab/vehicle-geometry.mjs';
 import {assetLimits} from '../lab/gltf.mjs';
 import {processLocalAsset} from '../lab/asset-worker-client.mjs';
@@ -987,7 +987,7 @@ function renderComponentList(){
  list.append(emptyStateBlock(kind,kind==='filtered'?{label:t('emptyStateClearFilter'),run:()=>{$('componentSearch').value='';renderComponentList();}}:kind==='no-data'?{label:t('newProject'),run:()=>$('newProject').click()}:null));
 }
 $('componentSearch').oninput=()=>renderComponentList();
-$('newProject').onclick=()=>$('newDialog').showModal();$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
+$('newProject').onclick=()=>$('newDialog').showModal();$('newGenesis').onclick=()=>guard(()=>{if(switchProject(createGenesisProject())){$('newDialog').close();notify('Genesis architecture created. Deployment and native execution are not yet observed.');}});$('newCancel').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();guard(()=>{if(switchProject(createProject({name:$('newName').value,kind:$('newKind').value,architecture:$('newArchitecture').value})))$('newDialog').close();});};
 async function readFile(file,limit){if(!file||file.size>limit)throw Error('No file or file exceeds import limit.');return file.text();}
 function onFile(id,limit,handler){$(id).onchange=()=>{const file=$(id).files[0];$(id).value='';if(!file)return;const epoch=++fileEpoch;guard(async()=>{const data=await readFile(file,limit);if(epoch!==fileEpoch)return;await handler(data,file);});};}
 onFile('openProject',MAX_PROJECT_BYTES,data=>switchProject(parseProject(data)));
