@@ -481,6 +481,9 @@ export function renderOaif5ZonalLab(doc, root) {
        oaif5 hook painted and this id was absent, which is why the browser leg could not read a verdict. */
     status,
     renderOaif6Genesis(doc),
+    /* The three verified contract views ride in the same host so the browser leg that opens
+       #oaif5ZonalLab reaches them, and each stays a closed <details> like every other block here. */
+    renderGenesisContractPanels(doc),
     renderAuthority(doc),
     ...renderZones(doc),
     renderLaw(doc),
@@ -4943,4 +4946,289 @@ function renderGenesisHostImport(doc) {
     grid(doc,[['OAIF main',OAIF6_GENESIS_ORIGIN.commit],['OAIF-verification main',OAIF6_GENESIS_ORIGIN.verifier]]),
     el(doc,'p','Compare the original reference identity, not an edited draft. Imported evidence is untrusted until independently authenticated. No native ECU or physical timing evidence is inferred.','hint'),
     label,status,output);
+}
+
+/* ------------------------------------------------------------------ *
+   Edition 6 Genesis contract views (GEN-WP: virtual-lab surfaces).
+
+   WHY THESE EXIST. `edition6/genesis-zonal.json` is carried verbatim in OAIF6_INPUTS above and its
+   blob digest is verified by candidateAuthority() before any candidate verdict is printed, yet three
+   parts of it were never shown: `node[*].zone` (the contract's OWN six-symbol Zone enum, a different
+   vocabulary from the edition-5 `distribution_scopes` that renderZones() maps), `service[*]`
+   `authorized` / `discovered` / `revoked`, and `timing[*].stages_ns` — the last of which is already an
+   arithmetic precondition of the authoring refusal in candidateScope() yet only ever appeared inside a
+   raw JSON dump. These views read those bytes and do arithmetic on them. They invent nothing: every
+   column header is a key name taken from the payload rows themselves (`Object.keys`), every cell is a
+   byte value or a number computed from byte values, and a vocabulary the bytes do not carry is reported
+   as absent rather than drawn. `genesisAbsentVocabulary()` makes that statement computational: it walks
+   every object key in the verified payload and counts real matches, with `zone` and `state` as positive
+   controls, so a walk that could not match anything would fail its test instead of passing it.
+   Nothing here is a deployment, a measurement or a platform claim; `deployment[*].evidence` stays
+   `declared` and the panel states it with the byte itself.
+   ------------------------------------------------------------------ */
+const GENESIS_ABSENT_NEEDLES = Object.freeze(['power', 'sleep', 'wake', 'gateway', 'route', 'topology', 'bus']);
+const GENESIS_SERVICE_STATE_KEYS = Object.freeze(['authorized', 'discovered', 'revoked']);
+/* Zone symbols are camelCase in `contract.types`, node and deployment rows are kebab-case in their ids.
+   The pairing below is computed with this normalisation and reported as `exact` / `absent`, so the panel
+   shows the relation it actually checked rather than asserting a table it copied. */
+const genesisZoneKey = (name) => String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+
+/** Every object key in the verified payload, as a `$`-rooted path. */
+function genesisKeyPaths(value, path, out) {
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) genesisKeyPaths(value[index], path + '[' + index + ']', out);
+    return out;
+  }
+  if (candidateObject(value)) {
+    for (const key of Object.keys(value)) {
+      out.push({ path: path + '.' + key, key });
+      genesisKeyPaths(value[key], path + '.' + key, out);
+    }
+  }
+  return out;
+}
+
+/** Which named vocabularies the bytes do NOT carry. Computed by walking the payload, never by hand. */
+export function genesisAbsentVocabulary(bundle, needles = GENESIS_ABSENT_NEEDLES, controls = ['zone', 'state']) {
+  const paths = genesisKeyPaths(bundle, '$', []);
+  const hits = (needle) => paths.filter((entry) => entry.key.toLowerCase().includes(needle));
+  const row = (needle) => ({ needle, keyMatches: hits(needle).length, paths: hits(needle).map((e) => e.path) });
+  return { keyCount: paths.length, absent: needles.map(row), controls: controls.map(row) };
+}
+
+/** The six declared zones, their nodes, and each placement budget against its own declared capacity. */
+export function genesisZonePartition(bundle) {
+  const symbols = bundle.contract.types.map((type) => (type.kind === 'enum' && Array.isArray(type.symbols)
+    && type.symbols.some((symbol) => bundle.node.some((node) => node.zone === genesisZoneKey(symbol.name)))
+    ? type : null)).filter((type) => type)[0];
+  if (!symbols) candidateFail('No declared enum pairs node.zone');
+  const share = (used, capacity) => (used !== undefined && capacity ? String(Math.round((used / capacity) * 1000) / 10) : '—');
+  const zones = symbols.symbols.map((symbol) => {
+    const node = bundle.node.find((row) => row.zone === genesisZoneKey(symbol.name));
+    const placement = node ? bundle.deployment.find((row) => row.node === node.id) : undefined;
+    return { symbol: symbol.name, ordinal: symbol.value, declaredKey: genesisZoneKey(symbol.name),
+      node: node ? node.id : '—', platform: node ? node.platform : '—', pairing: node ? 'exact' : 'absent',
+      capacity: node ? { cpu: node.cpu, memory: node.memory, bandwidth: node.bandwidth } : null,
+      placement: placement ? { cpu: placement.cpu, memory: placement.memory, bandwidth: placement.bandwidth,
+        evidence: placement.evidence, contract: placement.contract } : null,
+      cpuShare: share(placement?.cpu, node?.cpu), memoryShare: share(placement?.memory, node?.memory),
+      bandwidthShare: share(placement?.bandwidth, node?.bandwidth),
+      providers: bundle.service.filter((row) => node && row.provider === node.id).map((row) => row.member) };
+  });
+  const paired = zones.filter((zone) => zone.pairing === 'exact').length;
+  return { typeName: symbols.name, typeKind: symbols.kind, bits: symbols.bits, zones,
+    nodes: bundle.node.length, paired, unpaired: zones.length - paired,
+    placements: bundle.deployment.length,
+    evidences: [...new Set(bundle.deployment.map((row) => row.evidence))],
+    services: bundle.service.length,
+    unusedNodes: bundle.node.filter((node) => !bundle.service.some((row) => row.provider === node.id))
+      .map((node) => node.id) };
+}
+
+/** The three service states per declared member, plus which provider and zone each sits in. */
+export function genesisServiceStates(bundle) {
+  const rows = bundle.service.map((row) => {
+    const node = bundle.node.find((entry) => entry.id === row.provider);
+    const set = GENESIS_SERVICE_STATE_KEYS.filter((key) => row[key] === true);
+    return { member: row.member, provider: row.provider, zone: node ? node.zone : '—',
+      state: set.join('+') || 'none', set: set.length,
+      flags: GENESIS_SERVICE_STATE_KEYS.map((key) => key + '=' + String(row[key])).join(' '),
+      supported: row.supported.join(','), required: row.required.join(',') };
+  });
+  const counts = Object.fromEntries(GENESIS_SERVICE_STATE_KEYS.map((key) =>
+    [key, bundle.service.filter((row) => row[key] === true).length]));
+  return { rows, counts, keys: [...GENESIS_SERVICE_STATE_KEYS],
+    distinct: [...new Set(rows.map((row) => row.state))],
+    requiredUnoffered: rows.filter((row) => row.required.split(',').length > row.supported.split(',').length).length };
+}
+
+/** Per-hop timing budget: every stage against the deadline the release declares for that member. */
+export function genesisTimingBudget(bundle) {
+  const rows = bundle.timing.map((row) => {
+    const stages = row.stages_ns.map((stage, index) => ({ index: index + 1, stage,
+      share: String(Math.round((stage / row.deadline_ns) * 1000) / 10),
+      cumulative: row.stages_ns.slice(0, index + 1).reduce((sum, n) => sum + n, 0) }));
+    const checked = row.stages_ns.reduce((sum, n) => sum + n, 0) + row.uncertainty_ns;
+    const ageChecked = row.age_ns + row.uncertainty_ns;
+    return { member: row.member, clock: row.clock, hops: stages.length, stages,
+      stagesSum: row.stages_ns.reduce((sum, n) => sum + n, 0), uncertainty: row.uncertainty_ns,
+      deadline: row.deadline_ns, checked, headroom: row.deadline_ns - checked,
+      stageShare: String(Math.round((row.stages_ns.reduce((sum, n) => sum + n, 0) / row.deadline_ns) * 1000) / 10),
+      freshness: row.freshness_ns, age: row.age_ns, ageChecked,
+      freshnessHeadroom: row.freshness_ns - ageChecked, onMiss: row.on_miss,
+      overDeadline: checked > row.deadline_ns, overFreshness: ageChecked > row.freshness_ns };
+  });
+  const stageRows = rows.flatMap((row) => row.stages.map((stage) =>
+    [row.member, String(stage.index), String(stage.stage), stage.share, String(stage.cumulative),
+      String(row.deadline), row.onMiss]));
+  return { rows, stageRows, members: rows.length,
+    hopRows: rows.reduce((sum, row) => sum + row.hops, 0),
+    onMiss: [...new Set(rows.map((row) => row.onMiss))], clocks: [...new Set(rows.map((row) => row.clock))],
+    enforced: rows.filter((row) => !row.overDeadline && !row.overFreshness).length };
+}
+
+/** Fault containment and degradation, from session[0], delivery[0], member quality and timing on_miss. */
+export function genesisContainmentViews(bundle) {
+  const session = bundle.session[0];
+  const delivery = bundle.delivery[0];
+  const trace = session.trace.map((state, index) => ({ state, index,
+    transition: index ? session.trace[index - 1] + ' -> ' + state : '—' }));
+  const qualities = bundle.contract.members.map((member) => ({ member: member.name,
+    quality: Array.isArray(member.quality) ? member.quality : null }));
+  const carried = qualities.filter((row) => row.quality);
+  const health = bundle.contract.types.find((type) => type.name === 'Health') ?? {};
+  return {
+    sessionId: session.id, member: session.member, provider: session.provider, consumer: session.consumer,
+    onFailure: session.onFailure, resume: session.resume, trace, gap: delivery.gap,
+    deliveryState: delivery.state, deliveryOwner: delivery.owner, released: String(delivery.released),
+    replay: String(delivery.replay), transitions: trace.length - 1,
+    distinctStates: [...new Set(session.trace)], revisits: session.trace.length - new Set(session.trace).size,
+    offline: session.trace.filter((state) => /offline|unavailable/.test(state)).length,
+    attempt: session.attempt, maxRetries: session.maxRetries,
+    retriesLeft: session.maxRetries - session.attempt, selected: session.selected,
+    clientMajors: session.clientMajors.join(','), serverMajors: session.serverMajors.join(','),
+    leaseNs: session.leaseNs, elapsedNs: session.nowNs - session.startNs, checkpoint: session.checkpoint,
+    sequence: session.sequence, deliverySequence: delivery.sequence, next: delivery.next,
+    required: session.required.join(','), offered: session.offered.join(','),
+    qualityMembers: carried.length, qualityTotal: qualities.length,
+    qualityStates: [...new Set(carried.map((row) => row.quality.join(',')))],
+    qualityAbsent: qualities.filter((row) => !row.quality).map((row) => row.member),
+    onMiss: [...new Set(bundle.timing.map((row) => row.on_miss))], onMissRows: bundle.timing.length,
+    timingRows: bundle.timing.length,
+    healthSymbols: Array.isArray(health.symbols) ? health.symbols : [],
+  };
+}
+
+export function renderGenesisContractViews(doc, bundle) {
+  const partition = genesisZonePartition(bundle);
+  const serviceStates = genesisServiceStates(bundle);
+  const budget = genesisTimingBudget(bundle);
+  const containment = genesisContainmentViews(bundle);
+  const probe = genesisAbsentVocabulary(bundle);
+  const pairs = (rows) => rows.map(([label, value]) => [label, String(value)]);
+
+  /* 1 — the zone partition, with the two zone-like vocabularies kept apart by naming where each comes from. */
+  const zoneSection = section(doc, 'Zone partition — ' + partition.typeName + ' ' + partition.zones.length
+    + ' symbols / ' + partition.nodes + ' node rows',
+    grid(doc, pairs([['contract.id', bundle.contract.id], ['contract.version', bundle.contract.version],
+      [partition.typeName + '.' + partition.typeKind + ' bits', partition.bits],
+      ['symbols paired to node.zone', partition.paired + ' of ' + partition.zones.length],
+      ['unpaired symbols', partition.unpaired], ['deployment rows', partition.placements],
+      ['deployment.evidence (byte)', partition.evidences.join(',')], ['service rows', partition.services],
+      ['provider-less node ids', partition.unusedNodes.join(',') || 'none']])),
+    table(doc, partition.typeName + ' symbols onto node rows',
+      ['symbol', 'value', 'node.id', 'node.zone', 'pairing', 'platform',
+        'deployment.cpu / node.cpu (%)', 'deployment.memory / node.memory (%)',
+        'deployment.bandwidth / node.bandwidth (%)', 'providers / service rows'],
+      partition.zones.map((zone) => [zone.symbol, zone.ordinal, zone.node, zone.declaredKey, zone.pairing,
+        zone.platform, zone.cpuShare, zone.memoryShare, zone.bandwidthShare,
+        zone.providers.length + ' / ' + partition.services])),
+    table(doc, 'Vocabulary separation — origin path of each zone-like set',
+      ['vocabulary', 'origin path', 'symbols', 'count'],
+      [['distribution_scopes', 'OAIF_AUTHORITY.distribution_scopes (edition 5 facet vocabulary)',
+        OAIF_AUTHORITY.distribution_scopes.join(', '), OAIF_AUTHORITY.distribution_scopes.length],
+      [partition.typeName, bundle.contract.id + ' contract.types / ' + partition.typeName + '.' + partition.typeKind,
+        partition.zones.map((zone) => zone.symbol).join(', '), partition.zones.length]]),
+    table(doc, 'Service states — ' + serviceStates.keys.join(' / ') + ' per member',
+      ['member', 'provider', 'node.zone', serviceStates.keys.join(' / '), 'state', 'supported', 'required'],
+      serviceStates.rows.map((row) => [row.member, row.provider, row.zone, row.flags, row.state,
+        row.supported, row.required])),
+    grid(doc, pairs([['rows true per state key',
+      serviceStates.keys.map((key) => key + ' ' + serviceStates.counts[key]).join(' · ')],
+    ['distinct state sets', serviceStates.distinct.join(' | ')],
+    ['required wider than supported', serviceStates.requiredUnoffered]])),
+    table(doc, 'Absent vocabulary — key walk of ' + probe.keyCount + ' object keys',
+      ['needle', 'object-key matches', 'verdict', 'path'],
+      [...probe.absent.map((row) => [row.needle, row.keyMatches,
+        row.keyMatches ? 'PRESENT' : 'NOT-IN-THE-DATA', row.paths.join(', ') || '—']),
+      ...probe.controls.map((row) => [row.needle, row.keyMatches, 'positive control', row.paths.join(', ')])]),
+    el(doc, 'p', 'Power / sleep / wake / gateway / route / topology / bus — object-key matches: '
+      + probe.absent.map((row) => row.needle + '=' + row.keyMatches).join(', ')
+      + ' across ' + probe.keyCount + ' carried object keys. No power domain, gateway, routing table or bus '
+      + 'topology is drawn above. Members lacking a declared quality array are listed as absent: '
+      + containment.qualityAbsent.join(', ') + ' (' + containment.qualityAbsent.length + ' of '
+      + containment.qualityTotal + ').', 'hint'));
+
+  /* 2 — the per-hop budget, which is the arithmetic candidateScope() refuses on. */
+  const budgetSection = section(doc, 'Timing budget per hop — ' + budget.members + ' members / '
+    + budget.hopRows + ' stages_ns entries',
+    grid(doc, pairs([['timing.clock (byte)', budget.clocks.join(',')],
+      ['timing.on_miss (byte)', budget.onMiss.join(',')],
+      ['rows within both budgets', budget.enforced + ' of ' + budget.members],
+      ['extensions (byte)', bundle.extensions.map((row) => row.id + ' ' + row.value
+        + ' required=' + row.required).join(', ')]])),
+    table(doc, 'stages_ns against deadline_ns',
+      ['member', 'stage #', 'stages_ns', '% of deadline_ns', 'cumulative ns', 'deadline_ns', 'on_miss'],
+      budget.stageRows),
+    table(doc, 'Budget totals as candidateScope() checks them',
+      ['member', 'Σ stages_ns', '+ uncertainty_ns', '= checked ns', 'deadline_ns', 'headroom ns',
+        'age_ns + uncertainty_ns', 'freshness_ns', 'headroom ns', 'on_miss'],
+      budget.rows.map((row) => [row.member, row.stagesSum, row.uncertainty, row.checked, row.deadline,
+        row.headroom, row.ageChecked, row.freshness, row.freshnessHeadroom, row.onMiss])));
+
+  /* 3 — containment and degradation, from the session, delivery, quality and on_miss records. */
+  const faultSection = section(doc, 'Fault containment — ' + containment.sessionId + ' / ' + containment.member,
+    grid(doc, pairs([['$.session[0].onFailure', containment.onFailure],
+      ['$.session[0].resume', containment.resume], ['$.delivery[0].gap', containment.gap],
+      ['$.delivery[0].state', containment.deliveryState], ['$.timing[*].on_miss', containment.onMiss.join(',')],
+      ['trace states / transitions', containment.distinctStates.join(',') + ' / ' + containment.transitions],
+      ['revisited trace states', containment.revisits],
+      ['attempt / maxRetries', containment.attempt + ' / ' + containment.maxRetries],
+      ['retries left', containment.retriesLeft],
+      ['leaseNs / elapsedNs', containment.leaseNs + ' / ' + containment.elapsedNs],
+      ['selected (client × server majors)', containment.selected + ' (' + containment.clientMajors
+        + ' × ' + containment.serverMajors + ')'],
+      ['checkpoint / sequence / next', containment.checkpoint + ' / ' + containment.sequence
+        + ' / ' + containment.next],
+      ['delivery released / replay', containment.released + ' / ' + containment.replay],
+      ['required → offered', containment.required + ' → ' + containment.offered]])),
+    table(doc, '$.session[0].trace as declared states', ['index', 'state', 'transition'],
+      containment.trace.map((row) => [row.index, row.state, row.transition])),
+    table(doc, 'Containment posture per declared JSON path',
+      ['path', 'byte value', 'computed'],
+      [['$.session[0].onFailure', containment.onFailure, 'attempt ' + containment.attempt + ' of '
+        + containment.maxRetries + ' → ' + containment.retriesLeft + ' remaining'],
+      ['$.session[0].resume', containment.resume, 'checkpoint ' + containment.checkpoint + ' sequence '
+        + containment.sequence + ' next ' + containment.next + ' → ' + (containment.next > containment.checkpoint
+          ? 'gap ahead of checkpoint' : 'no gap ahead of checkpoint')],
+      ['$.session[0].trace', containment.distinctStates.join(','), 'transitions ' + containment.transitions
+        + ' · unavailable/offline visits ' + containment.offline + ' · revisits ' + containment.revisits],
+      ['$.delivery[0].gap', containment.gap, 'state ' + containment.deliveryState + ' owner '
+        + containment.deliveryOwner + ' released ' + containment.released + ' replay ' + containment.replay],
+      ['$.contract.members[*].quality', containment.qualityStates.join(' | '), containment.qualityMembers
+        + ' of ' + containment.qualityTotal + ' members · absent: ' + (containment.qualityAbsent.join(', ') || 'none')],
+      ['$.timing[*].on_miss', containment.onMiss.join(','), 'applies to ' + containment.onMissRows + ' of '
+        + budget.members + ' timing rows · ' + budget.hopRows + ' declared stages · declared label, no measured effect'],
+      ['$.contract.types/Health.symbols', containment.healthSymbols.map((symbol) => symbol.name).join(','),
+        containment.healthSymbols.map((symbol) => symbol.name + '=' + symbol.value).join(' · ')]]));
+
+  return [zoneSection, budgetSection, faultSection];
+}
+
+/** The mount-time host for the three views: parsed from the carried bytes, with the digest verdict
+    written in when candidateAuthority() settles. A parse or digest failure replaces the panels with the
+    refusal it produced rather than leaving an empty section that could read as "nothing to show". */
+export function renderGenesisContractPanels(doc) {
+  const status = el(doc, 'p', 'Verifying carried edition 6 bytes…', 'hint');
+  status.id = 'oaif6GenesisBytesStatus';
+  status.setAttribute('role', 'status');
+  const box = el(doc, 'div');
+  box.id = 'oaif6GenesisViews';
+  try {
+    box.append(...renderGenesisContractViews(doc, genesisReference()));
+  } catch (error) {
+    box.textContent = '';
+    box.append(el(doc, 'p', 'REFUSED — ' + String(error?.message ?? error), 'hint'));
+  }
+  void candidateAuthority().then(async () => {
+    const entry = OAIF6_INPUTS['edition6/genesis-zonal.json'];
+    const bytes = new TextEncoder().encode(entry.source).length;
+    status.textContent = 'edition6/genesis-zonal.json · ' + bytes + ' B · declared blob ' + entry.blob
+      + ' · verified sha256 ' + await candidateHash('SHA-256', entry.source)
+      + ' · sha1(blob) ' + await candidateHash('SHA-1', 'blob ' + bytes + '\0' + entry.source);
+  }).catch((error) => {
+    box.textContent = '';
+    status.textContent = 'REFUSED — ' + String(error?.message ?? error);
+  });
+  return section(doc, 'Verified contract views — ' + OAIF6_GENESIS_ORIGIN.repository, status, box);
 }

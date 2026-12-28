@@ -447,6 +447,69 @@ test('the CSS surface carries modern adaptivity and accessibility features',()=>
  assert.match(tokens,/:root\{/,'the token master declares its :root surface');
 });
 
+// WP06 run 52288880555 (2026-12-28, lane Studio-lab). The accessibility leg failed axe WCAG 2.2 on
+// <button data-twin-focus="node:service:energy"> and <button data-twin-focus="node:ecu:ecu-0"> inside
+// .twin-relationship-row:nth-child(7) of the split-architecture-vehicle scan, for two independent reasons:
+// target-size / partiallyObscured with a visible box of 129.3 x 10.1 against minSize 24 (the stuck
+// .page-index band painting over the rows -- the violation's own relatedNodes were that index's
+// li:nth-child(24) > a and li:nth-child(25) > a), and target-offset with closestOffset 19 against
+// minOffset 24. studio/style.css now carries one rule per limb. These assertions recompute the geometry
+// from the shipped declarations rather than grepping for a literal, because the required outcome IS a
+// number: >=24 CSS px of unused separation around every relationship-row control, in both compositions,
+// and an index that cannot overlay a control in the composition that was caught.
+test('the split index cannot overlay a target and relationship rows clear 24px of separation',()=>{
+ const css=read('studio/style.css');
+ const master=read('lab/design-tokens.css');
+ const tokenValue=name=>{
+  const m=new RegExp('\\'+name+':\\s*([^;}]+)').exec(master);
+  assert.ok(m,'lab/design-tokens.css must declare '+name);
+  return m[1];
+ };
+ const blocksFor=selector=>{
+  const esc=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return [...css.matchAll(new RegExp('(?:^|(?<=[{};>]))\\s*'+esc+'\\{([^}]*)\\}','gm'))].map(m=>m[1]);
+ };
+ const lengths=value=>value.trim().split(/\s+/).map(part=>{
+  const resolved=part.replace(/var\((--[a-z0-9-]+)\)/g,(_,name)=>tokenValue(name));
+  assert.match(resolved,/^\d+(?:\.\d+)?px$/,'a row metric must resolve to a plain px length, got '+part);
+  return Number.parseFloat(resolved);
+ });
+ const row=blocksFor('.twin-relationship-row').find(b=>b.includes('grid-template-columns:minmax'));
+ assert.ok(row,'the desktop relationship-row rule must exist');
+ const graph=blocksFor('.twin-relationship-graph')[0];
+ assert.ok(graph,'the relationship-graph rule must exist');
+ const [graphRowGap]=lengths(/(?:^|;)\s*gap:([^;]+)/.exec(graph)[1]);
+ const [rowGap,rowColumnGap=rowGap]=lengths(/(?:^|;)\s*gap:([^;]+)/.exec(row)[1]);
+ const [padBlock,padInline=padBlock]=lengths(/(?:^|;)\s*padding:([^;]+)/.exec(row)[1]);
+ const borderWidth=Number.parseFloat(/border:\s*(\d+(?:\.\d+)?)px/.exec(row)[1]);
+ /* button box of a row to the button box of the next row: its own padding-block + border, the graph's
+    row-gap, then the neighbour's border + padding-block. */
+ const stackedSeparation=2*(padBlock+borderWidth)+graphRowGap;
+ assert.ok(stackedSeparation>=24,'a stacked relationship row is '+stackedSeparation+'px from its neighbour; axe measured 19 and WCAG 2.2 needs 24');
+ /* the max-width:600px form stacks button / relation label / button inside one row, so the label's line
+    box is the whole separation and the row's own row-gap is counted twice. */
+ const fontRatio=Number.parseFloat(/font:([\d.]+)%\/([\d.]+)/.exec(css)[1])/100;
+ const leading=Number.parseFloat(/font:([\d.]+)%\/([\d.]+)/.exec(css)[2]);
+ const labelLineBoxPx=16*fontRatio*leading;
+ assert.ok(2*rowGap+labelLineBoxPx>=24,
+  'stacked single-column rows separate adjacent controls by '+(2*rowGap+labelLineBoxPx)+'px at '+labelLineBoxPx+'px of label line box');
+ /* the horizontal metrics are deliberately untouched: a wider row would put intrinsic width back in front
+    of the reflow legs at 320px and at 200% text, which assert scrollWidth <= innerWidth+1. */
+ assert.equal(padInline,6,'padding-inline must stay at the 6px the reflow legs were measured green with');
+ assert.equal(rowColumnGap,6,'column-gap must stay at the 6px the reflow legs were measured green with');
+ const base=blocksFor('.page-index').find(b=>b.includes('position:sticky'));
+ assert.ok(base,'the base index rule keeps position:sticky for the ordinary workspace (pinned by tests/next-studio.test.mjs)');
+ assert.match(base,/inset-block-start:0/,'and its logical offset, so RTL locales mirror it');
+ const overrides=blocksFor('.page-deck.split .page-index');
+ assert.equal(overrides.length,1,'exactly one split override may exist');
+ assert.match(overrides[0],/^position:static$/,'the split override must change nothing but the overlay mechanism');
+ const at=css.indexOf('.page-deck.split .page-index{position:static}');
+ assert.ok(at>0,'the split override must be present');
+ let depth=0;for(let i=0;i<at;i+=1){if(css[i]==='{')depth+=1;if(css[i]==='}')depth-=1;}
+ assert.equal(depth,0,'the override must be a top-level rule, not a width-gated one: the split panes are narrow because of --split-primary, not because of the viewport');
+ assert.equal(/\bposition\s*:\s*(?:sticky|relative)/.test(overrides[0]),false,'a re-positioned override would restore the overlay');
+});
+
 // PRD-358. `button[aria-pressed=true],button[aria-current=page]{background:var(--select);
 // border-color:var(--accent)}` gave a switched-on panel toggle and the current workspace marker the
 // identical fill, and because the selector beat `nav button{background:transparent}` on specificity the
