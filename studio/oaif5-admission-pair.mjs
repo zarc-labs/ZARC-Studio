@@ -7,6 +7,11 @@
 // and reaches no conclusion about the declaration: it reports what the envelope says and refuses an
 // envelope that does not hold to the agreed field list.
 //
+// ADVERSE VERDICTS ARE REPORTED, NOT THROWN. A digest field may hold the producer's `UNCANONICAL`
+// sentinel (see ENVELOPE_NO_DIGEST below): the reader then reports a null digest with
+// `hasBaseDigest`/`hasEditedDigest` false rather than refusing, so the negative-path pair a WP13 run
+// produces can actually be displayed. The hex rule itself is not relaxed for any other value.
+//
 // WHAT A SUCCESSFUL PARSE DOES NOT ESTABLISH. The product view carries `authoritative: false` on
 // every success path, without exception. Reading a verdict back is not an approval, a conformance
 // claim, a sign-off or a qualification, and no combination of accepted statuses can promote it: this
@@ -42,6 +47,19 @@ export const ADMITTED_CONFORMANCE_CLAIM = 'NONE';
 
 /** Studio's own admitted statuses, read out of the admission module rather than restated as policy. */
 export const STUDIO_ADMITTED_STATUSES = Object.freeze(['ACCEPTED', 'ADMITTED_DECLARATION_MEMBER']);
+
+/**
+ * CROSS-REPO CONTRACT VALUE. The producer's sentinel meaning "this document could not be
+ * canonicalised", so the envelope carries no digest for that side. Measured at ZARC
+ * `src/engineering/integration/oaif/contracts.py:187` (`_UNCANONICAL = "UNCANONICAL"`), branch
+ * `impl/oaif5-wp13-paired-admission` at tip `37f728ac`; `_digest_field` returns it whenever its
+ * canonicaliser raises. It is not hex by design — the producer's comment states a reader must be able
+ * to tell "no digest" from "a digest that happens to look odd". The negative-path pair the WP13 suites
+ * generate carries exactly this value, so a reader that demanded hex everywhere would throw on adverse
+ * evidence instead of reporting it. Matched case-sensitively and in full; any other non-hex value is
+ * still a syntax violation and refuses.
+ */
+export const ENVELOPE_NO_DIGEST = 'UNCANONICAL';
 
 /** The keys every disposition in the agreed envelope must state. */
 export const DISPOSITION_KEYS = Object.freeze([
@@ -91,12 +109,18 @@ function stringList(env, key) {
   return [...value];
 }
 
+/**
+ * Read one digest field: the producer's 64-hex canonical digest, or its `ENVELOPE_NO_DIGEST`
+ * sentinel when the document could not be canonicalised. The sentinel reports `null` — an adverse
+ * verdict is evidence to display, not a syntax violation. Every other value refuses exactly as before.
+ */
 function digest(env, key) {
   if (!Object.hasOwn(env, key)) refuse('MISSING_REQUIRED_FIELD', key, 'the envelope states no ' + key);
   const value = env[key];
+  if (value === ENVELOPE_NO_DIGEST) return null;
   if (typeof value !== 'string' || !HEX64.test(value)) {
-    refuse('INVALID_SYNTAX', key, key + ' must be 64-character lower-case hex; got '
-      + (typeof value === 'string' ? JSON.stringify(value) : typeof value));
+    refuse('INVALID_SYNTAX', key, key + ' must be 64-character lower-case hex or the literal '
+      + ENVELOPE_NO_DIGEST + '; got ' + (typeof value === 'string' ? JSON.stringify(value) : typeof value));
   }
   return value;
 }
@@ -198,6 +222,10 @@ export function parseZarcAdmission(payload) {
     refusalCount: env.refusals.length,
     baseDigest,
     editedDigest,
+    /* digest() yields null only for the producer's ENVELOPE_NO_DIGEST sentinel (every other
+       non-hex value refuses), so presence is exactly "a hex digest arrived". */
+    hasBaseDigest: baseDigest !== null,
+    hasEditedDigest: editedDigest !== null,
     conformanceClaim: env.conformance_claim,
     authoritative: false,
     /* Carried verbatim so a candidate is never read as an admission, and never re-labelled. */

@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 517,
- "testCount": 3671,
+ "testCount": 3676,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -7167,8 +7167,8 @@
   },
   {
    "file": "tests/wp13-paired-admission.test.mjs",
-   "bytes": 23348,
-   "sha256": "6e712cd458034c5846be9386e7a0948fe871f6af9dcc2e8b88df0f1cef5d8f63",
+   "bytes": 28154,
+   "sha256": "36a1edd0d8e68335d45ee93a76c5a3360616d9f5bebe7cffb491b66a7c4c4979",
    "titles": [
     "wp13-b the author reads the pinned corpus and its base IS that pinned document",
     "wp13-b base and edited differ at exactly the position the author declares",
@@ -7181,6 +7181,11 @@
     "wp13-b an absent or unknown schema identifier refuses, and its presence parses",
     "wp13-b each change list must be an array of strings, and each one parses when correct",
     "wp13-b a digest that is not 64-character lower-case hex refuses, and a real one parses",
+    "wp13-b the no-digest sentinel is the producer value measured at ZARC contracts.py:187",
+    "wp13-b a base digest of the sentinel parses and reports no base digest, edited untouched",
+    "wp13-b an edited digest of the sentinel parses and reports no edited digest, base untouched",
+    "wp13-b the full negative-path pair (both sentinels) parses as evidence, not as a syntax fault",
+    "wp13-b sentinel-lookalikes still refuse: the gate accepts the exact token and nothing else",
     "wp13-b any conformance claim other than the literal NONE refuses, and NONE parses",
     "wp13-b a disposition claiming conformance refuses at its own position, NONE parses",
     "wp13-b a changed production default refuses, and false parses",

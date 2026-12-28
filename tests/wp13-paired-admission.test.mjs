@@ -25,7 +25,7 @@ import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {canonicalBytes} from '../core/oaif-canonical.mjs';
 import {
-  parseZarcAdmission, ADMISSION_SCHEMA, STUDIO_ADMITTED_STATUSES,
+  parseZarcAdmission, ADMISSION_SCHEMA, STUDIO_ADMITTED_STATUSES, ENVELOPE_NO_DIGEST,
 } from '../studio/oaif5-admission-pair.mjs';
 import {Oaif5Refusal} from '../studio/oaif5-contract.mjs';
 
@@ -237,6 +237,85 @@ test('wp13-b a digest that is not 64-character lower-case hex refuses, and a rea
     const view = parseZarcAdmission(envelope());
     assert.equal(key === 'base_digest' ? view.baseDigest : view.editedDigest, sha(canonicalBytes(
       key === 'base_digest' ? authored.base : authored.edited)), key + ': control digest did not survive');
+    assert.equal(key === 'base_digest' ? view.hasBaseDigest : view.hasEditedDigest, true,
+      key + ': a real hex digest was reported as absent');
+  }
+});
+
+/* ------------------------------------------------- the producer's no-digest sentinel: reported, not thrown */
+
+test('wp13-b the no-digest sentinel is the producer value measured at ZARC contracts.py:187', () => {
+  /* Cross-repo contract value pinned literally: if Studio's constant drifts from the token ZARC emits
+     (`_UNCANONICAL = "UNCANONICAL"` on branch impl/oaif5-wp13-paired-admission, tip 37f728ac), the
+     reader silently goes back to throwing on adverse evidence. */
+  assert.equal(ENVELOPE_NO_DIGEST, 'UNCANONICAL');
+});
+
+test('wp13-b a base digest of the sentinel parses and reports no base digest, edited untouched', () => {
+  const env = envelope();
+  env.base_digest = ENVELOPE_NO_DIGEST;
+  const view = parseZarcAdmission(env);
+  assert.equal(view.baseDigest, null, 'the sentinel was not reported as a null base digest');
+  assert.equal(view.hasBaseDigest, false, 'a refused-to-canonicalise base reported a digest present');
+  assert.equal(view.editedDigest, editedDigest, 'the sentinel on one side disturbed the other');
+  assert.equal(view.hasEditedDigest, true, 'the surviving hex digest was reported absent');
+  /* Reporting the producer's refusal changes nothing about authority or status mapping. */
+  assert.equal(view.authoritative, false, 'a sentinel path reached an authority claim');
+  assert.equal(view.accepted, false, 'a sentinel path promoted the ZARC candidate');
+  assert.equal(view.editedStatus, 'VALID_CANDIDATE', 'the verbatim status was lost on the sentinel path');
+});
+
+test('wp13-b an edited digest of the sentinel parses and reports no edited digest, base untouched', () => {
+  const env = envelope();
+  env.edited_digest = ENVELOPE_NO_DIGEST;
+  const view = parseZarcAdmission(env);
+  assert.equal(view.editedDigest, null, 'the sentinel was not reported as a null edited digest');
+  assert.equal(view.hasEditedDigest, false, 'a refused-to-canonicalise edited reported a digest present');
+  assert.equal(view.baseDigest, baseDigest, 'the sentinel on one side disturbed the other');
+  assert.equal(view.hasBaseDigest, true, 'the surviving hex digest was reported absent');
+  assert.equal(view.authoritative, false, 'a sentinel path reached an authority claim');
+});
+
+test('wp13-b the full negative-path pair (both sentinels) parses as evidence, not as a syntax fault', () => {
+  /* The shape the WP13 suites will actually generate when ZARC refuses a document it could not
+     canonicalise: a reader that throws here cannot display the adverse verdict it exists to show. */
+  const env = envelope();
+  env.base_digest = ENVELOPE_NO_DIGEST;
+  env.edited_digest = ENVELOPE_NO_DIGEST;
+  env.stable_unrelated = false;
+  env.dispositions.edited.status = 'REFUSED';
+  const view = parseZarcAdmission(env);
+  assert.equal(view.baseDigest, null);
+  assert.equal(view.editedDigest, null);
+  assert.equal(view.hasBaseDigest, false);
+  assert.equal(view.hasEditedDigest, false);
+  assert.equal(view.accepted, false, 'REFUSED read as an admission on the sentinel path');
+  assert.equal(view.editedStatus, 'REFUSED', 'the adverse verbatim status was not preserved');
+  assert.equal(view.authoritative, false);
+});
+
+test('wp13-b sentinel-lookalikes still refuse: the gate accepts the exact token and nothing else', () => {
+  /* Positive controls proving digest() did not become "any string". Wrong case, trailing space, a
+     near-miss name, and the non-string values all refuse with the SAME type and field as before. */
+  for (const key of ['base_digest', 'edited_digest']) {
+    for (const bad of ['uncanonical', 'UNCANONICAL ', 'NO_DIGEST', 'UNCANONICA', 'UNCANONICALS',
+      ENVELOPE_NO_DIGEST.toLowerCase(), '', null, 42]) {
+      const env = envelope();
+      env[key] = bad;
+      assert.throws(() => parseZarcAdmission(env), (e) => e instanceof Oaif5Refusal
+        && e.type === 'INVALID_SYNTAX' && e.field === key,
+      key + ': near-sentinel ' + JSON.stringify(bad) + ' parsed instead of refusing');
+    }
+    /* An ABSENT digest keeps refusing MISSING_REQUIRED_FIELD: the sentinel branch did not swallow it. */
+    const absent = envelope();
+    delete absent[key];
+    assert.throws(() => parseZarcAdmission(absent), (e) => e instanceof Oaif5Refusal
+      && e.type === 'MISSING_REQUIRED_FIELD' && e.field === key, key + ': an absent digest parsed');
+    /* CONTROL: the exact sentinel on this key parses (the refusal loop above is not a blanket ban). */
+    const ok = envelope();
+    ok[key] = ENVELOPE_NO_DIGEST;
+    assert.equal(parseZarcAdmission(ok)[key === 'base_digest' ? 'baseDigest' : 'editedDigest'], null,
+      key + ': the exact sentinel did not parse to null');
   }
 });
 
