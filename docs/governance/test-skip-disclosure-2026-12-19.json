@@ -45,16 +45,24 @@
    "change": "tests/next-studio.test.mjs gains ONE call-form omission site, force-open guarded by ZARC_REQUIRE_NEXT_STUDIO_BROWSER. Commit 05bb70cf added the first-screen geometry leg, which omits its measured-box assertions on a host without Playwright and fails instead when that variable demands a browser. The row's occurrences move 2 -> 3. Totals moved as measured: sites: 53 -> 54; entries: 40 -> 40 (unchanged); files: 26 -> 26 (unchanged); call_form: 20 -> 21; option_form: 29 -> 29 (unchanged); logged_return_form: 4 -> 4 (unchanged); force_open_guarded: 7 -> 8; unguarded: 46 -> 46 (unchanged).",
    "unchanged": "No file gained or lost a row, no surviving row changed its form or reason wording, and unguarded stays 46: the added site is force-open guarded, so the two counts this register caps against regression are unguarded 46 -> 46 and option_form 29 -> 29. The 2ba29488 capture and every earlier re_derived row are kept verbatim; this is an append, not a rewrite.",
    "admission": "Recording a site is not admitting it. The new leg omits measured browser-box verification on hosts without Playwright, and a green npm test does not imply that verification ran: Studio has no pull_request CI and the browser legs execute only where a Chromium is provisioned, so the geometry property the S2 finding names is unproven on any host that skips. The same commit's assertion was also measuring the wrong pair of boxes and is corrected separately in tests/next-studio.test.mjs; this register records the omission, not its cause."
+  },
+  {
+   "on": "2026-12-28",
+   "derived_at_base_revision": "96c6e6ae6831ada4b2521cda3a98d24f6f0b9aa7",
+   "method": "Re-derived with the module's own exports (discoverSkipSites + buildSkipRegister) over tools/run-tests.mjs discoverTests; no entry was hand-authored.",
+   "change": "tests/next-studio.test.mjs gains ONE call-form omission site, force-open guarded by ZARC_REQUIRE_NEXT_STUDIO_BROWSER: the S#875 provenance-chip leg added by 96c6e6ae omits its measured-browser assertions on a host without Playwright and fails instead when that variable demands a browser. The row's occurrences move 3 -> 4. Totals moved as measured: sites: 54 -> 55; entries: 40 -> 40 (unchanged); files: 26 -> 26 (unchanged); call_form: 21 -> 22; option_form: 29 -> 29 (unchanged); logged_return_form: 4 -> 4 (unchanged); force_open_guarded: 8 -> 9; unguarded: 46 -> 46 (unchanged). The derivation ran against the tree this row is committed with: 96c6e6ae plus the [data-provenance-view] selector repair in the same leg, which adds no site. So 55 is the live count at the commit carrying this row, not at its parent.",
+   "unchanged": "No file gained or lost a row, no surviving row changed its form or reason wording, and unguarded stays 46: the added site is force-open guarded, so both counts this register caps against regression are unguarded 46 -> 46 and option_form 29 -> 29. The 2ba29488 capture and every earlier re_derived row are kept verbatim; this is an append, not a rewrite.",
+   "admission": "Recording a site is not admitting it. The new leg omits browser verification of the rendered provenance chips, and a green npm test does not imply that verification ran: Studio has no pull_request CI, so the chips are proven only on the consolidated pilot browser legs and unproven on any host that skips. Pilot 52228844378 at 96c6e6ae did execute the leg and turned it RED (job 161511740631, test 1820: 19 of 30 chips carried their bounds sentence), which is the inverse of the risk this register discloses — where a browser exists, the gate bites, and the omission never stood in for a pass."
   }
  ],
  "totals": {
-  "sites": 54,
+  "sites": 55,
   "entries": 40,
   "files": 26,
-  "call_form": 21,
+  "call_form": 22,
   "option_form": 29,
   "logged_return_form": 4,
-  "force_open_guarded": 8,
+  "force_open_guarded": 9,
   "unguarded": 46
  },
  "skips": [
@@ -203,7 +211,7 @@
    "form": "call",
    "reason": "browserReason",
    "force_open_guard": true,
-   "occurrences": 3
+   "occurrences": 4
   },
   {
    "file": "tests/runtime-bridge-transport.test.mjs",

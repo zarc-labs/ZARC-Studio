@@ -418,13 +418,17 @@ $('workspaceTabs').addEventListener('scroll',()=>syncTabStripAffordances(),{pass
    top, and that sum is invariant under scrolling. */
 const syncRailScrollRegion=()=>{const shell=document.querySelector('.shell');if(!shell||!$('nav'))return;document.documentElement.style.setProperty('--rail-chrome',Math.ceil(shell.getBoundingClientRect().top+globalThis.scrollY)+'px');};
 window.addEventListener('resize',()=>{syncTabStripAffordances();syncRailScrollRegion();});
-/* That derivation is only true for the layout it measured. The topbar and toolbar both receive text after
-   the first render (#projectMeta, #breadcrumb, #maturityBadge, the notification badge), and a line that
-   wraps afterwards leaves the cap short by exactly that line — measured 2026-12-28 in pilot 52226495327,
-   where two legs reported --rail-chrome 249px against a rail box beginning at y=271.25px. Re-derive
-   whenever the flow content above .shell changes size. The observed elements do not read --rail-chrome,
-   so the write cannot feed the observer, and the guard keeps the Node DOM stubs (which have no
-   ResizeObserver) on the boot path they already take. */
+/* That derivation is only true for the layout it measured, and it used to run only at boot and on resize.
+   The topbar and toolbar both receive text after the first render (#projectMeta, #breadcrumb, the
+   notification badge), and a line that wraps afterwards leaves the cap short by exactly that line — measured
+   2026-12-28 in pilot 52226495327, where two legs reported --rail-chrome 249px against a rail box beginning
+   at y=271.25px, while the preceding run reported y=248.84375 in both. Two re-derivations close it:
+   renderProject() calls the sync on the paint path that writes the top chrome, so the common case needs no
+   animation frame, and watchRailChrome() catches a chrome writer outside that path. The observer alone is
+   not provable here — ResizeObserver callbacks were measured not to be delivered at all under
+   `chrome --headless --dump-dom` — so the paint-path call carries the claim locally and the pilot leg
+   carries it hosted. The observed elements do not read --rail-chrome, so the write cannot feed the observer,
+   and the typeof guard keeps the Node DOM stubs on the boot path they already take. */
 const watchRailChrome=()=>{
  const shell=document.querySelector('.shell');
  if(!shell||typeof ResizeObserver!=='function'||!document.body)return;
@@ -451,7 +455,13 @@ const renderProvenanceChips=()=>{
   if(!host||typeof host.getAttribute!=='function'||host.getAttribute('data-provenance-chip'))continue;
   const cls=String(host.getAttribute('data-provenance')||'').trim();if(!cls)continue;
   const qual=String(host.getAttribute('data-provenance-qualification')||'').trim();
-  const limits=String(host.getAttribute('data-provenance-limits')||'').trim();
+  const title=typeof host.querySelector==='function'?host.querySelector('h1'):null;
+  /* A page section carries its limits sentence on its OWN <h1>, because the 400-character window that
+     tests/next-studio.test.mjs:150 walks from the section tag to the heading cannot hold it on the section
+     attribute. Read the heading too: a chip that shows a class with no bounds is the disclosure the entry
+     exists to prevent. */
+  const headingLimits=title&&typeof title.getAttribute==='function'?String(title.getAttribute('data-provenance-limits')||''):'';
+  const limits=(String(host.getAttribute('data-provenance-limits')||'')||headingLimits).trim();
   const chip=document.createElement('span');
   chip.className='mode-label prov-chip';
   chip.setAttribute('lang','en');
@@ -461,7 +471,6 @@ const renderProvenanceChips=()=>{
   if(view)chip.setAttribute('data-provenance-view',view);
   chip.setAttribute('data-provenance-scope',host.hasAttribute?.('data-page')?'page':'region');
   chip.setAttribute('data-provenance-host',host.id||view||'');
-  const title=typeof host.querySelector==='function'?host.querySelector('h1'):null;
   if(title&&title.parentNode){title.parentNode.insertBefore(chip,title.nextSibling);host.setAttribute('data-provenance-chip','heading');continue;}
   if(!host.parentNode)continue;
   const heading=host.previousElementSibling;
@@ -1029,7 +1038,7 @@ function renderProject(){refreshNextStep();assistant?.refreshScope();w2ux?.refre
  const architectureInspection=inspectArchitecture(p);$('architectureReport').textContent=json(architectureInspection);renderComponentDependencyView(architectureInspection);refreshArchitectureSnapshot(p);renderTradeoff(p);renderReferenceArchitectureReview(p);table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent=pendingAssembly?.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
- sceneEditor?.refresh();}
+ sceneEditor?.refresh();syncRailScrollRegion();}
 // Component search covers the declared inspector property values (identity,
 // CPU, placement, enabled state and hosted service properties), not just the
 // component name/id (mission §38).

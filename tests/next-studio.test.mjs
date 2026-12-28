@@ -947,7 +947,9 @@ test('every view states its provenance class as text in the served page',{timeou
    const view=entry.id.slice(5);
    await page.locator('#nav button[data-page-id='+view+']').click();
    const seen=await page.evaluate(name=>{
-    const chip=document.querySelector('.prov-chip[data-provenance-scope=page][data-provenance-host="'+name+'"]');
+    /* The view name, not the host id: renderPages() renames every section to `panel-<view>` before the chips
+       are read, so a host-id selector matches nothing here while the ledger key is still the bare view. */
+    const chip=document.querySelector('.prov-chip[data-provenance-scope=page][data-provenance-view="'+name+'"]');
     if(!chip)return {missing:true};
     const box=chip.getBoundingClientRect();
     const h1=document.querySelector('section[data-page="'+name+'"] h1');
