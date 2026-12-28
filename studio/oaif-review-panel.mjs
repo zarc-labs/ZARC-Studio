@@ -105,7 +105,7 @@ export async function readEdition6DraftFile(file){
   throw new TypeError('DRAFT_FILE_SIZE');
  const bytes=new Uint8Array(await file.arrayBuffer());
  if(bytes.length!==file.size)throw new TypeError('DRAFT_FILE_SIZE_CHANGED');
- const source=decodeSourceBytes(bytes,{where:'draft'});
+ const source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
  const text=source.replace(/\r\n?/g,'\n');
  return {text,line_endings_normalized:text!==source};
 }
