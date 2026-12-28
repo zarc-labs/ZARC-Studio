@@ -129,6 +129,15 @@ try{
  assert.equal(evolution.result,'CLASSIFIED','the lab opens on an evolution its own defaults refuse: '+evolution.detail);
  assert.equal(evolution.change,'profile_removed','the derived defaults no longer show subtraction outranking addition');
  await page.locator('#oaif5ZonalLab > summary').click();
+ /* The lab is a lazy panel: studio/app.mjs mounts it from requestIdleCallback (4s budget) plus a dynamic
+    import, so the click can return while #oaif5ZonalStatus still holds the pre-mount paragraph authored in
+    index.html. Measured on pilot 52233644678, where this read caught 'Loading the released vocabulary.' and
+    the leg went red on correct behaviour. Wait on a mount-only hook, not on copy: #oaif5EvolutionBefore is
+    created by renderOaif5ZonalLab and appears in no authored markup, and that render sets the status in the
+    same pass, so the hook existing means the classification has been painted. The strict equality below
+    still decides the verdict, so the wait can accelerate it but never satisfy it. */
+ await page.waitForFunction(()=>!!document.querySelector('#oaif5EvolutionBefore')
+  &&(document.querySelector('#oaif5ZonalStatus')?.textContent??'').trim()!=='',{},{timeout:60000});
  assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),evolution.result+' — '+evolution.change,
   'the lab did not open classified on the released profile vocabulary');
  const rendered=await page.locator('#oaif5ZonalLab').textContent();
