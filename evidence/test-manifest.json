@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3634,
+ "testCount": 3644,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5246,8 +5246,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 27097,
-   "sha256": "c3999faa54baf4d07371f351095470fad1c4814b7624732469ea14812167a546",
+   "bytes": 57902,
+   "sha256": "330c30d261c6cb2e7cf877813d0d7c5420e07f5f58b0010a827b8fb8b1880473",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
@@ -5256,18 +5256,24 @@
     "no network call site in the standalone closure targets an absolute or protocol-relative origin",
     "the served document declares no remote subresource and pins every connection to itself",
     "the bundled graphics engine is a local dependency path, never a CDN URL",
+    "a vendor carrier in the standalone closure is admitted only by pinned identity",
+    "the served document CSP refuses every origin the vendor carrier reaches",
     "control: an injected absolute fetch target turns the scan red",
     "control: an injected protocol-relative preload and remote script src turn the scan red",
     "control: a preload the extractor cannot see turns the coverage guard red",
     "control: an injected analytics beacon turns the call-site scan red",
     "control: the walker follows a module edge it has never seen before",
+    "control: a synthetic vendor carrier is admitted by pin and its origins refused by the served CSP",
+    "control: widening the served CSP to a carrier origin turns the same input red",
+    "control: a carrier whose bytes differ from the pin turns the gate red",
+    "control: the vendor partition never launders a first-party offender",
     "the controls ran on copies: this checkout is unchanged"
    ]
   },
   {
    "file": "tests/standalone-no-backend.test.mjs",
-   "bytes": 19404,
-   "sha256": "d23e9162c9b20f9ab982d55d00d6e5c2f7f1a9462c1aafafc8411487b6470f23",
+   "bytes": 43103,
+   "sha256": "e0b0351b351a7062300bba5b75a080383af13d2ebb9ccef81550d5b36eb1d651",
    "titles": [
     "the standalone closure is substantial enough that a clean result means something",
     "no module in the standalone browser closure imports a Node built-in",
@@ -5276,6 +5282,8 @@
     "no module in the closure shells out or spawns a process",
     "the host-call surface is a pinned inventory, so a new call site is a review event",
     "every request target in the closure is same-origin, never an assembled absolute URL",
+    "a vendor carrier in the standalone closure is admitted only by pinned identity",
+    "the vendor carrier cannot open a host call the served document would permit",
     "every /api/ route the closure can name is behind an operator-token guard",
     "host requests are pinned same-origin, credential-free and non-redirecting",
     "a Python-free standalone invocation exists and the server is loopback-only static file serving",
@@ -5283,6 +5291,8 @@
     "control: an injected Node built-in import is caught by the same check",
     "control: an injected unguarded host route is caught by the guard check",
     "control: an injected absolute request target is caught by the target check",
+    "control: a synthetic vendor carrier is admitted by pin and refused by the served policy",
+    "control: widening the served CSP or the carrier bytes turns the same input red",
     "the controls ran on copies: this checkout is unchanged"
    ]
   },

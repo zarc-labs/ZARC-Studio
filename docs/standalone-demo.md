@@ -92,10 +92,14 @@ They are marked CANDIDATE in the provenance ledger and are never required by the
 
 ## Automated demonstration checks
 
-- `node --test tests/standalone-external-origins.test.mjs` — closure and origin gate, with four
-  injected-origin positive controls running against scratch copies outside the checkout.
+- `node --test tests/standalone-external-origins.test.mjs` — closure and origin gate over the
+  first-party module graph, with nine positive controls that inject a violation into a scratch copy
+  outside the checkout, plus the vendor-carrier legs: the pinned `babylonjs` bundle is admitted only by
+  measured identity (path, version re-read from `package.json`, byte length, SHA-256) and every origin
+  it names must be refused by the served document's own CSP.
 - `node --test tests/standalone-no-backend.test.mjs` — no Node-only import, no host requirement to
-  boot, pinned host-call surface, and the Python-free invocation check.
+  boot, pinned host-call surface, and the Python-free invocation check, with five injected-violation
+  controls.
 - `node --test tests/standalone-provenance.test.mjs` — every data-bearing view carries a provenance
   class, candidate output and limits are marked, and the derived view set cannot grow unlabelled.
 - `npm run smoke` runs `tools/browser-smoke.mjs`, the internal browser smoke check.
