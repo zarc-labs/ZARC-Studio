@@ -436,11 +436,22 @@ function renderConformance(doc, status) {
 
 /** Build the whole lab into `root`. Exported so a test drives it without a page. */
 export function renderOaif5ZonalLab(doc, root) {
+  /* The host in index.html is a <details>, and clearing textContent deletes its <summary> — the only
+     open control and the accessible name of the panel. Read the authored caption first and re-emit it,
+     otherwise a re-render leaves the panel permanently shut (measured 2026-12-28: tools/browser-smoke.mjs
+     timed out waiting for `#oaif5ZonalLab > summary` for exactly this reason). The fallback is derived
+     from the carried release so a host that ships no caption still names what it shows. */
+  const caption = (root.children ?? [])
+    .map((node) => (String(node.tag ?? node.tagName ?? '').toLowerCase() === 'summary'
+      ? String(node.textContent ?? '').trim() : ''))
+    .find((text) => text)
+    || `OAIF ${OAIF_AUTHORITY.release} zonal architecture and canonicalisation lab`;
   root.textContent = '';
   root.setAttribute('lang', 'en');
   const status = el(doc, 'p', '', 'hint');
   status.id = 'oaif5ZonalStatus';
   root.append(
+    el(doc, 'summary', caption),
     el(doc, 'p', 'ZARC Studio projects the zonal architecture of the pinned OAIF release: the zones, substrates '
       + 'and timing ceilings a deployment may name, the seven placement clauses that order them, and the '
       + 'canonicalisation corpus that fixes what one contract means byte for byte. Nothing here is simulated — '

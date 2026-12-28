@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3644,
+ "testCount": 3645,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3711,13 +3711,14 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 8036,
-   "sha256": "8625b9365a1fc551be388a5f7585469fc709fc2548a06f847ef03730f2e4fb2e",
+   "bytes": 9836,
+   "sha256": "97dc7fe1f1fd50aac106e9b5670940de44d7050093d9c14cc91bb6cbec4878c3",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
     "evaluateDeployment reports a refusal instead of throwing on unusable input",
-    "mounting the lab renders the carried authority, the law, the zones and the corpus"
+    "mounting the lab renders the carried authority, the law, the zones and the corpus",
+    "re-rendering leaves the panel openable: the authored summary survives and a bare host gains one"
    ]
   },
   {

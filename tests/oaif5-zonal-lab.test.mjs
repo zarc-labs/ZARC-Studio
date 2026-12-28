@@ -162,3 +162,28 @@ test('mounting the lab renders the carried authority, the law, the zones and the
     assert.ok(after.includes(String(score.vectors)), 'clicking did not render the vector count');
   });
 });
+
+/* The served host is <details id="oaif5ZonalLab"> with a <summary> authored in index.html. Until
+   2026-12-28 the render cleared the host without re-emitting that summary, which removed the panel's
+   only open control and its accessible name — tools/browser-smoke.mjs then timed out waiting for
+   `#oaif5ZonalLab > summary`. Both limbs below are that bug's shape: a host that ships a caption keeps
+   it, and a host that ships none is still openable. */
+test('re-rendering leaves the panel openable: the authored summary survives and a bare host gains one', () => {
+  const doc = makeDocument();
+  const details = doc.createElement('details');
+  const authored = doc.createElement('summary');
+  authored.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  details.append(authored);
+  renderOaif5ZonalLab(doc, details);
+  const kept = details.children.filter((node) => node.tag === 'summary');
+  assert.equal(kept.length, 1, 'the re-render must leave exactly one open control, got ' + kept.length);
+  assert.equal(details.children[0], kept[0], 'the open control must be the first child, or the panel opens on prose');
+  assert.equal(kept[0].textContent, 'OAIF 5.0.0 zonal architecture and canonicalisation lab',
+    'the re-render rewrote the caption, so the accessible name of the panel changed under the authoring surface');
+  const bare = doc.createElement('div');
+  renderOaif5ZonalLab(doc, bare);
+  const added = bare.children.filter((node) => node.tag === 'summary');
+  assert.equal(added.length, 1, 'a host that shipped no summary must be given one, not left unopenable');
+  assert.ok(added[0].textContent.includes(String(OAIF_AUTHORITY.release)),
+    'the fallback caption must name the carried release rather than invent a version: ' + added[0].textContent);
+});
