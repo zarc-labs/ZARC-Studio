@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {EDITION6_ARTIFACTS} from '../studio/edition6-candidate-authority.mjs';
 import {PINNED_OAIF_REVISION,PINNED_OAIF_TREE} from '../core/oaif-revision.mjs';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
-import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView,describeEdition6Topology} from '../studio/oaif-review-panel.mjs';
+import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView,describeEdition6Topology,readEdition6DraftFile,editEdition6Section,EDITION6_EDITABLE_SECTIONS} from '../studio/oaif-review-panel.mjs';
 import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue,GENESIS_EXAMPLE_TEXT} from '../studio/edition6-candidate-schema.mjs';
 const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract:'draft.oaif.resource-measurement/1',revision:'1.0.0'};
 const row={contract:target.contract,revision:target.revision,measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
@@ -407,4 +407,27 @@ test('pinned Genesis example presents exactly six declared nodes without implyin
  assert.ok(model.topology.deploymentRows.every(row=>row[3]==='MATCH'));
  assert.equal(model.admission,'NOT_RUN');
  assert.equal(describeEdition6Topology(JSON.parse(SPEED_EXAMPLE_TEXT),'sha256:unused'),null);
+});
+
+test('reopen local draft text without requiring valid JSON or a source pin',async()=>{
+ const source='{broken\r\n';
+ const input=new TextEncoder().encode(source);
+ assert.deepEqual(await readEdition6DraftFile(file(input)),{text:'{broken\n',line_endings_normalized:true});
+ await assert.rejects(readEdition6DraftFile({size:1,arrayBuffer:async()=>new ArrayBuffer(2)}),/DRAFT_FILE_SIZE_CHANGED/);
+ await assert.rejects(readEdition6DraftFile({size:MAX_REVIEW_BYTES+1}),/DRAFT_FILE_SIZE/);
+ await assert.rejects(readEdition6DraftFile(file(new Uint8Array([0xff]))),TypeError);
+});
+test('editing one optional Edition 6 array preserves unrelated declaration data',()=>{
+ const source=GENESIS_EXAMPLE_TEXT,original=JSON.parse(source);
+ assert.ok(EDITION6_EDITABLE_SECTIONS.includes('contract.types'));
+ assert.ok(EDITION6_EDITABLE_SECTIONS.includes('node'));
+ const changed=JSON.parse(editEdition6Section(source,'node','[]'));
+ assert.deepEqual(changed,{...original,node:[]});
+ const removed=JSON.parse(editEdition6Section(source,'node',null));
+ const {node,...remainder}=original;
+ assert.deepEqual(removed,remainder);
+ const types=JSON.parse(editEdition6Section(source,'contract.types','[]'));
+ assert.deepEqual(types,{...original,contract:{...original.contract,types:[]}});
+ assert.throws(()=>editEdition6Section(source,'contract','[]'),/DRAFT_SECTION_UNKNOWN/);
+ assert.throws(()=>editEdition6Section(source,'node','{}'),/DRAFT_SECTION_ARRAY_REQUIRED/);
 });
