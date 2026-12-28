@@ -52,3 +52,9 @@ The generated browser authority additionally carries the exact pinned Genesis de
 ## Candidate branch reconciliation (2026-12-28)
 
 The separately developed OAIF 6 realization branch is combined in a feature candidate, not in pre-main or main. It already refreshes the existing authority home and vendored set to the same OAIF commit with publication/cutover still refused. The new browser carrier and writer now import the existing core revision and tree, rather than restating an independent live revision. The full candidate corpus remains a byte-identified input to the writer. Tests of the combined source, SDK and generated surfaces are outstanding; earlier lane-specific results do not establish the combined candidate result.
+
+## Local draft reopening and section editing (2026-12-28)
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-28.
+
+The candidate draft workbench can reopen a local UTF-8 draft (including incomplete JSON) without claiming a separately verified source pin. Line-ending normalization is disclosed. A stale asynchronous file read cannot replace a subsequently edited draft. The section editor derives available array sections from the carried bundle schema, including contract.types; it replaces or removes only the chosen section and retains other fields, with the same explicit draft validation and undo/redo flow. Changing the comparison input invalidates prior draft results. The new regression cases and generated declaration inventory are source-only; browser behavior, semantic parity and acceptance remain NOT RUN. This is local file recovery, not project-integrated persistence.
