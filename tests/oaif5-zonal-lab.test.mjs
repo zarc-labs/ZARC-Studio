@@ -169,7 +169,42 @@ test('mounting the lab renders the carried authority, the law, the zones and the
   for (const value of [
     OAIF_AUTHORITY.release, OAIF_AUTHORITY.interface_format, OAIF_AUTHORITY.canonical_profile,
     OAIF_AUTHORITY.canonical_profile_version, OAIF_AUTHORITY.commit, OAIF_AUTHORITY.tree,
+    OAIF_AUTHORITY.edition6.format, OAIF_AUTHORITY.edition6.publication,
+    OAIF_AUTHORITY.edition6.rights_decision,
   ]) assert.ok(rendered.includes(value), 'the panel never shows the carried value ' + value);
+  /* The edition axis is shown exactly as the released control records state it. Every value here is read
+     out of the vendored bytes, so this leg fails if the carrier drifts from the release AND if the panel
+     stops rendering the words the release uses: publication "blocked" and the pending decisions are
+     upstream state, and a panel that rendered something greener would be fabrication. */
+  const editionRelease = vendored('edition6/release.json');
+  const editionProvenance = vendored('edition6/provenance.json');
+  assert.equal(OAIF_AUTHORITY.edition6.format, editionRelease.format, 'the carried edition format is not the released token');
+  assert.equal(OAIF_AUTHORITY.edition6.publication, editionRelease.publication, 'the carried edition publication is not the released word');
+  assert.deepEqual(OAIF_AUTHORITY.edition6.decisions, editionRelease.decisions, 'the carried edition decisions are not the released set');
+  assert.equal(OAIF_AUTHORITY.edition6.rights_decision, editionProvenance.rightsDecision, 'the carried rights state is not the released one');
+  assert.ok(rendered.includes(editionRelease.publication) && rendered.includes(editionProvenance.rightsDecision),
+    'the panel rendered the edition axis without the released status words');
+  const labSource = readFileSync(join(ROOT, 'studio/oaif5-zonal-lab.mjs'), 'utf8');
+  /* Scoping matters: the same tokens recur legitimately elsewhere in the module — in candidateAuthority()'s
+     comparison of the parsed carrier against the expected release, in the host-reference admission check, and
+     inside the embedded carrier payload itself — where they refuse a drifted release instead of displaying a
+     Studio word for it. Grading those as fabrication is a false positive; this slice grades only the code
+     that builds the panel rows, and refuses to pass on an empty slice. */
+  const renderHead = labSource.indexOf('function renderAuthority(');
+  assert.ok(renderHead >= 0, 'renderAuthority is gone from the lab module: this guard would pass on nothing');
+  const renderBody = labSource.slice(renderHead, labSource.indexOf('\n}', renderHead));
+  assert.ok(renderBody.length > 400, 'the renderAuthority slice is too short to hold the edition rows: ' + renderBody.length);
+  for (const [row, access] of [
+    ['Edition bundle format', 'OAIF_AUTHORITY.edition6.format'],
+    ['Edition publication', 'OAIF_AUTHORITY.edition6.publication'],
+    ['Edition decisions', 'OAIF_AUTHORITY.edition6.decisions'],
+    ['Edition rights', 'OAIF_AUTHORITY.edition6.rights_decision'],
+  ]) assert.ok(renderBody.includes(row) && renderBody.includes(access),
+    row + ' is no longer rendered from ' + access);
+  assert.ok(!/['"`]oaif\/6\.0\.0['"`]/.test(renderBody),
+    'the panel states the edition format token itself instead of reading it from the carrier');
+  assert.ok(!/['"`](blocked|pending)['"`]/.test(renderBody),
+    'the panel hard-codes an edition status instead of rendering the carried release state');
   for (const clause of Object.keys(OAIF_AUTHORITY.placement_clauses)) {
     assert.ok(rendered.includes(clause), clause + ' is carried but never rendered');
     assert.ok(rendered.includes(OAIF_AUTHORITY.placement_clauses[clause].slice(0, 40)),
