@@ -84,6 +84,43 @@ export function createProject({name,kind,architecture}={}){
  return clone(checked(snapshot));
 }
 /**
+ * Genesis Vehicle 01 is a portable, editable six-compute-node architecture.
+ * This is configuration, never a native provider session or firmware admission.
+ * Export through distributedTopology for the existing per-node build workflow.
+ */
+export function createGenesisProject({name='Genesis Vehicle 01'}={}){
+ const snapshot=createProject({name,kind:'EV',architecture:'zonal'});
+ const nodes=[
+  ['hpc','Central vehicle computer',0,0],
+  ['front-left','Front-left zone',-.75,1.35],
+  ['front-right','Front-right zone',.75,1.35],
+  ['rear-left','Rear-left zone',-.75,-1.35],
+  ['rear-right','Rear-right zone',.75,-1.35],
+  ['cabin','Cabin and body zone',0,-.35]
+ ];
+ snapshot.ecus=nodes.map(([id,label,x,z])=>({id,name:label,xyz:[x,.6,z],cpu:40,cost:120,enabled:true,capabilities:['simulation']}));
+ const placement={motion:'hpc',pose:'hpc',drive:'rear-left',steer:'front-left',brake:'front-right',energy:'rear-right'};
+ snapshot.services=snapshot.services.map(service=>({...service,ecu:placement[service.id]}));
+ const declared=[
+  ['front-left-obstacle','Front-left obstacle sensor','obstacle_front_left','m','front-left'],
+  ['front-right-obstacle','Front-right obstacle sensor','obstacle_front_right','m','front-right'],
+  ['front-left-light','Front-left lighting','headlight_left','ratio','front-left'],
+  ['front-right-light','Front-right lighting','headlight_right','ratio','front-right'],
+  ['rear-left-wheel','Rear-left wheel speed','wheel_speed_rear_left','m/s','rear-left'],
+  ['rear-right-wheel','Rear-right wheel speed','wheel_speed_rear_right','m/s','rear-right'],
+  ['rear-left-light','Rear-left lighting','rear_light_left','ratio','rear-left'],
+  ['rear-right-light','Rear-right lighting','rear_light_right','ratio','rear-right'],
+  ['cabin-climate','Cabin climate','cabin_temperature','degC','cabin'],
+  ['cabin-doors','Cabin door status','door_position','ratio','cabin'],
+  ['cabin-occupancy','Cabin occupancy','seat_occupancy','ratio','cabin'],
+  ['vehicle-health','Vehicle health coordinator','vehicle_health','ratio','hpc']
+ ];
+ snapshot.services.push(...declared.map(([id,label,signal,unit,ecu])=>({id,name:label,signal,unit,ecu,cpu:1,version:'1.0.0',requires:['motion']})));
+ snapshot.links=nodes.slice(1).map(([id])=>({from:'hpc',to:id,kind:'network'}));
+ return clone(checked(snapshot));
+}
+
+/**
  * Parse and validate a JSON text into a portable project document.
  * @param {string} text — UTF-8 JSON text, at most {@link MAX_PROJECT_BYTES} bytes.
  * @returns {object} validated project document.
