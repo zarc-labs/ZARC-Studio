@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "4.0.0",
-  "revision": "9e22fd477430f889d841dd2e4a74aa1b6f092f02",
+  "revision": "7d4037241f2fe6816abbc2bc7274e0367626705b",
   "generated": "2026-12-28",
-  "generatedFrom": "commit date of revision 9e22fd477430f889d841dd2e4a74aa1b6f092f02; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 7d4037241f2fe6816abbc2bc7274e0367626705b; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2974,7 +2974,7 @@
     },
     {
       "path": "core/canonical-order.mjs",
-      "sha256": "15a8f6b6a21a8083844cc3549f8e275bc8b0f240e7c99612553608839af84e01"
+      "sha256": "e669fce143a05c19aa7ff84d05d103d0485e7ff5cc669a2e75b8dbfe59235041"
     },
     {
       "path": "core/clock.mjs",
@@ -2994,11 +2994,11 @@
     },
     {
       "path": "core/oaif-canonical.mjs",
-      "sha256": "54edb8a6a3282a12ff052d673423ec0086668b5888ed394f088bcd6a27a7f8c0"
+      "sha256": "9eff554c65cd820f43f149c5329cb60bcf18365dba8baede4ae9752f6223d217"
     },
     {
       "path": "core/oaif-revision.mjs",
-      "sha256": "f09aa6c155ae365c6e4a32f5278c2f137b5075a9b320904e2e650e4230463749"
+      "sha256": "a62127b75316774da5c79152c3722e177726459f684022953c28bebc4fada500"
     },
     {
       "path": "core/oaif-yaml.mjs",

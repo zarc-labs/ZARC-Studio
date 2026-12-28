@@ -2,8 +2,8 @@
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs */
 // WP13 row b, Studio half: the author of a real base/edited declaration pair, emitted as data.
 //
-// LINEAGE. The base document is read from the vendored OAIF 5.0.0 corpus and its SHA-256 is checked
-// against the per-file pin in examples/oaif-5.0.0/index.json before anything is emitted. A drifted
+// LINEAGE. The base document is read from the vendored OAIF 6.0.0 corpus and its SHA-256 is checked
+// against the per-file pin in examples/oaif-6.0.0/index.json before anything is emitted. A drifted
 // vendored file stops this script with a non-zero exit; nothing here invents a document.
 //
 // CHANGE VOCABULARY — MEASURED. This repo's CHANGE_VOCABULARY (studio/oaif5-zonal.mjs) is
@@ -25,7 +25,7 @@ import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = 'examples/oaif-5.0.0';
+const VENDOR = 'examples/oaif-6.0.0';
 /** Repo-relative on-disk path, as reported in `source`. */
 const SOURCE_PATH = VENDOR + '/examples/temperature.json';
 /** The same file's key inside the index pin, which is relative to the vendoring directory. */

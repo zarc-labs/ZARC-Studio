@@ -16,7 +16,7 @@ import {
 import {OAIF_AUTHORITY} from '../studio/oaif5-authority.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
+const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-6.0.0', relative), 'utf8'));
 
 const zone = (name, over = {}) => ({
   name,
@@ -77,13 +77,13 @@ test('the 29 SDV classes stay unenumerated: Studio invents none', () => {
   assert.equal(SDV_CLASS_AUTHORITY.carried_in_release_bytes, 0);
   assert.equal(SDV_CLASS_AUTHORITY.status, 'ABSENT_FROM_RELEASE_BYTES');
   assert.equal(SDV_CLASS_AUTHORITY.enforcement, vendored('governance/enforcement.json')['OAIF2-085']);
-  const text = readFileSync(join(ROOT, 'examples/oaif-5.0.0/specification/core.md'), 'utf8');
+  const text = readFileSync(join(ROOT, 'examples/oaif-6.0.0/specification/core.md'), 'utf8');
   assert.match(text, /Each of the 29 software-defined-vehicle architecture classes/);
   /* A negative-existence proof over the whole vendored tree: if any released file
      enumerates the classes, this leg fails and Studio may project them. */
   const index = vendored('index.json');
   const found = index.files.filter((row) => row.originPath.endsWith('.json'))
-    .filter((row) => /"architecture_classes"|"sdv_classes"|"placement_classes"/.test(readFileSync(join(ROOT, 'examples/oaif-5.0.0', row.originPath), 'utf8')));
+    .filter((row) => /"architecture_classes"|"sdv_classes"|"placement_classes"/.test(readFileSync(join(ROOT, 'examples/oaif-6.0.0', row.originPath), 'utf8')));
   assert.deepEqual(found.map((row) => row.originPath), [], 'the release enumerates the classes after all; re-measure this leg');
   assert.equal(Object.keys(OAIF_AUTHORITY.profile_obligations).length, 19, 'profiles are not classes; none may be relabelled');
 });

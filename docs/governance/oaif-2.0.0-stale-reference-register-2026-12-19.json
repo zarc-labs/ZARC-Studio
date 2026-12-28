@@ -5,15 +5,15 @@
  "note": "Studio-side register of tracked files that name an OAIF revision or an OAIF top-level root the frozen candidate does not carry. The cross-repo authority for the migration decision stays ZARC docs/governance/oaif-2.0.0-stale-reference-inventory-2026-12-19.json; this file records Studio scope only and references that register rather than duplicating its rows.",
  "sweep_scope": {
   "tracked_paths_swept": 2772,
-  "tracked_paths_total": 3122,
-  "rows_with_hits": 26,
+  "tracked_paths_total": 3124,
+  "rows_with_hits": 27,
   "not_swept": [
    {
     "pattern": "examples/oaif-2.0.0/",
     "reason": "vendored upstream bytes; they are the subject of the pin, not a Studio reference to it"
    },
    {
-    "pattern": "examples/oaif-5.0.0/",
+    "pattern": "examples/oaif-6.0.0/",
     "reason": "vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it"
    },
    {
@@ -116,7 +116,7 @@
  ],
  "counts": {
   "MIGRATED_CANDIDATE": 6,
-  "PRESERVE_AUTHORIZED_PATH": 8,
+  "PRESERVE_AUTHORIZED_PATH": 9,
   "BLOCKED_PENDING_APPROVAL": 2,
   "HISTORICAL_IMMUTABLE": 10,
   "UNCLASSIFIED": 0
@@ -303,14 +303,14 @@
    }
   },
   {
-   "path": "docs/oaif-5.0.0-release-pin.json",
+   "path": "docs/oaif-6.0.0-release-pin.json",
    "revisions": [],
    "retired_roots": [
     "conformance"
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "reason": "a release-pin or vendored-reading surface for the live release: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -326,6 +326,18 @@
     "disposition": "PRESERVE_AUTHORIZED_PATH",
     "reason": "the live authorized OAIF pin and manifest; editing either is the cutover decision",
     "basis": "rule"
+   }
+  },
+  {
+   "path": "docs/test-command-mapping.md",
+   "revisions": [],
+   "retired_roots": [
+    "conformance"
+   ],
+   "disposition": {
+    "disposition": "PRESERVE_AUTHORIZED_PATH",
+    "reason": "prose, not a reader: the single shaped match is at docs/test-command-mapping.md:208, where the entry records why eight register rows were classified rather than migrated — the release tree ships conformance/manifest.json and conformance/vectors/. The document is the account of this register's own adjudication, so deleting those two quoted paths would remove the evidence for the dispositions it states and would make the register claim a reasoning it no longer prints. No code path in the file resolves the root. Same footing as the tests/wp13-paired-product.test.mjs row: retired in the Studio 2.0.0 layout, live in the pinned release, therefore authorized to be named. Not a legacy read path and not a migration candidate.",
+    "basis": "explicit adjudication"
    }
   },
   {
@@ -374,7 +386,7 @@
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "reason": "a release-pin or vendored-reading surface for the live release: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -403,7 +415,7 @@
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "reason": "a release-pin or vendored-reading surface for the live release: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -415,7 +427,7 @@
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a WP13 paired acceptance suite reading the pinned 5.0.0 carrier through its readVendorText call on conformance/manifest.json at tests/wp13-paired-product.test.mjs:395. The `conformance` root is retired in the Studio 2.0.0 layout but is a root the 5.0.0 release itself ships, and the suite grades published corpus status against those bytes; retargeting the string would point the acceptance at a revision the authority does not pin. Not a legacy read path and not a migration candidate.",
+    "reason": "a WP13 paired acceptance suite reading the pinned release carrier through its readVendorText call on conformance/manifest.json at tests/wp13-paired-product.test.mjs:395. The `conformance` root is retired in the Studio 2.0.0 layout but is a root the pinned release itself ships, and the suite grades published corpus status against those bytes; retargeting the string would point the acceptance at a revision the authority does not pin. Not a legacy read path and not a migration candidate.",
     "basis": "explicit adjudication"
    }
   },
@@ -474,7 +486,7 @@
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "reason": "a release-pin or vendored-reading surface for the live release: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   },
@@ -486,7 +498,7 @@
    ],
    "disposition": {
     "disposition": "PRESERVE_AUTHORIZED_PATH",
-    "reason": "a 5.0.0 release-pin or vendored-reading surface: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
+    "reason": "a release-pin or vendored-reading surface for the live release: it names the release's own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration",
     "basis": "rule"
    }
   }

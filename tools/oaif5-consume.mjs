@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* Local command over the vendored OAIF 5.0.0 release bytes.
+/* Local command over the vendored OAIF 6.0.0 release bytes.
 
    Reads a declaration the caller names from disk and admits it through
    studio/oaif5-contract.mjs, which takes its rules from the digest-pinned carrier in

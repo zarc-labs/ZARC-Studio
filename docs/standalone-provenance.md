@@ -20,7 +20,7 @@ cannot drift from the shipped views in either direction.
 | `RECORDED` | Captured bytes admitted as an operator file or a host-reported record. | measurement JSON/CSV/P01 imports, vendor recordings, host runtime and build reports |
 | `IMPORTED_CONTRACT` | Bytes shaped by an external specification, imported from a file. | GLTF, ARXML, DBC, ReqIF, KiCad, OAIF review documents |
 | `DERIVED` | Computed by a pure function over other displayed data; inherits its source's class and limits. | statistics, comparisons, topology inspections, reports, previews |
-| `CANDIDATE` | A path whose qualification is explicitly not granted. | native runtime and development results, OAIF 5.0.0 candidate use, retained evidence |
+| `CANDIDATE` | A path whose qualification is explicitly not granted. | native runtime and development results, OAIF 6.0.0 candidate use, retained evidence |
 
 The ledger reconciles itself with the record-level vocabulary that already exists in the product,
 `diagnostics/session.mjs:19` `INFORMATION_CLASSES = SYNTHETIC | SIMULATED | RECORDED | MEASURED`:

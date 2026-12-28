@@ -32,7 +32,7 @@ import {previewProjectMigration, applyProjectMigration} from '../tools/project-m
 import {createProject, serializeProject} from '../lab/project.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = join(ROOT, 'examples/oaif-5.0.0');
+const VENDOR = join(ROOT, 'examples/oaif-6.0.0');
 const readVendor = (relative) => readFileSync(join(VENDOR, relative));
 const readVendorText = (relative) => readFileSync(join(VENDOR, relative), 'utf8');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');

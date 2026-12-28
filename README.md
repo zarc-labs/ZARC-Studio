@@ -94,10 +94,10 @@ pins the 3 MB acceptance and the CI serve command.
 
 ## OAIF contract consumption
 
-An OAIF 5.0.0 declaration is admitted offline against the release bytes carried by
+An OAIF 6.0.0 declaration is admitted offline against the release bytes carried by
 `studio/oaif5-authority.mjs`: load it in the Measurement page's OAIF panel, or run
 `node tools/oaif5-consume.mjs <inspect|canonical|admit> <file> [member] [--source-sha256 <hex>]`.
-The revision this carrier was built from is [docs/oaif-5.0.0-release-pin.json](docs/oaif-5.0.0-release-pin.json),
+The revision this carrier was built from is [docs/oaif-6.0.0-release-pin.json](docs/oaif-6.0.0-release-pin.json),
 and [docs/oaif-offline-review-inspection.md](docs/oaif-offline-review-inspection.md) covers the separate
 historical review-record path. That pin records consumer cutover `NOT_AUTHORIZED`, normative admission
 `false`, release authorisation `NOT_GRANTED`, rights clearance `NOT_RECORDED`, independent review

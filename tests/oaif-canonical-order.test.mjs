@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-// The code-point member order, proved against the pinned 5.0.0 bytes rather than asserted.
+// The code-point member order, proved against the pinned release bytes rather than asserted.
 //
 // This suite replaces the control that was carried out of the retired 2.0.0-era island. Two things
-// had to survive that retirement: the ordering law itself (now stated against the vendored 5.0.0
+// had to survive that retirement: the ordering law itself (now stated against the vendored release
 // specification and conformance corpus) and the negative control that makes the law non-vacuous
 // (a UTF-16 code-unit comparator and a code-point comparator must be shown to DISAGREE).
 //
@@ -26,7 +26,7 @@ const PROBES = ['0', 'A', 'Z', '_', '_z', 'a', '~', '\u{1F600}', '\uE000', '\uFF
 
 test('the ordering rule is read from the pinned corpus, not typed into the module', async () => {
   const { OAIF_CANONICAL_ORDER_RULE } = await import('../core/canonical-order.mjs');
-  const manifest = readJson('examples/oaif-5.0.0/conformance/manifest.json');
+  const manifest = readJson('examples/oaif-6.0.0/conformance/manifest.json');
   assert.ok(manifest.normalization_rules.includes(OAIF_CANONICAL_ORDER_RULE),
     `the rule token ${OAIF_CANONICAL_ORDER_RULE} is not among the pinned corpus rules `
     + `${JSON.stringify(manifest.normalization_rules)}`);
@@ -108,12 +108,12 @@ test('sortedMemberNames fixes the integer-like key order JavaScript imposes on a
 
 test('every flat pinned vector canonicalises to the key order this comparator produces', async () => {
   const { sortedMemberNames } = await import('../core/canonical-order.mjs');
-  const manifest = readJson('examples/oaif-5.0.0/conformance/manifest.json');
+  const manifest = readJson('examples/oaif-6.0.0/conformance/manifest.json');
   const accepted = manifest.vectors.filter(row => row.outcome === 'ACCEPT' && row.reader === 'strict-json');
   let checked = 0;
   const wrong = [];
   for (const row of accepted) {
-    const vector = readJson('examples/oaif-5.0.0/conformance/' + row.path);
+    const vector = readJson('examples/oaif-6.0.0/conformance/' + row.path);
     if (vector.input.mode !== 'inline_text') continue;
     const parsed = JSON.parse(vector.input.text);
     if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) continue;

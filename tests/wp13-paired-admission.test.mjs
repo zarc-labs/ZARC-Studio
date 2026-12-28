@@ -30,7 +30,7 @@ import {
 import {Oaif5Refusal} from '../studio/oaif5-contract.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = join(ROOT, 'examples/oaif-5.0.0');
+const VENDOR = join(ROOT, 'examples/oaif-6.0.0');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 const authored = JSON.parse(execFileSync(process.execPath, ['tools/wp13-author-declaration.mjs'],
@@ -58,7 +58,7 @@ const envelope = () => ({
   refusals: [],
   conformance_claim: 'NONE',
   production_default_changed: false,
-  release: '5.0.0',
+  release: '6.0.0',
 });
 
 /* ------------------------------------------------------------------ the author, proved independently */
@@ -75,7 +75,7 @@ test('wp13-b the author reads the pinned corpus and its base IS that pinned docu
   assert.ok(pin?.sha256, 'the vendored index states no pin for examples/temperature.json');
   assert.equal(sha(readFileSync(join(VENDOR, 'examples/temperature.json'))), pin.sha256,
     'the vendored source drifted from its index pin');
-  assert.equal(authored.source, 'examples/oaif-5.0.0/examples/temperature.json', 'the author misstates its source');
+  assert.equal(authored.source, 'examples/oaif-6.0.0/examples/temperature.json', 'the author misstates its source');
   assert.equal(authored.schema, 'zarc-pair/1', 'the author emits the wrong pair schema');
 });
 

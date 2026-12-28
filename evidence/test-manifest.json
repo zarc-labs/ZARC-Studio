@@ -1831,7 +1831,7 @@
   {
    "file": "tests/demo-c-live.test.mjs",
    "bytes": 8353,
-   "sha256": "1c707bc62c9e56a514156b9a76954de5e7a12feb76f4374df6e4fa9ad0cc12ef",
+   "sha256": "733a5f7ad760bc3cc4d064b51c87953ce807a8a528ee5af96fd92bce751e426b",
    "titles": [
     "the bridge probe records exact fail-closed reasons off Linux",
     "the comm-surface export record is deterministic and REVIEW_ONLY honest",
@@ -2996,8 +2996,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 15071,
-   "sha256": "a92d03bb6323de8d39301178238802a1f5cc40c1bdd5d42122106c2e1a555cbf",
+   "bytes": 15073,
+   "sha256": "d5ea92fad2e13ccfce6ca250edeeca97d46b9fe54741122bc550ffd2f911a60b",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
@@ -3646,8 +3646,8 @@
   },
   {
    "file": "tests/oaif-canonical-order.test.mjs",
-   "bytes": 7736,
-   "sha256": "8d8344a1b87c66c59e078ed88f1312ea13a3a655bcc71408934d7cfe594ab4c3",
+   "bytes": 7740,
+   "sha256": "8eb282df7987bfec9b3eb960ad0e11fc6722b99265a2cec129ab00a72529bd06",
    "titles": [
     "the ordering rule is read from the pinned corpus, not typed into the module",
     "one comparator implementation is shared by both core modules",
@@ -3721,8 +3721,8 @@
   },
   {
    "file": "tests/oaif-single-authority.test.mjs",
-   "bytes": 11779,
-   "sha256": "d5a31dc21e185c42b9e75da3bfb4ba5c0cfb188f814cf8f53dafdfbc3eb9bc35",
+   "bytes": 11794,
+   "sha256": "ccad33c8084f0effe5fc2efbee23bda96b433b7ba29fef1357ae419c4f4d5f65",
    "titles": [
     "the OAIF revision has one home and it matches the pin records",
     "the retired 2.0.0 consumption island stays off the tracked tree"
@@ -3730,8 +3730,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 29794,
-   "sha256": "94cc3bd9949e567362bfb739037271fd536ece58d90673f054e59f91b21d61b7",
+   "bytes": 30507,
+   "sha256": "d27fb1ca6e7fde9f2fd95628037689dbd7171678d48d1e4ecac52d187700054a",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3742,7 +3742,7 @@
     "roots are only counted where a literal names a path, not where prose uses the word",
     "scope narrowing is declared and the retired vocabulary stays complete",
     "each revision prefix is sourced from a tracked authority record",
-    "a blocked class is earned by the module\\'s own bytes, and a live-at-5.0.0 root is not blocked",
+    "a blocked class is earned by the module\\'s own bytes, and a live-at-the-pinned-release root is not blocked",
     "the register references the cross-repo authority instead of duplicating it",
     "a live path that names an OAIF revision is never absorbed by a catch-all",
     "the explicitly adjudicated rows are the known set and their citations still hold"
@@ -3751,7 +3751,7 @@
   {
    "file": "tests/oaif5-conformance.test.mjs",
    "bytes": 12064,
-   "sha256": "4c5cedfedfa7c0104c0bb3000686b7e9b7e4c9e4eda35c0e37ca369d6555117e",
+   "sha256": "ebd874d5d6dcc108bb29e8dabf7c413d914dc41b788bba36048c80bb366ba111",
    "titles": [
     "every carried payload equals the vendored upstream file it claims",
     "the carrier states one authority, and it is the single revision home",
@@ -3765,8 +3765,8 @@
   },
   {
    "file": "tests/oaif5-contract.test.mjs",
-   "bytes": 21345,
-   "sha256": "db547b46eed2d7215e5852b2eebe15b02601d168b52084c76dcc587470f95e79",
+   "bytes": 21359,
+   "sha256": "517ba58b718e01d2b16d56f20810a45b5e14923f43b43e210f64fb74a5f594b2",
    "titles": [
     "the release\\'s own declaration is admitted from the carried bytes against its true digest",
     "admission states the pin\\'s refusals instead of implying clearance",
@@ -3783,7 +3783,7 @@
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
    "bytes": 18951,
-   "sha256": "03dab052c96b7307d84a4cb71fb50c6b77387b3641914ba3502ccc50f50c7086",
+   "sha256": "bc77dc3e19498ce57f9d1aba227d520257028273cd99eebfc3ea334a42f76046",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
@@ -3799,7 +3799,7 @@
   {
    "file": "tests/oaif5-zonal.test.mjs",
    "bytes": 16142,
-   "sha256": "9b3e5cfa1b418696a41bd424d6d26ffa22c2d132d7c57199e8a748381853ffa6",
+   "sha256": "a88bae3ce6bbd4ab49c52ccb252a982eb918c585a0a07fb5d643c87e8e460fe9",
    "titles": [
     "the projected vocabularies are the released ones, not a Studio list",
     "the placement law is the seven clauses with their released enforcement classes",
@@ -5826,8 +5826,8 @@
   },
   {
    "file": "tests/version-single-source-guard.test.mjs",
-   "bytes": 14458,
-   "sha256": "307df3e489245fad22647f788ef14c7f36b9fd301f273cce4beb18e9107a2222",
+   "bytes": 14472,
+   "sha256": "0debebdef4a71d5d8a7a85b0eaa56b1593857b107afb4d2d8f798bf98ac32cee",
    "titles": [
     "no tracked path names our own baseline with a version component",
     "the external-upstream allowlist stays scoped to the vendored OAIF revision",
@@ -7240,7 +7240,7 @@
   {
    "file": "tests/wp13-paired-admission.test.mjs",
    "bytes": 28154,
-   "sha256": "36a1edd0d8e68335d45ee93a76c5a3360616d9f5bebe7cffb491b66a7c4c4979",
+   "sha256": "d5a7d507221d67339128cf5c8f270cb5fe00ef8efcf81c7fb5d2ed7af9ae905e",
    "titles": [
     "wp13-b the author reads the pinned corpus and its base IS that pinned document",
     "wp13-b base and edited differ at exactly the position the author declares",
@@ -7271,7 +7271,7 @@
   {
    "file": "tests/wp13-paired-declaration.test.mjs",
    "bytes": 21937,
-   "sha256": "e2676ada76feb96c17355777125259f098b94a16137ee6dae2e647ee2db5db1c",
+   "sha256": "0ee7962cc920acca6c3a0601e232ec2d25ce75eb8b8abf5497aace85defa51cb",
    "titles": [
     "wp13-e the grammar declares the extension rules this suite asserts against",
     "wp13-e permitted opaque extension data survives import and re-export untouched",
@@ -7289,7 +7289,7 @@
   {
    "file": "tests/wp13-paired-product.test.mjs",
    "bytes": 27236,
-   "sha256": "a09959ed192a0b37bba81552f00168a70415b0decf009630eb9ef4734edae385",
+   "sha256": "4d12f5bef990e5324674289211bd6fadde94a7b68cfb669be3240b8a1da7860a",
    "titles": [
     "wp13-b a studio-authored edit changes only the intended semantics and keeps the rest stable",
     "wp13-b a refused edit names the rule that bound it, taken from the carried grammar",
@@ -7311,7 +7311,7 @@
   {
    "file": "tests/wp13-paired-representation.test.mjs",
    "bytes": 29483,
-   "sha256": "93b85a951913eb2d04ab2ad976662556fedb44345ed908c331befd70ab326162",
+   "sha256": "d4b7f243d104a7aed33446432231e9db324fdf4f56eeb73a4ea857d37a0b614c",
    "titles": [
     "wp13-a every pinned accept vector survives an unchanged re-export byte-for-byte",
     "wp13-a the release declaration round-trips through admission with identity, values and state intact",
@@ -7329,8 +7329,8 @@
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
-   "bytes": 33711,
-   "sha256": "1803185b45779d2ddbb6e95d1a4622d5c402df5509a305d692616dfbb0ab838e",
+   "bytes": 33715,
+   "sha256": "bb8152a7599f1ecc983973cf2e3e0e97a819a5ad7b4c85d39409fd857ae0db6e",
    "titles": [
     "the vendored interface package loads with every integrity pin verified",
     "the coverage manifest is complete: one entry per file, one defined status each",
@@ -7346,7 +7346,7 @@
     "the published schemas resolve through the vendored registry with the platform refusals",
     "the shared dialect is the platform keyword subset plus the one declared extension",
     "record types declared not-shared have no hand-written duplicate in Studio sources",
-    "the OAIF 5.0.0 carrier needs no exemption from the not-shared ban",
+    "the OAIF 6.0.0 carrier needs no exemption from the not-shared ban",
     "the existing hand-written Studio assertions are still in force",
     "exclusive numeric bounds reject malformed definitions and enforce strict boundaries",
     "the legacy review pin is proven self-referential against the OAIF-side candidate blob",

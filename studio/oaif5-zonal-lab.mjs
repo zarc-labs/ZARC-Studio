@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* The OAIF 5.0.0 zonal lab: the browser surface that makes the placement law and the
+/* The OAIF 6.0.0 zonal lab: the browser surface that makes the placement law and the
    conformance corpus visible in the Architecture page.
 
    WHY THIS FILE EXISTS. studio/oaif5-zonal.mjs and studio/oaif5-conformance.mjs are real
@@ -219,6 +219,16 @@ function renderAuthority(doc) {
     ['Carried payloads', String(carried.length)],
     ['Consumer cutover', CARRIER_CONSUMER_CUTOVER],
     ['Qualification', CARRIER_QUALIFICATION],
+    /* The edition axis, printed as the released control records state it. At this release the
+       edition-6 bundle format is admitted while publication stays blocked and the three decisions
+       stay pending, so this panel shows those words rather than a greener one; they come out of
+       OAIF_AUTHORITY.edition6, which tools/oaif5-authority.mjs derives from the vendored bytes and
+       cross-checks against the release pin. Nothing here advances them. */
+    ['Edition bundle format', OAIF_AUTHORITY.edition6.format],
+    ['Edition publication', OAIF_AUTHORITY.edition6.publication],
+    ['Edition decisions', Object.entries(OAIF_AUTHORITY.edition6.decisions)
+      .map(([name, state]) => name + ' ' + state).sort().join(', ')],
+    ['Edition rights', OAIF_AUTHORITY.edition6.rights_decision],
   ]);
 }
 
@@ -496,9 +506,19 @@ export function mountOaif5ZonalLab(root) {
    are candidate review inputs, NOT installed schemas, publication or cutover.
    The independent edition 6 verifier remains the admission authority. */
 export const OAIF6_GENESIS_ORIGIN = Object.freeze({
-  repository: 'zarc-labs/OAIF', commit: '8db91c4f068f02be5e23f890462ee686e042eb05', pullRequest: 507, tree: '2118c0bc6ff61712f27c89dd71e4e1429db40672',
+  /* The three identities with a home elsewhere are READ, not restated. `OAIF_AUTHORITY` is the generated
+     carrier at studio/oaif5-authority.mjs — the one module the single-home scan in
+     tests/oaif-single-authority.test.mjs exempts from refusing the pinned revision as a literal, because
+     its embedded commit and tree are verified equal to core/oaif-revision.mjs by that suite and its bytes
+     are re-derived by tools/oaif5-authority.mjs --check on every drift run. Copying them here would make
+     the workbench a second authority for a pin it does not own, which is the failure the home exists to
+     prevent. `languageBaseline` and `verifierTree` are stated once, here, because nothing else in this
+     tree records them; they are the workbench's own provenance claim, not a shared pin. */
+  repository: OAIF_AUTHORITY.origin_repository, commit: OAIF_AUTHORITY.commit, pullRequest: 507,
+  tree: OAIF_AUTHORITY.tree,
   languageBaseline: 'b78f386513d1b143edf129ffbe020ed0db838687',
-  zarcConsumerPr: 1752, verifier: 'e3abfa19259351655c8884bd89a5faec5eea93ac', verifierTree: '557aec356dd1c01445624504332113847d6e7558',
+  zarcConsumerPr: 1752, verifier: OAIF_AUTHORITY.edition6.dependencies.verifier,
+  verifierTree: '557aec356dd1c01445624504332113847d6e7558',
   publication: 'blocked', authority: 'CANDIDATE_ONLY', cutover: 'NOT_AUTHORIZED',
 });
 const OAIF6_INPUTS = {

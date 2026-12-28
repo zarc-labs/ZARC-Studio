@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-// The OAIF 5.0.0 conformance proof for the browser surface. Nothing here mocks a
+// The OAIF 6.0.0 conformance proof for the browser surface. Nothing here mocks a
 // digest, seeds a fixture or replaces the corpus: the vectors are the vendored
 // upstream bytes, the reader is studio/oaif5-authority.mjs, the engine is
 // core/oaif-canonical.mjs, and the hasher is the platform WebCrypto implementation.
@@ -25,7 +25,7 @@ import {
 import {sha256Hex} from '../core/oaif-canonical.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDORED = 'examples/oaif-5.0.0';
+const VENDORED = 'examples/oaif-6.0.0';
 const readVendored = (relative) => readFileSync(join(ROOT, VENDORED, relative));
 const index = () => JSON.parse(readFileSync(join(ROOT, VENDORED, 'index.json'), 'utf8'));
 
