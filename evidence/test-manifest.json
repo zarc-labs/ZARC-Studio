@@ -3541,8 +3541,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 86132,
-   "sha256": "a6252b4710860a992ae6a478387c2c627ee7ce2dd73d3802fb139d3df2280e31",
+   "bytes": 87029,
+   "sha256": "d47fb225ece230f75eda694d64e93057b8394d4c7efef65198384eecc1a64cdd",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
