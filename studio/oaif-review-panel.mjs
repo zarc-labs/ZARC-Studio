@@ -3,7 +3,7 @@
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 import {openOaifContract} from './oaif5-contract.mjs';
 import {decodeSourceBytes,parseStrictJson,sha256Hex} from '../core/oaif-canonical.mjs';
-import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,GENESIS_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure,edition6MappingCatalogue,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset} from './edition6-candidate-schema.mjs';
+import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,GENESIS_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure,edition6MappingCatalogue,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset} from './edition6-candidate-schema.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -97,6 +97,37 @@ export function createEdition6DraftHistory(initial='',maxEntries=40,maxCharacter
   undo(){if(undo.length){redo.push(current);prune(redo);current=undo.pop();}return current;},
   redo(){if(redo.length){undo.push(current);prune(undo);current=redo.pop();}return current;}
  });
+}
+// Draft recovery is distinct from independently pinned input inspection.
+// Keep invalid JSON editable, but do not silently change its line endings.
+export async function readEdition6DraftFile(file){
+ if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>MAX_REVIEW_BYTES)
+  throw new TypeError('DRAFT_FILE_SIZE');
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ if(bytes.length!==file.size)throw new TypeError('DRAFT_FILE_SIZE_CHANGED');
+ const source=decodeSourceBytes(bytes,{where:'draft'});
+ const text=source.replace(/\r\n?/g,'\n');
+ return {text,line_endings_normalized:text!==source};
+}
+const draftSchema=JSON.parse(BUNDLE_SCHEMA_TEXT);
+export const EDITION6_EDITABLE_SECTIONS=Object.freeze(['contract.types',
+ ...Object.entries(draftSchema.properties).filter(([,value])=>value.type==='array').map(([key])=>key)]);
+export function editEdition6Section(source,section,sectionSource){
+ const bundle=draftObject(source);
+ if(!EDITION6_EDITABLE_SECTIONS.includes(section))throw new TypeError('DRAFT_SECTION_UNKNOWN');
+ const owner=section==='contract.types'?bundle.contract:bundle;
+ const key=section==='contract.types'?'types':section;
+ if(sectionSource===null)delete owner[key];
+ else{
+  if(typeof sectionSource!=='string'||new TextEncoder().encode(sectionSource).length>MAX_REVIEW_BYTES)
+   throw new TypeError('DRAFT_SECTION_SIZE');
+  const value=parseStrictJson(sectionSource,{edition6Numbers:true});
+  if(!Array.isArray(value))throw new TypeError('DRAFT_SECTION_ARRAY_REQUIRED');
+  owner[key]=value;
+ }
+ const output=JSON.stringify(bundle,null,2)+'\n';
+ if(new TextEncoder().encode(output).length>MAX_REVIEW_BYTES)throw new TypeError('DRAFT_SIZE_LIMIT');
+ return output;
 }
 const editableFields=['name','kind','type','unit','meaning','access'];
 function draftObject(source){
@@ -365,7 +396,8 @@ export function mountReviewPanel(root){
   result.append(table(v.headers,v.rows,'Review records — '+v.count+' matching, page '+(page+1)+' of '+v.pages));
   previous.disabled=page===0;next.disabled=page+1>=v.pages;
  }
- function reset(message){session.clear();page=0;filter.value='';render();status.textContent=message;}
+ let onBaselineChanged=()=>{};
+ function reset(message){session.clear();onBaselineChanged();page=0;filter.value='';render();status.textContent=message;}
  file.addEventListener('change',()=>reset('File selected. Verify its separately supplied pin before inspection.'));
  pin.addEventListener('input',()=>reset('Pin changed. Inspect again to verify.'));
  clear.addEventListener('click',()=>{file.value='';pin.value='';reset('No review loaded.');});
@@ -379,14 +411,14 @@ export function mountReviewPanel(root){
   const ticket=++request;reset('Verifying local bytes and review identity…');
   try{const accepted=await session.load(file.files?.[0],pin.value);
    if(ticket!==request||!accepted)return;
-   render();status.textContent='Local input verified against supplied digest. Source authenticity and product acceptance are not established.';
+   onBaselineChanged();render();status.textContent='Local input verified against supplied digest. Source authenticity and product acceptance are not established.';
   }catch(error){if(ticket===request){render();status.textContent=error instanceof TypeError?error.message:'Review inspection failed.';}}
  });
  const draftText=get('edition6DraftText'),draftStatus=get('edition6DraftStatus'),draftResult=get('edition6DraftResult'),
   draftExport=get('edition6DraftExport'),draftExample=get('edition6DraftExample'),draftUseSource=get('edition6DraftUseSource'),
   draftCheck=get('edition6DraftCheck'),draftClear=get('edition6DraftClear');
  if(draftText&&draftStatus&&draftResult&&draftExport&&draftExample&&draftUseSource&&draftCheck&&draftClear){
-  let draftGeneration=0,formSource=null,formBundle=null;
+  let draftGeneration=0,editGeneration=0,importGeneration=0,formSource=null,formBundle=null;
   const history=createEdition6DraftHistory(draftText.value);
   const makeButton=(label,action)=>{const button=el('button',label);button.type='button';button.addEventListener('click',action);return button;};
   const textField=(label,parent,id,control=el('input'))=>{
@@ -424,7 +456,58 @@ export function mountReviewPanel(root){
   const formStatus=el('p');formStatus.setAttribute('role','status');editor.append(formStatus);
   const draftLabel=root.querySelector('label[for="edition6DraftText"]')??draftText;
   const genesis=makeButton('Load annotated Genesis reference',()=>setDraft(GENESIS_EXAMPLE_TEXT));
-  historyTools.append(genesis);draftLabel.before(historyTools,editor);
+  const importFile=el('input');importFile.type='file';importFile.accept='.json,application/json';
+  const importLabel=el('label','Open local draft');importLabel.className='file-button';importLabel.append(importFile);
+  const importStatus=el('p');importStatus.setAttribute('role','status');
+  historyTools.append(genesis,importLabel);draftLabel.before(historyTools,importStatus,editor);
+  importFile.addEventListener('change',async()=>{
+   const ticket=++importGeneration,revision=editGeneration,selected=importFile.files?.[0];
+   importFile.value='';
+   if(!selected)return;
+   importStatus.textContent='Reading local draft…';
+   try{
+    const recovered=await readEdition6DraftFile(selected);
+    if(ticket!==importGeneration)return;
+    if(revision!==editGeneration){importStatus.textContent='Draft changed while reading. Open the file again to replace it.';return;}
+    setDraft(recovered.text);
+    importStatus.textContent='Local draft opened; no independent source pin or admission. '+(recovered.line_endings_normalized?'Line endings normalized to LF.':'Source text retained.');
+   }catch(error){if(ticket===importGeneration)importStatus.textContent=error instanceof Error?error.message:'DRAFT_OPEN_FAILED';}
+  });
+  const sections=el('details');sections.append(el('summary','Named types and declaration sections'));
+  sections.append(el('p','Edit one schema-declared array at a time. Changes remain draft-only until checked. References are not rewritten.'));
+  const sectionName=textField('Section',sections,'edition6SectionName',el('select'));
+  for(const name of EDITION6_EDITABLE_SECTIONS){const option=el('option',name);option.value=name;sectionName.append(option);}
+  const sectionSource=textField('Section JSON array',sections,'edition6SectionSource',el('textarea'));
+  sectionSource.rows=8;sectionSource.spellcheck=false;
+  const sectionStatus=el('p');sectionStatus.setAttribute('role','status');
+  let sectionSnapshot=null;
+  function refreshSection(){
+   try{
+    const bundle=draftObject(draftText.value),name=sectionName.value;
+    const value=name==='contract.types'?bundle.contract.types:bundle[name];
+    sectionSource.value=JSON.stringify(value??[],null,2);sectionSnapshot=draftText.value;
+    sectionApply.disabled=sectionRemove.disabled=false;
+    sectionStatus.textContent=value===undefined?'Section absent. Apply an array to add it.':'Editing selected section.';
+   }catch(error){
+    sectionSnapshot=null;sectionApply.disabled=sectionRemove.disabled=true;
+    sectionStatus.textContent=error instanceof Error?error.message:'SECTION_LOAD_FAILED';
+   }
+  }
+  function applySection(removing){
+   try{
+    if(sectionSnapshot!==draftText.value)throw new TypeError('DRAFT_CHANGED_REFRESH_REQUIRED');
+    setDraft(editEdition6Section(draftText.value,sectionName.value,removing?null:sectionSource.value));
+    refreshSection();sectionStatus.textContent='Draft updated. Check the complete bundle before export.';
+   }catch(error){sectionStatus.textContent=error instanceof Error?error.message:'SECTION_EDIT_FAILED';}
+  }
+  const sectionApply=makeButton('Apply section',()=>applySection(false));
+  const sectionRemove=makeButton('Remove section',()=>applySection(true));
+  const sectionActions=el('div');sectionActions.className='view-tools';
+  sectionActions.append(makeButton('Refresh section',refreshSection),sectionApply,sectionRemove);
+  sections.append(sectionActions,sectionStatus);
+  sectionName.addEventListener('change',refreshSection);
+  sections.addEventListener('toggle',()=>{if(sections.open)refreshSection();});
+  draftLabel.before(sections);
   function invalidateForm(){
    formSource=null;formBundle=null;apply.disabled=remove.disabled=true;
    formStatus.textContent='Refresh from the current JSON before editing.';
@@ -497,7 +580,8 @@ export function mountReviewPanel(root){
   }
   catalogue.addEventListener('toggle',renderCatalogue);catalogueQuery.addEventListener('input',renderCatalogue);
   function resetDraft(){
-   draftGeneration++;draftResult.replaceChildren();draftStatus.textContent='NOT CHECKED';
+   editGeneration++;draftGeneration++;draftResult.replaceChildren();draftStatus.textContent='NOT CHECKED';
+   sectionSnapshot=null;sectionApply.disabled=sectionRemove.disabled=true;sectionStatus.textContent='Refresh from the current JSON before editing this section.';
    draftExport.disabled=!draftText.value.trim();
    draftExport.textContent='Export exact JSON';
    undo.disabled=!history.canUndo;redo.disabled=!history.canRedo;
@@ -508,6 +592,9 @@ export function mountReviewPanel(root){
   }
   draftText.addEventListener('input',()=>{history.set(draftText.value);resetDraft();});
   resetDraft();
+  onBaselineChanged=()=>{
+   draftGeneration++;draftResult.replaceChildren();draftStatus.textContent='NOT CHECKED · comparison input changed';
+  };
   draftExample.addEventListener('click',()=>setDraft(SPEED_EXAMPLE_TEXT));
   draftUseSource.addEventListener('click',()=>{
    if(['EDITION6_CANDIDATE_PREVIEW','NORMATIVE_CONTRACT'].includes(session.model?.kind)&&typeof session.model.source_text==='string')setDraft(session.model.source_text);
