@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 517,
- "testCount": 3676,
+ "testCount": 3681,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -348,8 +348,8 @@
   },
   {
    "file": "tests/benchmark.test.mjs",
-   "bytes": 3652,
-   "sha256": "49789552dc371696d802ad2e705f717c0ff1e996950bfde7aee5a090a66e1af5",
+   "bytes": 6027,
+   "sha256": "4d68ecce2acedeb3a184cd0b66ca7c33af083e9a9d3356d423d26bb510b48e39",
    "titles": [
     "self-test rejects every mutation class",
     "the register and publication agree with this repository",
@@ -357,6 +357,10 @@
     "a claim citing a source that does not exist is rejected",
     "an evaluated family without a Studio gap is rejected",
     "an unevaluated family that carries claims is rejected",
+    "a measured target must name a check that exists",
+    "a measured target without a pinned revision or run is rejected",
+    "an unmeasured target must state what is missing",
+    "the published evidence lines are the register own words",
     "a hand-edited benchmark report is rejected as stale"
    ]
   },
@@ -5251,8 +5255,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 57902,
-   "sha256": "330c30d261c6cb2e7cf877813d0d7c5420e07f5f58b0010a827b8fb8b1880473",
+   "bytes": 60240,
+   "sha256": "78cdf5b2891bab77a6e0416854fa0dd5e06655476e003e52ac773810d7075a6b",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
@@ -5270,6 +5274,7 @@
     "control: the walker follows a module edge it has never seen before",
     "control: a synthetic vendor carrier is admitted by pin and its origins refused by the served CSP",
     "control: widening the served CSP to a carrier origin turns the same input red",
+    "control: a duplicated weaker policy meta is counted and would relax the derivation unnoticed",
     "control: a carrier whose bytes differ from the pin turns the gate red",
     "control: the vendor partition never launders a first-party offender",
     "the controls ran on copies: this checkout is unchanged"

@@ -37,6 +37,9 @@ IDENTIFIER = re.compile(r'^BEN-\d{3}$')
 TARGET = re.compile(r'^T\d+$')
 URL = re.compile(r'^https://[^\s]+$')
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+# A measured target is a claim about a run, so it is pinned the way a run is pinned: a check that exists in
+# this repository, the revision it executed at, and the Actions run id that recorded it.
+REVISION = re.compile(r'^[0-9a-f]{7,40}$')
 
 
 class BenchmarkError(Exception):
@@ -70,10 +73,26 @@ def check_targets(targets, requirement_ids):
         status = target.get('status')
         if status not in ('not measured', 'measured'):
             problems.append(f'target {ident} has unknown status {status}')
-        if status == 'measured' and target.get('current') in (None, ''):
-            problems.append(f'target {ident} is measured without a current value')
+        if status == 'measured':
+            if target.get('current') in (None, ''):
+                problems.append(f'target {ident} is measured without a current value')
+            proof = str(target.get('measured_by') or '').strip()
+            if not proof:
+                problems.append(f'target {ident} is measured without a named check')
+            else:
+                carrier = re.split(r'[:\s]', proof, maxsplit=1)[0]
+                if not (DEFAULT_ROOT / carrier).is_file():
+                    problems.append(f'target {ident} names a check that does not exist: {carrier}')
+            if not REVISION.match(str(target.get('at_revision') or '')):
+                problems.append(f'target {ident} does not pin the revision it was measured at')
+            if not isinstance(target.get('run'), int) or isinstance(target.get('run'), bool) or target['run'] <= 0:
+                problems.append(f'target {ident} has no Actions run id behind the measurement')
+            if not DATE.match(str(target.get('measured_on') or '')):
+                problems.append(f'target {ident} has no ISO date for the measurement')
         if status == 'not measured' and target.get('current') not in (None, ''):
             problems.append(f'target {ident} claims a current value while unmeasured')
+        if status == 'not measured' and not str(target.get('blocker') or '').strip():
+            problems.append(f'target {ident} is unmeasured without naming the blocker')
     return problems
 
 
@@ -195,8 +214,21 @@ def render(benchmark, register):
             f'{target["requirement"]} ({requirement["status"]}) | {target["status"]} |')
     lines += [
         '',
-        'Targets are goals, not results: `not measured` means no run has been recorded, and the '
-        'benchmark deliberately does not fill the gap with an estimate.',
+        'Targets are goals, not results. A `measured` target states the check that produced the number, the '
+        'revision it ran at and the GitHub Actions run that recorded it; a `not measured` target says what is '
+        'missing. The benchmark does not fill a gap with an estimate.',
+        '',
+        '### Target evidence and blockers',
+        '',
+    ]
+    for target in targets:
+        if target['status'] == 'measured':
+            lines.append(
+                f'- {target["id"]}: `{target["current"]}` — {target["measured_by"]}, at revision '
+                f'`{target["at_revision"]}`, Actions run {target["run"]}, measured {target["measured_on"]}.')
+        else:
+            lines.append(f'- {target["id"]}: not measured — {target["blocker"]}')
+    lines += [
         '',
         '## Families',
         '',
@@ -279,7 +311,8 @@ def self_test():
     document = {
         'schema': 1,
         'targets': [{'id': 'T1', 'name': 'Local-first', 'measure': 'outbound origins',
-                     'acceptance': 'zero', 'requirement': 'STU-DATA-002', 'status': 'not measured'}],
+                     'acceptance': 'zero', 'requirement': 'STU-DATA-002', 'status': 'not measured',
+                     'blocker': 'no run has been recorded'}],
         'families': [
             {'id': 'BEN-001', 'tool': 'Tool A', 'vendor': 'Vendor A', 'category': 'category',
              'state': 'EVALUATED',
@@ -323,6 +356,38 @@ def self_test():
     case('family outside range', lambda d: family(d).__setitem__('id', 'BEN-099'), 'outside BEN-001 to BEN-026')
     case('duplicate family', lambda d: d['families'][1].__setitem__('id', 'BEN-001'), 'duplicate family')
     case('incomplete families', lambda d: d['families'].pop(), 'incomplete')
+    case('unmeasured without a blocker', lambda d: d['targets'][0].__setitem__('blocker', ''),
+         'without naming the blocker')
+
+    # The measurement rules are only honest if they accept a complete measurement; a control that proves the
+    # positive path is what keeps a newly added field from quietly making every target unmeasurable.
+    measured = copy.deepcopy(document)
+    measured['targets'][0].update(
+        status='measured', current='0 outbound origins across 11 views',
+        measured_by='tests/benchmark.test.mjs: the register and publication agree with this repository',
+        at_revision='0123456789abcdef', run=52228844378, measured_on='2026-12-28', blocker=None)
+    accepted = check_document(measured, requirement_ids)
+    if accepted:
+        raise BenchmarkError(f'a complete measurement was rejected: {accepted}')
+
+    def mcase(name, mutate, needle):
+        item = copy.deepcopy(measured)
+        mutate(item)
+        found = ' | '.join(check_document(item, requirement_ids))
+        if needle not in found:
+            raise BenchmarkError(f'{name}: expected {needle!r}, got {found or "no problems"}')
+        cases.append(name)
+
+    mcase('measured without a check', lambda d: d['targets'][0].__delitem__('measured_by'),
+          'without a named check')
+    mcase('measured naming an absent check',
+          lambda d: d['targets'][0].__setitem__('measured_by', 'tests/never-existed.test.mjs: nothing'),
+          'names a check that does not exist')
+    mcase('measured without a revision', lambda d: d['targets'][0].__delitem__('at_revision'),
+          'does not pin the revision')
+    mcase('measured without a run', lambda d: d['targets'][0].__delitem__('run'), 'no Actions run id')
+    mcase('measured without a date', lambda d: d['targets'][0].__delitem__('measured_on'),
+          'no ISO date for the measurement')
 
     print(f'{len(cases)} negative cases rejected')
 
