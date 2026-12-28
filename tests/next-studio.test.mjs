@@ -802,10 +802,18 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
    const nav=document.getElementById('nav'),main=document.getElementById('workbench'),strip=document.getElementById('workspaceTabs');
    const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
    const tabs=[...strip.children].map(box);
+   /* The rail is a scroll container by declaration (studio/style.css:230 sets
+      max-height:calc(100vh - 132px);overflow:auto;position:sticky), so a child legitimately sits
+      below its visible box. Measure containment against the rail's scrollable content box instead:
+      the same overlap helper, the same live boxes, so a helper that collapsed to 0 still goes red. */
+   const scrollBox={...navBox,bottom:navBox.y+Math.max(navBox.h,nav.scrollHeight),h:Math.max(navBox.h,nav.scrollHeight)};
    return {viewport:{w:innerWidth,h:innerHeight},
-    nav:navBox,navArea:navBox.w*navBox.h,workbench:mainBox,
+    nav:{...navBox,scrollHeight:nav.scrollHeight,clientHeight:nav.clientHeight,
+         overflowY:getComputedStyle(nav).overflowY,scrollNeeded:nav.scrollHeight>nav.clientHeight+1},
+    navArea:navBox.w*navBox.h,workbench:mainBox,
     navButtonsInsideWorkbench:buttons.filter(x=>overlap(x,mainBox)>0).length,
-    navButtonsInsideNav:buttons.filter(x=>overlap(x,navBox)>0).length,
+    navButtonsInsideNav:buttons.filter(x=>overlap(x,scrollBox)>0).length,
+    navButtonsInsideNavHorizontally:buttons.filter(x=>x.x>=navBox.x-1&&x.right<=navBox.right+1).length,
     railOverlapsWorkbench:overlap(navBox,mainBox)>0,
     navWorkbenchOverlap:overlap(navBox,mainBox),
     navInsideViewport:navBox.x>=0&&navBox.y>=0&&navBox.right<=innerWidth+1&&navBox.bottom<=innerHeight+1,
@@ -816,6 +824,9 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
     footerNotice:box(document.getElementById('notice'))};
   });
   const strip=shell.strip;
+  /* One red run should describe the whole first screen, not only the first limb that broke: the
+     assertions below are sequential, so without this snapshot a rail failure hides the strip state. */
+  t.diagnostic('geometry snapshot: '+JSON.stringify({rail:shell.nav,buttons:shell.navButtons,insideScrollBox:shell.navButtonsInsideNav,insideHorizontally:shell.navButtonsInsideNavHorizontally,zeroArea:shell.navButtonZeroArea,strip:{w:strip.w,h:strip.h,cw:strip.clientWidth,ch:strip.clientHeight,sw:strip.scrollWidth,sh:strip.scrollHeight},tabs:shell.tabs,tallestTab:shell.tallestTab,notice:{y:shell.footerNotice.y,bottom:shell.footerNotice.bottom},declared}));
   /* (1) S2 nav leak: the rail is a grid sibling of #workbench, so no rail button may share a pixel
      with it, the rail must not overlap it, and it must be inside the viewport rather than stretched
      across the page. This is the box relation the unscoped `nav button` rule violated. */
@@ -824,13 +835,30 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   /* Positive control for the relation above. The same helper, the same measured button boxes, must
      report every rail button as inside the rail it is a child of. If `overlap` collapsed to 0 the
      workbench assertion would pass vacuously, and this is the line that would go red instead. The
-     disjointness premise is reported too: a future rule that coincides the two boxes turns the
-     control below from "inside nav, outside workbench" into an overlap the test names. */
-  assert.equal(shell.navButtonsInsideNav,shell.navButtons,'the rail contains '+shell.navButtonsInsideNav+' of '+shell.navButtons+' of its own buttons; the box walk is not measuring the elements it claims');
+     containment is measured against the rail's scrollable content box, not its clipped visible box:
+     the rail declares overflow:auto, so a child legitimately sits below the fold, and demanding
+     otherwise would pin a layout the stylesheet refuses. Sideways clipping is not legitimate, so
+     horizontal containment is measured against the visible box. */
+  assert.equal(shell.navButtonsInsideNav,shell.navButtons,'the rail contains '+shell.navButtonsInsideNav+' of '+shell.navButtons+' of its own buttons in its scroll box; the box walk is not measuring the elements it claims');
+  assert.equal(shell.navButtonsInsideNavHorizontally,shell.navButtons,shell.navButtonsInsideNavHorizontally+' of '+shell.navButtons+' rail buttons are clipped outside the rail sideways at '+JSON.stringify(shell.nav));
   assert.ok(shell.navWorkbenchOverlap>=0&&shell.navButtons>0,'control premise: no rail buttons were measured');
   assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify(shell.nav));
   assert.ok(shell.navArea>0,'the workspace rail has no box at all');
   assert.equal(shell.navButtonZeroArea,0,'every rail button must have a visible box; a zero-area one is unreachable');
+  /* (1b) Reachability. Overflow is permitted only if the rail actually scrolls and every button under
+     the fold can be brought into the visible box by that scroll. This is the limb that turns red if a
+     future rule keeps the max-height but removes overflow:auto, which would strand a workspace button
+     with no way to open it. */
+  if(shell.nav.scrollNeeded){
+    assert.ok(/auto|scroll/.test(shell.nav.overflowY),'the rail overflows its box ('+shell.nav.scrollHeight+'px of content in '+shell.nav.clientHeight+'px) but its computed overflow-y is "'+shell.nav.overflowY+'", so buttons below the fold are unreachable');
+    const reached=await page.evaluate(()=>{
+      const nav=document.getElementById('nav'),last=nav.querySelectorAll('button')[nav.querySelectorAll('button').length-1];
+      last.scrollIntoView({block:'nearest'});
+      const n=nav.getBoundingClientRect(),b=last.getBoundingClientRect();
+      return {visible:b.y>=n.y-1&&b.bottom<=n.bottom+1,top:b.top,navTop:n.y,navBottom:n.bottom,scrollTop:nav.scrollTop};
+    });
+    assert.ok(reached.visible,'the last rail button cannot be brought into the rail box: '+JSON.stringify(reached));
+  }
   /* (2) S2-33 tab strip: the visible box must be as wide as the declaration and as tall as the content
      it declares, which is exactly the two relations a clipped strip violated. */
   assert.ok(strip.w>=declared.minWidth,'the tab strip is '+strip.w.toFixed(1)+'px wide; studio/style.css declares min-width '+declared.minWidth+'px, and a narrower box is the S2-33 collapse returning');
