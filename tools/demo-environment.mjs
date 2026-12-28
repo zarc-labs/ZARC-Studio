@@ -105,7 +105,7 @@ async function runDemoSection(demo,{seed,contractPackage}){
   }
   case 'c':{
    const report=await runDemoCLive({});
-   return {demo,schema:report.schema,seed:null,inputs:{transport:'loopback FIXTURE (real_interop:false)',bridge:'NOT-RUN on this host (reason recorded in report)',zarcPeers:'host probe (reason recorded in report)',oaif:'vendored OAIF 5.0.0 carrier leg (status recorded in report)'},report};
+   return {demo,schema:report.schema,seed:null,inputs:{transport:'loopback FIXTURE (real_interop:false)',bridge:'NOT-RUN on this host (reason recorded in report)',zarcPeers:'host probe (reason recorded in report)',oaif:'vendored OAIF 6.0.0 carrier leg (status recorded in report)'},report};
   }
   case 'd':{
    const report=runDemoDLive({});

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* What the OAIF 5.0.0 admission module really does, measured against the bytes it carries. No fixture
+/* What the OAIF 6.0.0 admission module really does, measured against the bytes it carries. No fixture
    is authored here: the declaration, both grammars and the refusal wording all come from the
    digest-pinned carrier in studio/oaif5-authority.mjs. Every refusal below is paired with the same
    document accepted unmutated, so a predicate that stopped reporting could not pass this suite. */
@@ -50,7 +50,7 @@ test('the release\'s own declaration is admitted from the carried bytes against 
   assert.equal(OAIF_FORMAT, OAIF_AUTHORITY.interface_format,
     'the admitted dialect comes from the carrier, not from a constant in the module');
   assert.equal(info.format, 'oaif/3.0.0');
-  assert.equal(info.release, '5.0.0');
+  assert.equal(info.release, '6.0.0');
   assert.equal(info.oaif_commit, OAIF_AUTHORITY.commit);
   assert.equal(info.identity, 'org.example.cabin_temperature');
   assert.equal(info.revision, '1.0.0');
@@ -73,7 +73,7 @@ test('the release\'s own declaration is admitted from the carried bytes against 
 });
 
 test('admission states the pin\'s refusals instead of implying clearance', async () => {
-  const pinFile = JSON.parse(readFileSync(new URL('../docs/oaif-5.0.0-release-pin.json', import.meta.url), 'utf8'));
+  const pinFile = JSON.parse(readFileSync(new URL('../docs/oaif-6.0.0-release-pin.json', import.meta.url), 'utf8'));
   const info = await accepted('the refusal set');
   /* The carrier's words are the governance record's words, field for field, and the pin is the
      revision the carrier was built from. A regex over the JSON would read NOT_AUTHORIZED as a claim. */
@@ -144,7 +144,7 @@ test('every other document the release ships is refused by name, never read as a
 });
 
 test('historical dialects are refused, never converted or downgraded', async () => {
-  for (const format of ['oaif/1.0.0', 'oaif/2.0.0', 'oaif/3.0.0-compat', 'oaif/4.0.0', '2.0.0', '5.0.0']) {
+  for (const format of ['oaif/1.0.0', 'oaif/2.0.0', 'oaif/3.0.0-compat', 'oaif/4.0.0', 'oaif/6.0.0', '2.0.0', '5.0.0']) {
     await refuses(mutate((doc) => { doc.format = format; }),
       {type: 'UNSUPPORTED_FORMAT', field: 'format', includes: format, pin: undefined}, 'format ' + format);
   }

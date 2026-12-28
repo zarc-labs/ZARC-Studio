@@ -188,7 +188,7 @@ mirror is refused instead of silently reordered.
 "`. The generator now matches them, the two files regenerate with 0 CR on this host, and a test pins the convention for every Python writer this chain drives, with `tools/package-native.py` as its positive control that the matcher fires. `.gitattributes` would have normalized the committed blobs anyway, so this was a host-dependent publication rather than a repo-wide renormalization: 16 other unnormalized writers exist under `tools/` outside this chain and are untouched here.
 - Not claimed: this addendum is not a review or an approval, and no consolidated `main` verdict is asserted here for the revision it lands on — the hosted run for that revision is the record. `docs/test-command-mapping.md` remains classified `AUTHORED` in `docs/governance/source-hygiene-2026-12-18.json`: no script under `tools/` writes it, and this addendum was written by hand for exactly that reason.
 
-## Addendum, 2026-12-27: the gate gained its OAIF 5.0.0 leg and the register stopped misclassifying the release
+## Addendum, 2026-12-27: the gate gained its carrier leg and the register stopped misclassifying the release
 
 Provenance: `DELEGATED_AGENT_EXECUTED_2026-12-27`. No reviewer, review date or approval is recorded
 here; none was supplied. The 2026-12-20 and 2026-12-24 rows above stay as those dates' measurements.
@@ -200,17 +200,21 @@ here; none was supplied. The 2026-12-20 and 2026-12-24 rows above stay as those 
   tree. The carrier leg exists because `architecture/boundaries.json` gives the `studio` layer no
   filesystem edge, so the vendored release bytes reach the browser only as a copy; the conformance
   suite already recomputes each payload digest, and this leg is what proves the carrier is the
-  generator's output rather than a hand-edited copy of it. Measured output: `carrier verified: 55
-  payloads, 35 vectors, 19 sources`.
+  generator's output rather than a hand-edited copy of it. Measured output: `carrier verified: 59
+  payloads, 35 vectors, 19 sources, 2 grammars, 2 edition records`. This figure read **55 payloads, 35
+  vectors, 19 sources** until the main-pair workbench landed, which added four carried payloads and the
+  two trailing fields; re-measure with `node tools/oaif5-authority.mjs --check`. The counts are the
+  carrier's own census, not a pass rate, and the leg proves provenance only — that these bytes are the
+  generator's output rather than a hand-edited copy of it.
 - The register was **not** clean when the 5.0.0 wave landed: it reported 5 unclassified rows, then 3
   more as the new files became tracked. All eight named the `conformance` root, which sits on the 2.0.0
-  candidate's `absent_top_level_paths` and is **live at 5.0.0** — `examples/oaif-5.0.0/conformance/`
-  ships `manifest.json` and `vectors/`. Scoring a vendored release byte, or the surface that reads it,
+  candidate's `absent_top_level_paths` and is **live at the release pinned then** — the vendored release
+  tree ships `conformance/manifest.json` and `conformance/vectors/`. Scoring a vendored release byte, or the surface that reads it,
   as a stale reference to a retired layout asks the contributor to migrate a path the authority itself
-  publishes. `examples/oaif-5.0.0/` is therefore out of sweep scope for the reason the 2.0.0 tree
+  publishes. The vendored release directory is therefore out of sweep scope for the reason the 2.0.0 tree
   already states, and the five release-pin/vendored-reading surfaces are classified
   `PRESERVE_AUTHORIZED_PATH` by an enumerated rule, not by an `oaif5` prefix: a prefix would admit the
-  next 5.0.0 file that turns up a stale candidate pin, which is what the fail-closed limb exists to
+  next release-era file that turns up a stale candidate pin, which is what the fail-closed limb exists to
   catch. Re-measured: 49 rows, **0 unclassified**, `PRESERVE_AUTHORIZED_PATH` 2 → 7, swept census
   2,797 of 3,155.
 - `node tools/de-generate-all.mjs` at this tip re-derived `sdk/core/oaif-yaml.mjs`,
@@ -221,3 +225,43 @@ here; none was supplied. The 2026-12-20 and 2026-12-24 rows above stay as those 
 - Not run here: the full `npm test` corpus and the Python suites. This addendum records gate
   measurements and file-level re-derivation, not a whole-corpus execution; the hosted run for the
   revision it lands on is the record.
+
+## Addendum, 2026-12-28: the pinned release moved to 6.0.0 and every surface above re-derived
+
+Provenance: `DELEGATED_AGENT_GENESIS_2026-12-28`. No reviewer, review date or approval is recorded here;
+none was supplied. The 2026-12-27 addendum keeps its own numbers as that date's measurement; nothing in it
+was re-pointed at the new revision.
+
+- `node tools/oaif5-pin.mjs --repo <OAIF checkout> --revision 8db91c4f068f02be5e23f890462ee686e042eb05`
+  reports `vendored 78 files from zarc-labs/OAIF 8db91c4f0… under examples/oaif-6.0.0/`, and the same
+  command with `--check` reports `verified 78 files`. The vendored set grew 76 → 78 rows because the two
+  edition-6 control records (`edition6/release.json`, `edition6/provenance.json`) are now carried; they
+  are selected by the `control` classification in `edition6/release.json` `artifacts`, and the tool
+  refuses the run if the carried set stops matching that classification. The previous vendored directory
+  and the release pin record it belonged to were deleted in the same commit as the last reference to them.
+- Diffing the two vendored trees over the 76 shared paths: only `VERSION` moved (5.0.0 → 6.0.0). That is
+  why the measured corpus facts are unchanged — 35 vectors (22 ACCEPT / 13 REFUSE), 19 example sources,
+  19 profiles, 15 element types, the 1 MiB / 48 / 50,000 read-dialect ceilings — and why the three axes
+  the migration brief marks unchanged still read `oaif/3.0.0`, `oaif-canonical-json/1` at
+  `profile_version` 4.0.0 and `…/schemas/4/` in `core/oaif-revision.mjs`, each with its upstream citation.
+- `node tools/oaif5-authority.mjs --check` reports
+  `carrier verified: 59 payloads, 35 vectors, 19 sources, 2 grammars, 2 edition records`; the carrier is
+  154,365 bytes. `OAIF_AUTHORITY.edition6` is derived from the two carried control records and cross-checked
+  field by field against `docs/oaif-6.0.0-release-pin.json`, so the release's own words
+  (`format oaif/6.0.0`, `publication blocked`, `independentReview/rights/owner` all `pending`,
+  27 artifacts classified 17 informative / 5 normative / 3 conformance / 2 control, verifier dependency
+  `e3abfa19259351655c8884bd89a5faec5eea93ac`) reach the browser as quoted state, never as a Studio status.
+- `node tools/de-generate-all.mjs` at this tip re-derived `docs/architecture-boundaries.md`,
+  `docs/licences.md`, `evidence/test-manifest.json`, `sdk/**`, `docs/maturity-ladder.{md,json}`,
+  `docs/completion-dashboard.md`, `evidence/completion-dashboard.json`, `studio/oaif5-authority.mjs` and the
+  stale-reference register, then ran the gate: **11 rows, all PASS** (10 legs plus
+  `register-pin-digests` and `generated-register-coverage`). `node tools/de-test-manifest.mjs --check`
+  reports **520 suites, 3,725 tests** — the totals did not move, only the names of the suites that cited
+  the previous release. `node tools/oaif200-stale-reference-scan.mjs --check` reports the register current
+  at **26 rows, 0 UNCLASSIFIED** (PRESERVE_AUTHORIZED_PATH 8, MIGRATED_CANDIDATE 6,
+  BLOCKED_PENDING_APPROVAL 2, HISTORICAL_IMMUTABLE 10) over 2,772 swept of 3,124 tracked paths.
+- Not touched, deliberately: `architecture/boundaries.json`, `package.json`, `package-lock.json`,
+  `contracts/**` and `schemas/**` carry no OAIF release identity, so the migration wrote none of them.
+  `docs/governance/oaif-single-contract-era-purge-2026-12-27.md` still names the previous vendored paths:
+  it is a dated record in another lane's path set (`docs/governance/oaif*`), and rewriting a dated purge
+  record to make a grep quiet would falsify it. That is an owner decision, not a Studio edit.

@@ -4,13 +4,13 @@
 /* The member-ordering half of OAIF canonicalisation, shared by every Studio
    canonical serialiser that produces digest-bearing bytes.
 
-   Authority: `specification/core.md` of the pinned OAIF 5.0.0 release vendored
-   at `examples/oaif-5.0.0/`, whose normalisation text states that "Key
+   Authority: `specification/core.md` of the pinned OAIF 6.0.0 release vendored
+   at `examples/oaif-6.0.0/`, whose normalisation text states that "Key
    ordering MUST be by Unicode code point over the decoded scalar value, not
    over UTF-16 code units", names U+1F600 versus U+FFFF as the disagreement, and
    calls the code-point rule normative. The identity of that release — commit,
    tree, interface format and canonicalisation profile — is recorded once in
-   `docs/oaif-5.0.0-release-pin.json` and is never restated here, so a re-pin
+   `docs/oaif-6.0.0-release-pin.json` and is never restated here, so a re-pin
    cannot leave this file behind. `tests/oaif-canonical-order.test.mjs` reads the
    rule token from the pinned conformance manifest rather than trusting this
    sentence.

@@ -18,7 +18,7 @@ import {
 import {scoreCorpus} from '../studio/oaif5-conformance.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
+const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-6.0.0', relative), 'utf8'));
 
 /* A text-recording DOM: createElement, append, table scaffolding and a click queue. It stores
    textContent exactly as the module sets it and concatenates on append, which is all the probe needs.
@@ -209,7 +209,7 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   const doc = makeDocument();
   const details = doc.createElement('details');
   const authored = doc.createElement('summary');
-  authored.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  authored.textContent = 'OAIF 6.0.0 zonal architecture and canonicalisation lab';
   details.append(authored);
   /* Positive control for the shape this fake now claims: an array method is absent and the collection
      is not iterable, as in a browser. Without these two lines the whole suite would pass against an
@@ -222,7 +222,7 @@ test('re-rendering leaves the panel openable: the authored summary survives and 
   const kept = summariesOf(details);
   assert.equal(kept.length, 1, 'the re-render must leave exactly one open control, got ' + kept.length);
   assert.equal(details.children.item(0), kept[0], 'the open control must be the first child, or the panel opens on prose');
-  assert.equal(kept[0].textContent, 'OAIF 5.0.0 zonal architecture and canonicalisation lab',
+  assert.equal(kept[0].textContent, 'OAIF 6.0.0 zonal architecture and canonicalisation lab',
     'the re-render rewrote the caption, so the accessible name of the panel changed under the authoring surface');
   const bare = doc.createElement('div');
   renderOaif5ZonalLab(doc, bare);
@@ -257,7 +257,7 @@ test('the lab ships its blocks collapsed, so a browser leg must open one to act 
   const doc = makeDocument();
   const host = doc.createElement('details');
   const caption = doc.createElement('summary');
-  caption.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  caption.textContent = 'OAIF 6.0.0 zonal architecture and canonicalisation lab';
   host.append(caption);
   renderOaif5ZonalLab(doc, host);
   /* Positive control: the fake must be ABLE to record an open details, or the closedness assertion below
@@ -300,4 +300,28 @@ test('the smoke leg opens the lab block before it clicks or fills inside it', ()
     'the disclosure helper must open a CLOSED block only, so a block that is already open is not clicked shut');
   assert.match(smoke, /assert\.equal\(await box\.evaluate\(\(node\)=>node\.open\),true,/,
     'the helper must prove the block opened, so the next failure names the collapsed section instead of timing out');
+});
+
+test('Genesis demonstration is mounted before historical authority and waits for hosted observations', () => {
+  const doc=makeDocument(); const host=doc.createElement('details');
+  renderOaif5ZonalLab(doc,host);
+  assert.ok(holdsId(host,'oaif6GenesisMainStatus'));
+  assert.match(host.textContent,/Genesis demonstration — OAIF 6\.0\.0/);
+  assert.match(host.textContent,/Awaiting hosted Genesis campaign result/);
+});
+test('Genesis reference binds exact main source and rejects invented or stale host identity', async () => {
+  const {OAIF6_GENESIS_ORIGIN,inspectGenesisMainReference,inspectGenesisHostReport}=await import('../studio/oaif5-zonal-lab.mjs');
+  assert.equal(OAIF6_GENESIS_ORIGIN.commit,'8db91c4f068f02be5e23f890462ee686e042eb05');
+  const checked=await inspectGenesisMainReference();
+  assert.equal(checked.document.format,'oaif/6.0.0');
+  assert.equal(checked.document.node.length,6);
+  assert.equal(checked.document.contract.members.length,21);
+  assert.match(checked.bundle_digest,/^sha256:[0-9a-f]{64}$/);
+  assert.throws(()=>inspectGenesisHostReport({},undefined),/Load exact Genesis/);
+  assert.throws(()=>inspectGenesisHostReport({status:'HOST_REFERENCE_PASS'},checked),/campaign schema/);
+  const stale={schema:'zarc.genesis-oaif6-main-campaign/1',status:'HOST_REFERENCE_PASS',
+    scope:'SYNTHETIC_HOST_REFERENCE_WITH_ACTUAL_LOCAL_SOCKETS',native_ecu_execution:'NOT RUN',
+    physical_timing:'NOT ASSERTED',acceptance:'NOT RUN',
+    admission:{status:'CANDIDATE_ADMITTED',format:'oaif/6.0.0',specification:'old'}};
+  assert.throws(()=>inspectGenesisHostReport(stale,checked),/Main pin mismatch/);
 });

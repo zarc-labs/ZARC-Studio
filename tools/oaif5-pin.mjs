@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* Reproducibly vendor the OAIF 5.0.0 release surface into examples/oaif-5.0.0/ so
+/* Reproducibly vendor the OAIF 6.0.0 release surface into examples/oaif-6.0.0/ so
    the Studio consumer never depends on a sibling checkout at run time.
 
-   This is the ONLY writer of examples/oaif-5.0.0/. A hand-placed copy cannot be
+   This is the ONLY writer of examples/oaif-6.0.0/. A hand-placed copy cannot be
    distinguished from a tampered one, so the tree is generated from git plumbing
    against one immutable commit object id and every file is recorded by three
    independent identities: its byte length, its SHA-256 (what a clone can
@@ -16,8 +16,15 @@
    this tool exists to catch. The commit is additionally checked against its own
    tree object id, so a rewritten commit cannot pass with a valid-looking file.
 
+   No upstream byte, digest, count or status word is typed into a record by hand:
+   the identity axes come from core/oaif-revision.mjs (where each literal cites the
+   upstream file it was read from) and the edition-6 block written into the pin
+   below is parsed out of the vendored edition6/release.json and
+   edition6/provenance.json bytes that this tool itself read from the pinned commit.
+
    Usage:
      node tools/oaif5-pin.mjs --repo <oaif-checkout> --revision <40-hex>
+     node tools/oaif5-pin.mjs --repo <oaif-checkout> --revision <40-hex> --check
    Exits non-zero when the revision is not the pinned release, when the tree id
    does not match, when a blob id does not match the table below, or when a byte
    count moves. Editing the table is a pin change; it is not what this tool is for.
@@ -39,16 +46,21 @@ export const PINNED_TREE = PINNED_OAIF_TREE;
 export const ORIGIN_REPOSITORY = OAIF_UPSTREAM_REPOSITORY;
 export const RELEASE_VERSION = OAIF_RELEASE;
 export const STATE = 'RELEASED_BYTES_UNDER_CANDIDATE_RIGHTS';
-export const INDEX_SCHEMA = 'zarc-studio.oaif500-vendored-index/1';
-export const PIN_SCHEMA = 'zarc-studio.oaif500-release-pin/1';
-export const VENDORED_ROOT = 'examples/oaif-5.0.0';
-export const PIN_RECORD = 'docs/oaif-5.0.0-release-pin.json';
+export const INDEX_SCHEMA = 'zarc-studio.oaif600-vendored-index/1';
+export const PIN_SCHEMA = 'zarc-studio.oaif600-release-pin/1';
+export const VENDORED_ROOT = 'examples/oaif-6.0.0';
+export const PIN_RECORD = 'docs/oaif-6.0.0-release-pin.json';
+/** The edition6 paths this pin carries, chosen by upstream's own classification:
+    edition6/release.json `artifacts` marks exactly these two rows as `control`. */
+export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/provenance.json']);
 
-/* The vendored set: 76 files / 295,679 bytes, in four blocks. All rows are
+/* The vendored set: 78 files / 301,083 bytes, in five blocks. All rows are
    measured from `git ls-tree` at the pinned commit, never from a working tree.
 
    1. The conformance corpus the Studio runner scores: `conformance/manifest.json`
-      plus all 35 vectors (22 OAIF-CAN-* accept, 13 OAIF-REF-* refuse).
+      plus all 35 vectors (22 OAIF-CAN-* accept, 13 OAIF-REF-* refuse). Measured at
+      this commit those 36 blobs are byte-identical to the ones vendored at the
+      previous release, which is why the profile axis stays at 4.0.0.
    2. The upstream example documents the corpus reads through its
       `tracked_file` input mode, plus the whole declared-interface example set the
       review surface projects.
@@ -60,11 +72,18 @@ export const PIN_RECORD = 'docs/oaif-5.0.0-release-pin.json';
       `grammar/identity-token-model.md` (why the tokens are not the release),
       the binding register and projections, the upstream status classification
       and enforcement map, and upstream `VERSION`, `LICENSE` and `NOTICE` so the
-      vendored bytes travel with their own attribution. */
+      vendored bytes travel with their own attribution. `VERSION` is the only row
+      whose bytes moved between the two releases (5.0.0 -> 6.0.0).
+   5. The edition-6 control records, named by upstream's own `artifacts`
+      classification rather than by a path glob: `edition6/release.json` states the
+      bundle format, the publication state, the open decisions and the class of
+      every other edition6 path, and `edition6/provenance.json` states the rights
+      decision and each dependency revision. Studio vendors them so the edition
+      axis it displays is read from released bytes and not restated. */
 export const VENDORED = Object.freeze([
  'LICENSE|11349|349cd42133645709a52eade61afa34f82dbee9b8',
  'NOTICE|543|0f3a670725703aef00f02b7daf64f7d050b04fee',
- 'VERSION|6|0062ac971805f7b700058db4bb0f5c5b771dda76',
+ 'VERSION|6|09b254e90c61ed28bb68a54752cf04f6a736a7d3',
  'bindings/catalog.json|12183|3346c145ee8eb5d0a74bbd9e398dc3376ae8a212',
  'bindings/projections.json|52156|c527cbe6b8944be784f034857d781c5579fad999',
  'conformance/manifest.json|7622|379f81a18c838fdb0978c766e49c0424c81477a7',
@@ -103,6 +122,8 @@ export const VENDORED = Object.freeze([
  'conformance/vectors/OAIF-REF-011.json|651|878c78f9a90dd18dcc6591d41a97f9feaae90d18',
  'conformance/vectors/OAIF-REF-012.json|625|a095759a78ffec512782332d657f9f16be0fbcec',
  'conformance/vectors/OAIF-REF-013.json|1334|cd98b1ff0276a846240ea97abe61dde12b828819',
+ 'edition6/provenance.json|3467|f871db39e5bc1e1a22e0d4589c5aa451fc34c496',
+ 'edition6/release.json|1937|3869a4c4eac2d2e740e708253474c2d08832a4e4',
  'examples/adaptive_provider.yaml|907|738beaba1e9b3c54bf50da9eb21b1af244cb60d7',
  'examples/agent_catalog.yaml|671|0b800bb2d368e1b9d8b5d2da893adb3b02082eb2',
  'examples/ai_perception.yaml|1482|fdeb59a28d1492b4cb64c4c3f93a18ba41ec9931',
@@ -150,6 +171,48 @@ export const CORPUS_SOURCES = Object.freeze([
  'examples/temperature.json','examples/values/structured.json','examples/temperature.binding.json',
  'examples/compositions/mixed_system.json','examples/observation.yaml','examples/embedded_speed.yaml',
 ]);
+
+/**
+ * Derive the edition-6 release state from the two control records this tool
+ * vendored. Every value is read out of the upstream bytes; none of it is typed
+ * here, and the tool refuses to run when the control rows drift from the
+ * classification in edition6/release.json. Upstream's own words for the state of
+ * this edition are `publication:"blocked"` with the independent-review, rights
+ * and owner decisions `pending`; Studio records that, and nothing makes it greener.
+ * @param {Map<string,Uint8Array>} bytes measured payloads keyed by upstream path
+ */
+export function deriveEdition6(bytes){
+ for(const path of EDITION_RECORDS)if(!bytes.has(path))throw Error('edition control record missing from the vendored set: '+path);
+ const release=JSON.parse(Buffer.from(bytes.get('edition6/release.json')).toString('utf8'));
+ const provenance=JSON.parse(Buffer.from(bytes.get('edition6/provenance.json')).toString('utf8'));
+ if(release.version!==RELEASE_VERSION)throw Error('edition6/release.json version '+release.version+' disagrees with the release axis '+RELEASE_VERSION);
+ const classes=new Map();
+ for(const [path,cls] of Object.entries(release.artifacts??{}))classes.set(path,cls);
+ const control=[...classes].filter(([,cls])=>cls==='control').map(([path])=>path).sort();
+ const wanted=[...EDITION_RECORDS].sort();
+ if(control.join('|')!==wanted.join('|'))throw Error('the vendored control set does not match upstream classification: recorded '+wanted.join('|')+', upstream classifies '+control.join('|')+' as control');
+ const tally={};
+ for(const cls of classes.values())tally[cls]=(tally[cls]??0)+1;
+ return {
+  source_records:[...EDITION_RECORDS],
+  format:release.format,
+  version:release.version,
+  proposed_tag:release.proposedTag,
+  publication:release.publication,
+  decisions:{...release.decisions},
+  source_baseline:release.sourceBaseline,
+  dependencies:{...release.dependencies},
+  artifact_count:classes.size,
+  artifact_classification:tally,
+  control_artifacts:control,
+  rights_decision:provenance.rightsDecision,
+  provenance_scope:provenance.scope,
+  /* `distributed:false` on a reference is upstream saying its bytes are not in
+     this release; a Studio reader must not infer a vendored dependency. */
+  reference_distribution:Object.fromEntries(Object.entries(provenance.references??{}).map(([k,v])=>[k,v.distributed])),
+  note:'Read from the vendored edition6 control records, not restated. publication "blocked" and the pending decisions are upstream states at the pinned commit; Studio vendoring them neither advances nor implies them.',
+ };
+}
 
 const sha1=bytes=>createHash('sha1').update(bytes).digest('hex');
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -238,7 +301,7 @@ export function buildIndex({revision,files}){
 }
 
 /** The release pin record: the same rows plus the axes and the open gates. */
-export function buildPinRecord({revision,files}){
+export function buildPinRecord({revision,files,bytes}){
  const rows=[...files].sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
  return JSON.stringify({
   schema:PIN_SCHEMA,
@@ -254,6 +317,13 @@ export function buildPinRecord({revision,files}){
   canonical_profile_version:OAIF_CANONICAL_PROFILE_VERSION,
   schema_id_namespace:OAIF_SCHEMA_ID_BASE,
   schema_id_note:'The published $id family lives under /schemas/4/ while the on-disk directory is the flat schemas/; an $id is a namespace, never a file path in this tree.',
+  /* The new edition axis, derived from vendored bytes by deriveEdition6(). It is
+     deliberately a sibling of the four unchanged axes, not a replacement: at
+     release 6.0.0 the interface token is still oaif/3.0.0, the canonical profile
+     is still oaif-canonical-json/1 at 4.0.0 and the schema $id namespace is
+     still /schemas/4/. oaif/6.0.0 is the edition-6 bundle format, a different
+     surface, and the only format token on this axis that publication covers. */
+  edition6:deriveEdition6(bytes),
   read_dialect:{
    max_source_bytes:1048576, max_nesting_levels:48, max_parsed_nodes:50000,
    source:'specification/core.md section 2 at the pinned commit',
@@ -294,7 +364,7 @@ export function main({argv=process.argv.slice(2),out=REPOSITORY_ROOT}={}){
  const {entries,bytes}=collectPinnedFiles({repo:options.repo,revision:options.revision});
  const root=options.out??REPOSITORY_ROOT;
  const index=buildIndex({revision:options.revision,files:entries});
- const pin=buildPinRecord({revision:options.revision,files:entries});
+ const pin=buildPinRecord({revision:options.revision,files:entries,bytes});
  if(options.check){
   /* Verification without writing: a clone proves the recorded bytes still
      reproduce from the files on disk, and that both records are current. */

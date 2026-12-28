@@ -4,9 +4,9 @@
 // data, (f) named scalar plus every member category, (g) evolution and mixed changes.
 //
 // EXPECTATION SOURCES. The vocabulary, the cardinalities, the identifier syntax, the artifact-pin
-// pattern and the clause identifiers asserted here are read out of the vendored OAIF 5.0.0 bytes —
+// pattern and the clause identifiers asserted here are read out of the vendored OAIF 6.0.0 bytes —
 // schemas/interface.schema.json, specification/core.md, governance/enforcement.json and the shipped
-// example declarations — all of which are individually SHA-256 pinned by examples/oaif-5.0.0/index.json.
+// example declarations — all of which are individually SHA-256 pinned by examples/oaif-6.0.0/index.json.
 // Where the release names no value, this file says so instead of inventing one: the change-label
 // vocabulary is asserted to be Studio's own, and the leg fails if it ever starts posing as upstream.
 //
@@ -31,7 +31,7 @@ import {
 } from '../studio/oaif5-zonal.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const VENDOR = join(ROOT, 'examples/oaif-5.0.0');
+const VENDOR = join(ROOT, 'examples/oaif-6.0.0');
 const readVendor = (relative) => readFileSync(join(VENDOR, relative), 'utf8');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const textOf = (bytes) => new TextDecoder().decode(bytes);

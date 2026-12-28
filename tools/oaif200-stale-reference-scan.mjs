@@ -29,13 +29,13 @@ const SCHEMA='zarc-studio.oaif200-stale-reference-register/1';
    quietly shrinking the count. */
 const NOT_SWEPT=[
  {pattern:'examples/oaif-2.0.0/',reason:'vendored upstream bytes; they are the subject of the pin, not a Studio reference to it'},
- /* The 5.0.0 vendoring is upstream bytes under the same discipline and the same tool contract
+ /* The vendoring of the live release is upstream bytes under the same discipline and the same tool contract
     (`tools/oaif5-pin.mjs` is its only writer). It also settles a false class on its own: three of
     these paths matched `conformance/`, which is on the 2.0.0 candidate's absent-top-level list but
-    is LIVE at the release -- `examples/oaif-5.0.0/conformance/` ships `manifest.json` and `vectors/`
+    is LIVE at the release -- `examples/oaif-6.0.0/conformance/` ships `manifest.json` and `vectors/`
     -- so scoring vendored release bytes as a stale reference to a retired layout would be the
     register claiming Studio must migrate a path the authority itself publishes. */
- {pattern:'examples/oaif-5.0.0/',reason:'vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it'},
+ {pattern:'examples/oaif-6.0.0/',reason:'vendored upstream bytes of the release Studio consumes; they are the subject of the pin, not a Studio reference to it'},
  {pattern:'sdk/',reason:'generated mirror of core/, reproduced by tools/de-sdk-package.mjs'},
  {pattern:'node_modules/',reason:'third-party sources, untracked'},
  {pattern:'build/',reason:'generated output, untracked'},
@@ -103,8 +103,9 @@ function rootHits(source,roots){
 /* Path rules decide most rows. Where a rule would be a guess, the row is adjudicated
    explicitly with its reason, so the register records a decision instead of a glob. */
 const ADJUDICED={
- 'tests/wp13-paired-product.test.mjs':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a WP13 paired acceptance suite reading the pinned 5.0.0 carrier through its readVendorText call on conformance/manifest.json at tests/wp13-paired-product.test.mjs:395. The `conformance` root is retired in the Studio 2.0.0 layout but is a root the 5.0.0 release itself ships, and the suite grades published corpus status against those bytes; retargeting the string would point the acceptance at a revision the authority does not pin. Not a legacy read path and not a migration candidate.'},
+ 'tests/wp13-paired-product.test.mjs':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a WP13 paired acceptance suite reading the pinned release carrier through its readVendorText call on conformance/manifest.json at tests/wp13-paired-product.test.mjs:395. The `conformance` root is retired in the Studio 2.0.0 layout but is a root the pinned release itself ships, and the suite grades published corpus status against those bytes; retargeting the string would point the acceptance at a revision the authority does not pin. Not a legacy read path and not a migration candidate.'},
  'tests/zarc-contract-package.test.mjs':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'pins the LIVE authorized review pin at 9040bd3f0000dbefe908f42ac562205a54b2f9c0 by digest; its `candidates/0.1.0-candidate.1/manifest.json` string is a pinned literal inside that authorized-path proof, not a read of a checkout. Repointing it is the cutover act, which upstream records as NOT_AUTHORIZED'},
+ 'docs/test-command-mapping.md':{disposition:'PRESERVE_AUTHORIZED_PATH',reason:'prose, not a reader: the single shaped match is at docs/test-command-mapping.md:208, where the entry records why eight register rows were classified rather than migrated — the release tree ships conformance/manifest.json and conformance/vectors/. The document is the account of this register\'s own adjudication, so deleting those two quoted paths would remove the evidence for the dispositions it states and would make the register claim a reasoning it no longer prints. No code path in the file resolves the root. Same footing as the tests/wp13-paired-product.test.mjs row: retired in the Studio 2.0.0 layout, live in the pinned release, therefore authorized to be named. Not a legacy read path and not a migration candidate.'},
  'tools/oaif-conformance-hook.mjs':{disposition:'BLOCKED_PENDING_APPROVAL',reason:'reads a retired root at runtime rather than only naming it: listConformanceChecks resolves join(root,"conformance") and readdirSyncs it against the sibling OAIF checkout. Its own header, measured 2026-12-19, records that neither OAIF upstream main ad1c3413 nor the frozen candidate 932cdee7 publishes conformance/ while the legacy d5e841f8 does. The competing reading in PR #816 classes it MIGRATED_CANDIDATE because the string the scanner matched is refusal prose and the report carries acceptance:NOT RUN and conformance_claim:NONE; that is rejected here because those are statements about consequence, not about whether the root is opened -- a tool whose purpose is to enumerate a root the candidate does not publish is a legacy surface, so retiring or retargeting it is Milestone B and an owner decision. Recorded as a disagreement, not a silent overwrite: if the owner prefers #816 reading, change this row and not the hook'},
  'lab/oaif-review-inspection.mjs':{disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 surface kept for the identity it checks: its header states the target identity it enforces "is NOT the 2.0.0 candidate authority" and names 932cdee7 only in that prose, with no retired-root literal. It is not part of the additive candidate path, so it is not MIGRATED_CANDIDATE; retiring or retargeting it is Milestone B and an owner decision'},
  'docs/oaif-2-0-0-consumer-pin.json':{disposition:'MIGRATED_CANDIDATE',reason:'Studio derived consumer pin for the frozen 2.0.0 candidate, added by PR #810 and read by tests/oaif2-canonical.test.mjs. core/oaif2-pin.mjs (relocated from oaif2/pin.mjs by PR #820 into the covered core layer) records it as a derived restatement of the single authority at ZARC docs/governance/oaif-2-0-0-candidate-pin.json, never a second independent authority. The supersession of record-keeping is stated in docs/oaif-2.0.0-candidate-reference.json legacy_pin_defect.superseded_by, NOT by editing docs/oaif-review-pin.json: that file is listed under pre_existing_audited in docs/governance/prog-c/C10-ownership.json, its sha256 02e6bb82 is pinned by four in-repo sites, and an intermediate revision of PR #810 added a superseded_by key to it that made the audit record and the authority file contradict each other. Reverted 2026-12-19, so this row names no admission and no authorized cutover'},
@@ -167,11 +168,11 @@ export function classify(path,hits){
     landed candidate module rather than on drift. */
  const isCandidate=/^(core\/oaif200|core\/canonical-order\.mjs|core\/oaif2-|services\/oaif-deep-consumer\.mjs|tools\/oaif200-|docs\/oaif-2\.0\.0-candidate|tests\/oaif200-|tests\/oaif2-|tests\/fixtures\/oaif-?200\/|tests\/oaif-deep-consumer\.test\.mjs|tests\/zarc-oaif-200-reference\.test\.mjs)/.test(path);
  const isAuthority=path==='docs/oaif-review-pin.json'||path==='docs/oaif-review-manifest.json';
- /* The 5.0.0 counterparts of `isAuthority`, given their own limb instead of widening that one:
-    `docs/oaif-5.0.0-release-pin.json` records the vendored tree against commit f449a2425 / tree
+ /* The live-release counterparts of `isAuthority`, given their own limb instead of widening that one:
+    `docs/oaif-6.0.0-release-pin.json` records the vendored tree against commit f449a2425 / tree
     0209f4d6e with a per-file byte count, SHA-256 and blob id, and `tools/oaif5-pin.mjs` is the ONLY
     writer of that tree and carries the same `conformance/` paths with their digests. The three
-    surfaces added by the 5.0.0 consumer wave join the list on the same measured ground:
+    surfaces added by the release consumer wave join the list on the same measured ground:
     `tools/oaif5-authority.mjs:236` pushes `conformance/manifest.json` into the carrier,
     `studio/oaif5-authority.mjs:383` is that carrier's own generated payload row, and
     `tests/oaif5-conformance.test.mjs:74` reads the same path off disk to recompute the digest the
@@ -179,10 +180,10 @@ export function classify(path,hits){
     is not the candidate-era "editing it is the cutover decision" but "editing it is a re-vendor
     act" — a different decision with a different owner, stated separately rather than folded into a
     shared string. Enumerated path by path rather than by an `oaif5` prefix on purpose: a prefix
-    would admit the next 5.0.0 file that turns up a stale candidate pin, which is the exact case the
+    would admit the next release-era file that turns up a stale candidate pin, which is the exact case the
     fail-closed limb below exists to catch. */
- const isRelease5Authority=[
-  'docs/oaif-5.0.0-release-pin.json',
+ const isReleaseAuthority=[
+  'docs/oaif-6.0.0-release-pin.json',
   'tools/oaif5-pin.mjs',
   'tools/oaif5-authority.mjs',
   'studio/oaif5-authority.mjs',
@@ -190,7 +191,7 @@ export function classify(path,hits){
  ].includes(path);
  const isLegacySurface=/^(studio\/oaif-consumer\.mjs|tools\/xrepo-sdk-bindings\.mjs|tools\/oaif-consume\.mjs|tools\/oaif-consumer-source\.mjs|tests\/xrepo-|tests\/e03-)/.test(path);
  if(isAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'the live authorized OAIF pin and manifest; editing either is the cutover decision',basis:'rule'};
- if(isRelease5Authority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a 5.0.0 release-pin or vendored-reading surface: it names the release\'s own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
+ if(isReleaseAuthority)return {disposition:'PRESERVE_AUTHORIZED_PATH',reason:'a release-pin or vendored-reading surface for the live release: it names the release\'s own roots, and editing it is a re-vendor act against an immutable commit rather than a layout migration',basis:'rule'};
  if(isLegacySurface)return {disposition:'BLOCKED_PENDING_APPROVAL',reason:'pre-2.0.0 consumption surface that reads a retired root; retiring or retargeting it is Milestone B and an owner decision',basis:'rule'};
  if(isCandidate)return {disposition:'MIGRATED_CANDIDATE',reason:'part of the additive 2.0.0 candidate path; it names the frozen revision deliberately and supersedes nothing',basis:'rule'};
  if(isRecord)return {disposition:'HISTORICAL_IMMUTABLE',reason:'dated governance/evidence capture, kept verbatim for the revision it was taken at',basis:'rule'};

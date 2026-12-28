@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* The OAIF 5.0.0 zonal lab: the browser surface that makes the placement law and the
+/* The OAIF 6.0.0 zonal lab: the browser surface that makes the placement law and the
    conformance corpus visible in the Architecture page.
 
    WHY THIS FILE EXISTS. studio/oaif5-zonal.mjs and studio/oaif5-conformance.mjs are real
@@ -219,6 +219,16 @@ function renderAuthority(doc) {
     ['Carried payloads', String(carried.length)],
     ['Consumer cutover', CARRIER_CONSUMER_CUTOVER],
     ['Qualification', CARRIER_QUALIFICATION],
+    /* The edition axis, printed as the released control records state it. At this release the
+       edition-6 bundle format is admitted while publication stays blocked and the three decisions
+       stay pending, so this panel shows those words rather than a greener one; they come out of
+       OAIF_AUTHORITY.edition6, which tools/oaif5-authority.mjs derives from the vendored bytes and
+       cross-checks against the release pin. Nothing here advances them. */
+    ['Edition bundle format', OAIF_AUTHORITY.edition6.format],
+    ['Edition publication', OAIF_AUTHORITY.edition6.publication],
+    ['Edition decisions', Object.entries(OAIF_AUTHORITY.edition6.decisions)
+      .map(([name, state]) => name + ' ' + state).sort().join(', ')],
+    ['Edition rights', OAIF_AUTHORITY.edition6.rights_decision],
   ]);
 }
 
@@ -470,13 +480,13 @@ export function renderOaif5ZonalLab(doc, root) {
        #oaif5ZonalStatus in the document at all — measured 2026-12-28 in a real browser, where every other
        oaif5 hook painted and this id was absent, which is why the browser leg could not read a verdict. */
     status,
+    renderOaif6Genesis(doc),
     renderAuthority(doc),
     ...renderZones(doc),
     renderLaw(doc),
     ...renderWorkbench(doc, status),
     ...renderEvolution(doc, status),
     ...renderConformance(doc, status),
-    renderOaif6Genesis(doc),
   );
   return {status};
 }
@@ -496,9 +506,19 @@ export function mountOaif5ZonalLab(root) {
    are candidate review inputs, NOT installed schemas, publication or cutover.
    The independent edition 6 verifier remains the admission authority. */
 export const OAIF6_GENESIS_ORIGIN = Object.freeze({
-  repository: 'zarc-labs/OAIF', commit: 'eb09cf1d4aae30c8fbc41fb3a95fefa4fc7faee7', pullRequest: 506,
+  /* The three identities with a home elsewhere are READ, not restated. `OAIF_AUTHORITY` is the generated
+     carrier at studio/oaif5-authority.mjs — the one module the single-home scan in
+     tests/oaif-single-authority.test.mjs exempts from refusing the pinned revision as a literal, because
+     its embedded commit and tree are verified equal to core/oaif-revision.mjs by that suite and its bytes
+     are re-derived by tools/oaif5-authority.mjs --check on every drift run. Copying them here would make
+     the workbench a second authority for a pin it does not own, which is the failure the home exists to
+     prevent. `languageBaseline` and `verifierTree` are stated once, here, because nothing else in this
+     tree records them; they are the workbench's own provenance claim, not a shared pin. */
+  repository: OAIF_AUTHORITY.origin_repository, commit: OAIF_AUTHORITY.commit, pullRequest: 507,
+  tree: OAIF_AUTHORITY.tree,
   languageBaseline: 'b78f386513d1b143edf129ffbe020ed0db838687',
-  zarcConsumerPr: 1731, verifier: '158db7b642ae22fdc9d1659512df105545f25e05',
+  zarcConsumerPr: 1752, verifier: OAIF_AUTHORITY.edition6.dependencies.verifier,
+  verifierTree: '557aec356dd1c01445624504332113847d6e7558',
   publication: 'blocked', authority: 'CANDIDATE_ONLY', cutover: 'NOT_AUTHORIZED',
 });
 const OAIF6_INPUTS = {
@@ -4464,7 +4484,7 @@ const OAIF6_INPUTS = {
     "\n",
     "Require unique member/provider pairs, unique installed package IDs and an initially closed dependency set on the correct hardware. Check every offline-to-open reconnection, including when a later transition closes the session. Local links form an acyclic directed graph. For frame selectors compare each decimal component numerically when detecting duplicates, so leading zeros cannot create a distinct mapping.\n"
   ].join('')},
-  "edition6/release.json": {blob: "eff93de1071d42e2256a71abd7eff2f53e41f115", source: [
+  "edition6/release.json": {blob: "3869a4c4eac2d2e740e708253474c2d08832a4e4", source: [
     "{\n",
     "  \"format\": \"oaif/6.0.0\",\n",
     "  \"publication\": \"blocked\",\n",
@@ -4474,7 +4494,7 @@ const OAIF6_INPUTS = {
     "    \"owner\": \"pending\"\n",
     "  },\n",
     "  \"dependencies\": {\n",
-    "    \"verifier\": \"158db7b642ae22fdc9d1659512df105545f25e05\",\n",
+    "    \"verifier\": \"e3abfa19259351655c8884bd89a5faec5eea93ac\",\n",
     "    \"vss\": \"249dc03f3d75f96218c95483df0a32a2c3535964\",\n",
     "    \"broker\": \"92855fc390566f28bf60fe193b82be7a624777b2\",\n",
     "    \"up\": \"681e31b94530a3fd12cd4d690261e1ead6219a4d\"\n",
@@ -4607,7 +4627,9 @@ async function candidateAuthority() {
       if (actual !== entry.blob) candidateFail('Candidate source blob mismatch: ' + path);
     }
     const release = parseOaif6Candidate(OAIF6_INPUTS['edition6/release.json'].source);
-    if (release.publication !== 'blocked' || release.artifacts['edition6/genesis-zonal.json'] !== 'informative')
+    if (release.version !== '6.0.0' || release.format !== 'oaif/6.0.0' ||
+        release.dependencies.verifier !== OAIF6_GENESIS_ORIGIN.verifier || release.publication !== 'blocked' ||
+        Object.values(release.decisions).some(value => value !== 'pending') || release.artifacts['edition6/genesis-zonal.json'] !== 'informative')
       candidateFail('Unexpected candidate release control');
     return parseOaif6Candidate(OAIF6_INPUTS['edition6/bundle.schema.json'].source);
   })();
@@ -4796,12 +4818,12 @@ function renderOaif6Genesis(doc) {
   const status=el(doc,'p','Candidate not checked.','hint'); status.setAttribute('role','status');
   const out=el(doc,'div'); const cross=el(doc,'div');
   const exportLabel=el(doc,'label'); const exportBox=el(doc,'textarea'); exportBox.rows=6; exportBox.readOnly=true;
-  exportLabel.append(el(doc,'span','Checked candidate JSON for manual copy / ZARC #1731 offline verifier'),exportBox);
+  exportLabel.append(el(doc,'span','Checked candidate JSON for manual copy / ZARC OAIF 6 offline verifier'),exportBox);
   const button=(title,fn)=>{const b=el(doc,'button',title); b.type='button'; b.addEventListener('click',fn); return b;};
   let revision=0;
   const invalidate=()=>{revision++;out.textContent='';exportBox.value='';status.textContent='Not checked — draft changed.';};
   source.addEventListener('input',invalidate);
-  const reset=button('Restore exact #506 source',()=>{source.value=genesisSource();invalidate();});
+  const reset=button('Restore exact OAIF main source',()=>{source.value=genesisSource();invalidate();});
   async function check(rebind) {
     invalidate(); const token=revision; const input=source.value;
     status.textContent='Checking pinned candidate data and authoring subset…';
@@ -4843,10 +4865,78 @@ function renderOaif6Genesis(doc) {
   const migration=section(doc,'Historical temperature migration (read-only reference)',
     el(doc,'p','OAIF #506 reversible historical subset only; no automatic edition 5 migration.','hint'),
     el(doc,'pre',OAIF6_INPUTS['edition6/migrated-temperature.json'].source,'evidence'));
-  return section(doc,'Genesis — OAIF edition 6 candidate inspection and authoring',
-    el(doc,'p','OAIF #506 @ '+OAIF6_GENESIS_ORIGIN.commit+' · informative declaration · publication blocked. Edition 5 remains active. No native execution, conformance or approval is claimed.','hint'),
+  const panel = section(doc,'Genesis demonstration — OAIF 6.0.0 candidate inspection and authoring',
+    el(doc,'p','OAIF main @ '+OAIF6_GENESIS_ORIGIN.commit+' · demonstration edition 6.0.0 · publication blocked. Edition 5 below is historical for Genesis. No native execution, conformance or approval is claimed.','hint'),
     el(doc,'p','Edit description, minor/patch version, narrower existing ranges or timing budgets. Other semantic changes refuse in this bounded editor. Rebinding only updates declared contract digests; it does not deploy.','hint'),
     label,button('Inspect candidate',()=>check(false)),button('Rebind draft digests and inspect',()=>check(true)),reset,status,out,exportLabel,
-    el(doc,'p','For external admission use the isolated ZARC edition 6 candidate consumer from #1731 with the exact OAIF #506 bundle and approved verifier environment. Copy is manual; no new host or network calls.','hint'),
-    projectLabel,aliasLabel,compare,cross,migration);
+    el(doc,'p','For external admission use the isolated ZARC edition 6 candidate consumer from #1752 with the exact OAIF main bundle and approved verifier environment. Copy is manual; no new host or network calls.','hint'),
+    projectLabel,aliasLabel,compare,cross,renderGenesisHostImport(doc),migration);
+  panel.open=true;
+  return panel;
+}
+
+/* Pair the hosted host-reference observation with the exact main declaration, never an edited draft.
+   Imported JSON is not authenticated, and cannot certify a native target or product. */
+const mainRequire=(condition,reason)=>{if(!condition)candidateFail(reason);};
+export async function inspectGenesisMainReference() {
+  await candidateAuthority();
+  const source=genesisSource(), document=genesisReference();
+  return {document,source_digest:'sha256:'+await candidateHash('SHA-256',source),
+    bundle_digest:'sha256:'+await candidateHash('SHA-256',candidateJcs(document)),
+    contract_digest:'sha256:'+await candidateHash('SHA-256',candidateJcs(document.contract))};
+}
+export function inspectGenesisHostReport(report, checked) {
+  mainRequire(checked?.document, 'Load exact Genesis declaration first');
+  mainRequire(report?.schema === 'zarc.genesis-oaif6-main-campaign/1' &&
+    report.status === 'HOST_REFERENCE_PASS' && report.scope === 'SYNTHETIC_HOST_REFERENCE_WITH_ACTUAL_LOCAL_SOCKETS' &&
+    report.native_ecu_execution === 'NOT RUN' && report.physical_timing === 'NOT ASSERTED' &&
+    report.acceptance === 'NOT RUN', 'Unexpected host campaign schema or scope');
+  const admission = report.admission;
+  const pins = {specification:OAIF6_GENESIS_ORIGIN.commit,specification_tree:OAIF6_GENESIS_ORIGIN.tree,
+    verifier:OAIF6_GENESIS_ORIGIN.verifier,verifier_tree:OAIF6_GENESIS_ORIGIN.verifierTree};
+  mainRequire(admission?.status === 'CANDIDATE_ADMITTED' && admission.format === 'oaif/6.0.0',
+    'Unexpected admission state');
+  for (const key of ['specification','specification_tree','verifier','verifier_tree'])
+    mainRequire(admission[key] === pins[key], 'Main pin mismatch: ' + key);
+  for (const key of ['source_digest','bundle_digest','contract_digest'])
+    mainRequire(admission[key] === checked[key], 'Declaration identity mismatch: ' + key);
+  const nodes = checked.document.node.map(node => node.id).sort();
+  mainRequire(candidateJcs(report.node_ids) === candidateJcs(nodes) &&
+    admission.members === 21 && admission.contract_id === checked.document.contract.id &&
+    admission.contract_version === checked.document.contract.version, 'Report inventory mismatch');
+  const authority = {consumer_cutover:'NOT_AUTHORIZED',normative_admission:'NOT_APPROVED',
+    rights_clearance:'NOT_RECORDED',release_authorization:'NOT_GRANTED',independent_review:'NOT_RUN'};
+  for (const [key,value] of Object.entries(authority))
+    mainRequire(admission.authority?.[key] === value, 'Unexpected authority claim: ' + key);
+  mainRequire(report.data_projections?.length === 3 && report.can_projections?.length === 4 &&
+    report.diagnostic?.outcome?.result?.zone === 5 && report.peer?.exchanges?.length === 4 &&
+    report.health?.first && candidateJcs(report.health.first) === candidateJcs(report.health.replayed),
+    'Incomplete host campaign observations');
+  return report;
+}
+
+function renderGenesisHostImport(doc) {
+  const evidence=el(doc,'input'); evidence.type='file'; evidence.accept='.json,application/json';
+  const label=el(doc,'label'); label.append(el(doc,'span','ZARC hosted Genesis campaign result JSON'),evidence);
+  const status=el(doc,'p','Awaiting hosted Genesis campaign result.','hint');
+  status.id='oaif6GenesisMainStatus'; status.setAttribute('role','status');
+  const output=el(doc,'div'); let epoch=0;
+  evidence.addEventListener('change',async()=>{
+    const current=++epoch; output.textContent=''; status.textContent='Checking imported host observation…';
+    try {
+      const file=evidence.files?.[0]; mainRequire(file && file.size<=1048576,'Select a host result JSON under 1 MiB');
+      const report=JSON.parse(await file.text());
+      const checked=await inspectGenesisMainReference();
+      if(current!==epoch)return;
+      inspectGenesisHostReport(report,checked);
+      status.textContent='Imported host report matches exact declaration identities — producer not authenticated; no native ECU claim';
+      output.append(grid(doc,[['Source identity',checked.source_digest],['Bundle identity',checked.bundle_digest],['Contract identity',checked.contract_digest]]),
+        el(doc,'pre',JSON.stringify({data:report.data_projections,CAN:report.can_projections,
+          diagnostic:report.diagnostic,peer:report.peer,health:report.health},null,2),'evidence'));
+    }catch(error){if(current===epoch)status.textContent='REFUSED — '+error.message;}
+  });
+  return section(doc,'Exact main hosted interoperability observation',
+    grid(doc,[['OAIF main',OAIF6_GENESIS_ORIGIN.commit],['OAIF-verification main',OAIF6_GENESIS_ORIGIN.verifier]]),
+    el(doc,'p','Compare the original reference identity, not an edited draft. Imported evidence is untrusted until independently authenticated. No native ECU or physical timing evidence is inferred.','hint'),
+    label,status,output);
 }
