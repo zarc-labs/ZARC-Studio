@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3633,
+ "testCount": 3634,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5246,8 +5246,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 23900,
-   "sha256": "3566ee91d284bd5c551e5e0f58f3c993954edea9cb71ff3e3a3eece28771b222",
+   "bytes": 27097,
+   "sha256": "c3999faa54baf4d07371f351095470fad1c4814b7624732469ea14812167a546",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
@@ -5258,6 +5258,7 @@
     "the bundled graphics engine is a local dependency path, never a CDN URL",
     "control: an injected absolute fetch target turns the scan red",
     "control: an injected protocol-relative preload and remote script src turn the scan red",
+    "control: a preload the extractor cannot see turns the coverage guard red",
     "control: an injected analytics beacon turns the call-site scan red",
     "control: the walker follows a module edge it has never seen before",
     "the controls ran on copies: this checkout is unchanged"

@@ -74,6 +74,23 @@ function documentReferences(source) {
   return found;
 }
 
+/* One function, so the assertion and its control read the same path: a guard that exists only in a
+   test body cannot be shown to have teeth. `declared` is every href the document attaches a
+   modulepreload relation to, parsed from any element and in any attribute order, and `unseen` is the
+   part of it that the reference extractor above cannot see. */
+function preloadCoverage(source) {
+  const refs = documentReferences(source).filter(ref => !ref.startsWith('#'));
+  const declared = [];
+  for (const tag of source.matchAll(/<[a-zA-Z][a-zA-Z0-9-]*([^>]*)>/g)) {
+    const attrs = tag[1];
+    const rel = (/\brel\s*=\s*["']([^"']*)["']/.exec(attrs) || [])[1] || '';
+    if (!rel.split(/\s+/).includes('modulepreload')) continue;
+    const href = (/\bhref\s*=\s*["']([^"']+)["']/.exec(attrs) || [])[1];
+    if (href) declared.push(href);
+  }
+  return {refs, declared, unseen: declared.filter(href => !refs.includes(href))};
+}
+
 /* The locale modules a language switch really fetches, read from the loader's own closed table. */
 function localeFamily(root) {
   const file = join(root, 'studio/i18n-locales.mjs');
@@ -236,8 +253,15 @@ test('no network call site in the standalone closure targets an absolute or prot
 
 test('the served document declares no remote subresource and pins every connection to itself', () => {
   const html = readFileSync(at('index.html'), 'utf8');
-  const refs = documentReferences(html).filter(ref => !ref.startsWith('#'));
-  assert.ok(refs.length > 100, 'the document reference extractor must see the eager preload surface; got ' + refs.length);
+  /* Was the literal `refs.length > 100`, which read as "the extractor saw the preload surface" but
+     pinned how many links index.html carried when this suite was cut. 61aa351f deliberately moved
+     off-screen panel payloads out of the parse-time set (101 links -> 93), so the constant went red
+     on a correct product change. Coverage of the document's own declarations is what the closure
+     measurement depends on, so it is asserted directly: it holds at any preload count, refuses a
+     vacuous empty surface, and fails if the extractor degrades -- none of which the constant did. */  const {refs, declared, unseen} = preloadCoverage(html);
+  assert.ok(declared.length > 0, 'the served document must declare an eager preload surface for the closure to measure');
+  assert.deepEqual(unseen, [], 'the document reference extractor misses ' + unseen.length + ' of ' + declared.length
+    + ' declared preloads; got ' + refs.length + ' references: ' + unseen.join(', '));
   const remote = refs.filter(ref => OFF_ORIGIN.test(ref) || ref.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(ref));
   assert.deepEqual(remote, [], 'remote subresource in index.html: ' + remote.join(', '));
   const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i) || [])[1];
@@ -245,7 +269,6 @@ test('the served document declares no remote subresource and pins every connecti
   for (const directive of ['default-src \'self\'', 'script-src \'self\'', 'style-src \'self\'', 'connect-src \'self\'', 'img-src \'self\' blob: data:', 'object-src \'none\'', 'base-uri \'none\'', 'form-action \'none\'']) {
     assert.ok(csp.includes(directive), 'CSP must pin ' + directive + ' for the standalone demo; got: ' + csp);
   }
-  assert.ok(/rel="modulepreload"/.test(html), 'the closure test above depends on the eager preload surface existing');
 });
 
 test('the bundled graphics engine is a local dependency path, never a CDN URL', () => {
@@ -301,6 +324,26 @@ test('control: an injected protocol-relative preload and remote script src turn 
   assert.ok(allowedValues(found.tokens).includes('//cdn.invalid.example'), 'the allowlist must refuse the injected protocol-relative host');
   const refs = documentReferences(readFileSync(target, 'utf8'));
   assert.ok(refs.filter(ref => OFF_ORIGIN.test(ref) || ref.startsWith('//')).length === 2, 'the document subresource check must see both injected tags');
+});
+
+test('control: a preload the extractor cannot see turns the coverage guard red', () => {
+  const root = scratchCopy();
+  const target = join(root, 'index.html');
+  const clean = preloadCoverage(readFileSync(at('index.html'), 'utf8'));
+  /* Two injections, because the guard has two ways to lie. A declaration on an element outside
+     HTML_TAG is invisible to documentReferences, so a guard that only counted links would call the
+     document smaller rather than call it blind. A declaration written href-first is the mirror case:
+     counted by the extractor, missed by an order-dependent reader, which would under-report the
+     eager surface it is supposed to prove was measured. */
+  writeFileSync(target, readFileSync(target, 'utf8').replace('</head>',
+    '<div rel="modulepreload" href="lab/blindspot.mjs"></div>'
+    + '<link href="lab/reversed.mjs" rel="modulepreload"></head>'), 'utf8');
+  const mutated = preloadCoverage(readFileSync(target, 'utf8'));
+  assert.equal(mutated.declared.length, clean.declared.length + 2, 'both injected declarations must be counted');
+  assert.deepEqual(mutated.unseen, ['lab/blindspot.mjs'], 'a preload outside the swept elements must be reported as unseen; got ' + mutated.unseen.join(', '));
+  assert.ok(mutated.declared.includes('lab/reversed.mjs'), 'attribute order must not hide a declaration from the guard');
+  assert.ok(!mutated.unseen.includes('lab/reversed.mjs'), 'an href-first declaration the extractor does see must not be reported');
+  assert.deepEqual(clean.unseen, [], 'the real document must stay clean under the same computation');
 });
 
 test('control: an injected analytics beacon turns the call-site scan red', () => {
