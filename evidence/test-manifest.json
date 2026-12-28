@@ -2927,8 +2927,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 10980,
-   "sha256": "e34cbd89e83b8a29281ee2ae09fe3c7da9ea6802181176260cbd3149d591ca57",
+   "bytes": 11953,
+   "sha256": "0fde754e0fc0ed6cd93d079cf1c9c7b94e7c8ece0b418a5858f308973475f58e",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",

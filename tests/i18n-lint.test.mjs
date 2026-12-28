@@ -111,6 +111,16 @@ const RATCHET = {
   'studio/oaif5-conformance.mjs': 7,
   'studio/oaif5-zonal.mjs': 15,
   'studio/oaif5-zonal-lab.mjs': 34,
+  // 2026-12-28: 18 refusal-reason strings in the WP13 admission-envelope reader, measured by this file's
+  // own extractor (control: the four rows above read unchanged). Every flagged literal is the reason
+  // argument of a refuse(...) throw — contract vocabulary and refusal diagnostics in a reader whose whole
+  // job is to report a producer's verdict, e.g. studio/oaif5-admission-pair.mjs:80 "an admission envelope
+  // must be an object or the JSON text of one; got " and :183 "a WP13 pair may not report a changed
+  // production default; it carries ". They sit in throw position, not on a rendered surface, and the
+  // wp13 suites assert the refusal TYPE and FIELD, never this text. Externalizing them means authoring
+  // twelve locales' worth of unreviewed translations of the agreed envelope contract — a translated
+  // clause is no longer the clause. The entry stays ratcheted, so any further bare string fails.
+  'studio/oaif5-admission-pair.mjs': 18,
   // 2026-12-19: raised 9 -> 15, measured by this file's own extractor. The six additions are
   // the OAIF review-inspection panel strings that landed with the candidate consumer work.
   // Externalizing them means authoring 12 more locales' worth of translations nobody has
