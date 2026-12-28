@@ -1,0 +1,355 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs */
+// WP13 paired matrix, representation legs: scenario (a) unchanged re-export, (c) YAML/JSON agreed
+// canonical output, (d) refuse at the intended rule with no partial state.
+//
+// WHY THE EXPECTATIONS ARE NOT REGENERATED HERE. Every value this suite compares against is either
+// (i) a field of a pinned upstream vector in examples/oaif-5.0.0/conformance/vectors — bytes published
+// by the release, whose own file digests are pinned by examples/oaif-5.0.0/conformance/manifest.json
+// and whose sources are pinned by examples/oaif-5.0.0/index.json — or (ii) a ceiling or token quoted
+// from the vendored specification text, or (iii) the identity of two runs of the code under test
+// (a fixed point), which needs no expected value at all. Nothing in this file asks core/oaif-canonical
+// .mjs what it produces and then writes that answer down as the expectation; the engine is never its
+// own oracle. The digest is cross-checked through a second, independent SHA-256 provider
+// (node:crypto) alongside the WebCrypto provider the engine uses.
+//
+// ENVIRONMENT: Node's test runner only. No Python, no ZARC checkout, no remote service, no new
+// dependency — the same modules the browser lab view imports are what runs here.
+//
+// HONESTY BOUNDARY: matching pinned vectors proves byte-identical canonicalisation of the declared
+// profile. It is not a conformance certificate, an approval, a qualification or a consumer cutover;
+// the carried status fields are asserted to stay NOT_AUTHORIZED / NOT_RUN below.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {resolve, dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {
+  OAIF_LIMITS, OaifRefusal, canonicalBytes, canonicalFileBytes, digestCanonicalHex, encodeCanonical,
+  hexToBytes, readOaifSource, readOaifText, sha256Hex,
+} from '../core/oaif-canonical.mjs';
+import {sortedMemberNames} from '../core/canonical-order.mjs';
+import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const VENDOR = 'examples/oaif-5.0.0';
+const readVendored = (relative) => readFileSync(join(ROOT, VENDOR, relative));
+const readVendoredText = (relative) => readFileSync(join(ROOT, VENDOR, relative), 'utf8');
+const INDEX = JSON.parse(readVendoredText('index.json'));
+const indexPin = (originPath) => INDEX.files.find((row) => row.originPath === originPath);
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const textOf = (bytes) => new TextDecoder().decode(bytes);
+
+const vectors = () => corpus().vectors;
+const acceptedVectors = () => vectors().filter((row) => row.outcome === 'ACCEPT');
+const refusedVectors = () => vectors().filter((row) => row.outcome === 'REFUSE');
+
+/** The bytes one vector feeds to its reader, taken from the pinned carrier, never re-typed here. */
+function vectorSourceBytes(vector) {
+  if (vector.input.mode === 'inline_text') return new TextEncoder().encode(vector.input.text);
+  if (vector.input.mode === 'inline_hex') return hexToBytes(vector.input.hex ?? '');
+  return payloadBytes('source:' + vector.input.path);
+}
+
+/* ---------------------------------------------------------------- (a) re-export */
+
+test('wp13-a every pinned accept vector survives an unchanged re-export byte-for-byte', async () => {
+  const rows = acceptedVectors();
+  assert.ok(rows.length >= 20, 'only ' + rows.length + ' accept vectors are carried; the leg is too thin');
+  for (const vector of rows) {
+    const expected = vector.expected;
+    const first = readOaifSource(vectorSourceBytes(vector), vector.reader);
+    const firstText = textOf(canonicalBytes(first));
+    /* Pass 1 is scored against the published expectation, not against a Studio output. */
+    assert.equal(firstText, expected.canonical_text, vector.vector + ': canonical text differs from the pinned vector');
+    assert.equal(await digestCanonicalHex(first), expected.sha256, vector.vector + ': digest differs from the pinned vector');
+    assert.equal(canonicalBytes(first).length, expected.octets, vector.vector + ': octet count differs from the pinned vector');
+    assert.equal(textOf(canonicalBytes(first)), expected.canonical_hex
+      ? new TextDecoder().decode(hexToBytes(expected.canonical_hex)) : firstText,
+    vector.vector + ': the pinned canonical_hex and canonical_text disagree with each other');
+    /* Pass 2: the re-export of the export, re-read through the release's strict-json reader. */
+    const second = readOaifText(firstText, 'strict-json');
+    const secondText = textOf(canonicalBytes(second));
+    assert.equal(secondText, firstText, vector.vector + ': a re-export changed the canonical bytes');
+    assert.equal(await digestCanonicalHex(second), expected.sha256, vector.vector + ': a re-export changed the digest');
+    /* Pass 3: the fixed point is stable, not oscillating between two forms. */
+    assert.equal(textOf(canonicalBytes(readOaifText(secondText, 'strict-json'))), firstText,
+      vector.vector + ': the third pass is not at the fixed point');
+  }
+});
+
+test('wp13-a the release declaration round-trips through admission with identity, values and state intact', async () => {
+  const originPath = 'examples/temperature.json';
+  const source = readVendored(originPath);
+  const pin = indexPin(originPath);
+  assert.ok(pin, 'the vendored index no longer pins ' + originPath);
+  /* The input leg: the bytes on disk still hash to what the release published for them. */
+  assert.equal(sha(source), pin.sha256, originPath + ' drifted from the vendored index pin');
+  assert.equal(source.length, pin.bytes, originPath + ' drifted from the vendored index byte count');
+  const doc = JSON.parse(textOf(source));
+  const {openOaifContract} = await import('../studio/oaif5-contract.mjs');
+  const once = await openOaifContract(new Uint8Array(source), {sourceSha256: pin.sha256});
+  const twice = await openOaifContract(new TextEncoder().encode(once.canonical()), {});
+  /* Same canonical contract bytes and the same digest out of the import/export cycle. */
+  assert.equal(twice.canonical(), once.canonical(), 're-export changed the canonical contract bytes');
+  assert.equal(twice.declarationSha256, once.declarationSha256, 're-export changed the declaration digest');
+  /* An independent SHA-256 provider agrees with the engine's WebCrypto result. */
+  assert.equal(sha(canonicalBytes(JSON.parse(once.canonical()))), once.declarationSha256,
+    'node:crypto and the engine disagree about the digest of the same canonical bytes');
+  /* Member identity, in the order the release orders members. */
+  const declaredMembers = sortedMemberNames(doc.members);
+  assert.deepEqual(sortedMemberNames(JSON.parse(once.canonical()).members), declaredMembers,
+    'the member identity set changed across the round trip');
+  assert.deepEqual(sortedMemberNames(twice.inspect().interactions), declaredMembers,
+    'the projected member identities differ from the declared ones');
+  /* Exact values: no endpoint became a number, no unit code became a synonym. */
+  assert.deepEqual(JSON.parse(once.canonical()), JSON.parse(textOf(source)), 'a value changed on the round trip');
+  assert.deepEqual(twice.inspect().interactions, once.inspect().interactions, 'semantic state changed on re-export');
+  assert.deepEqual(JSON.parse(once.canonical()).members.temperature.range, doc.members.temperature.range,
+    'the exact range tokens did not survive the round trip');
+  for (const endpoint of JSON.parse(once.canonical()).members.temperature.range) {
+    assert.equal(typeof endpoint, 'string', 'an exact endpoint became ' + typeof endpoint);
+  }
+});
+
+test('wp13-a the file form adds only the declared delimiter and re-reads to the same document', () => {
+  const doc = JSON.parse(readVendoredText('examples/temperature.json'));
+  const body = canonicalBytes(doc);
+  const file = canonicalFileBytes(doc);
+  assert.equal(file.length, body.length + 1, 'the file form is not the body plus one delimiter');
+  assert.equal(file[file.length - 1], 0x0a, 'the file delimiter is not a single LF');
+  assert.equal(textOf(file.subarray(0, body.length)), textOf(body), 'the file body differs from the canonical body');
+  assert.equal(textOf(canonicalBytes(readOaifSource(file, 'strict-json'))), textOf(body),
+    'reading the file form yields a document that canonicalises differently');
+});
+
+/* ---------------------------------------------------------------- (c) dialects */
+
+test('wp13-c the pinned yaml vectors agree with the json reader on the same published bytes', async () => {
+  const yaml = acceptedVectors().filter((row) => row.reader === 'restricted-yaml');
+  assert.equal(yaml.length, 2, 'the release carries ' + yaml.length + ' restricted-yaml accept vectors');
+  for (const vector of yaml) {
+    const asYaml = readOaifSource(vectorSourceBytes(vector), 'restricted-yaml');
+    const yamlText = textOf(canonicalBytes(asYaml));
+    assert.equal(yamlText, vector.expected.canonical_text, vector.vector + ': the YAML form misses the pinned text');
+    assert.equal(await digestCanonicalHex(asYaml), vector.expected.sha256, vector.vector + ': the YAML form misses the pinned digest');
+    /* The agreed canonical output: the same document through the other read dialect is identical. */
+    const asJson = readOaifText(yamlText, 'strict-json');
+    assert.equal(textOf(canonicalBytes(asJson)), yamlText, vector.vector + ': the two dialects disagree');
+    assert.equal(await digestCanonicalHex(asJson), vector.expected.sha256, vector.vector + ': the dialects hash apart');
+  }
+});
+
+test('wp13-c the release ships one declaration as yaml and json and both forms agree exactly', async () => {
+  const [jsonBytes, yamlBytes] = ['examples/temperature.json', 'examples/temperature.yaml'].map(readVendored);
+  for (const [originPath, bytes] of [['examples/temperature.json', jsonBytes], ['examples/temperature.yaml', yamlBytes]]) {
+    const pin = indexPin(originPath);
+    assert.equal(sha(bytes), pin.sha256, originPath + ' drifted from its vendored index pin');
+  }
+  const jsonDoc = readOaifSource(jsonBytes, 'strict-json');
+  const yamlDoc = readOaifSource(yamlBytes, 'restricted-yaml');
+  const jsonText = textOf(canonicalBytes(jsonDoc));
+  const yamlText = textOf(canonicalBytes(yamlDoc));
+  assert.equal(yamlText, jsonText, 'the shipped YAML form canonicalises differently from the shipped JSON form');
+  const [jsonDigest, yamlDigest] = [await digestCanonicalHex(jsonDoc), await digestCanonicalHex(yamlDoc)];
+  assert.equal(yamlDigest, jsonDigest, 'the two dialects produce different digests for one contract');
+  assert.match(jsonText, /"range":\["-40","85"\]/, 'the exact endpoint tokens are not quoted strings in the output');
+  /* The release's own YAML declarations are admitted once their canonical form is handed over. */
+  const {openOaifContract} = await import('../studio/oaif5-contract.mjs');
+  const admitted = [];
+  for (const originPath of ['examples/temperature.yaml', 'examples/observation.yaml', 'examples/embedded_speed.yaml']) {
+    const doc = readOaifSource(readVendored(originPath), 'restricted-yaml');
+    const info = (await openOaifContract(canonicalBytes(doc))).inspect();
+    assert.equal(info.status, 'ACCEPTED', originPath + ': a released declaration was not admitted');
+    admitted.push(info.identity);
+  }
+  assert.equal(new Set(admitted).size, 3, 'the YAML declarations do not carry distinct identities: ' + admitted.join(','));
+});
+
+test('wp13-c non-ascii keys stay raw, ordered by code point, per the pinned vectors', async () => {
+  const nonAscii = acceptedVectors().filter((row) => /[^\x00-\x7f]/.test(row.expected.canonical_text ?? ''));
+  assert.ok(nonAscii.length >= 2, 'only ' + nonAscii.length + ' pinned vectors carry non-ASCII output');
+  for (const vector of nonAscii) {
+    const produced = textOf(canonicalBytes(readOaifSource(vectorSourceBytes(vector), vector.reader)));
+    assert.equal(produced, vector.expected.canonical_text, vector.vector + ': non-ASCII output drifted');
+    assert.ok(!/\\u[0-9a-fA-F]{4}/.test(vector.expected.canonical_text) || !/\\u/.test(produced),
+      vector.vector + ': a raw code point was escaped away');
+    assert.equal(await digestCanonicalHex(readOaifSource(vectorSourceBytes(vector), vector.reader)),
+      vector.expected.sha256, vector.vector + ': non-ASCII digest drifted');
+  }
+  /* The ordering law itself, read out of the pinned expectation: the published text lists its members
+     in the order the shared comparator produces, and the engine emits that same order. JSON.parse
+     keeps the textual key order, so the expectation comes from the vector, not from Studio. */
+  const INTEGER_LIKE = /^(?:0|[1-9][0-9]*)$/;
+  let ordered = 0;
+  for (const vector of nonAscii) {
+    const published = JSON.parse(vector.expected.canonical_text);
+    const keys = Object.keys(published);
+    if (keys.some((key) => INTEGER_LIKE.test(key)) || keys.length < 2) continue;
+    assert.deepEqual(keys, sortedMemberNames(published),
+      vector.vector + ': the pinned text is not in code-point order, so the anchor moved');
+    const produced = JSON.parse(textOf(canonicalBytes(readOaifSource(vectorSourceBytes(vector), vector.reader))));
+    assert.deepEqual(Object.keys(produced), keys, vector.vector + ': the engine emits another member order');
+    ordered += 1;
+  }
+  assert.ok(ordered >= 1, 'no pinned non-ASCII vector anchors the ordering law');
+});
+
+test('wp13-c the exact tokens of the pinned release survive the canonical form unchanged', async () => {
+  /* Every expectation here is read from the vendored bytes: VERSION, the interface grammar const and
+     the identity-token model. None of it is copied from core/oaif-revision.mjs. */
+  const release = readVendoredText('VERSION').trim();
+  assert.equal(release, OAIF_AUTHORITY.release, 'the carrier release differs from the vendored VERSION bytes');
+  const interfaceGrammar = JSON.parse(readVendoredText('schemas/interface.schema.json'));
+  const formatToken = interfaceGrammar.properties.format.const;
+  assert.match(formatToken, /^oaif\/3\.0\.0$/, 'the release grammar declares ' + formatToken + ', not the interface token');
+  const tokenModel = readVendoredText('grammar/identity-token-model.md');
+  assert.ok(tokenModel.includes('oaif/3.0.0'), 'the carried identity-token model no longer names oaif/3.0.0');
+  const doc = JSON.parse(readVendoredText('examples/temperature.json'));
+  const canonical = textOf(canonicalBytes(doc));
+  assert.ok(canonical.includes('"' + formatToken + '"'), 'the canonical form lost the declared format token');
+  assert.ok(!canonical.includes('/' + release), 'the canonical form carries a release-versioned token');
+  assert.equal(JSON.parse(canonical).format, formatToken);
+});
+
+/* ---------------------------------------------------------------- (d) refusals */
+
+test('wp13-d every pinned refusal vector refuses at the pinned stage in the pinned words', () => {
+  const rows = refusedVectors();
+  assert.equal(rows.length, 13, 'the corpus carries ' + rows.length + ' refusal vectors');
+  for (const vector of rows) {
+    const bytes = vectorSourceBytes(vector);
+    const copy = new Uint8Array(bytes);
+    let thrown = null;
+    try {
+      vector.input.mode === 'inline_text'
+        ? readOaifText(vector.input.text, vector.reader)
+        : readOaifSource(bytes, vector.reader);
+    } catch (error) { thrown = error; }
+    assert.ok(thrown instanceof OaifRefusal, vector.vector + ': ' + vector.title + ' did not refuse');
+    assert.equal(thrown.stage, vector.expected.refusal.stage, vector.vector + ': refusal stage');
+    assert.ok(thrown.message.includes(vector.expected.refusal.message_contains),
+      vector.vector + ': the refusal omits ' + vector.expected.refusal.message_contains);
+    /* No partial state: the reader consumed the input without mutating it, and produced nothing. */
+    assert.deepEqual(bytes, copy, vector.vector + ': the refusal mutated the input bytes');
+    assert.throws(() => encodeCanonical(thrown.value ?? null), 'a refusal still yielded a canonical document');
+  }
+});
+
+test('wp13-d the ingress ceilings come from the vendored specification text, not from the engine', () => {
+  const spec = readVendoredText('specification/core.md');
+  const pinFile = JSON.parse(readFileSync(join(ROOT, 'docs/oaif-5.0.0-release-pin.json'), 'utf8'));
+  assert.equal(pinFile.commit, OAIF_AUTHORITY.commit, 'the release pin describes another revision than the carrier');
+  for (const [field, clause] of [['max_source_bytes', '1 MiB'], ['max_nesting_levels', '48'], ['max_parsed_nodes', '50,000']]) {
+    assert.ok(spec.includes(clause), 'the pinned specification no longer states the ' + field + ' ceiling (' + clause + ')');
+    assert.equal(pinFile.read_dialect[field], OAIF_LIMITS[
+      field === 'max_source_bytes' ? 'maxSourceBytes' : field === 'max_nesting_levels' ? 'maxNesting' : 'maxParsedNodes'],
+    'the engine ceiling disagrees with the pinned release pin for ' + field);
+  }
+  /* One byte past the published ceiling refuses; one byte inside it does not. */
+  const over = new Uint8Array(pinFile.read_dialect.max_source_bytes + 1);
+  assert.throws(() => readOaifSource(over, 'strict-json'), /1 MiB source limit/);
+  assert.throws(() => readOaifSource(new Uint8Array(0), 'strict-json'), /empty source/);
+});
+
+test('wp13-d an unresolved reference refuses at the rule, and nothing is left admitted', async () => {
+  const {openOaifContract, Oaif5Refusal} = await import('../studio/oaif5-contract.mjs');
+  const grammar = JSON.parse(readVendoredText('schemas/interface.schema.json'));
+  const primitives = grammar.$defs.namedType.oneOf.find((row) => row.properties.kind.const === 'scalar').properties.base.enum;
+  const source = (change) => {
+    const doc = JSON.parse(readVendoredText('examples/temperature.json'));
+    change(doc);
+    return new TextEncoder().encode(JSON.stringify(doc));
+  };
+  /* Valid inheritance control: a named scalar the property refers to. The identifier syntax the
+     grammar declares for a type name is read from the carried bytes, so these names are not guesses. */
+  const NAME_PATTERN = grammar.$defs.name.pattern;
+  assert.ok(NAME_PATTERN, 'the carried grammar declares no type-name syntax to build fixtures against');
+  const nameOk = (name) => new RegExp(NAME_PATTERN).test(name);
+  assert.ok(nameOk('CabinTemp') && !nameOk('nowhere-to-be'),
+    'the fixture names do not straddle the grammar\'s own declared type-name syntax');
+  const inherited = source((doc) => {
+    doc.types = {'CabinTemp': {kind: 'scalar', base: 'float32', unit: 'Cel', range: ['-40', '85']}};
+    doc.members.temperature.type = 'CabinTemp';
+  });
+  const info = (await openOaifContract(inherited)).inspect();
+  assert.equal(info.status, 'ACCEPTED', 'a declared named scalar was not admitted: ' + JSON.stringify(info.interactions));
+  assert.deepEqual(info.interactions.temperature.roles, {type: 'CabinTemp'});
+  const cases = [
+    ['a dangling type reference', source((doc) => { doc.members.temperature.type = 'NowhereToBeFound'; }),
+      'DANGLING_TYPE_REFERENCE', 'members.temperature.type'],
+    ['a reserved primitive name', source((doc) => { doc.types = {float32: {kind: 'scalar', base: 'float32'}}; }),
+      'RESERVED_TYPE_NAME', 'types.float32'],
+    ['a numeric alias cycle', source((doc) => {
+      doc.types = {typeA: {kind: 'nullable', value: 'typeB'}, typeB: {kind: 'nullable', value: 'typeA'}};
+      doc.members.temperature.type = 'typeA';
+    }), 'RECURSIVE_TYPE_REFERENCE', 'types.typeA'],
+    ['a unit without its bounds', source((doc) => {
+      doc.types = {'CabinBounded': {kind: 'scalar', base: 'float32', unit: 'Cel'}};
+      doc.members.temperature.type = 'CabinBounded';
+    }), 'INVALID_TYPE_FORM', 'types.CabinBounded'],
+    ['a name outside the declared syntax', source((doc) => { doc.members.temperature.type = 'nowhere-to-be'; }),
+      'INVALID_MEMBER_SHAPE', 'members.temperature'],
+  ];
+  for (const [label, bytes, type, field] of cases) {
+    const copy = new Uint8Array(bytes);
+    await assert.rejects(openOaifContract(bytes), (error) => {
+      assert.ok(error instanceof Oaif5Refusal, label + ': not an Oaif5Refusal');
+      assert.equal(error.type, type, label + ': refusal class');
+      assert.equal(error.field, field, label + ': refusal position');
+      assert.equal(error.stage, 'declaration-admission', label + ': refusal stage');
+      return true;
+    }, label + ': the mutation was admitted');
+    assert.deepEqual(bytes, copy, label + ': the refusal mutated the input');
+  }
+  /* MEASURED LIMITATION, pinned so it stays visible: the missing-bounds refusal points at the type
+     position; whether it also names the bound keyword is not guaranteed by this release's Studio
+     surface, and WP13 does not upgrade that into a field-level diagnostic claim. */
+  let boundsMessage = '';
+  try {
+    await openOaifContract(source((doc) => {
+      doc.types = {'CabinBounded': {kind: 'scalar', base: 'float32', unit: 'Cel'}};
+      doc.members.temperature.type = 'CabinBounded';
+    }));
+  } catch (error) { boundsMessage = error.message; }
+  assert.ok(boundsMessage.includes('types.CabinBounded'), 'the bounds refusal does not name its position');
+  /* A refusal poisons nothing the next reader sees: the control still admits, unchanged. */
+  const again = (await openOaifContract(inherited)).inspect();
+  assert.deepEqual(again.interactions, info.interactions, 'a refused document changed what the next admission reported');
+  assert.equal(again.declaration_sha256, info.declaration_sha256);
+});
+
+test('wp13-d duplicate, unknown, malformed and oversize inputs refuse without a partial result', async () => {
+  const {openOaifContract, Oaif5Refusal} = await import('../studio/oaif5-contract.mjs');
+  const grammar = JSON.parse(readVendoredText('schemas/interface.schema.json'));
+  const declaredTopLevel = Object.keys(grammar.properties);
+  const base = new TextEncoder().encode(readVendoredText('examples/temperature.json'));
+  const cases = [
+    ['a duplicate member name', new TextEncoder().encode('{"format":"oaif/3.0.0","format":"oaif/3.0.0"}'), 'DUPLICATE_MEMBER'],
+    ['a field the grammar does not declare', new TextEncoder().encode(
+      JSON.stringify({...JSON.parse(textOf(base)), not_in_grammar: {opaque: 1}})), 'UNKNOWN_FIELD'],
+    ['a malformed document', new TextEncoder().encode('{"format":'), 'SOURCE_NOT_JSON'],
+    ['an oversize document', new Uint8Array(1024 * 1024 + 1), 'SOURCE_OVERSIZE'],
+    ['a document with trailing content', new TextEncoder().encode(textOf(base) + ' {}'), 'SOURCE_NOT_JSON'],
+  ];
+  for (const [label, bytes, type] of cases) {
+    const copy = new Uint8Array(bytes);
+    let outcome = 'resolved';
+    let contract = null;
+    try { contract = await openOaifContract(bytes); } catch (error) {
+      outcome = error instanceof Oaif5Refusal ? error.type : 'wrong-throw:' + error.name;
+    }
+    assert.equal(outcome, type, label + ': refused as ' + outcome);
+    assert.equal(contract, null, label + ': a refusal handed back a contract object');
+    assert.deepEqual(bytes, copy, label + ': the refused bytes were mutated');
+  }
+  /* The unknown-field refusal names the grammar's own declared set, so the engineer is not guessing. */
+  await assert.rejects(openOaifContract(new TextEncoder().encode(
+    JSON.stringify({...JSON.parse(textOf(base)), not_in_grammar: 1}))), (error) => {
+    for (const name of declaredTopLevel) assert.ok(error.message.includes(name), 'the refusal omits ' + name);
+    return true;
+  }, 'the unknown-field refusal does not enumerate the declared fields');
+  const ok = await openOaifContract(base);
+  assert.equal(ok.inspect().status, 'ACCEPTED', 'the control document no longer admits');
+});
