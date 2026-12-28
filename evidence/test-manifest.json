@@ -5322,8 +5322,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 60240,
-   "sha256": "78cdf5b2891bab77a6e0416854fa0dd5e06655476e003e52ac773810d7075a6b",
+   "bytes": 62957,
+   "sha256": "fc751ba295fb131ef90ad8b62b154fc602606cd5b7079acaf2ead38982518613",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
