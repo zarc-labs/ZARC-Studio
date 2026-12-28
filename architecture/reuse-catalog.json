@@ -2098,6 +2098,18 @@
         "tests/oaif5-contract.test.mjs"
       ],
       "rationale": "Offline admission of an OAIF 5.0.0 declaration against the grammar bytes carried by studio/oaif5-authority.mjs: which dialect is admitted, which interaction roles and typed values a member declares, and what the release pin refuses. The module restates no grammar keyword and no version literal, so the carrier is the only authority it consults and tools/oaif5-consume.mjs is its thin local entry point. No transport, provider execution, cutover, production acceptance or qualification: the pin records consumer_cutover NOT_AUTHORIZED, normative_admission false, release_authorization NOT_GRANTED, rights_clearance NOT_RECORDED, independent_review NOT_RUN and qualification NOT_RUN, and tests/oaif5-contract.test.mjs asserts each refusal type and named field against a positive control."
+    },
+    {
+      "id": "zarc-admission-envelope-reader",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/oaif5-admission-pair.mjs"
+      ],
+      "tests": [
+        "tests/wp13-paired-admission.test.mjs"
+      ],
+      "rationale": "Reads the ZARC admission envelope for a base/edited declaration pair (the WP13 row (b) cross-repo contract: schema, base_digest, edited_digest, changed_paths, intended_changes, unintended_changes, stable_unrelated, dispositions, refusals, conformance_claim, production_default_changed, release) and projects it into a Studio product view. Classified adapter rather than reuse because it adopts none of the upstream semantics: it validates only that the envelope honours the agreed field list, refuses anything else with the carrier's own Oaif5Refusal, and performs no declaration validation of its own. The load-bearing mapping is stated in the module header, not implied: Studio's admitted statuses are ACCEPTED and ADMITTED_DECLARATION_MEMBER (studio/oaif5-contract.mjs), while the producer's disposition vocabulary is REFUSED, INVALID, VALID_CANDIDATE and SEMANTIC_FINDINGS, a disjoint set, so accepted is derived only from Studio's own list and a candidate status reports accepted false while its verbatim status is preserved on the view. No quiet equation, no promotion. Stated limits: the view carries authoritative false on every success path and an envelope claiming conformance outside the literal NONE, or a changed production default, or stability while naming an unintended change, is refused rather than downgraded; a module import scan in tests/wp13-paired-admission.test.mjs holds the file to the studio layer's may_import_node false boundary. Reading a verdict back is not an approval, sign-off, conformance claim, qualification or release authorisation, and no reviewer, approver or acceptance is recorded here."
     }
   ]
 }

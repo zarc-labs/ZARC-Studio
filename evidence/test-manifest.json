@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 516,
- "testCount": 3652,
+ "suiteCount": 517,
+ "testCount": 3671,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -7163,6 +7163,32 @@
    "titles": [
     "immutable historical range reuses calculations with exact gaps, extrema and histogram counts",
     "native diagnostics opt in and normalize counters without sensitive source fields"
+   ]
+  },
+  {
+   "file": "tests/wp13-paired-admission.test.mjs",
+   "bytes": 23348,
+   "sha256": "6e712cd458034c5846be9386e7a0948fe871f6af9dcc2e8b88df0f1cef5d8f63",
+   "titles": [
+    "wp13-b the author reads the pinned corpus and its base IS that pinned document",
+    "wp13-b base and edited differ at exactly the position the author declares",
+    "wp13-b the author emits data only and carries no verdict of any kind",
+    "wp13-b Studio itself structurally admits both sides of the authored pair",
+    "wp13-b a contract-fixture envelope parses and reports the pair stable-and-unrelated",
+    "wp13-b the reader accepts an envelope as JSON text or as an object, identically",
+    "wp13-b reading a verdict back is never an approval, and never claims conformance",
+    "wp13-b accepted is Studio vocabulary only; ZARC statuses are mapped, never equated",
+    "wp13-b an absent or unknown schema identifier refuses, and its presence parses",
+    "wp13-b each change list must be an array of strings, and each one parses when correct",
+    "wp13-b a digest that is not 64-character lower-case hex refuses, and a real one parses",
+    "wp13-b any conformance claim other than the literal NONE refuses, and NONE parses",
+    "wp13-b a disposition claiming conformance refuses at its own position, NONE parses",
+    "wp13-b a changed production default refuses, and false parses",
+    "wp13-b stable_unrelated contradicting a non-empty unintended list refuses, and either agreement parses",
+    "wp13-b a refusal entry missing any required key refuses at that key, a whole one parses",
+    "wp13-b an incomplete disposition refuses at the missing key, a full one parses",
+    "wp13-b unparseable or non-object payloads refuse rather than yielding a partial view",
+    "wp13-b GAP: this suite never runs ZARC, so cross-product digest agreement is UNPROVEN here"
    ]
   },
   {
