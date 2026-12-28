@@ -20,6 +20,26 @@ const SPDX_HEADER_LINE=/^\s*(?:\/\/|#|\/\*|\*)?\s*SPDX-(?:License-Identifier|Fil
 const stripSpdxHeaderLines=text=>text.split('\n').filter(l=>!SPDX_HEADER_LINE.test(l)).join('\n');
 const blobText=blob=>execFileSync('git',['cat-file','blob',blob]).toString('utf8');
 const sameUpToSpdxHeader=(currentText,blob,msg)=>assert.equal(stripSpdxHeaderLines(currentText),stripSpdxHeaderLines(blobText(blob)),msg);
+// Admit a purely-additive successor of a stale pin, measured rather than asserted by hand: the
+// pinned blob must reproduce, every non-SPDX pinned line must survive in the current file in order
+// (so no traced line was edited or dropped), the gained line count must equal the reviewed `added`,
+// and `marker` must be one of the gained lines (so the change this branch admits is identified, not
+// assumed). A successor that removes or rewrites a pinned line returns removed>0 or a different
+// count here and fails; it does not fall through to the default branch, which would fail anyway.
+const admitAdditiveSuccessor=(currentText,pinnedBlob,added,marker,msg)=>{
+  const pinned=blobText(pinnedBlob);
+  assert.equal(gitBlob(Buffer.from(pinned,'utf8')),pinnedBlob,msg+' pinned blob missing from history');
+  const pl=stripSpdxHeaderLines(pinned).split('\n'), cl=stripSpdxHeaderLines(currentText).split('\n');
+  let i=0; const gain=[];
+  for(const l of cl){ if(i<pl.length&&l===pl[i]) i++; else gain.push(l); }
+  assert.equal(pl.length-i,0,msg+' changed beyond SPDX header lines');
+  assert.equal(gain.length,added,msg+' gained '+gain.length+' lines, not the reviewed '+added);
+  assert.ok(gain.some(l=>l.includes(marker)),msg+' gained lines do not contain the admitted '+marker);
+  return gain;
+};
+// The one Genesis lane change to lab/project.mjs, shared by the four records that pin through it.
+const GENESIS_PROJECT_ADDED=37;
+const GENESIS_PROJECT_MARKER='export function createGenesisProject(';
 // PRD-245 (2ac0808e) routed every hand-written plain-object predicate in the first-party trees
 // through the shared helpers in core/contracts.mjs. Nine trace pins moved by exactly that
 // substitution. Admit it structurally rather than per file, and MEASURE the claim: the line delta
@@ -139,9 +159,20 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // with the admitted configuration), then the W1-ENV-WORLD
         // environment-persistence successor (generated/custom environment
         // documents ride with the admitted configuration); the linked source
-        // claims are unchanged.
+        // claims are unchanged. The Genesis successor of that chain head is admitted
+        // below with the same measured, purely-additive rule the three eefb16a9 pins use.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
-        sameUpToSpdxHeader(b.toString('utf8'),'eefb16a9cea5e2b9c4bde2eda53392a569db3a4c',row.requirement_id+' '+a.path);
+        admitAdditiveSuccessor(b.toString('utf8'),'eefb16a9cea5e2b9c4bde2eda53392a569db3a4c',GENESIS_PROJECT_ADDED,GENESIS_PROJECT_MARKER,row.requirement_id+' '+a.path);
+      }else if(a.path==='lab/project.mjs'&&a.blob==='eefb16a9cea5e2b9c4bde2eda53392a569db3a4c'){
+        // Three records (STU-SDV-002, STU-DATA-002, STU-DATA-003) pin this blob, which was the
+        // tree state the 2026-12-27 purge close-out measured. 4a8941eb2 "feat(genesis): author
+        // six-node zonal reference vehicle" is the only commit since that touched this file:
+        // git diff --numstat gives 37 added / 0 deleted, all inside the new createGenesisProject
+        // block and its doc comment. Nothing the three anchors select was edited, and each
+        // selector is re-resolved against the current checkout by the anchor check below.
+        // Preserve the historical pin and admit only this measured, purely-additive successor.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob,row.requirement_id+' '+a.path+' pinned blob missing from history');
+        admitAdditiveSuccessor(b.toString('utf8'),a.blob,GENESIS_PROJECT_ADDED,GENESIS_PROJECT_MARKER,row.requirement_id+' '+a.path);
       }else if(a.path==='lab/renderer.mjs'&&a.blob==='36d563f087974ff79be84fe9ee38d85131f5d141'){
         // Six records (STU-3D-001/-002/-004/-005, STU-SIM-001, STU-SDV-003) share this
         // pin, which is the tree state at b67174e6. The only commit since then that
