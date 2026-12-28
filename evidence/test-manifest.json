@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3653,
+ "testCount": 3654,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5252,8 +5252,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 57902,
-   "sha256": "330c30d261c6cb2e7cf877813d0d7c5420e07f5f58b0010a827b8fb8b1880473",
+   "bytes": 60240,
+   "sha256": "78cdf5b2891bab77a6e0416854fa0dd5e06655476e003e52ac773810d7075a6b",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
@@ -5271,6 +5271,7 @@
     "control: the walker follows a module edge it has never seen before",
     "control: a synthetic vendor carrier is admitted by pin and its origins refused by the served CSP",
     "control: widening the served CSP to a carrier origin turns the same input red",
+    "control: a duplicated weaker policy meta is counted and would relax the derivation unnoticed",
     "control: a carrier whose bytes differ from the pin turns the gate red",
     "control: the vendor partition never launders a first-party offender",
     "the controls ran on copies: this checkout is unchanged"
