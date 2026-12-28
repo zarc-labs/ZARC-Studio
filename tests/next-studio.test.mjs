@@ -746,3 +746,99 @@ test('no frontend module reads through a DOM method that returns undefined',()=>
  assert.equal(planted.length,1,'the pin must report exactly the planted read: '+planted.join(' | '));
  assert.match(planted.join(' '),/^append\(\) then \.colSpan/,'the pin stopped catching the defect it was written for: '+planted.join(' | '));
 });
+
+/* WP11-6 (mandate §6 item 6) — the geometric leg the three S2 layout pins say does not exist.
+   The 2026-12-24 beta defects were spatial: the workspace rail leaked over the workbench because an
+   unscoped `nav button` rule sized the menu bar, #workspaceTabs showed ~45 px of a ~1,089 px
+   scrollWidth (S2-33), and a guard() notice was written at y=3123 of a 1,080 px viewport (S2-19)
+   because #notice sits at the end of a ~3.1 thousand px document. The tree fixed all three, but every
+   gate over them reads committed bytes and says so — see the "committed bytes only — no rendering, no
+   measured pixel boxes" limits above this file's browser legs, and the same admission beside the
+   .action-feedback rules in studio/style.css. This leg closes that stated gap: it boots the shipped
+   shell in a real browser on the trusted loopback host at 1440x900 and measures boxes, so a regression
+   of any of the three shapes fails a number rather than a regex.
+   Idiom: reuses this file's fixture() (desktop/main.mjs createWorkspaceServer, which listens on port 0
+   — tests/dev-server-compression.test.mjs LEAD-045 forbids a fixed bind under tests/), the same
+   browserReason skip as the legs at line 337 and line 669, and the same getBoundingClientRect
+   measurement shape the render suites use (tests/stu-3d-002-views.test.mjs,
+   tests/de-environment-render.test.mjs, tests/desktop-workspace-layout.test.mjs).
+   Stated limits: a PASS is a set of measured box relations in headless Chromium at one viewport size.
+   It is not a visual approval, it does not qualify another viewport, and product acceptance NOT RUN.
+   Hosted legs that execute this: .github/workflows/lab-browser.yml job "browser" (npm test with
+   ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1) and .github/workflows/zarc-browser-cutover.yml job
+   "verify-cutover" (node --test tests/next-studio.test.mjs with the same gate). */
+const stripDeclaration=()=>{
+ const css=read('studio/style.css').replace(/\/\*[\s\S]*?\*\//g,'');
+ /* Cascade position decides the winner at equal specificity, and an @media block does not apply at
+    1440x900, so the unconditional rules are the declaration a 1440x900 box has to honour. */
+ const unconditional=css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g,'');
+ const rules=[...unconditional.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(m=>[m[1].trim().split(',').map(s=>s.trim()).join(','),m[2]])
+  .filter(([sel])=>sel==='.tab-bar .workspace-tabs');
+ assert.ok(rules.length>=1,'the tab strip needs an unconditional .tab-bar .workspace-tabs rule to be declared against');
+ const body=rules[rules.length-1][1];
+ const basis=/(?:^|;)\s*flex\s*:[^;]*?(\d+)px/.exec(body);
+ const minWidth=/(?:^|;)\s*min-width\s*:\s*(\d+)px/.exec(body);
+ return {flexBasis:basis?Number(basis[1]):0,minWidth:minWidth?Number(minWidth[1]):0,declared:body.replace(/\s+/g,' ').trim()};
+};
+test('first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them',{timeout:240000},async t=>{
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ const declared=stripDeclaration();
+ assert.ok(declared.minWidth>=240,'the unconditional tab-strip min-width is '+declared.minWidth+'px; S2-33 collapsed to a 45px box precisely because the declaration did not hold: '+declared.declared);
+ const host=await fixture();let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
+  await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
+  await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0&&document.querySelectorAll('#nav button').length>=11,null,{timeout:60000});
+  const shell=await page.evaluate(()=>{
+   const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
+   const overlapWithNav=a=>{const n=navBox;return Math.max(0,Math.min(a.right,n.right)-Math.max(a.x,n.x))*Math.max(0,Math.min(a.bottom,n.bottom)-Math.max(a.y,n.y));};
+   const nav=document.getElementById('nav'),main=document.getElementById('workbench'),strip=document.getElementById('workspaceTabs');
+   const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
+   const tabs=[...strip.children].map(box);
+   return {viewport:{w:innerWidth,h:innerHeight},
+    nav:navBox,navArea:navBox.w*navBox.h,workbench:mainBox,
+    navButtonsInsideWorkbench:buttons.filter(x=>overlapWithNav(x)>0).length,
+    railOverlapsWorkbench:overlapWithNav(mainBox)>0,
+    navInsideViewport:navBox.x>=0&&navBox.y>=0&&navBox.right<=innerWidth+1&&navBox.bottom<=innerHeight+1,
+    navButtons:buttons.length,
+    navButtonZeroArea:buttons.filter(x=>x.w<=0||x.h<=0).length,
+    strip:{...box(strip),clientHeight:strip.clientHeight,scrollHeight:strip.scrollHeight,clientWidth:strip.clientWidth,scrollWidth:strip.scrollWidth},
+    tabs:tabs.length,tallestTab:tabs.reduce((m,x)=>Math.max(m,x.h),0),
+    footerNotice:box(document.getElementById('notice'))};
+  });
+  const strip=shell.strip;
+  /* (1) S2 nav leak: the rail is a grid sibling of #workbench, so no rail button may share a pixel
+     with it, the rail must not overlap it, and it must be inside the viewport rather than stretched
+     across the page. This is the box relation the unscoped `nav button` rule violated. */
+  assert.equal(shell.railOverlapsWorkbench,false,'the workspace rail overlaps #workbench: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
+  assert.equal(shell.navButtonsInsideWorkbench,0,shell.navButtons+' workspace-rail buttons share a pixel with the #workbench box: '+JSON.stringify({nav:shell.nav,workbench:shell.workbench}));
+  assert.equal(shell.navInsideViewport,true,'the workspace rail must sit inside the 1440x900 viewport, got '+JSON.stringify(shell.nav));
+  assert.ok(shell.navArea>0,'the workspace rail has no box at all');
+  assert.equal(shell.navButtonZeroArea,0,'every rail button must have a visible box; a zero-area one is unreachable');
+  /* (2) S2-33 tab strip: the visible box must be as wide as the declaration and as tall as the content
+     it declares, which is exactly the two relations a clipped strip violated. */
+  assert.ok(strip.w>=declared.minWidth,'the tab strip is '+strip.w.toFixed(1)+'px wide; studio/style.css declares min-width '+declared.minWidth+'px, and a narrower box is the S2-33 collapse returning');
+  assert.ok(strip.clientWidth>=declared.minWidth,'the tab strip shows '+strip.clientWidth+'px of client width against a declared '+declared.minWidth+'px min-width');
+  assert.ok(strip.h>=shell.tallestTab-1,'the tab strip is '+strip.h.toFixed(1)+'px tall but its tallest tab needs '+shell.tallestTab.toFixed(1)+'px: the strip is shorter than the content it declares');
+  assert.ok(strip.scrollHeight<=strip.clientHeight+1,'the tab strip clips '+strip.scrollHeight+'px of content into a '+strip.clientHeight+'px box; the visible height must equal the declared height');
+  assert.ok(strip.h>0&&shell.tabs>0,'the tab strip must actually render its tabs, got '+shell.tabs+' children at '+strip.h+'px');
+  /* (3) S2-19 guard notice: #notice still sits where the footer puts it (below the fold, which is the
+     defect that made the mirror necessary), so the mirrored toast region is the one that must be on
+     screen. Invoke the real handler with an empty undo stack and measure the toast it writes. */
+  assert.ok(shell.footerNotice.y>shell.viewport.h,'#notice must stay the footer log below the fold (y='+shell.footerNotice.y.toFixed(0)+' > '+shell.viewport.h+'); this leg pins the mirror, not the footer');
+  await page.evaluate(()=>{document.getElementById('undo').onclick();});
+  await page.waitForSelector('.action-feedback .toast[data-level=error]',{timeout:15000});
+  const toasts=await page.evaluate(()=>[...document.querySelectorAll('.action-feedback .toast')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,text:el.textContent.slice(0,60)};}));
+  assert.ok(toasts.length>0,'guard() wrote no viewport-anchored toast');
+  for(const toast of toasts){
+   assert.ok(toast.w>0&&toast.h>0,'a guard() notice has no visible box: '+JSON.stringify(toast));
+   assert.ok(toast.y>=0,'a guard() notice starts above the viewport at y='+toast.y.toFixed(1)+': '+JSON.stringify(toast));
+   assert.ok(toast.bottom<=shell.viewport.h+1,'a guard() notice ends below the fold at y='+toast.bottom.toFixed(1)+' of '+shell.viewport.h+' — this is S2-19 returning: '+JSON.stringify(toast));
+   assert.ok(toast.x>=0&&toast.right<=shell.viewport.w+1,'a guard() notice leaves the viewport sideways at x='+toast.x.toFixed(1)+' right='+toast.right.toFixed(1)+': '+JSON.stringify(toast));
+  }
+  assert.deepEqual(errors,[],'the shell must evaluate and paint without a page error: '+errors.join(' | '));
+ }finally{if(browser)await browser.close();await host.close();}
+});
