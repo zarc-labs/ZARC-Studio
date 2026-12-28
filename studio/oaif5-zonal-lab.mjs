@@ -436,15 +436,40 @@ function renderConformance(doc, status) {
 
 /** Build the whole lab into `root`. Exported so a test drives it without a page. */
 export function renderOaif5ZonalLab(doc, root) {
+  /* The host in index.html is a <details>, and clearing textContent deletes its <summary> — the only
+     open control and the accessible name of the panel. Read the authored caption first and re-emit it,
+     otherwise a re-render leaves the panel permanently shut (measured 2026-12-28: tools/browser-smoke.mjs
+     timed out waiting for `#oaif5ZonalLab > summary` for exactly this reason). The fallback is derived
+     from the carried release so a host that ships no caption still names what it shows.
+     The walk uses only `length` and indexing: `Element.children` is a live HTMLCollection in a browser,
+     which has no `map`. Reading an array method off it throws while this function runs, and because the
+     whole lab is one `root.append(...)` expression that aborts the mount and leaves the authored
+     placeholder on screen (measured the same day in a real browser: #notice carried
+     "(root.children ?? []).map is not a function" and #oaif5EvolutionBefore never existed). */
+  const kids = root.children ?? [];
+  let caption = '';
+  for (let index = 0; index < kids.length && !caption; index += 1) {
+    const node = kids[index];
+    if (String(node?.tag ?? node?.tagName ?? '').toLowerCase() === 'summary') {
+      caption = String(node?.textContent ?? '').trim();
+    }
+  }
+  if (!caption) caption = `OAIF ${OAIF_AUTHORITY.release} zonal architecture and canonicalisation lab`;
   root.textContent = '';
   root.setAttribute('lang', 'en');
   const status = el(doc, 'p', '', 'hint');
   status.id = 'oaif5ZonalStatus';
   root.append(
+    el(doc, 'summary', caption),
     el(doc, 'p', 'ZARC Studio projects the zonal architecture of the pinned OAIF release: the zones, substrates '
       + 'and timing ceilings a deployment may name, the seven placement clauses that order them, and the '
       + 'canonicalisation corpus that fixes what one contract means byte for byte. Nothing here is simulated — '
       + 'the vocabulary is read from the vendored release bytes on every load.', 'hint'),
+    /* The status line the legs below write into must itself be in the host. Clearing the host above deletes the
+       paragraph authored in index.html, so a render that only hands `status` to the legs leaves no
+       #oaif5ZonalStatus in the document at all — measured 2026-12-28 in a real browser, where every other
+       oaif5 hook painted and this id was absent, which is why the browser leg could not read a verdict. */
+    status,
     renderAuthority(doc),
     ...renderZones(doc),
     renderLaw(doc),

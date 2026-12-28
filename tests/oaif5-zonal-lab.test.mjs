@@ -21,22 +21,34 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const vendored = (relative) => JSON.parse(readFileSync(join(ROOT, 'examples/oaif-5.0.0', relative), 'utf8'));
 
 /* A text-recording DOM: createElement, append, table scaffolding and a click queue. It stores
-   textContent exactly as the module sets it and concatenates on append, which is all the probe needs. */
+   textContent exactly as the module sets it and concatenates on append, which is all the probe needs.
+   `children` is deliberately NOT an Array: Element.children is a live HTMLCollection in a browser —
+   length, indexed access and item(), no array methods and no Symbol.iterator — and while this fake
+   handed out a plain Array, two module-level TypeErrors of exactly that shape (Element.append()
+   returning undefined, and (root.children ?? []).map) passed the whole Node battery and then aborted
+   the browser mount. The shape is measured, not assumed: reproduced 2026-12-28 in a headless Chromium
+   against the served page, where #notice read "(root.children ?? []).map is not a function". */
 function makeDocument() {
   const nodes = [];
   const mk = (tag) => {
+    const kids = [];
     const node = {
-      tag, children: [], text: '', attrs: {}, listeners: [], rows: [],
+      tag, text: '', attrs: {}, listeners: [], rows: [],
       get textContent() {
-        return this.text + this.children.map((child) => child.textContent).join('');
+        return this.text + kids.map((child) => child.textContent).join('');
       },
       set textContent(value) {
         this.text = String(value);
-        this.children = [];
+        kids.length = 0;
+      },
+      get children() {
+        const view = {length: kids.length, item: (index) => kids[index]};
+        for (let index = 0; index < kids.length; index += 1) view[index] = kids[index];
+        return view;
       },
       append(...rest) {
         for (const child of rest) {
-          if (child && child.tag) this.children.push(child);
+          if (child && child.tag) kids.push(child);
           else this.text += String(child);
         }
         return this;
@@ -82,6 +94,31 @@ function makeDocument() {
     return node;
   };
   return {createElement: mk, nodes};
+}
+
+/* Descendant walk over the same length/index interface a live HTMLCollection offers, so the probe asks
+   "is this painted inside this host" rather than trusting a flat list of every node the run created. */
+/* Descendant walk over the same length/index interface a live HTMLCollection offers, so the probe asks
+   "is this painted inside this host" rather than trusting a flat list of every node the run created. */
+function holdsId(node, id) {
+  const kids = node.children;
+  for (let index = 0; index < kids.length; index += 1) {
+    const child = kids.item(index);
+    if (child.id === id || holdsId(child, id)) return true;
+  }
+  return false;
+}
+/* Reads a host's children the way the module must: length and indexing only, because a live
+   HTMLCollection supports nothing else. Used by the assertions below so the suite cannot be more
+   generous than the browser it stands in for. */
+function summariesOf(node) {
+  const kids = node.children;
+  const out = [];
+  for (let index = 0; index < kids.length; index += 1) {
+    const child = kids.item(index);
+    if (String(child.tag ?? child.tagName ?? '').toLowerCase() === 'summary') out.push(child);
+  }
+  return out;
 }
 
 test('the lab exposes the released zone vocabulary rather than a Studio list', () => {
@@ -161,4 +198,106 @@ test('mounting the lab renders the carried authority, the law, the zones and the
     assert.ok(after.includes(score.profile), 'clicking did not render the scored profile');
     assert.ok(after.includes(String(score.vectors)), 'clicking did not render the vector count');
   });
+});
+
+/* The served host is <details id="oaif5ZonalLab"> with a <summary> authored in index.html. Until
+   2026-12-28 the render cleared the host without re-emitting that summary, which removed the panel's
+   only open control and its accessible name — tools/browser-smoke.mjs then timed out waiting for
+   `#oaif5ZonalLab > summary`. Both limbs below are that bug's shape: a host that ships a caption keeps
+   it, and a host that ships none is still openable. */
+test('re-rendering leaves the panel openable: the authored summary survives and a bare host gains one', () => {
+  const doc = makeDocument();
+  const details = doc.createElement('details');
+  const authored = doc.createElement('summary');
+  authored.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  details.append(authored);
+  /* Positive control for the shape this fake now claims: an array method is absent and the collection
+     is not iterable, as in a browser. Without these two lines the whole suite would pass against an
+     ordinary Array and the hazard class would be unmeasured again. */
+  assert.equal(typeof details.children.map, 'undefined',
+    'the fake must not hand out an Array for Element.children, or a module reading .map off it passes here and throws in a browser');
+  assert.throws(() => [...details.children], TypeError,
+    'the fake is iterable, which a live HTMLCollection is not');
+  renderOaif5ZonalLab(doc, details);
+  const kept = summariesOf(details);
+  assert.equal(kept.length, 1, 'the re-render must leave exactly one open control, got ' + kept.length);
+  assert.equal(details.children.item(0), kept[0], 'the open control must be the first child, or the panel opens on prose');
+  assert.equal(kept[0].textContent, 'OAIF 5.0.0 zonal architecture and canonicalisation lab',
+    'the re-render rewrote the caption, so the accessible name of the panel changed under the authoring surface');
+  const bare = doc.createElement('div');
+  renderOaif5ZonalLab(doc, bare);
+  const added = summariesOf(bare);
+  assert.equal(added.length, 1, 'a host that shipped no summary must be given one, not left unopenable');
+  assert.ok(added[0].textContent.includes(String(OAIF_AUTHORITY.release)),
+    'the fallback caption must name the carried release rather than invent a version: ' + added[0].textContent);
+  /* The mount has to reach the leg the browser reads: the evolution inputs are created during the same
+     append, so their absence means the render aborted part-way, which is what the browser showed. The
+     status line is asserted through the node the render RETURNS, not a copy, so writing a verdict into a
+     paragraph that never entered the host fails here as it fails on screen. */
+  assert.ok(holdsId(details, 'oaif5EvolutionBefore') && holdsId(details, 'oaif5EvolutionAfter'),
+    'the authored host never painted the evolution inputs, so the mount aborted part-way');
+  assert.ok(holdsId(bare, 'oaif5ZonalInput') && holdsId(bare, 'oaif5ZonalResult'),
+    'the bare host never painted its workbench, so the mount aborted part-way');
+  const second = renderOaif5ZonalLab(doc, bare);
+  assert.ok(holdsId(bare, second.status.id), 'the render writes a status paragraph the host never contains: #'
+    + second.status.id + ' is unreachable, so no page or leg can read a verdict');
+  assert.ok(holdsId(details, 'oaif5ZonalStatus'), 'the authored host lost its status line, which the legs write their verdict into');
+  assert.ok(String(details.children.item(0).textContent).length > 0, 'the re-emitted summary lost its caption');
+});
+
+/* A Playwright click and fill wait for VISIBILITY, which no Node fake can express: a control inside a
+   closed <details> still answers textContent and inputValue, and is still unclickable. Pilot 52238795563
+   died exactly there — tools/browser-smoke.mjs:168, TimeoutError, "element is not visible" — while every
+   Node leg stayed green, because the read-only assertions in that block all pass against a collapsed
+   section. Two facts have to be pinned together: this lab ships its blocks collapsed, and the browser leg
+   opens the block it is about to act inside. Measured 2026-12-28 over CDP in a real browser: with the host
+   open, #oaif5ZonalInput and the Admit button were checkVisibility()===false and turned true only after
+   their own section's summary was clicked. */
+test('the lab ships its blocks collapsed, so a browser leg must open one to act inside it', () => {
+  const doc = makeDocument();
+  const host = doc.createElement('details');
+  const caption = doc.createElement('summary');
+  caption.textContent = 'OAIF 5.0.0 zonal architecture and canonicalisation lab';
+  host.append(caption);
+  renderOaif5ZonalLab(doc, host);
+  /* Positive control: the fake must be ABLE to record an open details, or the closedness assertion below
+     proves nothing about the product and only reflects an unimplemented property. */
+  const control = doc.createElement('details');
+  control.open = true;
+  assert.equal(Boolean(control.open), true, 'this fake cannot record an open <details>, so closedness is unmeasured here');
+  const blocks = [];
+  const walk = (node) => {
+    const kids = node.children;
+    for (let index = 0; index < kids.length; index += 1) {
+      const child = kids.item(index);
+      if (String(child.tag ?? '').toLowerCase() === 'details') blocks.push(child);
+      walk(child);
+    }
+  };
+  walk(host);
+  assert.ok(blocks.length >= 2, 'the lab renders no collapsible blocks, so this pin measures nothing');
+  for (const id of ['oaif5ZonalInput', 'oaif5ConformanceResult']) {
+    const block = blocks.filter((candidate) => holdsId(candidate, id))[0];
+    assert.ok(block, '#' + id + ' is no longer inside a collapsible block, so the browser leg that clicks a '
+      + 'summary before touching it is clicking for nothing');
+    assert.ok(!block.open, '#' + id + ' now renders inside an OPEN block: keep the smoke helper idempotent, '
+      + 'or its summary click closes the section it was meant to reveal');
+  }
+});
+
+test('the smoke leg opens the lab block before it clicks or fills inside it', () => {
+  const smoke = readFileSync(join(ROOT, 'tools/browser-smoke.mjs'), 'utf8');
+  const pairs = [["openLabSection('#oaif5ZonalInput')", "'Admit the described deployment'}).click()"],
+    ["openLabSection('#oaif5ConformanceResult')", "'Score the carried corpus'}).click()"]];
+  for (const [open, act] of pairs) {
+    assert.ok(smoke.includes(open), 'the browser leg lost the disclosure ' + open
+      + ', so the action that follows it targets a control a browser considers invisible');
+    assert.ok(smoke.indexOf(open) < smoke.indexOf(act), open + ' must run before ' + act
+      + ': clicking or filling inside a collapsed section can only time out');
+    assert.ok(smoke.indexOf(act) > -1, 'the leg lost ' + act + ', so this pin has no ordering to measure');
+  }
+  assert.match(smoke, /if\(!await box\.evaluate\(\(node\)=>node\.open\)\)await box\.locator\('> summary'\)\.click\(\);/,
+    'the disclosure helper must open a CLOSED block only, so a block that is already open is not clicked shut');
+  assert.match(smoke, /assert\.equal\(await box\.evaluate\(\(node\)=>node\.open\),true,/,
+    'the helper must prove the block opened, so the next failure names the collapsed section instead of timing out');
 });

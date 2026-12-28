@@ -129,6 +129,39 @@ try{
  assert.equal(evolution.result,'CLASSIFIED','the lab opens on an evolution its own defaults refuse: '+evolution.detail);
  assert.equal(evolution.change,'profile_removed','the derived defaults no longer show subtraction outranking addition');
  await page.locator('#oaif5ZonalLab > summary').click();
+ /* Opening the host is not enough to interact with anything inside it: every block of the lab is itself a
+    <details> rendered closed, and Playwright refuses to click or fill a node a browser considers invisible.
+    `textContent`, `inputValue` and the Node fake have no notion of visibility, so the read-only assertions
+    pass while the workbench stays collapsed. Measured 2026-12-28 over CDP in a real browser: with the host
+    open, #oaif5ZonalInput and the Admit button were checkVisibility()===false and turned true only after
+    their own section's summary was clicked — the cause of pilot 52238795563's TimeoutError at :168. */
+ const openLabSection=async(hook)=>{const box=page.locator('#oaif5ZonalLab details').filter({has:page.locator(hook)});
+  assert.equal(await box.count(),1,'expected exactly one lab section to carry '+hook);
+  if(!await box.evaluate((node)=>node.open))await box.locator('> summary').click();
+  assert.equal(await box.evaluate((node)=>node.open),true,hook+"'s section is not open, so its controls are invisible to a browser and Playwright can only time out on them");};
+ await openLabSection('#oaif5ZonalInput');
+ /* The lab is a lazy panel: studio/app.mjs mounts it from requestIdleCallback (4s budget) plus a dynamic
+    import, so the click can return while #oaif5ZonalStatus still holds the pre-mount paragraph authored in
+    index.html. Wait on a mount-only hook, not on copy: #oaif5EvolutionBefore is created by
+    renderOaif5ZonalLab and appears in no authored markup, and that render sets the status in the same pass,
+    so the hook existing means the classification has been painted. The strict equality below still decides
+    the verdict, so the wait can accelerate it but never satisfy it.
+    The diagnostics limb is not decoration: guard() writes a module's boot error into #notice and swallows it,
+    so a bare timeout here read as "slow panel" while two real defects — a .map read on a live HTMLCollection
+    and a status paragraph never appended to its host — left the panel unmounted in every real browser
+    (pilots 52233644678, 52235142523, 52235146148) and invisible to the Node battery. */
+ try{
+  await page.waitForFunction(()=>!!document.querySelector('#oaif5EvolutionBefore')
+   &&(document.querySelector('#oaif5ZonalStatus')?.textContent??'').trim()!=='',{},{timeout:60000});
+ }catch(timeout){
+  const state=await page.evaluate(()=>({notice:document.querySelector('#notice')?.textContent??'',
+   missing:['oaif5ZonalLab','oaif5ZonalStatus','oaif5ZonalInput','oaif5ZonalResult','oaif5EvolutionBefore',
+    'oaif5EvolutionAfter','oaif5EvolutionResult','oaif5ConformanceResult']
+     .filter((id)=>!document.getElementById(id))}));
+  throw new Error(timeout.message+' | the zonal lab did not paint; missing ids: '
+   +(state.missing.join(', ')||'none')+'; shell notice (guard() writes a module error here): '
+   +JSON.stringify(state.notice));
+ }
  assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),evolution.result+' — '+evolution.change,
   'the lab did not open classified on the released profile vocabulary');
  const rendered=await page.locator('#oaif5ZonalLab').textContent();
@@ -162,6 +195,7 @@ try{
  check('oaif5-zonal-vocabulary-placement-and-refusal');
  // The canonicalisation corpus runs in the page, on the same bytes and the same engine as Node.
  const scored=await scoreCorpus();
+ await openLabSection('#oaif5ConformanceResult');
  await page.locator('#oaif5ZonalLab button').filter({hasText:'Score the carried corpus'}).click();
  await page.waitForFunction(()=>document.querySelector('#oaif5ZonalStatus').textContent.includes('vectors matched'),{},{timeout:60000});
  assert.equal(await page.locator('#oaif5ZonalStatus').textContent(),describeScore(scored),
@@ -276,7 +310,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('digest mismatch'));
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'','a refused declaration left its previous rendering on screen');
  await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
- await page.waitForFunction(()=>document.querySelector('#oaifReviewResult').textContent.includes(model.identity));
+ await page.waitForFunction(ident=>document.querySelector('#oaifReviewResult').textContent.includes(ident),model.identity);
  await page.locator('#oaifReviewClear').click();
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
  assert.equal(await page.locator('#oaifReviewPin').inputValue(),'');

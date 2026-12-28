@@ -411,7 +411,74 @@ $('tabsScrollBack').onclick=()=>scrollTabStrip(-1);
 $('tabsScrollForward').onclick=()=>scrollTabStrip(1);
 $('tabOverflow').onchange=event=>{const target=event.target.value;if(!openPages.includes(target))return;navigate(target);$('tab-'+target)?.focus({preventScroll:true});};
 $('workspaceTabs').addEventListener('scroll',()=>syncTabStripAffordances(),{passive:true});
-window.addEventListener('resize',()=>syncTabStripAffordances());
+/* The rail's scroll region must end where the viewport ends. Its cap used a literal chrome allowance
+   (PRD-361: `calc(100vh - 132px)`) while the topbar, toolbar, tab strip and breadcrumb measure ~249px
+   at 1440x900, so 117px of rail sat below the fold until the page was scrolled. Derive the allowance
+   from the live layout instead: `.shell` is never sticky, so its document offset is the rail's static
+   top, and that sum is invariant under scrolling. */
+const syncRailScrollRegion=()=>{const shell=document.querySelector('.shell');if(!shell||!$('nav'))return;document.documentElement.style.setProperty('--rail-chrome',Math.ceil(shell.getBoundingClientRect().top+globalThis.scrollY)+'px');};
+window.addEventListener('resize',()=>{syncTabStripAffordances();syncRailScrollRegion();});
+/* That derivation is only true for the layout it measured, and it used to run only at boot and on resize.
+   The topbar and toolbar both receive text after the first render (#projectMeta, #breadcrumb, the
+   notification badge), and a line that wraps afterwards leaves the cap short by exactly that line — measured
+   2026-12-28 in pilot 52226495327, where two legs reported --rail-chrome 249px against a rail box beginning
+   at y=271.25px, while the preceding run reported y=248.84375 in both. Two re-derivations close it:
+   renderProject() calls the sync on the paint path that writes the top chrome, so the common case needs no
+   animation frame, and watchRailChrome() catches a chrome writer outside that path. The observer alone is
+   not provable here — ResizeObserver callbacks were measured not to be delivered at all under
+   `chrome --headless --dump-dom` — so the paint-path call carries the claim locally and the pilot leg
+   carries it hosted. The observed elements do not read --rail-chrome, so the write cannot feed the observer,
+   and the typeof guard keeps the Node DOM stubs on the boot path they already take. */
+const watchRailChrome=()=>{
+ const shell=document.querySelector('.shell');
+ if(!shell||typeof ResizeObserver!=='function'||!document.body)return;
+ const above=[];for(const node of [...(document.body.children||[])]){if(node===shell)break;above.push(node);}
+ if(!above.length)return;
+ const observer=new ResizeObserver(()=>syncRailScrollRegion());
+ for(const node of above){if(typeof node.getBoundingClientRect==='function')observer.observe(node);}
+};
+watchRailChrome();
+/* S#875 (benchmark T2, STU-UX-005) — every view states its provenance class as TEXT. Until now the only
+   on-screen disclosure was the single toolbar `.mode-label`, so a viewer scrolling into the measurement or
+   verification workspace saw no class at all; docs/standalone-provenance.json is the authoring surface,
+   index.html declares each view's class from it, and this renders that declaration beside the caption it
+   describes (tests/standalone-provenance.test.mjs pins markup against ledger in both directions). Chips
+   reuse the `.mode-label` badge surface that tests/design-tokens.test.mjs pins at >=12px, so a second
+   badge style cannot fork away from the tokenised one. The words are the ledger's own vocabulary
+   (SYNTHETIC, RECORDED, CANDIDATE …) and stay untranslated, marked lang="en" the way the shipped
+   English-only status regions are; the limits sentence rides as the accessible description.
+   The lookup is guarded because several Node suites import this module against a minimal DOM stub, and an
+   unguarded querySelectorAll would abort boot before performance.mark('studio-interactive-ready'). */
+const renderProvenanceChips=()=>{
+ const hosts=(typeof document.querySelectorAll==='function'&&document.querySelectorAll('[data-provenance]'))||[];
+ for(const host of hosts){
+  if(!host||typeof host.getAttribute!=='function'||host.getAttribute('data-provenance-chip'))continue;
+  const cls=String(host.getAttribute('data-provenance')||'').trim();if(!cls)continue;
+  const qual=String(host.getAttribute('data-provenance-qualification')||'').trim();
+  const title=typeof host.querySelector==='function'?host.querySelector('h1'):null;
+  /* A page section carries its limits sentence on its OWN <h1>, because the 400-character window that
+     tests/next-studio.test.mjs:150 walks from the section tag to the heading cannot hold it on the section
+     attribute. Read the heading too: a chip that shows a class with no bounds is the disclosure the entry
+     exists to prevent. */
+  const headingLimits=title&&typeof title.getAttribute==='function'?String(title.getAttribute('data-provenance-limits')||''):'';
+  const limits=(String(host.getAttribute('data-provenance-limits')||'')||headingLimits).trim();
+  const chip=document.createElement('span');
+  chip.className='mode-label prov-chip';
+  chip.setAttribute('lang','en');
+  chip.textContent=qual?cls+' · '+qual:cls;
+  if(limits){chip.title=limits;chip.setAttribute('aria-label','Data provenance '+cls+(qual?', qualification '+qual:'')+'. '+limits);}
+  const view=host.getAttribute('data-page')||(typeof host.closest==='function'&&host.closest('[data-page]')?.getAttribute('data-page'));
+  if(view)chip.setAttribute('data-provenance-view',view);
+  chip.setAttribute('data-provenance-scope',host.hasAttribute?.('data-page')?'page':'region');
+  chip.setAttribute('data-provenance-host',host.id||view||'');
+  if(title&&title.parentNode){title.parentNode.insertBefore(chip,title.nextSibling);host.setAttribute('data-provenance-chip','heading');continue;}
+  if(!host.parentNode)continue;
+  const heading=host.previousElementSibling;
+  if(heading&&/^(?:H[1-4]|SUMMARY|LEGEND)$/.test(String(heading.tagName||heading.tag||'').toUpperCase())&&typeof heading.appendChild==='function'){heading.appendChild(chip);host.setAttribute('data-provenance-chip','panel-heading');continue;}
+  host.parentNode.insertBefore(chip,host);
+  host.setAttribute('data-provenance-chip','adjacent');
+ }
+};
 /* PRD-095: each workspace is a long single-column scroll with no way to reach a named section except
    scrolling. Build a visible section index from the LIVE headings of each shown panel, so sections created
    at runtime by the render functions are indexed too. Anchors are real <a href="#id"> controls, so they are
@@ -971,7 +1038,7 @@ function renderProject(){refreshNextStep();assistant?.refreshScope();w2ux?.refre
  const architectureInspection=inspectArchitecture(p);$('architectureReport').textContent=json(architectureInspection);renderComponentDependencyView(architectureInspection);refreshArchitectureSnapshot(p);renderTradeoff(p);renderReferenceArchitectureReview(p);table($('variantRows'),['Template','ECUs','Links','Declared CPU','Allocated CPU','Illustrative cost'],buildVariantMatrix(p.kind).map(v=>[button(v.architecture,()=>{const name=p.name+' '+v.architecture+' variant';if(name.length>100)throw Error('Use a shorter active project name before creating a variant.');switchProject(createProject({name,kind:p.kind,architecture:v.architecture}));}),v.ecus,v.networkLinks,v.declaredCpu,v.allocatedCpu,v.illustrativeCost]));
  table($('hardwareTable'),['ECU','Declared CPU','Allocated CPU','Configured state'],p.ecus.map(x=>[button(x.name,()=>pick(x.id)),x.cpu,p.services.filter(s=>s.ecu===x.id).reduce((n,s)=>n+s.cpu,0),x.enabled?'Enabled':'Disabled']));
  renderResources(p);renderVendorPackages(p);renderer?.sync(p,selected);renderTwinOverlay(p);refreshGeometryGroups();refreshDetached(true);if(twin.assemblyActive())$('twinModeLegend').textContent=pendingAssembly?.imported?'USER-SUPPLIED GEOMETRY · normalized display, not verified physical CAD or runtime evidence':'SCHEMATIC REFERENCE ASSEMBLY · not actual CAD or runtime evidence';
- sceneEditor?.refresh();}
+ sceneEditor?.refresh();syncRailScrollRegion();}
 // Component search covers the declared inspector property values (identity,
 // CPU, placement, enabled state and hosted service properties), not just the
 // component name/id (mission §38).
@@ -2104,7 +2171,7 @@ let assistantMetadataUndo=null;
 // Both lanes repaired the same defect; the shipped site is the graphics-state group at line 218
 // (bdbfc223), which keeps the bindings with the state they describe, so the pair is not re-declared
 // here. tests/studio-boot-order.test.mjs is the tripwire that holds the order.
-graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();performance.mark('studio-interactive-ready');
+graphicsControls();renderAssetProvenance();scenarioControls();refreshLayouts();applyDisplay();renderProject();renderSourceDocs();renderTelemetry();recoveryControls();scratchControls();if(requestedWorkspace)navigate(requestedWorkspace);else renderPages();refreshLanguage();renderProvenanceChips();syncRailScrollRegion();performance.mark('studio-interactive-ready');
 // The admitted 3D engine is loaded from the installed dependency, never a remote CDN. This is the
 // single source of the runtime path: tools/graphics-dependency.mjs --check binds it to the declared
 // dependency in package.json/package-lock.json, so the string below cannot drift unverified.

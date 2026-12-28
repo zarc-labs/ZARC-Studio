@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3634,
+ "testCount": 3652,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3541,8 +3541,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 86132,
-   "sha256": "a6252b4710860a992ae6a478387c2c627ee7ce2dd73d3802fb139d3df2280e31",
+   "bytes": 101872,
+   "sha256": "c871d7786c4fbd4edcb0f632701e7e24580c4257fbe0c37e9048ea417d728ad8",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3570,7 +3570,9 @@
     "the app.mjs citation beside the sort comparator points at the comparator pins",
     "no frontend module reads through a DOM method that returns undefined",
     "first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them",
-    "the compressing server is a drop-in for the documented start path over the shipped graph"
+    "every view states its provenance class as text in the served page",
+    "the compressing server is a drop-in for the documented start path over the shipped graph",
+    "page-context predicates in the browser harness receive their values as arguments"
    ]
   },
   {
@@ -3711,13 +3713,16 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 8036,
-   "sha256": "8625b9365a1fc551be388a5f7585469fc709fc2548a06f847ef03730f2e4fb2e",
+   "bytes": 17323,
+   "sha256": "41e66d7cde98a3c8cd714985f7c885fbae6dab25b9a87ee19035b1be86cb42a3",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
     "evaluateDeployment reports a refusal instead of throwing on unusable input",
-    "mounting the lab renders the carried authority, the law, the zones and the corpus"
+    "mounting the lab renders the carried authority, the law, the zones and the corpus",
+    "re-rendering leaves the panel openable: the authored summary survives and a bare host gains one",
+    "the lab ships its blocks collapsed, so a browser leg must open one to act inside it",
+    "the smoke leg opens the lab block before it clicks or fills inside it"
    ]
   },
   {
@@ -5246,8 +5251,8 @@
   },
   {
    "file": "tests/standalone-external-origins.test.mjs",
-   "bytes": 27097,
-   "sha256": "c3999faa54baf4d07371f351095470fad1c4814b7624732469ea14812167a546",
+   "bytes": 57902,
+   "sha256": "330c30d261c6cb2e7cf877813d0d7c5420e07f5f58b0010a827b8fb8b1880473",
    "titles": [
     "the standalone first-load closure is measured, not assumed",
     "the origin scan is non-empty, so a clean result means something",
@@ -5256,18 +5261,24 @@
     "no network call site in the standalone closure targets an absolute or protocol-relative origin",
     "the served document declares no remote subresource and pins every connection to itself",
     "the bundled graphics engine is a local dependency path, never a CDN URL",
+    "a vendor carrier in the standalone closure is admitted only by pinned identity",
+    "the served document CSP refuses every origin the vendor carrier reaches",
     "control: an injected absolute fetch target turns the scan red",
     "control: an injected protocol-relative preload and remote script src turn the scan red",
     "control: a preload the extractor cannot see turns the coverage guard red",
     "control: an injected analytics beacon turns the call-site scan red",
     "control: the walker follows a module edge it has never seen before",
+    "control: a synthetic vendor carrier is admitted by pin and its origins refused by the served CSP",
+    "control: widening the served CSP to a carrier origin turns the same input red",
+    "control: a carrier whose bytes differ from the pin turns the gate red",
+    "control: the vendor partition never launders a first-party offender",
     "the controls ran on copies: this checkout is unchanged"
    ]
   },
   {
    "file": "tests/standalone-no-backend.test.mjs",
-   "bytes": 19404,
-   "sha256": "d23e9162c9b20f9ab982d55d00d6e5c2f7f1a9462c1aafafc8411487b6470f23",
+   "bytes": 43103,
+   "sha256": "e0b0351b351a7062300bba5b75a080383af13d2ebb9ccef81550d5b36eb1d651",
    "titles": [
     "the standalone closure is substantial enough that a clean result means something",
     "no module in the standalone browser closure imports a Node built-in",
@@ -5276,6 +5287,8 @@
     "no module in the closure shells out or spawns a process",
     "the host-call surface is a pinned inventory, so a new call site is a review event",
     "every request target in the closure is same-origin, never an assembled absolute URL",
+    "a vendor carrier in the standalone closure is admitted only by pinned identity",
+    "the vendor carrier cannot open a host call the served document would permit",
     "every /api/ route the closure can name is behind an operator-token guard",
     "host requests are pinned same-origin, credential-free and non-redirecting",
     "a Python-free standalone invocation exists and the server is loopback-only static file serving",
@@ -5283,13 +5296,15 @@
     "control: an injected Node built-in import is caught by the same check",
     "control: an injected unguarded host route is caught by the guard check",
     "control: an injected absolute request target is caught by the target check",
+    "control: a synthetic vendor carrier is admitted by pin and refused by the served policy",
+    "control: widening the served CSP or the carrier bytes turns the same input red",
     "the controls ran on copies: this checkout is unchanged"
    ]
   },
   {
    "file": "tests/standalone-provenance.test.mjs",
-   "bytes": 15652,
-   "sha256": "0bbed37334ecb783862df16f9ca8a22124869e12597c51277536418118f4767c",
+   "bytes": 21110,
+   "sha256": "bca13e368a84e764e405c768203a8626ac50d0e33cfcc0961c097a0cb4fb75f8",
    "titles": [
     "the view derivation is real: the numbers the document quotes come from this walk",
     "every data-bearing view has exactly one provenance entry, and no entry is stale",
@@ -5298,6 +5313,9 @@
     "the demo-shown default is never LIVE: the standalone path has no live source",
     "the view vocabulary is reconciled against the record-level vocabulary it sits beside",
     "the rendered-label gap is declared, and a partial label rollout stays red",
+    "every page view restates its ledger entry in the served markup",
+    "the differing regions carry their own declaration and the rest inherit their page rule",
+    "control: dropping one declaration or one limits sentence is caught, not silently accepted",
     "control: a new data-page section is caught as an unlabelled view",
     "control: a new studio-written container region is caught as an unlabelled view",
     "control: a removed ledger entry turns the completeness check red",
