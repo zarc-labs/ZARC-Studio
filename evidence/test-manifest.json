@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3729,
+ "testCount": 3759,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3709,24 +3709,53 @@
   },
   {
    "file": "tests/oaif-review-panel.test.mjs",
-   "bytes": 5274,
-   "sha256": "e60f36050c8a011514a4007237d1048fd10080f29f005aed87e67f6f58d256c8",
+   "bytes": 26490,
+   "sha256": "96eaef7ef46b512162ff3d742116feca2ec5870be6d3867a41f3fc4ecbfc66d3",
    "titles": [
     "zero, missing, clock and epoch separation",
     "bounded paging and filter",
     "selection, digest mismatch, clear, size refusal",
     "late completion cannot repopulate cleared or newer selection",
     "diagnostic local timestamps and quality remain distinct",
-    "the model carries every field the panel renders as an honesty line"
+    "the model carries every field the panel renders as an honesty line",
+    "edition 6 preview preserves declared identity, semantics and explicit non-admission",
+    "edition 6 source preview rejects a mismatched pin and duplicate keys",
+    "pinned Edition 6 source and example have their recorded exact byte identities",
+    "upstream speed example receives structural result but no semantic or qualification claim",
+    "closed fields and missing mandatory member properties appear in structural issue paths",
+    "canonical identities are independent of source key order but not array order",
+    "draft edits cannot imply approval or replace original source digest",
+    "candidate core checks preserve explicit non-admission",
+    "candidate type graphs distinguish a cycle and a chain over 64 levels",
+    "candidate exact decimal range order and flag width do not round integer strings",
+    "selected profile requires the declared sections; invalid structure is not a core pass",
+    "comparison reports member additions, breaking edits and side-section changes separately",
+    "result schema bytes are pinned and levels require distinct evidence fields",
+    "result import displays recorded assertions and does not imply evidence verification",
+    "structurally invalid result does not present an asserted level or outcome",
+    "legacy migration and restoration match the pinned semantic subset",
+    "migration refuses missing meanings, changed access, metadata or meaning mismatch",
+    "draft history reproduces original text including invalid intermediate edits",
+    "visual draft edits preserve non-edited data and reject implicit renaming",
+    "catalogue is a searchable independent copy of the exact pinned declarations",
+    "candidate corpus carries every declared artifact with exact object identities",
+    "typed example and selected pinned negative cases exercise offline declaration rules",
+    "integer and floating declaration bounds retain exact decimal limits",
+    "packed width uses exact bounded storage calculations for named definitions",
+    "offline twin sample tolerance compares decimal spellings inclusively",
+    "declared energy budget comparison avoids unsafe multiplication rounding",
+    "local link example rejects mismatch and duplicate or cyclic relationships",
+    "pinned Genesis example presents exactly six declared nodes without implying a run"
    ]
   },
   {
    "file": "tests/oaif-single-authority.test.mjs",
-   "bytes": 11794,
-   "sha256": "ccad33c8084f0effe5fc2efbee23bda96b433b7ba29fef1357ae419c4f4d5f65",
+   "bytes": 19532,
+   "sha256": "71170e2125a840b1df2fc6e279b44092868eb083c40f6784ec4475b265bec4fc",
    "titles": [
     "the OAIF revision has one home and it matches the pin records",
-    "the retired 2.0.0 consumption island stays off the tracked tree"
+    "the retired 2.0.0 consumption island stays off the tracked tree",
+    "every Edition 6 payload the workbench ships is pinned and every copy of it agrees"
    ]
   },
   {
@@ -3783,8 +3812,8 @@
   },
   {
    "file": "tests/oaif5-zonal-lab.test.mjs",
-   "bytes": 24250,
-   "sha256": "020e203c0d77ea725127852abb116fd212e32525414e13a10249d16536cef8ef",
+   "bytes": 28816,
+   "sha256": "8ce3ce07ab5ecc5f073af42f5a47ce298897033026b3f5951f8f8fc6077bd2c6",
    "titles": [
     "the lab exposes the released zone vocabulary rather than a Studio list",
     "the described deployment is admitted by the real placement law and spans every zone",
@@ -3795,7 +3824,8 @@
     "the smoke leg opens the lab block before it clicks or fills inside it",
     "Genesis demonstration is mounted before historical authority and waits for hosted observations",
     "Genesis reference binds exact main source and rejects invented or stale host identity",
-    "the absent zonal vocabulary is measured by a walk that can report presence"
+    "the absent zonal vocabulary is measured by a walk that can report presence",
+    "the bundle schema parses on the derived carrier route and the same bytes still refuse as an instance document"
    ]
   },
   {

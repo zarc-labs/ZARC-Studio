@@ -795,7 +795,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif200-stale-reference.test.mjs` imports: tools/oaif200-stale-reference-scan.mjs
 - `tests/oaif5-conformance.test.mjs` imports: core/oaif-canonical.mjs, core/oaif-revision.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs
 - `tests/oaif5-contract.test.mjs` imports: studio/oaif-review-panel.mjs, studio/oaif5-authority.mjs, studio/oaif5-contract.mjs, tools/oaif5-consume.mjs
-- `tests/oaif5-zonal-lab.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs
+- `tests/oaif5-zonal-lab.test.mjs` imports: core/oaif-revision.mjs, studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal-lab.mjs
 - `tests/oaif5-zonal.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-zonal.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs
 - `tests/onboarding-next-step.test.mjs` imports: studio/i18n-catalogs.mjs

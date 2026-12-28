@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {EDITION6_ARTIFACTS} from '../studio/edition6-candidate-authority.mjs';
+import {PINNED_OAIF_REVISION,PINNED_OAIF_TREE} from '../core/oaif-revision.mjs';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
 import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView,describeEdition6Topology} from '../studio/oaif-review-panel.mjs';
 import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue,GENESIS_EXAMPLE_TEXT} from '../studio/edition6-candidate-schema.mjs';
@@ -309,6 +310,10 @@ test('candidate corpus carries every declared artifact with exact object identit
   return row;
  });
  assert.deepEqual(actual,EDITION6_ARTIFACTS);
+ assert.equal(corpus.revision,PINNED_OAIF_REVISION);
+ assert.equal(corpus.tree,PINNED_OAIF_TREE);
+ assert.equal(EDITION6_SOURCE.revision,PINNED_OAIF_REVISION);
+ assert.equal(EDITION6_SOURCE.tree,PINNED_OAIF_TREE);
  const release=JSON.parse(corpus.artifacts.find(row=>row.path==='edition6/release.json').text);
  assert.deepEqual(Object.fromEntries(actual.map(row=>[row.path,row.classification])),release.artifacts);
  assert.equal(EDITION6_SOURCE.artifact_count,actual.length);

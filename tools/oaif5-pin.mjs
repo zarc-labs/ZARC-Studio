@@ -50,11 +50,13 @@ export const INDEX_SCHEMA = 'zarc-studio.oaif600-vendored-index/1';
 export const PIN_SCHEMA = 'zarc-studio.oaif600-release-pin/1';
 export const VENDORED_ROOT = 'examples/oaif-6.0.0';
 export const PIN_RECORD = 'docs/oaif-6.0.0-release-pin.json';
-/** The edition6 paths this pin carries, chosen by upstream's own classification:
-    edition6/release.json `artifacts` marks exactly these two rows as `control`. */
+/** The edition6 paths the release state is derived from, chosen by upstream's own
+    classification: edition6/release.json `artifacts` marks exactly these two rows as
+    `control`. The vendored table below carries four more edition6 paths — the bytes
+    Studio embeds inline — but their state is not derived from them. */
 export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/provenance.json']);
 
-/* The vendored set: 78 files / 301,083 bytes, in five blocks. All rows are
+/* The vendored set: 82 files / 396,340 bytes, in five blocks. All rows are
    measured from `git ls-tree` at the pinned commit, never from a working tree.
 
    1. The conformance corpus the Studio runner scores: `conformance/manifest.json`
@@ -72,14 +74,29 @@ export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/
       `grammar/identity-token-model.md` (why the tokens are not the release),
       the binding register and projections, the upstream status classification
       and enforcement map, and upstream `VERSION`, `LICENSE` and `NOTICE` so the
-      vendored bytes travel with their own attribution. `VERSION` is the only row
-      whose bytes moved between the two releases (5.0.0 -> 6.0.0).
-   5. The edition-6 control records, named by upstream's own `artifacts`
-      classification rather than by a path glob: `edition6/release.json` states the
-      bundle format, the publication state, the open decisions and the class of
-      every other edition6 path, and `edition6/provenance.json` states the rights
-      decision and each dependency revision. Studio vendors them so the edition
-      axis it displays is read from released bytes and not restated. */
+      vendored bytes travel with their own attribution. Two rows moved on the way to
+      this commit: `VERSION` between the releases (5.0.0 -> 6.0.0) and
+      `specification/core.md` between the superseded pin and this one (blob
+      7df66d63c… -> adbef9e5b…, 54543 -> 54493 bytes — an upstream link deletion, no
+      token change). Both are recorded here so the move is visible in the pin, not
+      only in git.
+   5. The edition-6 records Studio actually ships bytes for. Two are the control
+      records, named by upstream's own `artifacts` classification rather than by a
+      path glob: `edition6/release.json` states the bundle format, the publication
+      state, the open decisions and the class of every other edition6 path, and
+      `edition6/provenance.json` states the rights decision and each dependency
+      revision. The other four are the normative and demo payloads embedded inline in
+      `studio/oaif5-zonal-lab.mjs` — `bundle.schema.json` and `LANGUAGE.md` (both
+      class `normative` upstream, and the two Edition 6 contract bytes that CHANGED at
+      this commit) plus `genesis-zonal.json` and `migrated-temperature.json` (the
+      reference bundle and its migration the workbench replays). Before this pin those
+      four were embedded by the workbench and absent from the pin, which is exactly how
+      a stale embedded copy went unnoticed: nothing compared the two. Any path whose
+      bytes Studio ships is now pinned by path, blob and length. Edition 6 paths Studio
+      does NOT embed — `example-leaves.json`, `cases.json`, `result.schema.json`, the
+      remaining informative records — stay out: vendoring bytes no Studio surface reads
+      would add weight without closing a gap, and their upstream classification is
+      already recoverable from the vendored `edition6/release.json`. */
 export const VENDORED = Object.freeze([
  'LICENSE|11349|349cd42133645709a52eade61afa34f82dbee9b8',
  'NOTICE|543|0f3a670725703aef00f02b7daf64f7d050b04fee',
@@ -122,6 +139,10 @@ export const VENDORED = Object.freeze([
  'conformance/vectors/OAIF-REF-011.json|651|878c78f9a90dd18dcc6591d41a97f9feaae90d18',
  'conformance/vectors/OAIF-REF-012.json|625|a095759a78ffec512782332d657f9f16be0fbcec',
  'conformance/vectors/OAIF-REF-013.json|1334|cd98b1ff0276a846240ea97abe61dde12b828819',
+ 'edition6/LANGUAGE.md|8965|cc1b30f2bc158f200ba7d2cd2fd5a1b884a71a9e',
+ 'edition6/bundle.schema.json|60597|f92a4d8bb96bdc4303cf2cd8b7002fc59bbffe8f',
+ 'edition6/genesis-zonal.json|25288|83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9',
+ 'edition6/migrated-temperature.json|457|a7e719cc3e201d8eaddcff61db14e0bb6a6a53d8',
  'edition6/provenance.json|3467|f871db39e5bc1e1a22e0d4589c5aa451fc34c496',
  'edition6/release.json|1937|3869a4c4eac2d2e740e708253474c2d08832a4e4',
  'examples/adaptive_provider.yaml|907|738beaba1e9b3c54bf50da9eb21b1af244cb60d7',
@@ -158,7 +179,7 @@ export const VENDORED = Object.freeze([
  'schemas/review-payload.schema.json|1731|4fcca1e7cdad3f5901143c04c1c034a14d8727ee',
  'schemas/value.schema.json|2871|88b0335cc428536f7e2cd5de13fd90cf19860efd',
  'schemas/wire-plan.schema.json|7004|1bfd4043176038e0cbf277d3acdf2f18a5c93454',
- 'specification/core.md|54543|7df66d63c703d241a25db43e92a8f270d0d3094b',
+ 'specification/core.md|54493|adbef9e5b2207fd841ea85ecaf32c7b5885439d3',
 ].map(row=>{
  const [originPath,bytes,gitBlob]=row.split('|');
  return Object.freeze({originPath,bytes:Number(bytes),gitBlob});

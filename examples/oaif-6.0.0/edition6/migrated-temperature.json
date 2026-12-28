@@ -1,0 +1,22 @@
+{
+  "format": "oaif/6.0.0",
+  "contract": {
+    "id": "org.example.cabin_temperature",
+    "version": "1.0.0",
+    "description": "Reports the current cabin temperature.",
+    "members": [
+      {
+        "kind": "property",
+        "type": "float32",
+        "access": "read",
+        "unit": "Cel",
+        "range": [
+          "-40",
+          "85"
+        ],
+        "name": "temperature",
+        "meaning": "cabin-air-temperature"
+      }
+    ]
+  }
+}

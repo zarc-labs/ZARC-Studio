@@ -48,3 +48,7 @@ The generated browser authority additionally carries the exact pinned Genesis de
 - Complete authoring workflows, graphical model editing, migration, projection/results, integration with the shared project and all other engineering perspectives.
 - Full localization and accessibility, architecture publications, generated manifests and browser/runtime evidence.
 - All WP01–WP16 exit criteria still need source disposition and hosted verification. Pre-main integration must wait for the full implementation and repository-required approvals. No dependency or controlled authority approval is asserted.
+
+## Candidate branch reconciliation (2026-12-28)
+
+The separately developed OAIF 6 realization branch is combined in a feature candidate, not in pre-main or main. It already refreshes the existing authority home and vendored set to the same OAIF commit with publication/cutover still refused. The new browser carrier and writer now import the existing core revision and tree, rather than restating an independent live revision. The full candidate corpus remains a byte-identified input to the writer. Tests of the combined source, SDK and generated surfaces are outstanding; earlier lane-specific results do not establish the combined candidate result.
