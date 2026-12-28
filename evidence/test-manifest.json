@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3759,
+ "testCount": 3761,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3709,8 +3709,8 @@
   },
   {
    "file": "tests/oaif-review-panel.test.mjs",
-   "bytes": 26490,
-   "sha256": "96eaef7ef46b512162ff3d742116feca2ec5870be6d3867a41f3fc4ecbfc66d3",
+   "bytes": 28013,
+   "sha256": "8eca91e09438ed348daf0b26304ef86f56784aec9e4de353baf49b7362f9e938",
    "titles": [
     "zero, missing, clock and epoch separation",
     "bounded paging and filter",
@@ -3745,7 +3745,9 @@
     "offline twin sample tolerance compares decimal spellings inclusively",
     "declared energy budget comparison avoids unsafe multiplication rounding",
     "local link example rejects mismatch and duplicate or cyclic relationships",
-    "pinned Genesis example presents exactly six declared nodes without implying a run"
+    "pinned Genesis example presents exactly six declared nodes without implying a run",
+    "reopen local draft text without requiring valid JSON or a source pin",
+    "editing one optional Edition 6 array preserves unrelated declaration data"
    ]
   },
   {
