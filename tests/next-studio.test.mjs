@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {reconcileWorkspaces} from '../tools/qa-workspace-coverage.mjs';
 import {workspacePresetIds,workspacePreset} from '../studio/workspace-presets.mjs';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import net from 'node:net';import {spawn} from 'node:child_process';import {gunzipSync} from 'node:zlib';import {dirname,join,resolve} from 'node:path';import {fileURLToPath} from 'node:url';
 import {createWorkspaceServer} from '../desktop/main.mjs';
 import {rankSearch,declaredResources,anchorSeparation,boundedPlot,histogram,validateViewpoint,expandScenario,validateLayout,overlayRows} from '../studio/analysis.mjs';
 import {communicationChannels} from '../studio/engineering.mjs';
@@ -841,4 +842,96 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   }
   assert.deepEqual(errors,[],'the shell must evaluate and paint without a page error: '+errors.join(' | '));
  }finally{if(browser)await browser.close();await host.close();}
+});
+
+/* WP11-5 (mandate §6 item 5, S2-006 follow-up) — the compressing server must be proven a drop-in for
+   the documented start path before that path is allowed to name it. `npm start` is
+   `python -m http.server 8760 --bind 127.0.0.1`, which never sends Content-Encoding, while
+   tools/serve.mjs is the tested compressing server over the same tree on the same port. package.json is
+   outside this lane's ownership, so the one-line switch is a NEEDS-INTEGRATION act; what this leg owns
+   is the evidence that the switch changes nothing except the encoding. It starts tools/serve.mjs on a
+   reserved free port (LEAD-045 in tests/dev-server-compression.test.mjs forbids a fixed bind under
+   tests/) and demands of the SHIPPED graph: the product document answers at `/` as the Python handler
+   answers it, every parse-time hint and every literal dynamic import of studio/app.mjs answers 200 with
+   a module media type and round-trips to the bytes on disk, an offered encoding is honoured and
+   strictly smaller, and no offer means no Content-Encoding at all. The package.json assertions are
+   read-only and hold on both sides of the switch: they pin the port, the loopback bind and the
+   entrypoint URL the switch must preserve.
+   Stated limits: a served-bytes measurement over one loopback socket, not a browser load and not a
+   transfer-budget acceptance — the browser-side first-load transfer stays tools/browser-smoke.mjs in
+   the lab-browser leg. Product acceptance NOT RUN. */
+const SERVE_ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const freeServePort=()=>new Promise((solve,reject)=>{const probe=net.createServer();probe.on('error',reject);probe.listen(0,'127.0.0.1',()=>{const {port}=probe.address();probe.close(()=>solve(port));});});
+const rawFetch=(port,path,acceptEncoding='')=>new Promise((solve,reject)=>{
+ const socket=net.connect(port,'127.0.0.1',()=>{socket.write('GET '+path+' HTTP/1.1\r\nHost: 127.0.0.1\r\nAccept-Encoding: '+acceptEncoding+'\r\nConnection: close\r\n\r\n');});
+ const chunks=[];
+ socket.on('data',chunk=>chunks.push(chunk));
+ socket.on('end',()=>{
+  const raw=Buffer.concat(chunks),cut=raw.indexOf('\r\n\r\n');
+  const text=raw.slice(0,cut).toString('latin1');
+  const [statusLine,...headerLines]=text.split('\r\n');
+  const headers={};
+  for(const line of headerLines){const i=line.indexOf(':');if(i>0)headers[line.slice(0,i).toLowerCase()]=line.slice(i+1).trim();}
+  const body=raw.slice(cut+4);
+  const gz=/^content-encoding:\s*gzip$/im.test(text);
+  solve({status:Number(/\s(\d{3})\s/.exec(statusLine)[1]),headers,body,wireBytes:body.length,identity:gz?gunzipSync(body):body});
+ });
+ socket.on('error',reject);
+});
+test('the compressing server is a drop-in for the documented start path over the shipped graph',async()=>{
+ const pkg=JSON.parse(read('package.json'));
+ assert.equal(pkg.productEntrypoint.url,'http://127.0.0.1:8760/','the documented product URL is the loopback origin the switch must preserve');
+ assert.match(pkg.scripts.start,/8760/,'the documented start script must carry the entrypoint port: '+pkg.scripts.start);
+ assert.match(pkg.scripts.start,/--bind 127\.0\.0\.1|serve\.mjs 8760/,'the documented start script must stay loopback-bound: '+pkg.scripts.start);
+ const serve=read('tools/serve.mjs');
+ assert.match(serve,/const DEFAULT_PORT = 8760;/,'tools/serve.mjs must default to the documented port, or the switch is more than one line');
+ assert.match(serve,/LOOPBACK_HOSTS = new Set\(\['127\.0\.0\.1', 'localhost', '::1'\]\)/,'tools/serve.mjs must refuse a non-loopback bind, or the switch widens the trusted host boundary');
+ assert.match(serve,/'X-ZARC-Dev-Compression'/,'the server must name the encoding it served so a browser gate can assert it');
+ const onServe=/node\s+\S*tools\/serve\.mjs/.test(pkg.scripts.start);
+ if(!onServe)console.error('WP11-5 OPEN: npm start still runs '+pkg.scripts.start+'; the drop-in proof below stands, so the switch remains a NEEDS-INTEGRATION act for package.json.');
+ else console.error('WP11-5 CLOSED: npm start runs the compressing server on the documented loopback origin.');
+ const html=read('index.html');
+ const hints=[...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m=>m[1]);
+ assert.ok(hints.length>=40,'the shell carries its parse-time hints; measured '+hints.length);
+ const app=read('studio/app.mjs');
+ const dynamic=[...app.matchAll(/import\(['"](\.\/[A-Za-z0-9._-]+\.mjs)['"]\)/g)].map(m=>'studio/'+m[1].slice(2));
+ assert.ok(dynamic.includes('studio/oaif5-zonal-lab.mjs')&&dynamic.includes('studio/virtual-simulation.mjs'),
+  'WP11-4 deferred panels must be literal dynamic imports, or the trusted-host allowlist walk cannot see the edge');
+ const port=await freeServePort();
+ const child=spawn(process.execPath,[join(SERVE_ROOT,'tools','serve.mjs'),String(port),'--quiet'],{cwd:SERVE_ROOT,stdio:'ignore',windowsHide:true});
+ try{
+  let ready=false;
+  for(let attempt=0;attempt<80&&!ready;attempt+=1){
+   try{const probe=await rawFetch(port,'/index.html','');if(probe.status<500)ready=true;}catch{}
+   if(child.exitCode!==null)throw new Error('tools/serve.mjs exited early with '+child.exitCode);
+   if(!ready)await new Promise(done=>setTimeout(done,200));
+  }
+  assert.ok(ready,'tools/serve.mjs never answered on the reserved port');
+  const root=await rawFetch(port,'/','');
+  assert.equal(root.status,200,'the product document must answer at / exactly as the Python handler answers it');
+  assert.match(root.headers['content-type']??'',/^text\/html/,'/ must be served as HTML, not as a directory listing');
+  assert.ok(root.identity.includes('rel="modulepreload"'),'/ must resolve to index.html on the start-path server');
+  for(const path of ['/','/index.html','/studio/app.mjs','/studio/style.css','/lab/design-tokens.css','/studio/i18n-catalogs.mjs']){
+   const disk=readFileSync(join(SERVE_ROOT,path==='/'?'index.html':path.slice(1)));
+   const offered=await rawFetch(port,path,'gzip');
+   assert.equal(offered.status,200,path+' is served');
+   assert.equal(offered.headers['content-encoding'],'gzip',path+' must honour the offered encoding — this is the whole point of the switch');
+   assert.ok(offered.wireBytes<offered.identity.length,path+' gzip transfer '+offered.wireBytes+' B is not smaller than identity '+offered.identity.length+' B');
+   assert.deepEqual(offered.identity,disk,path+' decompressed gzip bytes differ from the file on disk');
+   const plain=await rawFetch(port,path,'');
+   assert.ok(!('content-encoding' in plain.headers),path+' must not be compressed without an offer');
+   assert.equal(plain.wireBytes,disk.length,path+' un-negotiated transfer must equal the on-disk length');
+  }
+  for(const path of hints.concat(dynamic)){
+   const disk=readFileSync(join(SERVE_ROOT,path));
+   const res=await rawFetch(port,'/'+path,'gzip');
+   assert.equal(res.status,200,path+' must be served on the start-path server');
+   assert.match(res.headers['content-type']??'',/^text\/javascript/,path+' needs a module media type or the browser refuses it');
+   assert.deepEqual(res.identity,disk,path+' decompressed bytes differ from the file on disk');
+   const plain=await rawFetch(port,'/'+path,'');
+   assert.equal(plain.status,200,path+' is served without an encoding offer');
+   assert.ok(!('content-encoding' in plain.headers),path+' must stay identity when the client offers nothing');
+   assert.equal(plain.wireBytes,disk.length,path+' transfer must equal the on-disk length');
+  }
+ }finally{child.kill();await new Promise(done=>setTimeout(done,200));}
 });
