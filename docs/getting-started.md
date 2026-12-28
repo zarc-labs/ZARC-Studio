@@ -108,6 +108,16 @@ so switching the default is an owner decision rather than a delegated one. The
 compression-capable server above is the documented way to serve the same tree; the
 plain Python form stays reachable as the default until that decision is recorded.
 
+Mandate §6 WP10 does not allow the standalone browser demonstration to *require* Python, so the
+invocation the [standalone demo guide](standalone-demo.md) documents is the Node-only one —
+`node tools/serve.mjs` — which imports only Node built-ins (`tools/serve.mjs:34-39`) and binds
+loopback by default, refusing a non-loopback `--bind` (`tools/serve.mjs:301-303`) — so it works on a
+machine with no Python at all. `npm start` remains a Python-named alias until the owner act lands;
+the requirement to
+change it, and the test that pins it, are recorded as an integration item rather than worked around
+here. Neither form reaches a remote service: see
+`tests/standalone-external-origins.test.mjs` and `tests/standalone-no-backend.test.mjs`.
+
 ## The hardened host, measured
 
 `npm run start:workspace` (`node desktop/main.mjs`) is the path where the
