@@ -17,19 +17,24 @@
 // no gate result and no verdict.
 //
 // THE EDITION AXES ARE DISTINCT AND STAY DISTINCT. Each literal below is re-derived
-// from the upstream file named after it at the pinned commit (measured 2026-12-28):
+// from the upstream file named after it at the pinned commit (re-measured 2026-12-28 at the
+// live main tip of zarc-labs/OAIF, which sits 19 commits ahead of the revision this pin
+// previously carried; the superseded revision is an ancestor of this one, so the move is
+// forward along one line of history and not a branch choice):
 //   release / VERSION ........ 6.0.0
 //     from VERSION at the pinned commit — the only one of the vendored identity
 //     fields that moved when the release did.
-//   commit / tree ........... 8db91c4f068f02be5e23f890462ee686e042eb05 and its tree
-//     2118c0bc6ff61712f27c89dd71e4e1429db40672, from git rev-parse of the commit
+//   commit / tree ........... 154a7585881b06a0e45547a9b7536eec277e62d3 and its tree
+//     6b3383249af01d112cf28739d8de2ceb5b4786de, from git rev-parse of the commit
 //     object and of that commit's tree object.
 //   interface format token .... oaif/3.0.0
 //     from specification/core.md line 12 at the pinned commit: the §1 field table
-//     states "Exactly oaif/3.0.0 for an interface declaration". That file is
-//     byte-identical here to the file vendored at the previous release, so this
-//     axis did NOT move with the release. grammar/identity-token-model.md (blob
-//     28f6f708573fa58282365af9d55d6a5487d25649 at this commit, also unchanged)
+//     states "Exactly oaif/3.0.0 for an interface declaration". This revision MOVED that file
+//     (blob 7df66d63c… -> adbef9e5b…, 54543 -> 54493 bytes), so the token was re-read from the
+//     new bytes instead of inherited: the upstream change is the deletion of one dead link near
+//     §6 and line 12 still states the same token, which is why the axis holds while the file
+//     carrying it does not. grammar/identity-token-model.md (blob
+//     28f6f708573fa58282365af9d55d6a5487d25649 at this commit, byte-identical across the move)
 //     still reads, verbatim, "Edition 5.0.0 admits oaif/3.0.0 for interface
 //     documents and 4.0.0 for the binding and review record grammars. These tokens
 //     identify syntax independently of the release." Studio quotes that sentence
@@ -54,10 +59,21 @@
 //     record states publication and the three open decisions, so Studio reads them
 //     from the vendored bytes rather than from this module: the constants below are
 //     identifiers, and a status word has no home here.
+//   moved Edition 6 payloads ... not identifiers, so not constants here
+//     re-measurement at 154a75858 shows fourteen changed blobs upstream between the
+//     superseded revision and this one, and two of them are bytes Studio carries
+//     inline: edition6/bundle.schema.json (blob ef62403bd… -> f92a4d8bb…, 59388 ->
+//     60597) and edition6/LANGUAGE.md (blob dbec9c917… -> cc1b30f2b…, 8810 -> 8965).
+//     Those two were NOT in the vendored set, which is precisely how a stale embedded
+//     copy went unnoticed; they are pinned by path, blob and length in
+//     docs/oaif-6.0.0-release-pin.json now. Every other Edition 6 record Studio
+//     consumes — genesis-zonal.json, release.json, provenance.json,
+//     migrated-temperature.json, example-leaves.json — is byte-identical across the
+//     move, so the demo payload itself does not change.
 export const OAIF_UPSTREAM_REPOSITORY = 'zarc-labs/OAIF';
-export const PINNED_OAIF_REVISION = '8db91c4f068f02be5e23f890462ee686e042eb05';
+export const PINNED_OAIF_REVISION = '154a7585881b06a0e45547a9b7536eec277e62d3';
 /** The commit's own tree object id, verified against upstream plumbing. */
-export const PINNED_OAIF_TREE = '2118c0bc6ff61712f27c89dd71e4e1429db40672';
+export const PINNED_OAIF_TREE = '6b3383249af01d112cf28739d8de2ceb5b4786de';
 /** `VERSION` as shipped at the pinned commit. Release identity, not a token. */
 export const OAIF_RELEASE = '6.0.0';
 /** The `format` const an interface document must carry at this release. */

@@ -7,7 +7,15 @@
 // suite must not have deleted the claim, so the equality is re-asserted here over the surfaces that
 // remain: the single home core/oaif-revision.mjs, the live pin set (docs/oaif-6.0.0-release-pin.json
 // plus the vendored examples/oaif-6.0.0/index.json it describes), the generated carrier
-// studio/oaif5-authority.mjs, and the era records that are deliberately NOT the live pin.
+// studio/oaif5-authority.mjs, the SDK mirror of the home (sdk/core/oaif-revision.mjs and the digest
+// sdk/sdk-manifest.json pins for it), the Edition 6 payloads embedded inline in the candidate workbench,
+// and the era records that are deliberately NOT the live pin.
+//
+// Widened 2026-12-28 for the Edition 6 re-key, in the same commit that moved the pin: `sdk` joined the
+// no-literal sweep and the mirror's verbatim-identity plus manifest-digest checks moved here, so this one
+// gate owns the "one authority" claim end to end instead of leaving the mirror outside the sweep it is
+// exempted for. The embedded-payload leg was added because the re-key proved the estate could hold a
+// second copy of a contract byte that no pin listed, and no existing gate could see it.
 //
 // What was dropped in the carry, measured: the four assertions that imported core/oaif2-pin.mjs,
 // studio/oaif-consumer.mjs and services/oaif-deep-consumer.mjs to pin their aliases of the live
@@ -22,6 +30,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const readJson = relative => JSON.parse(readFileSync(new URL('../' + relative, import.meta.url), 'utf8'));
 
@@ -87,7 +96,28 @@ test('the OAIF revision has one home and it matches the pin records', async () =
  assert.notEqual(candidatePin.commit, PINNED_OAIF_REVISION, 'an era pin record now restates the live revision: the 2.0.0 vendored bytes would be misattributed to the live release');
  assert.notEqual(consumerPin.referenced_revision, PINNED_OAIF_REVISION, 'the era consumer pin now restates the live revision');
  assert.notEqual(reviewPin.candidate_commit, PINNED_OAIF_REVISION, 'the historical review pin now restates the live revision');
- const roots = ['core', 'services', 'studio', 'lab', 'tools', 'runtime', 'cli', 'desktop', 'diagnostics', 'contracts', 'ui', 'requirements'];
+ // The SDK mirror holds a SECOND COPY of the home file. It is swept below like every other live path, and
+ // it is exempt only while the copy is provably verbatim — which is what this block measures. A mirrored
+ // revision is otherwise indistinguishable from a stale second authority, and the manifest that pins its
+ // digest is otherwise indistinguishable from a pin describing bytes that no longer exist. Both halves are
+ // checked: mirror bytes against home bytes, and the manifest's recorded SHA-256 against the digest of the
+ // file on disk. Deleting the mirror or turning it into a re-export is not available here: tools/de-sdk-
+ // package.mjs mirrors tracked paths into sdk/ verbatim so every import resolves inside the published
+ // package, and checkSdk reports a missing mirror row as "missing from the rebuild". The legal way to move
+ // this copy is to regenerate it — `node tools/de-sdk-package.mjs` — which is what `node
+ // tools/de-generate-all.mjs` runs, and which stamps `generated_by_commit` with the parent HEAD.
+ const homeSource = readFileSync(new URL('../core/oaif-revision.mjs', import.meta.url), 'utf8');
+ assert.ok(homeSource.includes(PINNED_OAIF_REVISION), 'the single home no longer states the pinned revision, so the sweep below has nothing to exempt and the claim itself moved');
+ assert.ok(homeSource.includes(PINNED_OAIF_TREE), 'the single home no longer states the pinned tree');
+ const mirrorSource = readFileSync(new URL('../sdk/core/oaif-revision.mjs', import.meta.url), 'utf8');
+ assert.equal(mirrorSource, homeSource, 'sdk/core/oaif-revision.mjs is not a verbatim mirror of core/oaif-revision.mjs: regenerate the mirror with node tools/de-sdk-package.mjs instead of editing either copy');
+ assert.ok(mirrorSource.includes(PINNED_OAIF_REVISION), 'the SDK mirror does not state the pinned revision it is exempted for');
+ const sdkManifest = readJson('sdk/sdk-manifest.json');
+ const manifestRow = (sdkManifest.fileDigests ?? []).find(row => row.path === 'core/oaif-revision.mjs');
+ assert.ok(manifestRow, 'sdk/sdk-manifest.json records no fileDigests row for core/oaif-revision.mjs');
+ assert.equal(manifestRow.sha256, createHash('sha256').update(mirrorSource, 'utf8').digest('hex'),
+  'the SDK manifest digest for core/oaif-revision.mjs does not match the mirrored bytes on disk');
+ const roots = ['core', 'services', 'studio', 'lab', 'tools', 'runtime', 'cli', 'desktop', 'diagnostics', 'contracts', 'ui', 'requirements', 'sdk'];
  const literal = new RegExp(`[=:,(\\[]\\s*['"\`]${PINNED_OAIF_REVISION}['"\`]`);
  const offenders = [];
  for (const root of roots) {
@@ -98,6 +128,10 @@ test('the OAIF revision has one home and it matches the pin records', async () =
    // embedded commit and tree were asserted equal to the home above; naming it here keeps the
    // exemption a single exact path instead of a pattern.
    if (rel === 'studio/oaif5-authority.mjs') continue;
+   // The SDK copy of the home is exempted by exact path too, and only because the block above proved it is
+   // byte-identical to the home and that the manifest digest still describes it. An exemption that has to be
+   // earned by a measurement is the difference between one authority with a mirror and two authorities.
+   if (rel === 'sdk/core/oaif-revision.mjs') continue;
    if (literal.test(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'))) offenders.push(rel);
   }
  }
@@ -139,4 +173,52 @@ test('the retired 2.0.0 consumption island stays off the tracked tree', () => {
   assert.ok(!/from\s*['"][^'"]*oaif-consumer-source\.mjs['"]/.test(source), path + ' imports the retired sibling reader again');
   assert.ok(!/\.\.\/\.\.\/OAIF/.test(source), path + ' names a sibling OAIF checkout: a moving dependency must not be resolved at runtime');
  }
+});
+
+/* The completeness leg the estate did not have when the re-key landed, and the reason it could land
+   half-done. The workbench embeds Edition 6 contract bytes inline (`OAIF6_INPUTS`), and the vendored pin
+   record (`docs/oaif-6.0.0-release-pin.json`, generated by tools/oaif5-pin.mjs from git plumbing) listed 78
+   files with `edition6/bundle.schema.json` and `edition6/LANGUAGE.md` absent from it entirely. Nothing
+   compared the two surfaces, so both embedded copies kept naming the SUPERSEDED blobs (`ef62403bd…`,
+   `dbec9c917…`) after the pin moved, and the workbench's own blob check passed because it was verifying an
+   embed against a literal copied from the same stale place. This leg closes that loop over four surfaces at
+   once — the embedded bytes, the blob id the workbench declares, the pin row, and the vendored file the pin
+   describes — and it fails if any one of them is no longer the same file. Expected values come from the pin
+   record, never from the surface under test, so re-deriving the assertion from a drifted embed cannot make
+   it pass. */
+test('every Edition 6 payload the workbench ships is pinned and every copy of it agrees', () => {
+ const labSource = readFileSync(new URL('../studio/oaif5-zonal-lab.mjs', import.meta.url), 'utf8');
+ const tableStart = labSource.indexOf('const OAIF6_INPUTS = {');
+ assert.ok(tableStart >= 0, 'the workbench embedded-payload table is gone; this leg would then certify an empty set');
+ const table = labSource.slice(tableStart, labSource.indexOf('\n};', tableStart));
+ const releasePin = readJson('docs/oaif-6.0.0-release-pin.json');
+ const rows = new Map(releasePin.files.map(row => [row.originPath, row]));
+ const embedded = [...table.matchAll(/^\s*"([^"]+)": \{blob: "([0-9a-f]{40})", source: \[/gm)]
+  .map(([, originPath, blob]) => ({originPath, blob}));
+ assert.ok(embedded.length >= 5, 'the parse found ' + embedded.length + ' embedded payloads; a table this small cannot be right');
+ const blobId = bytes => createHash('sha1')
+  .update(Buffer.concat([Buffer.from('blob ' + bytes.length + String.fromCharCode(0), 'utf8'), bytes])).digest('hex');
+ for (const entry of embedded) {
+  const head = table.indexOf('"' + entry.originPath + '": {blob:');
+  const body = table.slice(table.indexOf('source: [', head) + 'source: ['.length, table.indexOf('].join(', head));
+  let bytes;
+  try { bytes = Buffer.from(JSON.parse('[' + body + ']').join(''), 'utf8'); }
+  catch { throw Error('cannot read the embedded payload for ' + entry.originPath + ': the embed is not a JSON-string line array'); }
+  assert.equal(blobId(bytes), entry.blob, entry.originPath
+   + ': the bytes the workbench embeds do not hash to the blob id the workbench declares — a stale or edited inline copy');
+  const row = rows.get(entry.originPath);
+  assert.ok(row, entry.originPath + ' is shipped inside studio/oaif5-zonal-lab.mjs but is not a row in '
+   + 'docs/oaif-6.0.0-release-pin.json: the pin set is incomplete, which is exactly how an embedded copy went stale unnoticed');
+  assert.equal(row.gitBlob, entry.blob, entry.originPath + ': the release pin and the workbench name different blobs for one shipped file');
+  assert.equal(row.bytes, bytes.length, entry.originPath + ': the release pin byte count is not the length of the embedded bytes');
+  const onDisk = Buffer.from(readFileSync(new URL('../examples/oaif-6.0.0/' + entry.originPath, import.meta.url)));
+  assert.equal(Buffer.compare(onDisk, bytes), 0, entry.originPath + ': the vendored file and the embedded copy are different bytes');
+  assert.equal(blobId(onDisk), row.gitBlob, entry.originPath + ': the vendored bytes on disk are not the pinned blob');
+ }
+ // The pin holds one more Edition 6 path than the workbench embeds: `edition6/provenance.json`, carried to the
+ // browser by studio/oaif5-authority.mjs rather than by this table. Naming that difference keeps a future
+ // "incomplete pin" from hiding behind a set that merely differs.
+ const pinEdition = [...rows.keys()].filter(path => path.startsWith('edition6/')).sort();
+ assert.deepEqual(pinEdition, [...embedded.map(row => row.originPath), 'edition6/provenance.json'].sort(),
+  'the edition6 paths the workbench ships plus the control records are no longer the edition6 paths the pin lists');
 });
