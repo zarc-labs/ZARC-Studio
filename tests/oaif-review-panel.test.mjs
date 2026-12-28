@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
-import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft} from '../studio/oaif-review-panel.mjs';
-import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles} from '../studio/edition6-candidate-schema.mjs';
+import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView} from '../studio/oaif-review-panel.mjs';
+import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure} from '../studio/edition6-candidate-schema.mjs';
 const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract:'draft.oaif.resource-measurement/1',revision:'1.0.0'};
 const row={contract:target.contract,revision:target.revision,measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
 const record=records=>({schema:'zarc.oaif-observation-review/1',scope:'READ_ONLY_REVIEW',authority:'zarc-labs/ZARC',normative_admission:false,acceptance:'NOT RUN',target,provenance:{},records,source_summary:{}});
@@ -205,4 +205,42 @@ test('comparison reports member additions, breaking edits and side-section chang
  assert.equal(compareEdition6Bundles(before,after).status,'DIFFERENT_CONTRACT');
  delete after.contract.members;
  assert.equal(compareEdition6Bundles(before,after).status,'COMPARISON_REFUSED');
+});
+
+const resultFixture=()=>({format:'oaif.result/1',edition:'oaif/6.0.0',level:'L1',
+ specification:EDITION6_SOURCE.revision,verifier:EDITION6_SOURCE.verifier_revision,
+ contract:'sha256:'+'1'.repeat(64),bundle:'sha256:'+'2'.repeat(64),profiles:['core'],
+ run:'synthetic-fixture',attempt:1,outcome:'pass',
+ checks:[{id:'example',expected:'PASS',observed:'PASS'}],
+ limitations:['Synthetic fixture; no execution evidence.'],
+ evidence:[{kind:'contract',path:'fixture.json',digest:'sha256:'+'3'.repeat(64)}]});
+test('result schema bytes are pinned and levels require distinct evidence fields',()=>{
+ assert.equal(createHash('sha256').update(RESULT_SCHEMA_TEXT).digest('hex'),EDITION6_SOURCE.result_schema_sha256);
+ const record=resultFixture();
+ assert.equal(checkEdition6ResultStructure(record).status,'RESULT_STRUCTURE_ACCEPTED');
+ for(const level of ['L2','L3','L4']){
+  record.level=level;
+  assert.equal(checkEdition6ResultStructure(record).status,'RESULT_STRUCTURE_REFUSED');
+ }
+ record.level='L1';record.evidence[0].kind='wire';
+ assert.equal(checkEdition6ResultStructure(record).status,'RESULT_STRUCTURE_REFUSED');
+});
+test('result import displays recorded assertions and does not imply evidence verification',async()=>{
+ const b=bytes(resultFixture()),model=await inspectPinnedInput(b,pin(b));
+ assert.equal(model.kind,'EDITION6_RESULT_PREVIEW');
+ assert.equal(model.outcome,'pass');
+ assert.equal(model.level,'L1');
+ assert.equal(model.evidence_verification,'NOT_RUN');
+ assert.equal(model.qualification,'NOT_RUN');
+ assert.equal(model.admission,'NOT_RUN');
+ assert.deepEqual(edition6ResultView(model,'fixture.json').rows,[['Evidence','contract','fixture.json','sha256:'+'3'.repeat(64)]]);
+ assert.equal(edition6ResultView(model,'missing').count,0);
+ await assert.rejects(inspectPinnedInput(b,'0'.repeat(64)),TypeError);
+});
+test('structurally invalid result does not present an asserted level or outcome',async()=>{
+ const result=resultFixture();result.level='L4';
+ const b=bytes(result),model=await inspectPinnedInput(b,pin(b));
+ assert.equal(model.structure.status,'RESULT_STRUCTURE_REFUSED');
+ assert.equal(model.level,null);assert.equal(model.outcome,null);
+ assert.deepEqual(model.rows,[]);
 });

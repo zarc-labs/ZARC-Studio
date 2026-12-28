@@ -3,7 +3,7 @@
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 import {openOaifContract} from './oaif5-contract.mjs';
 import {decodeSourceBytes,parseStrictJson,sha256Hex} from '../core/oaif-canonical.mjs';
-import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles} from './edition6-candidate-schema.mjs';
+import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure} from './edition6-candidate-schema.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -57,6 +57,37 @@ export function edition6CandidateView(model,filter='',page=0){
  return {headers:['Member','Kind','Type','Unit','Meaning','Access'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),
   count:filtered.length,page:current,pages};
 }
+// Import a result as a read-only record. Referenced evidence paths are displayed
+// as text and are never opened; producer and reviewer statements are unverified.
+export async function inspectEdition6Result(bytes,pin){
+ const source_sha256=await sha256Hex(bytes);
+ if(source_sha256!==pin)throw new TypeError('SOURCE_DIGEST_MISMATCH');
+ const record=parseStrictJson(decodeSourceBytes(bytes),{edition6Numbers:true});
+ const structure=checkEdition6ResultStructure(record);
+ const valid=structure.status==='RESULT_STRUCTURE_ACCEPTED';
+ const rows=[];
+ if(valid){
+  for(const item of record.checks)rows.push(['Check',item.id,item.expected,item.observed]);
+  for(const item of record.evidence)rows.push(['Evidence',item.kind,item.path,item.digest]);
+  for(const item of record.limitations)rows.push(['Limitation',item,'—','—']);
+  if(record.target)rows.push(['Target',record.target.name,record.target.edition,record.target.direction]);
+  for(const item of record.participants??[])rows.push(['Participant',item.implementation,item.organization,item.revision]);
+  if(record.review)rows.push(['Review',record.review.reviewer,record.review.decision,record.review.subject]);
+ }
+ return {kind:'EDITION6_RESULT_PREVIEW',source_sha256,structure,rows,
+  specification:valid?record.specification:null,verifier:valid?record.verifier:null,
+  contract:valid?record.contract:null,bundle:valid?record.bundle:null,profiles:valid?record.profiles:[],
+  level:valid?record.level:null,outcome:valid?record.outcome:null,run:valid?record.run:null,attempt:valid?record.attempt:null,
+  evidence_verification:'NOT_RUN',admission:'NOT_RUN',qualification:'NOT_RUN'};
+}
+export function edition6ResultView(model,filter='',page=0){
+ const query=String(filter).slice(0,128).toLowerCase();
+ const filtered=model.rows.filter(row=>row.some(value=>value.toLowerCase().includes(query)));
+ const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+ const current=Math.min(pages-1,Math.max(0,Number.isSafeInteger(page)?page:0));
+ return {headers:['Record kind','Identifier','Expected / detail','Observed / reference'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),
+  count:filtered.length,page:current,pages};
+}
 // Different record families must not be reinterpreted as a new dialect.
 export async function inspectPinnedInput(bytes,pin){
  let preview;
@@ -65,6 +96,7 @@ export async function inspectPinnedInput(bytes,pin){
  if(preview&&Object.hasOwn(preview,'format')){
   try{
    if(preview.format===EDITION6_FORMAT)return await inspectEdition6Candidate(bytes,pin);
+   if(preview.format==='oaif.result/1')return await inspectEdition6Result(bytes,pin);
    const contract=await openOaifContract(bytes,{sourceSha256:pin});
    return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
   }catch(error){throw new TypeError(error.message);}
@@ -164,6 +196,25 @@ export function mountReviewPanel(root){
    result.append(table(['Section','Declared entries'],m.sections,'Additional sections'));
    if(m.structure.issues.length)result.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Structural issues'));
    if(m.core.issues.length)result.append(table(['Path','Code','Detail'],m.core.issues.map(x=>[x.path||'/',x.code,x.detail]),'Core rule issues'));
+   previous.disabled=page===0;next.disabled=page+1>=v.pages;
+   return;
+  }
+  if(m.kind==='EDITION6_RESULT_PREVIEW'){
+   result.append(el('h3','Edition 6 result record'));
+   result.append(el('p',m.structure.status+' · EVIDENCE_VERIFICATION_NOT_RUN · ADMISSION_NOT_RUN'));
+   result.append(el('p','Source SHA-256: '+m.source_sha256));
+   result.append(el('p','Result schema SHA-256: '+EDITION6_SOURCE.result_schema_sha256));
+   if(m.structure.issues.length){
+    result.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Result structural issues'));
+    filter.disabled=previous.disabled=next.disabled=true;
+    return;
+   }
+   result.append(el('p','Recorded level '+m.level+' · recorded outcome '+m.outcome+' · run '+m.run+' · attempt '+m.attempt));
+   result.append(el('p','Specification '+m.specification+(m.specification===EDITION6_SOURCE.revision?' (matches candidate revision)':' (different candidate revision)')));
+   result.append(el('p','Verifier '+m.verifier+(m.verifier===EDITION6_SOURCE.verifier_revision?' (matches recorded pin)':' (different verifier revision)')));
+   result.append(el('p','Contract '+m.contract),el('p','Bundle '+m.bundle),el('p','Profiles: '+m.profiles.join(', ')));
+   const v=edition6ResultView(m,filter.value,page);page=v.page;
+   result.append(table(v.headers,v.rows,'Recorded assertions and references — '+v.count+' · '+(page+1)+' / '+v.pages));
    previous.disabled=page===0;next.disabled=page+1>=v.pages;
    return;
   }

@@ -18,6 +18,10 @@ On the rebased feature branch, core declaration checks cover duplicate member an
 
 The draft editor can compare against an imported Edition 6 source using its recorded source hash. The comparison reports existing-member modifications/removals, additions, named type changes and changed side sections separately. It is conservative about changes to the complete named type table. It does not declare migration, projection or rollout admission. Regression cases are authored in the existing review-panel suite and not executed.
 
+## Result inspection increment
+
+The read-only import now dispatches actual oaif.result/1 records to the exact Edition 6 result schema, extracted from the same immutable OAIF main commit. The schema digest and recorded verifier revision are displayed separately from the result's stated revisions. L1–L4 evidence requirements are structural conditions, not establishment of an evidence level. The panel displays recorded outcome, subjects, profiles, checks, limitations, target, participants and reviewer statements as reported data. It does not open referenced evidence, compare results against an imported bundle, validate artifact bytes or certify reviewers. These remaining result-semantic checks are not implemented. Authored regression cases are not run.
+
 ## Outstanding
 
 - Full source-line review, generated surface reconciliation, semantic verifier parity and complete Edition 6 authority-carrier lifecycle.
