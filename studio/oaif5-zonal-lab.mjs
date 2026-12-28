@@ -4865,11 +4865,15 @@ function renderOaif6Genesis(doc) {
   const migration=section(doc,'Historical temperature migration (read-only reference)',
     el(doc,'p','OAIF #506 reversible historical subset only; no automatic edition 5 migration.','hint'),
     el(doc,'pre',OAIF6_INPUTS['edition6/migrated-temperature.json'].source,'evidence'));
-  const panel = section(doc,'Genesis demonstration — OAIF 6.0.0 candidate inspection and authoring',
-    el(doc,'p','OAIF main @ '+OAIF6_GENESIS_ORIGIN.commit+' · demonstration edition 6.0.0 · publication blocked. Edition 5 below is historical for Genesis. No native execution, conformance or approval is claimed.','hint'),
+  /* The edition token and the publication word are READ from the carrier, not restated: the caption and
+     the hint must say the same thing the pinned bytes say, so they interpolate rather than hardcode. */
+  const panel = section(doc,'Genesis demonstration — OAIF '+OAIF_AUTHORITY.release+' candidate inspection and authoring',
+    el(doc,'p','OAIF main @ '+OAIF6_GENESIS_ORIGIN.commit+' · demonstration edition '+OAIF_AUTHORITY.release
+      +' · publication '+OAIF_AUTHORITY.edition6.publication+'. Edition 5 below is historical for Genesis. No native execution, conformance or approval is claimed.','hint'),
     el(doc,'p','Edit description, minor/patch version, narrower existing ranges or timing budgets. Other semantic changes refuse in this bounded editor. Rebinding only updates declared contract digests; it does not deploy.','hint'),
     label,button('Inspect candidate',()=>check(false)),button('Rebind draft digests and inspect',()=>check(true)),reset,status,out,exportLabel,
-    el(doc,'p','For external admission use the isolated ZARC edition 6 candidate consumer from #1752 with the exact OAIF main bundle and approved verifier environment. Copy is manual; no new host or network calls.','hint'),
+    el(doc,'p','For external admission use the isolated ZARC edition '+OAIF_AUTHORITY.release.split('.')[0]
+      +' candidate consumer from #'+OAIF6_GENESIS_ORIGIN.zarcConsumerPr+' with the exact OAIF main bundle and approved verifier environment. Copy is manual; no new host or network calls.','hint'),
     projectLabel,aliasLabel,compare,cross,renderGenesisHostImport(doc),migration);
   panel.open=true;
   return panel;
