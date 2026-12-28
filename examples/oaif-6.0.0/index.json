@@ -1,9 +1,9 @@
 {
-  "schema": "zarc-studio.oaif500-vendored-index/1",
+  "schema": "zarc-studio.oaif600-vendored-index/1",
   "origin_repository": "zarc-labs/OAIF",
-  "revision": "f449a24253748631d7f4e4328a13a9897238bc16",
-  "tree": "0209f4d6e6722ae3fb5472566213f774213a2fc6",
-  "release_version": "5.0.0",
+  "revision": "8db91c4f068f02be5e23f890462ee686e042eb05",
+  "tree": "2118c0bc6ff61712f27c89dd71e4e1429db40672",
+  "release_version": "6.0.0",
   "interface_format": "oaif/3.0.0",
   "canonical_profile": "oaif-canonical-json/1",
   "canonical_profile_version": "4.0.0",
@@ -14,535 +14,549 @@
   "release_authorization": "NOT_GRANTED",
   "qualification": "NOT_RUN",
   "status": "RELEASE_BYTES_NOT_AUTHORIZED_FOR_CUTOVER",
-  "file_count": 76,
+  "file_count": 78,
   "files": [
     {
-      "path": "examples/oaif-5.0.0/LICENSE",
+      "path": "examples/oaif-6.0.0/LICENSE",
       "originPath": "LICENSE",
       "bytes": 11349,
       "sha256": "3ec5c4673d4e3d0589adce31b9c63c11b3eef435443956b49c8b3ffa3a860b2a",
       "gitBlob": "349cd42133645709a52eade61afa34f82dbee9b8"
     },
     {
-      "path": "examples/oaif-5.0.0/NOTICE",
+      "path": "examples/oaif-6.0.0/NOTICE",
       "originPath": "NOTICE",
       "bytes": 543,
       "sha256": "42f9dd0926a3bc1e955d98b216e9dca575e999dd45e03af0e6b370f7fe63d756",
       "gitBlob": "0f3a670725703aef00f02b7daf64f7d050b04fee"
     },
     {
-      "path": "examples/oaif-5.0.0/VERSION",
+      "path": "examples/oaif-6.0.0/VERSION",
       "originPath": "VERSION",
       "bytes": 6,
-      "sha256": "1cc3d76ac7c21a664e79848fd481e9791016451b244e7de5feeeb9bea5fd2184",
-      "gitBlob": "0062ac971805f7b700058db4bb0f5c5b771dda76"
+      "sha256": "54ef76332b31df830699e9d4138396885ab72bae260a034a81ff02bf32d8e90a",
+      "gitBlob": "09b254e90c61ed28bb68a54752cf04f6a736a7d3"
     },
     {
-      "path": "examples/oaif-5.0.0/bindings/catalog.json",
+      "path": "examples/oaif-6.0.0/bindings/catalog.json",
       "originPath": "bindings/catalog.json",
       "bytes": 12183,
       "sha256": "b75790c50a525b66fa2569472e0bf23fcb3a0300c1b92340f3c1d6bd0b31cb55",
       "gitBlob": "3346c145ee8eb5d0a74bbd9e398dc3376ae8a212"
     },
     {
-      "path": "examples/oaif-5.0.0/bindings/projections.json",
+      "path": "examples/oaif-6.0.0/bindings/projections.json",
       "originPath": "bindings/projections.json",
       "bytes": 52156,
       "sha256": "ee163f1ce018f8833239c421f0bd756d64a198b49f2b13713e4f36ffbbf12434",
       "gitBlob": "c527cbe6b8944be784f034857d781c5579fad999"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/manifest.json",
+      "path": "examples/oaif-6.0.0/conformance/manifest.json",
       "originPath": "conformance/manifest.json",
       "bytes": 7622,
       "sha256": "680b9d4b5ffac20e5b08cdfe3f71a946845a30cfa60373a8990f5b5525e2f390",
       "gitBlob": "379f81a18c838fdb0978c766e49c0424c81477a7"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-001.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-001.json",
       "originPath": "conformance/vectors/OAIF-CAN-001.json",
       "bytes": 588,
       "sha256": "7b8c9b929feb5b415c331dd0a2ac64b18b3db532849138471d4ff6d75448a57a",
       "gitBlob": "1edc902f70597e1e720249eda73e45799aee7bd7"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-002.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-002.json",
       "originPath": "conformance/vectors/OAIF-CAN-002.json",
       "bytes": 825,
       "sha256": "49a8611c3bac3f256b267925056ffd251f8a79f2f8b5d025e3694437d044402f",
       "gitBlob": "1fa6e6c254bd8280d04f1e1917504349cfeeeeba"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-003.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-003.json",
       "originPath": "conformance/vectors/OAIF-CAN-003.json",
       "bytes": 748,
       "sha256": "a3ac75b28cebbfe3b69e14397005e284254594deaa9edcb1fe9fd9751c1e5006",
       "gitBlob": "7d3139683f50c2b49171d4bc9b71d3333ac1899f"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-004.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-004.json",
       "originPath": "conformance/vectors/OAIF-CAN-004.json",
       "bytes": 763,
       "sha256": "d082dfad486bc808f501e11bac552ceac36b9252bc0120df477fb3ee9d57721e",
       "gitBlob": "5a24fb5f825070a6b0ee4b79956e5d9df3399058"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-005.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-005.json",
       "originPath": "conformance/vectors/OAIF-CAN-005.json",
       "bytes": 625,
       "sha256": "15416363f402a29bd876ec713fb1b25f4d0e695700ec8d198086a41c562b047e",
       "gitBlob": "7eaa4ce7e5d9c86d0f6e9821a0558058aa58e8df"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-006.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-006.json",
       "originPath": "conformance/vectors/OAIF-CAN-006.json",
       "bytes": 625,
       "sha256": "9356794e5c59acbeb83bdc2eb445e92c995447c00eece7f7949860ec787af205",
       "gitBlob": "d8d40aeee415dd20713edacc4bf045ddddc860bd"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-007.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-007.json",
       "originPath": "conformance/vectors/OAIF-CAN-007.json",
       "bytes": 628,
       "sha256": "15b7b35c56f36e947d7ba5f6db17e31693d77d844145b927a20e96130caa4f6e",
       "gitBlob": "c539487017e4b9c9c8a2285bceb92e2b94d26d37"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-008.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-008.json",
       "originPath": "conformance/vectors/OAIF-CAN-008.json",
       "bytes": 665,
       "sha256": "d651ce9b734fbcbf7c26f47e30952aa4608d5ca17c3d2bf22b3a6db310236669",
       "gitBlob": "d4e9cfc3637ec1e3ec70804f6a87b0afed1164b7"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-009.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-009.json",
       "originPath": "conformance/vectors/OAIF-CAN-009.json",
       "bytes": 659,
       "sha256": "9d491d5b443588f388878b538d83cd9b2e5452aaa6aa56fb1a6b839cd39d90d6",
       "gitBlob": "492c0d0987dc08734c98b35e547cd7e798463024"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-010.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-010.json",
       "originPath": "conformance/vectors/OAIF-CAN-010.json",
       "bytes": 710,
       "sha256": "357e0439ec91beb07fc9357e0fa3e36d3630fd1a2a0eb42a7ab1c35d431cb203",
       "gitBlob": "fa73affe4964d5874fced26ebec1f05582527ed1"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-011.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-011.json",
       "originPath": "conformance/vectors/OAIF-CAN-011.json",
       "bytes": 763,
       "sha256": "5f352ac504b716428caae1dce075bd68698c4f588883d64a6bd878c125d7234e",
       "gitBlob": "5e724104ff9011a49f2abdbd606c633b57958673"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-012.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-012.json",
       "originPath": "conformance/vectors/OAIF-CAN-012.json",
       "bytes": 847,
       "sha256": "c5672a7cc30c686f0baa16988aa67d40f31943b6a9696624b1297f000ba35689",
       "gitBlob": "5c0bae6336fb83d8a93d4330e6b6c2d0b4255c12"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-013.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-013.json",
       "originPath": "conformance/vectors/OAIF-CAN-013.json",
       "bytes": 766,
       "sha256": "bb184b13118b4c95e8b2fcf6ea6a47b8286e5ee2d219ca16abe5459138766f7f",
       "gitBlob": "46a0509d89332c97b3162b31a29c625706c41cb3"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-014.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-014.json",
       "originPath": "conformance/vectors/OAIF-CAN-014.json",
       "bytes": 788,
       "sha256": "9cddd46898802231bff2f26963259770e35257a985198a467a96dd0f41a81686",
       "gitBlob": "8f52c8be9de430b82ab51e082966bf762303c247"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-015.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-015.json",
       "originPath": "conformance/vectors/OAIF-CAN-015.json",
       "bytes": 849,
       "sha256": "c593ed588d5386eceffe6dd3a4f5fdd149b4ce015c8c7292e36b24ca4e02560a",
       "gitBlob": "3655514bbebffab1983de2336f6ba4cc19fea0a7"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-016.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-016.json",
       "originPath": "conformance/vectors/OAIF-CAN-016.json",
       "bytes": 740,
       "sha256": "7a9c37e76b6b22b4c6857423ee47e4473e303c4eac879e64e8270b4b0d630d90",
       "gitBlob": "f017e80df954ea0e72873badf448e643240beb23"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-017.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-017.json",
       "originPath": "conformance/vectors/OAIF-CAN-017.json",
       "bytes": 1492,
       "sha256": "53796cf60788a965f0c82b46f3757eff6826ec146cbc7314fbf1385b40bf225a",
       "gitBlob": "4129354989332d147cbbdaca23a11be73037ac21"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-018.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-018.json",
       "originPath": "conformance/vectors/OAIF-CAN-018.json",
       "bytes": 1383,
       "sha256": "40d6066aed3d4d8671f57041386a86f9d3c5aba74913b230d1f232fca7aa50d1",
       "gitBlob": "062c0c6662cb8a69a07458b03ccc4d5ef4c1012a"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-019.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-019.json",
       "originPath": "conformance/vectors/OAIF-CAN-019.json",
       "bytes": 2277,
       "sha256": "3770517d6c7231a5811e58bdfb76fc24c5084de1316699dee253f67d100eb3f4",
       "gitBlob": "3ed4053786b9179e3f0f56b8afc8e5e675d52b08"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-020.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-020.json",
       "originPath": "conformance/vectors/OAIF-CAN-020.json",
       "bytes": 4945,
       "sha256": "2b8a88dabf7adf2144869b3d1017c382301b1c7217d43cef412622394ce691c6",
       "gitBlob": "f89f32cbfc5369f598381df18e180eaaefd54ed5"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-021.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-021.json",
       "originPath": "conformance/vectors/OAIF-CAN-021.json",
       "bytes": 1603,
       "sha256": "6823ed0bfd165d935d5e41d979c7bbaa53e2539532cd656b0a04336e99ada883",
       "gitBlob": "72f38122f8449cb3672022746ba09ef606e4df29"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-CAN-022.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-CAN-022.json",
       "originPath": "conformance/vectors/OAIF-CAN-022.json",
       "bytes": 3029,
       "sha256": "abf5f9ee287005c981a0552ca9a65afa047fd7aded2b50bd5fd96d04d14e5cbf",
       "gitBlob": "16fea95d97a4746c5c82d7f8791f8d9ea4efe7ea"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-001.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-001.json",
       "originPath": "conformance/vectors/OAIF-REF-001.json",
       "bytes": 578,
       "sha256": "59e14a9c5b8bbe0e32f75c7a12f12b572052f4fd702246d06b48a17d19e79ab3",
       "gitBlob": "47651316b043743b2e3be941e2d29b92450470e5"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-002.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-002.json",
       "originPath": "conformance/vectors/OAIF-REF-002.json",
       "bytes": 662,
       "sha256": "e8a65f1e51e782fd7ec07e2303e26fa75cc92d05693540dfa0be7a638fb600c7",
       "gitBlob": "dafd315118b79e8d1ba0dd50caac55e85093fce9"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-003.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-003.json",
       "originPath": "conformance/vectors/OAIF-REF-003.json",
       "bytes": 648,
       "sha256": "3545cde3e20a5fb00a364befcc48a82a3f5a1f9bb2135548560ac34efeb05eeb",
       "gitBlob": "bc85650ab159ae43993b4e2a1dd041e41aaee700"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-004.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-004.json",
       "originPath": "conformance/vectors/OAIF-REF-004.json",
       "bytes": 676,
       "sha256": "1200e50cf6ecae06be0d3ddba13f591930cb6dc5f543ed9202509405402c87cd",
       "gitBlob": "c6c6852834e091ae4e63c6df50a21714a43461fb"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-005.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-005.json",
       "originPath": "conformance/vectors/OAIF-REF-005.json",
       "bytes": 645,
       "sha256": "1c697d8ddb20dd47469be40f1577948f86c11cb262e4502b6261b9b3ba0d27cc",
       "gitBlob": "cc228fe3eeba678fdc62c2818bb11132efe8895f"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-006.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-006.json",
       "originPath": "conformance/vectors/OAIF-REF-006.json",
       "bytes": 685,
       "sha256": "a219a481f4f0e80c981bd38ff9fd949c709ddb87955d5a87d1203576ae0a702e",
       "gitBlob": "f632e35aa9379edb860ccd73b7d760892e8af053"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-007.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-007.json",
       "originPath": "conformance/vectors/OAIF-REF-007.json",
       "bytes": 637,
       "sha256": "6adecd92c7a357d73875a52a7485242b2732737f2cd09096d01e35744eeb42c5",
       "gitBlob": "819ea5cfc444d13935da85c87c6912b3db8ad305"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-008.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-008.json",
       "originPath": "conformance/vectors/OAIF-REF-008.json",
       "bytes": 621,
       "sha256": "c6944ff8c732c3b4f751f7bec267cffff2b8b6338ca2f6a62203ddf512a9108f",
       "gitBlob": "1c9ef607dfe9c41de6ad69cbce55d9d799aa70b1"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-009.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-009.json",
       "originPath": "conformance/vectors/OAIF-REF-009.json",
       "bytes": 606,
       "sha256": "125e029371dbf4c8f86188aadd1bad13ddb4b613d7f2896008f7620cbb5be6c8",
       "gitBlob": "3482ebfe4020993cde2796345a5d679be41c63c1"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-010.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-010.json",
       "originPath": "conformance/vectors/OAIF-REF-010.json",
       "bytes": 634,
       "sha256": "288df7d4f5675adf8d0c5c578a130b3ef82e2f04f65fa2ba172e97da24410dae",
       "gitBlob": "9b1729f5f14546b65622755d009ef113f662e9e5"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-011.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-011.json",
       "originPath": "conformance/vectors/OAIF-REF-011.json",
       "bytes": 651,
       "sha256": "d61bef59b1261df568dbfa9fe905cf9812335a6da54ec64994559dcc2b85a57a",
       "gitBlob": "878c78f9a90dd18dcc6591d41a97f9feaae90d18"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-012.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-012.json",
       "originPath": "conformance/vectors/OAIF-REF-012.json",
       "bytes": 625,
       "sha256": "cccf371ba3c6521cfcd9c13469903ba823be484ccbe464073686b8b5b4ae0c06",
       "gitBlob": "a095759a78ffec512782332d657f9f16be0fbcec"
     },
     {
-      "path": "examples/oaif-5.0.0/conformance/vectors/OAIF-REF-013.json",
+      "path": "examples/oaif-6.0.0/conformance/vectors/OAIF-REF-013.json",
       "originPath": "conformance/vectors/OAIF-REF-013.json",
       "bytes": 1334,
       "sha256": "09f4773cb61dd5fe64b06f2d625a61854188a4a6132b0d19e34f2d8ca689015b",
       "gitBlob": "cd98b1ff0276a846240ea97abe61dde12b828819"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/adaptive_provider.yaml",
+      "path": "examples/oaif-6.0.0/edition6/provenance.json",
+      "originPath": "edition6/provenance.json",
+      "bytes": 3467,
+      "sha256": "401219c392aa7b699ca1f3a713be52014adc402703abd56d1b9a3cc8668e3a28",
+      "gitBlob": "f871db39e5bc1e1a22e0d4589c5aa451fc34c496"
+    },
+    {
+      "path": "examples/oaif-6.0.0/edition6/release.json",
+      "originPath": "edition6/release.json",
+      "bytes": 1937,
+      "sha256": "f2ead1ef1b926dd8d95b9ff03a4f0da66d1d7f04a89df650daa64cde8a1fd6c4",
+      "gitBlob": "3869a4c4eac2d2e740e708253474c2d08832a4e4"
+    },
+    {
+      "path": "examples/oaif-6.0.0/examples/adaptive_provider.yaml",
       "originPath": "examples/adaptive_provider.yaml",
       "bytes": 907,
       "sha256": "98132077e8ac4d59e9d340b6b6a5cfeeabc50c1202ed72c905c1d55ae042d38e",
       "gitBlob": "738beaba1e9b3c54bf50da9eb21b1af244cb60d7"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/agent_catalog.yaml",
+      "path": "examples/oaif-6.0.0/examples/agent_catalog.yaml",
       "originPath": "examples/agent_catalog.yaml",
       "bytes": 671,
       "sha256": "ff8a5ca9240328c7ad9900829b9838e09942695b968fb3e83669d474c5a853ad",
       "gitBlob": "0b800bb2d368e1b9d8b5d2da893adb3b02082eb2"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/ai_perception.yaml",
+      "path": "examples/oaif-6.0.0/examples/ai_perception.yaml",
       "originPath": "examples/ai_perception.yaml",
       "bytes": 1482,
       "sha256": "8be22e7e5455d1ef226628119d5b606acb802e774c871f7fe37f265358b61406",
       "gitBlob": "fdeb59a28d1492b4cb64c4c3f93a18ba41ec9931"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/compositions/mixed_system.json",
+      "path": "examples/oaif-6.0.0/examples/compositions/mixed_system.json",
       "originPath": "examples/compositions/mixed_system.json",
       "bytes": 1913,
       "sha256": "24c390dc0a2735fef74e81a08ed6a1c43ff7d5c0d7b35e6816c27e4ef42559b8",
       "gitBlob": "1dd289960b16ab1c975b26ad6e0611c0831942dc"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/embedded_speed.yaml",
+      "path": "examples/oaif-6.0.0/examples/embedded_speed.yaml",
       "originPath": "examples/embedded_speed.yaml",
       "bytes": 766,
       "sha256": "b3dd3482d97d359a9903249b1b7700080801a92245b47068a597d45816528eae",
       "gitBlob": "985149cfc2bff74f567b0a78d7d750ffe7ce5d79"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/external_observation.yaml",
+      "path": "examples/oaif-6.0.0/examples/external_observation.yaml",
       "originPath": "examples/external_observation.yaml",
       "bytes": 632,
       "sha256": "515b7bee8dd75234415a40d8359b9cddb2f65f6468215327bee08c7ae22aa0c5",
       "gitBlob": "ea00107d0b09929cd3982a440ef56cb9b09e31ef"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/fleet_events.yaml",
+      "path": "examples/oaif-6.0.0/examples/fleet_events.yaml",
       "originPath": "examples/fleet_events.yaml",
       "bytes": 911,
       "sha256": "f5a5537e5443565d3b14ed8256c59e4208408010ac88a2b19cd2e1c16252525d",
       "gitBlob": "fb78eae20f8bb7269acb0544be0bd8048a2bf300"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/iot_offline.yaml",
+      "path": "examples/oaif-6.0.0/examples/iot_offline.yaml",
       "originPath": "examples/iot_offline.yaml",
       "bytes": 659,
       "sha256": "22e47833dd17cdb5e25f77910f593076d53aa61444fcf5cf61ef8a9f6645a43b",
       "gitBlob": "131dd82329a24fcd2f544a16817c51593e67b0ec"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/observation.yaml",
+      "path": "examples/oaif-6.0.0/examples/observation.yaml",
       "originPath": "examples/observation.yaml",
       "bytes": 269,
       "sha256": "108276b03ee422c1c3a3aefff43d74c48bee067ab2d1e3e1183483b6dbe9286f",
       "gitBlob": "abc776e579971fea943ef9e8fe7b3f3d1e8f8d2c"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/robot_observation.yaml",
+      "path": "examples/oaif-6.0.0/examples/robot_observation.yaml",
       "originPath": "examples/robot_observation.yaml",
       "bytes": 1339,
       "sha256": "03f9d0e16de582ea8e2d683a9961b4bcd9d1e71aa490d78d3bb10950f759cd0d",
       "gitBlob": "45cc91d0b711433ad412a0183d539a7e890f46de"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/safety_observation.yaml",
+      "path": "examples/oaif-6.0.0/examples/safety_observation.yaml",
       "originPath": "examples/safety_observation.yaml",
       "bytes": 963,
       "sha256": "1e5ed27f04b07cc4055c64909b799cfef31b4a277bebc0bbd8f6765a10365406",
       "gitBlob": "5c1d3b47a57fa86a22adda5a37dac9723772dbb6"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/simulator.yaml",
+      "path": "examples/oaif-6.0.0/examples/simulator.yaml",
       "originPath": "examples/simulator.yaml",
       "bytes": 1357,
       "sha256": "d14da832146b6efe82cdc266e6c512cfa9213c085a05c20d95fb9af808287c7d",
       "gitBlob": "cf5e82d981749a3d5bc69dba0505d3c735603ff1"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/stateful_config.yaml",
+      "path": "examples/oaif-6.0.0/examples/stateful_config.yaml",
       "originPath": "examples/stateful_config.yaml",
       "bytes": 909,
       "sha256": "08322307b11bbb764bf57ffd6e9f3d34e14612c9261a5c53d886bdd9af03703d",
       "gitBlob": "969ae24746acceeaf2160d3f8c37434f3fbdf874"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/structured_data.yaml",
+      "path": "examples/oaif-6.0.0/examples/structured_data.yaml",
       "originPath": "examples/structured_data.yaml",
       "bytes": 1103,
       "sha256": "61e20d621cd3191a5ca70c28476c0d867d9f8a7b7e2f96f23106a57d5fe1be3d",
       "gitBlob": "7b4edc4bc77b39d5b5277584d3b029e71ab42445"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/temperature.binding.json",
+      "path": "examples/oaif-6.0.0/examples/temperature.binding.json",
       "originPath": "examples/temperature.binding.json",
       "bytes": 621,
       "sha256": "bb84ee0dc168651eea0a58bf07cfc63d424460d8dc905ddb0abdfca83a8ae785",
       "gitBlob": "565362cc3ee35ab6a267e9533f2fcdc8ee8ec93f"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/temperature.json",
+      "path": "examples/oaif-6.0.0/examples/temperature.json",
       "originPath": "examples/temperature.json",
       "bytes": 347,
       "sha256": "0d96da4478ef3a73c2e08ad0505717b6a4ac6c8466fa91b72198c3483299acec",
       "gitBlob": "01f11f4fcf8a16147f255df024b854e764cff2a3"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/temperature.yaml",
+      "path": "examples/oaif-6.0.0/examples/temperature.yaml",
       "originPath": "examples/temperature.yaml",
       "bytes": 246,
       "sha256": "1163515f5b3ef590b2e949a35570ca5a05bb6b0f1a9e4da2164289d1f6eac927",
       "gitBlob": "095357f9e61f5ed7c2b371be1065238e7e2c940a"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/values/structured.json",
+      "path": "examples/oaif-6.0.0/examples/values/structured.json",
       "originPath": "examples/values/structured.json",
       "bytes": 269,
       "sha256": "f5649fc826ffadf50c58d5328b5195ff6de3631ab4ce828035ac78356029c8bd",
       "gitBlob": "7d43d56f6eb78cba1d00700aefd26a8996885568"
     },
     {
-      "path": "examples/oaif-5.0.0/examples/values/temperature.json",
+      "path": "examples/oaif-6.0.0/examples/values/temperature.json",
       "originPath": "examples/values/temperature.json",
       "bytes": 85,
       "sha256": "9df88faac811928334e4feee1dfe8878d0e5277f5c758270c3cfef86e80c3f17",
       "gitBlob": "ba6563bf1276891482a94a879dbd9ad826db6d98"
     },
     {
-      "path": "examples/oaif-5.0.0/governance/artifact-status.json",
+      "path": "examples/oaif-6.0.0/governance/artifact-status.json",
       "originPath": "governance/artifact-status.json",
       "bytes": 7493,
       "sha256": "1659eef7f70748094d0cc7c1d7a7c5fe10499e8fa972b2647159697d20153373",
       "gitBlob": "c2a589e2276053b3b2c200b4139dd3a01b896676"
     },
     {
-      "path": "examples/oaif-5.0.0/governance/enforcement.json",
+      "path": "examples/oaif-6.0.0/governance/enforcement.json",
       "originPath": "governance/enforcement.json",
       "bytes": 2855,
       "sha256": "ac44e765c9ee8fabca78b1c76dff78364514beb09198cc09e0513ad4fdf74f8a",
       "gitBlob": "8d23c17697d688279aa0e2b8f52e18f1ddbdacac"
     },
     {
-      "path": "examples/oaif-5.0.0/grammar/identity-token-model.md",
+      "path": "examples/oaif-6.0.0/grammar/identity-token-model.md",
       "originPath": "grammar/identity-token-model.md",
       "bytes": 456,
       "sha256": "239bb096d2d9b8053a3338af4ef502768f4beb7533567e082b275f1fdc607149",
       "gitBlob": "28f6f708573fa58282365af9d55d6a5487d25649"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/baseline.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/baseline.schema.json",
       "originPath": "schemas/baseline.schema.json",
       "bytes": 1710,
       "sha256": "e4e51f98514b0df531eca97ddb4166c2fa79c8e325013bd00b27b218f3524375",
       "gitBlob": "3d109a6ba24a0a17e3b6c715d6ec069979649d39"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/binding-catalog.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/binding-catalog.schema.json",
       "originPath": "schemas/binding-catalog.schema.json",
       "bytes": 12762,
       "sha256": "16f5f4adbe9c901f021b228856562b3e85dfc2a2de45aad163fe3751d198cd0e",
       "gitBlob": "80043411537e933a741b723470e93b3d5cf2fc37"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/binding.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/binding.schema.json",
       "originPath": "schemas/binding.schema.json",
       "bytes": 4519,
       "sha256": "961bb8357ec334ffc493d031c4eaf267f9cf2b9c58c66471610ef0cee476aebb",
       "gitBlob": "9a3332923c59b421c45bcf2fe8d6740211e94f92"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/composition.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/composition.schema.json",
       "originPath": "schemas/composition.schema.json",
       "bytes": 4396,
       "sha256": "e72ecfd5d43cb81a480320e0ba35ca85c0380135d672c45830dd932ab3150c3f",
       "gitBlob": "c81f36efa5712f9342f0f806be97d130b65d34fd"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/interface.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/interface.schema.json",
       "originPath": "schemas/interface.schema.json",
       "bytes": 47319,
       "sha256": "51ddd0a87cf8153f320c7480712eddb38d8ca92eb5b6c7a500397337c1ec69d1",
       "gitBlob": "47b73d4df854162223ae813f19f1a7bab9ece229"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/profiles.json",
+      "path": "examples/oaif-6.0.0/schemas/profiles.json",
       "originPath": "schemas/profiles.json",
       "bytes": 2741,
       "sha256": "d72ff35e503af19f800906bbe8dba1d13dcd9b1de239cff890fffa50ee23512f",
       "gitBlob": "d8159b928522e755c3d3900b979ed38796d757b8"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/profiles.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/profiles.schema.json",
       "originPath": "schemas/profiles.schema.json",
       "bytes": 5944,
       "sha256": "cfb57402f70dc62ceb5f1b2940cd1b531505f252ce3680dd7e52d2c3e995553a",
       "gitBlob": "8d414be6b0bd50ae067e4f5719b04137ca202856"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/projections.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/projections.schema.json",
       "originPath": "schemas/projections.schema.json",
       "bytes": 3323,
       "sha256": "3ff49a3f2fa9d467ec68ea5f8d16cdfcdb11e6018711317494a2d29a7821f74a",
       "gitBlob": "9190264b2edb598921d714f9df55f713f592e741"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/release-gates.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/release-gates.schema.json",
       "originPath": "schemas/release-gates.schema.json",
       "bytes": 1384,
       "sha256": "7ee3dc393fe30f0bed2a652b8b8f0861fd4b66905168d3563d43c6de81c61ca0",
       "gitBlob": "030efbc271a232dadac705fce48ec7477b05a0d9"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/review-payload.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/review-payload.schema.json",
       "originPath": "schemas/review-payload.schema.json",
       "bytes": 1731,
       "sha256": "9c9b7b3cac3df5b597c2458ca287ec9c21444cfa764ecdf71901efa217b3f5d0",
       "gitBlob": "4fcca1e7cdad3f5901143c04c1c034a14d8727ee"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/value.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/value.schema.json",
       "originPath": "schemas/value.schema.json",
       "bytes": 2871,
       "sha256": "75ab45478af6fdb20a2f5c4614af49d32a55fe05093939ef1a445c23d04c53b7",
       "gitBlob": "88b0335cc428536f7e2cd5de13fd90cf19860efd"
     },
     {
-      "path": "examples/oaif-5.0.0/schemas/wire-plan.schema.json",
+      "path": "examples/oaif-6.0.0/schemas/wire-plan.schema.json",
       "originPath": "schemas/wire-plan.schema.json",
       "bytes": 7004,
       "sha256": "bdf13dd11fb90d6b12621bf384b88682e8a669cbc96a076c609e433a9758941d",
       "gitBlob": "1bfd4043176038e0cbf277d3acdf2f18a5c93454"
     },
     {
-      "path": "examples/oaif-5.0.0/specification/core.md",
+      "path": "examples/oaif-6.0.0/specification/core.md",
       "originPath": "specification/core.md",
       "bytes": 54543,
       "sha256": "b9563a064b2a979a6249454b15af4a4d49d71b16dea9c0b45a8c7c4192af3516",

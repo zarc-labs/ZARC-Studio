@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-// The single browser-side OAIF 5.0.0 conformance surface.
+// The single browser-side OAIF 6.0.0 conformance surface.
 //
 // It scores the vendored corpus against the vendored canonicalisation engine using
 // ONLY the bytes carried by studio/oaif5-authority.mjs, so the same code path runs

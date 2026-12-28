@@ -62,15 +62,15 @@ const VERSION_IN_SEGMENT=/(?:^|\/)[^/]*\d+\.\d+\.\d+[^/]*(?:\/|$)/;
    directory or file stem that belongs to a vendored OAIF release, and every token in
    the list is checked against the pin record that declares that release: the allowlist
    may not admit a revision the pin does not name, nor a root the pin did not vendor.
-   Studio consolidated onto edition 5.0.0 and vendored its bytes under the same rule the
+   Studio consolidated onto the released OAIF edition and vendored its bytes under the same rule the
    2.0.0 candidate was vendored under, so both revisions are admitted here and both are
    pinned; neither is the product version, which package.json holds alone. */
 const EXTERNAL_UPSTREAM_PREFIXES=Object.freeze([
  'examples/oaif-2.0.0/',
  'docs/oaif-2.0.0-',
  'docs/governance/oaif-2.0.0-',
- 'examples/oaif-5.0.0/',
- 'docs/oaif-5.0.0-',
+ 'examples/oaif-6.0.0/',
+ 'docs/oaif-6.0.0-',
 ]);
 
 /* Revision token -> the pin record that declares that vendored external release. The token in every
@@ -78,7 +78,7 @@ const EXTERNAL_UPSTREAM_PREFIXES=Object.freeze([
    bumping a pin) turns this guard red rather than admitting the path by omission. */
 const EXTERNAL_UPSTREAM_PINS=Object.freeze({
  '2.0.0':{record:'docs/oaif-2.0.0-candidate-pin.json',versionField:'candidate_version'},
- '5.0.0':{record:'docs/oaif-5.0.0-release-pin.json',versionField:'release_version'},
+ '6.0.0':{record:'docs/oaif-6.0.0-release-pin.json',versionField:'release_version'},
 });
 
 /* The revision a versioned path claims to name, read from the `oaif-<MAJOR.MINOR.PATCH>` segment
@@ -122,7 +122,7 @@ test('the external-upstream allowlist stays scoped to the vendored OAIF revision
  // The allowlist is scoped to the revision each pin DECLARES, not to a string a reviewer has to
  // trust. A prefix that names an unpinned revision, or an examples root the pin did not vendor, is
  // a stale or widened allowlist and fails here; `tools/oaif5-pin.mjs` is the only writer of the
- // 5.0.0 record, so a re-vendor that changes the declared revision has to move this table too.
+ // release record, so a re-vendor that changes the declared revision has to move this table too.
  const tracked=new Set(paths);
  for(const [revision,pin] of Object.entries(EXTERNAL_UPSTREAM_PINS)){
   assert.ok(tracked.has(pin.record),`allowlist revision ${revision} names no tracked pin record: ${pin.record}`);

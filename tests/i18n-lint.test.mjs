@@ -101,7 +101,7 @@ const RATCHET = {
   'studio/layout-recovery.mjs': 7,
   'studio/measurement-tools.mjs': 10,
   'studio/nested-docking.mjs': 6,
-  // 2026-12-27: the OAIF 5.0.0 surfaces, measured by this file's own extractor. These strings are
+  // 2026-12-27: the OAIF release surfaces, measured by this file's own extractor. These strings are
   // contract vocabulary and status words taken from the vendored release (clause text, refusal
   // needles, NOT_AUTHORIZED / NOT_RUN), plus the labels of the zonal lab panel. Externalizing them
   // would mean authoring twelve locales' worth of unreviewed translations of upstream normative

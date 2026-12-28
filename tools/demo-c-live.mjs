@@ -12,11 +12,11 @@
 //  - ZARC Python peers (shared-memory mailbox, MDF 4.10 reader check) run as
 //    subprocesses with PYTHONPATH=src set explicitly; unavailable peers are
 //    recorded NOT RUN with the captured reason.
-//  - The OAIF comm-surface leg consumes the VENDORED OAIF 5.0.0 release bytes
+//  - The OAIF comm-surface leg consumes the VENDORED OAIF 6.0.0 release bytes
 //    through the generated authority carrier. It resolves no sibling checkout,
 //    no ambient root and no environment path: a moving dependency must never be
 //    read at runtime, and the carrier is pinned by commit, tree and per-payload
-//    digest (studio/oaif5-authority.mjs, docs/oaif-5.0.0-release-pin.json).
+//    digest (studio/oaif5-authority.mjs, docs/oaif-6.0.0-release-pin.json).
 //  - The session ledger is hash-chained and re-verified end to end; the
 //    digest is committed evidence. Acceptance stays NOT RUN everywhere.
 import {writeFileSync} from 'node:fs';
@@ -73,7 +73,7 @@ export function buildCommSurfaceExport(campaign){
 
 // The Demo C OAIF leg, read off the generated authority carrier. Every byte it
 // reports is pinned three times over — by commit and tree in
-// docs/oaif-5.0.0-release-pin.json, and per payload by OAIF_CARRIER_PINS — and
+// docs/oaif-6.0.0-release-pin.json, and per payload by OAIF_CARRIER_PINS — and
 // the carrier itself is re-derived by tools/oaif5-authority.mjs, which
 // tools/de-generated-surface-drift.mjs runs as a leg. Nothing here touches the
 // filesystem, the environment or a sibling checkout at run time. The release is
@@ -87,7 +87,7 @@ export function consumeVendoredOaif(){
   schema:OAIF_LEG_SCHEMA,
   status:'CONSUMED',
   source:Object.freeze({available:true,kind:'VENDORED-CARRIER',carrier:'studio/oaif5-authority.mjs',
-   root:'examples/oaif-5.0.0',revision:OAIF_AUTHORITY.commit,tree:OAIF_AUTHORITY.tree,
+   root:'examples/oaif-6.0.0',revision:OAIF_AUTHORITY.commit,tree:OAIF_AUTHORITY.tree,
    release:OAIF_AUTHORITY.release,payloads:names.length,pinned:Object.keys(OAIF_CARRIER_PINS).length}),
   totals:Object.freeze({artifacts:names.length,vectors:vectors.length,
    accept:counts.accept??0,refuse:counts.refuse??0}),

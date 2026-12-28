@@ -11,7 +11,7 @@ const PAGE_SIZE=50;
 // separately. It resolves no repository path and reads no OAIF checkout, so it
 // has no silent-degradation path to close; what it must not do is leave a reader
 // to infer that a verified 1.0.0 review identity says anything about 2.0.0, or that
-// an admitted 5.0.0 declaration says anything about consumption or admission.
+// an admitted release declaration says anything about consumption or admission.
 // render() therefore states the enforced epoch and the recorded candidate
 // dispositions on every successful load, and the refusal set from the release pin
 // on every admitted declaration.
@@ -20,7 +20,7 @@ const PAGE_SIZE=50;
 // parse is only a dispatcher: WHICH dialect the release admits is decided by
 // studio/oaif5-contract.mjs against the carried grammar bytes, never by a dialect
 // constant restated here. Restating one is exactly what made this panel refuse
-// `oaif/3.0.0`, the only declaration format the OAIF 5.0.0 release writes.
+// `oaif/3.0.0`, the only declaration format the OAIF 6.0.0 release writes.
 export async function inspectPinnedInput(bytes,pin){
  let preview;
  try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}

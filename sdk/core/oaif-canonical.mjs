@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
-/* The single OAIF 5.0.0 representation engine inside this repository.
+/* The single OAIF 6.0.0 representation engine inside this repository.
 
    One module owns the canonicalisation rules, the two read dialects the OAIF
    conformance corpus names (`strict-json` and `restricted-yaml`) and the digest.
@@ -13,7 +13,7 @@
                                  closed escape set, code-point key order, the
                                  no-trailing-newline digest input.
      grammar/identity-token-model.md — why the interface token is `oaif/3.0.0`
-                                 while the release is 5.0.0.
+                                 while the release is 6.0.0.
      conformance/manifest.json — the profile name, its profile_version and the
                                  reference refusal texts this engine reproduces.
 

@@ -339,7 +339,7 @@ test('the shared dialect is the platform keyword subset plus the one declared ex
 /* No vendor-carrier exemption survives the 4.0.0 era it was written for. The retiring authority
    embedded upstream OAIF collection documents byte-for-byte, and that upstream text cited ZARC record
    identifiers inside its own provenance block, so the ban below needed a digest-proven carve-out for
-   that one file. The 5.0.0 carrier embeds its grammar bytes for the same no-build-step reason, but
+   that one file. The release carrier embeds its grammar bytes for the same no-build-step reason, but
    none of them name a not-shared identifier or restate a bound pattern, so every Studio source is read
    by the unexempted scan. A future carrier whose embedded upstream text does cite an identifier has to
    go through the contract package rather than widen this ban. */
@@ -401,11 +401,11 @@ test('record types declared not-shared have no hand-written duplicate in Studio 
 });
 
 /* The ban above now reads every Studio source with no carve-out, which is only honest if the surviving
-   OAIF module really is a carrier and really cites nothing. Both halves are measured: the 5.0.0 authority
+   OAIF module really is a carrier and really cites nothing. Both halves are measured: the release authority
    embeds upstream release bytes and ships a pin for each, and none of those bytes — nor any OAIF-facing
    Studio module — names a not-shared record identity or restates a pattern one binds. The planted control
    at the end keeps a clean result from being an artefact of a predicate that reports nothing. */
-test('the OAIF 5.0.0 carrier needs no exemption from the not-shared ban', async () => {
+test('the OAIF 6.0.0 carrier needs no exemption from the not-shared ban', async () => {
   const pkg = await load();
   const records = notSharedRecords(pkg);
   assert.ok(records.length >= 12, 'the manifest declares only ' + records.length + ' not-shared record schemas');
