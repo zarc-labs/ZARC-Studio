@@ -42,10 +42,10 @@ export function renderCandidateAuthority(corpus){
  const release=JSON.parse(get('edition6/release.json').text);
  if(release.format!=='oaif/6.0.0'||Object.keys(release.artifacts).length!==byPath.size)throw new Error('CANDIDATE_MANIFEST_MISMATCH');
  for(const [path,classification] of Object.entries(release.artifacts))if(get(path).classification!==classification)throw new Error('CLASSIFICATION_MISMATCH:'+path);
- const bundle=get('edition6/bundle.schema.json'),example=get('edition6/speed.json'),result=get('edition6/result.schema.json');
+ const bundle=get('edition6/bundle.schema.json'),example=get('edition6/speed.json'),result=get('edition6/result.schema.json'),genesis=get('edition6/genesis-zonal.json');
  const source={revision,tree,schema_path:bundle.path,schema_sha256:bundle.sha256,example_path:example.path,example_sha256:example.sha256,
   publication:release.publication.toUpperCase(),qualification:'NOT_RUN',result_schema_path:result.path,result_schema_sha256:result.sha256,
-  verifier_revision:release.dependencies.verifier,artifact_count:byPath.size};
+  verifier_revision:release.dependencies.verifier,artifact_count:byPath.size,genesis_path:genesis.path,genesis_sha256:genesis.sha256};
  const inventory=corpus.artifacts.map(({text,...row})=>row);
  if(sha256(JSON.stringify(inventory))!==inventorySha256)throw new Error('CANDIDATE_INVENTORY_PIN_MISMATCH');
  return [
@@ -58,6 +58,7 @@ export function renderCandidateAuthority(corpus){
   'export const BUNDLE_SCHEMA_TEXT = '+JSON.stringify(bundle.text)+';',
   'export const SPEED_EXAMPLE_TEXT = '+JSON.stringify(example.text)+';',
   'export const RESULT_SCHEMA_TEXT = '+JSON.stringify(result.text)+';',
+  'export const GENESIS_EXAMPLE_TEXT = '+JSON.stringify(genesis.text)+';',
   ''
  ].join('\n');
 }

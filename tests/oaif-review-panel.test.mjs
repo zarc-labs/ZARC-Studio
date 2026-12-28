@@ -6,8 +6,8 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {EDITION6_ARTIFACTS} from '../studio/edition6-candidate-authority.mjs';
 import {inspectPinnedReview} from '../lab/oaif-review-inspection.mjs';
-import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView} from '../studio/oaif-review-panel.mjs';
-import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue} from '../studio/edition6-candidate-schema.mjs';
+import {reviewView,createReviewSession,MAX_REVIEW_BYTES,inspectPinnedInput,edition6CandidateView,analyseEdition6Draft,edition6ResultView,createEdition6DraftHistory,editEdition6Draft,edition6CatalogueView,describeEdition6Topology} from '../studio/oaif-review-panel.mjs';
+import {EDITION6_SOURCE,BUNDLE_SCHEMA_TEXT,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,RESULT_SCHEMA_TEXT,checkEdition6ResultStructure,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset,edition6MappingCatalogue,GENESIS_EXAMPLE_TEXT} from '../studio/edition6-candidate-schema.mjs';
 const target={repository:'zarc-labs/OAIF',commit:'0741c52b534628dc2db5bd291031c0db177e5a1f',profile_blob:'31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',validator_blob:'bd4e41633d0ebbc69a82f61557f7cbc68bb2d7eb',contract:'draft.oaif.resource-measurement/1',revision:'1.0.0'};
 const row={contract:target.contract,revision:target.revision,measurement:'stack',scope:'supplied-samples',origin:'supplied',quantity:'memory-peak',unit:'B',clock_domain:'local',epoch:'boot',interval_start:0,interval_end:10,status:'available',value:0};
 const record=records=>({schema:'zarc.oaif-observation-review/1',scope:'READ_ONLY_REVIEW',authority:'zarc-labs/ZARC',normative_admission:false,acceptance:'NOT RUN',target,provenance:{},records,source_summary:{}});
@@ -313,4 +313,93 @@ test('candidate corpus carries every declared artifact with exact object identit
  assert.deepEqual(Object.fromEntries(actual.map(row=>[row.path,row.classification])),release.artifacts);
  assert.equal(EDITION6_SOURCE.artifact_count,actual.length);
  assert.equal(release.publication,'blocked');
+});
+
+const candidateCorpus=JSON.parse(readFileSync(new URL('../docs/oaif-edition6-candidate-corpus.json',import.meta.url),'utf8'));
+const candidateFixture=name=>JSON.parse(candidateCorpus.artifacts.find(row=>row.path==='edition6/'+name).text);
+test('typed example and selected pinned negative cases exercise offline declaration rules',()=>{
+ const typed=candidateFixture('typed.json');
+ assert.equal(checkEdition6CoreRules(typed).status,'CORE_RULES_CHECKED');
+ const expectations={
+  'TYPE-FIXED':'FIXED_STORAGE_TYPE','TYPE-MAP_KEY':'MAP_KEY_TYPE',
+  'TYPE-TENSOR':'TENSOR_ELEMENT_TYPE','TYPE-WIRE_SIZE':'WIRE_SIZE',
+  'TYPE-TWIN':'TWIN_TOLERANCE','TYPE-UNREACHABLE':'STATE_UNREACHABLE',
+  'TYPE-EXTENSION':'EXTENSION_REQUIRED_UNKNOWN'
+ };
+ const cases=candidateFixture('cases.json');
+ for(const [id,code] of Object.entries(expectations)){
+  const fixture=structuredClone(typed),entry=cases.find(row=>row.id===id);
+  for(const [path,value] of Object.entries(entry.set)){
+   const keys=path.split('/'),parent=keys.slice(0,-1).reduce((item,key)=>item[key],fixture);
+   parent[keys.at(-1)]=structuredClone(value);
+  }
+  const outcome=checkEdition6CoreRules(fixture);
+  assert.equal(outcome.status,'CORE_RULES_REFUSED',id);
+  assert.ok(outcome.issues.some(issue=>issue.code===code),id);
+  assert.equal(outcome.semantic_admission,'NOT_RUN');
+ }
+});
+test('integer and floating declaration bounds retain exact decimal limits',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT),member=bundle.contract.members[0];
+ member.type='uint64';member.range=['0','18446744073709551615'];
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ member.range[1]='18446744073709551616';
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='RANGE_TYPE_OR_BOUNDS'));
+ member.type='int8';member.range=['-128','127.0'];
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ member.range[0]='-128.1';
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='RANGE_TYPE_OR_BOUNDS'));
+ member.type='float16';member.range=['-65504','65504'];
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ member.range[1]='65504.1';
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='RANGE_TYPE_OR_BOUNDS'));
+});
+test('packed width uses exact bounded storage calculations for named definitions',()=>{
+ const bundle=candidateFixture('typed.json');
+ const tensor=bundle.contract.types.find(type=>type.kind==='tensor');
+ tensor.shape=[Number.MAX_SAFE_INTEGER,2];
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='TYPE_STORAGE_SIZE'));
+});
+test('offline twin sample tolerance compares decimal spellings inclusively',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.twin=[{member:'speed',unit:'km/h',measured:[0.3],simulated:[0.1],tolerance:0.2}];
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ bundle.twin[0].tolerance=0.199;
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='TWIN_TOLERANCE'));
+ bundle.twin[0].unit='m/s';
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='TWIN_UNIT_MISMATCH'));
+});
+test('declared energy budget comparison avoids unsafe multiplication rounding',()=>{
+ const bundle=JSON.parse(SPEED_EXAMPLE_TEXT);
+ bundle.node=[candidateFixture('vehicle.json').node[0]];
+ bundle.power=[{node:bundle.node[0].id,powerMw:500,limitMw:500,durationMs:1000,budgetMj:500,temperatureMc:60000,ceilingMc:60000}];
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ bundle.power[0].budgetMj=499;
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='POWER_ENERGY_BUDGET'));
+});
+test('local link example rejects mismatch and duplicate or cyclic relationships',()=>{
+ const bundle=candidateFixture('links.json');
+ assert.equal(checkEdition6CoreRules(bundle).status,'CORE_RULES_CHECKED');
+ bundle.link[0].scaleNumerator=6;
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='LINK_CONVERSION'));
+ bundle.link[0].scaleNumerator=5;
+ bundle.link.push({producer:'converted',consumer:'speed',scaleNumerator:18,scaleDenominator:5,mandatory:[],loss:[]});
+ assert.ok(checkEdition6CoreRules(bundle).issues.some(issue=>issue.code==='LINK_CYCLE'));
+});
+
+test('pinned Genesis example presents exactly six declared nodes without implying a run',async()=>{
+ assert.equal(createHash('sha256').update(GENESIS_EXAMPLE_TEXT).digest('hex'),EDITION6_SOURCE.genesis_sha256);
+ const bundle=JSON.parse(GENESIS_EXAMPLE_TEXT);
+ assert.deepEqual(bundle,candidateFixture('genesis-zonal.json'));
+ const model=await analyseEdition6Draft(GENESIS_EXAMPLE_TEXT);
+ assert.equal(model.structure.status,'STRUCTURE_ACCEPTED');
+ assert.equal(model.topology.status,'DECLARATION_ONLY');
+ assert.equal(model.topology.runtime,'NOT_RUN');
+ assert.equal(model.topology.nodeRows.length,6);
+ assert.equal(model.topology.deploymentRows.length,bundle.deployment.length);
+ assert.equal(model.topology.serviceRows.length,bundle.service.length);
+ assert.ok(model.topology.nodeRows.some(row=>row[0]==='central'));
+ assert.ok(model.topology.deploymentRows.every(row=>row[3]==='MATCH'));
+ assert.equal(model.admission,'NOT_RUN');
+ assert.equal(describeEdition6Topology(JSON.parse(SPEED_EXAMPLE_TEXT),'sha256:unused'),null);
 });

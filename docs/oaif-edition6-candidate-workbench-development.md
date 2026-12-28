@@ -36,6 +36,12 @@ The writer tools/oaif6-candidate-authority.mjs derives the complete 27-artifact 
 
 Use `node tools/oaif6-candidate-authority.mjs --from-repo PATH` against a local checkout containing the immutable commit to recreate both publications, or run the writer without arguments to regenerate the browser module from the retained corpus. Its read-only check has been wired into the existing generated-surface chain. The writer was run for generation only; no read-only check, test or hosted workflow was invoked. This is a separate candidate lane, not approval of the normative pin, rights, publication or verifier parity.
 
+## Offline declaration checks and Genesis preview
+
+The candidate checker now additionally handles fixed-width storage and exact type range bounds (including uint64 decimal limits), map keys, fixed storage, tensor element types, wire size, void types, flow placement, state-machine reachability, duplicate or ambiguous transitions, twin units and decimal tolerance, declared power/temperature/energy comparisons, local link reference and conversion rules, and clock-extension declaration references. These rules were compared in source with the pinned verifier's language.py; their newly authored cases are not executed. This is not a full verifier, transport implementation, runtime assurance or physical measurement.
+
+The generated browser authority additionally carries the exact pinned Genesis declaration. The workbench can load this source into a draft and inspect the six declared nodes, deployment references and named service/member rows. The display checks the deployment subject against the current calculated contract identity and keeps abstract platform, resource, and evidence labels explicitly declared. It does not claim that a Renode instance, Zephyr firmware or ZARC provider has run.
+
 ## Outstanding
 
 - Full source-line review, generated surface reconciliation, semantic verifier parity and complete Edition 6 authority-carrier lifecycle.

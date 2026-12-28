@@ -3,7 +3,7 @@
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
 import {openOaifContract} from './oaif5-contract.mjs';
 import {decodeSourceBytes,parseStrictJson,sha256Hex} from '../core/oaif-canonical.mjs';
-import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure,edition6MappingCatalogue,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset} from './edition6-candidate-schema.mjs';
+import {EDITION6_SOURCE,SPEED_EXAMPLE_TEXT,GENESIS_EXAMPLE_TEXT,checkEdition6Structure,edition6CanonicalText,checkEdition6CoreRules,compareEdition6Bundles,checkEdition6ResultStructure,edition6MappingCatalogue,migrateEdition6TemperatureSubset,restoreEdition6TemperatureSubset} from './edition6-candidate-schema.mjs';
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
@@ -21,6 +21,24 @@ const PAGE_SIZE=50;
 // Candidate structural validation and source identity only: the upstream
 // semantic admission and realized provider remain external to this workbench.
 const EDITION6_FORMAT='oaif/6.0.0';
+// A read-only view over declared topology. Node labels are abstract; no
+// emulator, actual allocation, timing sample, or runtime provider is inferred.
+export function describeEdition6Topology(bundle,contractDigest){
+ if(!bundle||!Array.isArray(bundle.contract?.members))return null;
+ const nodes=Array.isArray(bundle.node)?bundle.node:[];
+ const deployments=Array.isArray(bundle.deployment)?bundle.deployment:[];
+ const services=Array.isArray(bundle.service)?bundle.service:[];
+ const members=new Map(bundle.contract.members.filter(row=>row&&typeof row.name==='string').map(row=>[row.name,row]));
+ const nodeIds=new Set(nodes.filter(row=>row&&typeof row.id==='string').map(row=>row.id));
+ if(!nodes.length&&!deployments.length&&!services.length)return null;
+ const value=v=>typeof v==='string'||typeof v==='number'?String(v):'—';
+ const nodeRows=nodes.map(row=>[value(row?.id),value(row?.zone),value(row?.platform),value(row?.cpu),value(row?.memory),value(row?.bandwidth)]);
+ const deploymentRows=deployments.map(row=>[value(row?.node),nodeIds.has(row?.node)?'Declared node':'Unresolved node',
+  value(row?.contract),row?.contract===contractDigest?'MATCH':'MISMATCH',value(row?.cpu),value(row?.memory),value(row?.bandwidth),value(row?.evidence)]);
+ const serviceRows=services.map(row=>[value(row?.provider),nodeIds.has(row?.provider)?'Declared node':'No matching node declaration',
+  value(row?.member),value(members.get(row?.member)?.kind),value(members.get(row?.member)?.unit),value(members.get(row?.member)?.meaning)]);
+ return {status:'DECLARATION_ONLY',nodeRows,deploymentRows,serviceRows,runtime:'NOT_RUN'};
+}
 export async function inspectEdition6Candidate(bytes,pin){
  const sourceSha256=await sha256Hex(bytes);
  if(sourceSha256!==pin)throw new TypeError('SOURCE_DIGEST_MISMATCH');
@@ -41,7 +59,8 @@ export async function inspectEdition6Candidate(bytes,pin){
  return {kind:'EDITION6_CANDIDATE_PREVIEW',format:bundle.format,identity:text(c?.id),revision:text(c?.version),
   source_sha256:sourceSha256,source_text:sourceText,sections,members,type_count:Array.isArray(c?.types)?c.types.length:0,
   bundle_digest:'sha256:'+bundleDigest,contract_digest:contractDigest?'sha256:'+contractDigest:null,structure,core,
-  source_pin_verified:true,admission:'NOT_RUN',qualification:'NOT_RUN'};
+  source_pin_verified:true,admission:'NOT_RUN',qualification:'NOT_RUN',
+  topology:structure.status==='STRUCTURE_ACCEPTED'?describeEdition6Topology(bundle,contractDigest?'sha256:'+contractDigest:null):null};
 }
 export async function analyseEdition6Draft(source){
  const bytes=new TextEncoder().encode(source);
@@ -237,6 +256,29 @@ export function mountReviewPanel(root){
   const body=t.createTBody();for(const row of rows){const tr=body.insertRow();for(const value of row)tr.append(el('td',value));}
   wrap.append(t);return wrap;
  };
+ function renderTopology(target,topology){
+  if(!topology)return;
+  const section=el('details');section.append(el('summary','Declared topology · '+topology.nodeRows.length+' nodes · '+topology.serviceRows.length+' service rows'));
+  section.append(el('p','Model declarations only. Platform, allocation and evidence labels are not runtime observations. Runtime NOT RUN.'));
+  const groups=[
+   ['Nodes',['Node','Zone','Abstract platform','CPU','Memory','Bandwidth'],topology.nodeRows],
+   ['Deployment declarations',['Node','Node reference','Contract','Subject identity','CPU','Memory','Bandwidth','Recorded evidence label'],topology.deploymentRows],
+   ['Service declarations',['Provider','Provider reference','Member','Kind','Unit','Meaning'],topology.serviceRows]
+  ];
+  for(const [label,headers,rows] of groups){
+   if(!rows.length)continue;
+   const pageSize=50;let current=0;const controls=el('div');controls.className='view-tools';
+   const previous=el('button','Previous'),next=el('button','Next'),content=el('div');
+   previous.type=next.type='button';
+   function update(){
+    previous.disabled=current===0;next.disabled=(current+1)*pageSize>=rows.length;
+    content.replaceChildren(table(headers,rows.slice(current*pageSize,(current+1)*pageSize),label+' · '+(current+1)+' / '+Math.ceil(rows.length/pageSize)+' · '+rows.length+' entries'));
+   }
+   previous.addEventListener('click',()=>{current--;update();});next.addEventListener('click',()=>{current++;update();});
+   controls.append(previous,next);section.append(controls,content);update();
+  }
+  target.append(section);
+ }
  function render(){
   const m=session.model;
   result.replaceChildren();filter.disabled=previous.disabled=next.disabled=!m;
@@ -246,6 +288,7 @@ export function mountReviewPanel(root){
    const v=edition6CandidateView(m,filter.value,page);page=v.page;
    result.append(el('h3',m.identity+' · '+m.revision));
    result.append(el('p',m.format+' · '+m.structure.status+' · '+m.core.status+' · SEMANTIC_ADMISSION_NOT_RUN'));
+   if(m.core.scope)result.append(el('p','Checked declaration subset: '+m.core.scope));
    result.append(el('p','Source SHA-256: '+m.source_sha256));
    result.append(el('p','OAIF revision: '+EDITION6_SOURCE.revision+' · '+EDITION6_SOURCE.artifact_count+' pinned candidate artifacts'));
    result.append(el('p','Schema SHA-256: '+EDITION6_SOURCE.schema_sha256));
@@ -258,6 +301,7 @@ export function mountReviewPanel(root){
    result.append(summary);
    result.append(table(v.headers,v.rows,'Declared members — '+v.count+' · '+(page+1)+' / '+v.pages));
    result.append(table(['Section','Declared entries'],m.sections,'Additional sections'));
+   renderTopology(result,m.topology);
    if(m.structure.issues.length)result.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Structural issues'));
    if(m.core.issues.length)result.append(table(['Path','Code','Detail'],m.core.issues.map(x=>[x.path||'/',x.code,x.detail]),'Core rule issues'));
    previous.disabled=page===0;next.disabled=page+1>=v.pages;
@@ -379,7 +423,8 @@ export function mountReviewPanel(root){
   formActions.append(apply,remove);editor.append(formActions);
   const formStatus=el('p');formStatus.setAttribute('role','status');editor.append(formStatus);
   const draftLabel=root.querySelector('label[for="edition6DraftText"]')??draftText;
-  draftLabel.before(historyTools,editor);
+  const genesis=makeButton('Load annotated Genesis reference',()=>setDraft(GENESIS_EXAMPLE_TEXT));
+  historyTools.append(genesis);draftLabel.before(historyTools,editor);
   function invalidateForm(){
    formSource=null;formBundle=null;apply.disabled=remove.disabled=true;
    formStatus.textContent='Refresh from the current JSON before editing.';
@@ -475,6 +520,7 @@ export function mountReviewPanel(root){
     const m=await analyseEdition6Draft(draftText.value);
     if(generation!==draftGeneration)return;
     draftStatus.textContent=m.structure.status+' · '+m.core.status+' · SEMANTIC_ADMISSION_NOT_RUN';
+    if(m.core.scope)draftResult.append(el('p','Checked declaration subset: '+m.core.scope));
     draftResult.append(el('p','Bundle digest: '+m.bundle_digest),el('p','Contract digest: '+(m.contract_digest??'UNAVAILABLE')));
     if(m.structure.issues.length)draftResult.append(table(['Path','Code','Detail'],m.structure.issues.map(x=>[x.path||'/',x.code,x.detail]),'Structural issues'));
     if(m.core.issues.length)draftResult.append(table(['Path','Code','Detail'],m.core.issues.map(x=>[x.path||'/',x.code,x.detail]),'Core rule issues'));
@@ -496,6 +542,7 @@ export function mountReviewPanel(root){
    }
    const overview=edition6CandidateView(m);
     draftResult.append(table(overview.headers,overview.rows,'Members · '+overview.count));
+    renderTopology(draftResult,m.topology);
    }catch(error){if(generation===draftGeneration)draftStatus.textContent=error instanceof Error?error.message:'CHECK_FAILED';}
   });
   draftExport.addEventListener('click',()=>{
