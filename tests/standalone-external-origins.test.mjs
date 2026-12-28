@@ -216,6 +216,21 @@ const ALLOWLIST = Object.freeze([
   {origin: 'https://polyhaven.com/license', kind: 'attribution', files: ['lab/renderer.mjs'], reason: 'Licence attribution for that same bundled HDR (CC0-1.0). No licence document is fetched at run time.'},
   {origin: 'https://dev-docs.kicad.org/en/file-formats/sexpr-pcb/', kind: 'citation', files: ['lab/twin-imports.mjs'], reason: 'Comment-only documentation citation beside the KiCad format reader.'},
   {origin: 'https://approved-host.example', kind: 'placeholder', files: ['index.html'], reason: 'Placeholder copy in the operator-approved collaboration origin field. Never a request target: studio/collaboration-launch.mjs only builds an <a> navigation after the operator types an https origin, and the launcher refuses anything but https.'},
+  /* 2026-12-28: the four upstream licence URLs the pinned OAIF 6.0.0 release carries as ATTRIBUTION.
+     They arrive through the generated carrier: tools/oaif5-authority.mjs embeds the edition-6 provenance
+     document byte-for-byte, and that document's references.{verifier,vss,broker,up}.licenseSource fields
+     are exactly these strings (examples/oaif-6.0.0/edition6/provenance.json, 3,467 B, carried verbatim as
+     the PAYLOADS entry "edition:provenance.json" at studio/oaif5-authority.mjs:526 and readable through
+     payload('edition:provenance.json') — note it is NOT a field of OAIF_AUTHORITY itself). Each reference
+     states `"distributed": false` — the licence text is not shipped and not
+     there is no resolver, no <a href>, no fetch and no preload for any github.com origin in the standalone
+     first-party tree, which is what the call-site leg below measures. They are listed rather than stripped
+     because the alternative — deleting upstream attribution from a vendored release document — would make
+     the carrier disagree with the bytes it is generated from and with tools/oaif5-authority.mjs --check. */
+  {origin: 'https://github.com/COVESA/vehicle_signal_specification/blob/249dc03f3d75f96218c95483df0a32a2c3535964/LICENSE', kind: 'attribution', files: ['studio/oaif5-authority.mjs'], reason: 'references.vss.licenseSource of the pinned edition-6 provenance document: COVESA vehicle_signal_specification at revision 249dc03f3d, `"distributed": false`. Attribution text carried verbatim from the release; the closure never requests it.'},
+  {origin: 'https://github.com/eclipse-kuksa/kuksa-databroker/blob/92855fc390566f28bf60fe193b82be7a624777b2/LICENSE', kind: 'attribution', files: ['studio/oaif5-authority.mjs'], reason: 'references.broker.licenseSource of the same document: eclipse-kuksa kuksa-databroker at 92855fc390, `"distributed": false`. Attribution text, not a request target.'},
+  {origin: 'https://github.com/eclipse-uprotocol/up-spec/blob/681e31b94530a3fd12cd4d690261e1ead6219a4d/LICENSE', kind: 'attribution', files: ['studio/oaif5-authority.mjs'], reason: 'references.up.licenseSource of the same document: eclipse-uprotocol up-spec at 681e31b945, `"distributed": false`. Attribution text, not a request target.'},
+  {origin: 'https://github.com/zarc-labs/OAIF-verification/blob/e3abfa19259351655c8884bd89a5faec5eea93ac/LICENSE', kind: 'attribution', files: ['studio/oaif5-authority.mjs'], reason: 'references.verifier.licenseSource of the same document: the independent edition-6 verifier at e3abfa1925, `"distributed": false`. The verifier is named by OAIF_AUTHORITY.edition6.dependencies.verifier and run offline; this URL is its licence credit.'},
 ]);
 const ALLOWED = new Map(ALLOWLIST.map(entry => [entry.origin, entry]));
 

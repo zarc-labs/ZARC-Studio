@@ -325,3 +325,33 @@ test('Genesis reference binds exact main source and rejects invented or stale ho
     admission:{status:'CANDIDATE_ADMITTED',format:'oaif/6.0.0',specification:'old'}};
   assert.throws(()=>inspectGenesisHostReport(stale,checked),/Main pin mismatch/);
 });
+
+  test('the absent zonal vocabulary is measured by a walk that can report presence', async () => {
+    const {genesisAbsentVocabulary, inspectGenesisMainReference} = await import('../studio/oaif5-zonal-lab.mjs');
+    const {document: bundle} = await inspectGenesisMainReference();
+    const probe = genesisAbsentVocabulary(bundle);
+    // Anti-vacuity first: a walk that found no keys would make every absence below trivially true.
+    assert.ok(probe.keyCount > 100, 'the key walk found ' + probe.keyCount + ' keys, too few to evidence any absence');
+    // The controls are the positive arm: keys that DO exist must be reported as existing.
+    assert.equal(probe.controls.length, 2, 'the guard must keep its declared positive controls');
+    for (const row of probe.controls) {
+      assert.ok(row.keyMatches >= 1, 'control needle ' + row.needle + ' matched nothing, so the walk is broken rather than the data absent');
+    }
+    for (const row of probe.absent) {
+      assert.equal(row.keyMatches, 0, 'the panel declares ' + row.needle + ' absent but the carrier matches it at ' + row.paths.join(', '));
+    }
+    // A needle that the carrier does carry must come back present: zeros are evidence, not a constant.
+    const present = genesisAbsentVocabulary(bundle, ['zone'], ['zone']);
+    assert.ok(present.absent[0].keyMatches >= 1, 'the walk cannot report a present key, so its zeros prove nothing');
+    // And the guard must flip when a power axis actually arrives, otherwise the panel would keep
+    // declaring an absence that the data had outgrown.
+    const injected = structuredClone(bundle);
+    injected.node[0].sleep_state = {wake: 1, power_domain: 'front'};
+    const after = genesisAbsentVocabulary(injected);
+    for (const needle of ['sleep', 'wake', 'power']) {
+      const row = after.absent.find((entry) => entry.needle === needle);
+      assert.ok(row.keyMatches >= 1, 'injecting a ' + needle + ' key still reads as absent: the guard is decorative');
+    }
+    const clean = genesisAbsentVocabulary(structuredClone(bundle));
+    assert.equal(clean.absent.reduce((sum, row) => sum + row.keyMatches, 0), 0, 'the clone diverged from the measured bundle');
+  });
