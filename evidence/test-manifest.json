@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 516,
- "testCount": 3645,
+ "testCount": 3649,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3541,8 +3541,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 90860,
-   "sha256": "3066766d5c509d5ebc2edf781a7ad900ee1b4c7801a0002dbb13e1c9a809791f",
+   "bytes": 98988,
+   "sha256": "5768e0b69b16f473f4d6b7fc141bb2cc6c2c17d5b29a0a5c3d0cc51cfdf5aeed",
    "titles": [
     "new shell has unique controls, required perspectives and no embedded legacy UI",
     "the workspace rail button rules stay scoped away from the menu bar",
@@ -3570,6 +3570,7 @@
     "the app.mjs citation beside the sort comparator points at the comparator pins",
     "no frontend module reads through a DOM method that returns undefined",
     "first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them",
+    "every view states its provenance class as text in the served page",
     "the compressing server is a drop-in for the documented start path over the shipped graph"
    ]
   },
@@ -5299,8 +5300,8 @@
   },
   {
    "file": "tests/standalone-provenance.test.mjs",
-   "bytes": 15652,
-   "sha256": "0bbed37334ecb783862df16f9ca8a22124869e12597c51277536418118f4767c",
+   "bytes": 21110,
+   "sha256": "bca13e368a84e764e405c768203a8626ac50d0e33cfcc0961c097a0cb4fb75f8",
    "titles": [
     "the view derivation is real: the numbers the document quotes come from this walk",
     "every data-bearing view has exactly one provenance entry, and no entry is stale",
@@ -5309,6 +5310,9 @@
     "the demo-shown default is never LIVE: the standalone path has no live source",
     "the view vocabulary is reconciled against the record-level vocabulary it sits beside",
     "the rendered-label gap is declared, and a partial label rollout stays red",
+    "every page view restates its ledger entry in the served markup",
+    "the differing regions carry their own declaration and the rest inherit their page rule",
+    "control: dropping one declaration or one limits sentence is caught, not silently accepted",
     "control: a new data-page section is caught as an unlabelled view",
     "control: a new studio-written container region is caught as an unlabelled view",
     "control: a removed ledger entry turns the completeness check red",

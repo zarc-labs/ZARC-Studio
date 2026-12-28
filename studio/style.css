@@ -334,6 +334,10 @@ nav button,#componentList button{padding:0.5em 0.6em}
 .tab-bar .workspace-tabs{flex:1 0 100%;min-width:0;width:100%}
 .mode-label,.maturity-badge{white-space:normal;overflow-wrap:anywhere}
 }
+/* S#875 (T2): the per-view provenance chip reuses .mode-label, so it needs only the separation from the
+   caption it follows. Tokens only — a second badge style would fork away from the one design-tokens
+   .test.mjs pins. */
+.prov-chip{margin-left:var(--ux-space-1)}
 /* S2-19 (PRD-092): in-viewport feedback surface for guard() failures. Fixed to the viewport so the
    message cannot fall below the fold of a long document. Existing tokens only (lab/design-tokens.css
    is the master surface); the global [hidden] rule keeps the region out of the box model until the

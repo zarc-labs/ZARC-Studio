@@ -796,12 +796,32 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
   await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
   await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0&&document.querySelectorAll('#nav button').length>=11,null,{timeout:60000});
+  /* The rail allowance is re-derived by a ResizeObserver on the chrome above .shell, and lazy panels mount
+     on idle, so the first screen keeps moving for a few frames after the interactive mark. Wait until the
+     shell's document offset stops changing (3 settled frames, hard cap 300) before reading boxes. This
+     cannot hide a stale cap: it waits on the LAYOUT, not on the variable, so a product that never re-derives
+     --rail-chrome still fails the assertion below with the settled number. */
+  await page.evaluate(()=>new Promise((done)=>{
+   let previous=null,settled=0,frames=0;
+   const step=()=>{
+    const shell=document.querySelector('.shell');
+    const top=shell?Math.round((shell.getBoundingClientRect().top+globalThis.scrollY)*100)/100:null;
+    if(top!==null&&top===previous){if(++settled>=3){done();return;}}else settled=0;
+    previous=top;if(++frames>=300){done();return;}requestAnimationFrame(step);
+   };
+   requestAnimationFrame(step);
+  }));
   const shell=await page.evaluate(()=>{
    const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
    const overlap=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y));
    const nav=document.getElementById('nav'),main=document.getElementById('workbench'),strip=document.getElementById('workspaceTabs');
    const navBox=box(nav),mainBox=box(main),buttons=[...nav.querySelectorAll('button')].map(box);
    const tabs=[...strip.children].map(box);
+   /* Which block above .shell is holding the rail down, in the run that reports a mismatch, rather than in
+      a follow-up investigation: the allowance is the shell's own document offset, so the sum of these boxes
+      is what the cap must equal. */
+   const shellEl=document.querySelector('.shell'),chrome=[];
+   if(shellEl)for(const node of document.body.children){if(node===shellEl)break;const b=box(node);chrome.push({tag:node.tagName,cls:String(node.className||''),y:Math.round(b.y*100)/100,h:Math.round(b.h*100)/100});}
    /* The rail is a scroll container by declaration (studio/style.css:230 sets
       max-height:calc(100vh - var(--rail-chrome,132px));overflow:auto;position:sticky), so a child
       legitimately sits below its visible box. Measure containment against the rail's scrollable content
@@ -809,6 +829,7 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
       goes red. */
    const scrollBox={...navBox,bottom:navBox.y+Math.max(navBox.h,nav.scrollHeight),h:Math.max(navBox.h,nav.scrollHeight)};
    return {viewport:{w:innerWidth,h:innerHeight},
+    chrome,scrollY:Math.round(globalThis.scrollY*100)/100,
     nav:{...navBox,scrollHeight:nav.scrollHeight,clientHeight:nav.clientHeight,
          overflowY:getComputedStyle(nav).overflowY,scrollNeeded:nav.scrollHeight>nav.clientHeight+1},
     railChrome:getComputedStyle(document.documentElement).getPropertyValue('--rail-chrome').trim(),
@@ -828,7 +849,7 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
   const strip=shell.strip;
   /* One red run should describe the whole first screen, not only the first limb that broke: the
      assertions below are sequential, so without this snapshot a rail failure hides the strip state. */
-  t.diagnostic('geometry snapshot: '+JSON.stringify({rail:shell.nav,railChrome:shell.railChrome,buttons:shell.navButtons,insideScrollBox:shell.navButtonsInsideNav,insideHorizontally:shell.navButtonsInsideNavHorizontally,zeroArea:shell.navButtonZeroArea,strip:{w:strip.w,h:strip.h,cw:strip.clientWidth,ch:strip.clientHeight,sw:strip.scrollWidth,sh:strip.scrollHeight},tabs:shell.tabs,tallestTab:shell.tallestTab,notice:{y:shell.footerNotice.y,bottom:shell.footerNotice.bottom},declared}));
+  t.diagnostic('geometry snapshot: '+JSON.stringify({rail:shell.nav,railChrome:shell.railChrome,scrollY:shell.scrollY,chromeAbove:shell.chrome,buttons:shell.navButtons,insideScrollBox:shell.navButtonsInsideNav,insideHorizontally:shell.navButtonsInsideNavHorizontally,zeroArea:shell.navButtonZeroArea,strip:{w:strip.w,h:strip.h,cw:strip.clientWidth,ch:strip.clientHeight,sw:strip.scrollWidth,sh:strip.scrollHeight},tabs:shell.tabs,tallestTab:shell.tallestTab,notice:{y:shell.footerNotice.y,bottom:shell.footerNotice.bottom},declared}));
   /* (1) S2 nav leak: the rail is a grid sibling of #workbench, so no rail button may share a pixel
      with it, the rail must not overlap it, and it must be inside the viewport rather than stretched
      across the page. This is the box relation the unscoped `nav button` rule violated. */
@@ -887,6 +908,87 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
    assert.ok(toast.x>=0&&toast.right<=shell.viewport.w+1,'a guard() notice leaves the viewport sideways at x='+toast.x.toFixed(1)+' right='+toast.right.toFixed(1)+': '+JSON.stringify(toast));
   }
   assert.deepEqual(errors,[],'the shell must evaluate and paint without a page error: '+errors.join(' | '));
+ }finally{if(browser)await browser.close();await host.close();}
+});
+
+/* S#875 (benchmark T2, STU-UX-005; docs/standalone-provenance.md step 5) — a visitor must be able to READ
+   the provenance class of the view they are looking at, not only query a ledger a reviewer can. The name of
+   this test is recorded in ledger.uiRendering.testHint, and tests/standalone-provenance.test.mjs refuses a
+   RENDERED claim that names no browser assertion, so the ledger cannot be flipped ahead of the pixels.
+   Every expectation below is recomputed from docs/standalone-provenance.json rather than restated here:
+   the ledger is the authoring surface, this file only proves the served page honours it. */
+test('every view states its provenance class as text in the served page',{timeout:240000},async t=>{
+ const ledger=JSON.parse(read('docs/standalone-provenance.json'));
+ const pages=ledger.entries.filter(entry=>entry.kind==='page');
+ assert.equal(pages.length,11,'the ledger no longer describes eleven page views');
+ if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
+ const host=await fixture();let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+  page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
+  await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
+  await page.waitForFunction(()=>performance.getEntriesByName('studio-interactive-ready').length>0&&document.querySelectorAll('.prov-chip[data-provenance-scope=page]').length>=11,null,{timeout:60000});
+  const census=await page.evaluate(()=>{
+   const chips=[...document.querySelectorAll('.prov-chip')];
+   return {page:chips.filter(chip=>chip.getAttribute('data-provenance-scope')==='page').length,
+    region:chips.filter(chip=>chip.getAttribute('data-provenance-scope')==='region').length,
+    titled:chips.filter(chip=>(chip.getAttribute('title')||'').length>40).length,
+    englished:chips.filter(chip=>chip.getAttribute('lang')==='en').length,
+    orphans:chips.filter(chip=>!chip.textContent.trim()).length};
+  });
+  assert.equal(census.page,11,'page chips rendered: '+JSON.stringify(census));
+  assert.equal(census.region,19,'region chips rendered: '+JSON.stringify(census));
+  assert.equal(census.titled,census.page+census.region,'a chip without its limits sentence states a class a viewer cannot bound: '+JSON.stringify(census));
+  assert.equal(census.englished,census.page+census.region,'chip vocabulary must be marked lang="en" like the shipped status regions: '+JSON.stringify(census));
+  assert.equal(census.orphans,0,'a chip that renders no text discloses nothing: '+JSON.stringify(census));
+  const problems=[];
+  for(const entry of pages){
+   const view=entry.id.slice(5);
+   await page.locator('#nav button[data-page-id='+view+']').click();
+   const seen=await page.evaluate(name=>{
+    const chip=document.querySelector('.prov-chip[data-provenance-scope=page][data-provenance-host="'+name+'"]');
+    if(!chip)return {missing:true};
+    const box=chip.getBoundingClientRect();
+    const h1=document.querySelector('section[data-page="'+name+'"] h1');
+    const styles=getComputedStyle(chip);
+    return {text:chip.textContent.trim(),title:chip.getAttribute('title'),visible:box.width>0&&box.height>0&&chip.offsetParent!==null,
+     inside:!!chip.closest('section[data-page="'+name+'"]'),font:styles.fontSize,bg:styles.backgroundColor,
+     afterTitle:h1?Boolean(h1.compareDocumentPosition(chip)&Node.DOCUMENT_POSITION_FOLLOWING):false,
+     headingShared:h1?h1.parentElement===chip.parentElement||h1.parentElement.contains(chip):false};
+   },view);
+   if(seen.missing){problems.push(view+': no page chip in the document');continue;}
+   if(!seen.visible)problems.push(view+': the chip is not visible when the view is shown');
+   if(!seen.inside||!seen.afterTitle||!seen.headingShared)problems.push(view+': the chip is not in the page header beside its title');
+   if(!seen.text.startsWith(entry.standaloneDefault))problems.push(view+': chip text "'+seen.text+'" does not state '+entry.standaloneDefault);
+   if(entry.qualification==='CANDIDATE'&&!/\bCANDIDATE\b/.test(seen.text))problems.push(view+': qualification is CANDIDATE but the chip text reads "'+seen.text+'"');
+   if(seen.title!==entry.limits)problems.push(view+': the chip description is not the ledger limits sentence');
+   const px=parseFloat(seen.font);
+   if(!(px>=12))problems.push(view+': the chip renders at '+seen.font+', under the 12px floor PRD-259 holds the badge surface to');
+   if(!/rgb\(/.test(seen.bg)||seen.bg==='rgba(0, 0, 0, 0)')problems.push(view+': the chip has no badge surface (background '+seen.bg+'), so it reads as colour-less body text');
+  }
+  assert.deepEqual(problems,[],'provenance disclosure is not on screen: '+problems.join(' | '));
+  const regions=await page.evaluate(()=>[...document.querySelectorAll('.prov-chip[data-provenance-scope=region]')]
+   .map(chip=>[chip.getAttribute('data-provenance-host'),chip.textContent.trim(),chip.closest('[data-page]')?.getAttribute('data-page')??null]));
+  const byHost=new Map(regions.map(row=>[row[0],row]));
+  const byId=new Map(ledger.entries.map(entry=>[entry.id,entry]));
+  const declaring=ledger.entries.filter(entry=>{
+   if(!entry.id.startsWith('region:')||entry.switch==='page')return false;
+   const view=byId.get('page:'+/^region:([^.]+)\./.exec(entry.id)[1]);
+   return [...entry.classes].sort().join(' ')!==[...(view?.classes??[])].sort().join(' ');
+  });
+  assert.equal(declaring.length,19,'the split between inherited and self-declaring regions moved: '+declaring.length);
+  const regionProblems=[];
+  for(const entry of declaring){
+   const [,view,id]=/^region:([^.]+)\.(.+)$/.exec(entry.id);
+   const row=byHost.get(id);
+   if(!row){regionProblems.push(id+': no region chip');continue;}
+   if(row[1]!==entry.classes.join(' · '))regionProblems.push(id+': chip reads "'+row[1]+'" for ledger '+entry.classes.join(' · '));
+   if(row[2]!==view)regionProblems.push(id+': chip claims view '+row[2]+' but sits in '+view);
+  }
+  assert.equal(regions.length,19,'the number of region chips is not the number of self-declaring regions: '+regions.length);
+  assert.deepEqual(regionProblems,[],'region disclosures are wrong: '+regionProblems.join(' | '));
+  assert.deepEqual(errors,[],'the chips rendered without a page error; found: '+errors.join(' | '));
  }finally{if(browser)await browser.close();await host.close();}
 });
 

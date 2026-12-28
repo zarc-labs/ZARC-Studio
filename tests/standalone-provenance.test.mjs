@@ -179,6 +179,92 @@ test('the rendered-label gap is declared, and a partial label rollout stays red'
   }
 });
 
+/* --------------------------------- served declarations against the ledger (S#875 steps 1-3) */
+
+const decode = (value) => String(value ?? '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+function declared(html) {
+  const pages = new Map();
+  for (const m of html.matchAll(/<section data-page="([a-z0-9-]+)"([^>]*)>/g)) {
+    pages.set(m[1], {
+      cls: (/\bdata-provenance="([^"]*)"/.exec(m[2]) ?? [])[1] ?? null,
+      qualification: (/\bdata-provenance-qualification="([^"]*)"/.exec(m[2]) ?? [])[1] ?? null,
+      limits: '',
+    });
+  }
+  const regions = new Map();
+  for (const m of html.matchAll(/<[a-z][a-z0-9]*\b[^>]*?\bid="([A-Za-z][\w-]*)"[^>]*?\bdata-provenance="([^"]*)"[^>]*?>/g)) {
+    regions.set(m[1], {cls: decode(m[2]), limits: decode((/\bdata-provenance-limits="([^"]*)"/.exec(m[0]) ?? [])[1] ?? '')});
+  }
+  for (const [page, info] of pages) {
+    const at = html.indexOf('<section data-page="' + page + '"');
+    const h1 = /<h1\b[^>]*>/.exec(html.slice(at));
+    info.limits = h1 ? decode((/\bdata-provenance-limits="([^"]*)"/.exec(h1[0]) ?? [])[1] ?? '') : '';
+  }
+  return {pages, regions};
+}
+
+const served = declared(readFileSync(at('index.html'), 'utf8'));
+const differingRegions = ledger.entries.filter(entry => {
+  if (!entry.id.startsWith('region:')) return false;
+  if (entry.switch === 'page') return false;
+  const view = entryById.get('page:' + /^region:([^.]+)\./.exec(entry.id)[1]);
+  return [...entry.classes].sort().join(' ') !== [...(view?.classes ?? [])].sort().join(' ');
+});
+
+test('every page view restates its ledger entry in the served markup', () => {
+  assert.deepEqual([...served.pages.keys()].sort(), [...views.pages].sort(),
+    'the labelled page set must be exactly the derived page set');
+  const problems = [];
+  for (const page of views.pages) {
+    const entry = entryById.get('page:' + page);
+    const shown = served.pages.get(page);
+    if (shown?.cls !== entry.standaloneDefault) problems.push(page + ': markup class ' + shown?.cls + ' != ledger ' + entry.standaloneDefault);
+    if (shown?.qualification !== entry.qualification) problems.push(page + ': markup qualification ' + shown?.qualification + ' != ledger ' + entry.qualification);
+    if (shown?.limits !== entry.limits) problems.push(page + ': markup limits do not restate the ledger limits sentence');
+    if (!(ledger.qualificationValues.includes(entry.qualification))) problems.push(page + ': ledger qualification is not a declared value');
+  }
+  assert.deepEqual(problems, [], 'served provenance declarations disagree with the ledger: ' + problems.join(' | '));
+});
+
+test('the differing regions carry their own declaration and the rest inherit their page rule', () => {
+  const expected = new Set(differingRegions.map(entry => /^region:[^.]+\.(.+)$/.exec(entry.id)[1]));
+  assert.deepEqual([...served.regions.keys()].sort(), [...expected].sort(),
+    'exactly the regions whose classes differ from their page may declare their own provenance, got '
+      + served.regions.size + ' of ' + expected.size + ' expected');
+  const problems = [];
+  for (const entry of differingRegions) {
+    const id = /^region:[^.]+\.(.+)$/.exec(entry.id)[1];
+    const shown = served.regions.get(id);
+    if (shown.cls !== entry.classes.join(' · ')) problems.push(id + ': markup ' + shown.cls + ' != ledger ' + entry.classes.join(' · '));
+    if (shown.limits !== entry.limits) problems.push(id + ': markup limits do not restate the ledger limits sentence');
+  }
+  const inheriting = ledger.entries.filter(entry => entry.id.startsWith('region:') && !expected.has(/^region:[^.]+\.(.+)$/.exec(entry.id)[1]));
+  for (const entry of inheriting) {
+    const id = /^region:[^.]+\.(.+)$/.exec(entry.id)[1];
+    if (served.regions.has(id)) problems.push(id + ': declares its own class while the ledger says the page rule covers it');
+  }
+  assert.deepEqual(problems, [], 'region provenance declarations are wrong: ' + problems.join(' | '));
+  assert.equal(differingRegions.length, 19, 'the split between inherited and declared regions moved: ' + differingRegions.length);
+  assert.equal(inheriting.length, 55, 'ditto for the inheriting side: ' + inheriting.length);
+});
+
+test('control: dropping one declaration or one limits sentence is caught, not silently accepted', () => {
+  const html = readFileSync(at('index.html'), 'utf8');
+  const dropped = html.replace('<section data-page="measurement" data-provenance="SYNTHETIC"', '<section data-page="measurement"');
+  assert.notEqual(dropped, html, 'the control must start from the shipped markup');
+  const local = declared(dropped);
+  assert.equal(local.pages.get('measurement').cls, null, 'an unlabelled page must read as unlabelled');
+  const stripped = html.replace(/(<h1\b[^>]*?) data-provenance-limits="[^"]*"/, '$1');
+  assert.notEqual(stripped, html);
+  assert.notEqual(declared(stripped).pages.get('vehicle').limits, entryById.get('page:vehicle').limits,
+    'a page whose limits sentence was removed must fail the restatement check');
+  const smuggled = html.replace('<section data-page="hardware" data-provenance="SYNTHETIC" data-provenance-qualification="ILLUSTRATIVE"',
+    '<section data-page="hardware" data-provenance="LIVE" data-provenance-qualification="ILLUSTRATIVE"');
+  assert.notEqual(smuggled, html);
+  assert.equal(declared(smuggled).pages.get('hardware').cls, 'LIVE', 'a class the ledger never declares must reach the comparison');
+});
+
 /* ------------------------------------------------------------- positive controls */
 
 function scratchCopy() {

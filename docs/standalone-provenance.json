@@ -30,11 +30,16 @@
     "ILLUSTRATIVE"
   ],
   "uiRendering": {
-    "state": "NOT_RENDERED",
-    "measured": "index.html carries no data-provenance attribute on any <section data-page> element at the pinned revision",
-    "blocker": "NEEDS-INTEGRATION: index.html and studio/app.mjs belong to the Studio-firstload lane. The exact required edit is recorded in docs/standalone-provenance.md and repeated in the lane findings file: add data-provenance plus a visible class chip per data-page section, and a per-region chip rendered from this ledger.",
+    "state": "RENDERED",
+    "measured": "index.html declares data-provenance on all 11 <section data-page> views and on the 19 region hosts whose classes differ from their page, and studio/app.mjs renders each declaration as a .mode-label .prov-chip text badge; the ledger's limits sentence rides as the chip's title and aria-label.",
+    "blocker": null,
     "chipTextContract": "A rendered chip MUST show the class name and, where qualification is CANDIDATE, the word CANDIDATE with a tooltip or adjacent sentence carrying the entry's limits text.",
-    "testHint": "tests/standalone-provenance.test.mjs switches to the RENDERED branch once all eleven page sections declare data-provenance; a partial rollout fails."
+    "testHint": "tests/next-studio.test.mjs: every view states its provenance class as text in the served page",
+    "placement": "A page chip is inserted after the view's own <h1>; a region chip joins the heading immediately before its host when one exists (h1-h4/summary/legend), otherwise it sits directly before the region. The mode is recorded per host in data-provenance-chip.",
+    "localization": "The chip words are this ledger's own declared vocabulary (SYNTHETIC, RECORDED, CANDIDATE, …) and are rendered untranslated with lang=\"en\", the idiom the shipped English-only status regions already use. No catalog key was added: tests/i18n-split-parity.test.mjs pins each locale's digest to the authored catalog at ac11ad22c, and re-baselining that freeze to carry new UI copy is an act for the i18n lane, not for this one. Recorded as a hand-back in docs/standalone-provenance.md rather than done here.",
+    "state_before_2026_12_28": "NOT_RENDERED",
+    "measured_before_2026_12_28": "index.html carries no data-provenance attribute on any <section data-page> element at the pinned revision",
+    "blocker_before_2026_12_28": "NEEDS-INTEGRATION: index.html and studio/app.mjs belong to the Studio-firstload lane. The exact required edit is recorded in docs/standalone-provenance.md and repeated in the lane findings file: add data-provenance plus a visible class chip per data-page section, and a per-region chip rendered from this ledger."
   },
   "entries": [
     {

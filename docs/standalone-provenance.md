@@ -60,6 +60,9 @@ measured at, and `reviewStatus: NOT_RECORDED`.
 
 ## What is not delivered yet, and the exact edit owed
 
+> Superseded for steps 1–3 and 5 on 2026-12-28 — see "The interface edit landed" below. This section is
+> kept verbatim as the record of what was owed and of what was measured when the ledger was authored.
+
 `NOT_RUN` — no browser was driven for this change, so the labels above are enforced as a ledger, not as
 pixels. `index.html` carries no `data-provenance` attribute today; the ledger says so in its
 `uiRendering` block (`state: NOT_RENDERED`) and the test refuses a partial rollout. The owning lane must
@@ -78,3 +81,47 @@ automatically once all eleven page views are labelled):
    its class, and record the name of that assertion in `ledger.uiRendering.testHint`.
 
 Until step 1–2 land, `docs/standalone-demo.md` must not claim the interface is labelled; it does not.
+
+## 2026-12-28 — steps 1–3 and 5 landed, step 4 handed back
+
+The counts below are what the gates re-derive from the tree, not what was intended.
+
+- **Step 1.** All **11** `<section data-page="…">` views in `index.html` carry `data-provenance` and
+  `data-provenance-qualification` taken from the matching `page:<view>` entry. Each section's own `<h1>`
+  carries that entry's `limits` sentence in `data-provenance-limits`. The sentence is deliberately not on
+  the `<section>` tag: `tests/next-studio.test.mjs:150` walks a 400-character window from the section tag
+  to the `<h1>`, and eleven long attributes inside that window break an unrelated shell assertion.
+- **Steps 2 and 3.** `studio/app.mjs` `renderProvenanceChips()` runs during boot, reads those attributes
+  (no fetch, no new request) and inserts one visible chip per declaring host. **30** hosts are declared:
+  the 11 page views plus the **19** `region:<page>.<id>` entries whose `classes` differ from their page
+  rule; the other **55** region entries inherit the page chip, which is what `switch: "page"` means. Chip
+  text is the class vocabulary joined with ` · ` and the qualification when one is set, so a candidate
+  view literally shows the word `CANDIDATE`; the `limits` sentence is the chip's `title` and `aria-label`.
+  The chip reuses the existing `.mode-label` design-token class, so it adds no CSS values and no raw px,
+  and the class is carried as text rather than colour alone.
+- **Step 5.** The driven-browser assertion is named `every view states its provenance class as text in the
+  served page` in `tests/next-studio.test.mjs`, and that name is recorded in `ledger.uiRendering.testHint`.
+  It clicks each of the 11 nav buttons, waits for the view to be visible, and checks each chip's text
+  against the ledger, its placement at or after the page title, `lang="en"`, a font size of at least 12 px
+  (PRD-259) and a non-transparent badge background; then the same census over the 19 region chips.
+- **Ledger.** `uiRendering.state` moved `NOT_RENDERED` → `RENDERED` and its `blocker` is `null`. The prior
+  state, blocker and measurement are kept beside it as `*_before_2026_12_28` siblings; nothing is
+  rewritten in place.
+- **Gates added.** `tests/standalone-provenance.test.mjs` gained three static assertions (markup restates
+  the ledger for every page view; the 19/55 region split; a control that removes one declaration, one
+  `limits` sentence and smuggles a `LIVE` class, all of which must turn red). `evidence/test-manifest.json`
+  was regenerated in the same commit: 516 suites, 3649 tests.
+
+### What this change does NOT claim
+
+- **Step 4 is a hand-back, not a delivery.** No locale catalog key was added.
+  `tests/i18n-split-parity.test.mjs:31-55` pins every locale's digest to the authored catalog at
+  `ac11ad22c` plus a literal key count, and re-baselining that freeze to carry new UI copy belongs to the
+  i18n lane, not here. The chip words are this ledger's own declared class vocabulary — a label vocabulary
+  rendered with `lang="en"`, the idiom the shipped English-only status regions already use. The hand-back
+  is also recorded in `ledger.uiRendering.localization`.
+- No browser was driven locally for this edit. The pixel claim rests on the `lab-browser` leg of the
+  consolidated pilot run named in the commit body, and on nothing else.
+- `reviewStatus` stays `NOT_RECORDED`: no reviewer, approver or review date is recorded here, because none
+  was supplied. A rendered label is a disclosure control over data whose qualification is unchanged; it
+  qualifies nothing and approves nothing.
