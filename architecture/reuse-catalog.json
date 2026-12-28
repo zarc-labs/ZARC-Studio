@@ -58,7 +58,8 @@
       "tests": [
         "tests/project.test.mjs",
         "tests/agent05-architecture.test.mjs",
-        "tests/topology-workspace.test.mjs"
+        "tests/topology-workspace.test.mjs",
+        "tests/genesis-zonal-reference.test.mjs"
       ],
       "rationale": "Reuse graph, project lifecycle and topology rules before adding workspace or architecture features."
     },
@@ -738,7 +739,8 @@
         "studio/runtime-observation.mjs"
       ],
       "tests": [
-        "tests/runtime-observation.test.mjs"
+        "tests/runtime-observation.test.mjs",
+        "tests/genesis-observation-integrity.test.mjs"
       ],
       "rationale": "Reuse the read-only projection and replay of already admitted native runtime reports under a bounded memory summary; no sampling, clock conversion, transport authority or qualification is implied."
     },
@@ -2110,6 +2112,18 @@
         "tests/wp13-paired-admission.test.mjs"
       ],
       "rationale": "Reads the ZARC admission envelope for a base/edited declaration pair (the WP13 row (b) cross-repo contract: schema, base_digest, edited_digest, changed_paths, intended_changes, unintended_changes, stable_unrelated, dispositions, refusals, conformance_claim, production_default_changed, release) and projects it into a Studio product view. Classified adapter rather than reuse because it adopts none of the upstream semantics: it validates only that the envelope honours the agreed field list, refuses anything else with the carrier's own Oaif5Refusal, and performs no declaration validation of its own. The load-bearing mapping is stated in the module header, not implied: Studio's admitted statuses are ACCEPTED and ADMITTED_DECLARATION_MEMBER (studio/oaif5-contract.mjs), while the producer's disposition vocabulary is REFUSED, INVALID, VALID_CANDIDATE and SEMANTIC_FINDINGS, a disjoint set, so accepted is derived only from Studio's own list and a candidate status reports accepted false while its verbatim status is preserved on the view. No quiet equation, no promotion. Stated limits: the view carries authoritative false on every success path and an envelope claiming conformance outside the literal NONE, or a changed production default, or stability while naming an unintended change, is refused rather than downgraded; a module import scan in tests/wp13-paired-admission.test.mjs holds the file to the studio layer's may_import_node false boundary. Reading a verdict back is not an approval, sign-off, conformance claim, qualification or release authorisation, and no reviewer, approver or acceptance is recorded here."
+    },
+    {
+      "id": "genesis-native-capture",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/genesis-native-capture.mjs"
+      ],
+      "tests": [
+        "tests/genesis-native-capture.test.mjs"
+      ],
+      "rationale": "Adapter over an already-retained Genesis native capture: it re-derives the SHA-256 from the bytes the operator selects and renders the record's own NOT RUN and NOT_ESTABLISHED status. It establishes no host admission, replays nothing as live telemetry and grants no acceptance; a host control on this surface is refused unless a separate trusted host profile is admitted."
     }
   ]
 }
