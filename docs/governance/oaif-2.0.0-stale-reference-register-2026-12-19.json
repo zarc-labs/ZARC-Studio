@@ -134,8 +134,7 @@
     "f28c7642"
    ],
    "retired_roots": [
-    "candidates",
-    "conformance"
+    "candidates"
    ],
    "disposition": {
     "disposition": "HISTORICAL_IMMUTABLE",
