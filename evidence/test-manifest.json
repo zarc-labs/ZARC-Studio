@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 524,
- "testCount": 3777,
+ "testCount": 3778,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2414,9 +2414,9 @@
   },
   {
    "file": "tests/studio-theme-contrast.test.mjs",
-   "bytes": 5214,
-   "sha256": "4be4b357d941ee787d4a5f847f3cbb4b9ee6dab79caa8bac3e470a3927c23bb0",
-   "titles": ["the contrast theme keeps --muted distinct from --text","every theme renders at least two distinct foreground levels","every contrast-theme foreground/background pair reaches 7:1 (WCAG 2.1 AAA)","the contrast danger colour is distinct from every neutral foreground","the dark, light and system themes keep text and muted AA-readable on their own surfaces"]
+   "bytes": 7137,
+   "sha256": "ada2183fe089b16de42508f9565a169a4fb5bbba813de1bebb121990efe72914",
+   "titles": ["the contrast theme keeps --muted distinct from --text","every theme renders at least two distinct foreground levels","every contrast-theme foreground/background pair reaches 7:1 (WCAG 2.1 AAA)","the contrast danger colour is distinct from every neutral foreground","the dark, light and system themes keep text and muted AA-readable on their own surfaces","every component background names a token the Studio cascade declares"]
   },
   {
    "file": "tests/surface-honesty.test.mjs",
