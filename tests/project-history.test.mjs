@@ -42,8 +42,56 @@ test('a known revision materialises the exact register bytes with an honest reco
  }finally{rmSync(root,{recursive:true,force:true});}
 });
 
-test('an absent revision and an absent path are reported absent, never synthesised',()=>{
- const {root,oid}=fixture();
+/* A blob is an object, so byteLength and sha256 must be measurements OF THE
+   OBJECT. Reading it through a decoded string makes them measurements of a
+   reconstruction: execFileSync with encoding:'utf8' hands back a JS string, and
+   bytes that are not valid UTF-8 decode to U+FFFD, which re-encodes to something
+   longer than what git stored. Those two fields sit next to a `blobOid`, which is
+   git's own name for the bytes (sha1 over "blob <len>" NUL + raw content), so a
+   digest taken after the round-trip is labelled as the blob while describing a
+   different sequence. This fixture commits exactly such a blob and uses git
+   itself, through `hash-object`, as the independent oracle. */
+test('register bytes that are not valid UTF-8 are measured as the blob, not as a re-encoding',()=>{
+ const root=mkdtempSync(join(tmpdir(),'studio-history-binary-'));
+ const raw=Buffer.concat([
+  Buffer.from('{"requirements":[{"id":"R-','utf8'),
+  Buffer.from([0xc3,0x28,0xa0,0xff,0xfe,0x00]),
+  Buffer.from('"}]}','utf8')
+ ]);
+ const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ try{
+  mkdirSync(join(root,'requirements'),{recursive:true});
+  writeFileSync(join(root,'requirements','register.json'),raw);
+  git('init','-q','-b','main');
+  git('add',REGISTER);
+  git('-c','user.name=Studio test','-c','user.email=studio@example.invalid','commit','-qm','register with ill-formed bytes');
+  const oid=git('rev-parse','HEAD');
+  const result=materialiseRegister(root,'register',oid);
+  assert.equal(result.status,'present');
+  // The label has to be git's answer for these bytes, computed by git.
+  const realOid=git('hash-object','-t','blob','--',REGISTER);
+  assert.match(realOid,/^[a-f0-9]{40}$/);
+  assert.equal(result.blobOid,realOid);
+  // ...and the stated definition has to agree with it: sha1 of the blob header
+  // plus the raw bytes, with the header carrying the BYTE length.
+  const header=Buffer.from('blob '+raw.length+'\u0000','utf8');
+  assert.equal(createHash('sha1').update(Buffer.concat([header,raw])).digest('hex'),realOid);
+  assert.equal(result.byteLength,raw.length);
+  assert.equal(result.sha256,createHash('sha256').update(raw).digest('hex'));
+  // The distinction this exists for. Without the assertion below the test passes
+  // for an implementation that still hashes the round-trip, because a valid-UTF-8
+  // register makes both answers identical.
+  const roundTrip=Buffer.from(raw.toString('utf8'),'utf8');
+  assert.notEqual(roundTrip.length,raw.length,'the fixture no longer separates the bytes from their re-encoding');
+  assert.notEqual(result.sha256,createHash('sha256').update(roundTrip,'utf8').digest('hex'));
+  assert.notEqual(result.byteLength,roundTrip.length);
+  // content stays the printable rendering of the same object.
+  assert.equal(result.content,raw.toString('utf8'));
+  assert.equal(result.resolvedOid,oid);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('an absent revision and an absent path are reported absent, never synthesised',()=>{ const {root,oid}=fixture();
  try{
   const missingRevision=resolveRevision(root,'1111111111111111111111111111111111111111');
   assert.equal(missingRevision.status,'absent');
