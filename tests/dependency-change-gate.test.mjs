@@ -8,11 +8,13 @@
    Basis: docs/dependency-change-gate.md */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {
- isSensitivePath,validateRecord,evaluateChange,formatReport,recordCovers,ownerCoverage,
+ isSensitivePath,validateRecord,evaluateChange,formatReport,recordCovers,ownerCoverage,resolveRef,
  APPROVAL_SCHEMA,LIMITATIONS,SENSITIVE_EXACT,SENSITIVE_PREFIXES
 } from '../tools/dependency-change-gate.mjs';
 
@@ -207,6 +209,139 @@ test('run passes the computed change bindings into the evaluation',()=>{
  assert.match(source,/if\(baseSha&&baseSha===headSha\)\{[\s\S]{0,400}?return 2;/);
  assert.match(source,/An empty range is not a pass/);
  assert.doesNotMatch(source,/if\(baseSha&&baseSha===headSha\)\{[\s\S]{0,400}?return 0;/);
+});
+
+/* The unresolvable-range fail-open. Measured premise, with one link corrected: run() resolved the
+   range SHAs inside a bare try/catch that set BOTH to null on failure and then called
+   evaluateChange() anyway, whose range predicate read `!rangeBindable || (record binds the range)`
+   — so with no range every record matched vacuously, revision binding stopped being a condition at
+   all, and a stale or wholly unrelated OWNER record satisfied the gate. The report expected the CLI
+   to print PASS on that path; it did not, because `git diff base...head` is the first call that
+   needs a merge base and threw one line earlier — exit 1 with a stack trace, and 1 is the code that
+   means "governed violations found", not "did not evaluate". Both routes are pinned below against a
+   real scratch repository. The three CLI cases exist as a set: the refusal must be distinguishable
+   from PASS (case 1), a good range must still be able to PASS (case 2), and a good range must still
+   FAIL when a governed path moves with no record (case 3) — so the set cannot pass by always
+   refusing, nor by always passing. */
+const GATE_TOOL=fileURLToPath(new URL('../tools/dependency-change-gate.mjs',import.meta.url));
+const gitFixture=(cwd,...args)=>execFileSync('git',
+ ['-c','user.name=Synthetic Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false',
+  ...args],{cwd,encoding:'utf8'}).trim();
+const gateRun=(cwd,...args)=>spawnSync(process.execPath,[GATE_TOOL,...args],{cwd,encoding:'utf8'});
+const initRepo=label=>{const dir=mkdtempSync(join(tmpdir(),'depgate-'+label+'-'));
+ gitFixture(dir,'init','-q','-b','main');return dir;};
+const commitAll=(dir,message)=>{gitFixture(dir,'add','-A');
+ gitFixture(dir,'commit','-q','-m',message);return gitFixture(dir,'rev-parse','HEAD');};
+/* Two orphan roots share no ancestor, so `git merge-base` finds none while BOTH endpoints still
+   resolve as commits — which is what defeats the resolveRef guard, and is the same shape a shallow
+   or grafted checkout produces for a real promotion range. */
+const orphanRangeRepo=()=>{const dir=initRepo('orphan');
+ gitFixture(dir,'checkout','-q','--orphan','branchA');writeFileSync(join(dir,'a.txt'),'synthetic\n');
+ const base=commitAll(dir,'synthetic orphan root A');
+ gitFixture(dir,'checkout','-q','--orphan','branchB');rmSync(join(dir,'a.txt'),{force:true});
+ writeFileSync(join(dir,'b.txt'),'synthetic\n');
+ return {dir,base,head:commitAll(dir,'synthetic orphan root B')};};
+const benignRangeRepo=(content={})=>{const dir=initRepo('range');
+ writeFileSync(join(dir,'README.md'),'synthetic root\n');
+ const base=commitAll(dir,'synthetic root');
+ for(const [name,body] of Object.entries(content))writeFileSync(join(dir,name),body);
+ return {dir,base,head:commitAll(dir,'synthetic follow-up')};};
+const UNCAUGHT=/Node\.js v\d+/;
+
+test('an unresolvable range refuses at exit 2 rather than matching records vacuously',()=>{
+ const {dir,base,head}=orphanRangeRepo();
+ try{
+  assert.equal(resolveRef(base,dir),true,'the base endpoint resolves on its own');
+  assert.equal(resolveRef(head,dir),true,'the head endpoint resolves on its own');
+  let mergeBaseFailed=false;
+  try{gitFixture(dir,'merge-base',base,head);}catch{mergeBaseFailed=true;}
+  assert.equal(mergeBaseFailed,true,'the fixture must be a range with no merge base');
+  const run=gateRun(dir,'--base',base,'--head',head);
+  assert.equal(run.status,2,run.stdout+'\n'+run.stderr);
+  assert.match(run.stdout,/Dependency\/contract change gate: NOT EVALUATED/);
+  // The message names why, so a responder does not read a range problem as a policy violation.
+  assert.match(run.stdout,/does not resolve to a merge base and a head commit/);
+  assert.match(run.stdout,/An unresolvable range is not a pass/);
+  // The defect shape: this run used to be able to report a pass it had not earned.
+  assert.doesNotMatch(run.stdout,/Dependency\/contract change gate: PASS/);
+  // And the other half of the same leak: it used to crash with a stack trace at exit 1.
+  assert.doesNotMatch(run.stderr,UNCAUGHT,'an unresolvable range must be a stated refusal: '+run.stderr);
+  assert.doesNotMatch(run.stdout,/GATE_FAIL/,'NOT EVALUATED must not be dressed up as a violation');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('POSITIVE CONTROL: a well-formed range with no governed change still exits 0 as PASS',()=>{
+ const {dir,base,head}=benignRangeRepo({'NOTES.md':'an ordinary documentation change\n'});
+ try{
+  const run=gateRun(dir,'--base',base,'--head',head);
+  assert.equal(run.status,0,run.stdout+'\n'+run.stderr);
+  assert.match(run.stdout,/Dependency\/contract change gate: PASS/);
+  assert.match(run.stdout,/Base\.\.\.head sensitive changes: none/);
+  assert.doesNotMatch(run.stdout,/NOT EVALUATED/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test('CONTROL: the same well-formed range still fails when a governed path moves uncovered',()=>{
+ /* Without this third case the refusal test could be satisfied by a gate that refuses everything.
+    Here the range resolves fine, so this must be exit 1 (violations), not exit 2 (not evaluated). */
+ const {dir,base,head}=benignRangeRepo({'package.json':'{"name":"synthetic","version":"0.0.0"}\n'});
+ try{
+  const run=gateRun(dir,'--base',base,'--head',head);
+  assert.equal(run.status,1,run.stdout+'\n'+run.stderr);
+  assert.match(run.stdout,/Dependency\/contract change gate: FAIL/);
+  assert.doesNotMatch(run.stdout,/NOT EVALUATED/);
+  assert.match(run.stdout,/GATE_FAIL APPROVAL_RECORD_MISSING \(package\.json\)/);
+  assert.match(run.stdout,/NO_APPROVAL_RECORDS/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+/* The predicate itself, independent of run(). This is the unit-level pin of the vacuous match: the
+   CLI guard above could be bypassed by any caller of the exported function, and only this test
+   distinguishes "no range bound" from "range bound and matched". */
+test('an evaluation with no bound range cannot certify a record it has no range to check',()=>{
+ const stale=[{file:'stale.json',value:record({paths:['package.json'],baseSha:'1'.repeat(40),
+  headSha:'2'.repeat(40)})}];
+ const unbound=evaluateChange({changes:['package.json'],records:stale,baseSha:null,headSha:null,
+  bindings:null,codeownersText:'# owner\n'});
+ assert.notEqual(unbound.verdict,'PASS',
+  'a null range must not make every record bind: '+JSON.stringify(unbound.findings));
+ assert.deepEqual(codes(unbound),['APPROVAL_REVISION_MISMATCH','APPROVAL_RECORD_MISSING'],
+  JSON.stringify(unbound.findings));
+ // Same record, same paths, range resolvable: unchanged behaviour, so the guard is range-specific.
+ const bound=evaluateChange({changes:['package.json'],records:stale,baseSha:BASE,headSha:HEAD,
+  bindings:null,codeownersText:'# owner\n'});
+ assert.deepEqual(codes(bound),['APPROVAL_REVISION_MISMATCH','APPROVAL_RECORD_MISSING'],
+  JSON.stringify(bound.findings));
+ // An unbound range still does not let an off-scope or agent record through.
+ const agent=[{file:'agent.json',value:record({authority:'DELEGATED_AGENT',ownerHandle:undefined,
+  decidedAt:undefined,evidenceRef:undefined,provenanceToken:'DELEGATED_AGENT_FIX_2026-12-18',
+  humanReview:false,paths:['package.json']})}];
+ const agentUnbound=evaluateChange({changes:['package.json'],records:agent,baseSha:null,headSha:null,
+  bindings:null,codeownersText:'# owner\n'});
+ assert.equal(agentUnbound.verdict,'FAIL');
+ assert.ok(codes(agentUnbound).includes('OWNER_APPROVAL_OUTSTANDING'),JSON.stringify(agentUnbound.findings));
+ // Binding shape (2) is the OTHER accepted binding: it must survive a null range untouched,
+ // otherwise the guard would be a new violation class rather than a fix to the unresolvable path.
+ const shapeTwo=evaluateChange({changes:['schemas/x.json'],
+  records:[{file:'c.json',value:record({paths:['schemas/x.json'],baseSha:CHG_PARENT,headSha:CHG})}],
+  baseSha:null,headSha:null,bindings:BINDINGS,codeownersText:'# owner\n'});
+ assert.equal(shapeTwo.verdict,'PASS',JSON.stringify(shapeTwo.findings));
+});
+
+test('run resolves and refuses the range before it evaluates any record',()=>{
+ const source=readFileSync(GATE_TOOL,'utf8');
+ // The vacuous form must not come back: a missing range matched every record.
+ assert.doesNotMatch(source,/matchesRange=item=>!rangeBindable\|\|/);
+ assert.match(source,/matchesRange=item=>rangeBindable&&/);
+ // The old silent null-out is gone; both unresolvable routes exit 2 with a named reason.
+ assert.doesNotMatch(source,/catch\{baseSha=null;headSha=null;\}\n/);
+ assert.match(source,/An unresolvable range is not a pass[\s\S]{0,60}?return 2;/);
+ assert.match(source,/An uncomparable range is not a pass[\s\S]{0,60}?return 2;/);
+ // Ordering is the point: the refusal has to precede the diff and the evaluation, not trail them.
+ assert.ok(source.indexOf('An unresolvable range is not a pass')<source.indexOf('changes=changedPaths('),
+  'the range must be resolved and refused before the diff is attempted');
+ assert.ok(source.indexOf('An unresolvable range is not a pass')<source.indexOf('const result=evaluateChange('),
+  'the range must be refused before record matching is attempted');
 });
 
 test('record hygiene rejects unknown authority, non-approving decisions and off-scope paths',()=>{

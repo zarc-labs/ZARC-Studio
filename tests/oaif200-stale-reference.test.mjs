@@ -11,8 +11,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {existsSync,readFileSync} from 'node:fs';
-import {dirname,resolve} from 'node:path';
+import {existsSync,readFileSync,mkdtempSync,mkdirSync,writeFileSync,rmSync,cpSync} from 'node:fs';
+import {dirname,resolve,join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -411,4 +412,72 @@ test('the explicitly adjudicated rows are the known set and their citations stil
   'docs/oaif-review-pin.json is no longer the byte-identical historical record the candidate reference claims');
  assert.equal(execFileSync('git',['-C',ROOT,'hash-object','docs/oaif-review-pin.json'],{encoding:'utf8'}).trim(),
   defect.pin_document_git_blob,'the recorded git blob for the historical pin no longer matches the file');
+});
+
+/* `tracked_paths_swept` is a coverage claim. The counter used to be raised BEFORE the
+   read and a failure was swallowed by a bare `continue`, so a path that git still lists
+   but the reader cannot open was counted as swept while contributing no row. That state
+   is ordinary, not exotic: `git ls-files` answers from the INDEX, so deleting a tracked
+   file without unstaging it produces exactly one. `--check` cannot see the difference,
+   because the rebuild skips the same path and the two documents agree byte-for-byte — a
+   short register and an incomplete one look identical. This exercises the real CLI in a
+   scratch repository, since the tool derives its sweep root from its own location. */
+const scanFixture=()=>{
+ const root=mkdtempSync(join(tmpdir(),'oaif200-sweep-'));
+ const put=(relative,text)=>{const target=join(root,relative);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,text)};
+ put('docs/oaif-review-pin.json',JSON.stringify({candidate_commit:'932cdee7d47ff94adbf844ca27daca90bb932a30',status:'REVIEW_ONLY'},null,1)+'\n');
+ put('docs/oaif-2.0.0-candidate-pin.json',JSON.stringify({commit:'932cdee7d47ff94adbf844ca27daca90bb932a30'},null,1)+'\n');
+ put('docs/oaif-2.0.0-candidate-reference.json',JSON.stringify({
+  candidate_commit:'932cdee7d47ff94adbf844ca27daca90bb932a30',
+  candidate_tree:'69285762bd0720a38ba51d8f2b89a501153d3cf2',
+  retired_candidate_layout:{absent_top_level_paths:['conformance','candidates']}
+ },null,1)+'\n');
+ put('evidence/xrepo-sdk-bindings-20261217.json',JSON.stringify({pinned_revision:'d5e841f800000000000000000000000000000000'},null,1)+'\n');
+ put('docs/governance/prog-e/E03-track-report.md','capture checkout at `abcdef1234567`\n');
+ put('probe/tracked.mjs','export const probe=1;\n');
+ mkdirSync(join(root,'tools'),{recursive:true});
+ cpSync(join(ROOT,TOOL),join(root,TOOL));
+ execFileSync('git',['-C',root,'init','-q','-b','main']);
+ execFileSync('git',['-C',root,'add','-A']);
+ execFileSync('git',['-C',root,'-c','user.name=Studio test','-c','user.email=studio@example.invalid','commit','-q','-m','fixture sweep']);
+ return root;
+};
+const runScan=(root,args)=>spawnSync(process.execPath,[join(root,TOOL),...args],{cwd:root,encoding:'utf8'});
+
+await test('a tracked path the sweep cannot read is refused rather than counted as covered',async()=>{
+ const root=scanFixture();
+ const gone=join(root,'probe','tracked.mjs');
+ try{
+  // Positive control: a readable tree sweeps everything it claims, and --check passes it.
+  const printed=runScan(root,[]);
+  assert.equal(printed.status,0,printed.stderr);
+  const doc=JSON.parse(printed.stdout);
+  const listed=execFileSync('git',['-C',root,'ls-files'],{encoding:'utf8'}).split('\n').filter(Boolean);
+  const excluded=listed.filter(path=>doc.sweep_scope.not_swept.some(entry=>path.startsWith(entry.pattern))).length;
+  assert.equal(doc.sweep_scope.tracked_paths_swept,doc.sweep_scope.tracked_paths_total-excluded,
+   'the sweep count does not follow from the declared exclusions');
+  assert.ok(doc.sweep_scope.tracked_paths_swept>0);
+  assert.equal(runScan(root,['--write']).status,0);
+  assert.equal(runScan(root,['--check']).status,0);
+
+  // Tracked in the index, absent from the worktree: the exact state the old code hid.
+  rmSync(gone);
+  assert.ok(execFileSync('git',['-C',root,'ls-files'],{encoding:'utf8'}).includes('probe/tracked.mjs'),
+   'the fixture lost the condition it is testing');
+  const swept=runScan(root,[]);
+  assert.notEqual(swept.status,0,'an incomplete sweep was published as a document');
+  assert.equal(swept.stdout,'','nothing may be emitted once the sweep is known to be short');
+  assert.match(swept.stderr,/sweep is not complete/);
+  assert.match(swept.stderr,/probe\/tracked\.mjs/,'the refusal must name the unreadable path');
+  // The leg the drift gate actually runs. Under the swallowed read this exited 0,
+  // because the rebuild skipped the same path and so matched the committed register.
+  const checked=runScan(root,['--check']);
+  assert.notEqual(checked.status,0,'--check passed a sweep that never read a tracked path');
+  assert.match(checked.stderr,/sweep is not complete/);
+  assert.doesNotMatch(checked.stderr,/register drift/,'the shortfall must not be reported as drift');
+
+  // Restoring the file restores the pass: the refusal is specific to the shortfall.
+  writeFileSync(gone,'export const probe=1;\n');
+  assert.equal(runScan(root,['--check']).status,0);
+ }finally{rmSync(root,{recursive:true,force:true});}
 });

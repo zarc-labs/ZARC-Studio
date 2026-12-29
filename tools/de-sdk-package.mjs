@@ -153,6 +153,43 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
  const generated=dateText.slice(0,10);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(generated))throw new Error(`git commit date for ${rev} is not an ISO calendar date: ${dateText}`);
 
+ /* A dirty tree must not be packaged into the repository. Every byte below is a
+    WORKTREE read (`readFileSync(file)`), but the manifest stamps `revision` as a
+    commit, and nothing else in the package records which state produced the
+    bytes. Package an uncommitted tree and the committed `sdk/sdk-manifest.json`
+    names a revision whose blobs are not the `fileDigests` it lists: the mirror
+    ships bytes no commit has ever held, while asserting it is the base at HEAD.
+    No later gate can see it — the surface tests read their digests from that same
+    manifest, so a false pair is self-consistent and green.
+
+    Refuse up front, before the closure walk and before anything is written.
+    `--untracked-files=all`, not `no`: `layerFiles` enumerates directories, so an
+    untracked file under a public layer is packaged into the mirror too, and HEAD
+    does not hold it either. Ignored paths stay out of the comparison (no
+    `--ignored`), since they are neither tracked nor packaged.
+
+    SCOPE. This guards a destination INSIDE the repository, which is the only
+    destination that can become a committed artifact. A rebuild written outside
+    the tree is a comparison, not a publication, and it is the mechanism that
+    detects dirt: `--check` rebuilds `sdk/` into a temporary directory precisely
+    to disagree with the committed mirror when the sources move. Refusing there
+    would blind the drift gate to the failure this guard prevents. */
+ const packageDir=resolve(out);
+ const destination=relative(resolve(root),packageDir);
+ const insideRepository=destination!==''&&!destination.startsWith('..')&&!isAbsolute(destination);
+ if(insideRepository){
+  const status=spawnSync('git',['-C',root,'status','--porcelain','--untracked-files=all'],{encoding:'utf8'});
+  if(status.status!==0)throw new Error(`git status unavailable, so the tree the SDK package is built from cannot be proved clean: ${(status.stderr??'').trim()||'git status exited '+status.status}`);
+  const dirty=status.stdout.split('\n').filter(line=>line.trim()!=='');
+  if(dirty.length){
+   const named=dirty.slice(0,10).map(entry=>entry.trim());
+   throw new Error('Refusing to package the SDK at '+relative(resolve(root),packageDir).replaceAll('\\','/')
+    +' from a dirty tree: '+dirty.length+' path(s) differ from the revision this manifest pins ('+rev+'): '
+    +named.join(', ')+(dirty.length>named.length?', and '+(dirty.length-named.length)+' more':'')
+    +'. The package bytes are working-tree reads while sdk-manifest.json names a commit, so commit or revert them first; a rebuild for comparison goes outside the repository (see --check).');
+  }
+ }
+
  const publicSeeds=[
   ...layerFiles(boundaries,'core',root),
   ...layerFiles(boundaries,'contracts',root),
@@ -192,7 +229,6 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
  // sdk/lab/w3-interop-fmi.mjs survived as a capability-lying phantom after
  // lab/w3-interop-fmi.mjs moved on; tests/de-sdk-surface.test.mjs now rejects
  // any sdk/ file the generator does not emit.
- const packageDir=resolve(out);
  if(packageDir===ROOT||packageDir===dirname(ROOT))throw new Error(`Refusing to prune ${packageDir}`);
  rmSync(packageDir,{recursive:true,force:true});
  mkdirSync(packageDir,{recursive:true});

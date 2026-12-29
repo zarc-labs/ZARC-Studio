@@ -27,6 +27,33 @@ test('C support scope: detection, highlighting and function/struct symbols', () 
   assert.deepEqual(sourceSymbols('int main(void) { return 0; }', 'c').map(s => [s.name, s.kind]), [['main', 'function']]);
 });
 
+/* Boundary: the call shape reads tokens[i], tokens[i+1] and tokens[i+2], but the
+   scan only needs pairs, so the final iteration asks for a token that does not
+   exist. A source whose LAST TWO tokens are a type keyword and an identifier hit
+   `undefined.kind` and threw TypeError out of `source symbols` — a published CLI
+   and packaged-SDK path (cli/main.mjs `source symbols`). These cases pin the
+   three shapes of that boundary: the sequence that ends exactly at the last
+   token, the sequence that ends one token short of a call, and a genuine call
+   whose `(` IS the last token (which must still be recognised, so the fix is not
+   a shortened loop that silently drops real symbols). */
+test('symbol scan at the final token boundary does not read past the token list', () => {
+  for (const language of ['c', 'cpp']) {
+    // Two trailing tokens: a callable keyword then an identifier. No `(` exists,
+    // so there is no call site and there must be no function symbol.
+    for (const text of ['unsigned long g_counter', 'void init', 'static int', 'const char name', 'volatile unsigned'])
+      assert.doesNotThrow(() => sourceSymbols(text, language), `${language}: ${JSON.stringify(text)} read past the token list`);
+    // Degenerate token counts around the same boundary.
+    for (const text of ['', 'x', 'int', 'int(', 'int x', 'unsigned long'])
+      assert.doesNotThrow(() => sourceSymbols(text, language), `${language}: ${JSON.stringify(text)} read past the token list`);
+    assert.deepEqual(sourceSymbols('unsigned long g_counter', 'c'), []);
+    // The last token IS the `(`: the triple ends at the boundary and must resolve.
+    assert.deepEqual(sourceSymbols('int boot(', 'c').map(s => [s.name, s.kind]), [['boot', 'function']]);
+    // A declaration cut off after the keyword pair yields nothing, not a throw,
+    // and the pairs before it are still scanned.
+    assert.deepEqual(sourceSymbols('struct Engine { int id; };\nstatic int', 'c').map(s => [s.name, s.kind]), [['Engine', 'struct']]);
+  }
+});
+
 test('C++ support scope: keywords, classes and member functions', () => {
   assert.equal(sourceLanguage('lib/sensor.cpp'), 'cpp');
   assert.equal(sourceLanguage('include/sensor.hpp'), 'cpp');

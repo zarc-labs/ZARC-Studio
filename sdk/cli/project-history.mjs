@@ -42,15 +42,39 @@ function hardenedEnv(){
  return env;
 }
 
+/* The git invocation shared by both readers: no shell string, args are an array,
+   and the repository is addressed with the same no-lock/no-fsmonitor flags so a
+   read cannot touch the index. */
+const GIT_PREFIX=['--no-optional-locks','-c','core.fsmonitor=false','-c','core.untrackedCache=false'];
+
 /* Runs git with a hardened environment. Returns {code,stdout,stderr} for any git
    exit status (including a non-zero "not found"); throws cliGitUnavailable only for
    an environment failure (missing git binary, timeout, output limit). Never builds a
    shell string: args are an array handed to execFileSync. */
 function gitExec(root,args){
  try{
-  return {code:0,stdout:execFileSync('git',['--no-optional-locks','-c','core.fsmonitor=false','-c','core.untrackedCache=false',...args],{cwd:root,env:hardenedEnv(),encoding:'utf8',timeout:15000,maxBuffer:MAX_OUTPUT,stdio:['ignore','pipe','pipe']})};
+  return {code:0,stdout:execFileSync('git',[...GIT_PREFIX,...args],{cwd:root,env:hardenedEnv(),encoding:'utf8',timeout:15000,maxBuffer:MAX_OUTPUT,stdio:['ignore','pipe','pipe']})};
  }catch(error){
   if(error&&typeof error.status==='number')return {code:error.status,stdout:String(error.stdout??''),stderr:String(error.stderr??'')};
+  throw Error(t('cliGitUnavailable'));
+ }
+}
+
+/* Byte-exact reader, for output whose BYTES are the object under study.
+   `encoding:'utf8'` makes execFileSync decode the child's stdout into a JS string,
+   and that decode is lossy whenever the bytes are not valid UTF-8: Node replaces
+   each ill-formed sequence with U+FFFD, so re-encoding it does not return the
+   original bytes. Anything measured from the string — a length, a digest — then
+   describes a reconstruction of the object rather than the object, while still
+   being labelled as the object. git states a blob's identity as
+   sha1("blob <len>\0" + raw bytes), i.e. over the bytes, so object reads go through
+   here and only here; the metadata calls return OIDs, times and booleans, which are
+   ASCII and survive any encoding. */
+function gitBytes(root,args){
+ try{
+  return {code:0,stdout:execFileSync('git',[...GIT_PREFIX,...args],{cwd:root,env:hardenedEnv(),timeout:15000,maxBuffer:MAX_OUTPUT,stdio:['ignore','pipe','pipe']})};
+ }catch(error){
+  if(error&&typeof error.status==='number')return {code:error.status,stdout:Buffer.isBuffer(error.stdout)?error.stdout:Buffer.alloc(0),stderr:String(error.stderr??'')};
   throw Error(t('cliGitUnavailable'));
  }
 }
@@ -118,12 +142,20 @@ export function materialiseRegister(directory,name,revision){
  if(blob.code!==0||!OID.test(blob.stdout.trim()))
   return Object.freeze({scope:SCOPE,status:'absent',register:name,path,revision,resolvedOid:commitOid,limitations:LIMITATIONS});
  const blobOid=blob.stdout.trim();
- const content=gitExec(root,['cat-file','blob',blobOid]);
- if(content.code!==0)throw Error(t('cliGitUnavailable'));
+ // The blob is an object, not a string: read it as bytes so the measurements
+ // below describe it. `content` stays the UTF-8 rendering of those bytes for the
+ // callers that print it, and for a requirements register (JSON, UTF-8 by
+ // contract) the rendering is exact; the digest and the length no longer depend
+ // on it, so a register committed with ill-formed bytes reports the object it
+ // actually holds instead of reporting the round-trip.
+ const materialised=gitBytes(root,['cat-file','blob',blobOid]);
+ if(materialised.code!==0)throw Error(t('cliGitUnavailable'));
+ const bytes=materialised.stdout;
+ const content=bytes.toString('utf8');
  return Object.freeze({scope:SCOPE,status:'present',register:name,path,revision,resolvedOid:commitOid,blobOid,
-  byteLength:Buffer.byteLength(content.stdout,'utf8'),
-  sha256:createHash('sha256').update(content.stdout,'utf8').digest('hex'),
-  content:content.stdout,reconstructionBasis:'git blob at revision '+commitOid+' for '+path,limitations:LIMITATIONS});
+  byteLength:bytes.length,
+  sha256:createHash('sha256').update(bytes).digest('hex'),
+  content,reconstructionBasis:'git blob at revision '+commitOid+' for '+path,limitations:LIMITATIONS});
 }
 
 /* Standalone CLI entry so the module is testable and runnable on its own. */

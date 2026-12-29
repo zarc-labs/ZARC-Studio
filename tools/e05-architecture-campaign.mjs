@@ -8,7 +8,11 @@
    current Studio main actually supports in virtual scope. Every matrix cell is
    recorded honestly:
 
-     PASS    — executed for real on this tree, with verbatim evidence.
+     PASS    — executed for real on this tree, with verbatim evidence. An
+               EXECUTE cell whose recorded evidence does not support its claim
+               is not published at all: the harness refuses (see
+               reproducibilityState), because no state below means
+               "executed and the comparison came out different".
      NOT RUN — the dependency is absent (named verbatim, e.g. emulator
                binaries or Playwright); nothing was executed.
      PENDING — the capability depends on a merged B/C increment (named PR).
@@ -83,6 +87,23 @@ function writeArtifact(output,architecture,name,value){
  return {name,file,sha256:sha256(text),bytes:text.length};
 }
 
+/* The reproducibility PASS gate. This campaign's vocabulary is exactly the
+   three states named in the header, restated in
+   docs/governance/prog-e/E05-ownership.json ("recorded honestly as PASS /
+   NOT RUN / PENDING") and pinned by tests/e05-architecture-campaign.test.mjs.
+   None of the three describes a comparison that executed and came out
+   different, and neither non-PASS state can be emitted honestly here: NOT RUN
+   requires naming an absent dependency and PENDING requires naming a
+   prerequisite PR, and neither exists for a determinism failure. Inventing a
+   fourth state or fabricating that content are both owner decisions, so the
+   harness refuses instead: no PASS cell and no matrix is published. */
+export function reproducibilityState({identical,configurationIdentical}={}){
+ if(identical===true&&configurationIdentical===true)return 'PASS';
+ throw Error('E05 reproducibility refused PASS: identical='+identical+', configurationIdentical='+
+  configurationIdentical+' — the recorded comparison did not come out identical, so the determinism '+
+  'claim cannot be published as PASS. See docs/governance/prog-e/E05-pass-gate-correction-2026-12-29.md.');
+}
+
 function runArchitecture(architecture,output,kind){
  mkdirSync(join(output,architecture),{recursive:true});
  const snapshot=template(kind,architecture);
@@ -130,10 +151,13 @@ function runArchitecture(architecture,output,kind){
   scope:dim('measurement-recording').scope,
   evidence:{provider:first.provider,steps:RECORD_STEPS,frames:first.record.frames.length,dropped:first.record.dropped,
    finalTimeMs:first.final.timeMs,finalSpeedMPerS:first.final.speed,recordingSha256:artifacts[2].sha256}});
- cells.push({architecture,dimensionId:'reproducibility',dimensionName:'Reproducibility',state:'PASS',
+ const identical=artifactA===artifactB;
+ const configurationIdentical=snapshotRepeat===canonical(snapshot);
+ cells.push({architecture,dimensionId:'reproducibility',dimensionName:'Reproducibility',
+  state:reproducibilityState({identical,configurationIdentical}),
   scope:dim('reproducibility').scope,
-  evidence:{runs:2,recordingArtifactSha256:[sha256(artifactA),sha256(artifactB)],identical:artifactA===artifactB,
-   configurationRepeatSha256:sha256(snapshotRepeat),configurationIdentical:snapshotRepeat===canonical(snapshot)}});
+  evidence:{runs:2,recordingArtifactSha256:[sha256(artifactA),sha256(artifactB)],identical,
+   configurationRepeatSha256:sha256(snapshotRepeat),configurationIdentical}});
 
  // Evidence scaffolding manifest: deterministic hashes over the written artifacts.
  const manifest={schema:CAMPAIGN_SCHEMA,scope:'evidence-scaffolding',vehicleKind:kind,architecture,

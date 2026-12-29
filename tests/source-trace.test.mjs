@@ -152,7 +152,18 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         sameUpToSpdxHeader(revisionSuccessor,'abc58ee622099980b013664978b5b44f6c89657c',row.requirement_id+' '+a.path+' revision successor diverges from the admitted blob');
         const retentionSuccessor=revisionSuccessor
           .split('if-no-files-found: warn').join('if-no-files-found: warn\n          retention-days: 14');
-        assert.equal(stripSpdxHeaderLines(retentionSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision and retention lines');
+        // The retention successor reproduces the blob the pin admitted before PR #1000.
+        sameUpToSpdxHeader(retentionSuccessor,'52133848516a66554ce68b8e5faeefc43e23cb1e',row.requirement_id+' '+a.path+' retention successor diverges from the admitted blob');
+        // 2026-12-29 CI job-bound pass (PR #1000): the `verify` job declared
+        // `timeout-minutes: 30` with no measurement behind it. Measured worst for this
+        // job is 85 s (runs 50483412170, 50474701556, 50473787798 -> 82/85/74 s), and the
+        // estate bound policy is max(15 min, 2x measured worst) rounded to a tidy 5, so
+        // 30 -> 15. Same line count (109 vs 109), one line, and no job name, ci-gate
+        // invocation or linked source claim moves. The f023ffc6 anchor and the retention
+        // link above are both still re-asserted; this extends the admitted chain by
+        // measurement and removes no assertion.
+        const timeoutSuccessor=retentionSuccessor.replace('    timeout-minutes: 30','    timeout-minutes: 15');
+        assert.equal(stripSpdxHeaderLines(timeoutSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision, retention lines and the measured timeout bound');
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
         // Retain the historical pin; admit the blank-name validation successor,
         // then the W1-SCENE scene-persistence successor (scene document rides
@@ -238,6 +249,15 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // PRJ-008 adds regression cases without replacing the historical test anchors.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         sameUpToSpdxHeader(b.toString('utf8'),'f67402662d09d82ee9ae3ca136c6e2bafe3f3054',row.requirement_id+' '+a.path);
+      }else if(a.path==='tests/cli.test.mjs'&&a.blob==='2c37b87310ab264a1d57ff847eb1e5297e4f1da6'){
+        // Two records (STU-SDV-002, STU-DATA-003) pin this CLI test blob. The SDK/history
+        // cluster added one regression for the published `source symbols` path, which used
+        // to abort with `Cannot read properties of undefined (reading 'kind')` on a file
+        // ending mid-declaration. Measured purely additive: all 174 non-SPDX pinned lines
+        // survive in order (0 changed, 0 dropped) and exactly 26 lines are gained, so the
+        // historical pin and every anchor it selects stay intact.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob,row.requirement_id+' '+a.path+' pinned blob missing from history');
+        admitAdditiveSuccessor(b.toString('utf8'),a.blob,26,"source symbols answers a file that ends mid-declaration instead of crashing",row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
         // The existing selectors are still required; PRJ-008 extends the admitted
         // regressions, W1-SCENE extends them for the persisted scene document and
