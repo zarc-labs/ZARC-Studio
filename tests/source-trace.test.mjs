@@ -152,7 +152,18 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         sameUpToSpdxHeader(revisionSuccessor,'abc58ee622099980b013664978b5b44f6c89657c',row.requirement_id+' '+a.path+' revision successor diverges from the admitted blob');
         const retentionSuccessor=revisionSuccessor
           .split('if-no-files-found: warn').join('if-no-files-found: warn\n          retention-days: 14');
-        assert.equal(stripSpdxHeaderLines(retentionSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision and retention lines');
+        // The retention successor reproduces the blob the pin admitted before PR #1000.
+        sameUpToSpdxHeader(retentionSuccessor,'52133848516a66554ce68b8e5faeefc43e23cb1e',row.requirement_id+' '+a.path+' retention successor diverges from the admitted blob');
+        // 2026-12-29 CI job-bound pass (PR #1000): the `verify` job declared
+        // `timeout-minutes: 30` with no measurement behind it. Measured worst for this
+        // job is 85 s (runs 50483412170, 50474701556, 50473787798 -> 82/85/74 s), and the
+        // estate bound policy is max(15 min, 2x measured worst) rounded to a tidy 5, so
+        // 30 -> 15. Same line count (109 vs 109), one line, and no job name, ci-gate
+        // invocation or linked source claim moves. The f023ffc6 anchor and the retention
+        // link above are both still re-asserted; this extends the admitted chain by
+        // measurement and removes no assertion.
+        const timeoutSuccessor=retentionSuccessor.replace('    timeout-minutes: 30','    timeout-minutes: 15');
+        assert.equal(stripSpdxHeaderLines(timeoutSuccessor),stripSpdxHeaderLines(b.toString('utf8')),row.requirement_id+' '+a.path+' verify.yml diverged beyond action revision, retention lines and the measured timeout bound');
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='lab/project.mjs'&&a.blob==='1612f2c1a648666ae8d0c664f1952f6744037e4e'){
         // Retain the historical pin; admit the blank-name validation successor,
         // then the W1-SCENE scene-persistence successor (scene document rides

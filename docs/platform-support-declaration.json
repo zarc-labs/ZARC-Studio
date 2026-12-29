@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "recordedAt": "2026-12-29T07:18:55.194Z",
+  "recordedAt": "2026-12-29T08:16:34.106Z",
   "targets": [
     {
       "id": "windows-x64",
@@ -34,7 +34,7 @@
         {
           "kind": "ci-workflow",
           "workflow": ".github/workflows/verify.yml",
-          "sha256": "e8eea74d48c8526f3e832742a33fc68712728c905d3fe47a97119dfa3e23f099",
+          "sha256": "eef13ab0b66e63a9e381954a54f3369be531896f9124f62a40741bbcd717031c",
           "claim": "GitHub Actions ubuntu-latest (x86-64) runs the Foundation gate battery, including npm test; the workflow on disk, pinned by SHA-256 above, is invoked via its declared triggers workflow_call + workflow_dispatch, and no pull_request trigger exists, so a pull request runs nothing here."
         }
       ],
