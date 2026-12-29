@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
+import {mountComposer} from './vehicle-composer-ui.mjs';
 export function mountVehicleLive() {
   const lab=new VehicleLab(), el=(tag,text='',cls='')=>{
     const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;
@@ -7,9 +8,9 @@ export function mountVehicleLive() {
   const button=(name,fn)=>{const b=el('button',name);b.type='button';b.addEventListener('click',()=>act(fn));return b;};
   const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');s.setAttribute('aria-label',label);
     for(const [value,name] of items){const o=el('option',name);o.value=value;s.append(o);}wrap.append(s);return [wrap,s];};
-  const root=el('details','','vehicle-live'),summary=el('summary','Virtual vehicle lab � LIVE');
-  const note=el('p','Behavioural simulation � four virtual ECUs � synthetic electrical estimates � no physical hardware or firmware execution.');
-  const status=el('p');status.setAttribute('role','status');
+  const root=el('details','','vehicle-live'),summary=el('summary','Virtual vehicle lab · LIVE');
+  const note=el('p','Behavioural simulation · four virtual ECUs · synthetic electrical estimates · no physical hardware or firmware execution.');
+  const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-label','Vehicle lab status');
   const controls=el('div','','vehicle-live-controls');
   const cards=el('div','','vehicle-live-cards');
   const signalTable=el('table'),head=signalTable.createTHead().insertRow();
@@ -29,15 +30,15 @@ export function mountVehicleLive() {
     lab.tick();
     if(auto && ++steps>=8){
       steps=0;stage++;
-      if(stage===1)lab.drive(0.8);
+      if(stage===1&&lab.installed('powertrain'))lab.drive(0.8);
       if(stage===2)lab.park();
-      if(stage===3){
+      if(stage===3&&lab.installed('infotainment')){
         if(['OFF','SUSPENDED','POWERED_OFF'].includes(lab.ecus.infotainment.state))lab.replace('infotainment','alternate');
         lab.wake('infotainment');
       }
-      if(stage===4){lab.release('infotainment');}
+      if(stage===4&&lab.installed('infotainment')){lab.release('infotainment');}
       if(stage===7)lab.setFault('CAN',true);
-      if(stage===8){lab.setFault('CAN',false);lab.drive(0.5);}
+      if(stage===8){lab.setFault('CAN',false);if(lab.installed('powertrain'))lab.drive(0.5);}
       if(stage===9){lab.stop();auto=false;pause();}
     }
     paint();
@@ -71,7 +72,7 @@ export function mountVehicleLive() {
   network.append(policyLabel,button('Apply policy while off',()=>{auto=false;lab.setPolicy(policy.value);}),
     pncLabel,button('Send PNC wake frame',()=>{auto=false;lab.wakeFrame(Number(pnc.value));play();}));
   const energy=el('p');energy.setAttribute('aria-label','Estimated energy comparison');
-  root.append(summary,note,controls,network,service,status,energy,cards,logTitle,filterLabel,exportButton,scroll);
+  root.append(summary,note,controls,network,service,mountComposer(lab,paint),status,energy,cards,logTitle,filterLabel,exportButton,scroll);
   document.body.append(root);
   const widgets=[];
   for(const page of document.querySelectorAll('section[data-page]')){
@@ -82,33 +83,32 @@ export function mountVehicleLive() {
   }
   function paint(){
     const s=lab.snapshot();
-    summary.textContent='Virtual vehicle lab � '+s.mode+' � '+s.timeMs+' ms';
+    summary.textContent='Virtual vehicle lab · '+s.mode+' · '+s.timeMs+' ms';
     const latest=new Map();
-    for(const r of lab.log)if(r.kind==='frame'&&r.action!=='SEND')latest.set(r.bus+' '+r.signal,r);
+    for(const r of lab.log)if((r.kind==='frame'&&r.action!=='SEND')||(r.kind==='peripheral'&&r.bus))latest.set(r.bus+' '+r.signal,r);
     for(const w of widgets){
-      w.value.textContent=' '+s.mode+' � '+s.speed.toFixed(2)+' m/s � '+s.faults.length+' bus faults � '+s.savedWh.toFixed(4)+' Wh estimated saved';
-      const cells=[...latest.values()].map(r=>el('span',r.bus+' � '+r.signal+' = '+r.value+' � '+r.action+' � '+(s.timeMs-r.timeMs)+' ms ago'));
-      for(const e of s.ecus)cells.push(el('span',e.id+' � '+e.state+' � '+e.voltage.toFixed(1)+' V / '+e.current.toFixed(3)+' A / '+e.power.toFixed(2)+' W / '+e.temperature.toFixed(1)+' �C'));
+      w.value.textContent=' '+s.mode+' · '+s.speed.toFixed(2)+' m/s · '+s.faults.length+' bus faults · '+s.savedWh.toFixed(4)+' Wh estimated saved';
+      const cells=[...latest.values()].map(r=>el('span',r.bus+' · '+r.signal+' = '+r.value+' · '+(r.action??'SAMPLE')+' · '+(s.timeMs-r.timeMs)+' ms ago'));
+      for(const e of s.ecus)cells.push(el('span',e.id+' · '+e.state+' · '+e.voltage.toFixed(1)+' V / '+e.current.toFixed(3)+' A / '+e.power.toFixed(2)+' W / '+e.temperature.toFixed(1)+' °C'));
       w.signals.replaceChildren(...cells);
     }
     if(!root.open)return;
-    energy.textContent=NETWORK_POLICIES[s.policy].name+' � '+s.energyWh.toFixed(4)+' Wh estimated � '+
-      s.baselineWh.toFixed(4)+' Wh always-on baseline � '+s.savedWh.toFixed(4)+' Wh difference';
+    energy.textContent=NETWORK_POLICIES[s.policy].name+' · '+s.energyWh.toFixed(4)+' Wh estimated · '+
+      s.baselineWh.toFixed(4)+' Wh always-on baseline · '+s.savedWh.toFixed(4)+' Wh difference';
     cards.replaceChildren(...s.ecus.map(e=>{
-      const card=el('article','','vehicle-live-card');card.append(el('strong',e.id+' � '+e.state),
-        el('span',VENDORS[e.vendor].name),el('span',e.voltage.toFixed(1)+' V � '+e.current.toFixed(3)+' A'),
-        el('span',e.power.toFixed(2)+' W � '+e.temperature.toFixed(1)+' �C'));return card;
+      const card=el('article','','vehicle-live-card');card.append(el('strong',e.id+' · '+e.state),
+        el('span',VENDORS[e.vendor].name),el('span',e.voltage.toFixed(1)+' V · '+e.current.toFixed(3)+' A'),
+        el('span',e.power.toFixed(2)+' W · '+e.temperature.toFixed(1)+' °C'));return card;
     }));
     body.replaceChildren();
     const rows=lab.log.filter(r=>filter.value==='ALL'||r.kind===filter.value).slice(-80).reverse();
     for(const r of rows){
-      const tr=body.insertRow(),v=r.value??(r.kind==='electrical'?r.voltageV+' V / '+r.currentA+' A / '+r.powerW+' W / '+r.temperatureC+' �C':r.kind==='energy'?r.energyWh.toFixed(5)+' Wh':r.to??r.message??r.enabled??'');
+      const tr=body.insertRow(),v=r.value??(r.kind==='electrical'?r.voltageV+' V / '+r.currentA+' A / '+r.powerW+' W / '+r.temperatureC+' °C':r.kind==='energy'?r.energyWh.toFixed(5)+' Wh':r.to??r.message??r.enabled??'');
       for(const x of [r.timeMs,r.kind,r.ecu??r.source??'',r.destination??'',r.bus??r.signal??'',r.action?r.action+' '+v:v])tr.insertCell().textContent=String(x);
     }
-    logTitle.textContent='Live event log � last '+rows.length+' shown � '+s.dropped+' evicted';
+    logTitle.textContent='Live event log · last '+rows.length+' shown · '+s.dropped+' evicted';
   }
   root.addEventListener('toggle',paint);filter.addEventListener('change',paint);paint();
   return {lab,pause};
 }
 if(typeof document!=='undefined')mountVehicleLive();
-
