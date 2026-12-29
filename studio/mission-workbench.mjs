@@ -111,7 +111,7 @@ export function mountMissionWorkbench(host){
   }
   for(const section of document.querySelectorAll('section[data-page]')){
     const widget=el('aside'),label=el('span'),open=button('Open demonstration',()=>{host.open=true;panel.open=true;panel.scrollIntoView({block:'start'});});
-    widget.className='vehicle-live-widget';widget.append(el('strong','Demonstration session · '),label,open);section.prepend(widget);widgets.push(label);
+    widget.className='view-tools';widget.append(el('strong','Demonstration session · '),label,open);section.prepend(widget);widgets.push(label);
   }
   render();return {stop};
 }
