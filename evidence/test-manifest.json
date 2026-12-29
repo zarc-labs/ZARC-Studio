@@ -5878,8 +5878,8 @@
   },
   {
    "file": "tests/virtual-communication-review.test.mjs",
-   "bytes": 6224,
-   "sha256": "5e414b2aab6cb2f8832213e577031fe5329229a0e985a0e82c6bbda8aa8dc601",
+   "bytes": 6225,
+   "sha256": "4cbcd529df21d26c1731463cca2e9a5e4410ad1975a5261290f72a2199dc8e45",
    "titles": [
     "bounded report projects six scoped observations",
     "rejects wrong pins, altered frames and unsupported claims",
