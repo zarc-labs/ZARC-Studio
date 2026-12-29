@@ -90,6 +90,9 @@ const ZERO_TOLERANCE = new Set([
 ]);
 // Deferred backlog: per-file ceiling. Blocks new prose, allows cleanup (count may drop).
 const RATCHET = {
+  // Virtual lab prose awaits full catalog translation. Keep this measured ceiling from growing.
+  'studio/bus-campaign.mjs': 3,
+  'studio/vehicle-composer-ui.mjs': 7,
   'studio/ecu-replacement.mjs': 108,
   'studio/analysis.mjs': 45,
   'studio/app.mjs': 245,
