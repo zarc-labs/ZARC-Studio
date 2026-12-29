@@ -2186,40 +2186,18 @@
       "rationale": "Guided architecture preview, virtual ECU candidate bench, installation and live sensor inputs for the behavioural vehicle lab."
     },
     {
-      "id": "mission-orchestration",
-      "decision": "adapter",
-      "layer": "domain",
-      "paths": [
-        "lab/mission.mjs"
-      ],
-      "tests": [
-        "tests/mission.test.mjs"
-      ],
-      "rationale": "Deterministic synthetic vehicle demonstration orchestration, replay and scenario assertions."
-    },
-    {
-      "id": "mission-board",
-      "decision": "adapter",
-      "layer": "domain",
-      "paths": [
-        "lab/mission-board.mjs"
-      ],
-      "tests": [
-        "tests/mission.test.mjs"
-      ],
-      "rationale": "Bounded virtual board pin admission and behavioural firmware models."
-    },
-    {
       "id": "mission-workbench",
       "decision": "adapter",
       "layer": "studio",
       "paths": [
+        "studio/mission.mjs",
+        "studio/mission-board.mjs",
         "studio/mission-workbench.mjs"
       ],
       "tests": [
         "tests/mission.test.mjs"
       ],
-      "rationale": "Interactive local demonstration controls, live observations and evidence export."
+      "rationale": "Local synthetic vehicle demonstration orchestration, bounded board models and interactive evidence review."
     }
   ]
 }
