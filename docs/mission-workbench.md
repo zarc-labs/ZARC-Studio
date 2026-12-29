@@ -4,7 +4,8 @@ Open the vehicle workspace, expand Virtual vehicle lab and select Vehicle
 demonstration workbench. The demonstration session is separate from the
 existing vehicle lab session. Its summary is projected into the other workspaces.
 
-1. Install a selected set of use cases with ignition off.
+1. Select use cases and devices, assign device roles, set suppliers and tuning,
+   preview the proposed architecture, then install it with ignition off.
 2. Optionally attach a lighting or climate board model with compatible pins.
 3. Start ignition, set a target speed, change the road and inject a sensor fault.
 4. Delay or fail a bus, capture diagnostics, restore it and observe recovery.
@@ -21,10 +22,21 @@ validation are simulated and do not authenticate images. Verification IDs are
 demonstration assertions, not a safety qualification or formal requirements
 approval.
 
-Board firmware models are fixed behavioral programs. The native reference
-profile selector hands off to the existing trusted runtime workspace after a
-host has connected and advertised the selected QEMU or Renode profile. Run it
-there to obtain admitted native evidence. Custom firmware compilation,
-emulator peripherals and live native-to-vehicle attachment are not provided by
-this behavioral workbench. No physical timing, electrical fidelity or
-production safety claim is made.
+Board models include lighting, climate and a bounded configurable gain/offset
+program. Select compatible input and output pins and install the model with
+ignition off. The output is clamped to the device range.
+
+For native capture playback, connect the trusted runtime host and select its
+advertised p01-native profile. Run the profile to completion, return to the
+workbench and attach the completed capture as a lamp output while ignition is
+off. The capture retains its provider and source revision identifiers. Each
+recorded output is held for one simulated second. Output becomes unavailable
+after the last sample. Starting another native run or disconnecting clears
+the retained capture. A mission export preserves the attached samples for
+deterministic replay.
+
+The native handoff replays completed host observations. It does not execute
+user-supplied firmware, configure emulator peripherals, or provide a live
+bidirectional connection to a running emulator. The existing trusted host
+controls native execution and its supported profiles. No physical timing,
+electrical fidelity or production safety claim is made.
