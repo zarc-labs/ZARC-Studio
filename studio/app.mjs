@@ -38,7 +38,7 @@ import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} 
 import {mountCockpit} from './w3-ux-cockpit.mjs';
 import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
-import {replacementTypes,planEcuReplacement} from './ecu-replacement.mjs';
+import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,demoTarget,planDemoReplacement,runDemoReference,compareDemoRuns} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
@@ -2320,3 +2320,149 @@ if(window.zarcNativeDocument&&typeof window.zarcNativeDocument.take==='function'
  table($('nativeDocumentRows'),['Import state',t('projectName'),t('vehicle'),t('architecture')],rows);$('nativeDocumentRows').querySelector('table')?.setAttribute('lang','en');
  nativeReview.showModal();$('nativeDocumentCancel').focus();
 });
+
+
+// Local guided demonstrations use the same validated project transactions as the workbench.
+function demoWorkspaceState(){
+ const p=project.snapshot();
+ return {projectId,project:p,selected,status:engine.status,clockMs:observation.clock.elapsedMs};
+}
+function demoOpenWorkspace(pageId,controlId){
+ if(!pages.includes(pageId))throw Error('Workspace unavailable');
+ navigate(pageId);
+ const target=controlId?$(controlId):null;
+ if(target){for(let n=target.parentElement;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+  target.scrollIntoView({block:'center'});if(!target.disabled)target.focus({preventScroll:true});}
+}
+function demoCreateGenesis(){
+ if(!switchProject(createGenesisProject({name:'Genesis demonstration'})))throw Error('Project creation cancelled');
+ navigate('vehicle');return demoWorkspaceState();
+}
+function demoSelectTarget(id){if(!project.snapshot().ecus.some(e=>e.id===id))throw Error('Unknown virtual ECU');pick(id);navigate('architecture');}
+function demoApplyReplacement(kind){
+ const plan=planDemoReplacement(project.snapshot(),kind);
+ mutate(()=>project.load(plan.candidate));return plan.summary;
+}
+function demoRestoreConfiguration(id,configuration){
+ if(id!==projectId)throw Error('The active project changed. Select the original demonstration project.');
+ mutate(()=>project.load(configuration));
+}
+function demoStopReference(){stop();}
+
+{
+const root=document.getElementById('demoCenterOpen');
+const dialog=document.createElement('dialog');dialog.className='demo-center';dialog.setAttribute('aria-labelledby','demoCenterTitle');
+document.body.append(dialog);
+let chosen='05',session=null,paused=false,error='',focusBefore=null;
+const el=(tag,cls='',value='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=String(value);return n;};
+const btn=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=()=>{try{error='';fn();}catch(e){error=e.message;render();}};return b;};
+const definition=()=>DEMOS.find(d=>d.id===chosen);
+const routes=()=>chosen==='05'?FLAGSHIP:definition().routes;
+const index=()=>session?.step??0;
+const active=()=>session?.id===chosen;
+function current(){
+ const s=demoWorkspaceState();
+ if(!active()||s.projectId!==session.projectId)throw Error('Select the demonstration project before continuing.');
+ return s;
+}
+function start(){
+ if(chosen==='05'){
+  if(!confirm('Create a separate Genesis demonstration project in this workspace? Existing projects are retained.'))return;
+  const s=demoCreateGenesis();
+  session={id:chosen,projectId:s.projectId,original:s.project,step:0,records:[],before:runDemoReference(s.project)};
+ }else{
+  const s=demoWorkspaceState();session={id:chosen,projectId:s.projectId,step:0,records:[]};
+ }
+ paused=false;demoOpenWorkspace(routes()[0].page,routes()[0].control);render();
+}
+function execute(){
+ const s=current(),i=index();let outcome;
+ if(chosen==='05'){
+  const target=demoTarget(s.project);
+  switch(i){
+   case 2: demoSelectTarget(target);outcome={selected:target};break;
+   case 6: case 10: case 11: outcome=planDemoReplacement(s.project,'alternate').summary;break;
+   case 7: case 8:
+    try {planDemoReplacement(s.project,'insufficient');throw Error('Unexpectedly accepted the insufficient candidate');}
+    catch(e){if(!/CPU budget exceeded/.test(e.message))throw e;outcome={refused:true,reason:e.message};}break;
+   case 9: outcome=planDemoReplacement(s.project,'alternate').summary;break;
+   case 12:
+    if(!confirm('Apply the validated virtual controller replacement to this demonstration project?'))return;
+    outcome=demoApplyReplacement('alternate');break;
+   case 13: session.after=runDemoReference(s.project);outcome=session.after;break;
+   case 15: outcome=compareDemoRuns(session.before,session.after);break;
+   case 17: outcome={declared:s.project.ecus.map(({id,cpu,cost})=>({id,cpu,cost})),scope:'Illustrative declared resources'};break;
+   case 18: exportReport();outcome={exportRequested:true};break;
+   case 19:
+    if(!confirm('Restore the original demonstration configuration? This replaces subsequent edits in this project.'))return;
+    demoRestoreConfiguration(session.projectId,session.original);outcome={restored:true};break;
+   default: outcome={inspection:routes()[i].task,project:s.project.name,selected:s.selected,status:s.status};
+  }
+ }else outcome={inspection:routes()[i].task,project:s.project.name,status:s.status,scope:'Operator inspection'};
+ session.records=session.records.filter(r=>r.step!==i);
+ session.records.push({step:i,task:routes()[i].task,outcome});
+ render();
+}
+function exportReport(){
+ if(!active())throw Error('Start a demonstration first.');
+ const report={schema:'zarc.studio.demonstration/1',classification:'Synthetic demonstration candidate',
+  demo:definition().id,title:definition().title,scope:definition().scope,projectId:session.projectId,
+  before:session.before??null,after:session.after??null,records:session.records,
+  limitations:['No physical ECU operation','No normative OAIF conformance or qualification asserted']};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ const a=el('a');a.href=url;a.download='zarc-demo-'+chosen+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function openRoute(){
+ const r=routes()[index()];demoOpenWorkspace(r.page,r.control);dialog.close();
+}
+function render(){
+ dialog.replaceChildren();
+ const head=el('header','dc-head');head.append(el('strong','','ZARC STUDIO / DEMONSTRATION CENTER'),btn('Close',()=>dialog.close()));
+ const layout=el('div','dc-layout'),side=el('aside','dc-side'),main=el('section','dc-main');
+ side.append(el('h2','','Demonstrations'));
+ const search=el('input');search.type='search';search.placeholder='Filter demonstrations';search.setAttribute('aria-label','Filter demonstrations');
+ const list=el('div','dc-list');
+ const fill=()=>{list.replaceChildren();for(const d of DEMOS.filter(d=>(d.id+' '+d.title+' '+d.customers).toLowerCase().includes(search.value.toLowerCase()))){
+  const b=btn(d.id+'  '+d.title,()=>{chosen=d.id;paused=false;render();});b.setAttribute('aria-current',String(chosen===d.id));list.append(b);
+ }};
+ search.oninput=fill;fill();side.append(search,list);
+ const d=definition();const title=el('h1','',d.title);title.id='demoCenterTitle';
+ main.append(el('p','dc-kicker','DEMO '+d.id+' / 25'),title,el('p','',d.value),
+  el('p','dc-note','Audience · '+d.customers),el('p','dc-note','Initial configuration · '+d.initial),el('p','dc-note','Providers · '+d.providers),el('p','dc-note','Expected outcome · '+d.expected),el('p','dc-note','Scope · '+d.scope));
+ if(!active()){
+  main.append(el('p','dc-note',chosen==='05'?'Starts a new Genesis project with fictional supplier declarations.':'Uses the active project and existing engineering workspaces.'),
+   btn('Start demonstration',start));
+ }else{
+  const rs=routes(),i=Math.min(index(),rs.length-1),r=rs[i],done=session.records.some(x=>x.step===i);
+  const progress=el('progress');progress.max=rs.length;progress.value=session.records.length;
+  main.append(el('p','dc-kicker','STEP '+(i+1)+' / '+rs.length),progress,el('h2','',r.task),
+   el('p','dc-note','Workspace · '+r.page+' · synthetic / local scope'));
+  const actions=el('div','dc-actions');
+  actions.append(btn('Open workspace',openRoute));
+  if(demoWorkspaceState().status==='running')actions.append(btn('Stop reference',()=>{demoStopReference();render();}));
+  if(!paused){
+   actions.append(btn(done?'Repeat step':chosen==='05'?'Execute step':'Record inspection',execute));
+   const next=btn(i===rs.length-1?'Finish':'Next step',()=>{if(i<rs.length-1){session.step++;const nextRoute=routes()[session.step];demoOpenWorkspace(nextRoute.page,nextRoute.control);render();}else{paused=true;render();}});
+   next.disabled=!done;actions.append(next);
+  }
+  actions.append(btn(paused?'Resume guide':'Pause guide',()=>{paused=!paused;render();}),
+   btn('Restart guide',()=>{session.step=0;session.records=[];delete session.after;paused=false;render();}),
+   btn('Export report',exportReport));
+  if(chosen==='05')actions.append(btn('Reset configuration',()=>{
+   if(!confirm('Restore the original Genesis configuration and clear guide progress? Subsequent project edits will be replaced.'))return;
+   demoRestoreConfiguration(session.projectId,session.original);
+   session.step=0;session.records=[];delete session.after;paused=false;render();
+  }));
+  main.append(actions);
+  const record=session.records.find(x=>x.step===i);
+  if(record)main.append(el('pre','dc-result',JSON.stringify(record.outcome,null,2)));
+  main.append(el('p','dc-note',paused?'Guide paused. Project state is retained.':'Opening a workspace exposes its existing controls. Recorded inspections reflect operator review.'));
+ }
+ if(error){const e=el('p','dc-error',error);e.setAttribute('role','alert');main.append(e);}
+ layout.append(side,main);dialog.append(head,layout);
+}
+root?.addEventListener('click',()=>{focusBefore=document.activeElement;error='';render();dialog.showModal();});
+dialog.addEventListener('close',()=>focusBefore?.focus());
+
+}
+// End guided demonstration center.
