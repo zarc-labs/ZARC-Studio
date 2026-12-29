@@ -1,12 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Mission,runSuite,runInstalledSuite} from '../studio/mission.mjs';
+import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry} from '../studio/mission.mjs';
+import bridge from '../examples/aaos-central/bridge.cjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
   const results=runSuite();
   assert.equal(results.length,13);
+  const aaos=new AaosDemo();aaos.implementation('gateway','VENDOR');aaos.setCentralZarc(true);
+  aaos.attachZarc({profile:'p01-native',mode:'native-host',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),operationId:'op-1',frames:[{sequence:1,logical_ms:1000,front_output:1}]});
+  aaos.start();aaos.drive(12);aaos.temperature(23);aaos.step();
+  assert.equal(aaos.view().implementations.infotainment,'AAOS');
+  assert.equal(aaos.view().properties.HEADLIGHTS_STATE,1);
+  assert.ok(aaos.view().events.some(e=>e.kind==='zarc-adapter'));
+  assert.ok(aaos.view().events.some(e=>e.kind==='ecu-traffic'&&e.sourceFirmware==='VENDOR'));
+  assert.throws(()=>aaos.implementation('gateway','ZARC'));aaos.park();aaos.step();aaos.stop();
+  const now=Date.now(),frame={schema:'zarc.aaos.telemetry/1',sessionId:'a'.repeat(36),serial:'emulator-5554',
+    source:'AAOS_REFERENCE_VHAL_DEBUG',timestampMs:now,writesEnabled:true,ack:null,
+    properties:{speed:{value:8,status:'AVAILABLE',area:0},temperatureSet:{value:22,status:'AVAILABLE',area:1},headlights:{value:0,status:'AVAILABLE',area:0}}};
+  assert.equal(admitAaosTelemetry(frame,now).properties.speed.value,8);
+  assert.throws(()=>admitAaosTelemetry({...frame,serial:'physical-device'},now));
+  assert.equal(bridge.parseFloatValue('floatValues: [12.5]'),12.5);
+  assert.equal(bridge.parseFloatValue('failed to read property'),null);
+  assert.equal(bridge.parseIntValue('int32Values: [1]'),1);
+  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'headlights',value:0.5},'s',0),false);
+  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:8},'s',0),true);
+  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:100},'s',0),false);
+  assert.throws(()=>bridge.parseArgs(['--serial','physical-device','--dir','x']));
   const installed=new Mission();
   for(const r of runInstalledSuite(installed.lab.assembly))assert.equal(r.status,'PASS',JSON.stringify(r));
   for(const r of results)assert.equal(r.status,'PASS',r.id+': '+(r.error??''));
