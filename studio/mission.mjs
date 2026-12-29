@@ -2,7 +2,7 @@
 // Local, deterministic demonstration orchestration. No physical or native claims.
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,compatible} from '../lab/vehicle-lifecycle.mjs';
 import {composeArchitecture,DEVICES,USE_CASES,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
-import {configureBoard,executeBoard} from './mission-board.mjs';
+import {configureBoard,executeBoard,attachNativeBoard} from './mission-board.mjs';
 
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -32,9 +32,14 @@ export class Mission {
       case 'target':this.lab.setTargetSpeed(a.speed);break;
       case 'board-attach':{
         check(this.lab.mode==='OFF','POWER_OFF_BEFORE_ATTACHING_A_BOARD');
-        const board=configureBoard(a.board,a.bindings??{},a.program);
+        const board=configureBoard(a.board,a.bindings??{},a.program,a.configuration??{});
         check(Object.values(board.bindings).every(d=>this.lab.assembly?.devices.includes(d)),'BOARD_DEVICE_IS_NOT_INSTALLED');
         this.board=board;this.lab.boardOutputs={};break;
+      }
+      case 'native-attach':{
+        check(this.lab.mode==='OFF','POWER_OFF_BEFORE_ATTACHING_A_BOARD');
+        check(this.lab.assembly?.devices.includes('lamp'),'BOARD_DEVICE_IS_NOT_INSTALLED');
+        this.board=attachNativeBoard(a.board,a.capture);this.lab.boardOutputs={};break;
       }
       case 'board-detach':
         check(this.lab.mode==='OFF','POWER_OFF_BEFORE_DETACHING_A_BOARD');
@@ -106,9 +111,11 @@ export class Mission {
   }
   step(){
     if(this.board&&this.lab.mode!=='OFF'){
-      const inputs={switch:this.lab.deviceInputs.switch??1,temperature:this.lab.deviceInputs.temperature??22};
+      const inputs={switch:this.lab.deviceInputs.switch??1,temperature:this.lab.deviceInputs.temperature??22,voltage:this.lab.deviceInputs.voltage??12};
       this.board=executeBoard(this.board,inputs);
-      this.lab.boardOutputs=this.board.program==='lighting'?{lamp:this.board.output}:this.board.program==='climate'?{fan:this.board.output}:{};
+      const output=this.board.program==='configurable'?this.board.configuration.output:
+        ['lighting','native-capture'].includes(this.board.program)?'lamp':this.board.program==='climate'?'fan':null;
+      this.lab.boardOutputs=output&&this.board.output!==null?{[output]:this.board.output}:{};
       this.note('board-step',{board:this.board.board,output:this.board.output,steps:this.board.steps});
     }
     this.lab.tick();
