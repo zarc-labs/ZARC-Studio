@@ -11,3 +11,8 @@
 .vehicle-live-widget span{flex:1}
 .vehicle-live-signals{display:flex;flex-wrap:wrap;gap:.3rem;flex-basis:100%}
 .vehicle-live-signals span{flex:0 1 auto;padding:.2rem .4rem;border:1px solid #53677d;border-radius:5px;font-variant-numeric:tabular-nums}
+.vehicle-composer{margin:.7rem 0;border:1px solid #53677d;border-radius:8px;padding:.6rem}
+.vehicle-composer fieldset{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.vehicle-composer label{display:flex;align-items:center;gap:.3rem}
+.vehicle-composer input[type=number]{width:5rem}
+.vehicle-composer-preview{max-height:180px;overflow:auto;white-space:pre-wrap}
