@@ -2181,7 +2181,7 @@
         "studio/vehicle-composer-ui.mjs"
       ],
       "tests": [
-        "tests/vehicle-live-browser.test.mjs"
+        "tests/next-studio.test.mjs"
       ],
       "rationale": "Guided architecture preview, virtual ECU candidate bench, installation and live sensor inputs for the behavioural vehicle lab."
     }
