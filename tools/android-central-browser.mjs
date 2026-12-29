@@ -10,7 +10,9 @@ export async function runAndroidCentralJourney(page){
  const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
  try{
  await page.setViewportSize({width:1600,height:1000});
- await page.goto(process.env.STUDIO_ORIGIN||'http://127.0.0.1:8760/');
+ const origin=process.env.ZARC_STUDIO_ORIGIN||process.env.STUDIO_ORIGIN||
+   'http://127.0.0.1:'+(process.env.ZARC_STUDIO_PORT||'8760');
+ await page.goto(origin.replace(/\/$/,'')+'/',{waitUntil:'domcontentloaded'});
  await page.locator('#nav button[data-page-id=architecture]').click();
  await page.locator('#androidCentralDemo summary').click();
  const panel=page.locator('#androidCentralDemo');
@@ -36,7 +38,8 @@ export async function runAndroidCentralJourney(page){
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const require=createRequire(import.meta.url);
- const {chromium}=await import(pathToFileURL(require.resolve('playwright')).href);
+ const playwright=await import(pathToFileURL(require.resolve('playwright')).href);
+ const {chromium}=playwright.default??playwright;
  const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
  try{await runAndroidCentralJourney(await browser.newPage({acceptDownloads:true}));console.log('Android central reference browser journey passed');}finally{await browser.close();}
 }
