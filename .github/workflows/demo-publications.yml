@@ -1,0 +1,35 @@
+name: Generate demonstration integration publications
+on:
+  push:
+    branches: [feat/vehicle-demo-workbench]
+    paths: [.github/workflows/demo-publications.yml]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate and export publication candidates
+        shell: bash
+        run: |
+          node tools/de-generate-all.mjs || true
+          python3 - <<'PY'
+          import base64,gzip,json,subprocess,pathlib
+          paths=subprocess.check_output(['git','ls-files','-m','-o','--exclude-standard','-z']).decode().split(chr(0))
+          exact={'docs/architecture-boundaries.md','docs/licences.md','evidence/test-manifest.json','docs/maturity-ladder.md','docs/maturity-ladder.json','docs/completion-dashboard.md','evidence/completion-dashboard.json','studio/oaif5-authority.mjs','docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json'}
+          data={p:pathlib.Path(p).read_text(encoding='utf8') for p in paths if p and (p in exact or p.startswith('sdk/')) and pathlib.Path(p).is_file()}
+          encoded=base64.b64encode(gzip.compress(json.dumps(data,ensure_ascii=True).encode())).decode()
+          print('PUBLICATION_FILES',list(data))
+          for i in range(0,len(encoded),16000): print('PUBLICATION_CHUNK',str(i//16000),encoded[i:i+16000])
+          PY
