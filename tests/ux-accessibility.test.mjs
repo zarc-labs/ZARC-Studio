@@ -92,3 +92,28 @@ test('status encoding ignores incidental color and rejects color-only or unknown
  for(const bad of ['warning','ok','',null,42])assert.throws(()=>encodeStatus(bad));
  assert.throws(()=>encodeStatus('valid','string'));
 });
+
+// The compact navigation delegates to the existing workspace controllers.
+import { PRIMARY_WORKSPACES, OTHER_WORKSPACES, mountCockpit } from '../studio/cockpit.mjs';
+import { readFileSync } from 'node:fs';
+
+test('cockpit workspaces are unique and resolve to admitted application pages',()=>{
+ const ids=[...PRIMARY_WORKSPACES,...OTHER_WORKSPACES];
+ assert.equal(new Set(ids).size,ids.length);
+ const app=readFileSync(new URL('../studio/app.mjs',import.meta.url),'utf8');
+ const declaration=app.match(/const pages=\[([^\]]+)\]/);
+ assert.ok(declaration,'Application workspace inventory must be present');
+ const admitted=[...declaration[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+ assert.deepEqual([...ids].sort(),admitted.sort());
+});
+
+test('cockpit enhancement leaves incomplete documents unchanged',()=>{
+ assert.doesNotThrow(()=>mountCockpit({getElementById:()=>null,querySelector:()=>null})());
+});
+
+test('cockpit assets are locally loaded under the existing content policy',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/href="studio\/cockpit\.css"/);
+ assert.match(html,/type="module" src="studio\/cockpit\.mjs"/);
+ assert.ok(readFileSync(new URL('../studio/cockpit.css',import.meta.url),'utf8').includes('prefers-reduced-motion'));
+});
