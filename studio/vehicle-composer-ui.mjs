@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {ROLES,DEVICES,USE_CASES,SUPPLIERS,INPUT_RANGES,composeArchitecture,
-  replaceAssemblyEcu,evaluateAssembly} from '../lab/vehicle-composer.mjs';
+  replaceAssemblyEcu,evaluateAssembly,exportPortableTopology} from '../lab/vehicle-composer.mjs';
 export function mountComposer(lab,changed=()=>{}) {
   const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
   const root=el('details');root.className='vehicle-composer';
@@ -70,10 +70,20 @@ export function mountComposer(lab,changed=()=>{}) {
     bench.textContent=JSON.stringify(rows,null,2);status.textContent='Candidate bench evaluated';
   }),sensorLabel,valueLabel,bench);
   const controls=el('div');controls.className='vehicle-live-controls';
+  const pinLabel=el('label','ZARC source commit '),pin=el('input');pin.type='text';pin.maxLength=40;
+  pin.placeholder='40 lowercase hex characters';pin.setAttribute('aria-label','ZARC source commit');pinLabel.append(pin);
+  const [kindLabel,kind]=makeSelect('Vehicle kind',['EV','ICE','Hybrid','Commercial'].map(k=>[k,k]));
+  const targetNote=el('p','Native export targets the existing Linux-hosted Zephyr/Nucleo Renode Ethernet campaign. The portable topology omits peripheral wiring and tuning. QEMU and Linux guest deployment are not admitted by this adapter.');
+  const download=(name,data)=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   controls.append(action('Preview architecture',()=>{show(build());status.textContent='Validated candidate';}),
     action('Install architecture while off',()=>{const p=build();lab.configure(p);show(p);status.textContent='Architecture installed. Start ignition in the lab.';}),
     action('Apply live sensor input',()=>{lab.setDeviceInput(sensor.value,Number(value.value));status.textContent='Sensor input applied';}),
-    action('Use reference lab',()=>{lab.clearAssembly();plan=null;preview.textContent='';status.textContent='Reference lab restored';}));
-  root.append(cases.field,devices.field,ecus.field,wiring,workbench,controls,status,preview);
+    action('Use reference lab',()=>{lab.clearAssembly();plan=null;preview.textContent='';status.textContent='Reference lab restored';}),
+    action('Export native topology',()=>{download('zarc-portable-topology.json',exportPortableTopology(build(),pin.value.trim(),kind.value));status.textContent='Topology exported for native runner';}),
+    action('Export assembly plan',()=>{download('zarc-vehicle-assembly.json',build());status.textContent='Assembly plan exported';}));
+  root.append(cases.field,devices.field,ecus.field,wiring,workbench,pinLabel,kindLabel,targetNote,controls,status,preview);
   show(build());return root;
 }
