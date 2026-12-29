@@ -100,3 +100,7 @@ record queues are bounded and may sample or drop records under pressure.
 The collector cannot recover records never emitted by the ECU. This work does
 not establish production security, complete system instrumentation, synchronized
 ECU clocks or native emulator validation.
+
+## Synthetic laboratory boundary
+
+This increment does not change the existing measurement session, trusted host, SDK, OAIF release carrier or product entrypoint. Native provider integration, OAIF normative admission, full Studio workspace composition and CI/browser validation remain separate work. Nine headless tests are scoped to this candidate. They also run through the normal Studio suite via tests/synthetic-observability.test.mjs. The page supports export and read-only import of its exact synthetic fixture recordings. Imported recordings cannot become a running scenario; reset starts a new session. Unsupported synthetic records are refused. Browser execution and full repository regression verification remain outstanding.
