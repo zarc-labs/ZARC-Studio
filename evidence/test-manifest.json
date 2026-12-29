@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 525,
- "testCount": 3777,
+ "testCount": 3778,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5829,12 +5829,13 @@
   },
   {
    "file": "tests/vehicle-composer.test.mjs",
-   "bytes": 3074,
-   "sha256": "73832da0bb17782fe3015e9a9d30344c57fa2950b64630aabf65c000cd12766c",
+   "bytes": 3610,
+   "sha256": "dade28090f5744c5d0338ed8e6e6cbcf4c1ccf1e33539db3b77e5c484d6c5362",
    "titles": [
     "use cases synthesize required ECUs, ports and peripheral wiring",
     "ECU workbench tuning and compatible plug-in affect live signals",
     "peripheral reassignment creates a validated bridge to the functional ECU",
+    "native projection requires an exact revision and connected multi-ECU plan",
     "installed architecture executes, responds to sensors and respects bus faults"
    ]
   },
