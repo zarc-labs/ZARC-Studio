@@ -1,0 +1,23 @@
+{
+  "schema": "zarc-studio.dependency-approval/1",
+  "authority": "OWNER",
+  "decision": "APPROVED",
+  "changeId": "STUDIO-DEP-2026-12-29-VERSION-IDENTITY-600",
+  "paths": [
+    "package.json",
+    "package-lock.json"
+  ],
+  "baseSha": "3e75bd75a954113f8ac7b9f5dd7c38fcf63f80ef",
+  "headSha": "3591fbdaf9073895b396f88e237a099e30449166",
+  "scopeNote": "Commit 3591fbdaf moves the product version authority in package.json from 4.0.0 to 6.0.0 - a single line, the top-level version field - and declares 6.0.0 as the final product release, superseding the 3.0.0, 3.0.1 and 4.0.0 declarations of the same frozen baseline. package-lock.json follows mechanically: its two root version fields move 4.0.0 to 6.0.0 and no other lockfile content is touched. Across the two covered paths the whole diff is 3 insertions and 3 deletions, measured with git diff --numstat 3e75bd75a 3591fbdaf. No dependency entry, no version range, no integrity hash, no resolved URL and no lockfile structure changed. No wire-format token or contract namespace was touched. The generated sdk/sdk-manifest.json, docs/software-bill-of-materials.json, docs/maturity-ladder.json and evidence/completion-dashboard.json are derived from the authority by the repository's own tools (node tools/de-generate-all.mjs and node tools/w3-delivery-sbom.mjs --out) and are not covered paths. Binding is shape (2) of docs/dependency-change-gate.md section 10.1: headSha is the commit that last modified both covered paths inside the evaluated range and baseSha is that commit's first parent, which is the pair the gate prints on its own author lines for this range rather than guessed ones.",
+  "ownerHandle": "@unlisted",
+  "decidedAt": "2026-12-29",
+  "evidenceRef": "3591fbdaf9073895b396f88e237a099e30449166 - that commit's message records the owner directive, the three-line authority diff and the measured gate output that names this revision pair",
+  "committedBy": "DELEGATED_AGENT",
+  "provenanceToken": "DELEGATED_AGENT_APPROVAL_TRANSCRIBED_2026-12-29",
+  "approvalBasis": "The owner's directive, verbatim: \"Now I want to put a final 6.0.0 version of zarc and zarc-studio repo main branches. Work until all repos main branch are green and fix every issues and re-check and continue until all CI is green and merge and finall put a tag 6.0.0\". The directive names the version, names both repositories, and authorises the v6.0.0 tag, so unlike 2026-12-23-version-identity.json this authorisation is not declarations-only: a tag is in scope. decidedAt carries the date the directive was imparted. No agent chose this version identity, no agent claims the decision as its own, and the 5.x gap in the numbering is stated in CHANGELOG.md rather than back-filled. This record was authored after the change commit existed, because the gate binds a record to a revision pair that only the change creates; nothing about the change was decided by this file.",
+  "identityAssertion": "No GitHub handle was verified and none is claimed. @unlisted is the tool's identity-not-stated value. This record must not be read as naming a person who acted, and it must not be read as evidence that a human reviewed the diff. committedBy is DELEGATED_AGENT because a delegated agent wrote the file; authority is OWNER because the authorisation it transcribes is the owner's, not the agent's.",
+  "reviewAssertion": "None. This record transcribes an authorisation to set the product version and to tag it. It is not a code review, a dependency or licence assessment, a security assessment, a supply-chain verification, a certification, an accreditation or a product acceptance. Independent review of this release is NOT RUN and no reviewer name or review date is recorded here or anywhere else. This gate performs no cryptographic verification of the record and none is claimed.",
+  "supersedes": "2026-12-23-version-identity.json, which authorises the 3.0.1 to 4.0.0 move bound to 2c2f0e13..62599a8f. That record is retained as a dated sibling and is not edited: it remains the authorisation for the change it binds, and the gate reports it as unused history on runs where a newer record already covers the same paths. Its publication answer was \"Declarations only\"; the 2026-12-27 directive supersedes that limb for the 6.0.0 identity only.",
+  "staleness": "Bound to the commit that last modified the covered paths. A later change to package.json or package-lock.json makes this record refuse itself with APPROVAL_REVISION_MISMATCH on any run that would otherwise rely on it; re-measure with node tools/dependency-change-gate.mjs --base <base> --head <tip> and author a new record."
+}

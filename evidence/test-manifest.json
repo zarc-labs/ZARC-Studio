@@ -5830,8 +5830,8 @@
   },
   {
    "file": "tests/version-single-source-guard.test.mjs",
-   "bytes": 14472,
-   "sha256": "0debebdef4a71d5d8a7a85b0eaa56b1593857b107afb4d2d8f798bf98ac32cee",
+   "bytes": 16862,
+   "sha256": "3b301c3bc8e501bfe61793b6383c2ccf9057c8d88d7093cd46e4da9ed73f7e9c",
    "titles": [
     "no tracked path names our own baseline with a version component",
     "the external-upstream allowlist stays scoped to the vendored OAIF revision",
