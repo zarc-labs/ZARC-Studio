@@ -3642,7 +3642,7 @@
     },
     {
       "path": "lab/vehicle-composer.mjs",
-      "sha256": "5d9b697f22ac2b94d852b155f99af45bcf41a97b9fb0d71cbce778b26350cdb8"
+      "sha256": "898f69ede8bfaaa8a941ae7235fba70879a511895bb16cccb954be4547973ed6"
     },
     {
       "path": "lab/vehicle-geometry.mjs",
@@ -3650,7 +3650,7 @@
     },
     {
       "path": "lab/vehicle-lifecycle.mjs",
-      "sha256": "71e28e7bd0ef47a63212a8f9c67971d3a5d728f4b270656b5a0bfa87319532bd"
+      "sha256": "0852964538f0db4f0dc8d3aeae80c3b6c4c21ef5499ff0fb7c684dbe8aa9f0b3"
     },
     {
       "path": "lab/vendor.mjs",
