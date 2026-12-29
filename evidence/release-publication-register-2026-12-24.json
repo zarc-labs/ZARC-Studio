@@ -122,11 +122,11 @@
   },
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
-    "authority": "4.0.0",
-    "identities": ["3.0.0", "3.0.1", "4.0.0"],
+    "authority": "6.0.0",
+    "identities": ["3.0.0", "3.0.1", "4.0.0", "6.0.0"],
     "tagged": false,
     "published": false,
-    "note": "These identities name the same frozen engineering baseline and none of them was ever tagged or published as a GitHub Release. They are a separate line from the published v1.0.0 source distribution recorded above: publishing 4.0.0 is an owner-gated step that has not happened."
+    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them is tagged and none is published as a GitHub Release; the only release-shaped tag on the remote belongs to the v1.0.0 source distribution recorded above. 6.0.0 was declared the same day under the owner directive of 2026-12-27 and is appended to this line rather than replacing it, because 3.0.0, 3.0.1 and 4.0.0 remain declared in dated records. Re-measure this row against the remote before citing it: a tag created after this edit makes `tagged` stale, not this sentence false."
   },
   "supersededDraftIdentities": {
     "identities": ["0.1.0-draft", "0.3.0-draft", "0.3.0-rc.1", "0.3.0-candidate"],
