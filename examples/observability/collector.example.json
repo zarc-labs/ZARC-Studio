@@ -1,0 +1,25 @@
+{
+  "output": "./observability-capture",
+  "otlpPort": 4318,
+  "syslogPort": 5514,
+  "sources": [
+    {
+      "id": "front",
+      "kind": "file",
+      "path": "./logs/front-uart.log"
+    },
+    {
+      "id": "linux",
+      "kind": "file",
+      "path": "./logs/linux-journal.jsonl"
+    },
+    {
+      "id": "hpc-otlp",
+      "kind": "otlp"
+    },
+    {
+      "id": "syslog",
+      "kind": "syslog"
+    }
+  ]
+}
