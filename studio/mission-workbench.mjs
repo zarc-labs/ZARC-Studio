@@ -3,11 +3,9 @@ import {Mission,runSuite} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS} from './mission-board.mjs';
+import copy from './mission-copy.json' with {type:'json'};
 
 export async function mountMissionWorkbench(host){
-  const response=await fetch(new URL('./mission-copy.json',import.meta.url));
-  if(!response.ok)throw Error(response.statusText);
-  const copy=await response.json();
   const mission=new Mission(),el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
   const panel=el('details'),title=el('summary',copy.vehicleDemonstrationWorkbench),scope=el('p',
     copy.localBehaviouralSimulationBusFramesIpcPower);
