@@ -2124,6 +2124,18 @@
         "tests/genesis-native-capture.test.mjs"
       ],
       "rationale": "Adapter over an already-retained Genesis native capture: it re-derives the SHA-256 from the bytes the operator selects and renders the record's own NOT RUN and NOT_ESTABLISHED status. It establishes no host admission, replays nothing as live telemetry and grants no acceptance; a host control on this surface is refused unless a separate trusted host profile is admitted."
+    },
+    {
+      "id": "virtual-bus-campaign",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/bus-campaign.mjs"
+      ],
+      "tests": [
+        "tests/bus-campaign.test.mjs"
+      ],
+      "rationale": "Review retained virtual ECU transport evidence from the ZARC campaign in a shared workspace dialog. No physical bus access or authenticity claim."
     }
   ]
 }
