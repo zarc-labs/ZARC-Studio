@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3731,
+ "testCount": 3733,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -552,8 +552,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 26556,
-   "sha256": "fb697774f8cb03332b51eeddc8484249487ed7e69f78bd4b1514c365c97ffbcc",
+   "bytes": 26952,
+   "sha256": "d619bb562759d285bd3d5b7098539aebebeca86637cd9d8d5117eddef34cf4cc",
    "titles": [
     "exactly one automatic main workflow reaches every existing standalone verification workflow",
     "consolidation retains manual linked execution and scopes deployment to main",
@@ -4415,15 +4415,17 @@
   },
   {
    "file": "tests/release-publication-narrative.test.mjs",
-   "bytes": 13304,
-   "sha256": "20d98546d6b05562e3ff1da916f22704672867796d9586777e50539548a006bb",
+   "bytes": 21316,
+   "sha256": "2acbd745aa277787d72998bcfe5c904ddf810cd5680157c01acff4f5c1b0035e",
    "titles": [
     "the register is internally consistent, self-limiting and names exactly one published release",
     "every register run record states its measured job counts and never calls a skip green",
     "the CHANGELOG records the published release with its date, tag object, commit and asset set",
     "the published site names the live release, links it, and no longer denies publication",
     "feature-status and the site agree with the register instead of with each other",
-    "no live document claims the release-distribution leg builds the distribution on push",
+    "the admitted tag set is the register, so widening it to a second identity cannot admit a third",
+    "the register records the distribution leg as the workflow admits it and as the cited run ran it",
+    "no live document claims the distribution leg is skipped on push, or that a green leg publishes",
     "the dated release basis carries a dated correction that names both counts and both runs"
    ]
   },

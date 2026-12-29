@@ -18,9 +18,12 @@
 // green: the published release basis cited run 50373533717 as "29 jobs, 0 non-green"
 // where the measured conclusions are 27 success and 2 skipped (release-distribution
 // build, public-information-site publish). The gate therefore refuses, in every live
-// document it reads, any claim that the release-distribution leg runs on push, and it
-// requires the dated evidence record that carries the false basis to carry a dated
-// correction naming both run ids and both counts.
+// document it reads, any claim that a run is all green when its own job list shows a
+// skip, and it requires the dated evidence record that carries the false basis to carry
+// a dated correction naming both run ids and both counts. The distribution-leg half of
+// that refusal has since reversed direction — see the two distribution tests below:
+// 43d4199f9 made the leg execute on push, so an unscoped claim that it is skipped is
+// now the false statement, while a claim that a green leg publishes anything is still.
 //
 // WHAT IT DOES NOT DO. It does not call the GitHub API, so it cannot detect a
 // publication that happened after the register was written; re-measuring the register
@@ -49,6 +52,14 @@ const live = {
   'docs/feature-status.md': () => read('docs/feature-status.md'),
 };
 const published = register.publishedReleases[0];
+
+/* The tag identities a narrative may name, read out of the register rather than written here: the
+   published release, plus the product baseline only while the register says that baseline is tagged.
+   Flipping `productVersionLine.tagged` back to false removes v6.0.0 from the set, so a narrative
+   cannot keep naming a tag the remote stopped carrying. */
+const recordedTags = new Set([published.tag]);
+if (register.productVersionLine.tagged && register.productVersionLine.tag)
+  recordedTags.add(register.productVersionLine.tag);
 
 /* Whitespace-flexible so a sentence wrapped across source lines still matches. */
 function spans(text, words) {
@@ -88,7 +99,7 @@ test('the register is internally consistent, self-limiting and names exactly one
   assert.equal(published.qualification, 'NOT_QUALIFIED');
   assert.equal(published.signing, 'NOT RUN');
   assert.equal(register.productVersionLine.published, false,
-    'the 3.0.0/3.0.1/4.0.0 baseline line must stay recorded as untagged and unpublished');
+    'the product baseline must stay recorded as not published as a GitHub Release; its tag state is a separate field');
   assert.equal(register.productVersionLine.authority, JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
     'the register states a baseline authority other than the package.json version');
 });
@@ -161,27 +172,120 @@ test('feature-status and the site agree with the register instead of with each o
     assertOnlyCited(status, denial, 'docs/feature-status.md');
     assertOnlyCited(live['public-site/index.html'](), denial, 'public-site/index.html');
   }
-  // One authority: every narrative that names a published tag must name the same one.
+  // Every tag a narrative names must be an identity the register actually records, and the register
+  // must keep exactly one of them published. Expressed before 2026-12-29 as "equals published.tag":
+  // the owner then tagged the product baseline, so a second identity exists whose state is
+  // tagged-but-unpublished. The authority under enforcement is the register, not a literal tag name;
+  // the bounded case in the next test shows an unrecorded identity is still refused.
   for (const [path, source] of Object.entries(live)) {
     const tags = [...source().matchAll(/`(v\d+\.\d+\.\d+)`/g)].map((match) => match[1]);
     for (const tag of tags)
-      assert.equal(tag, published.tag, `${path} names ${tag} as a published identity; the register names only ${published.tag}`);
+      assert.ok(recordedTags.has(tag),
+        `${path} names ${tag} as a release identity; the register records only ${[...recordedTags].join(', ')}`);
   }
 });
 
-test('no live document claims the release-distribution leg builds the distribution on push', () => {
-  assert.equal(register.distributionLeg.callInputs.execute, false,
-    'the register must record the pilot call as measured, not as desired');
-  assert.equal(register.distributionLeg.measuredStateOnPush, 'skipped');
-  const forbidden = [
-    ['the', 'release-distribution', 'leg', 'runs', 'on', 'push'],
-    ['built', 'by', 'every', 'consolidated', 'run'],
-    ['distribution', 'is', 'built', 'on', 'push'],
+test('the admitted tag set is the register, so widening it to a second identity cannot admit a third', () => {
+  const names = (text) => [...text.matchAll(/`(v\d+\.\d+\.\d+)`/g)].map((match) => match[1]);
+  const refused = (text) => names(text).filter((tag) => !recordedTags.has(tag));
+  // Both recorded identities pass, which is the part that changed on 2026-12-29.
+  assert.deepEqual(refused('the `v1.0.0` release and the `v6.0.0` tag'), [],
+    'the register records both identities, so a narrative naming either must not be refused');
+  // An identity the register does not record is still refused: the guard is the register, not a count.
+  assert.deepEqual(refused('the `v9.9.9` release'), ['v9.9.9'],
+    'a narrative may not introduce a release identity the register does not carry');
+  // And only one recorded identity may be a published release.
+  assert.equal(register.publishedReleases.length, 1, 'exactly one identity may be published');
+  assert.equal(register.productVersionLine.published, false,
+    'the tagged baseline must stay recorded as tagged and not published');
+  assert.equal(recordedTags.size, 2, 'two identities are recorded: one published release, one tag');
+});
+
+/* THE DISTRIBUTION LEG, IN BOTH DIRECTIONS. Written 2026-12-24 against a pilot that admitted
+   `release-distribution` with `execute: false`. Commit 43d4199f9 (X2-013, 2026-12-25) made that leg
+   execute on every consolidated push run, which left this test asserting a skip the required verdict
+   no longer produces and refusing the exact sentences that had become true — so it enforced the stale
+   reading into every document it governs. Asserting the literal `false` pinned a date, not a rule.
+   The rule is now derived from the thing it describes: the recorded call inputs must equal the
+   admission in the workflow file, and the recorded push state must equal the state the cited run's own
+   job list shows. The publication refusals are kept, and the now-false reverse claims are refused in
+   the same shape — each may stand only inside a bullet carrying a dated supersede marker, which is how
+   the changelog entry this replaces survives as history without being permitted as a current claim. */
+const pilotFile = '.github/workflows/main-verification-pilot.yml';
+const LEG_JOB = 'release-distribution / build';
+const SUPERSEDED = /\*\((?:Superseded|Corrected|Scoped)\b[\s\S]{0,60}2026-\d{2}-\d{2}/;
+/* Backtick-tolerant sentence matching. These documents wrap identifiers in `code`, so the claim reads
+   "calls `release-distribution.yml` with `execute: false`" and a whitespace-only join never sees it —
+   a refusal written that way tests nothing. Used only by the distribution-leg refusals below; the
+   citation rule above keeps its stricter whitespace join. */
+function spansQ(text, words) {
+  const pattern = new RegExp(words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s`]+'), 'gi');
+  const out = [];
+  for (const match of text.matchAll(pattern)) out.push({ index: match.index, text: match[0] });
+  return out;
+}
+/* An occurrence is permitted only where the bullet that carries it also carries a dated supersede
+   marker AFTER the claim — a correction has to follow the sentence it corrects, so a false line
+   cannot borrow a marker that sits earlier in the same list item. */
+function assertSuperseded(text, words, path) {
+  for (const hit of spansQ(text, words)) {
+    const end = text.indexOf('\n\n', hit.index);
+    const tail = text.slice(hit.index, end === -1 ? text.length : end);
+    assert.ok(SUPERSEDED.test(tail),
+      `${path} states "${hit.text}" as a live claim; it is false since 43d4199f9 and may only appear where a dated "(Superseded/Corrected <date>)" marker follows it in the same bullet`);
+  }
+}
+
+test('the register records the distribution leg as the workflow admits it and as the cited run ran it', () => {
+  const pilot = readFileSync(join(ROOT, pilotFile), 'utf8');
+  const admitted = pilot.match(/^ {2}release-distribution:\n[\s\S]{0,200}?^ {6}execute: (true|false)$/m);
+  assert.ok(admitted, `${pilotFile} must declare a release-distribution call with an execute input for this gate to read`);
+  assert.equal(register.distributionLeg.callInputs.execute, admitted[1] === 'true',
+    `the register records execute:${register.distributionLeg.callInputs.execute} while the pilot admits execute:${admitted[1]}`);
+  const run = register.verificationRuns.find((each) => each.id === register.distributionLeg.measuredByRun);
+  assert.ok(run, 'the leg must cite a run this register measures');
+  assert.equal(run.workflow, 'Consolidated main verification', 'the leg state must be measured on the required pilot');
+  assert.equal(run.status, 'completed', 'only a completed run may establish the leg state');
+  assert.equal(run.conclusion, 'success', 'the cited run must have concluded, not merely finished');
+  const observed = (run.skippedJobs ?? []).includes(LEG_JOB) ? 'skipped' : 'success';
+  assert.equal(register.distributionLeg.measuredStateOnPush, observed,
+    `the leg is recorded ${register.distributionLeg.measuredStateOnPush} but run ${run.id} lists ${LEG_JOB} as ${observed}`);
+  // A record that changes keeps its prior reading beside the change instead of losing it.
+  // Bracket access: the key name carries the date it describes, so it is not a JS identifier.
+  const prior = register.distributionLeg['asRecorded2026-12-24'];
+  assert.ok(prior && prior.callInputs, 'the leg record must keep the dated 2026-12-24 reading it replaces');
+  assert.equal(prior.callInputs.execute, false, 'the 2026-12-24 reading must survive unchanged');
+  assert.equal(prior.measuredStateOnPush, 'skipped');
+  assert.ok((register.verificationRuns.find((each) => each.id === prior.basisRun).skippedJobs ?? []).includes(LEG_JOB),
+    'the preserved reading must stay bound to the run that measured it');
+  assert.match(prior.note, /43d4199f9|X2-013/, 'the preserved reading must name what superseded it');
+  // Building a distribution publishes nothing; the record must keep saying so in these words.
+  const notClaimed = register.distributionLeg.notClaimed;
+  for (const kept of ['contents: read', 'run-scoped artifacts only', 'not a release authorization',
+    'not independent review', 'not acceptance and not qualification'])
+    assert.ok(notClaimed.includes(kept), `the leg record must keep the disclaimer ${kept}`);
+});
+
+test('no live document claims the distribution leg is skipped on push, or that a green leg publishes', () => {
+  const noLongerTrue = [
+    ['calls', 'release-distribution.yml', 'with', 'execute:', 'false'],
+    ['never', 'builds', 'or', 'publishes', 'a', 'distribution'],
+    ['the', 'call', 'reports', 'skipped'],
+    ['still', 'built', 'and', 'reproduced', 'only'],
+    ['the', 'release-distribution', 'leg', 'is', 'still', 'skipped'],
+    ['distribution', 'is', 'not', 'built', 'on', 'push'],
   ];
-  for (const [path, text] of Object.entries(live))
-    for (const words of forbidden)
-      assert.equal(spans(text(), words).length, 0,
-        `${path} claims ${words.join(' ')}; the measured push run skips that leg (run ${register.verificationRuns.at(-1).id})`);
+  const publishes = [
+    ['the', 'leg', 'publishes', 'the', 'distribution'],
+    ['distribution', 'is', 'published', 'by', 'every'],
+    ['green', 'distribution', 'leg', 'authorizes'],
+    ['release', 'authorization', 'is', 'granted', 'by', 'the', 'leg'],
+  ];
+  for (const [path, text] of Object.entries(live)) {
+    for (const words of noLongerTrue) assertSuperseded(text(), words, path);
+    for (const words of publishes) assert.equal(spansQ(text(), words).length, 0,
+      `${path} claims ${words.join(' ')}; release-distribution.yml declares permissions: contents: read and uploads run-scoped artifacts only`);
+  }
 });
 
 test('the dated release basis carries a dated correction that names both counts and both runs', () => {

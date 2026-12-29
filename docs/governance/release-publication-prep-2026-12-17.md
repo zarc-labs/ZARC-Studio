@@ -111,6 +111,15 @@ requires byte-identical `dist/*` digests. It is reachable from `main-verificatio
 `execute: false`, so a verification run never builds or publishes a release; the leg is dispatched
 with `execute: true` (and, for REL-034, `tag: <published-tag>`) at release time.
 
+> Corrected 2026-12-29 (`DELEGATED_AGENT_REL6_2026-12-29`): the first two clauses above were true at this
+> record's revision and are superseded for later ones. `43d4199f9` (X2-013, 2026-12-25) admits that leg in
+> the pilot with `execute: true`, so every consolidated push run builds the distribution, re-verifies the
+> artifacts and reproduces the published `v1.0.0` archive from its tag; measured in run `52426083922`. What
+> remains true as written: nothing is *published* by a verification run — the workflow declares
+> `permissions: contents: read` and uploads run-scoped artifacts only — and the tag-argument pass is still a
+> dispatch-time input, so REL-034 reproduction against a supplied tag still needs the dispatch below.
+> See `distributionLeg` in `evidence/release-publication-register-2026-12-24.json` for both readings.
+
     gh workflow run release-distribution.yml -R zarc-labs/ZARC-Studio -f execute=true -f tag=v1.0.0
 
 The local commands in steps 1-5 remain valid for reproducing the build by hand, but they are no

@@ -265,8 +265,12 @@ test('every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declare
 
 // PRD-296: the SBOM and the platform-support declaration were regenerated and diff-compared only
 // inside release-distribution.yml's build job, which is gated on `if: inputs.execute` — and the pilot
-// calls that leg with execute:false, so on every push it reports "skipped" and neither document is
-// compared with anything. The fast, read-only half of that gate now runs in the admitted drift leg.
+// then called that leg with execute:false, so on every push it reported "skipped" and neither document
+// was compared with anything. The fast, read-only half of that gate now runs in the admitted drift leg.
+// (Scoped 2026-12-29, DELEGATED_AGENT_REL6_2026-12-29: "then" is the operative word. 43d4199f9
+// [X2-013, 2026-12-25] admits the leg with execute:true, so the heavy build and its own SBOM comparison
+// do run on every consolidated push. The drift leg stays for the reason given further below: these are
+// the fast checks that must fail before promotion, not a duplicate of the build.)
 // This pin is what stops the wiring from disappearing again: a step deleted from the drift workflow
 // turns it red even though the verdict itself would stay green.
 test('the admitted drift leg carries the committed-metadata freshness checks the release leg cannot',()=>{
