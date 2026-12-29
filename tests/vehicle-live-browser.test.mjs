@@ -20,7 +20,7 @@ test('virtual vehicle operator workflows and workspace widgets', {skip:!required
     browser=await playwright.chromium.launch({headless:true});
     const page=await browser.newPage();await page.goto(url);
     const lab=page.locator('details.vehicle-live');
-    await lab.locator('summary').click();
+    await lab.locator(':scope > summary').click();
     const click=name=>lab.getByRole('button',{name,exact:true}).click();
     await click('Ignition on');await click('Pause');await click('Step 100 ms');
     assert.match(await lab.locator('summary').innerText(),/RUNNING/);
