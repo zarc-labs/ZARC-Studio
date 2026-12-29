@@ -31,6 +31,12 @@ export function mountComposer(lab,changed=()=>{}) {
   const [offsetLabel,offset]=number('Signal offset',-10,10,0.1,0);
   const [sensorLabel,sensor]=makeSelect('Sensor input',Object.keys(INPUT_RANGES).map(k=>[k,DEVICES[k].name]));
   const [valueLabel,value]=number('Sensor value',0,45,1,1);
+  const wiring=el('fieldset');wiring.append(el('legend','Peripheral connections'));
+  const deviceRoles={};
+  for(const [id,d] of Object.entries(DEVICES)){
+    const [label,control]=makeSelect(d.name+' ECU',ROLES.map(k=>[k,k]));
+    control.value=d.role;deviceRoles[id]=control;wiring.append(label);
+  }
   function range(){const [lo,hi]=INPUT_RANGES[sensor.value];value.min=lo;value.max=hi;value.step=sensor.value==='switch'?1:0.1;value.value=Math.max(lo,Math.min(hi,Number(value.value)));}
   sensor.addEventListener('change',range);range();
   const drafts=Object.fromEntries(ROLES.map(id=>[id,{supplier:'reference',gain:1,offset:0}]));
@@ -43,6 +49,7 @@ export function mountComposer(lab,changed=()=>{}) {
   role.addEventListener('change',()=>{save();load();});
   const build=()=>{
     save();return composeArchitecture({useCases:cases.values(),devices:devices.values(),ecus:ecus.values(),
+      deviceRoles:Object.fromEntries(Object.entries(deviceRoles).map(([id,c])=>[id,c.value])),
       suppliers:Object.fromEntries(ROLES.map(id=>[id,drafts[id].supplier])),
       tuning:Object.fromEntries(ROLES.map(id=>[id,{gain:drafts[id].gain,offset:drafts[id].offset}]))});
   };
@@ -67,6 +74,6 @@ export function mountComposer(lab,changed=()=>{}) {
     action('Install architecture while off',()=>{const p=build();lab.configure(p);show(p);status.textContent='Architecture installed. Start ignition in the lab.';}),
     action('Apply live sensor input',()=>{lab.setDeviceInput(sensor.value,Number(value.value));status.textContent='Sensor input applied';}),
     action('Use reference lab',()=>{lab.clearAssembly();plan=null;preview.textContent='';status.textContent='Reference lab restored';}));
-  root.append(cases.field,devices.field,ecus.field,workbench,controls,status,preview);
+  root.append(cases.field,devices.field,ecus.field,wiring,workbench,controls,status,preview);
   show(build());return root;
 }
