@@ -60,3 +60,34 @@ test('long suite lists preserve order and stay within the command budget',()=>{
  assert.deepEqual(batches.flat(),paths);
  for(const batch of batches)assert.ok(batch.reduce((n,path)=>n+path.length+3,0)<=28000);
 });
+
+// The death of a batch is the absence of a verdict, not a verdict. The runner used to
+// `return {status:1}` there, which deleted every later batch from the run in silence: on an
+// OOM kill or a runner `timeout-minutes` cut the log read as a short suite that had passed
+// everything it mentioned. Windows cannot reproduce this through a real child (measured: a
+// process that kills itself with SIGKILL comes back to spawnSync as status 1, signal null),
+// so the spawn is injected and the policy is what gets asserted.
+test('a signal-killed batch still runs the later batches and names what went unobserved',t=>{
+ const root=fixture(t),suites=join(root,'tests');
+ mkdirSync(suites);
+ const names=['a-first.test.mjs','b-killed.test.mjs','c-last.test.mjs','d-last.test.mjs'];
+ for(const name of names){
+  writeFileSync(join(suites,name),"import test from 'node:test'; test('ok',()=>{});\n");
+ }
+ const spawned=[];
+ const fakeSpawn=(execPath,args)=>{
+  const batch=args.slice(1);
+  spawned.push(batch);
+  if(batch.some(file=>file.includes('b-killed')))return {signal:'SIGKILL',status:null,stdout:'',stderr:''};
+  return {signal:null,status:0,stdout:'',stderr:''};
+ };
+ const run=runTestsCaptured(suites,{cwd:root,batchLimit:1,spawn:fakeSpawn});
+ assert.notEqual(run.status,0,'a batch killed by a signal must fail the run');
+ assert.equal(spawned.length,names.length,'every batch after the killed one is still spawned, not abandoned');
+ assert.deepEqual(run.unobserved.map(file=>file.split(/[\\/]/).pop()),['b-killed.test.mjs'],
+  'only the suites in the killed batch are reported as unobserved');
+ assert.deepEqual(run.signals,['SIGKILL'],'the terminating signal is recorded, not swallowed');
+ assert.match(run.output,/UNOBSERVED SUITES: 1 of 4 discovered files/,'the count says how much of the run is missing');
+ assert.match(run.output,/b-killed\.test\.mjs/,'the roster names the suite by path');
+ assert.doesNotMatch(run.output,/c-last\.test\.mjs/,'a suite that ran is never reported as unobserved');
+});

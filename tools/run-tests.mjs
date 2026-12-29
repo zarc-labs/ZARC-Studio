@@ -52,39 +52,68 @@ export function* suiteBatches(files,limit=28000){
 // Shared spawn loop. `stdio:'inherit'` streams child output into the caller's
 // log (the real `npm test` behaviour); `stdio:'pipe'` captures it so deliberate
 // child failures never leak ✖/`ℹ fail N` lines into an outer passing run's log.
-function executeBatches(files,{cwd,stdio}){
+// `batchLimit` is the command-length budget forwarded to suiteBatches(); the
+// default is the production one, and a caller may lower it to exercise the
+// multi-batch path without writing 28 KB of paths. `spawn` is the same seam for
+// the death of a batch: Windows never reports a terminating signal to
+// spawnSync (measured: a child that kills itself with SIGKILL comes back as
+// status 1, signal null), so a test that wanted to prove the roster behaviour
+// had to win an OOM race instead. Injecting the spawn lets that path be proven
+// deterministically on every platform. Production callers do not pass it.
+function executeBatches(files,{cwd,stdio,batchLimit=28000,spawn=spawnSync}={}){
  // A caller may itself be a test; start a fresh test-runner context.
  const env={...process.env};
  delete env.NODE_TEST_CONTEXT;
  let status=0;
  const captured=[];
- for(const batch of suiteBatches(files)){
-  const result=spawnSync(process.execPath,['--test',...batch],{stdio,env,cwd});
+ const unobserved=[];
+ const signals=[];
+ for(const batch of suiteBatches(files,batchLimit)){
+  const result=spawn(process.execPath,['--test',...batch],{stdio,env,cwd});
   if(result.error)throw result.error;
   if(stdio!=='inherit'){
    if(result.stdout)captured.push(String(result.stdout));
    if(result.stderr)captured.push(String(result.stderr));
   }
-  if(result.signal)return {status:1,output:captured.join('')};
+  if(result.signal){
+   // A signal is the absence of a verdict, not a verdict. Returning here deleted every
+   // later batch from the run: measured on an OOM or a runner timeout cut, the suites after
+   // the killed one were never started and nothing said so, so the log read as a short run
+   // that had passed everything it mentioned. Keep spawning the rest, fail closed, and name
+   // what went unobserved.
+   signals.push(result.signal);
+   unobserved.push(...batch);
+   status=1;
+   continue;
+  }
   status ||= result.status??1;
  }
- return {status,output:captured.join('')};
+ if(unobserved.length){
+  const listed=unobserved.slice(0,60).map(file=>'\n  '+file).join('');
+  const report='\nUNOBSERVED SUITES: '+unobserved.length+' of '+files.length+' discovered files were in a'
+   +' child runner killed by '+signals.join('/')+', so their results are incomplete and were never'
+   +' counted. They are not passes and they are not skips.\nRoster:'+listed
+   +(unobserved.length>60?'\n  and '+(unobserved.length-60)+' more':'')+'\n';
+  captured.push(report);
+  if(stdio==='inherit')process.stderr.write(report);
+ }
+ return {status,output:captured.join(''),unobserved,signals};
 }
 
-export function runTests(directory,{cwd=process.cwd()}={}){
+export function runTests(directory,{cwd=process.cwd(),batchLimit}={}){
  const files=discoverTests(resolve(directory));
  if(!files.length)throw Error('No JavaScript test suites discovered');
- return executeBatches(files,{cwd,stdio:'inherit'}).status;
+ return executeBatches(files,{cwd,stdio:'inherit',...(batchLimit?{batchLimit}:{})}).status;
 }
 
 // Same discovery and failure semantics as runTests, but the child runner's
 // output is captured instead of inherited. Used by self-referential discovery
 // tests so their intentional nested-fixture failures do not print ✖ lines or
 // nested `ℹ fail` summaries inside the outer suite's log (issue #466).
-export function runTestsCaptured(directory,{cwd=process.cwd()}={}){
+export function runTestsCaptured(directory,{cwd=process.cwd(),batchLimit,spawn}={}){
  const files=discoverTests(resolve(directory));
  if(!files.length)throw Error('No JavaScript test suites discovered');
- return executeBatches(files,{cwd,stdio:'pipe'});
+ return executeBatches(files,{cwd,stdio:'pipe',...(batchLimit?{batchLimit}:{}),...(spawn?{spawn}:{})});
 }
 
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
