@@ -93,27 +93,46 @@ test('status encoding ignores incidental color and rejects color-only or unknown
  assert.throws(()=>encodeStatus('valid','string'));
 });
 
-// The compact navigation delegates to the existing workspace controllers.
-import { PRIMARY_WORKSPACES, OTHER_WORKSPACES, mountCockpit } from '../studio/cockpit.mjs';
 import { readFileSync } from 'node:fs';
+import { VIEWS, NATIVE_VIEWS, filterFrames, graphLayout, compareSamples, planPositions } from '../studio/cockpit-model.mjs';
 
-test('cockpit workspaces are unique and resolve to admitted application pages',()=>{
- const ids=[...PRIMARY_WORKSPACES,...OTHER_WORKSPACES];
+test('cockpit routes cover the native engineering workspaces',()=>{
+ const ids=VIEWS.map(v=>v.id);
  assert.equal(new Set(ids).size,ids.length);
+ assert.ok(VIEWS.every(v=>NATIVE_VIEWS.includes(v.native)));
  const app=readFileSync(new URL('../studio/app.mjs',import.meta.url),'utf8');
  const declaration=app.match(/const pages=\[([^\]]+)\]/);
- assert.ok(declaration,'Application workspace inventory must be present');
- const admitted=[...declaration[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
- assert.deepEqual([...ids].sort(),admitted.sort());
+ assert.ok(declaration);
+ assert.deepEqual([...NATIVE_VIEWS].sort(),[...declaration[1].matchAll(/'([^']+)'/g)].map(m=>m[1]).sort());
 });
 
-test('cockpit enhancement leaves incomplete documents unchanged',()=>{
- assert.doesNotThrow(()=>mountCockpit({getElementById:()=>null,querySelector:()=>null})());
+test('cockpit trace filtering combines field and free-text terms',()=>{
+ const frames=[{id:'speed',unit:'m/s',quality:'valid',timestampMs:100},{id:'temperature',unit:'C',quality:'stale',timestampMs:200}];
+ assert.deepEqual(filterFrames(frames,'quality:stale temperature'),[frames[1]]);
+ assert.deepEqual(filterFrames(frames,'unit:m/s quality:stale'),[]);
+ assert.deepEqual(filterFrames(frames,''),frames);
 });
 
-test('cockpit assets are locally loaded under the existing content policy',()=>{
- const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/href="studio\/cockpit\.css"/);
- assert.match(html,/type="module" src="studio\/cockpit\.mjs"/);
- assert.ok(readFileSync(new URL('../studio/cockpit.css',import.meta.url),'utf8').includes('prefers-reduced-motion'));
+test('cockpit comparison requires matching valid units and finite values',()=>{
+ const baseline=[{id:'speed',unit:'m/s',quality:'valid',value:2}];
+ const current=[{id:'speed',unit:'m/s',quality:'valid',value:5},{id:'speed',unit:'km/h',quality:'valid',value:5},{id:'speed',unit:'m/s',quality:'stale',value:5}];
+ assert.deepEqual(compareSamples(baseline,current).map(s=>s.delta),[3,null,null]);
+});
+
+test('cockpit topology layout is bounded and deterministic',()=>{
+ const ecus=[{id:'a'},{id:'b'},{id:'c'}],points=graphLayout(ecus);
+ assert.deepEqual(points,graphLayout(ecus));
+ assert.deepEqual(points.map(p=>p.id),['a','b','c']);
+ assert.ok(points.every(p=>p.x>=0&&p.x<=600&&p.y>=0&&p.y<=380));
+ assert.deepEqual(graphLayout([]),[]);
+});
+
+test('vehicle plan projects coincident controllers without changing project coordinates',()=>{
+ const ecus=[{id:'a',xyz:[0,0,0]},{id:'b',xyz:[0,0,0]},{id:'c',xyz:[2,1,-1]}];
+ const before=JSON.stringify(ecus),points=planPositions(ecus);
+ assert.equal(JSON.stringify(ecus),before);
+ assert.deepEqual(points.map(p=>p.id),['a','b','c']);
+ assert.ok(points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+ assert.notDeepEqual([points[0].x,points[0].y],[points[1].x,points[1].y]);
+ assert.deepEqual(planPositions([]),[]);
 });
