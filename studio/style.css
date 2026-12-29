@@ -427,7 +427,7 @@ caption.table-caption{color:var(--muted);font-size:var(--text-xs);font-weight:60
 .dc-layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:440px}
 .dc-side{padding:var(--ux-space-4);border-right:1px solid #536470}
 .dc-side h2{font-size:var(--text-md);margin:0 0 var(--ux-space-3)}
-.dc-side input{width:100%;margin-bottom:10px}
+.dc-side input{width:100%;margin-bottom:var(--ux-space-3)}
 .dc-list{display:grid;gap:var(--ux-space-1);max-height:62vh;overflow:auto}
 .dc-list button{text-align:left;font-size:var(--text-xs)}
 .dc-list button[aria-current=true]{border-color:#69d9d0;color:#83e8dc;background:#20403f}
