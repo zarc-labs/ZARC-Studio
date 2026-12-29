@@ -986,8 +986,8 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 13595,
-   "sha256": "0e1497049ee496eee4657c548334e9fe1739f12d599329db619749eb31c8f51e",
+   "bytes": 13647,
+   "sha256": "0dfaddc467ee541b9f748b2ea1aeaa2234095bc341720d99913172f35fd6ca57",
    "titles": ["every module in the browser import graph is on the workspace-server allowlist","the computed locale fetch family is served and exhausts the studio/i18n-* family","every served module route is graph-reachable or carries its own recorded reason","the unreachable served surface is a ceiling, and its reasons stay corroborated","every collaboration asset carries a stated host status"]
   },
   {
