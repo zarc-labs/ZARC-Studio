@@ -1,18 +1,29 @@
 name: Generated-surface drift gate
 on: [workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  integrate:
+  generate:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
       - run: |
           set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git merge --no-ff -X ours origin/main -m "Merge current main into virtual vehicle integration"
-          git push origin HEAD:refs/heads/feat/live-virtual-vehicle-lab
+          python3 tools/architecture.py --generate
+          node tools/de-test-manifest.mjs
+          python3 tools/maturity.py --generate
+          python3 tools/completion-dashboard.py
+          node tools/oaif200-stale-reference-scan.mjs --write
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import {gzipSync} from 'node:zlib';
+          const paths=execFileSync('git',['status','--porcelain','--untracked-files=all'],{encoding:'utf8'}).split('\n').filter(Boolean).map(s=>s.slice(3));
+          const files=Object.fromEntries(paths.map(p=>[p,readFileSync(p,'utf8')]));
+          console.log('ZARC_GENERATED_BEGIN'+gzipSync(JSON.stringify(files)).toString('base64')+'ZARC_GENERATED_END');
+          JS
