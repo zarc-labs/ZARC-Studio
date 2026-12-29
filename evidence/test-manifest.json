@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 525,
- "testCount": 3789,
+ "testCount": 3791,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1490,9 +1490,9 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 7299,
-   "sha256": "0a8670a8718178de541ebef24aeb596d9716bb53aa2e732b9e07d997339e174d",
-   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated"]
+   "bytes": 10056,
+   "sha256": "35edb21d75c488929cbd651ed30b6d22c6d6c29f5edbdfa8429e06a7eec8b025",
+   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot"]
   },
   {
    "file": "tests/module-usage-importer-scope.test.mjs",
