@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Mission,runSuite} from '../studio/mission.mjs';
-import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture} from '../studio/mission-board.mjs';
+import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
   const results=runSuite();
@@ -41,6 +41,16 @@ test('board pin admission and attachment enforce compatible devices and power st
   assert.deepEqual(native.replay().view(),native.view());
   assert.throws(()=>native.command('native-attach',{board:'virtual-body',capture:getNativeCapture()}));
   clearNativeCapture();assert.equal(getNativeCapture(),null);
+  const live={projectInputSha256:'d'.repeat(64),frames:report.frames.slice(0,1)};
+  retainLiveCapture(live,'operation-2');
+  const streaming=new Mission();streaming.command('native-live-attach',{board:'virtual-body',capture:getLiveCapture()});
+  streaming.command('start');streaming.command('tick');assert.equal(streaming.lab.boardOutputs.lamp,1);
+  retainLiveCapture({...live,frames:report.frames},'operation-2');
+  streaming.command('native-live-update',{capture:getLiveCapture()});streaming.command('tick');
+  assert.equal(streaming.lab.boardOutputs.lamp,0);
+  assert.throws(()=>streaming.command('native-live-update',{capture:{...getLiveCapture(),operationId:'other'}}));
+  streaming.command('native-live-disconnect');streaming.command('tick');assert.deepEqual(streaming.lab.boardOutputs,{});
+  assert.deepEqual(streaming.replay().view(),streaming.view());clearLiveCapture();assert.equal(getLiveCapture(),null);
   const m=new Mission();m.command('board-attach',{board:'virtual-body',program:'climate',bindings:{temperature:'temperature',fan:'fan'}});
   m.command('start');m.command('sensor',{sensor:'temperature',enabled:true,value:30});m.command('tick');
   assert.equal(m.lab.boardOutputs.fan,1);
