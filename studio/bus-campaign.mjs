@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Offline review of retained virtual ECU communication evidence.
+import {createI18n} from './i18n.mjs';
+const i18n=createI18n();
 export const buses = Object.freeze(['UART','CAN','ETHERNET','SOMEIP']);
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 const pin = (s,n) => typeof s === 'string' && new RegExp('^[a-f0-9]{'+n+'}$').test(s);
@@ -52,12 +54,13 @@ function mount() {
   const ecu=document.createElement('select');ecu.setAttribute('aria-label','Filter ECU');
   for (const name of ['ALL','0','1']) {const option=document.createElement('option');option.value=name;option.textContent=name==='ALL'?'All ECUs':'ECU '+name;ecu.append(option);}
   const table=document.createElement('table');
+  table.createCaption().textContent='ECU communication events';
   const head=table.createTHead().insertRow();
   for (const name of ['ECU','Transport','Action','Source','Destination','Value']) {
     const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);
   }
   const body=table.createTBody();
-  const close=document.createElement('button');close.type='button';close.textContent='Close';
+  const close=document.createElement('button');close.type='button';close.textContent=i18n.t('close');
   let review=null;
   const render=()=>{
     body.replaceChildren();
