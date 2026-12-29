@@ -168,7 +168,14 @@ export function evaluateChange({changes,records,codeownersText=null,baseSha=null
  const usable=parsed.filter(item=>item.valid);
  /* Two bindings are accepted, and both are still exact (see the header note above). */
  const rangeBindable=Boolean(baseSha&&headSha);
- const matchesRange=item=>!rangeBindable||
+ /* Fail-closed when the caller has no range to bind. The previous form was `!rangeBindable || …`,
+    which made EVERY record match as soon as baseSha/headSha were absent: revision binding stopped
+    being a condition at all and matching degraded to path-name matching alone, so a stale record or
+    one bound to an unrelated range satisfied the gate and APPROVAL_REVISION_MISMATCH could never
+    fire. With no range, only the change-commit binding can authorize anything. run() refuses an
+    unresolvable range before it reaches here; this is the predicate-level guard so that no caller of
+    the exported function inherits the leak. */
+ const matchesRange=item=>rangeBindable&&
   (item.value.baseSha===baseSha&&item.value.headSha===headSha);
  const matchesChange=(item,path)=>{
   const binding=bindings&&bindings[path];
@@ -283,7 +290,33 @@ export function run(argv=process.argv.slice(2),{cwd=process.cwd()}={}){
    '; the gate did not evaluate anything. Fetch the history the refs need (checkout with fetch-depth) and re-run.');
   return 2;
  }
- const changes=changedPaths({base:options.base,head:options.head,cwd:root});
+ let baseSha=null,headSha=null,rangeError=null;
+ /* The range SHAs are resolved before anything is compared, because an unresolvable range must not
+    reach record matching at all. Measured reason for the ordering: `git diff base...head` is the
+    first call that needs a merge base, so a range whose endpoints share no ancestor (a shallow or
+    grafted checkout, or unrelated histories) threw out of run() as an uncaught error and exited 1
+    with a stack trace — which the workflow reads as "violations found" instead of "NOT EVALUATED" —
+    while a failure confined to this resolution step left both SHAs null and passed them into
+    evaluateChange(), where a null range makes every record match its binding vacuously. Both routes
+    now refuse with the same code 2 the unresolvable-ref check and the degenerate range use. */
+ try{baseSha=mergeBase({base:options.base,head:options.head,cwd:root});headSha=git(['rev-parse',options.head],cwd=root);}
+ catch(error){baseSha=null;headSha=null;rangeError=String(error.message).replace(/[:\s]+$/,'');}
+ if(!baseSha||!headSha){
+  console.log('Dependency/contract change gate: NOT EVALUATED\nThe range '+options.base+'...'+options.head+
+   ' does not resolve to a merge base and a head commit, so no change was compared.'+
+   (rangeError?'\n  git     '+rangeError:'')+
+   '\nRefusing rather than matching approval records against an unbound range: with no range every record matches its revision binding vacuously, which is a pass the gate never earned. An unresolvable range is not a pass.\n  Scope: '+LIMITATIONS);
+  return 2;
+ }
+ let changes;
+ try{changes=changedPaths({base:options.base,head:options.head,cwd:root});}
+ catch(error){
+  console.log('Dependency/contract change gate: NOT EVALUATED\nThe range '+options.base+'...'+options.head+
+   ' resolved but could not be diffed, so no change was compared.\n  git     '+
+   String(error.message).replace(/[:\s]+$/,'')+
+   '\nThere is nothing to authorize and no verdict to report for a range that was not evaluated. An uncomparable range is not a pass.\n  Scope: '+LIMITATIONS);
+  return 2;
+ }
  const sensitive=[...new Set(changes.filter(isSensitivePath))];
  /* Bindings are read-only git plumbing; if they cannot be computed the range binding
     alone still applies, so a plumbing failure degrades to the stricter behaviour. */
@@ -296,8 +329,6 @@ export function run(argv=process.argv.slice(2),{cwd=process.cwd()}={}){
  const loaded=loadRecords(directory);
  let codeownersText=null;
  try{codeownersText=readFileSync(join(root,'CODEOWNERS'),'utf8');}catch{codeownersText=null;}
- let baseSha=null,headSha=null;
- try{baseSha=mergeBase({base:options.base,head:options.head,cwd:root});headSha=git(['rev-parse',options.head],cwd=root);}catch{baseSha=null;headSha=null;}
  /* A degenerate range evaluates nothing and would report a vacuous PASS: dispatching the pilot at
     the tip it already sits on makes base resolve to head. Refuse it as code 2, like an
     unresolvable ref, so an empty comparison can never stand in for an approved promotion. */
