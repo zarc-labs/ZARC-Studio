@@ -1,0 +1,26 @@
+name: v0 workbench verification
+on:
+  push:
+    branches: [feat/v0-genesis-integration]
+    paths: ['v0-workbench/**', '.github/workflows/v0-workbench.yml']
+  pull_request:
+    paths: ['v0-workbench/**', '.github/workflows/v0-workbench.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v0-workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.15.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
