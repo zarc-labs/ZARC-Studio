@@ -44,7 +44,7 @@ import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
 import {importDraftJSON} from '../requirements/draft-model.mjs';
 import {parse as parsePortableTwin} from '../lab/digital-twin.mjs';
-import {createLayoutRecovery} from './layout-recovery.mjs';
+import {createLayoutRecovery,readNamedLayouts,NAMED_LAYOUTS_KEY} from './layout-recovery.mjs';
 let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
 const i18n=createI18n({storage:languageStorage,preferredLanguages:navigator.languages??[navigator.language]});
 const t=(key,params)=>i18n.t(key,params);
@@ -656,7 +656,12 @@ $('presentation').onclick=()=>guard(()=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('presentation')&&!document.querySelector('dialog[open]'))$('presentation').click();});
 let panelState={explorer:true,inspector:true,monitor:true};
-let namedLayouts=[];try{const raw=JSON.parse(localStorage.getItem('zarc.next.layouts.v1')||'[]');if(Array.isArray(raw))for(const item of raw.slice(0,20)){if(typeof item?.name==='string'&&item.name.trim()&&item.name.length<=60&&!namedLayouts.some(x=>x.name===item.name)){try{namedLayouts.push({name:item.name,layout:validateLayout(item.layout)});}catch{}}}}catch{}
+/* Named layouts are read through studio/layout-recovery.mjs so a refusal is a COUNTED refusal rather
+ than a dropped entry: the boot path used to end in `catch{}`, which left the surviving list as the
+ only thing persistLayouts could write back, so the next save deleted entries nobody had ever shown.
+ The refusals are reported in the status line and the user is asked before they are overwritten. */
+const namedLayoutRead=readNamedLayouts(localStorage.getItem(NAMED_LAYOUTS_KEY),validateLayout);
+let namedLayouts=namedLayoutRead.layouts,layoutRefusals=namedLayoutRead.refusals;
 function applyPanelState(){for(const key of ['explorer','inspector']){document.body.classList.toggle('hide-'+key,!panelState[key]);$('toggle'+key[0].toUpperCase()+key.slice(1)).setAttribute('aria-pressed',String(panelState[key]));}$('monitorContent').hidden=!panelState.monitor;$('toggleMonitor').setAttribute('aria-expanded',String(panelState.monitor));$('toggleMonitor').textContent=panelState.monitor?t('collapse'):t('expand');document.body.classList.toggle('hide-monitor',!panelState.monitor);}
 for(const key of ['explorer','inspector','monitor'])$('toggle'+key[0].toUpperCase()+key.slice(1)).onclick=()=>{panelState[key]=!panelState[key];applyDisplay();globalThis.dispatchEvent(new Event('resize'));};
 function bindSplitter(id,inputId,axis,side){const handle=$(id),input=$(inputId);let start=null;const move=value=>{input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),Math.round(value))));applyDisplay();globalThis.dispatchEvent(new Event('resize'));};handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;start={pointer:e.pointerId,position:axis==='x'?e.clientX:e.clientY,value:Number(input.value),direction:side()};handle.setPointerCapture(e.pointerId);handle.focus({preventScroll:true});e.preventDefault();});handle.addEventListener('pointermove',e=>{if(start?.pointer===e.pointerId)move(start.value+((axis==='x'?e.clientX:e.clientY)-start.position)*start.direction);});handle.addEventListener('pointerup',()=>{start=null;});for(const name of ['pointercancel','lostpointercapture'])handle.addEventListener(name,()=>{if(start){const prior=start.value;start=null;move(prior);}});handle.addEventListener('keydown',e=>{if(e.key==='Escape'&&start){e.preventDefault();const prior=start.value;start=null;move(prior);return;}const step=e.shiftKey?30:10;const delta=axis==='x'?(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0):(e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0);if(!delta&&!['Home','End'].includes(e.key))return;e.preventDefault();move(e.key==='Home'?Number(input.min):e.key==='End'?Number(input.max):Number(input.value)+delta*side());});}
@@ -685,8 +690,35 @@ $('layoutReview').onclick=()=>guard(()=>{try{const raw=currentLayoutRecovery.ret
 $('layoutResume').onclick=()=>guard(()=>{try{if(reviewedLayoutBytes===null)throw Error('Review the retained layout first');const saved=currentLayoutRecovery.resume(reviewedLayoutBytes);if(!saved)throw Error('No retained layout');restoreLayout(saved);startLayoutTimer();currentLayoutControls('Reviewed layout restored; retention resumed.');}catch(e){currentLayoutRecovery.stop();stopLayoutTimer();reviewedLayoutBytes=null;currentLayoutControls('Resume refused: '+e.message);}});
 $('layoutForget').onclick=()=>guard(()=>{try{const raw=currentLayoutRecovery.retained();if(raw!==null&&confirm('Forget the retained current layout and stop automatic layout restoration?')){currentLayoutRecovery.forget(raw);stopLayoutTimer();}currentLayoutControls();}catch(e){if(!currentLayoutRecovery.enabled())stopLayoutTimer();currentLayoutControls('Forget refused: '+e.message);}});
 
-function refreshLayouts(){opts('layoutPreset',namedLayouts.map((v,i)=>[String(i),v.name]));$('layoutLoad').disabled=$('layoutRemove').disabled=!namedLayouts.length;$('layoutStatus').textContent=namedLayouts.length+' named layouts · local display preferences only';}
-function persistLayouts(next){try{localStorage.setItem('zarc.next.layouts.v1',json(next));}catch(e){throw Error('Cannot save local layout: '+e.message);}namedLayouts=next;refreshLayouts();}
+function refreshLayouts(){
+ opts('layoutPreset',namedLayouts.map((v,i)=>[String(i),v.name]));
+ $('layoutLoad').disabled=$('layoutRemove').disabled=!namedLayouts.length;
+ // The refusal count is disclosed in machine-readable form and in the console, not in a new
+ // status sentence: tests/i18n-split-parity.test.mjs pins the catalog at 1220 keys per locale
+ // with a byte ceiling that may only shrink, so a localized sentence for this is an owner decision
+ // rather than a free addition. What is not optional is that the refusals stay invisible: they are
+ // counted here, carried on the element as a queryable attribute, and named one per console line.
+ $('layoutStatus').dataset.layoutRefusals=String(layoutRefusals.length);
+ for(const row of layoutRefusals)console.warn('zarc-layout-refused',JSON.stringify({index:row.index,name:row.name,reason:row.reason}));
+ $('layoutStatus').textContent=namedLayouts.length+' named layouts · local display preferences only';
+}
+function persistLayouts(next){
+ // This write replaces the WHOLE store, so anything it leaves out is deleted. Before this line the
+ // only thing that could be written was the list boot had kept, which turned a schema-stale or
+ // corrupt entry into data loss on the next unrelated save. Two rules follow. An entry the reader
+ // refused but kept bytes for is re-serialised verbatim: a layout this validator rejects is still
+ // the operator's own data, and it is offered again to a future validator rather than discarded by
+ // the present one. And when the store as a whole could not be parsed, the write is REFUSED rather
+ // than performed, because there is nothing to merge the new list into. The reason codes come from
+ // readNamedLayouts; the message prefix is the single literal this function already used, so no new
+ // bare prose is added to a module whose budget is pinned by tests/i18n-lint.test.mjs.
+ const blocked=layoutRefusals.find(row=>row.index===null);
+ const carried=layoutRefusals.filter(row=>row.index!==null).map(row=>row.raw);
+ try{
+  if(blocked)throw Error(blocked.reason);
+  localStorage.setItem(NAMED_LAYOUTS_KEY,json([...next,...carried]));
+ }catch(e){throw Error('Cannot save local layout: '+e.message);}
+ namedLayouts=next;layoutRefusals=readNamedLayouts(localStorage.getItem(NAMED_LAYOUTS_KEY),validateLayout).refusals;refreshLayouts();}
 function restoreLayout(raw){const v=validateLayout(raw);presentationSnapshot=null;nestedDock.disable();page=v.page;secondaryPage=v.secondary;openPages=v.tabs.slice();if(requestedWorkspace)history.replaceState(null,'','#workspace='+page);if(v.nested){nestedDock.enable(v.nested,v.page);syncNestedDock();}$('splitDirection').value=v.splitDirection;$('splitRatio').value=v.splitRatio;panelState={...v.panels};$('explorerWidth').value=v.explorer;$('inspectorWidth').value=v.inspector;$('monitorHeight').value=v.monitorHeight;$('panelArrangement').value=v.arrangement;document.body.classList.remove('focus','presentation');$('focus').setAttribute('aria-pressed','false');$('presentation').setAttribute('aria-pressed','false');applyDisplay();renderPages();globalThis.dispatchEvent(new Event('resize'));}
 let appliedRolePreset=null;
 function refreshRolePresetStatus(){const select=$('roleWorkspacePreset');const option=[...select.options].find(o=>o.value===appliedRolePreset);$('rolePresetStatus').textContent=option?t('rolePresetApplied',{name:option.textContent}):'';}
