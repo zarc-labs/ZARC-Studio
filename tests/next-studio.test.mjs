@@ -340,6 +340,7 @@ test('new shell browser journey: graph, simulation, recording, drafts and displa
  const host=await fixture();let browser;
  try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto(host.origin+'/');await page.locator('#nav button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Reference EV');
+ await vehicleJourney(page);await page.goto(host.origin+'/');
  const discovered=await page.evaluate(()=>({navigation:[...document.querySelectorAll('#nav button')].map(e=>e.dataset.pageId),panels:[...document.querySelectorAll('#pageDeck > section[data-page]')].map(e=>e.dataset.page)}));reconcileWorkspaces(discovered.navigation,discovered.panels);assert.equal(await page.locator('#nativeRun').isDisabled(),true);
  await page.locator('#nav button[data-page-id=architecture]').click();assert.ok(await page.locator('#architectureGraph svg line').count()>0);await page.locator('#architectureGraph g[role=button]').first().click();assert.match(await page.locator('#selectedInfo').textContent(),/ecu-/);
  await page.keyboard.press('Control+k');await page.locator('#commandQuery').fill('Simulation');await page.locator('#commandList button').first().click();await page.locator('#capture').click();await page.locator('#simStep').click();assert.match(await page.locator('#simClock').textContent(),/0\.1 s/);await page.locator('#capture').click();assert.equal(await page.locator('#captureExport').isEnabled(),true);
@@ -1116,3 +1117,50 @@ test('the compressing server is a drop-in for the documented start path over the
   assert.ok(leak.test('(()=>document.querySelector("#x").textContent.includes(model.identity))'),
    'control: this scan must detect the exact shape that failed the pilot');
  });
+
+// Runs under the existing force-open Studio browser journey.
+async function vehicleJourney(page){
+    const lab=page.locator('details.vehicle-live');
+    await lab.locator(':scope > summary').click();
+    const click=name=>lab.getByRole('button',{name,exact:true}).click();
+    await click('Ignition on');await click('Pause');await click('Step 100 ms');
+    assert.match(await lab.locator(':scope > summary').innerText(),/RUNNING/);
+    await click('Drive');await click('Pause');await click('Step 100 ms');
+    await click('Park / suspend');await click('Pause');
+    assert.match(await lab.locator(':scope > summary').innerText(),/PARKED/);
+    await lab.getByLabel('ECU',{exact:true}).selectOption('infotainment');
+    await lab.getByLabel('Supplier',{exact:true}).selectOption('alternate');
+    await click('Replace suspended ECU');await click('Wake ECU');await click('Pause');await click('Step 100 ms');
+    assert.match(await lab.locator('.vehicle-live-cards').innerText(),/Alternate supplier/);
+    await lab.getByLabel('Transport',{exact:true}).selectOption('CAN');
+    await click('Inject bus fault');await click('Wake ECU');
+    assert.match(await lab.getByRole('status',{name:'Vehicle lab status'}).innerText(),/blocked/);
+    await click('Restore bus');
+    await lab.getByLabel('Log filter').selectOption('electrical');
+    assert.ok(await lab.locator('tbody tr').count()>0);
+    await click('Ignition off');
+    await lab.getByLabel('Network policy').selectOption('zonal');await click('Apply policy while off');
+    await click('Run demonstration');await click('Pause');await click('Reset');
+    const composer=lab.locator('.vehicle-composer');
+    await composer.locator('summary').click();
+    await composer.getByLabel('Workbench ECU').selectOption('body');
+    await composer.getByLabel('ECU supplier').selectOption('alternate');
+    await composer.getByLabel('Signal gain').fill('0.5');
+    await composer.getByRole('button',{name:'Preview architecture'}).click();
+    assert.match(await composer.locator('pre').last().innerText(),/powertrain/);
+    await composer.getByRole('button',{name:'Test ECU candidate'}).click();
+    assert.match(await composer.locator('pre').first().innerText(),/peripheral/);
+    await composer.getByRole('button',{name:'Install architecture while off'}).click();
+    await click('Ignition on');await click('Pause');await click('Step 100 ms');
+    await composer.getByLabel('Sensor input').selectOption('switch');
+    await composer.getByLabel('Sensor value').fill('0');
+    await composer.getByRole('button',{name:'Apply live sensor input'}).click();
+    await click('Step 100 ms');
+    assert.match(await lab.locator('.vehicle-live-cards').innerText(),/Alternate supplier/);
+    await click('Ignition off');
+    await composer.getByRole('button',{name:'Use reference lab'}).click();
+    const counts=await page.locator('section[data-page]').count();
+    assert.ok(counts>=10);assert.equal(await page.locator('section[data-page] .vehicle-live-widget').count(),counts);
+    await click('Run demonstration');await click('Pause');await click('Reset');
+
+}

@@ -48,7 +48,7 @@ export function buildTestManifest({directory=join(root,'tests'),generatedBy='too
  return JSON.stringify({schema:TEST_MANIFEST_SCHEMA,generatedBy,
   discovery:'tools/run-tests.mjs discoverTests',titleExtraction:'static-declaration',
   suiteCount:suites.length,testCount:suites.reduce((n,suite)=>n+suite.titles.length,0),
-  suites,acceptance:'NOT RUN'},null,1)+'\n';
+  suites,acceptance:'NOT RUN'},null,1).replace(/"titles": (\[[\s\S]*?\n\s*\])/g,(_,array)=>'"titles": '+JSON.stringify(JSON.parse(array)))+'\n';
 }
 
 export function readCommittedManifest(){
