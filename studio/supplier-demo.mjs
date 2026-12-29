@@ -21,7 +21,7 @@ export function openGenesisDemo(){
  const layout=el('div','gd-layout'),story=el('aside','gd-story'),workspace=el('section','gd-work');
  story.append(el('h2','','Demonstration sequence'));
  const steps=['Vehicle context','Supplier contract','Fault and recovery','Verification evidence'];
- const stepButtons=[];let step=0,supplier='alternate',fault='none',last=null;
+ let step=0,supplier='alternate',fault='none',last=null,livePanel=null;
  const body=el('div','gd-body'),footer=el('footer','gd-footer');
  const flow=labels=>{const row=el('div','gd-flow');for(const label of labels)row.append(el('div','gd-node',label));return row;};
  const vehicleMap=()=>{
@@ -55,7 +55,7 @@ export function openGenesisDemo(){
   steps.forEach((name,i)=>{const b=button(String(i+1).padStart(2,'0')+'  '+name,()=>{step=i;render();},'gd-step');
    b.setAttribute('aria-current',i===step?'step':'false');story.append(b);});
   story.append(el('p','gd-note','Scope    Local reference simulation and illustrative supplier fixtures. No physical vehicle control.'));
-  body.replaceChildren();prev.disabled=step===0;next.hidden=step===3;
+  body.replaceChildren();livePanel=null;prev.disabled=step===0;next.hidden=step===3;
   const s=readCockpitWorkspace();
   if(step===0){
    body.append(el('p','gd-kicker','01 / VEHICLE CONTEXT'),el('h2','','Start with the vehicle'),
@@ -67,6 +67,7 @@ export function openGenesisDemo(){
    }
    body.append(cards,button('Start / resume reference simulation',()=>{cockpitCommand('run');render();},'gd-primary'),
     button('Stop simulation',()=>{cockpitCommand('stop');render();}),button('Inspect vehicle',()=>{dlg.close();cockpitNavigate('vehicle');}));
+   livePanel=el('div','gd-live');body.append(livePanel);updateLive();
   }else if(step===1||step===2){
    body.append(el('p','gd-kicker',step===1?'02 / CONTRACT REVIEW':'03 / FAULT REVIEW'),
     el('h2','',step===1?'Compare supplier interfaces':'Inspect data quality'),
@@ -91,5 +92,18 @@ export function openGenesisDemo(){
     button('Open verification',()=>{dlg.close();cockpitNavigate('verification');}));
   }
  }
- dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);render();dlg.showModal();
+ function updateLive(){
+  if(!livePanel)return;
+  const s=readCockpitWorkspace();
+  livePanel.replaceChildren(el('p','gd-kicker','ACTIVE PROJECT � REFERENCE SIGNALS'));
+  const grid=el('div','gd-metrics');
+  for(const sample of s.samples.slice(0,4)){
+   const card=el('div','gd-metric');
+   card.append(el('small','',sample.id),el('strong','',sample.quality==='valid'&&s.status!=='ready'&&s.status!=='stopped'&&Number.isFinite(sample.value)?sample.value.toFixed(2)+' '+sample.unit:'Unavailable'));
+   grid.append(card);
+  }
+  livePanel.append(grid,el('p','gd-note',s.status+' � '+s.clockMs+' ms � synthetic reference'));
+ }
+ const timer=setInterval(updateLive,750);
+ dlg.addEventListener('close',()=>{clearInterval(timer);dlg.remove();});document.body.append(dlg);render();dlg.showModal();
 }
