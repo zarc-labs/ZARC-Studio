@@ -354,6 +354,37 @@ test('wp13-d duplicate, unknown, malformed and oversize inputs refuse without a 
   assert.equal(ok.inspect().status, 'ACCEPTED', 'the control document no longer admits');
 });
 
+/* ---------------------------------------------------------------- reader refusals */
+
+test('wp13-d a lone surrogate refuses in a member name as it does in a member value', () => {
+  /* Pinned vector OAIF-REF-009 covers the VALUE position only. The rule is about the document's
+     UTF-8 form, so it binds a name exactly as hard: a name that survives here reaches
+     `canonicalBytes` and is replaced with U+FFFD, which digests a byte sequence the source never
+     held. Nothing here asks the engine what it produces — the expected words are the pinned
+     reference text of OAIF-REF-009, and the expected shape is that the document is refused. */
+  const REFUSED = 'invalid Unicode surrogate';
+  const cases = [
+    ['the pinned value position', '{"a":"\\ud800"}'],
+    ['a top-level member name', '{"\\ud800":"a"}'],
+    ['a nested member name', '{"a":{"\\ud800":1}}'],
+    ['an array element object name', '{"a":[{"\\udfff":1}]}'],
+  ];
+  for (const [label, text] of cases) {
+    let outcome = 'accepted';
+    try {
+      const value = readOaifText(text, 'strict-json');
+      outcome = 'accepted:' + encodeCanonical(value);
+    } catch (error) {
+      outcome = error instanceof OaifRefusal && error.message.includes(REFUSED) ? 'refused' : 'wrong:' + error.message;
+    }
+    assert.equal(outcome, 'refused', label + ': a lone surrogate was not refused as ' + REFUSED);
+  }
+  /* Positive controls: a well-formed astral key and a BMP non-ascii key both survive, so the
+     refusal above is about the lone surrogate and not about the key position in general. */
+  assert.deepEqual(Object.keys(readOaifText('{"\\ud83d\\ude00":1}', 'strict-json')), ['\u{1F600}']);
+  assert.deepEqual(Object.keys(readOaifText('{"ü":1}', 'strict-json')), ['ü']);
+});
+
 /* ---------------------------------------------------------------- anchor table */
 
 test('wp13-a the committed cross-product anchor table agrees with the pinned carrier', () => {
