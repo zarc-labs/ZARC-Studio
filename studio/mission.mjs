@@ -23,21 +23,21 @@ export class Mission {
   }
   note(kind,data){this.events.push({timeMs:this.lab.time,kind,...copy(data)});if(this.events.length>100000)this.events.shift();}
   command(type,args={}){
-    check(typeof type==='string'&&args&&typeof args==='object'&&!Array.isArray(args),'Invalid command');
-    check(this.commands.length<10000,'Session command limit reached; export and reset');
+    check(typeof type==='string'&&args&&typeof args==='object'&&!Array.isArray(args),'INVALID_COMMAND');
+    check(this.commands.length<10000,'SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET');
     const a=copy(args);
     switch(type){
       case 'start':this.lab.start();break;
       case 'drive':this.lab.drive(a.throttle??0.6);break;
       case 'target':this.lab.setTargetSpeed(a.speed);break;
       case 'board-attach':{
-        check(this.lab.mode==='OFF','Power off before attaching a board');
+        check(this.lab.mode==='OFF','POWER_OFF_BEFORE_ATTACHING_A_BOARD');
         const board=configureBoard(a.board,a.bindings??{},a.program);
-        check(Object.values(board.bindings).every(d=>this.lab.assembly?.devices.includes(d)),'Board device is not installed');
+        check(Object.values(board.bindings).every(d=>this.lab.assembly?.devices.includes(d)),'BOARD_DEVICE_IS_NOT_INSTALLED');
         this.board=board;this.lab.boardOutputs={};break;
       }
       case 'board-detach':
-        check(this.lab.mode==='OFF','Power off before detaching a board');
+        check(this.lab.mode==='OFF','POWER_OFF_BEFORE_DETACHING_A_BOARD');
         this.board=null;this.lab.boardOutputs={};break;
       case 'park':this.lab.park();break;
       case 'stop':this.lab.stop();break;
@@ -49,22 +49,22 @@ export class Mission {
       case 'bus':
         this.lab.setFault(a.bus,a.enabled);break;
       case 'sensor':{
-        check(Object.hasOwn(INPUT_RANGES,a.sensor)&&typeof a.enabled==='boolean','Invalid sensor fault');
-        check(this.lab.assembly?.devices.includes(a.sensor),'Sensor not installed');
+        check(Object.hasOwn(INPUT_RANGES,a.sensor)&&typeof a.enabled==='boolean','INVALID_SENSOR_FAULT');
+        check(this.lab.assembly?.devices.includes(a.sensor),'SENSOR_NOT_INSTALLED');
         if(a.enabled){this.lab.setDeviceInput(a.sensor,a.value);this.sensorFaults[a.sensor]=a.value;}
-        else {delete this.sensorFaults[a.sensor];delete this.lab.deviceInputs[a.sensor];this.lab.record('peripheral',{device:a.sensor,message:'Sensor restored'});}
+        else {delete this.sensorFaults[a.sensor];delete this.lab.deviceInputs[a.sensor];this.lab.record('peripheral',{device:a.sensor,message:'SENSOR_RESTORED'});}
         this.note('sensor-fault',{...a});break;
       }
       case 'road':
-        check(['dry','wet','rough'].includes(a.road),'Unknown road condition');this.road=a.road;this.lab.road=a.road;break;
+        check(['dry','wet','rough'].includes(a.road),'UNKNOWN_ROAD_CONDITION');this.road=a.road;this.lab.road=a.road;break;
       case 'delay':
-        check(TRANSPORTS.includes(a.bus)&&uint(a.ms,5000),'Invalid message delay');
+        check(TRANSPORTS.includes(a.bus)&&uint(a.ms,5000),'INVALID_MESSAGE_DELAY');
         this.delays[a.bus]=a.ms;this.lab.setDelay(a.bus,a.ms);break;
       case 'ipc-capacity':
-        check(uint(a.capacity,64)&&a.capacity>0,'Invalid IPC capacity');
-        check(!this.ipc.length,'Drain IPC queue before resizing');this.capacity=a.capacity;break;
+        check(uint(a.capacity,64)&&a.capacity>0,'INVALID_IPC_CAPACITY');
+        check(!this.ipc.length,'DRAIN_IPC_QUEUE_BEFORE_RESIZING');this.capacity=a.capacity;break;
       case 'ipc-send':
-        check(this.lab.mode==='RUNNING','Start vehicle before sending IPC');
+        check(this.lab.mode==='RUNNING','START_VEHICLE_BEFORE_SENDING_IPC');
         for(let i=0;i<Math.min(64,Math.max(1,Number.isSafeInteger(a.count)?a.count:1));i++){
           if(this.ipc.length>=this.capacity){this.ipcStats.full++;this.note('ipc-full',{});continue;}
           const msg={sequence:++this.ipcStats.sent,source:'application-core',destination:'control-core',sentMs:this.lab.time};
@@ -72,35 +72,35 @@ export class Mission {
         }break;
       case 'ipc-drain':this.drainIpc();break;
       case 'configure':{
-        check(this.lab.mode==='OFF','Power off before changing architecture');
+        check(this.lab.mode==='OFF','POWER_OFF_BEFORE_CHANGING_ARCHITECTURE');
         const plan=composeArchitecture(a.selection??{});
-        check(!this.board||Object.values(this.board.bindings).every(d=>plan.devices.includes(d)),'Detach board before removing its devices');
+        check(!this.board||Object.values(this.board.bindings).every(d=>plan.devices.includes(d)),'DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES');
         this.lab.configure(plan);break;
       }
       case 'ota-stage':
-        check(typeof a.version==='string'&&/^\d+\.\d+\.\d+$/.test(a.version),'Use a semantic version');
-        check(a.version!==this.slots.active,'Version already active');
+        check(typeof a.version==='string'&&/^\d+\.\d+\.\d+$/.test(a.version),'USE_A_SEMANTIC_VERSION');
+        check(a.version!==this.slots.active,'VERSION_ALREADY_ACTIVE');
         this.slots.staged=a.version;this.slots.status='STAGED';break;
       case 'ota-validate':
-        check(this.slots.status==='STAGED','Stage an update first');
-        check(typeof a.passed==='boolean','Validation result required');
+        check(this.slots.status==='STAGED','STAGE_AN_UPDATE_FIRST');
+        check(typeof a.passed==='boolean','VALIDATION_RESULT_REQUIRED');
         this.slots.status=a.passed?'VALIDATED':'REJECTED';break;
       case 'ota-activate':
-        check(this.slots.status==='VALIDATED','Validate update first');
+        check(this.slots.status==='VALIDATED','VALIDATE_UPDATE_FIRST');
         this.slots.previous=this.slots.active;this.slots.active=this.slots.staged;
         this.slots.staged=null;this.slots.status='ACTIVE';break;
       case 'ota-health':
-        check(this.slots.status==='ACTIVE'&&typeof a.passed==='boolean','No active update to assess');
+        check(this.slots.status==='ACTIVE'&&typeof a.passed==='boolean','NO_ACTIVE_UPDATE_TO_ASSESS');
         if(a.passed)this.slots.status='CONFIRMED';
-        else {check(this.slots.previous,'No rollback image');const v=this.slots.active;this.slots.active=this.slots.previous;this.slots.previous=v;this.slots.status='ROLLED_BACK';}
+        else {check(this.slots.previous,'NO_ROLLBACK_IMAGE');const v=this.slots.active;this.slots.active=this.slots.previous;this.slots.previous=v;this.slots.status='ROLLED_BACK';}
         break;
       case 'diagnostic-session':
-        check(['default','extended'].includes(a.session),'Unknown diagnostic session');this.session=a.session;break;
+        check(['default','extended'].includes(a.session),'UNKNOWN_DIAGNOSTIC_SESSION');this.session=a.session;break;
       case 'dtc-read':this.captureDtc();break;
       case 'tick':
-        check(uint(a.steps??1,1000)&&(a.steps??1)>0,'Invalid step count');
+        check(uint(a.steps??1,1000)&&(a.steps??1)>0,'INVALID_STEP_COUNT');
         for(let i=0;i<(a.steps??1);i++)this.step();break;
-      default:throw Error('Unknown command');
+      default:throw Error('UNKNOWN_COMMAND');
     }
     this.commands.push({type,args:a});this.note('command',{type,args:a});return this.view();
   }
@@ -139,7 +139,7 @@ export class Mission {
       events:copy(this.events),frames:copy(this.frames),vehicleLog:this.lab.exportLog(),results:copy(this.results)};
   }
   replay(count=this.commands.length){
-    check(uint(count,this.commands.length),'Invalid replay position');
+    check(uint(count,this.commands.length),'INVALID_REPLAY_POSITION');
     const commands=copy(this.commands.slice(0,count)),other=new Mission();
     for(const c of commands)other.command(c.type,c.args);
     return other;
