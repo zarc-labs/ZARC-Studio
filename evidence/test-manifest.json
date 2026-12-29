@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 527,
- "testCount": 3795,
+ "testCount": 3805,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -50,8 +50,8 @@
   },
   {
    "file": "tests/android-central-demo.test.mjs",
-   "bytes": 1399,
-   "sha256": "293ab509ee13f7069983e3220ec48f20224b8f921ee4b174c867cfc2df4d03fc",
+   "bytes": 1442,
+   "sha256": "c4b4513acc90db332b90518ffaf1d312d9303cf93c73c9303290e516546f54b0",
    "titles": ["central architecture supports mixed firmware and excludes physical authority","boot drive park wake fault recovery replacement and replay","reference regression cases pass"]
   },
   {
@@ -1328,8 +1328,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 22033,
-   "sha256": "8a056118e3e75585b1beb618912776e8117c8a9889f94128e6c823cc9478ccef",
+   "bytes": 22463,
+   "sha256": "f88e239467a29674b9488587bddd1310d98624ee9349adc160badc52cbf1afa9",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
@@ -1496,9 +1496,9 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 10056,
-   "sha256": "35edb21d75c488929cbd651ed30b6d22c6d6c29f5edbdfa8429e06a7eec8b025",
-   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot"]
+   "bytes": 10688,
+   "sha256": "49bba4afa53701948c9ee36cd9efd8724b48193779c975b3b714c5a356781004",
+   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot","snapshot publication retries sharing failures and preserves other errors"]
   },
   {
    "file": "tests/module-usage-importer-scope.test.mjs",
@@ -2438,9 +2438,9 @@
   },
   {
    "file": "tests/synthetic-observability.test.mjs",
-   "bytes": 165,
-   "sha256": "339009406d353c5848bda516bbca3f8acfe61895e383ad9a5af5498c8dc0675a",
-   "titles": []
+   "bytes": 3521,
+   "sha256": "330bd413bc94e9e724d5818adde54db4f6c9524ab30ae9536423d57e11c259e7",
+   "titles": ["catalog includes ZARC and non-ZARC synthetic sources and explicit unavailable source","all scripted scenarios preserve source, format, provenance and logical order","filter source, severity and message without changing recorded data","bounded retention and explicit dropped count","replay returns only retained prefix without executing scenario","invalid phase and retention are rejected","recorded JSON round trip retains exact observation data","validated recording export and import preserve bounded retained suffix","recorded scenario imports refuse unrecognized content and false provenance"]
   },
   {
    "file": "tests/systemview-interop.test.mjs",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Local observability collector. No automatic device discovery or remote listener.
-import {open,mkdir,readFile,writeFile,rename,stat} from 'node:fs/promises';
+import {open,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
+import {publishLogFile} from '../../tools/atomic-log-publication.mjs';
 import {spawn} from 'node:child_process';
 import {StringDecoder} from 'node:string_decoder';
 import {randomUUID} from 'node:crypto';
@@ -200,7 +201,7 @@ export async function createCollector(config){
       const data={schema:'zarc.observability.live/1',sessionId,timestampMs:Date.now(),sequence,
         firstSequence:rows[0]?.sequence??sequence+1,sources:{...status},rows:[...rows],
         failure:failure?.message??null,stopped:stopping};
-      const tmp=join(dir,sessionId+'.live.tmp');await writeFile(tmp,JSON.stringify(data));await rename(tmp,join(dir,'observability-live.json'));
+      const tmp=join(dir,sessionId+'.live.tmp');await writeFile(tmp,JSON.stringify(data));await publishLogFile(tmp,join(dir,'observability-live.json'));
     }finally{publishing=false;}
   };
   async function consume(s,stream,format){

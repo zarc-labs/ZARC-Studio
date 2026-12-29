@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-import {FEATURES,PROVIDERS,designArchitecture,createDemo} from '../lab/android-central-demo.mjs';
+import {AndroidCentral} from './android-central-model.mjs';
+const {FEATURES,PROVIDERS,designArchitecture,createDemo}=AndroidCentral;
 const host=document.querySelector('[data-page="architecture"]');
 if(host){
  const section=document.createElement('details');section.id='androidCentralDemo';
