@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3733,
+ "testCount": 3739,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -6382,14 +6382,20 @@
   },
   {
    "file": "tests/w3-delivery-platform-support.test.mjs",
-   "bytes": 9334,
-   "sha256": "fa64a40bd47bae04d23e79630f5b21a357dcbafc5c22d6edd376b1c969327394",
+   "bytes": 19997,
+   "sha256": "828bc640c4f4a82507cd9b2d72564b01a0e280a7c0c1590a8843f346083ef870",
    "titles": [
     "probeTarget maps hosts onto declared targets and refuses others",
-    "a local probe verifies only the running target",
+    "a local probe records host context and never makes a target VERIFIED",
+    "the probe claim states an observation, not an executed run",
     "without any evidence every target stays pending",
     "CI evidence must name a real workflow hash and claim",
     "the declaration never claims qualification and is deterministic",
+    "a record with command, exit status and artifact still reaches VERIFIED",
+    "a failed recorded run stays out of VERIFIED but stays in the record",
+    "a failed local run does not unverify a row the pinned CI leg carries",
+    "an incomplete local execution record is refused rather than upgraded",
+    "verifyDeclaration refuses VERIFIED carried only by a host probe",
     "the committed declaration recomputes against the workflows it cites",
     "readWorkflowTriggers reads the two on: shapes this repository uses",
     "verifyDeclaration refuses a stale digest and a trigger the workflow does not declare",
