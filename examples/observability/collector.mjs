@@ -186,8 +186,8 @@ export async function createCollector(config){
   let sequence=0,stopping=false,queue=Promise.resolve(),failure=null,publishing=false;
   const children=[],tasks=[];let syslogSocket=null;
   const append=row=>{
+    if(stopping)return Promise.reject(Error('COLLECTOR_STOPPED'));
     const work=queue.then(async()=>{
-      if(stopping)return;
       const event={...row,sessionId,sequence:++sequence};
       await archive.writeFile(JSON.stringify(event)+'\n');await otlp.writeFile(JSON.stringify(toOtlp(event))+'\n');
       rows.push(event);if(rows.length>MAX_ROWS)rows.shift();
