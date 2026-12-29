@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
+import {createI18n} from './i18n.mjs';
 import {mountComposer} from './vehicle-composer-ui.mjs';
 export function mountVehicleLive() {
+  const i18n=createI18n();
   const lab=new VehicleLab(), el=(tag,text='',cls='')=>{
     const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;
   };
@@ -13,7 +15,8 @@ export function mountVehicleLive() {
   const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-label','Vehicle lab status');
   const controls=el('div','','vehicle-live-controls');
   const cards=el('div','','vehicle-live-cards');
-  const signalTable=el('table'),head=signalTable.createTHead().insertRow();
+  const signalTable=el('table');signalTable.createCaption().textContent='Live vehicle events';
+  const head=signalTable.createTHead().insertRow();
   for(const name of ['Time ms','Kind','ECU / source','Destination','Bus / signal','Value / state']){
     const th=el('th',name);th.scope='col';head.append(th);
   }
@@ -53,7 +56,7 @@ export function mountVehicleLive() {
     button('Drive',()=>{auto=false;lab.drive(0.8);play();}),
     button('Park / suspend',()=>{auto=false;lab.park();play();}),
     button('Ignition off',()=>{auto=false;lab.stop();pause();}),
-    button('Reset',()=>{auto=false;pause();lab.reset();})
+    button(i18n.t('reset'),()=>{auto=false;pause();lab.reset();})
   );
   const service=el('div','','vehicle-live-controls');
   service.append(ecuLabel,button('Wake ECU',()=>{auto=false;lab.wake(ecu.value);play();}),
