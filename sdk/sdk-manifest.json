@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "5bd57aab903800b7a416dc52e3967f9a83706d21",
+  "revision": "10f38ca175225ab359dfe43d19f912aff87a725a",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 5bd57aab903800b7a416dc52e3967f9a83706d21; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 10f38ca175225ab359dfe43d19f912aff87a725a; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -1352,6 +1352,22 @@
         "runtimeMeasurementViews",
         "signalKey",
         "signalSeries"
+      ]
+    },
+    {
+      "path": "lab/mission-board.mjs",
+      "exports": [
+        "BOARDS",
+        "configureBoard",
+        "executeBoard"
+      ]
+    },
+    {
+      "path": "lab/mission.mjs",
+      "exports": [
+        "Mission",
+        "SCENARIOS",
+        "runSuite"
       ]
     },
     {
@@ -3385,6 +3401,14 @@
       "sha256": "4289d9da95218b10d1c22ec6ce34be437b71ea2aab8d46ec059ae357bf66eb33"
     },
     {
+      "path": "lab/mission-board.mjs",
+      "sha256": "69e2f0fc3c91284ab4a175cb63794c0d2590206ab4ec623c278a6666d122dc7e"
+    },
+    {
+      "path": "lab/mission.mjs",
+      "sha256": "a24cdf7f1625b25b298eb33f331f56ff17b2efc2131e08bad4b87ddea3b6331e"
+    },
+    {
       "path": "lab/native-twin-observations.mjs",
       "sha256": "5b4f88e207574e982388b82e598807972ada7748ed4f9d43a8925a37f10bc759"
     },
@@ -3642,7 +3666,7 @@
     },
     {
       "path": "lab/vehicle-composer.mjs",
-      "sha256": "7cacbd7104edc2c2d21cba6e53c00a835e0b1d9aa2d0471f2eb18cf6394f6ba5"
+      "sha256": "5d9b697f22ac2b94d852b155f99af45bcf41a97b9fb0d71cbce778b26350cdb8"
     },
     {
       "path": "lab/vehicle-geometry.mjs",
@@ -3650,7 +3674,7 @@
     },
     {
       "path": "lab/vehicle-lifecycle.mjs",
-      "sha256": "f27b450d242484a0ec047793e0491ed38f477e11f14f2f319cbabdd06be53fdb"
+      "sha256": "71e28e7bd0ef47a63212a8f9c67971d3a5d728f4b270656b5a0bfa87319532bd"
     },
     {
       "path": "lab/vendor.mjs",
