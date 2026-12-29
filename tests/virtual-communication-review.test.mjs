@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { reviewVirtualCommunication } from '../tools/virtual-communication-review.mjs';
+import { reviewVirtualCommunication, reviewTopologyCommunication } from '../tools/virtual-communication-review.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const commit = 'a'.repeat(40);
@@ -49,4 +49,36 @@ test('rejects wrong pins, altered frames and unsupported claims', () => {
   const incomplete = fixture();
   incomplete.records.pop();
   assert.throws(() => review(incomplete), /Incomplete/);
+});
+
+test('selected topology review rejects missing or altered directed deliveries', () => {
+  const topology = { schema: 'zarc.studio-portable-topology/1', source_commit: commit,
+    architecture: 'zonal', nodes: [{ id: 'a', enabled: true }, { id: 'b', enabled: true }],
+    links: [{ from: 'a', to: 'b', kind: 'network' }] };
+  const topologyBytes = Buffer.from(JSON.stringify(topology));
+  const topologySha = hash(topologyBytes);
+  const records = [['a', 'b'], ['b', 'a']].map(([source, destination], i) => {
+    const wire = Buffer.alloc(20);
+    wire[0] = 1; wire[1] = 1; wire[2] = ((i + 1) * 17) % 101;
+    wire.writeUInt32LE(1, 4); wire.writeUInt32LE(i + 1, 8);
+    wire.writeUInt32LE(1000, 12); wire.writeUInt32LE(1, 16);
+    return { sequence: i + 1, source, destination, path: [source, destination],
+      value: wire[2], request_hex: wire.toString('hex'), reply_hex: '00' + wire.toString('hex'),
+      host_roundtrip_ns: 20 };
+  });
+  const report = { schema: 'zarc.topology-communication/1', source_commit: commit,
+    topology_sha256: topologySha, architecture: 'zonal', result: 'PASS_SCOPED',
+    scope: 'HOST_PROCESS_TCP_LOOPBACK', target_communication: 'NOT RUN',
+    physical_hardware: 'NOT RUN', acceptance: 'NOT RUN', target_images: [],
+    host_images: ['a', 'b'].map((ecu, i) => ({ ecu, sha256: digest, composition_sha256: digest,
+      host_library: 'ecu-0' + i + '/runtime.so' })), records };
+  const inspect = () => {
+    const bytes = Buffer.from(JSON.stringify(report));
+    return reviewTopologyCommunication(bytes, hash(bytes), commit, topologyBytes, topologySha);
+  };
+  assert.equal(inspect().rows.length, 2);
+  records[1].path = ['a', 'b'];
+  assert.throws(inspect, /observation/);
+  records.pop();
+  assert.throws(inspect, /coverage/);
 });
