@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView} from './mission.mjs';
+import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS,getNativeCapture,retainNativeCapture,clearNativeCapture,getLiveCapture,retainLiveCapture,clearLiveCapture} from './mission-board.mjs';
@@ -366,6 +366,87 @@ export async function mountMissionWorkbench(host){
     }));
   group(copy.aaosArchitecture,el('p',copy.aaosScope),aaosControls,aaosStatus,aaosView);showAaos();
 
+  const networkLogs=new NetworkLogView(),networkStatus=el('p','Disconnected'),networkView=el('pre');
+  networkStatus.setAttribute('role','status');
+  const [networkFilterLabel,networkFilter]=select('Virtual ECU log source',
+    ['ALL','gateway','powertrain','body','cockpit','broker','manager'].map(x=>[x,x]));
+  const [networkSpeedLabel,networkSpeed]=input('Virtual speed target (m/s)','number',12,0,45);
+  let networkDir=null,networkTimer=null,networkBusy=false,networkFresh=false,networkSeq=0;
+  let networkSummary=null;
+  function showNetwork(){
+    const view=networkLogs.view(networkFilter.value||'ALL');
+    networkSummary={sessionId:view.sessionId,sequence:view.sequence,roles:view.roles,vendor:view.vendor,
+      buses:view.buses,latest:view.latest,ipc:view.ipc,omitted:view.omitted,fresh:networkFresh};
+    networkView.textContent=JSON.stringify({...networkSummary,ack:view.ack,logs:view.rows},null,2);
+  }
+  async function pollNetwork(){
+    if(!networkDir||networkBusy)return;
+    const dir=networkDir;networkBusy=true;
+    try{
+      const h=await dir.getFileHandle('network-live.json'),file=await h.getFile();
+      const frame=JSON.parse(await file.text());
+      if(dir!==networkDir)return;
+      networkLogs.accept(frame);networkFresh=!frame.failure&&!frame.stopped&&frame.roles.length===4;
+      networkStatus.textContent=networkFresh?'Live virtual network · '+frame.roles.join(', '):'Network stopped or unavailable'+(frame.failure?' · '+frame.failure:'');
+    }catch(e){if(dir===networkDir){networkFresh=false;networkStatus.textContent='Network feed unavailable · '+e.message;}}
+    finally{networkBusy=false;showNetwork();render();}
+  }
+  async function connectNetwork(){
+    if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable');
+    const dir=await window.showDirectoryPicker({mode:'readwrite'});
+    await dir.getFileHandle('network-live.json');
+    if(networkTimer!==null)clearInterval(networkTimer);
+    networkDir=dir;networkLogs.reset();networkSeq=0;networkFresh=false;
+    await pollNetwork();networkTimer=setInterval(pollNetwork,1000);
+  }
+  function disconnectNetwork(){
+    if(networkTimer!==null)clearInterval(networkTimer);
+    networkTimer=null;networkDir=null;networkFresh=false;
+    networkStatus.textContent='Disconnected';showNetwork();
+  }
+  async function sendNetwork(action,value){
+    if(!networkDir||!networkFresh||!networkLogs.sessionId)throw Error('Connect a fresh network first');
+    if(!validNetworkControl(action,value))throw Error('Invalid network control');
+    const view=networkLogs.view();
+    const h=await networkDir.getFileHandle('network-commands.json',{create:true});
+    let prior=null;try{prior=JSON.parse(await (await h.getFile()).text());}catch{}
+    if(prior?.sessionId===networkLogs.sessionId){
+      if(view.ack?.sequence!==prior.sequence)throw Error('Wait for network acknowledgment');
+      networkSeq=Math.max(networkSeq,prior.sequence);
+    }
+    const sequence=++networkSeq,stream=await h.createWritable();
+    try{
+      await stream.write(JSON.stringify({schema:'zarc.virtual-network.command/1',sessionId:networkLogs.sessionId,sequence,action,value}));
+      await stream.close();
+    }catch(e){await stream.abort().catch(()=>{});throw e;}
+    networkStatus.textContent='Command submitted · inspect acknowledgment and ECU events';
+  }
+  function networkAction(label,fn){
+    const b=el('button',label);b.type='button';b.onclick=async()=>{
+      try{await fn();showNetwork();}catch(e){networkStatus.textContent=e.message;}
+    };return b;
+  }
+  networkFilter.value='ALL';networkFilter.onchange=showNetwork;
+  group('Live virtual ECU network',
+    el('p','Start the portable network locally, then connect its output directory. TCP carries virtual CAN and UART frames, UDP carries SOME/IP messages, and the powertrain uses thread IPC. This lab runs example processes.'),
+    networkAction('Connect and control virtual network',connectNetwork),networkAction('Disconnect network',disconnectNetwork),
+    networkSpeedLabel,networkAction('Set live speed',()=>sendNetwork('speed',Number(networkSpeed.value))),
+    networkAction('Park live vehicle',()=>sendNetwork('park',true)),
+    networkAction('Drive live vehicle',()=>sendNetwork('drive',true)),
+    networkAction('Open live door',()=>sendNetwork('door',true)),
+    networkAction('Close live door',()=>sendNetwork('door',false)),
+    networkAction('Inject live fault',()=>sendNetwork('fault',true)),
+    networkAction('Recover live fault',()=>sendNetwork('fault',false)),
+    networkAction('Replace with alternate powertrain',()=>sendNetwork('replace','alternate')),
+    networkAction('Restore primary powertrain',()=>sendNetwork('replace','primary')),
+    networkFilterLabel,networkStatus,networkView,networkAction('Export observed network evidence',()=>{
+      const blob=new Blob([JSON.stringify(networkLogs.export(),null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='virtual-network-evidence.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+  showNetwork();
+
+
   const mixedLogs=new MixedLogView(),mixedStatus=el('p','Disconnected'),mixedView=el('pre');
   mixedStatus.setAttribute('role','status');
   const [mixedFilterLabel,mixedFilter]=select('Log source',[['ALL','All ECUs'],['AAOS','Android Automotive'],['LINUX','Linux'],['ZEPHYR','Zephyr']]);
@@ -508,7 +589,7 @@ export async function mountMissionWorkbench(host){
           }
           signals=JSON.stringify({frames:[...latest.values()],electrical:s.ecus.map(({id,voltage,current,power})=>({id,voltage,current,power}))},null,2);
         }
-        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh},null,2);
+        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh,virtualNetwork:networkSummary},null,2);
       }
     }
   }
@@ -518,5 +599,5 @@ export async function mountMissionWorkbench(host){
     details.ontoggle=()=>{if(details.open)render();};
     widget.className='view-tools';widget.append(el('strong',copy.demonstrationSession),label,open,details);section.prepend(widget);widgets.push({label,details,data});
   }
-  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();}};
+  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();disconnectNetwork();}};
 }
