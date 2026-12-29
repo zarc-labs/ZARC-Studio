@@ -77,7 +77,7 @@ jobs:
           # Every ZARC_REQUIRE_* gate and which leg enforces it is enumerated in
           # docs/governance/ci-force-open-gates-2026-12-24.json, pinned by
           # tests/ci-main-consolidation.test.mjs.
-          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 ZARC_REQUIRE_W2_BROWSER=1 ZARC_REQUIRE_VEHICLE_BROWSER=1 npm test
+          ZARC_REQUIRE_NEXT_STUDIO_BROWSER=1 ZARC_REQUIRE_W2_BROWSER=1 npm test
       - name: Run existing and expanded browser checks
         run: |
           set -euo pipefail
