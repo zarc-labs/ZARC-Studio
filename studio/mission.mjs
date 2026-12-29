@@ -2,7 +2,7 @@
 // Local, deterministic demonstration orchestration. No physical or native claims.
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,compatible} from '../lab/vehicle-lifecycle.mjs';
 import {composeArchitecture,DEVICES,USE_CASES,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
-import {configureBoard,executeBoard,attachNativeBoard} from './mission-board.mjs';
+import {configureBoard,executeBoard,attachNativeBoard,attachLiveBoard,validateLiveCapture} from './mission-board.mjs';
 
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 const copy=x=>JSON.parse(JSON.stringify(x));
@@ -36,6 +36,22 @@ export class Mission {
         check(Object.values(board.bindings).every(d=>this.lab.assembly?.devices.includes(d)),'BOARD_DEVICE_IS_NOT_INSTALLED');
         this.board=board;this.lab.boardOutputs={};break;
       }
+      case 'native-live-attach':{
+        check(this.lab.mode==='OFF','POWER_OFF_BEFORE_ATTACHING_A_BOARD');
+        check(this.lab.assembly?.devices.includes('lamp'),'BOARD_DEVICE_IS_NOT_INSTALLED');
+        this.board=attachLiveBoard(a.board,a.capture);this.lab.boardOutputs={};break;
+      }
+      case 'native-live-update':{
+        check(this.board?.program==='native-live'&&!this.board.disconnected,'NO_LIVE_BOARD');
+        const capture=validateLiveCapture(a.capture),previous=this.board.capture;
+        check(capture.operationId===previous.operationId&&capture.projectInputSha256===previous.projectInputSha256&&
+          capture.frames.length>=previous.frames.length&&previous.frames.every((f,i)=>JSON.stringify(f)===JSON.stringify(capture.frames[i])),
+          'LIVE_CAPTURE_IDENTITY_OR_HISTORY_CHANGED');
+        this.board.capture=capture;break;
+      }
+      case 'native-live-disconnect':
+        check(this.board?.program==='native-live','NO_LIVE_BOARD');
+        this.board.disconnected=true;this.lab.boardOutputs={};break;
       case 'native-attach':{
         check(this.lab.mode==='OFF','POWER_OFF_BEFORE_ATTACHING_A_BOARD');
         check(this.lab.assembly?.devices.includes('lamp'),'BOARD_DEVICE_IS_NOT_INSTALLED');
@@ -114,7 +130,7 @@ export class Mission {
       const inputs={switch:this.lab.deviceInputs.switch??1,temperature:this.lab.deviceInputs.temperature??22,voltage:this.lab.deviceInputs.voltage??12};
       this.board=executeBoard(this.board,inputs);
       const output=this.board.program==='configurable'?this.board.configuration.output:
-        ['lighting','native-capture'].includes(this.board.program)?'lamp':this.board.program==='climate'?'fan':null;
+        ['lighting','native-capture','native-live'].includes(this.board.program)?'lamp':this.board.program==='climate'?'fan':null;
       this.lab.boardOutputs=output&&this.board.output!==null?{[output]:this.board.output}:{};
       this.note('board-step',{board:this.board.board,output:this.board.output,steps:this.board.steps});
     }
