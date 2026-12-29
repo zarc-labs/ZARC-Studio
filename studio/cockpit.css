@@ -131,3 +131,6 @@
 .cw-edit-form {display:grid;gap:8px;margin:10px 0}
 .cw-edit-form label {display:grid;gap:3px;color:var(--cw-muted);font-size:12px}
 .cw-edit-form input {width:100%}
+
+.cw-replay-value {display:block;font:600 18px ui-monospace,monospace;color:var(--cw-accent)}
+.cw-replay svg {display:block;width:100%;height:90px;background:var(--cw-bg);border-radius:6px;margin:6px 0}
