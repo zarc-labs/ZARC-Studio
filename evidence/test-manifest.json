@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3736,
+ "testCount": 3738,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5785,8 +5785,8 @@
   },
   {
    "file": "tests/ux-accessibility.test.mjs",
-   "bytes": 6194,
-   "sha256": "aef59c8467cbfb973efe6a4a664ce9d60295b2c66e297c7b9ef65781046bc7a0",
+   "bytes": 7221,
+   "sha256": "8f9edd94432ef34751a4432c479aa39e4c5c9397d0b1b92ed73ebb173145e805",
    "titles": [
     "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
     "focus order traverses forward and backward with wrap and rejects unknown or duplicate entries",
@@ -5796,9 +5796,11 @@
     "motion policy refuses decorative orbit, pulse, spin and flow under reduced motion",
     "every admitted status quality carries a non-color encoding with unique glyph, label and pattern",
     "status encoding ignores incidental color and rejects color-only or unknown statuses",
-    "cockpit workspaces are unique and resolve to admitted application pages",
-    "cockpit enhancement leaves incomplete documents unchanged",
-    "cockpit assets are locally loaded under the existing content policy"
+    "cockpit routes cover the native engineering workspaces",
+    "cockpit trace filtering combines field and free-text terms",
+    "cockpit comparison requires matching valid units and finite values",
+    "cockpit topology layout is bounded and deterministic",
+    "vehicle plan projects coincident controllers without changing project coordinates"
    ]
   },
   {
