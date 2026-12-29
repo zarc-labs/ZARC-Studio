@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Mission,runSuite} from '../studio/mission.mjs';
+import {Mission,runSuite,runInstalledSuite} from '../studio/mission.mjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
   const results=runSuite();
-  assert.equal(results.length,10);
+  assert.equal(results.length,13);
+  const installed=new Mission();
+  for(const r of runInstalledSuite(installed.lab.assembly))assert.equal(r.status,'PASS',JSON.stringify(r));
   for(const r of results)assert.equal(r.status,'PASS',r.id+': '+(r.error??''));
 });
 test('delayed frames are not delivered early and faults discard queued frames',()=>{
@@ -19,6 +21,9 @@ test('delayed frames are not delivered early and faults discard queued frames',(
   assert.ok(m.lab.log.some(r=>r.seq>seq&&r.bus==='CAN'&&r.action==='DROP'));
 });
 test('replacement and OTA reject unsafe transitions',()=>{
+  const candidate=new Mission();candidate.command('start');candidate.command('tick');
+  candidate.command('replace',{ecu:'infotainment',vendor:'alternate'});
+  for(const r of runInstalledSuite(candidate.lab.assembly))assert.equal(r.status,'PASS',JSON.stringify(r));
   const m=new Mission();m.command('start');m.command('tick');
   assert.throws(()=>m.command('replace',{ecu:'gateway',vendor:'alternate'}));
   assert.throws(()=>m.command('ota-activate'));
