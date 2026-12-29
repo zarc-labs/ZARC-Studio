@@ -7,7 +7,7 @@ permissions:
 jobs:
   synchronized-campaign:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 25  # measured worst 622s across 7 observations; retained at the existing bound
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

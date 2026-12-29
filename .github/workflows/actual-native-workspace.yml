@@ -7,7 +7,7 @@ permissions:
 jobs:
   native-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       # Live provider execution requires an advertised compatible protocol. This is a
       # CI execution revision, not a change to the historical requirements baseline.
