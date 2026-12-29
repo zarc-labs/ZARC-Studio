@@ -2426,7 +2426,7 @@ function render(){
   const b=btn(d.id+'  '+d.title,()=>{chosen=d.id;paused=false;render();});b.setAttribute('aria-current',String(chosen===d.id));list.append(b);
  }};
  search.oninput=fill;fill();side.append(search,list);
- const d=definition();const title=el('h1','',d.title);title.id='demoCenterTitle';
+ const d=definition();const title=el('h1','',d.title);title.setAttribute('id','demoCenterTitle');
  main.append(el('p','dc-kicker','DEMO '+d.id+' / 25'),title,el('p','',d.value),
   el('p','dc-note','Audience · '+d.customers),el('p','dc-note','Initial configuration · '+d.initial),el('p','dc-note','Providers · '+d.providers),el('p','dc-note','Expected outcome · '+d.expected),el('p','dc-note','Scope · '+d.scope));
  if(!active()){
