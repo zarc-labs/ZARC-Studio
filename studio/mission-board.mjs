@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Behavioural board model. Native emulator profiles are launched by the trusted host separately.
 export const BOARDS=Object.freeze({
-  'virtual-body':{name:'Virtual body controller',pins:{temperature:'ADC',switch:'GPIO',fan:'PWM',lamp:'GPIO'},nativeProfile:null},
-  'virtual-gateway':{name:'Virtual gateway controller',pins:{voltage:'ADC',switch:'GPIO',lamp:'GPIO'},nativeProfile:null}
+  'virtual-body':{name:'VIRTUAL_BODY_CONTROLLER',pins:{temperature:'ADC',switch:'GPIO',fan:'PWM',lamp:'GPIO'},nativeProfile:null},
+  'virtual-gateway':{name:'VIRTUAL_GATEWAY_CONTROLLER',pins:{voltage:'ADC',switch:'GPIO',lamp:'GPIO'},nativeProfile:null}
 });
 export function configureBoard(board,bindings,program){
-  if(!Object.hasOwn(BOARDS,board))throw Error('Unknown virtual board');
+  if(!Object.hasOwn(BOARDS,board))throw Error('UNKNOWN_VIRTUAL_BOARD');
   const pins=BOARDS[board].pins,used=new Set();
   for(const [pin,device] of Object.entries(bindings)){
-    if(!Object.hasOwn(pins,pin)||!Object.hasOwn(pins,device)||pins[pin]!==pins[device]||used.has(device))throw Error('Invalid pin binding');
+    if(!Object.hasOwn(pins,pin)||!Object.hasOwn(pins,device)||pins[pin]!==pins[device]||used.has(device))throw Error('INVALID_PIN_BINDING');
     used.add(device);
   }
-  if(!['lighting','climate','monitor'].includes(program))throw Error('Unknown firmware model');
+  if(!['lighting','climate','monitor'].includes(program))throw Error('UNKNOWN_FIRMWARE_MODEL');
   const required={lighting:['switch','lamp'],climate:['temperature','fan'],monitor:[]}[program];
-  if(!required.every(x=>used.has(x)))throw Error('Firmware model requires additional pins');
+  if(!required.every(x=>used.has(x)))throw Error('FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS');
   return {board,bindings:{...bindings},program,output:null,steps:0};
 }
 export function executeBoard(board,inputs){
