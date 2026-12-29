@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 521,
- "testCount": 3763,
+ "suiteCount": 522,
+ "testCount": 3765,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -396,6 +396,15 @@
     "filterBySeverity returns admitted event indices",
     "jumpToError navigates to the first error at or after a position",
     "windowAround returns a bounded window around an index"
+   ]
+  },
+  {
+   "file": "tests/bus-campaign.test.mjs",
+   "bytes": 1216,
+   "sha256": "66c6402ab66007e3f30a03abf39a8a5103cedefdf30019c6d642a9e0f184146e",
+   "titles": [
+    "reviews all four transports and both ECU directions",
+    "rejects missing, duplicate and physically qualified evidence"
    ]
   },
   {
