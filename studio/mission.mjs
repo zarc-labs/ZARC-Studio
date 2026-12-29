@@ -147,7 +147,7 @@ export class Mission {
       else this.board=executeBoard(this.board,inputs);
       const output=this.board.program==='configurable'?this.board.configuration.output:
         ['lighting','native-capture','native-live'].includes(this.board.program)?'lamp':this.board.program==='climate'?'fan':null;
-      this.lab.boardOutputs=output&&this.board.output!==null?{[output]:this.board.output}:{};
+      if(output){delete this.lab.boardOutputs[output];if(this.board.output!==null)this.lab.boardOutputs[output]=this.board.output;}
       this.note('board-step',{board:this.board.board,output:this.board.output,steps:this.board.steps});
     }
     this.lab.tick();
@@ -238,4 +238,92 @@ export function runInstalledSuite(plan){
     return [{id:'installed-compatibility',requirement:'DEMO-SUPPLIER-COMPATIBILITY',status:missing.length?'FAIL':'PASS',
       evidence:{selection:assembly.selection,missingLinks:missing,events:rows.filter(r=>r.kind==='frame').slice(-100)}}];
   }catch(error){return [{id:'installed-compatibility',status:'FAIL',error:error.message}];}
+}
+
+/** Separate AAOS central-compute demonstration. Firmware labels describe the
+ * modeled deployment, and do not imply that Android or ZARC is running here. */
+export const AAOS_ROLES=Object.freeze({gateway:'ZARC',powertrain:'VENDOR',body:'ZARC',infotainment:'AAOS'});
+export function admitAaosTelemetry(frame,now=Date.now()){
+  const range=(p,min,max)=>p&&['AVAILABLE','UNAVAILABLE'].includes(p.status)&&Number.isSafeInteger(p.area)&&
+    (p.status==='UNAVAILABLE'?p.value===null:Number.isFinite(p.value)&&p.value>=min&&p.value<=max);
+  if(!frame||frame.schema!=='zarc.aaos.telemetry/1'||typeof frame.sessionId!=='string'||
+    !/^[a-f0-9-]{36}$/.test(frame.sessionId)||!/^emulator-\d+$/.test(frame.serial??'')||
+    frame.source!=='AAOS_REFERENCE_VHAL_DEBUG'||!Number.isSafeInteger(frame.timestampMs)||
+    Math.abs(now-frame.timestampMs)>15000||typeof frame.writesEnabled!=='boolean'||
+    !range(frame.properties?.speed,0,45)||!range(frame.properties?.temperatureSet,16,30)||!range(frame.properties?.headlights,0,2)||
+    !(frame.ack===null||frame.ack&&Number.isSafeInteger(frame.ack.sequence)&&['APPLIED','FAILED'].includes(frame.ack.status)))
+    throw Error('INVALID_AAOS_TELEMETRY');
+  return copy(frame);
+}
+export class AaosDemo{
+  constructor(){this.reset();}
+  reset(){
+    this.mission=new Mission();this.implementations={...AAOS_ROLES};this.targetTemperature=21;
+    this.events=[];this.properties={};this.external=null;this.useExternal=false;this.centralZarc=false;this.sequence=0;this.lastLogSequence=0;
+  }
+  implementation(role,kind){
+    check(this.mission.lab.mode==='OFF'&&Object.hasOwn(AAOS_ROLES,role)&&
+      (role==='infotainment'?kind==='AAOS':['ZARC','VENDOR'].includes(kind)),'INVALID_AAOS_DEPLOYMENT');
+    this.implementations[role]=kind;
+  }
+  attachZarc(capture,live=false){
+    check(this.implementations.body==='ZARC','BODY_ZARC_REQUIRED');
+    this.mission.command(live?'native-live-attach':'native-attach',{board:'virtual-body',capture});
+    this.event('native-zarc-attachment',{live});
+  }
+  setCentralZarc(enabled){check(this.mission.lab.mode==='OFF'&&typeof enabled==='boolean','INVALID_AAOS_DEPLOYMENT');this.centralZarc=enabled;}
+  event(kind,data){this.events.push({sequence:++this.sequence,timeMs:this.mission.lab.time,kind,...copy(data)});if(this.events.length>10000)this.events.shift();}
+  start(){
+    this.mission.command('start');this.mission.command('tick');
+    this.mission.command('wake',{ecu:'infotainment'});this.mission.command('tick');
+    this.event('central-ready',{implementation:'AAOS_MODEL',boundary:'VHAL_MODEL'});this.project();
+  }
+  drive(speed){this.mission.command('drive');this.mission.command('target',{speed});}
+  park(){this.mission.command('park');this.mission.command('wake',{ecu:'infotainment'});this.project();}
+  stop(){this.mission.command('stop');this.project();}
+  temperature(value){
+    check(Number.isFinite(value)&&value>=16&&value<=30,'INVALID_TEMPERATURE_SET');
+    this.targetTemperature=value;this.event('property-request',{property:'HVAC_TEMPERATURE_SET',value,origin:'STUDIO'});
+    this.project();
+  }
+  externalFrame(frame){const next=admitAaosTelemetry(frame);if(this.external?.timestampMs!==next.timestampMs)this.event('bridge-telemetry',{sessionId:next.sessionId,serial:next.serial,properties:next.properties});this.external=next;}
+  selectExternal(enabled){if(this.useExternal&&!enabled)this.mission.command('sensor',{sensor:'speed',enabled:false});this.useExternal=Boolean(enabled);this.event('source-selection',{external:this.useExternal});}
+  step(){
+    const lab=this.mission.lab;
+    if(this.useExternal){
+      const ext=this.external&&admitAaosTelemetry(this.external);
+      if(!ext||ext.properties.speed.status!=='AVAILABLE'||ext.properties.temperatureSet.status!=='AVAILABLE')throw Error('AAOS_EXTERNAL_UNAVAILABLE');
+      if(ext.properties.speed.status==='AVAILABLE')this.mission.command('sensor-input',{sensor:'speed',value:ext.properties.speed.value});
+      if(ext.properties.temperatureSet.status==='AVAILABLE')this.targetTemperature=ext.properties.temperatureSet.value;
+    }
+    const current=lab.deviceInputs.temperature??(22+2*Math.sin(lab.time/5000));
+    const fan=Math.max(0,Math.min(1,Math.abs(current-this.targetTemperature)/8));
+    lab.boardOutputs.fan=fan;this.mission.command('tick');
+    const traffic=[];
+    for(let i=lab.log.length-1;i>=0&&lab.log[i].seq>this.lastLogSequence;i--){
+      const row=lab.log[i];if(row.kind==='frame'&&row.action==='RECEIVE')traffic.push(row);
+    }
+    for(const row of traffic.reverse()){
+      this.event('ecu-traffic',{source:row.source,destination:row.destination,bus:row.bus,signal:row.signal,value:row.value,
+        sourceFirmware:this.implementations[row.source],destinationFirmware:this.implementations[row.destination]});
+    }
+    this.lastLogSequence=lab.sequence;this.project(fan);
+  }
+  project(fan=0){
+    const lab=this.mission.lab,ready=lab.mode!=='OFF';
+    const values={PERF_VEHICLE_SPEED:ready?(lab.deviceInputs.speed??lab.speed):null,
+      HVAC_TEMPERATURE_SET:ready?this.targetTemperature:null,HVAC_FAN_SPEED:ready?Math.round(fan*5):null,
+      HEADLIGHTS_STATE:ready?(lab.boardOutputs.lamp??null):null};
+    for(const [property,value] of Object.entries(values))if(this.properties[property]!==value){
+      this.properties[property]=value;{
+      this.event('vhal-property',{property,value,origin:'AAOS_MODEL',status:value===null?'UNAVAILABLE':'AVAILABLE'});
+      if(this.centralZarc)this.event('zarc-adapter',{property,value,origin:'AAOS_MODEL'});
+    }
+    }
+  }
+  view(){return {implementations:{...this.implementations},centralZarc:this.centralZarc,vehicle:this.mission.view().vehicle,
+    properties:{...this.properties},external:this.external?copy(this.external):null,useExternal:this.useExternal,events:copy(this.events.slice(-40))};}
+  export(){return {schema:'zarc.aaos.central-demo/1',scope:'BEHAVIOURAL_WITH_OPTIONAL_VHAL_BRIDGE',
+    implementations:{...this.implementations},centralZarc:this.centralZarc,properties:{...this.properties},events:copy(this.events),
+    external:this.external?copy(this.external):null,mission:this.mission.export()};}
 }
