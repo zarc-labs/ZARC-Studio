@@ -1490,8 +1490,8 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 2318,
-   "sha256": "7ad28d16e3a46d2d126863a92979c8058ee795db941a838ad3dd05fdd1b9e351",
+   "bytes": 2324,
+   "sha256": "7c4f104d84f8cd920e83256193f3547504cc31cfcef7d7788924d6f911bfecc3",
    "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated"]
   },
   {
