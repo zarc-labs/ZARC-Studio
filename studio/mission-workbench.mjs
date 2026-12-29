@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry} from './mission.mjs';
+import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS,getNativeCapture,retainNativeCapture,clearNativeCapture,getLiveCapture,retainLiveCapture,clearLiveCapture} from './mission-board.mjs';
@@ -365,6 +365,96 @@ export async function mountMissionWorkbench(host){
       a.href=url;a.download='zarc-aaos-central-demo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }));
   group(copy.aaosArchitecture,el('p',copy.aaosScope),aaosControls,aaosStatus,aaosView);showAaos();
+
+  const mixedLogs=new MixedLogView(),mixedStatus=el('p','Disconnected'),mixedView=el('pre');
+  mixedStatus.setAttribute('role','status');
+  const [mixedFilterLabel,mixedFilter]=select('Log source',[['ALL','All ECUs'],['AAOS','Android Automotive'],['LINUX','Linux'],['ZEPHYR','Zephyr']]);
+  let mixedDir=null,mixedTimer=null,mixedBusy=false,mixedFresh=false,mixedWritable=false,mixedSequence=0,mixedAck=null;
+  function showMixed(){
+    mixedView.textContent=JSON.stringify({...mixedLogs.view(mixedFilter.value),fresh:mixedFresh,ack:mixedAck,signals:mixedLogs.signals()},null,2);
+  }
+  async function pollMixed(){
+    if(!mixedDir||mixedBusy)return;
+    const dir=mixedDir;mixedBusy=true;
+    try{
+      const handle=await dir.getFileHandle('ecu-logs.json'),file=await handle.getFile();
+      const data=JSON.parse(await file.text());
+      if(dir!==mixedDir)return;
+      mixedLogs.accept(data);mixedFresh=true;
+      try{const h=await dir.getFileHandle('mixed-ack.json');mixedAck=JSON.parse(await (await h.getFile()).text());}catch{mixedAck=null;}
+      mixedStatus.textContent='Live collector · '+Object.entries(mixedLogs.sources).map(([k,v])=>k+' '+v).join(' · ');
+    }catch(e){if(dir===mixedDir){mixedFresh=false;mixedStatus.textContent='Collector unavailable or stale · '+e.message;}}
+    finally{mixedBusy=false;showMixed();render();}
+  }
+  async function connectMixed(writable=false){
+    if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable');
+    const dir=await window.showDirectoryPicker({mode:writable?'readwrite':'read'});
+    await dir.getFileHandle('ecu-logs.json');
+    if(mixedTimer!==null)clearInterval(mixedTimer);
+    mixedDir=dir;mixedWritable=writable;mixedSequence=0;mixedLogs.reset();await pollMixed();mixedTimer=setInterval(pollMixed,1000);
+  }
+  function disconnectMixed(){
+    if(mixedTimer!==null)clearInterval(mixedTimer);
+    mixedTimer=null;mixedDir=null;mixedFresh=false;mixedWritable=false;mixedStatus.textContent='Disconnected';showMixed();
+  }
+  async function sendMixed(action,value){
+    if(!mixedDir||!mixedWritable||!mixedFresh||!mixedLogs.sessionId)throw Error('Connect collector with controls first');
+    const handle=await mixedDir.getFileHandle('mixed-commands.json',{create:true});
+    let prior=null;try{prior=JSON.parse(await (await handle.getFile()).text());}catch{}
+    if(prior?.sessionId===mixedLogs.sessionId){
+      let ack;try{const h=await mixedDir.getFileHandle('mixed-ack.json');ack=JSON.parse(await (await h.getFile()).text());}catch{}
+      if(ack?.sessionId!==prior.sessionId||ack.sequence!==prior.sequence)throw Error('Wait for command acknowledgment');
+      mixedSequence=Math.max(mixedSequence,prior.sequence);
+    }
+    const sequence=++mixedSequence,stream=await handle.createWritable();
+    try{
+      await stream.write(JSON.stringify({schema:'zarc.mixed-ecu.command/1',sessionId:mixedLogs.sessionId,sequence,action,value}));
+      await stream.close();
+    }catch(e){await stream.abort().catch(()=>{});throw e;}
+    mixedStatus.textContent='Command submitted · inspect gateway acknowledgment and Zephyr state';
+  }
+  function exportMixed(){
+    const blob=new Blob([JSON.stringify({preset:MIXED_PRESET,observed:mixedLogs.export(),fresh:mixedFresh,
+      model:aaos.export()},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='mixed-platform-evidence.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function mixedAction(label,fn){
+    const b=el('button',label);b.type='button';b.onclick=async()=>{
+      try{await fn();showAaos();showMixed();}catch(e){mixedStatus.textContent=e.message;}
+    };return b;
+  }
+  mixedFilter.value='ALL';mixedFilter.onchange=showMixed;
+  group('Android Automotive + Linux + Zephyr · predefined configuration',
+    el('p','Deployment intent: AAOS cockpit, Linux gateway and Zephyr body/powertrain. Connect the local collector for actual ECU logs. Vehicle controls below use the behavioral model unless a VHAL bridge is connected.'),
+    mixedAction('Load mixed-platform preset',()=>{
+      pauseAaos();applyMixedPreset(aaos);centralZarc.checked=false;
+      for(const [role,c] of Object.entries(deployment))c.value=role==='infotainment'?'AAOS':MIXED_PRESET.roles[role].firmware;
+    }),
+    mixedAction('Start preset vehicle',()=>{aaos.start();playAaos();}),
+    mixedAction('Drive preset vehicle',()=>{aaos.drive(Number(aaosSpeed.value));playAaos();}),
+    mixedAction('Park preset vehicle',()=>aaos.park()),
+    mixedAction('Stop preset vehicle',()=>{pauseAaos();aaos.stop();}),
+    mixedAction('Connect live ECU logs',()=>connectMixed(false)),
+    mixedAction('Connect logs and enable gateway controls',()=>connectMixed(true)),mixedAction('Disconnect logs',disconnectMixed),
+    mixedAction('Send live speed to UART gateway',()=>sendMixed('speed',Number(aaosSpeed.value))),
+    mixedAction('Send live door open',()=>sendMixed('door',true)),
+    mixedAction('Send live door close',()=>sendMixed('door',false)),
+    mixedAction('Inject live sensor fault',()=>sendMixed('fault',true)),
+    mixedAction('Recover live sensor',()=>sendMixed('fault',false)),
+    mixedFilterLabel,mixedStatus,mixedView,mixedAction('Export mixed evidence',exportMixed),
+    mixedAction('Run demonstration scenarios',()=>{
+      const results=runSuite();mixedStatus.textContent=results.map(r=>r.id+': '+r.status).join(' · ');
+    }),
+    mixedAction('Disconnect speed sensor',()=>aaos.mission.command('sensor-connection',{sensor:'speed',connected:false})),
+    mixedAction('Restore speed sensor',()=>aaos.mission.command('sensor-connection',{sensor:'speed',connected:true})),
+    mixedAction('Open door',()=>aaos.mission.command('door',{open:true})),
+    mixedAction('Close door',()=>aaos.mission.command('door',{open:false})),
+    mixedAction('Run installed compatibility checks',()=>{
+      mixedStatus.textContent=runInstalledSuite(aaos.mission.lab.assembly).map(r=>r.id+': '+r.status).join(' · ');
+    }));
+  showMixed();
+
   const energy=el('div'),actual=el('meter'),baseline=el('meter'),energyLabel=el('p');
   const svgNS='http://www.w3.org/2000/svg',chart=document.createElementNS(svgNS,'svg');
   chart.setAttribute('viewBox','0 0 300 90');chart.setAttribute('role','img');chart.setAttribute('aria-label',copy.modeledConsumption+copy.whAlwaysOnReference);
@@ -418,7 +508,7 @@ export async function mountMissionWorkbench(host){
           }
           signals=JSON.stringify({frames:[...latest.values()],electrical:s.ecus.map(({id,voltage,current,power})=>({id,voltage,current,power}))},null,2);
         }
-        w.data.textContent=signals;
+        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh},null,2);
       }
     }
   }
@@ -428,5 +518,5 @@ export async function mountMissionWorkbench(host){
     details.ontoggle=()=>{if(details.open)render();};
     widget.className='view-tools';widget.append(el('strong',copy.demonstrationSession),label,open,details);section.prepend(widget);widgets.push({label,details,data});
   }
-  render();return {stop};
+  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();}};
 }
