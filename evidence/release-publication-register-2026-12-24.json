@@ -179,6 +179,19 @@
       "tag_not_rewritten": "The annotated tag object 27d87466614a4f05a9cd1508ecac236d81cb6052 is left exactly as published. Rewriting a pushed tag to remove a wrong sentence would destroy the only record that the sentence was ever there, and the identity fields above are read from that object. This block is the correction; the tag body stands as a dated artifact of its own revision.",
       "what_follows": "The same error is not repeated in any ZARC tag message, and CHANGELOG.md and docs/governance/release-publication-prep-2026-12-17.md carry a dated correction naming the skipped job actually measured.",
       "provenance": "DELEGATED_AGENT_REL6_2026-12-29"
+    },
+    "postTagMainAdvancement": {
+      "measured_on": "2026-12-29",
+      "commands": ["git fetch origin main && git rev-parse origin/main", "git rev-list --count 7df5df3ff32f1af3686f7fb5072967a674da0cf2..origin/main", "git diff --name-only 7df5df3ff3..origin/main | wc -l", "git merge-base --is-ancestor 7df5df3ff32f1af3686f7fb5072967a674da0cf2 origin/main && echo ANCESTOR", "git ls-remote --tags origin 'refs/tags/v*'", "gh api repos/zarc-labs/ZARC-Studio/commits/00a68c986b7fb8de0e3f74c0fb09ef53892ec6b4/check-runs?per_page=100"],
+      "main_tip_measured": "00a68c986b7fb8de0e3f74c0fb09ef53892ec6b4",
+      "commits_on_main_after_the_tag": 8,
+      "files_differing_between_tag_and_main": 10,
+      "tag_is_ancestor_of_main": true,
+      "what_the_eight_commits_carry": "Two are this register's own corrections (53f1a427 records the tag act and the distribution leg that now runs on push, 76fb2211 corrects the tag body's attribution of the skipped job), one re-derives evidence/test-manifest.json after the narrative-gate edits (115ed281), and four are the pre-main to main promotion merges. Six of the ten differing files are records; four are not: docs/status-and-claims.md, public-site/index.html, tests/ci-main-consolidation.test.mjs (8 lines) and tests/release-publication-narrative.test.mjs (+140).",
+      "verification_at_each_revision": "Run 254 (id 52426083922) at the tagged commit 7df5df3ff is completed/success, and run 256 (id 52440587925) at main 00a68c986 is completed/success with the context Required consolidated verification verdict reporting completed/success. The only non-success leg at either revision is public-information-site / publish, which is skipped rather than failed; a skipped leg is not reported as passing anywhere in this register.",
+      "why_this_matters": "The tag is a green revision, so the release identity holds. What the tag does not carry is the strengthened publication narrative gate that now guards this register on main: a checkout of 7df5df3ff runs a thinner test surface than 00a68c986 does. Anyone reproducing the gate must do it on main, not from the tag, and must say which revision they ran.",
+      "tag_left_in_place": "The annotated tag object 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2 is unchanged, and refs/tags still answers exactly four refs (v1.0.0 with its peeled object and v6.0.0 with its own). No new tag was cut: an 8-commit advance of records and gate strengthening does not make the tagged revision wrong, and moving or replacing a published tag would destroy the reading above. A correction is a dated record, which is what this key is.",
+      "provenance": "DELEGATED_AGENT_REL6_2026-12-29"
     }
   },
   "supersededDraftIdentities": {
