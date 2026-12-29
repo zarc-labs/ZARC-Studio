@@ -408,5 +408,5 @@ try{
   }
  }
  await demoButton('Close').click();check('all-guided-demo-browser-routes');
- await page.setViewportSize({width:390,height:844});await go('vehicle');await page.screenshot({path:join(output,'mobile.png'),fullPage:true});dialogs.verify();check('explicit-dialog-decisions');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);check('no-page-errors-or-external-requests');report.status='passed';await context.close();
+ await page.setViewportSize({width:390,height:844});await go('vehicle');await page.screenshot({path:join(output,'mobile.png'),fullPage:true});dialogs.verify();check('explicit-dialog-decisions');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);check('no-page-errors-or-external-requests');const {runAndroidCentralJourney}=await import('./android-central-browser.mjs');await runAndroidCentralJourney(page);check('android-central-reference-journey');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);report.status='passed';await context.close();
 }catch(error){report.status='failed';report.error=String(error.stack??error);throw error;}finally{report.finishedAt=new Date().toISOString();writeFileSync(join(output,'run.json'),JSON.stringify(report,null,2));await browser?.close();console.log(join(output,'run.json'));}
