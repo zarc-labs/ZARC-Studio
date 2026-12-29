@@ -169,8 +169,15 @@ function assertUtf8(bytes) {
     else if (lead >= 0xe0 && lead <= 0xef) continuation = 2;
     else if (lead >= 0xf0 && lead <= 0xf4) continuation = 3;
     else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
-    if (index + continuation >= length + 1) {
-      fail(`'utf-8' codec can't decode byte 0x${bytes[index + 1]?.toString(16).padStart(2, '0') ?? '00'} in position ${Math.min(index + 1, length - 1)}: unexpected end of data`);
+    /* A sequence whose remaining octets run past the last byte is TRUNCATED, not malformed,
+       and the reference decoder says so while naming the LEAD octet at the position that lead
+       occupies. `index + continuation` is the index of the final octet the sequence needs, so
+       the sequence is whole exactly while that index is at most `length - 1`. The guard below
+       read `>= length + 1`, which is one octet too late: every truncation short of the last
+       continuation slot fell through to the continuation loop, which reported `0x00` — an
+       octet the input never held — at an index past the end of the source. */
+    if (index + continuation >= length) {
+      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: unexpected end of data`);
     }
     for (let k = 1; k <= continuation; k += 1) {
       const next = bytes[index + k];

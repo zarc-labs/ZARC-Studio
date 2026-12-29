@@ -385,6 +385,33 @@ test('wp13-d a lone surrogate refuses in a member name as it does in a member va
   assert.deepEqual(Object.keys(readOaifText('{"ü":1}', 'strict-json')), ['ü']);
 });
 
+test('wp13-d a truncated UTF-8 sequence refuses at its lead byte as unexpected end of data', () => {
+  /* The words and the coordinates are the ones a Python `bytes.decode('utf-8')` produces: the
+     LEAD octet of the incomplete sequence, at the position that lead octet occupies. Naming a
+     continuation byte, or a position past the end, would report an octet the input does not have. */
+  const rows = [
+    ['a two-of-three sequence at the end', [0x7b, 0xe2, 0x82], 1],
+    ['a three-of-four sequence at the end', [0x7b, 0xf0, 0x9f, 0x98], 1],
+    ['a lone lead byte', [0xe2], 0],
+    ['a lead byte with one continuation', [0xf0, 0x9f], 0],
+  ];
+  for (const [label, bytes, position] of rows) {
+    const expected = `source: 'utf-8' codec can't decode byte 0x${bytes[position]
+      .toString(16).padStart(2, '0')} in position ${position}: unexpected end of data`;
+    const input = new Uint8Array(bytes);
+    const copy = new Uint8Array(bytes);
+    let outcome = 'accepted';
+    try { readOaifSource(input, 'strict-json'); } catch (error) {
+      outcome = error instanceof OaifRefusal ? error.message : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, expected, label + ': the truncation refusal is not the reference wording');
+    assert.deepEqual(input, copy, label + ': the refusal mutated the input bytes');
+  }
+  /* Positive control: the same lead octets completed in order read cleanly, so the refusal
+     above is about truncation and not about non-ascii bytes. */
+  assert.deepEqual(readOaifSource(new TextEncoder().encode('{"€":1}'), 'strict-json'), {'€': 1});
+});
+
 /* ---------------------------------------------------------------- anchor table */
 
 test('wp13-a the committed cross-product anchor table agrees with the pinned carrier', () => {
