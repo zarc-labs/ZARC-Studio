@@ -70,3 +70,53 @@ electrical fidelity or production safety claim is made.
 
 All vehicle signals, electrical estimates and lifecycle transitions are
 simulated unless explicitly identified as admitted native output.
+
+## Android Automotive central ECU architecture
+
+The separate **Android Automotive central ECU** view models AAOS as the central
+infotainment computer. Gateway, body and powertrain firmware may be ZARC or
+vendor-only. The AAOS ZARC adapter is optional. Modeled VHAL properties map
+vehicle speed, HVAC target temperature, fan speed and headlights to the vehicle model.
+Received bus events identify the firmware at each endpoint. The model runs
+without Android or a ZARC binary.
+
+### Optional reference-emulator bridge
+
+Use a local Android Automotive AVD with an AIDL reference VHAL and Android
+platform-tools on PATH. The bridge accepts only `emulator-N` serials and checks
+the automotive build characteristic. It requires the VHAL debug interface;
+some images restrict access. See the AOSP VHAL debug documentation for the
+supported emulator setup. Use a disposable development AVD.
+
+1. Identify the emulator with `adb devices`. Check the VHAL debug help with
+   `adb -s emulator-5554 shell dumpsys android.hardware.automotive.vehicle.IVehicle/default --help`.
+2. Choose a new dedicated directory. Start the bridge with
+   `node examples/aaos-central/bridge.cjs --serial emulator-5554 --dir PATH`.
+   The default is read-only. Add `--allow-writes` to permit the three allowlisted
+   property writes. Set `--temp-area N` to an area supported by your image.
+3. In Studio open **Android Automotive central ECU**, connect the dedicated
+   directory, and choose the AAOS VHAL bridge as the property source. The
+   browser must support the File System Access directory picker.
+4. Start and drive the modeled vehicle. VHAL speed and HVAC target readbacks
+   appear alongside modeled traffic. The explicit send controls write modeled
+   speed, the selected target or a native ZARC lamp output to the emulator when writes are enabled.
+   Inspect the acknowledgment and subsequent readback.
+5. Stop the bridge with Ctrl+C. It attempts to restore each modified property.
+   Verify restoration if the process or emulator terminated unexpectedly.
+
+The bridge uses the reference VHAL debug interface and a local file exchange.
+It does not install an AAOS image, run ZARC firmware inside Android, or provide
+production VHAL integration. Property availability and supported areas depend
+on the AVD. A missing or stale feed stops external-source simulation.
+
+Reference documentation
+- https://source.android.com/docs/automotive/vhal
+- https://source.android.com/docs/automotive/vhal/vhal_debug
+- https://source.android.com/docs/automotive/virtualization/architecture
+
+To demonstrate ZARC alongside AAOS, run the trusted p01 native profile and
+attach its live or recorded output while the modeled vehicle is off. Select
+ZARC for the body ECU. The lamp output is projected to HEADLIGHTS_STATE.
+With a writable bridge connected, explicitly enable native lamp forwarding to
+send changes to the reference VHAL. Check acknowledgments and readback. The
+optional AAOS adapter is modeled; no ZARC Android service is installed.
