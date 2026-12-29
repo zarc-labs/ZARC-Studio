@@ -3,6 +3,7 @@ import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAa
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS,getNativeCapture,retainNativeCapture,clearNativeCapture,getLiveCapture,retainLiveCapture,clearLiveCapture} from './mission-board.mjs';
+import {createDemo as createSyntheticObservations,scenarios as observationScenarios,filterRecords} from './synthetic-observability.mjs';
 const copy={"vehicleDemonstrationWorkbench":"Vehicle demonstration workbench","localBehaviouralSimulationBusFramesIpcPower":"Local behavioural simulation. Bus frames, IPC, power, DTCs and OTA slots are modeled. Native firmware execution requires the trusted runtime workspace.","sensorValue":"Sensor value","delayMs":"Delay ms","targetMS":"Target m/s","powerPolicy":"Power policy","updateVersion":"Update version","virtualBoard":"Virtual board","firmwareModel":"Firmware model","commandPosition":"Command position","resetSession":"Reset session","ignitionOn":"Ignition on","step":"Step","ignitionOff":"Ignition off","setClosedLoopSpeed":"Set closed-loop speed","applyRoad":"Apply road","drivingSimulation":"Driving simulation","failBus":"Fail bus","restoreBus":"Restore bus","applyDelay":"Apply delay","injectSensorFault":"Inject sensor fault","restoreSensor":"Restore sensor","faultInjectionAndTransportDelay":"Fault injection and transport delay","applyPolicyWhileOff":"Apply policy while off","wakeEcu":"Wake ECU","releaseDemand":"Release demand","replaceSuspendedEcu":"Replace suspended ECU","supplierReplacementAndPartialNetworking":"Supplier replacement and partial networking","send12IpcMessages":"Send 12 IPC messages","drainIpc":"Drain IPC","modeledMulticoreIpc":"Modeled multicore IPC","installArchitectureWhileOff":"Install architecture while off","eEArchitectureBuilder":"E/E architecture builder","attachModelWhileOff":"Attach model while off","detachModel":"Detach model","openNativeEmulatorWorkspace":"Open native emulator workspace","nativeWorkspaceUnavailable":"Native workspace unavailable","nativeReferenceProfile":"Native reference profile","qemuZephyr":"QEMU / Zephyr","selectConnectedNativeProfile":"Select connected native profile","connectATrustedHostAdvertisingThisProfile":"Connect a trusted host advertising this profile first","nativeReferenceProfilesRunThroughTheExisting":"Native reference profiles run through the existing trusted host. Custom board models above execute behaviourally and cannot be deployed as native firmware.","virtualEcuDevelopment":"Virtual ECU development","healthPass":"Health pass","healthFailureRollback":"Health failure / rollback","otaABUpdateModel":"OTA A/B update model","extendedSession":"Extended session","defaultSession":"Default session","captureDtcSnapshot":"Capture DTC snapshot","returnToLive":"Return to live","recordedCommandReplay":"Recorded command replay","runVerificationSuite":"Run verification suite","exportSessionEvidence":"Export session evidence","exportVerificationEvidence":"Export verification evidence","runVerificationFirst":"Run verification first","verificationAndEvidence":"Verification and evidence","modeledConsumption":"Modeled consumption ","alwaysOnBaseline":" Always-on baseline ","liveStateAndModeledEnergy":"Live state and modeled energy","recentBusAndElectricalEvents":"Recent bus and electrical events","ipcUpdateAndCommandEvents":"IPC, update and command events","vehicleDemonstrationWorkbench61":"Vehicle demonstration workbench · ","replay":" · REPLAY","live":" · LIVE","whModeled":" Wh modeled · ","whAlwaysOnReference":" Wh always-on reference","mS":" m/s · ","whModeledSavedIpc":" Wh modeled saved · IPC ","openDemonstration":"Open demonstration","demonstrationSession":"Demonstration session · ","errors":{"INVALID_COMMAND":"Invalid command","SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET":"Session command limit reached; export and reset","POWER_OFF_BEFORE_ATTACHING_A_BOARD":"Power off before attaching a board","BOARD_DEVICE_IS_NOT_INSTALLED":"Board device is not installed","POWER_OFF_BEFORE_DETACHING_A_BOARD":"Power off before detaching a board","INVALID_SENSOR_FAULT":"Invalid sensor fault","SENSOR_NOT_INSTALLED":"Sensor not installed","SENSOR_RESTORED":"Sensor restored","UNKNOWN_ROAD_CONDITION":"Unknown road condition","INVALID_MESSAGE_DELAY":"Invalid message delay","INVALID_IPC_CAPACITY":"Invalid IPC capacity","DRAIN_IPC_QUEUE_BEFORE_RESIZING":"Drain IPC queue before resizing","START_VEHICLE_BEFORE_SENDING_IPC":"Start vehicle before sending IPC","POWER_OFF_BEFORE_CHANGING_ARCHITECTURE":"Power off before changing architecture","DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES":"Detach board before removing its devices","USE_A_SEMANTIC_VERSION":"Use a semantic version","VERSION_ALREADY_ACTIVE":"Version already active","STAGE_AN_UPDATE_FIRST":"Stage an update first","VALIDATION_RESULT_REQUIRED":"Validation result required","VALIDATE_UPDATE_FIRST":"Validate update first","NO_ACTIVE_UPDATE_TO_ASSESS":"No active update to assess","NO_ROLLBACK_IMAGE":"No rollback image","UNKNOWN_DIAGNOSTIC_SESSION":"Unknown diagnostic session","INVALID_STEP_COUNT":"Invalid step count","UNKNOWN_COMMAND":"Unknown command","INVALID_REPLAY_POSITION":"Invalid replay position","VIRTUAL_BODY_CONTROLLER":"Virtual body controller","VIRTUAL_GATEWAY_CONTROLLER":"Virtual gateway controller","UNKNOWN_VIRTUAL_BOARD":"Unknown virtual board","INVALID_PIN_BINDING":"Invalid pin binding","UNKNOWN_FIRMWARE_MODEL":"Unknown firmware model","FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS":"Firmware model requires additional pins","INVALID_NATIVE_CAPTURE":"The native capture is invalid.","INVALID_BOARD_CONFIGURATION":"Check the board devices, gain and offset."},"boardNames":{"virtual-body":"Virtual body controller","virtual-gateway":"Virtual gateway controller"},"configurableBoard":"Configure board behavior","boardInput":"Input device","boardOutput":"Output device","gain":"Gain","offset":"Offset","installConfiguration":"Install configuration while off","attachNativeCapture":"Attach completed native capture as lamp output","nativeCaptureUnavailable":"Run the p01 native profile in the trusted workspace first.","nativeReplayNotice":"Native capture playback uses recorded output at one sample per second. It does not execute new firmware.","deviceRole":"Device ECU","previewArchitecture":"Preview architecture","attachLiveCapture":"Attach provisional native output","liveCaptureUnavailable":"Start a p01 native run with live capture enabled first.","sensor":"Sensor","disconnectSensor":"Disconnect sensor","reconnectSensor":"Reconnect sensor","openDoor":"Open door","closeDoor":"Close door","verifyInstalled":"Run installed architecture regression","architectureCanvas":"Architecture canvas","proposed":"Proposed","signalScope":"Signal oscilloscope","busFilter":"Bus filter","allBuses":"All buses","signalFilter":"Signal filter","allSignals":"All signals","vehicleCockpit":"Vehicle cockpit","ecuConsole":"ECU lab console","evidenceTimeline":"Evidence timeline","applySensorInput":"Apply sensor input","scenario":"Scenario","runSelectedScenario":"Run selected scenario","scenarioRunner":"Scenario runner","energyMonitor":"Energy monitor","aaosArchitecture":"Android Automotive central ECU","aaosScope":"Separate behavioral architecture. AAOS is modeled until a local reference-emulator bridge is connected. ZARC and vendor firmware labels are independent.","temperatureSet":"HVAC target °C","currentTemperature":"Cabin temperature °C","aaosSource":"Property source","modeledSource":"Modeled vehicle","bridgeSource":"AAOS VHAL bridge","bridgeConnected":"Bridge connected","bridgeUnavailable":"Bridge unavailable or stale","bridgePickerUnavailable":"Directory access is unavailable in this browser","bridgeWritesDisabled":"Bridge writes are disabled","bridgePending":"Waiting for bridge acknowledgment","bridgeDisconnected":"Bridge disconnected","applyDeployment":"Apply firmware ownership while off","pause":"Pause","resume":"Resume","setTemperature":"Set HVAC target","park":"Park","connectBridge":"Connect local AAOS bridge directory","disconnectBridge":"Disconnect bridge","sendSpeedToAaas":"Send modeled speed to AAOS","sendTemperatureToAaos":"Send HVAC target to AAOS","centralZarc":"Enable modeled ZARC adapter on AAOS","forwardZarc":"Forward native ZARC lamp output to AAOS VHAL","attachZarcLive":"Attach live ZARC reference output","attachZarcRecorded":"Attach recorded ZARC reference output"};
 
 export async function mountMissionWorkbench(host){
@@ -366,6 +367,88 @@ export async function mountMissionWorkbench(host){
     }));
   group(copy.aaosArchitecture,el('p',copy.aaosScope),aaosControls,aaosStatus,aaosView);showAaos();
 
+
+  const obsStatus=el('p','Disconnected'),obsView=el('pre'),obsRowsView=el('pre');
+  obsStatus.setAttribute('role','status');
+  const [obsSourceLabel,obsSource]=input('Source filter','text','');
+  const [obsLevelLabel,obsLevel]=select('Severity',[['ALL','All'],...['TRACE','DEBUG','INFO','WARN','ERROR','FATAL','UNKNOWN'].map(x=>[x,x])]);
+  let obsDir=null,obsTimer=null,obsBusy=false,obsFresh=false,obsSession=null,obsSequence=0,obsOmitted=0,obsRows=[],obsSummary=null;
+  function showObservability(){
+    const filter=obsSource.value.trim(),level=obsLevel.value||'ALL';
+    obsView.textContent=JSON.stringify({...obsSummary,sessionId:obsSession,sequence:obsSequence,omitted:obsOmitted,fresh:obsFresh},null,2);
+    obsRowsView.textContent=JSON.stringify(obsRows.filter(r=>(!filter||r.sourceId===filter)&&(level==='ALL'||r.severity===level)).slice(-100),null,2);
+  }
+  async function pollObservability(){
+    if(!obsDir||obsBusy)return;
+    const dir=obsDir;obsBusy=true;
+    try{
+      const h=await dir.getFileHandle('observability-live.json');
+      const s=JSON.parse(await (await h.getFile()).text());
+      if(dir!==obsDir)return;
+      if(s.schema!=='zarc.observability.live/1'||typeof s.sessionId!=='string'||
+        !/^[a-f0-9-]{36}$/.test(s.sessionId)||!Number.isSafeInteger(s.timestampMs)||
+        Math.abs(Date.now()-s.timestampMs)>15000||!Number.isSafeInteger(s.sequence)||
+        !Number.isSafeInteger(s.firstSequence)||!Array.isArray(s.rows)||s.rows.length>500||
+        !s.sources||typeof s.sources!=='object')throw Error('Invalid or stale collector snapshot');
+      let n=s.firstSequence-1;
+      for(const r of s.rows)if(!r||r.sequence!==++n||typeof r.sourceId!=='string'||
+        typeof r.format!=='string'||typeof r.severity!=='string'||typeof r.message!=='string'||
+        r.message.length>16384)throw Error('Invalid collector event');
+      if(n!==s.sequence)throw Error('Invalid collector sequence');
+      if(obsSession!==s.sessionId){obsSession=s.sessionId;obsSequence=0;obsOmitted=0;obsRows=[];}
+      if(s.sequence<obsSequence)throw Error('Collector sequence regressed');
+      if(s.firstSequence>obsSequence+1)obsOmitted+=s.firstSequence-obsSequence-1;
+      for(const r of s.rows)if(r.sequence>obsSequence)obsRows.push(r);
+      if(obsRows.length>10000){obsOmitted+=obsRows.length-10000;obsRows.splice(0,obsRows.length-10000);}
+      obsSequence=s.sequence;obsFresh=!s.stopped&&!s.failure;obsSummary={sources:s.sources,failure:s.failure??null};
+      obsStatus.textContent=obsFresh?'Collector connected':'Collector stopped or failed';
+    }catch(e){if(dir===obsDir){obsFresh=false;obsStatus.textContent=e.message;}}
+    finally{obsBusy=false;showObservability();render();}
+  }
+  async function connectObservability(){
+    if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable');
+    const dir=await window.showDirectoryPicker({mode:'read'});await dir.getFileHandle('observability-live.json');
+    if(obsTimer!==null)clearInterval(obsTimer);
+    obsDir=dir;obsSession=null;obsSequence=0;obsOmitted=0;obsRows=[];
+    await pollObservability();obsTimer=setInterval(pollObservability,1000);
+  }
+  function disconnectObservability(){
+    if(obsTimer!==null)clearInterval(obsTimer);
+    obsTimer=null;obsDir=null;obsFresh=false;obsStatus.textContent='Disconnected';showObservability();
+  }
+  const obsAction=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=async()=>{
+    try{await fn();showObservability();}catch(e){obsStatus.textContent=e.message;}
+  };return b;};
+  obsSource.oninput=showObservability;obsLevel.onchange=showObservability;
+  group('Live ECU observability',
+    el('p','Connect the local collector directory to view source-tagged native or recorded logs. Unknown formats remain visible as text.'),
+    obsAction('Connect log collector',connectObservability),obsAction('Disconnect collector',disconnectObservability),
+    obsSourceLabel,obsLevelLabel,obsStatus,obsView,obsRowsView,
+    obsAction('Export observed logs',()=>{
+      const blob=new Blob([JSON.stringify({schema:'zarc.observability.observed/1',sessionId:obsSession,
+        omitted:obsOmitted,sourceStatus:obsSummary,rows:obsRows},null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='ecu-observability.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+  showObservability();
+
+  // Synthetic observations stay separate from the live collector and its evidence.
+  let synthetic=createSyntheticObservations(),syntheticStep=0;
+  const syntheticView=el('pre'),syntheticStatus=el('p'),syntheticAction=(label,fn)=>{
+    const b=el('button',label);b.type='button';b.onclick=()=>{
+      try{fn();}catch(e){syntheticStatus.textContent=e.message;}
+      syntheticView.textContent=JSON.stringify(filterRecords(synthetic.snapshot()),null,2);
+    };return b;
+  };
+  const nextSynthetic=syntheticAction('Advance synthetic scenario',()=>{
+    if(syntheticStep<observationScenarios.length)synthetic.run(observationScenarios[syntheticStep++]);
+    syntheticStatus.textContent=syntheticStep+'/'+observationScenarios.length;
+  });
+  group('Synthetic ECU observations',el('p','Synthetic reference data. No native ECU source is connected.'),
+    nextSynthetic,syntheticAction('Reset synthetic scenario',()=>{
+      synthetic=createSyntheticObservations();syntheticStep=0;syntheticStatus.textContent='0';
+    }),syntheticStatus,syntheticView);
+
   const networkLogs=new NetworkLogView(),networkStatus=el('p','Disconnected'),networkView=el('pre');
   networkStatus.setAttribute('role','status');
   const [networkFilterLabel,networkFilter]=select('Virtual ECU log source',
@@ -589,7 +672,7 @@ export async function mountMissionWorkbench(host){
           }
           signals=JSON.stringify({frames:[...latest.values()],electrical:s.ecus.map(({id,voltage,current,power})=>({id,voltage,current,power}))},null,2);
         }
-        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh,virtualNetwork:networkSummary},null,2);
+        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh,virtualNetwork:networkSummary,observability:{...obsSummary,fresh:obsFresh,sequence:obsSequence,omitted:obsOmitted,logs:obsRows.slice(-12)}},null,2);
       }
     }
   }
@@ -599,5 +682,5 @@ export async function mountMissionWorkbench(host){
     details.ontoggle=()=>{if(details.open)render();};
     widget.className='view-tools';widget.append(el('strong',copy.demonstrationSession),label,open,details);section.prepend(widget);widgets.push({label,details,data});
   }
-  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();disconnectNetwork();}};
+  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();disconnectNetwork();disconnectObservability();}};
 }

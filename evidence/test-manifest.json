@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 526,
- "testCount": 3794,
+ "suiteCount": 527,
+ "testCount": 3805,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -50,8 +50,8 @@
   },
   {
    "file": "tests/android-central-demo.test.mjs",
-   "bytes": 1399,
-   "sha256": "293ab509ee13f7069983e3220ec48f20224b8f921ee4b174c867cfc2df4d03fc",
+   "bytes": 1442,
+   "sha256": "c4b4513acc90db332b90518ffaf1d312d9303cf93c73c9303290e516546f54b0",
    "titles": ["central architecture supports mixed firmware and excludes physical authority","boot drive park wake fault recovery replacement and replay","reference regression cases pass"]
   },
   {
@@ -806,9 +806,9 @@
   },
   {
    "file": "tests/de-test-manifest.test.mjs",
-   "bytes": 5004,
-   "sha256": "83852eaabc459d2186f4e52a8bb11859ddbbf2d044f290894200ddec20b1f41e",
-   "titles": ["the corpus manifest describes the discovered suite set exactly","the corpus manifest is byte-identical across constructions","title extraction reads declarations only and nests describe titles","a manifest document is admitted strictly and never claims a run result","corpus search matches declared paths and titles and stays bounded"]
+   "bytes": 6480,
+   "sha256": "121762173730d40cdab654543696e093084278bad45518d07c95fb77e48c09df",
+   "titles": ["the corpus manifest describes the discovered suite set exactly","the corpus manifest is byte-identical across constructions","a discovered suite with no titles of its own still serializes and round-trips","title extraction reads declarations only and nests describe titles","a manifest document is admitted strictly and never claims a run result","corpus search matches declared paths and titles and stays bounded"]
   },
   {
    "file": "tests/de-usda.test.mjs",
@@ -1328,8 +1328,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 22033,
-   "sha256": "8a056118e3e75585b1beb618912776e8117c8a9889f94128e6c823cc9478ccef",
+   "bytes": 22463,
+   "sha256": "f88e239467a29674b9488587bddd1310d98624ee9349adc160badc52cbf1afa9",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
@@ -1496,9 +1496,9 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 10056,
-   "sha256": "35edb21d75c488929cbd651ed30b6d22c6d6c29f5edbdfa8429e06a7eec8b025",
-   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot"]
+   "bytes": 10688,
+   "sha256": "49bba4afa53701948c9ee36cd9efd8724b48193779c975b3b714c5a356781004",
+   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot","snapshot publication retries sharing failures and preserves other errors"]
   },
   {
    "file": "tests/module-usage-importer-scope.test.mjs",
@@ -2435,6 +2435,12 @@
    "bytes": 10150,
    "sha256": "00feefc81a41b7c90e3cc249320fb75db846ae1f943db2ae5120bd5d2aae3482",
    "titles": ["the frozen HUD marker and the HUD speed read the same presentation latch","the execution clock stays live while the display latch is frozen","README states the measured number of integrated perspectives","manifest.json declares itself a historical draft record","a wired studio module records its reachability and its importer","studio modules without a production importer record their reachability"]
+  },
+  {
+   "file": "tests/synthetic-observability.test.mjs",
+   "bytes": 3521,
+   "sha256": "330bd413bc94e9e724d5818adde54db4f6c9524ab30ae9536423d57e11c259e7",
+   "titles": ["catalog includes ZARC and non-ZARC synthetic sources and explicit unavailable source","all scripted scenarios preserve source, format, provenance and logical order","filter source, severity and message without changing recorded data","bounded retention and explicit dropped count","replay returns only retained prefix without executing scenario","invalid phase and retention are rejected","recorded JSON round trip retains exact observation data","validated recording export and import preserve bounded retained suffix","recorded scenario imports refuse unrecognized content and false provenance"]
   },
   {
    "file": "tests/systemview-interop.test.mjs",

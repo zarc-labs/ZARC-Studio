@@ -5,7 +5,8 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView} from '../studio/mission.mjs';
-import {LogBuffer,parseCollectorArgs,admitLogSnapshot,collect} from '../examples/mixed-ecu/collector.mjs';
+import {LogBuffer,parseCollectorArgs,admitLogSnapshot,collect} from '../tools/ecu-log-collector.mjs';
+import {publishLogFile} from '../tools/atomic-log-publication.mjs';
 import {parseFloatValue,parseIntValue,validateCommand,parseArgs} from '../core/aaos-commands.mjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
@@ -130,5 +131,18 @@ test('collector archives real file lines and publishes a live snapshot',async()=
     const snapshot=JSON.parse(await readFile(join(out,'ecu-logs.json'),'utf8'));
     assert.equal(snapshot.sequence,2);admitLogSnapshot(snapshot);
   }finally{controller.abort();await rm(root,{recursive:true,force:true});}
+});
+
+test('snapshot publication retries sharing failures and preserves other errors',async()=>{
+  let attempts=0,waits=0;
+  await publishLogFile('temporary','destination',{
+    move:async()=>{if(++attempts<3)throw Object.assign(Error('sharing'),{code:'EPERM'});},
+    sleep:async()=>{waits++;}
+  });
+  assert.equal(attempts,3);assert.equal(waits,2);
+  await assert.rejects(publishLogFile('temporary','destination',{
+    move:async()=>{throw Object.assign(Error('missing'),{code:'ENOENT'});},
+    sleep:async()=>{throw Error('unexpected retry');}
+  }),{code:'ENOENT'});
 });
 

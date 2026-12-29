@@ -2192,7 +2192,10 @@
       "paths": [
         "studio/mission.mjs",
         "studio/mission-board.mjs",
-        "studio/mission-workbench.mjs"
+        "studio/mission-workbench.mjs",
+        "studio/android-central-demo.mjs",
+        "studio/synthetic-observability.mjs",
+        "studio/android-central-model.mjs"
       ],
       "tests": [
         "tests/mission.test.mjs"

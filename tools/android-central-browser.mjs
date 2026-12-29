@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
 export async function runAndroidCentralJourney(page){
  const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
  try{
@@ -35,6 +35,8 @@ export async function runAndroidCentralJourney(page){
  }finally{page.off('pageerror',onError);}
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const require=createRequire(import.meta.url);
+ const {chromium}=await import(pathToFileURL(require.resolve('playwright')).href);
  const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
  try{await runAndroidCentralJourney(await browser.newPage({acceptDownloads:true}));console.log('Android central reference browser journey passed');}finally{await browser.close();}
 }

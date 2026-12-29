@@ -1,23 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-// Deterministic software-only reference model. No Android or firmware execution.
-export const FEATURES=Object.freeze({
+// Synthetic Android central ECU reference, independent of physical execution.
+export const AndroidCentral = (() => {
+const FEATURES=Object.freeze({
  lighting:{label:'Lighting',ecu:'body',sensor:'door',contract:'lighting/1',sleep:true},
  climate:{label:'Climate control',ecu:'hvac',sensor:'ambient',contract:'climate/1',sleep:true},
  braking:{label:'Braking monitoring',ecu:'brake-monitor',sensor:'speed',contract:'braking-observation/1',sleep:true},
  infotainment:{label:'Infotainment',ecu:'media',sensor:null,contract:'media/1',sleep:true}
 });
-export const PROVIDERS=Object.freeze(['zarc','external']);
+const PROVIDERS=Object.freeze(['zarc','external']);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const bounded=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
-export function designArchitecture(features=Object.keys(FEATURES),providers={}) {
+function designArchitecture(features=Object.keys(FEATURES),providers={}) {
  if(!Array.isArray(features)||!features.length||new Set(features).size!==features.length||features.some(f=>!Object.hasOwn(FEATURES,f)))throw Error('Select unique supported features');
  const selected=Object.keys(FEATURES).filter(f=>features.includes(f));
  const controllers=selected.map(id=>{const f=FEATURES[id],provider=providers[id]??'zarc';if(!PROVIDERS.includes(provider))throw Error('Unknown firmware provider');return {id:f.ecu,feature:id,provider,contract:f.contract,canSleep:f.sleep};});
  const sensors=[...new Set(controllers.map(e=>FEATURES[e.feature].sensor).filter(Boolean))];
  return {schema:'zarc-studio.android-central-architecture/1',central:{id:'android-central',platform:'Android Automotive OS',role:'central HMI and service discovery',controlAuthority:false},controllers,sensors,networks:[{id:'service-network',kind:'logical Ethernet service network',endpoints:['android-central',...controllers.map(e=>e.id)]}],checks:controllers.map(e=>({ecu:e.id,contract:e.contract,result:'compatible reference contract'}))};
 }
-export function createDemo(architecture=designArchitecture()) {
+function createDemo(architecture=designArchitecture()) {
  const canonical=designArchitecture(architecture.controllers.map(e=>e.feature),Object.fromEntries(architecture.controllers.map(e=>[e.feature,e.provider])));
  let state={architecture:canonical,mode:'off',boot:'off',speed:0,temperature:20,door:false,disconnected:[],power:{},signals:{},outputs:{},events:[],clock:0};
  for(const e of canonical.controllers)state.power[e.id]='off';
@@ -45,9 +46,11 @@ export function createDemo(architecture=designArchitecture()) {
   report(){return {schema:'zarc-studio.android-central-report/1',scope:'Synthetic reference model only; no Android, ZARC firmware or physical execution',architecture:clone(state.architecture),regression:runRegression(),events:clone(state.events)};}
  };
 }
-export function runRegression(){
+function runRegression(){
  const d=createDemo();d.bootStep();d.bootStep();d.bootStep();d.drive(50,30);let s=d.snapshot();const results=[{id:'drive-signals',pass:s.signals.speed===50&&s.outputs.climate==='cooling request'}];
  d.park();d.doorOpen();s=d.snapshot();results.push({id:'selective-wake',pass:s.power.body==='awake'&&s.power.hvac==='sleep'});
  d.fault('speed');s=d.snapshot();results.push({id:'fault-degradation',pass:s.signals.speed===null&&s.outputs.braking.startsWith('degraded')});d.recover('speed');results.push({id:'recovery',pass:d.snapshot().signals.speed===0});
  const ecu=d.snapshot().architecture.controllers.find(e=>e.id==='media');d.replace(ecu.id,'external',ecu.contract);let refused=false;try{d.replace(ecu.id,'zarc','unknown/1');}catch{refused=true;}results.push({id:'replacement-contract',pass:refused&&d.snapshot().architecture.controllers.find(e=>e.id==='media').provider==='external'});return results;
 }
+return {FEATURES,PROVIDERS,designArchitecture,createDemo,runRegression};
+})();
