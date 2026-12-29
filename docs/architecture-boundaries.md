@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 134 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 524 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 523 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -257,7 +257,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
 - `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/instruments.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/icons.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/oaif5-zonal-lab.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-simulation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/w4-loading-states.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs, studio/i18n.mjs
-- `studio/bus-campaign.mjs` imports: none
+- `studio/bus-campaign.mjs` imports: studio/i18n.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/demo-shell.mjs` imports: none
@@ -305,7 +305,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/scratch-recovery.mjs` imports: none
 - `studio/service-allocation.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `studio/vehicle-composer-ui.mjs` imports: lab/vehicle-composer.mjs
-- `studio/vehicle-live.mjs` imports: lab/vehicle-lifecycle.mjs, studio/vehicle-composer-ui.mjs
+- `studio/vehicle-live.mjs` imports: lab/vehicle-lifecycle.mjs, studio/i18n.mjs, studio/vehicle-composer-ui.mjs
 - `studio/virtual-simulation.mjs` imports: lab/scenario-simulation.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs, studio/scenario-editor.mjs
 - `studio/virtual-window.mjs` imports: none
 - `studio/w2-ux-completion.mjs` imports: lab/w3-devws-virtual-ecu.mjs
@@ -951,7 +951,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/vehicle-composer.test.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs
 - `tests/vehicle-geometry.test.mjs` imports: lab/domain.mjs, lab/vehicle-geometry.mjs
 - `tests/vehicle-lifecycle.test.mjs` imports: lab/vehicle-lifecycle.mjs
-- `tests/vehicle-live-browser.test.mjs` imports: none
 - `tests/vendor.test.mjs` imports: lab/vendor.mjs
 - `tests/version-single-source-guard.test.mjs` imports: none
 - `tests/viewport-cameras.test.mjs` imports: lab/viewport-cameras.mjs
