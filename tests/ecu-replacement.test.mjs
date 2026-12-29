@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {Project,template,availability} from '../lab/domain.mjs';
-import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,runDemoReference,compareDemoRuns} from '../studio/ecu-replacement.mjs';
+import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,runDemoReference,compareDemoRuns,demoReplacementEvidence,compareDemoContracts,demoConsumerContracts,demoSupplierContracts} from '../studio/ecu-replacement.mjs';
 const packageFixture=(id='example.controller',cpu=40)=>({apiVersion:1,id,version:'1.0.0',permissions:[],dependencies:[],capabilities:['signal-definitions'],signals:[],ecuTypes:[{id:'controller',name:'Declared controller',cpu,cost:500}]});
 test('replacement preserves logical identity, position, availability, services and links',()=>{
  const p=new Project();p.install(packageFixture());const before=p.snapshot();
@@ -67,6 +67,29 @@ test('all demonstration routes point to real native workspaces and controls',()=
  assert.ok(DEMOS.every(d=>d.expected&&d.initial&&d.providers));
 });
 
+test('synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges',()=>{
+ const p=template(),target=demoTarget(p),required=demoConsumerContracts(p,target);
+ const provided=demoSupplierContracts('alternate');
+ assert.equal(compareDemoContracts(required,provided).compatible,true);
+ const bad=structuredClone(provided);
+ const field=bad.find(x=>x.signal===required[0].signal);
+ field.unit='km/h';field.meaning='different';field.max=required[0].max-1;
+ const result=compareDemoContracts(required,bad);
+ assert.equal(result.compatible,false);
+ assert.deepEqual(result.findings.map(x=>x.field),['meaning','unit','range']);
+ assert.equal(compareDemoContracts(required,[]).compatible,false);
+ const impact=demoReplacementEvidence(p,'alternate');
+ assert.ok(impact.affectedServices.length>=required.length);
+ assert.ok(impact.links.length>0);
+});
+test('reference comparison detects changed signal samples and refuses different inputs',()=>{
+ const before=runDemoReference(template()),after=structuredClone(before);
+ after.observations[0][0].quality='unavailable';
+ assert.equal(compareDemoRuns(before,after).match,false);
+ after.inputSequence[0].throttle=0;
+ assert.throws(()=>compareDemoRuns(before,after),/Matching completed/);
+});
+
 test('guided controller exercises every route and the complete replacement journey',()=>{
  const source=readFileSync(new URL('../studio/app.mjs',import.meta.url),'utf8');
  const start=source.lastIndexOf("const root=document.getElementById('demoCenterOpen')");
@@ -88,7 +111,7 @@ test('guided controller exercises every route and the complete replacement journ
  let project=new Project(template()),original=project.snapshot();
  const state=()=>({projectId:'demo',project:project.snapshot(),selected:null,status:'stopped'});
  const context={document,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,
-  runDemoReference,compareDemoRuns,confirm:()=>true,Blob,URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},
+  runDemoReference,compareDemoRuns,demoReplacementEvidence,confirm:()=>true,Blob,URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},
   setTimeout:()=>0,demoWorkspaceState:state,
   demoOpenWorkspace:(page,control)=>visits.push({page,control}),
   demoCreateGenesis:()=>{project=new Project(template());original=project.snapshot();return state();},

@@ -441,3 +441,8 @@ caption.table-caption{color:var(--muted);font-size:var(--text-xs);font-weight:60
 .dc-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:var(--ux-space-3);background:#10202a;border:1px solid #536470;border-radius:var(--ux-radius-sm);color:#d4ede8}
 .dc-error{color:#ffb1a3}
 @media(max-width:700px){.dc-layout{grid-template-columns:1fr}.dc-side{border-right:0;border-bottom:1px solid #536470}.dc-list{max-height:140px}.dc-main{padding:var(--ux-space-4)}}
+
+.dc-contract-table{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:var(--ux-space-3) 0}
+.dc-contract-table caption{text-align:start;font-weight:650;padding:var(--ux-space-2) 0}
+.dc-contract-table th,.dc-contract-table td{text-align:start;vertical-align:top;padding:var(--ux-space-2);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.dc-contract-table th{color:var(--accent)}
