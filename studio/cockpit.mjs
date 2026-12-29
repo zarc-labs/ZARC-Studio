@@ -32,7 +32,7 @@ function mount(){
  const mode=el('span','cw-badge','SYNTHETIC REFERENCE'),clock=el('span','cw-clock'),runState=el('span','cw-state');
  const run=btn('Start',()=>command('run'),'cw-primary'),step=btn('Step',()=>command('step')),stop=btn('Stop',()=>command('stop')),reset=btn('Reset',()=>command('reset'));
  const freeze=btn('Freeze display',()=>command('freeze'));
- const capture=btn('Record',()=>command('capture')),replay=btn('Open replay',()=>{show('traces');cockpitReplay('load');refresh();});
+ const capture=btn('Record',()=>command('capture')),replay=btn('Open replay',()=>{traceMode='recorded';show('traces');cockpitReplay('load');refresh();});
  session.append(mode,runState,clock,run,step,stop,reset,freeze,capture,replay);
  const body=el('div','cw-body'),left=el('aside','cw-tree'),center=el('main','cw-center'),right=el('aside','cw-inspector');
  left.setAttribute('aria-label','Project hierarchy');right.setAttribute('aria-label','Context inspector');
@@ -54,12 +54,12 @@ function mount(){
  const replayPanel=el('section','cw-replay');replayPanel.hidden=true;
  const replaySelect=el('select');replaySelect.setAttribute('aria-label','Recorded signal');
  replaySelect.onchange=()=>{cockpitReplay('select',replaySelect.value);refresh();};
- const replayStatus=el('p','cw-subtitle'),seek=el('input');seek.type='range';seek.min='0';seek.setAttribute('aria-label','Recorded sample position');
+ const replayStatus=el('p','cw-subtitle'),replayValue=el('strong','cw-replay-value'),replayChart=svg('svg',{viewBox:'0 0 500 90',role:'img','aria-label':'Recorded signal chart'}),seek=el('input');seek.type='range';seek.min='0';seek.setAttribute('aria-label','Recorded sample position');
  seek.oninput=()=>{cockpitReplay('seek',seek.value);refresh();};
  const replayPlay=btn('Play recording',()=>{cockpitReplay('play');refresh();});
  const replayPrev=btn('Previous',()=>{cockpitReplay('previous');refresh();});
  const replayNext=btn('Next',()=>{cockpitReplay('next');refresh();});
- replayPanel.append(sectionTitle('Offline recording'),replaySelect,replayPlay,replayPrev,replayNext,seek,replayStatus,
+ replayPanel.append(sectionTitle('Offline recording'),replayValue,replayChart,replaySelect,replayPlay,replayPrev,replayNext,seek,replayStatus,
   btn('Load last capture',()=>{cockpitReplay('load');refresh();}),btn('Import or inspect recordings',()=>openNative('measurement')));
  center.append(heading,content,replayPanel);body.append(left,center,right);
  const timeline=el('section','cw-timeline'),tlHead=el('div','cw-tl-head'),tlBody=el('div','cw-tl-body');
@@ -70,7 +70,7 @@ function mount(){
  const back=btn('Return to cockpit',()=>enterCockpit(),'cw-return');back.hidden=true;
  app.append(header,nav,session,body,timeline,footer);
  document.body.append(back);
- let faultTab=false;let current='vehicle',native=false,nativePage='vehicle',selection=null,contract=null,pinned=null,query='',lastStructure='',lastFrame='',lastTimeline='',lastProject='',lastSelection='';
+ let traceMode='reference',faultTab=false;let current='vehicle',native=false,nativePage='vehicle',selection=null,contract=null,pinned=null,query='',lastStructure='',lastFrame='',lastTimeline='',lastProject='',lastSelection='';
  const names={vehicle:'Vehicle workspace',topology:'Network topology',contracts:'Signal contracts',traces:'Signal traces',evidence:'Evidence workspace',projects:'Project workspace'};
  function command(c){cockpitCommand(c);refresh();}
  function show(view){
@@ -210,11 +210,16 @@ function mount(){
   viewRoot.replaceChildren(list,detail);
  }
  function renderTraces(s){
+  const modes=el('div','cw-display');
+  for(const [mode,label] of [['reference','Reference samples'],['recorded','Recorded samples']]){
+   const b=btn(label,()=>{traceMode=mode;lastFrame='';renderTraces(readCockpitWorkspace());});
+   b.setAttribute('aria-pressed',String(traceMode===mode));modes.append(b);
+  }
   const search=el('input','cw-search');search.type='search';search.placeholder='Filter id, unit or quality';search.value=query;search.setAttribute('aria-label','Filter signal traces');
   const rows=el('div','cw-table-wrap');
-  const draw=()=>{rows.replaceChildren();const frames=filterFrames(s.frames,query).slice(-200).reverse();rows.append(table(['Time ms','Signal','Value','Quality'],frames.map(f=>[f.timestampMs,f.id,f.quality==='valid'?f.value+' '+f.unit:'Unavailable',f.quality])));};
+  const draw=()=>{rows.replaceChildren();const r=cockpitControlState().replay,unit=r.signals.find(x=>x.key===r.selected)?.unit??'';const source=traceMode==='recorded'?r.points.map(p=>({...p,id:r.selected,unit})):s.frames;const frames=filterFrames(source,query).slice(-200).reverse();rows.append(table(['Time ms','Signal','Value','Quality'],frames.map(f=>[f.timestampMs,f.id,f.quality==='valid'?f.value+' '+f.unit:'Unavailable',f.quality])));};
   search.oninput=()=>{query=search.value;draw();};draw();
-  viewRoot.replaceChildren(search,rows);
+  viewRoot.replaceChildren(modes,search,rows);
  }
  function table(head,rows){const t=el('table','cw-table'),thead=el('thead'),tr=el('tr');for(const h of head)tr.append(el('th','',String(h)));thead.append(tr);const tb=el('tbody');for(const row of rows){const r=el('tr');for(const value of row)r.append(el('td','',String(value??'—')));tb.append(r);}t.append(thead,tb);return t;}
  function exportJson(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -252,6 +257,23 @@ function mount(){
   seek.max=String(Math.max(0,r.count-1));seek.value=String(r.index);seek.disabled=!r.count;
   replayPlay.textContent=r.playing?'Pause recording':'Play recording';
   replayPlay.disabled=replayPrev.disabled=replayNext.disabled=!r.count;
+  const selectedSignal=r.signals.find(x=>x.key===r.selected);
+  replayValue.textContent=r.point?.quality==='valid'&&Number.isFinite(r.point.value)?r.point.value+' '+(selectedSignal?.unit??''):'Recorded value unavailable';
+  const chartKey=JSON.stringify([r.selected,r.count,r.points[0]?.timestampMs,r.points.at(-1)?.timestampMs]);
+  if(replayChart.dataset.key!==chartKey){
+   replayChart.dataset.key=chartKey;replayChart.replaceChildren();
+   const valid=r.points.filter(p=>p.quality==='valid'&&Number.isFinite(p.value));
+   if(valid.length){
+    const lo=Math.min(...valid.map(p=>p.value)),hi=Math.max(...valid.map(p=>p.value));
+    let path='',connected=false;
+    for(const p of r.points){
+     if(p.quality!=='valid'||!Number.isFinite(p.value)){connected=false;continue;}
+     const x=5+p.index/Math.max(1,r.count-1)*490,y=85-(p.value-lo)/Math.max(1e-9,hi-lo)*80;
+     path+=(connected?' L':' M')+x+' '+y;connected=true;
+    }
+    replayChart.append(svg('path',{d:path,fill:'none',stroke:'var(--cw-accent)','stroke-width':2}));
+   }
+  }
   replayStatus.textContent=r.count?'Retained sample '+(r.index+1)+' / '+r.count+' · '+r.time+' ms · display only':'No retained signal loaded. Record a reference run or import a recording.';
   capture.textContent=s.capturing?'Stop recording':'Record';capture.disabled=!controls.commands.capture.enabled;
   replay.disabled=!controls.commands.inspectCapture.enabled;
@@ -279,7 +301,7 @@ function mount(){
    if(current==='topology')renderGraph(s);
    if(current==='vehicle'&&planMode)renderPlan(s);
   }
-  const frameKey=JSON.stringify([s.clockMs,s.samples,s.status,query,pinned?.clockMs]);
+  const frameKey=JSON.stringify([s.clockMs,s.samples,s.status,query,traceMode,r.selected,r.count,pinned?.clockMs]);
   if(frameKey!==lastFrame){
    lastFrame=frameKey;
    if(current==='vehicle')renderVehicle(s);
