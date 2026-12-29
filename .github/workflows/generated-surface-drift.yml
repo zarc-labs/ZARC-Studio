@@ -16,7 +16,9 @@ jobs:
           node-version: '22'
       - run: |
           set -euo pipefail
-          node tools/de-generate-all.mjs
+          python3 tools/architecture.py --generate
+          node tools/de-test-manifest.mjs
+          node tools/oaif200-stale-reference-scan.mjs --write
           node --input-type=module -e 'import {execFileSync} from "node:child_process"; import {readFileSync} from "node:fs"; import {gzipSync} from "node:zlib"; const paths=execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split(String.fromCharCode(10)).filter(Boolean); const files=Object.fromEntries(paths.map(p=>[p,readFileSync(p,"utf8")])); console.log("ZARC_GENERATED_BEGIN"+gzipSync(JSON.stringify(files)).toString("base64")+"ZARC_GENERATED_END");'
           git diff --stat
           node --test tests/vehicle-lifecycle.test.mjs tests/first-load-preload-hints.test.mjs
