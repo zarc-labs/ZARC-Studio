@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
-/* S2::S2-007 — the shell ships unbundled, and the three entry module scripts sit at the END of a
-   ~149 KB document. Without hints the browser cannot discover module number 92 until the document has
+/* S2::S2-007 — the shell ships unbundled, and the four entry module scripts sit at the END of a
+   ~159 KB document (measured 2026-12-29: 162,789 bytes; the entry count and the size both moved when
+   studio/bus-campaign.mjs became a shell entry, and this sentence is a claim about both). Without hints
+   the browser cannot discover module number 92 until the document has
    parsed and every import depth above it has round-tripped, which is what the register measured as a
    waterfall that starts at 548 ms. The remedy the register names first is modulepreload hints for the
    eager set; a hint list that is hand-maintained rots within one commit, so this pins it to the graph
@@ -29,7 +31,8 @@ function deps(file) {
   return out;
 }
 const entries = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => m[1]);
-assert.deepEqual(entries, ['studio/app.mjs', 'studio/collaboration-launch.mjs', 'studio/oaif-review-panel.mjs'],
+assert.deepEqual(entries, ['studio/app.mjs', 'studio/collaboration-launch.mjs', 'studio/oaif-review-panel.mjs',
+  'studio/bus-campaign.mjs'],
   'the shell entry set changed; the hint closure has to be re-read from it');
 function closure(entry) {
   const seen = new Set(), stack = [resolve(ROOT, entry)];

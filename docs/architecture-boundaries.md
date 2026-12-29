@@ -255,7 +255,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/analysis.mjs` imports: studio/nested-docking.mjs
 - `studio/app.mjs` imports: core/assistant-context.mjs, core/source-workbench.mjs, diagnostics/injection.mjs, diagnostics/session.mjs, diagnostics/view.mjs, lab/architecture-model.mjs, lab/asset-worker-client.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/gltf.mjs, lab/instruments.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/w3-ux-perspectives.mjs, requirements/draft-model.mjs, requirements/trace-model.mjs, studio/analysis.mjs, studio/assistant-workspace.mjs, studio/development.mjs, studio/digital-twin.mjs, studio/ecu-replacement.mjs, studio/engineering.mjs, studio/i18n.mjs, studio/icons.mjs, studio/layout-recovery.mjs, studio/measurement-tools.mjs, studio/nested-docking.mjs, studio/oaif5-zonal-lab.mjs, studio/project-services.mjs, studio/requirements.mjs, studio/runtime.mjs, studio/scenario-regression.mjs, studio/scene-editor.mjs, studio/scratch-recovery.mjs, studio/service-allocation.mjs, studio/virtual-simulation.mjs, studio/virtual-window.mjs, studio/w2-ux-completion.mjs, studio/w3-ux-cockpit.mjs, studio/w4-loading-states.mjs, studio/workspace-presets.mjs
 - `studio/assistant-workspace.mjs` imports: core/assistant-context.mjs, core/assistant-engineering.mjs, core/assistant-policy.mjs, studio/i18n.mjs
-- `studio/bus-campaign.mjs` imports: none
+- `studio/bus-campaign.mjs` imports: studio/i18n.mjs
 - `studio/collaboration-launch.mjs` imports: none
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/demo-shell.mjs` imports: none

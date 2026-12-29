@@ -93,6 +93,29 @@ const RATCHET = {
   'studio/ecu-replacement.mjs': 108,
   'studio/analysis.mjs': 45,
   'studio/app.mjs': 245,
+  // 2026-12-29: new shell-entry module (studio/bus-campaign.mjs, the retained virtual-ECU bus review).
+  // Measured 3 by this file's own extractor; the count is the whole justification, not an estimate. All
+  // three are the same two classes already recorded on the rows below. Rendered status marker:
+  // reviewBusCampaign() sets qualification 'SCOPED VIRTUAL EVIDENCE · AUTHENTICITY NOT VERIFIED' and
+  // mount() prints it in the dialog's role="status" line beside the pinned source commit — the DATA_MARKER
+  // above admits exactly this vocabulary ("NOT VERIFIED", "NOT RUN") but only when the marker is the whole
+  // string, so a qualified compound still counts here. Diagnostic text: 'Invalid image inventory' is the
+  // reason argument of a check() throw, and although it is thrown, this module surfaces it verbatim as
+  // 'Report refused: ' + error.message, so it reaches the rendered status line too and is recorded as
+  // visible rather than claimed as invisible. Rendered explanatory note: 'Retained virtual ECU evidence ·
+  // UART, CAN FD, Ethernet and SOME/IP. Import a campaign report to inspect its logs.' — real i18n debt,
+  // recorded as debt and NOT resolved. A fourth string in this file, the dialog's close label, is outside
+  // this row's arithmetic in both directions: 'Close' is under the extractor's 8-character floor, so it
+  // was never counted here, but tests/i18n-usage.test.mjs flagged it as copy the English catalog already
+  // owns, and it is now read through that catalog key rather than admitted — the button renders
+  // t('close') from a fallback createI18n() instance (the assistant-workspace.mjs:9-11 pattern, because a
+  // shell entry has no caller that can pass t down) and carries data-i18n="close" so the shell's
+  // refreshLanguage repaints it. No locale key was authored anywhere in this change, for the reason
+  // already given above
+  // (tests/i18n-split-parity.test.mjs:86 pins 1,220 keys per locale AND a per-locale AUTHORED sha256, so
+  // an agent-added key means twelve unreviewed translations). Control: with this ceiling at 3 every other
+  // row reads unchanged against its committed value, and a fourth bare string in this file still fails.
+  'studio/bus-campaign.mjs': 3,
   'studio/collaboration-launch.mjs': 4,
   'studio/demo-cockpit-views.mjs': 5,
   'studio/demo-shell.mjs': 2,
