@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 520,
- "testCount": 3759,
+ "suiteCount": 521,
+ "testCount": 3761,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5874,6 +5874,15 @@
     "reduced motion resolves a transition to a single destination frame without animation",
     "optional XR is admitted only with an explicit availability declaration and never claims qualification by default",
     "viewport mode resolution maps probe states to 3D, text or non-3D fallback"
+   ]
+  },
+  {
+   "file": "tests/virtual-communication-review.test.mjs",
+   "bytes": 2561,
+   "sha256": "c64360bc9bcf658d722101a23b06b0c37cdf86616140a84b4d468c37d91fe882",
+   "titles": [
+    "bounded report projects six scoped observations",
+    "rejects wrong pins, altered frames and unsupported claims"
    ]
   },
   {
