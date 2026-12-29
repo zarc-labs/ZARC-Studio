@@ -5,8 +5,8 @@
    packaged closure is complete, and the committed sdk/ digests match. */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,readdirSync,rmSync,existsSync} from 'node:fs';
-import {join,relative,isAbsolute} from 'node:path';
+import {mkdtempSync,readFileSync,readdirSync,rmSync,existsSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import {join,relative,isAbsolute,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -189,5 +189,97 @@ test('sdk-manifest.json is byte-reproducible for the same input tree',()=>{
  }finally{
   rmSync(dirA,{recursive:true,force:true});
   rmSync(dirB,{recursive:true,force:true});
+ }
+});
+
+/* The packager stamps `revision` from HEAD but hashes WORKTREE bytes (readFileSync
+   in the closure walk, sha256 in the digest loop). On an uncommitted tree that
+   publishes a manifest whose fileDigests describe a state no commit has ever
+   held, and nothing downstream can see it: every gate above reads its digests out
+   of that same manifest, so a false (revision, digests) pair is self-consistent
+   and green, and docs/maturity-ladder.json then records the sha256 of that
+   manifest as an input. This drives the real CLI in a scratch git repository so
+   both halves are proven — the refusal, and the positive control that a clean
+   tree still packages. */
+const gitAt=(root,...args)=>{
+ const run=spawnSync('git',['-C',root,...args],{encoding:'utf8'});
+ assert.equal(run.status,0,'git '+args.join(' ')+' failed: '+(run.stderr??''));
+ return run.stdout.trim();
+};
+
+function packagingFixture(){
+ const root=mkdtempSync(join(tmpdir(),'de-sdk-dirty-'));
+ const put=(rel,text)=>{const target=join(root,rel);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,text)};
+ put('package.json',JSON.stringify({name:'zarc-sdk-fixture',version:'1.0.0',engines:{node:'>=20'}},null,2)+'\n');
+ put('architecture/boundaries.json',JSON.stringify({layers:[
+  {id:'core',files:['core/*.mjs']},
+  {id:'contracts',files:['contracts/*.mjs']},
+  {id:'domain',files:['lab/*.mjs']}
+ ]},null,2)+'\n');
+ put('core/alpha.mjs','export const alpha=1;\n');
+ put('docs/developer-guide.md','# Fixture guide\n');
+ mkdirSync(join(root,'tools'),{recursive:true});
+ // The tool under test, not a stub: ROOT is derived from the module's own
+ // location, so a copy at <fixture>/tools/ packages <fixture>.
+ cpSync(join(ROOT,'tools','de-sdk-package.mjs'),join(root,'tools','de-sdk-package.mjs'));
+ gitAt(root,'init','-q','-b','main');
+ gitAt(root,'add','-A');
+ gitAt(root,'-c','user.name=Studio test','-c','user.email=studio@example.invalid','commit','-q','-m','fixture base');
+ return root;
+}
+
+const packageRun=(root,args)=>spawnSync(process.execPath,[join(root,'tools','de-sdk-package.mjs'),...args],{cwd:root,encoding:'utf8'});
+
+test('packaging into the repository refuses a dirty tree instead of stamping worktree bytes at a pinned revision',()=>{
+ const root=packagingFixture();
+ const outside=mkdtempSync(join(tmpdir(),'de-sdk-outside-'));
+ const manifestPath=join(root,'sdk','sdk-manifest.json');
+ const mirroredPath=join(root,'sdk','core','alpha.mjs');
+ const uncommitted='export const alpha=2; // not committed anywhere\n';
+ try{
+  // Positive control: a clean tree packages, and the manifest pins HEAD.
+  const clean=packageRun(root,['--out',join(root,'sdk')]);
+  assert.equal(clean.status,0,clean.stderr);
+  assert.ok(existsSync(manifestPath),'a clean tree must still produce the package');
+  const cleanManifest=readFileSync(manifestPath,'utf8');
+  assert.equal(JSON.parse(cleanManifest).revision,gitAt(root,'rev-parse','HEAD'));
+  assert.equal(readFileSync(mirroredPath,'utf8'),'export const alpha=1;\n');
+
+  // A tracked edit with no commit behind it.
+  writeFileSync(join(root,'core','alpha.mjs'),uncommitted);
+  const modified=packageRun(root,['--out',join(root,'sdk')]);
+  assert.notEqual(modified.status,0,'a dirty tree was packaged into the repository');
+  assert.match(modified.stderr,/Refusing to package the SDK/);
+  assert.match(modified.stderr,/dirty tree/);
+  assert.match(modified.stderr,/core\/alpha\.mjs/,'the refusal must name what differs');
+  // Refused before anything was written: the prune and the digests never ran, so
+  // the previous package is intact rather than half-replaced with dirty bytes.
+  assert.equal(readFileSync(manifestPath,'utf8'),cleanManifest);
+  assert.equal(readFileSync(mirroredPath,'utf8'),'export const alpha=1;\n');
+  writeFileSync(join(root,'core','alpha.mjs'),'export const alpha=1;\n');
+
+  // An untracked file under a public layer counts too: layerFiles() enumerates
+  // the directory, so it would be mirrored into a package whose revision, by
+  // definition, does not contain it.
+  writeFileSync(join(root,'core','ghost.mjs'),'export const ghost=3;\n');
+  const untracked=packageRun(root,['--out',join(root,'sdk')]);
+  assert.notEqual(untracked.status,0,'an untracked source under a public layer was packaged');
+  assert.match(untracked.stderr,/core\/ghost\.mjs/);
+  rmSync(join(root,'core','ghost.mjs'));
+
+  // The scope half of the guard. A rebuild written OUTSIDE the repository is a
+  // comparison, not a publication, and it stays available on a dirty tree: it is
+  // the mechanism that turns dirt into a named drift, which --check depends on.
+  writeFileSync(join(root,'core','alpha.mjs'),uncommitted);
+  const rebuild=packageRun(root,['--out',join(outside,'sdk')]);
+  assert.equal(rebuild.status,0,rebuild.stderr);
+  assert.ok(existsSync(join(outside,'sdk','sdk-manifest.json')),'a dirty tree must still be rebuildable for comparison');
+  // ...and the dirt is then reported rather than silently stamped.
+  const check=packageRun(root,['--check','--out',join(root,'sdk')]);
+  assert.notEqual(check.status,0,'the drift gate did not see the uncommitted source');
+  assert.match(check.stderr,/drift/);
+ }finally{
+  rmSync(root,{recursive:true,force:true});
+  rmSync(outside,{recursive:true,force:true});
  }
 });
