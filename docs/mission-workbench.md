@@ -207,3 +207,47 @@ properties at exit. The gateway stops forwarding stale feeds. The modeled
 vehicle and the native example remain separate state machines. Command
 acknowledgments mean queued to UART, and the Zephyr state log supplies the
 observed result. The bridge requires a compatible AAOS reference VHAL image.
+
+## Portable live virtual ECU network
+
+The portable network runs four separate Node processes with a loopback TCP
+broker and UDP SOME/IP notifications. The powertrain uses a worker thread for
+bounded request/response IPC. CAN payloads and UART bytes are encoded and
+validated over the virtual TCP transport. The processes are example firmware
+models. They do not execute AAOS, Zephyr or ZARC binaries and do not provide
+physical CAN timing, electrical behavior, SOME/IP service discovery or
+hardware power management.
+
+Start the lab in a dedicated local directory:
+
+```sh
+node examples/mixed-ecu/virtual-network.mjs --dir ./network-capture
+```
+
+Open **Live virtual ECU network** in the vehicle workbench and choose
+**Connect and control virtual network**. Select the same directory. The live
+view shows broker traffic, source-tagged logs, lifecycle transitions, modeled
+power, IPC latency and queue depth. Set a speed, inject a fault, park and open
+the door, then replace the powertrain with the alternate example. Replacement
+requires parking first. Inspect the acknowledgment and subsequent ECU events.
+Controls use a local file exchange and are limited to the running session.
+The browser requires directory picker support.
+
+The session's `.network.ndjson` file contains the full received event archive.
+The live snapshot holds 1,500 events and the Studio export retains up to 10,000
+observed events. Any missed snapshot window is reported. The archive orders
+events by host receipt time. Stop the process with Ctrl+C to drain the archive.
+
+Run the live transport regression without Studio:
+
+```sh
+node examples/mixed-ecu/virtual-network.mjs --self-test ./network-test
+```
+
+The check starts real processes and verifies CAN and UART virtual forwarding,
+SOME/IP UDP reception, thread IPC, fault delivery, safe demand, suspend,
+door wake, supplier replacement and traffic from the replacement. It writes
+its own evidence archive. A passing result covers the portable lab only.
+For actual AAOS and Zephyr execution use the emulator setup above. Connecting
+those native firmware images to this portable broker requires platform-specific
+adapters and remains unverified.

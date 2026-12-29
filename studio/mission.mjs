@@ -388,3 +388,47 @@ export class MixedLogView{
   export(){return {schema:'zarc.mixed-ecu.observed/1',sessionId:this.sessionId,sequence:this.sequence,
     sources:{...this.sources},omitted:this.gaps,rows:copy(this.rows)};}
 }
+
+/** Read-only projection of the portable multi-process lab's observed events. */
+export class NetworkLogView{
+  constructor(){this.reset();}
+  reset(){this.sessionId=null;this.sequence=0;this.rows=[];this.omitted=0;this.snapshot=null;}
+  accept(s,now=Date.now()){
+    check(s&&s.schema==='zarc.virtual-network/1'&&typeof s.sessionId==='string'&&
+      /^[a-f0-9-]{36}$/.test(s.sessionId)&&Number.isSafeInteger(s.timestampMs)&&
+      Math.abs(now-s.timestampMs)<=15000&&Number.isSafeInteger(s.sequence)&&s.sequence>=0&&
+      Number.isSafeInteger(s.firstSequence)&&s.firstSequence>=1&&Array.isArray(s.rows)&&s.rows.length<=1500&&
+      Array.isArray(s.roles)&&s.roles.every(r=>['gateway','powertrain','body','cockpit'].includes(r))&&
+      ['primary','alternate'].includes(s.vendor),'INVALID_NETWORK_SNAPSHOT');
+    let seq=s.firstSequence-1;
+    for(const r of s.rows)check(r&&r.sequence===++seq&&Number.isSafeInteger(r.receivedMs)&&
+      ['gateway','powertrain','body','cockpit','broker','manager'].includes(r.source)&&
+      typeof r.event==='string','INVALID_NETWORK_ROW');
+    check(seq===s.sequence,'INVALID_NETWORK_SEQUENCE');
+    if(this.sessionId!==s.sessionId){this.reset();this.sessionId=s.sessionId;}
+    check(s.sequence>=this.sequence,'NETWORK_SEQUENCE_REGRESSION');
+    if(s.firstSequence>this.sequence+1)this.omitted+=s.firstSequence-this.sequence-1;
+    for(const r of s.rows)if(r.sequence>this.sequence)this.rows.push(copy(r));
+    if(this.rows.length>10000){this.omitted+=this.rows.length-10000;this.rows.splice(0,this.rows.length-10000);}
+    this.sequence=s.sequence;this.snapshot=copy({...s,rows:[]});return this.view();
+  }
+  view(source='ALL'){
+    const latest={},buses={};let ipc=null;
+    for(const r of this.rows){
+      if(r.event==='lifecycle'||r.event==='power-model'||r.event==='signal'||r.event==='control')latest[r.source+':'+r.event]=r;
+      if(r.event==='forward'||r.event==='transport-send'||r.event==='signal'){
+        const bus=r.bus??'UNKNOWN';buses[bus]=(buses[bus]??0)+1;
+      }
+      if(r.event==='ipc-receive')ipc=r;
+    }
+    return {sessionId:this.sessionId,sequence:this.sequence,omitted:this.omitted,roles:this.snapshot?.roles??[],
+      vendor:this.snapshot?.vendor??null,ack:this.snapshot?.ack??null,failure:this.snapshot?.failure??null,
+      latest,buses,ipc,rows:this.rows.filter(r=>source==='ALL'||r.source===source).slice(-100)};
+  }
+  export(){return {schema:'zarc.virtual-network.observed/1',...this.view(),rows:copy(this.rows)};}
+}
+export function validNetworkControl(action,value){
+  return (['speed','target'].includes(action)&&Number.isFinite(value)&&value>=0&&value<=45)||
+    (['park','drive','door','fault'].includes(action)&&typeof value==='boolean')||
+    (action==='replace'&&['primary','alternate'].includes(value));
+}
