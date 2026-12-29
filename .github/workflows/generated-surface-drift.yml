@@ -20,7 +20,8 @@ jobs:
           python-version: '3.12'
       - run: |
           set -euo pipefail
-          node tools/de-generate-all.mjs
+          python3 tools/architecture.py --generate
+          node tools/de-test-manifest.mjs
           python3 - <<'PY'
           import base64, json, pathlib, subprocess
           paths = subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines()
