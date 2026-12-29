@@ -173,3 +173,29 @@ test('recipient delivery preview refuses invalid pins, duplicate names, malforme
   }
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+/* The published `source symbols` command is the reachable end of the lexical
+   scan's final-token boundary: a C source whose last two tokens are a type
+   keyword and an identifier used to abort the CLI with
+   `studio: Cannot read properties of undefined (reading 'kind')` and status 1.
+   A truncated file is ordinary input for an outline command, so the command must
+   answer with a symbol list rather than a crash. */
+test('source symbols answers a file that ends mid-declaration instead of crashing',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'studio-source-symbols-'));
+ try{
+  for(const [name,text] of [['tail-truncated.c','unsigned long g_counter\n'],['tail-keyword.c','static void\n'],['call-at-eof.c','int boot(\n']]){
+   const path=join(dir,name);
+   writeFileSync(path,text);
+   const result=call('source','symbols',path);
+   assert.equal(result.status,0,`${name}: ${result.stderr}`);
+   const parsed=JSON.parse(result.stdout);
+   assert.equal(parsed.scope,'LEXICAL ONLY');
+   assert.equal(parsed.language,'c');
+   assert.ok(Array.isArray(parsed.symbols),name+' returned no symbol list');
+  }
+  assert.deepEqual(JSON.parse(call('source','symbols',join(dir,'tail-truncated.c')).stdout).symbols,[]);
+  // The third case must still report the call whose `(` IS the last token,
+  // proving the boundary fix did not stop scanning one token early.
+  assert.deepEqual(JSON.parse(call('source','symbols',join(dir,'call-at-eof.c')).stdout).symbols.map(s=>[s.name,s.kind]),[['boot','function']]);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

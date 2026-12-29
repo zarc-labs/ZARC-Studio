@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {runCampaign,DIMENSIONS,QUALIFIED_ARCHITECTURES,CAMPAIGN_SCHEMA} from '../tools/e05-architecture-campaign.mjs';
+import {runCampaign,DIMENSIONS,QUALIFIED_ARCHITECTURES,CAMPAIGN_SCHEMA,reproducibilityState} from '../tools/e05-architecture-campaign.mjs';
 
 const SUBSET=['zonal','centralized'];
 const fresh=()=>mkdtempSync(join(tmpdir(),'e05-campaign-'));
@@ -89,4 +89,37 @@ test('the campaign refuses unadmitted architectures and duplicates',()=>{
  assert.throws(()=>runCampaign({architectures:['distributed','segmented'],output:fresh()}),/Unknown architecture template/);
  assert.throws(()=>runCampaign({architectures:['zonal','zonal'],output:fresh()}),/Duplicate architecture/);
  assert.throws(()=>runCampaign({architectures:[],output:fresh()}),/Unknown architecture template/);
+});
+
+/* The defect these two tests pin: the harness used to write state:'PASS' for the
+   reproducibility dimension as a literal while recording the determinism
+   comparison beside it, so a non-identical run still published PASS and still
+   fed summary.pass. The gate is now the only producer of that cell's state, and
+   the vocabulary is unchanged (PASS / NOT RUN / PENDING): an executed comparison
+   that came out different publishes no PASS and no matrix, because neither
+   remaining state can be named honestly — NOT RUN must name an absent dependency
+   and PENDING must name a prerequisite PR, and a determinism failure has neither. */
+test('a determinism comparison that is not identical can never yield PASS',()=>{
+ for(const evidence of [
+  {identical:false,configurationIdentical:true},
+  {identical:true,configurationIdentical:false},
+  {identical:false,configurationIdentical:false},
+  {identical:undefined,configurationIdentical:undefined},
+  {identical:'true',configurationIdentical:true},
+ ])assert.throws(()=>reproducibilityState(evidence),/refused PASS/,JSON.stringify(evidence)+' cannot publish PASS');
+ // The refusal adds no state word: the declared set stays exactly the three
+ // honest states, and no FAIL relabelling of the executed-but-different cell
+ // exists in it.
+ assert.deepEqual([...STATES].sort(),['NOT RUN','PASS','PENDING']);
+});
+
+test('an identical comparison is the only thing that carries the reproducibility PASS',()=>{
+ assert.equal(reproducibilityState({identical:true,configurationIdentical:true}),'PASS');
+ const report=runCampaign({architectures:SUBSET,output:fresh()});
+ for(const architecture of SUBSET){
+  const cell=report.cells.find(c=>c.architecture===architecture&&c.dimensionId==='reproducibility');
+  assert.equal(cell.evidence.identical,true,architecture+' recording comparison came out identical');
+  assert.equal(cell.evidence.configurationIdentical,true,architecture+' configuration comparison came out identical');
+  assert.equal(cell.state,'PASS',architecture+' PASS is the gate applied to those two literals');
+ }
 });

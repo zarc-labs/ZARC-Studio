@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3733,
+ "testCount": 3751,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -435,10 +435,11 @@
   },
   {
    "file": "tests/c06-source-language-coverage.test.mjs",
-   "bytes": 6465,
-   "sha256": "a43c07b6093a65045311714da3e4d0918feb6c9a970c500d8a37c956b2e08336",
+   "bytes": 8497,
+   "sha256": "70ce1423fe1603ef5fd60c3aa830a66ed0b4bbeaec2b2313d617c5de4b417265",
    "titles": [
     "C support scope: detection, highlighting and function/struct symbols",
+    "symbol scan at the final token boundary does not read past the token list",
     "C++ support scope: keywords, classes and member functions",
     "Rust support scope: keywords, functions and completions",
     "Python support scope: keywords, definitions and completions",
@@ -599,8 +600,8 @@
   },
   {
    "file": "tests/cli.test.mjs",
-   "bytes": 11248,
-   "sha256": "76464a5805d81c86d280940bef3450e2b3596f9dde12e35387c3c464b0c22e81",
+   "bytes": 12808,
+   "sha256": "ae3e5f869adec7499f2611fc8902d1d749d505469bc028b0526f131d87010d03",
    "titles": [
     "CLI help is discoverable and unknown commands fail with a diagnostic",
     "project creation reuses the admitted model and is reproducible",
@@ -609,7 +610,8 @@
     "validation refuses invalid JSON, encoding, oversized and missing files",
     "P01 CLI creates the fixed native project and admits bounded demand schedules",
     "P01 CLI inspects and compares exact pinned historical reports without claiming acceptance",
-    "recipient delivery preview refuses invalid pins, duplicate names, malformed or oversized input"
+    "recipient delivery preview refuses invalid pins, duplicate names, malformed or oversized input",
+    "source symbols answers a file that ends mid-declaration instead of crashing"
    ]
   },
   {
@@ -1627,8 +1629,8 @@
   },
   {
    "file": "tests/de-sdk-surface.test.mjs",
-   "bytes": 11464,
-   "sha256": "48fc371f2f19ff133143df33d9773c93ad62af0b01c71991214006b46c24a95b",
+   "bytes": 16773,
+   "sha256": "54b062dcbfb5ef3ba7f3076d6b7e295662e4496883bb0edf5c19089cd3fdeb44",
    "titles": [
     "fresh SDK build packages every public module with a matching export surface",
     "packaged public modules import standalone and export the manifest symbols",
@@ -1637,7 +1639,8 @@
     "committed sdk/ is byte-identical to a fresh build of the current sources",
     "committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package",
     "committed sdk manifest revision is an ancestor of HEAD",
-    "sdk-manifest.json is byte-reproducible for the same input tree"
+    "sdk-manifest.json is byte-reproducible for the same input tree",
+    "packaging into the repository refuses a dirty tree instead of stamping worktree bytes at a pinned revision"
    ]
   },
   {
@@ -2065,8 +2068,8 @@
   },
   {
    "file": "tests/dependency-change-gate.test.mjs",
-   "bytes": 20429,
-   "sha256": "2fdf86d06e1556fcaa2f54562d2daa5bfbcc75b685b95cb22b2084d8716ede82",
+   "bytes": 29715,
+   "sha256": "e295cc66d91bb67c39a35f993795eb618e4b9332089923351fafddea538f6b0c",
    "titles": [
     "the sensitive surface set is exactly the measured supply-path files",
     "a sensitive change with no record fails with a named finding",
@@ -2082,6 +2085,11 @@
     "change binding does not let one record cover a different sensitive path",
     "a DELEGATED_AGENT record bound to the change commit still cannot pass",
     "run passes the computed change bindings into the evaluation",
+    "an unresolvable range refuses at exit 2 rather than matching records vacuously",
+    "POSITIVE CONTROL: a well-formed range with no governed change still exits 0 as PASS",
+    "CONTROL: the same well-formed range still fails when a governed path moves uncovered",
+    "an evaluation with no bound range cannot certify a record it has no range to check",
+    "run resolves and refuses the range before it evaluates any record",
     "record hygiene rejects unknown authority, non-approving decisions and off-scope paths",
     "coverage matching is literal and reports the measured CODEOWNERS gaps",
     "the gate states its own limits instead of implying verification",
@@ -2396,14 +2404,16 @@
   },
   {
    "file": "tests/e05-architecture-campaign.test.mjs",
-   "bytes": 5431,
-   "sha256": "af451ecdc7e5a8d833696009753f6b122218ee978b1a7fc329a27d2980f9961d",
+   "bytes": 7534,
+   "sha256": "09686f7d5d6786cd83592141114b665d95c02c223093e43133be1ad9a61f846a",
    "titles": [
     "the campaign declares five architectures and thirteen dimensions",
     "a bounded campaign records one honest cell per template × dimension",
     "NOT RUN cells name absent binaries and PENDING cells name open PRs",
     "executed dimensions produce byte-reproducible artifacts across runs",
-    "the campaign refuses unadmitted architectures and duplicates"
+    "the campaign refuses unadmitted architectures and duplicates",
+    "a determinism comparison that is not identical can never yield PASS",
+    "an identical comparison is the only thing that carries the reproducibility PASS"
    ]
   },
   {
@@ -3732,8 +3742,8 @@
   },
   {
    "file": "tests/oaif200-stale-reference.test.mjs",
-   "bytes": 30507,
-   "sha256": "d27fb1ca6e7fde9f2fd95628037689dbd7171678d48d1e4ecac52d187700054a",
+   "bytes": 35090,
+   "sha256": "8315710bb46b2241bd3a25d19a28870fcb875aab83e5f83fa3406a0ab919d559",
    "titles": [
     "the scan tool exposes build without executing its command line",
     "the register is current and the check gate passes",
@@ -3747,7 +3757,8 @@
     "a blocked class is earned by the module\\'s own bytes, and a live-at-the-pinned-release root is not blocked",
     "the register references the cross-repo authority instead of duplicating it",
     "a live path that names an OAIF revision is never absorbed by a catch-all",
-    "the explicitly adjudicated rows are the known set and their citations still hold"
+    "the explicitly adjudicated rows are the known set and their citations still hold",
+    "a tracked path the sweep cannot read is refused rather than counted as covered"
    ]
   },
   {
@@ -4184,10 +4195,11 @@
   },
   {
    "file": "tests/project-history.test.mjs",
-   "bytes": 4654,
-   "sha256": "2a00ded4841bf548498518c442670f2442692868304bc80bf1c619c748f077a3",
+   "bytes": 7635,
+   "sha256": "712917421add4b504df2565e04cb68cc3d862cb14b3b5ff5b4dc2ba590e2118a",
    "titles": [
     "a known revision materialises the exact register bytes with an honest reconstruction basis",
+    "register bytes that are not valid UTF-8 are measured as the blob, not as a re-encoding",
     "an absent revision and an absent path are reported absent, never synthesised",
     "list commits touching a path returns the git history for that path",
     "a mutating git subcommand is refused before git is invoked",
@@ -5282,8 +5294,8 @@
   },
   {
    "file": "tests/source-trace.test.mjs",
-   "bytes": 30573,
-   "sha256": "e4cf9e458d0a61bc03508453b8153fa2dbb7746e2257ee66ca76df07f1c4131d",
+   "bytes": 32576,
+   "sha256": "ddcdd352e926063f2c2ce4c00b70d8a99294ba8cff678aa8f03f8925a4ff9ffe",
    "titles": [
     "direct source trace pins and unique selectors resolve in current checkout",
     "direct trace remains partial and unlinked rows remain visible"
@@ -6382,14 +6394,20 @@
   },
   {
    "file": "tests/w3-delivery-platform-support.test.mjs",
-   "bytes": 9334,
-   "sha256": "fa64a40bd47bae04d23e79630f5b21a357dcbafc5c22d6edd376b1c969327394",
+   "bytes": 20010,
+   "sha256": "5673dbc918a87a36c890470cb6a89ecd68d701caedb1969a5eee99885f45a9f0",
    "titles": [
     "probeTarget maps hosts onto declared targets and refuses others",
-    "a local probe verifies only the running target",
+    "a local probe records host context and never makes a target VERIFIED",
+    "the probe claim states an observation, not an executed run",
     "without any evidence every target stays pending",
     "CI evidence must name a real workflow hash and claim",
     "the declaration never claims qualification and is deterministic",
+    "a record with command, exit status and artifact still reaches VERIFIED",
+    "a failed recorded run stays out of VERIFIED but stays in the record",
+    "a failed local run does not unverify a row the pinned CI leg carries",
+    "an incomplete local execution record is refused rather than upgraded",
+    "verifyDeclaration refuses VERIFIED carried only by a host probe",
     "the committed declaration recomputes against the workflows it cites",
     "readWorkflowTriggers reads the two on: shapes this repository uses",
     "verifyDeclaration refuses a stale digest and a trigger the workflow does not declare",

@@ -214,16 +214,30 @@ export function build(){
  const files=tracked();
  const rows=[];
  let swept=0;
+ /* Paths git lists that the sweep could not open. Named, never dropped. */
+ const unread=[];
  for(const path of files){
   if(NOT_SWEPT.some(entry=>path.startsWith(entry.pattern)))continue;
-  swept+=1;
   let source;
-  try{source=readFileSync(resolve(ROOT,path),'utf8')}catch{continue}
+  try{source=readFileSync(resolve(ROOT,path),'utf8')}catch(error){unread.push(path+' ('+(error?.code??error)+')');continue}
+  /* The counter follows the read. It used to sit above it, so a tracked path that
+     could not be opened was counted in `tracked_paths_swept` AND absent from `rows`:
+     the register then claimed coverage of a file it never looked at, which is the
+     failure class this register exists to close ("a record implies reach the bytes
+     do not have"). `git ls-files` answers from the INDEX, so deleting a tracked file
+     without unstaging it is enough to produce one. */
+  swept+=1;
   const revisionHits=revisions.filter(entry=>source.includes(entry.prefix)||source.includes(entry.full)).map(entry=>entry.prefix).sort();
   const rootHitsList=rootHits(source,roots);
   if(!revisionHits.length&&!rootHitsList.length)continue;
   rows.push({path,revisions:revisionHits,retired_roots:rootHitsList,disposition:classify(path,{roots:rootHitsList,revisions:revisionHits})});
  }
+ /* Fail closed rather than publish a coverage number that is an intention. This is
+    the only place the shortfall can be caught: `--check` byte-compares a rebuild
+    against the committed register, and a rebuild of the same unreadable tree skips
+    the same path, so the two sides agree and a silently incomplete sweep looks
+    exactly like a clean one. */
+ if(unread.length)throw new Error('the sweep is not complete: git lists '+unread.length+' tracked path(s) that could not be read, so they can be neither scored nor counted: '+unread.slice(0,10).join(', ')+(unread.length>10?', and '+(unread.length-10)+' more':''));
  rows.sort((a,b)=>a.path.localeCompare(b.path));
  const counts={};
  for(const d of DISPOSITIONS)counts[d]=rows.filter(row=>row.disposition.disposition===d).length;
