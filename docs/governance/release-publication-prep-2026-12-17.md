@@ -119,6 +119,14 @@ with `execute: true` (and, for REL-034, `tag: <published-tag>`) at release time.
 > `permissions: contents: read` and uploads run-scoped artifacts only — and the tag-argument pass is still a
 > dispatch-time input, so REL-034 reproduction against a supplied tag still needs the dispatch below.
 > See `distributionLeg` in `evidence/release-publication-register-2026-12-24.json` for both readings.
+>
+> Corrected again the same day (`DELEGATED_AGENT_REL6_2026-12-29`): while re-measuring the surface for that
+> correction, the body of the `v6.0.0` annotated tag object `27d87466614a4f05a9cd1508ecac236d81cb6052` was
+> read back from the remote and found to attribute run `52426083922`'s single skip to the distribution leg.
+> The measured job list puts that skip at `public-information-site / publish` and shows
+> `release-distribution / build` as success. The tag object is not rewritten — the wrong sentence is kept as
+> the artifact of its own revision and the correction lives in `productVersionLine.tagMessageDefect`. No
+> publication step follows from any of this: tagging, releasing and re-attaching assets stay owner-gated.
 
     gh workflow run release-distribution.yml -R zarc-labs/ZARC-Studio -f execute=true -f tag=v1.0.0
 
