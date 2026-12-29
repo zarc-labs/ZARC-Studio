@@ -112,5 +112,5 @@ test('target review requires all directed sends, forwards and receives', () => {
   observations[1].events.pop();
   assert.throws(inspect, /route evidence/);
   report.scope = 'PHYSICAL';
-  assert.throws(inspect, /scope/);
+  assert.throws(inspect, /scope/i);
 });
