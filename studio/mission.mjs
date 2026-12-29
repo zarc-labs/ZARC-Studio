@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Local, deterministic demonstration orchestration. No physical or native claims.
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,compatible} from '../lab/vehicle-lifecycle.mjs';
-import {composeArchitecture,DEVICES,USE_CASES,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
+import {composeArchitecture,validateAssembly,DEVICES,USE_CASES,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {configureBoard,executeBoard,attachNativeBoard,attachLiveBoard,validateLiveCapture} from './mission-board.mjs';
 
 const check=(condition,message)=>{if(!condition)throw Error(message);};
@@ -69,6 +69,19 @@ export class Mission {
         this.lab.replace(a.ecu,a.vendor);break;
       case 'bus':
         this.lab.setFault(a.bus,a.enabled);break;
+      case 'sensor-input':
+        this.lab.setDeviceInput(a.sensor,a.value);break;
+      case 'sensor-connection':
+        this.lab.setDeviceConnected(a.sensor,a.connected);break;
+      case 'door':{
+        check(typeof a.open==='boolean'&&this.lab.assembly?.devices.includes('door'),'DOOR_NOT_INSTALLED');
+        check(this.lab.mode!=='OFF'&&this.lab.mode!=='STARTING','START_VEHICLE_BEFORE_DOOR_EVENT');
+        check(!this.lab.disconnectedDevices.has('door'),'DOOR_SENSOR_DISCONNECTED');
+        this.lab.setDeviceInput('door',Number(a.open));
+        if(a.open){this.lab.wake('body');}
+        else if(this.lab.mode==='PARKED'&&this.lab.demands.has('body'))this.lab.release('body');
+        this.note('door',{open:a.open});break;
+      }
       case 'sensor':{
         check(Object.hasOwn(INPUT_RANGES,a.sensor)&&typeof a.enabled==='boolean','INVALID_SENSOR_FAULT');
         check(this.lab.assembly?.devices.includes(a.sensor),'SENSOR_NOT_INSTALLED');
@@ -123,12 +136,15 @@ export class Mission {
         for(let i=0;i<(a.steps??1);i++)this.step();break;
       default:throw Error('UNKNOWN_COMMAND');
     }
-    this.commands.push({type,args:a});this.note('command',{type,args:a});return this.view();
+    this.commands.push({type,args:a});this.note('command',{type,args:a,logSequence:this.lab.sequence});return this.view();
   }
   step(){
     if(this.board&&this.lab.mode!=='OFF'){
       const inputs={switch:this.lab.deviceInputs.switch??1,temperature:this.lab.deviceInputs.temperature??22,voltage:this.lab.deviceInputs.voltage??12};
-      this.board=executeBoard(this.board,inputs);
+      const required=this.board.program==='climate'?'temperature':this.board.program==='lighting'?'switch':
+        this.board.program==='configurable'?this.board.configuration.input:null;
+      if(required&&this.lab.disconnectedDevices.has(required))this.board.output=null;
+      else this.board=executeBoard(this.board,inputs);
       const output=this.board.program==='configurable'?this.board.configuration.output:
         ['lighting','native-capture','native-live'].includes(this.board.program)?'lamp':this.board.program==='climate'?'fan':null;
       this.lab.boardOutputs=output&&this.board.output!==null?{[output]:this.board.output}:{};
@@ -149,6 +165,7 @@ export class Mission {
   captureDtc(){
     const codes=[...this.lab.faults].map(bus=>({code:'SIM-BUS-'+bus,status:'ACTIVE'}));
     for(const sensor of Object.keys(this.sensorFaults))codes.push({code:'SIM-SENSOR-'+sensor,status:'ACTIVE'});
+    for(const sensor of this.lab.disconnectedDevices)codes.push({code:'SIM-DISCONNECTED-'+sensor,status:'ACTIVE'});
     const snapshot={timeMs:this.lab.time,session:this.session,codes,vehicle:this.lab.snapshot()};
     this.diagnostics.push(snapshot);this.note('diagnostic-snapshot',{codes});return snapshot;
   }
@@ -170,6 +187,9 @@ export class Mission {
 }
 
 export const SCENARIOS=Object.freeze({
+  braking:[['start'],['tick'],['sensor',{sensor:'brakePressure',enabled:true,value:80}],['tick']],
+  door:[['start'],['tick'],['park'],['tick',{steps:25}],['door',{open:true}],['tick'],['door',{open:false}],['tick',{steps:6}]],
+  disconnect:[['start'],['tick'],['drive'],['target',{speed:12}],['sensor-connection',{sensor:'speed',connected:false}],['tick'],['dtc-read'],['sensor-connection',{sensor:'speed',connected:true}],['tick'],['dtc-read']],
   lifecycle:[['start'],['tick'],['drive',{throttle:0.8}],['tick',{steps:5}],['park'],['tick',{steps:30}]],
   recovery:[['start'],['tick'],['bus',{bus:'CAN',enabled:true}],['tick'],['dtc-read'],['bus',{bus:'CAN',enabled:false}],['tick'],['dtc-read']],
   replacement:[['start'],['tick'],['replace',{ecu:'infotainment',vendor:'alternate'}],['wake',{ecu:'infotainment'}],['tick']],
@@ -181,8 +201,11 @@ export const SCENARIOS=Object.freeze({
   board:[['board-attach',{board:'virtual-body',program:'climate',bindings:{temperature:'temperature',fan:'fan'}}],['start'],['tick',{steps:3}]],
   architecture:[['configure',{selection:{useCases:['lighting','climate']}}],['start'],['tick']]
 });
-export function runSuite(){
+export function runSuite(ids=Object.keys(SCENARIOS)){
   const checks={
+    braking:m=>m.lab.log.some(r=>r.kind==='frame'&&r.action==='RECEIVE'&&r.signal==='brake.pressure'&&r.value===80),
+    door:m=>m.lab.log.some(r=>r.kind==='lifecycle'&&r.ecu==='body'&&r.to==='WAKING')&&m.lab.ecus.body.state==='SUSPENDED',
+    disconnect:m=>m.diagnostics[0].codes.some(c=>c.code==='SIM-DISCONNECTED-speed')&&m.diagnostics[1].codes.length===0&&m.lab.log.some(r=>r.kind==='control'&&r.observedSpeed===null&&r.throttle===0),
     lifecycle:m=>m.lab.mode==='PARKED'&&m.lab.snapshot().savedWh>0,
     recovery:m=>m.diagnostics[0].codes.length>0&&m.diagnostics[1].codes.length===0,
     replacement:m=>m.lab.ecus.infotainment.vendor==='alternate'&&m.lab.ecus.infotainment.state==='ACTIVE',
@@ -194,7 +217,7 @@ export function runSuite(){
     board:m=>m.board?.steps===3&&m.lab.boardOutputs.fan===0.2,
     architecture:m=>m.lab.assembly.nodes.some(n=>n.id==='body')&&!m.lab.assembly.devices.includes('motor')
   };
-  return Object.entries(SCENARIOS).map(([id,steps])=>{
+  return Object.entries(SCENARIOS).filter(([id])=>ids.includes(id)).map(([id,steps])=>{
     try{
       const m=new Mission();for(const [type,args] of steps)m.command(type,args);
       const replay=m.replay();
@@ -202,4 +225,17 @@ export function runSuite(){
       return {id,requirement:'DEMO-'+id.toUpperCase(),status:passed?'PASS':'FAIL',evidence:m.export()};
     }catch(error){return {id,status:'FAIL',error:error.message};}
   });
+}
+
+export function runInstalledSuite(plan){
+  try{
+    const assembly=validateAssembly(plan),m=new Mission();
+    m.command('configure',{selection:assembly.selection});m.command('start');m.command('tick');
+    for(const node of assembly.nodes)if(node.id!=='gateway')m.command('wake',{ecu:node.id});
+    m.command('tick',{steps:2});
+    const rows=m.lab.log,missing=assembly.links.filter(l=>!rows.some(r=>r.kind==='frame'&&r.action==='RECEIVE'&&
+      r.bus===l.bus&&r.source===l.source&&r.destination===l.destination&&r.signal===l.signal));
+    return [{id:'installed-compatibility',requirement:'DEMO-SUPPLIER-COMPATIBILITY',status:missing.length?'FAIL':'PASS',
+      evidence:{selection:assembly.selection,missingLinks:missing,events:rows.filter(r=>r.kind==='frame').slice(-100)}}];
+  }catch(error){return [{id:'installed-compatibility',status:'FAIL',error:error.message}];}
 }
