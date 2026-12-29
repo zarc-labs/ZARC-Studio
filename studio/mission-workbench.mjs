@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import {Mission,runSuite} from './mission.mjs';
-import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture} from '../lab/vehicle-composer.mjs';
+import {Mission,runSuite,runInstalledSuite,SCENARIOS} from './mission.mjs';
+import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS,getNativeCapture,retainNativeCapture,clearNativeCapture,getLiveCapture,retainLiveCapture,clearLiveCapture} from './mission-board.mjs';
-const copy={"vehicleDemonstrationWorkbench":"Vehicle demonstration workbench","localBehaviouralSimulationBusFramesIpcPower":"Local behavioural simulation. Bus frames, IPC, power, DTCs and OTA slots are modeled. Native firmware execution requires the trusted runtime workspace.","sensorValue":"Sensor value","delayMs":"Delay ms","targetMS":"Target m/s","powerPolicy":"Power policy","updateVersion":"Update version","virtualBoard":"Virtual board","firmwareModel":"Firmware model","commandPosition":"Command position","resetSession":"Reset session","ignitionOn":"Ignition on","step":"Step","ignitionOff":"Ignition off","setClosedLoopSpeed":"Set closed-loop speed","applyRoad":"Apply road","drivingSimulation":"Driving simulation","failBus":"Fail bus","restoreBus":"Restore bus","applyDelay":"Apply delay","injectSensorFault":"Inject sensor fault","restoreSensor":"Restore sensor","faultInjectionAndTransportDelay":"Fault injection and transport delay","applyPolicyWhileOff":"Apply policy while off","wakeEcu":"Wake ECU","releaseDemand":"Release demand","replaceSuspendedEcu":"Replace suspended ECU","supplierReplacementAndPartialNetworking":"Supplier replacement and partial networking","send12IpcMessages":"Send 12 IPC messages","drainIpc":"Drain IPC","modeledMulticoreIpc":"Modeled multicore IPC","installArchitectureWhileOff":"Install architecture while off","eEArchitectureBuilder":"E/E architecture builder","attachModelWhileOff":"Attach model while off","detachModel":"Detach model","openNativeEmulatorWorkspace":"Open native emulator workspace","nativeWorkspaceUnavailable":"Native workspace unavailable","nativeReferenceProfile":"Native reference profile","qemuZephyr":"QEMU / Zephyr","selectConnectedNativeProfile":"Select connected native profile","connectATrustedHostAdvertisingThisProfile":"Connect a trusted host advertising this profile first","nativeReferenceProfilesRunThroughTheExisting":"Native reference profiles run through the existing trusted host. Custom board models above execute behaviourally and cannot be deployed as native firmware.","virtualEcuDevelopment":"Virtual ECU development","healthPass":"Health pass","healthFailureRollback":"Health failure / rollback","otaABUpdateModel":"OTA A/B update model","extendedSession":"Extended session","defaultSession":"Default session","captureDtcSnapshot":"Capture DTC snapshot","returnToLive":"Return to live","recordedCommandReplay":"Recorded command replay","runVerificationSuite":"Run verification suite","exportSessionEvidence":"Export session evidence","exportVerificationEvidence":"Export verification evidence","runVerificationFirst":"Run verification first","verificationAndEvidence":"Verification and evidence","modeledConsumption":"Modeled consumption ","alwaysOnBaseline":" Always-on baseline ","liveStateAndModeledEnergy":"Live state and modeled energy","recentBusAndElectricalEvents":"Recent bus and electrical events","ipcUpdateAndCommandEvents":"IPC, update and command events","vehicleDemonstrationWorkbench61":"Vehicle demonstration workbench · ","replay":" · REPLAY","live":" · LIVE","whModeled":" Wh modeled · ","whAlwaysOnReference":" Wh always-on reference","mS":" m/s · ","whModeledSavedIpc":" Wh modeled saved · IPC ","openDemonstration":"Open demonstration","demonstrationSession":"Demonstration session · ","errors":{"INVALID_COMMAND":"Invalid command","SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET":"Session command limit reached; export and reset","POWER_OFF_BEFORE_ATTACHING_A_BOARD":"Power off before attaching a board","BOARD_DEVICE_IS_NOT_INSTALLED":"Board device is not installed","POWER_OFF_BEFORE_DETACHING_A_BOARD":"Power off before detaching a board","INVALID_SENSOR_FAULT":"Invalid sensor fault","SENSOR_NOT_INSTALLED":"Sensor not installed","SENSOR_RESTORED":"Sensor restored","UNKNOWN_ROAD_CONDITION":"Unknown road condition","INVALID_MESSAGE_DELAY":"Invalid message delay","INVALID_IPC_CAPACITY":"Invalid IPC capacity","DRAIN_IPC_QUEUE_BEFORE_RESIZING":"Drain IPC queue before resizing","START_VEHICLE_BEFORE_SENDING_IPC":"Start vehicle before sending IPC","POWER_OFF_BEFORE_CHANGING_ARCHITECTURE":"Power off before changing architecture","DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES":"Detach board before removing its devices","USE_A_SEMANTIC_VERSION":"Use a semantic version","VERSION_ALREADY_ACTIVE":"Version already active","STAGE_AN_UPDATE_FIRST":"Stage an update first","VALIDATION_RESULT_REQUIRED":"Validation result required","VALIDATE_UPDATE_FIRST":"Validate update first","NO_ACTIVE_UPDATE_TO_ASSESS":"No active update to assess","NO_ROLLBACK_IMAGE":"No rollback image","UNKNOWN_DIAGNOSTIC_SESSION":"Unknown diagnostic session","INVALID_STEP_COUNT":"Invalid step count","UNKNOWN_COMMAND":"Unknown command","INVALID_REPLAY_POSITION":"Invalid replay position","VIRTUAL_BODY_CONTROLLER":"Virtual body controller","VIRTUAL_GATEWAY_CONTROLLER":"Virtual gateway controller","UNKNOWN_VIRTUAL_BOARD":"Unknown virtual board","INVALID_PIN_BINDING":"Invalid pin binding","UNKNOWN_FIRMWARE_MODEL":"Unknown firmware model","FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS":"Firmware model requires additional pins","INVALID_NATIVE_CAPTURE":"The native capture is invalid.","INVALID_BOARD_CONFIGURATION":"Check the board devices, gain and offset."},"boardNames":{"virtual-body":"Virtual body controller","virtual-gateway":"Virtual gateway controller"},"configurableBoard":"Configure board behavior","boardInput":"Input device","boardOutput":"Output device","gain":"Gain","offset":"Offset","installConfiguration":"Install configuration while off","attachNativeCapture":"Attach completed native capture as lamp output","nativeCaptureUnavailable":"Run the p01 native profile in the trusted workspace first.","nativeReplayNotice":"Native capture playback uses recorded output at one sample per second. It does not execute new firmware.","deviceRole":"Device ECU","previewArchitecture":"Preview architecture","attachLiveCapture":"Attach provisional native output","liveCaptureUnavailable":"Start a p01 native run with live capture enabled first."};
+const copy={"vehicleDemonstrationWorkbench":"Vehicle demonstration workbench","localBehaviouralSimulationBusFramesIpcPower":"Local behavioural simulation. Bus frames, IPC, power, DTCs and OTA slots are modeled. Native firmware execution requires the trusted runtime workspace.","sensorValue":"Sensor value","delayMs":"Delay ms","targetMS":"Target m/s","powerPolicy":"Power policy","updateVersion":"Update version","virtualBoard":"Virtual board","firmwareModel":"Firmware model","commandPosition":"Command position","resetSession":"Reset session","ignitionOn":"Ignition on","step":"Step","ignitionOff":"Ignition off","setClosedLoopSpeed":"Set closed-loop speed","applyRoad":"Apply road","drivingSimulation":"Driving simulation","failBus":"Fail bus","restoreBus":"Restore bus","applyDelay":"Apply delay","injectSensorFault":"Inject sensor fault","restoreSensor":"Restore sensor","faultInjectionAndTransportDelay":"Fault injection and transport delay","applyPolicyWhileOff":"Apply policy while off","wakeEcu":"Wake ECU","releaseDemand":"Release demand","replaceSuspendedEcu":"Replace suspended ECU","supplierReplacementAndPartialNetworking":"Supplier replacement and partial networking","send12IpcMessages":"Send 12 IPC messages","drainIpc":"Drain IPC","modeledMulticoreIpc":"Modeled multicore IPC","installArchitectureWhileOff":"Install architecture while off","eEArchitectureBuilder":"E/E architecture builder","attachModelWhileOff":"Attach model while off","detachModel":"Detach model","openNativeEmulatorWorkspace":"Open native emulator workspace","nativeWorkspaceUnavailable":"Native workspace unavailable","nativeReferenceProfile":"Native reference profile","qemuZephyr":"QEMU / Zephyr","selectConnectedNativeProfile":"Select connected native profile","connectATrustedHostAdvertisingThisProfile":"Connect a trusted host advertising this profile first","nativeReferenceProfilesRunThroughTheExisting":"Native reference profiles run through the existing trusted host. Custom board models above execute behaviourally and cannot be deployed as native firmware.","virtualEcuDevelopment":"Virtual ECU development","healthPass":"Health pass","healthFailureRollback":"Health failure / rollback","otaABUpdateModel":"OTA A/B update model","extendedSession":"Extended session","defaultSession":"Default session","captureDtcSnapshot":"Capture DTC snapshot","returnToLive":"Return to live","recordedCommandReplay":"Recorded command replay","runVerificationSuite":"Run verification suite","exportSessionEvidence":"Export session evidence","exportVerificationEvidence":"Export verification evidence","runVerificationFirst":"Run verification first","verificationAndEvidence":"Verification and evidence","modeledConsumption":"Modeled consumption ","alwaysOnBaseline":" Always-on baseline ","liveStateAndModeledEnergy":"Live state and modeled energy","recentBusAndElectricalEvents":"Recent bus and electrical events","ipcUpdateAndCommandEvents":"IPC, update and command events","vehicleDemonstrationWorkbench61":"Vehicle demonstration workbench · ","replay":" · REPLAY","live":" · LIVE","whModeled":" Wh modeled · ","whAlwaysOnReference":" Wh always-on reference","mS":" m/s · ","whModeledSavedIpc":" Wh modeled saved · IPC ","openDemonstration":"Open demonstration","demonstrationSession":"Demonstration session · ","errors":{"INVALID_COMMAND":"Invalid command","SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET":"Session command limit reached; export and reset","POWER_OFF_BEFORE_ATTACHING_A_BOARD":"Power off before attaching a board","BOARD_DEVICE_IS_NOT_INSTALLED":"Board device is not installed","POWER_OFF_BEFORE_DETACHING_A_BOARD":"Power off before detaching a board","INVALID_SENSOR_FAULT":"Invalid sensor fault","SENSOR_NOT_INSTALLED":"Sensor not installed","SENSOR_RESTORED":"Sensor restored","UNKNOWN_ROAD_CONDITION":"Unknown road condition","INVALID_MESSAGE_DELAY":"Invalid message delay","INVALID_IPC_CAPACITY":"Invalid IPC capacity","DRAIN_IPC_QUEUE_BEFORE_RESIZING":"Drain IPC queue before resizing","START_VEHICLE_BEFORE_SENDING_IPC":"Start vehicle before sending IPC","POWER_OFF_BEFORE_CHANGING_ARCHITECTURE":"Power off before changing architecture","DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES":"Detach board before removing its devices","USE_A_SEMANTIC_VERSION":"Use a semantic version","VERSION_ALREADY_ACTIVE":"Version already active","STAGE_AN_UPDATE_FIRST":"Stage an update first","VALIDATION_RESULT_REQUIRED":"Validation result required","VALIDATE_UPDATE_FIRST":"Validate update first","NO_ACTIVE_UPDATE_TO_ASSESS":"No active update to assess","NO_ROLLBACK_IMAGE":"No rollback image","UNKNOWN_DIAGNOSTIC_SESSION":"Unknown diagnostic session","INVALID_STEP_COUNT":"Invalid step count","UNKNOWN_COMMAND":"Unknown command","INVALID_REPLAY_POSITION":"Invalid replay position","VIRTUAL_BODY_CONTROLLER":"Virtual body controller","VIRTUAL_GATEWAY_CONTROLLER":"Virtual gateway controller","UNKNOWN_VIRTUAL_BOARD":"Unknown virtual board","INVALID_PIN_BINDING":"Invalid pin binding","UNKNOWN_FIRMWARE_MODEL":"Unknown firmware model","FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS":"Firmware model requires additional pins","INVALID_NATIVE_CAPTURE":"The native capture is invalid.","INVALID_BOARD_CONFIGURATION":"Check the board devices, gain and offset."},"boardNames":{"virtual-body":"Virtual body controller","virtual-gateway":"Virtual gateway controller"},"configurableBoard":"Configure board behavior","boardInput":"Input device","boardOutput":"Output device","gain":"Gain","offset":"Offset","installConfiguration":"Install configuration while off","attachNativeCapture":"Attach completed native capture as lamp output","nativeCaptureUnavailable":"Run the p01 native profile in the trusted workspace first.","nativeReplayNotice":"Native capture playback uses recorded output at one sample per second. It does not execute new firmware.","deviceRole":"Device ECU","previewArchitecture":"Preview architecture","attachLiveCapture":"Attach provisional native output","liveCaptureUnavailable":"Start a p01 native run with live capture enabled first.","sensor":"Sensor","disconnectSensor":"Disconnect sensor","reconnectSensor":"Reconnect sensor","openDoor":"Open door","closeDoor":"Close door","verifyInstalled":"Run installed architecture regression","architectureCanvas":"Architecture canvas","proposed":"Proposed","signalScope":"Signal oscilloscope","busFilter":"Bus filter","allBuses":"All buses","signalFilter":"Signal filter","allSignals":"All signals","vehicleCockpit":"Vehicle cockpit","ecuConsole":"ECU lab console","evidenceTimeline":"Evidence timeline","applySensorInput":"Apply sensor input","scenario":"Scenario","runSelectedScenario":"Run selected scenario","scenarioRunner":"Scenario runner","energyMonitor":"Energy monitor"};
 
 export async function mountMissionWorkbench(host){
   document.addEventListener('zarc-native-capture',event=>{try{retainNativeCapture(event.detail.report,event.detail.operationId);}catch{clearNativeCapture();}});
@@ -42,8 +42,11 @@ export async function mountMissionWorkbench(host){
   const [ecuLabel,ecu]=select('ECU',ECU_IDS.map(x=>[x,x]));
   const [vendorLabel,vendor]=select('Supplier',Object.entries(SUPPLIERS).map(([k,v])=>[k,v.name]));
   const [busLabel,bus]=select('Bus',TRANSPORTS.map(x=>[x,x]));
-  const [sensorLabel,sensor]=select('Sensor',[['speed','Speed'],['temperature','Temperature'],['switch','Switch'],['voltage','Voltage']]);
+  const [sensorLabel,sensor]=select(copy.sensor,Object.keys(INPUT_RANGES).map(k=>[k,DEVICES[k].name]));
   const [valueLabel,value]=input(copy.sensorValue,'number',20);
+  const sensorRange=()=>{const [min,max]=INPUT_RANGES[sensor.value];value.min=String(min);value.max=String(max);
+    value.step=['switch','door'].includes(sensor.value)?'1':'0.1';value.value=String(Math.max(min,Math.min(max,Number(value.value))));};
+  sensor.onchange=sensorRange;sensorRange();
   const [delayLabel,delay]=input(copy.delayMs,'number',500,0,5000);
   const [speedLabel,speed]=input(copy.targetMS,'number',12,0,45);
   const [roadLabel,road]=select('Road',[['dry','Dry'],['wet','Wet'],['rough','Rough']]);
@@ -56,21 +59,26 @@ export async function mountMissionWorkbench(host){
   controls.append(button(copy.resetSession,()=>{stop();preview=null;mission.reset();}),
     button(copy.ignitionOn,()=>{cmd('start');play();}),button('Pause',stop),button('Resume',()=>{preview=null;play();}),
     button(copy.step,()=>{stop();cmd('tick');}),button('Park',()=>cmd('park')),button(copy.ignitionOff,()=>{stop();cmd('stop');}));
-  function group(name,...children){const d=el('details'),h=el('summary',name);d.append(h,...children);groups.append(d);}
+  function group(name,...children){const d=el('details'),h=el('summary',name);d.append(h,...children);groups.append(d);return d;}
   const drive=el('div');drive.className='view-tools';drive.append(speedLabel,button(copy.setClosedLoopSpeed,()=>{cmd('drive');cmd('target',{speed:Number(speed.value)});play();}),roadLabel,button(copy.applyRoad,()=>cmd('road',{road:road.value})));
   group(copy.drivingSimulation,drive);
   const faults=el('div');faults.className='view-tools';faults.append(busLabel,
     button(copy.failBus,()=>cmd('bus',{bus:bus.value,enabled:true})),button(copy.restoreBus,()=>cmd('bus',{bus:bus.value,enabled:false})),
     delayLabel,button(copy.applyDelay,()=>cmd('delay',{bus:bus.value,ms:Number(delay.value)})),sensorLabel,valueLabel,
     button(copy.injectSensorFault,()=>cmd('sensor',{sensor:sensor.value,enabled:true,value:Number(value.value)})),
-    button(copy.restoreSensor,()=>cmd('sensor',{sensor:sensor.value,enabled:false})));
+    button(copy.restoreSensor,()=>cmd('sensor',{sensor:sensor.value,enabled:false})),
+    button(copy.applySensorInput,()=>cmd('sensor-input',{sensor:sensor.value,value:Number(value.value)})),
+    button(copy.disconnectSensor,()=>cmd('sensor-connection',{sensor:sensor.value,connected:false})),
+    button(copy.reconnectSensor,()=>cmd('sensor-connection',{sensor:sensor.value,connected:true})));
   group(copy.faultInjectionAndTransportDelay,faults);
   const power=el('div');power.className='view-tools';power.append(policyLabel,button(copy.applyPolicyWhileOff,()=>cmd('policy',{policy:policy.value})),
     ecuLabel,button(copy.wakeEcu,()=>cmd('wake',{ecu:ecu.value})),button(copy.releaseDemand,()=>cmd('release',{ecu:ecu.value})),
-    vendorLabel,button(copy.replaceSuspendedEcu,()=>cmd('replace',{ecu:ecu.value,vendor:vendor.value})));
+    vendorLabel,button(copy.replaceSuspendedEcu,()=>{cmd('replace',{ecu:ecu.value,vendor:vendor.value});verifyInstalled();}),
+    button(copy.openDoor,()=>cmd('door',{open:true})),button(copy.closeDoor,()=>cmd('door',{open:false})));
   group(copy.supplierReplacementAndPartialNetworking,power);
   const ipc=el('div');ipc.append(button(copy.send12IpcMessages,()=>cmd('ipc-send',{count:12})),button(copy.drainIpc,()=>cmd('ipc-drain')));
   group(copy.modeledMulticoreIpc,ipc);
+  let draftPlan=null,architectureGroup=null;
   const assembly=el('div'),checks={},devices={},roles={},previewPlan=el('pre');
   for(const [id,uc] of Object.entries(USE_CASES)){const label=el('label',uc.name+' '),n=el('input');n.type='checkbox';n.checked=true;label.append(n);assembly.append(label);checks[id]=n;}
   for(const [id,device] of Object.entries(DEVICES)){
@@ -87,9 +95,9 @@ export async function mountMissionWorkbench(host){
     deviceRoles:Object.fromEntries(Object.entries(devices).map(([k,v])=>[k,v.role.value])),
     suppliers:Object.fromEntries(Object.entries(roles).map(([k,v])=>[k,v.vendor.value])),
     tuning:Object.fromEntries(Object.entries(roles).map(([k,v])=>[k,{gain:Number(v.gain.value),offset:Number(v.offset.value)}]))});
-  assembly.append(button(copy.previewArchitecture,()=>{previewPlan.textContent=JSON.stringify(composeArchitecture(selection()),null,2);}),
-    button(copy.installArchitectureWhileOff,()=>cmd('configure',{selection:selection()})),previewPlan);
-  group(copy.eEArchitectureBuilder,assembly);
+  assembly.append(button(copy.previewArchitecture,()=>{draftPlan=composeArchitecture(selection());previewPlan.textContent=JSON.stringify(draftPlan,null,2);render();}),
+    button(copy.installArchitectureWhileOff,()=>{cmd('configure',{selection:selection()});draftPlan=null;}),previewPlan);
+  architectureGroup=group(copy.eEArchitectureBuilder,assembly);
   const boardControls=el('div');boardControls.append(boardLabel,programLabel,button(copy.attachModelWhileOff,()=>{
     const bindings=program.value==='lighting'?{switch:'switch',lamp:'lamp'}:program.value==='climate'?{temperature:'temperature',fan:'fan'}:{};
     cmd('board-attach',{board:board.value,program:program.value,bindings});
@@ -131,15 +139,127 @@ export async function mountMissionWorkbench(host){
   group(copy.recordedCommandReplay,replay);
   const download=()=>{const blob=new Blob([JSON.stringify(mission.export(),null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='zarc-studio-mission.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-  const tests=el('div');tests.append(button(copy.runVerificationSuite,()=>{
+  function verifyInstalled(){
+    suiteResults=runInstalledSuite(mission.lab.assembly);
+    evidence.textContent=JSON.stringify(suiteResults,null,2);
+  }
+  const [scenarioLabel,scenario]=select(copy.scenario,Object.keys(SCENARIOS).map(id=>[id,id]));
+  const tests=el('div');tests.append(scenarioLabel,button(copy.runSelectedScenario,()=>{
+    suiteResults=runSuite([scenario.value]);evidence.textContent=JSON.stringify(suiteResults,null,2);
+  }),button(copy.runVerificationSuite,()=>{
     suiteResults=runSuite();evidence.textContent=JSON.stringify(suiteResults.map(({id,requirement,status,error})=>({id,requirement,status,error})),null,2);
-  }),button(copy.exportSessionEvidence,download));
+  }),button(copy.verifyInstalled,verifyInstalled),button(copy.exportSessionEvidence,download));
   tests.append(button(copy.exportVerificationEvidence,()=>{
     if(!suiteResults)throw Error(copy.runVerificationFirst);
     const url=URL.createObjectURL(new Blob([JSON.stringify(suiteResults)],{type:'application/json'})),a=el('a');
     a.href=url;a.download='zarc-demo-verification.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }));
-  group(copy.verificationAndEvidence,tests,evidence);
+  group(copy.scenarioRunner,tests,evidence);
+  const svgNSViews='http://www.w3.org/2000/svg';
+  const svgEl=(tag,attrs={})=>{const n=document.createElementNS(svgNSViews,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
+  const topology=svgEl('svg',{viewBox:'0 0 640 360',role:'img','aria-label':copy.architectureCanvas});
+  const topologyInfo=el('pre'),topologyGroup=group(copy.architectureCanvas,topology,topologyInfo);
+  const positions={gateway:[320,45],powertrain:[105,180],body:[320,290],infotainment:[535,180]};
+  let topologyKey='',nodeViews=new Map(),linkViews=[];
+  function drawTopology(plan,rows,vehicle){
+    if(!plan){topologyKey='';topology.replaceChildren();topologyInfo.textContent='';return;}
+    const key=JSON.stringify([plan.nodes.map(n=>n.id),plan.links]);
+    if(key!==topologyKey){
+      topologyKey=key;topology.replaceChildren();nodeViews=new Map();linkViews=[];
+      for(const [i,l] of plan.links.entries()){
+        const path=svgEl('path',{fill:'none',stroke:'currentColor','stroke-width':1.5,opacity:0.65});
+        const label=svgEl('text',{'font-size':10,fill:'currentColor','text-anchor':'middle'});
+        topology.append(path,label);linkViews.push({l,path,label,i});
+      }
+      for(const node of plan.nodes){
+        const g=svgEl('g',{tabindex:0,role:'button','aria-label':node.id,style:'cursor:move;touch-action:none'});
+        const rect=svgEl('rect',{x:-55,y:-20,width:110,height:40,rx:8,stroke:'currentColor',fill:'#263647'});
+        const label=svgEl('text',{'text-anchor':'middle',y:-2,fill:'white','font-size':12});label.textContent=node.id;
+        const state=svgEl('text',{'text-anchor':'middle',y:12,fill:'white','font-size':10});
+        g.append(rect,label,state);topology.append(g);nodeViews.set(node.id,{g,state});
+        let drag=null;
+        g.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};g.setPointerCapture(e.pointerId);});
+        g.addEventListener('pointermove',e=>{if(!drag)return;
+          const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(topology.getScreenCTM().inverse());
+          positions[node.id]=[Math.max(58,Math.min(582,point.x)),Math.max(23,Math.min(337,point.y))];placeTopology();});
+        const finish=e=>{if(!drag)return;const click=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4;drag=null;
+          if(click){architectureGroup.open=true;roles[node.id]?.vendor.focus();}};
+        g.addEventListener('pointerup',finish);g.addEventListener('pointercancel',()=>{drag=null;});
+        g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();architectureGroup.open=true;roles[node.id]?.vendor.focus();}});
+      }
+    }
+    function place(){placeTopology();}
+    place();
+    for(const [id,n] of nodeViews){const e=vehicle.ecus.find(x=>x.id===id);n.state.textContent=e?.state??copy.proposed;}
+    for(const link of linkViews){
+      const r=rows.slice(-2000).findLast(r=>r.kind==='frame'&&r.action==='RECEIVE'&&r.bus===link.l.bus&&r.source===link.l.source&&r.destination===link.l.destination&&r.signal===link.l.signal);
+      link.path.setAttribute('stroke',r?'#16a34a':'currentColor');
+      link.label.textContent=link.l.bus+' '+(r?String(r.value):link.l.signal);
+    }
+    topologyInfo.textContent=JSON.stringify({peripherals:plan.peripherals,controllers:plan.nodes,links:plan.links},null,2);
+  }
+  function placeTopology(){
+    for(const [id,n] of nodeViews){const [x,y]=positions[id]??[320,180];n.g.setAttribute('transform','translate('+x+' '+y+')');}
+    for(const {l,path,label,i} of linkViews){
+      const [x,y]=positions[l.source]??[320,180],[xx,yy]=positions[l.destination]??[320,180];
+      const mx=(x+xx)/2+(i%3-1)*15,my=(y+yy)/2+(i%3-1)*18;
+      path.setAttribute('d','M '+x+' '+y+' Q '+mx+' '+my+' '+xx+' '+yy);
+      label.setAttribute('x',mx);label.setAttribute('y',my-4);
+    }
+  }
+  topologyGroup.ontoggle=()=>{if(topologyGroup.open)render();};
+  const scopeChart=svgEl('svg',{viewBox:'0 0 640 200',role:'img','aria-label':copy.signalScope});
+  const scopeLegend=el('pre'),scopeTraffic=el('pre');
+  const [scopeBusLabel,scopeBus]=select(copy.busFilter,[[ '*',copy.allBuses],...TRANSPORTS.map(b=>[b,b])]);
+  const [scopeSignalLabel,scopeSignal]=select(copy.signalFilter,[['*',copy.allSignals]]);
+  const scopeGroup=group(copy.signalScope,scopeBusLabel,scopeSignalLabel,scopeChart,scopeLegend,scopeTraffic);
+  scopeGroup.ontoggle=()=>{if(scopeGroup.open)render();};scopeBus.onchange=scopeSignal.onchange=()=>render();
+  function drawScope(rows,now){
+    const frames=rows.slice(-2000).filter(r=>r.kind==='frame'&&r.action==='RECEIVE'&&r.timeMs>=now-5000&&
+      (scopeBus.value==='*'||r.bus===scopeBus.value));
+    const keys=[...new Set(frames.map(r=>r.bus+' · '+r.signal))].sort(),chosen=scopeSignal.value;
+    const available=['*',...keys];
+    if([...scopeSignal.options].map(o=>o.value).join('|')!==available.join('|')){
+      scopeSignal.replaceChildren(...available.map(k=>new Option(k==='*'?copy.allSignals:k,k)));
+      scopeSignal.value=available.includes(chosen)?chosen:'*';
+    }
+    const selected=keys.filter(k=>scopeSignal.value==='*'||scopeSignal.value===k).slice(0,8);
+    const colors=['#16a34a','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#64748b','#db2777'];
+    scopeChart.replaceChildren(svgEl('path',{d:'M 25 10 V 180 H 630',stroke:'currentColor',fill:'none',opacity:0.5}));
+    const legend=[];
+    for(const [i,key] of selected.entries()){
+      const values=frames.filter(r=>r.bus+' · '+r.signal===key&&Number.isFinite(r.value));
+      if(!values.length)continue;
+      const lo=Math.min(0,...values.map(r=>r.value)),hi=Math.max(lo+1,...values.map(r=>r.value));
+      const points=values.map(r=>[25+605*(r.timeMs-(now-5000))/5000,180-160*(r.value-lo)/(hi-lo)]);
+      scopeChart.append(svgEl('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:colors[i],'stroke-width':2}));
+      legend.push(colors[i]+' · '+key+' · '+lo+'–'+hi);
+    }
+    scopeLegend.textContent=legend.join('\n');scopeTraffic.textContent=JSON.stringify(frames.slice(-20),null,2);
+  }
+  const cockpit=el('div'),ecuConsole=el('pre');
+  const cockpitGroup=group(copy.vehicleCockpit,cockpit),ecuGroup=group(copy.ecuConsole,ecuConsole);
+  cockpitGroup.ontoggle=ecuGroup.ontoggle=()=>{render();};
+  const timelineRows=el('div'),timelineGroup=group(copy.evidenceTimeline,timelineRows);
+  timelineGroup.ontoggle=()=>{if(timelineGroup.open)render();};
+  function drawTimeline(m){
+    timelineRows.replaceChildren();
+    if(suiteResults)timelineRows.append(el('pre',JSON.stringify(suiteResults.map(({id,requirement,status})=>({id,requirement,status})),null,2)));
+    let commandIndex=m.commands.length;
+    const commands=m.events.filter(e=>e.kind==='command');
+    const logs=m.lab.log.slice(-60).map(e=>({event:e,position:Math.max(0,commands.findIndex(c=>c.logSequence>=e.seq))}));
+    const rows=[];
+    for(let i=m.events.length-1;i>=0&&rows.length<30;i--){
+      const e=m.events[i];if(e.kind==='command')commandIndex--;
+      rows.push({event:e,position:Math.max(0,commandIndex)});
+    }
+    rows.push(...logs);rows.sort((a,b)=>b.event.timeMs-a.event.timeMs);rows.splice(40);
+    for(const row of rows){
+      const b=el('button',row.event.timeMs+' ms · '+row.event.kind);b.type='button';
+      b.onclick=()=>{stop();position=Math.min(mission.commands.length,row.position+1);preview=mission.replay(position);render();};
+      timelineRows.append(b);
+    }
+  }
   const energy=el('div'),actual=el('meter'),baseline=el('meter'),energyLabel=el('p');
   const svgNS='http://www.w3.org/2000/svg',chart=document.createElementNS(svgNS,'svg');
   chart.setAttribute('viewBox','0 0 300 90');chart.setAttribute('role','img');chart.setAttribute('aria-label',copy.modeledConsumption+copy.whAlwaysOnReference);
@@ -148,7 +268,8 @@ export async function mountMissionWorkbench(host){
     if(i)line.setAttribute('stroke-dasharray','4 3');chart.append(line);return line;});
   for(const meter of [actual,baseline]){meter.min=0;meter.max=1;meter.value=0;}
   energy.append(el('span',copy.modeledConsumption),actual,el('span',copy.alwaysOnBaseline),baseline,energyLabel,chart);
-  panel.append(title,scope,controls,groups,status,el('h3',copy.liveStateAndModeledEnergy),energy,summary,
+  group(copy.energyMonitor,energy);
+  panel.append(title,scope,controls,groups,status,el('h3',copy.liveStateAndModeledEnergy),summary,
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
   function evidenceEvents(){return missionEvents;}
   host.insertBefore(panel,host.children[1]??null);
@@ -162,6 +283,13 @@ export async function mountMissionWorkbench(host){
     missionEvents.textContent=JSON.stringify(v.events.slice(-12),null,2);
     baseline.value=s.baselineWh>0?1:0;actual.value=s.baselineWh>0?Math.max(0,Math.min(1,s.energyWh/s.baselineWh)):0;
     energyLabel.textContent=s.energyWh.toFixed(5)+copy.whModeled+s.baselineWh.toFixed(5)+copy.whAlwaysOnReference;
+    const rows=m.lab.log;
+    if(topologyGroup.open)drawTopology(draftPlan??m.lab.assembly,draftPlan?[]:rows,draftPlan?{ecus:[]}:s);
+    if(scopeGroup.open)drawScope(rows,s.timeMs);
+    if(cockpitGroup.open)cockpit.textContent=JSON.stringify({mode:s.mode,speed:s.speed,throttle:s.throttle,ecus:s.ecus,
+      bootAndLifecycle:rows.slice(-100).filter(r=>r.kind==='lifecycle'),actuators:rows.filter(r=>r.kind==='peripheral'&&['lamp','fan','motor','display'].includes(r.destination)).slice(-8)},null,2);
+    if(ecuGroup.open)ecuConsole.textContent=JSON.stringify({board:v.board,ipc:v.ipc,events:v.events.filter(e=>e.kind.startsWith('ipc')||e.kind.startsWith('board')).slice(-15)},null,2);
+    if(timelineGroup.open)drawTimeline(m);
     const samples=m.frames.slice(-120),max=Math.max(0.000001,...samples.map(f=>f.baselineWh));
     for(const [i,line] of lines.entries())line.setAttribute('points',samples.map((f,j)=>
       (samples.length<2?0:300*j/(samples.length-1))+','+(86-82*(i?f.baselineWh:f.energyWh)/max)).join(' '));
