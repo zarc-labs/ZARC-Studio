@@ -236,7 +236,13 @@ export function sourceSymbols(text,language) {
     if(a.kind==='keyword'&&declarations.has(a.value)&&b.kind==='identifier')
       names.push(Object.freeze({name:b.value,kind:a.value,start:b.start,end:b.end}));
     const c=tokens[i+2];
-    if(callLanguages.has(language)&&a.kind==='keyword'&&callable.has(a.value)&&b.kind==='identifier'&&
+    // The call shape needs three tokens, so it cannot begin at the final pair.
+    // `tokens[i+2]` is undefined when the last two tokens of the file are a
+    // type keyword and an identifier (a truncated source, a declaration whose
+    // `(` continues past the captured text), and dereferencing it threw
+    // `TypeError: Cannot read properties of undefined (reading 'kind')` out of
+    // `source symbols`, which is a published CLI and packaged-SDK path.
+    if(c!==undefined&&callLanguages.has(language)&&a.kind==='keyword'&&callable.has(a.value)&&b.kind==='identifier'&&
        c.kind==='punctuation'&&c.value==='(')
       names.push(Object.freeze({name:b.value,kind:'function',start:b.start,end:b.end}));
   }
