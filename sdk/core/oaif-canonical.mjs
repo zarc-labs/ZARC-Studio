@@ -346,19 +346,34 @@ export function parseStrictJson(text) {
     fail('top-level document must be an object');
   }
   /* A lone surrogate survives string assembly and would encode to invalid
-     UTF-8, which is exactly what core.md §2 refuses. */
-  for (const key of Object.keys(value)) assertScalarStrings(value, key);
+     UTF-8, which is exactly what core.md §2 refuses. The rule binds a member NAME
+     as hard as it binds a value: `canonicalBytes` runs a TextEncoder over the
+     whole canonical text, so a surrogate left in a key is silently rewritten to
+     U+FFFD and the digest covers octets the source never held. */
+  assertScalarStrings(value);
   return value;
 }
 
-function assertScalarStrings(node, key) {
-  if (typeof node === 'string') {
-    for (const ch of node) if (ch.codePointAt(0) >= 0xd800 && ch.codePointAt(0) <= 0xdfff) fail('invalid Unicode surrogate');
-    return;
+/* Walk every string an encoder can reach — each member name and every scalar
+   value, at any depth — and refuse the first lone surrogate. Keys are read from
+   the object itself rather than passed down, so a nested document cannot put a
+   name outside the walk. */
+function assertScalarStrings(node) {
+  if (typeof node === 'string') return assertScalarText(node);
+  if (Array.isArray(node)) return node.forEach((item) => assertScalarStrings(item));
+  if (node && typeof node === 'object') {
+    for (const key of Object.keys(node)) {
+      assertScalarText(key);
+      assertScalarStrings(node[key]);
+    }
   }
-  void key;
-  if (Array.isArray(node)) return node.forEach((item) => assertScalarStrings(item, key));
-  if (node && typeof node === 'object') return Object.keys(node).forEach((child) => assertScalarStrings(node[child], child));
+}
+
+function assertScalarText(text) {
+  for (const ch of text) {
+    const point = ch.codePointAt(0);
+    if (point >= 0xd800 && point <= 0xdfff) fail('invalid Unicode surrogate');
+  }
 }
 
 /* ------------------------------------------------------------------- readers */
