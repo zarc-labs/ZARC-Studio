@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 525,
- "testCount": 3789,
+ "suiteCount": 526,
+ "testCount": 3792,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -47,6 +47,12 @@
    "bytes": 6095,
    "sha256": "f5c30b66365fad53e5850ea4002cc9fb63845ac71d3759791f807168d3d94924",
    "titles": ["XML metadata classification only; no external model loading","XML intake refuses invalid and unsupported metadata and resource excess","XML content projections preserve selected data and refuse unsupported content"]
+  },
+  {
+   "file": "tests/android-central-demo.test.mjs",
+   "bytes": 1399,
+   "sha256": "293ab509ee13f7069983e3220ec48f20224b8f921ee4b174c867cfc2df4d03fc",
+   "titles": ["central architecture supports mixed firmware and excludes physical authority","boot drive park wake fault recovery replacement and replay","reference regression cases pass"]
   },
   {
    "file": "tests/architecture-control-flow.test.mjs",

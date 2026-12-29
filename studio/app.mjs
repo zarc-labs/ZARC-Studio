@@ -2527,3 +2527,6 @@ dialog.addEventListener('close',()=>focusBefore?.focus());
 
 }
 // End guided demonstration center.
+
+// Mount the separate Android Automotive reference architecture demonstration.
+void import('./android-central-demo.mjs');
