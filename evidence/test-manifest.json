@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 524,
- "testCount": 3784,
+ "suiteCount": 525,
+ "testCount": 3789,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1487,6 +1487,12 @@
    "bytes": 46741,
    "sha256": "fbe684e4ce1eeabdfd99711a9827b67692473db760ec0de70c654c5c42ed0f6e",
    "titles": ["typed catalog and strict session, sequence, clock, range and quality admission","bounded suffix, exact replay and validated CSV/JSON exchange","explicit missing, stale, disconnected and retained source provenance","communication and time correlation refuse cross-domain joins","comparison retains separate run identities and requires clock alignment","comparison accepts reordered definition fields but rejects semantic differences","vendor adapter retains declarative authorization boundary and namespace","mountable panel displays provenance, values and communication without HTML injection","actual reference engine snapshots feed the measurement adapter without clock reconstruction","native report adapter admits only carried queue timestamp and pins, not untimed lifecycle","configured reference peripheral measurements retain actual ECU source and declared range","Renode measurements preserve independent clocks, captured role identity and distinct runs","Renode measurement rejects tampered populations and refuses inferred or untimed data","actual retained authorized Renode evidence converts without timestamp or signal invention","trigger capture preserves exact pre/post events and does not invent source loss","trigger crossing refuses bad quality gaps, foreign sessions and invalid windows","trigger capture distinguishes incomplete and not-triggered windows","measurement statistics are quality-aware, retention-aware and bounded","trigger window JSON and replay retain selection, identity and original sequence","trigger window accepts deliberately omitted edge prefix and closed partial capture","actual reference adapter captures a threshold crossing without interrupting ordinary acquisition","reference trigger can end early without ending the underlying measurement session","seekable replay preserves recorded identity, consumed prefix and lost-sample uncertainty","runtime measurement views keep repeated Renode runs and device clocks separate","retained P01 replay admits full grant population with exact byte pin and unverified provenance","P01 replay rejects contradictory grants, endpoint and retained report inventories even with matching byte pins","completed native P01 report becomes a bounded logical-grant measurement and endpoint recording","native P01 measurement refuses incompatible provenance, mixed pins and contradictory grants","completed P01 3D presentation follows selected grants and disposes stale renderer","statistics and series preserve the same validated snapshot and refuse invalid recordings","circular retention preserves sequence, evicted signal count and latest observations across many wraps","indexed replay matches full prefix across clock domains, seeks and bounded event tails"]
+  },
+  {
+   "file": "tests/mission.test.mjs",
+   "bytes": 2318,
+   "sha256": "7ad28d16e3a46d2d126863a92979c8058ee795db941a838ad3dd05fdd1b9e351",
+   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated"]
   },
   {
    "file": "tests/module-usage-importer-scope.test.mjs",
