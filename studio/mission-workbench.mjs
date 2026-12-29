@@ -38,7 +38,7 @@ export async function mountMissionWorkbench(host){
   const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');for(const [v,n] of items){const o=el('option',n);o.value=v;s.append(o);}wrap.append(s);return [wrap,s];};
   const input=(label,type,value,min,max)=>{const wrap=el('label',label+' '),n=el('input');n.type=type;n.value=String(value);if(min!==undefined)n.min=String(min);if(max!==undefined)n.max=String(max);wrap.append(n);return [wrap,n];};
   const cmd=(type,args)=>{preview=null;mission.command(type,args);};
-  const play=()=>{if(timer!==null)return;timer=setInterval(()=>{try{cmd('tick');render();}catch(e){stop();status.textContent=copy.errors[e.message]??e.message;}},100);};
+  const play=()=>{if(timer!==null)return;let bootTicks=0;timer=setInterval(()=>{try{if(mission.lab.mode==='STARTING'&&bootTicks++<6){render();return;}cmd('tick');render();}catch(e){stop();status.textContent=copy.errors[e.message]??e.message;}},100);};
   const [ecuLabel,ecu]=select('ECU',ECU_IDS.map(x=>[x,x]));
   const [vendorLabel,vendor]=select('Supplier',Object.entries(SUPPLIERS).map(([k,v])=>[k,v.name]));
   const [busLabel,bus]=select('Bus',TRANSPORTS.map(x=>[x,x]));
@@ -286,8 +286,17 @@ export async function mountMissionWorkbench(host){
     const rows=m.lab.log;
     if(topologyGroup.open)drawTopology(draftPlan??m.lab.assembly,draftPlan?[]:rows,draftPlan?{ecus:[]}:s);
     if(scopeGroup.open)drawScope(rows,s.timeMs);
-    if(cockpitGroup.open)cockpit.textContent=JSON.stringify({mode:s.mode,speed:s.speed,throttle:s.throttle,ecus:s.ecus,
-      bootAndLifecycle:rows.slice(-100).filter(r=>r.kind==='lifecycle'),actuators:rows.filter(r=>r.kind==='peripheral'&&['lamp','fan','motor','display'].includes(r.destination)).slice(-8)},null,2);
+    if(cockpitGroup.open){
+      const cards=el('div');cards.className='vehicle-live-cards';
+      for(const ecu of s.ecus){
+        const card=el('article');card.className='vehicle-live-card';
+        card.append(el('strong',ecu.id+' · '+ecu.state),el('span',ecu.voltage+' V · '+ecu.current+' A · '+ecu.power+' W'));
+        cards.append(card);
+      }
+      const trace=el('pre',JSON.stringify({mode:s.mode,speed:s.speed,throttle:s.throttle,
+        bootAndLifecycle:rows.slice(-100).filter(r=>r.kind==='lifecycle'),actuators:rows.filter(r=>r.kind==='peripheral'&&['lamp','fan','motor','display'].includes(r.destination)).slice(-8)},null,2));
+      cockpit.replaceChildren(cards,trace);
+    }
     if(ecuGroup.open)ecuConsole.textContent=JSON.stringify({board:v.board,ipc:v.ipc,events:v.events.filter(e=>e.kind.startsWith('ipc')||e.kind.startsWith('board')).slice(-15)},null,2);
     if(timelineGroup.open)drawTimeline(m);
     const samples=m.frames.slice(-120),max=Math.max(0.000001,...samples.map(f=>f.baselineWh));
