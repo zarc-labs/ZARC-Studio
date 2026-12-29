@@ -192,6 +192,29 @@
       "why_this_matters": "The tag is a green revision, so the release identity holds. What the tag does not carry is the strengthened publication narrative gate that now guards this register on main: a checkout of 7df5df3ff runs a thinner test surface than 00a68c986 does. Anyone reproducing the gate must do it on main, not from the tag, and must say which revision they ran.",
       "tag_left_in_place": "The annotated tag object 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2 is unchanged, and refs/tags still answers exactly four refs (v1.0.0 with its peeled object and v6.0.0 with its own). No new tag was cut: an 8-commit advance of records and gate strengthening does not make the tagged revision wrong, and moving or replacing a published tag would destroy the reading above. A correction is a dated record, which is what this key is.",
       "provenance": "DELEGATED_AGENT_REL6_2026-12-29"
+    },
+    "postTagMainAdvancement2026-12-29b": {
+      "measured_on": "2026-12-29",
+      "why_this_block_exists": "The block above measured 8 commits on main after v6.0.0 at tip 00a68c986. Three more landed the same day, so that count is no longer current: 498e98ce (the record commit that block is), the #996 integration merge 885cf545, and the #997 pre-main-to-main promotion merge 43d5b20f. The earlier block is retained verbatim as the reading at its own revision; this block is the reading at 43d5b20fb4.",
+      "commands": [
+        "git fetch origin refs/heads/main:refs/heads/main && git rev-parse main",
+        "git rev-list --count 7df5df3ff32f1af3686f7fb5072967a674da0cf2..main",
+        "git diff --name-only v6.0.0^{commit} main | wc -l",
+        "git diff --name-only v6.0.0^{commit} main",
+        "git merge-base --is-ancestor v6.0.0^{commit} main && echo ANCESTOR",
+        "git ls-remote origin 'refs/tags/v*'",
+        "gh api repos/zarc-labs/ZARC-Studio/actions/runs/52467717988/jobs --paginate",
+        "gh api repos/zarc-labs/ZARC-Studio/commits/43d5b20fb46edcded8511ff8f3b70fe242beba54/check-runs?per_page=100"
+      ],
+      "main_tip_measured": "43d5b20fb46edcded8511ff8f3b70fe242beba54",
+      "commits_on_main_after_the_tag": 11,
+      "files_differing_between_tag_and_main": 10,
+      "tag_is_ancestor_of_main": true,
+      "what_the_ten_differing_files_are": "CHANGELOG.md, README.md, docs/governance/delegated-decision-records-2026-12-19.md, docs/governance/release-publication-prep-2026-12-17.md, docs/status-and-claims.md, this register, evidence/test-manifest.json, public-site/index.html, tests/ci-main-consolidation.test.mjs and tests/release-publication-narrative.test.mjs. Nothing under core/, sdk/, services/ or tools/ differs, so the tagged tree and the current main carry the same runtime source: what the tag lacks is published prose and the strengthened gate surface, not code.",
+      "verification_at_the_measured_tip": "Run id 52467717988 (Consolidated main verification, event push) is completed/success measured as 29 success jobs plus 1 skipped, the skipped job being public-information-site / publish. Run id 52467717004 (Push on main dynamic) is completed/success. The check-run context Required consolidated verification verdict is completed/success at 43d5b20fb4. Job counts came from the paginated jobs endpoint and were not inferred from the run colour; a skipped leg is not reported as passing anywhere in this register.",
+      "count_is_not_maintained_live": "commits_on_main_after_the_tag advances with every merge to main and no gate reads it, so this field decays by construction. Re-measure with the commands above instead of trusting a value in this file, and cite the tip you measured.",
+      "tag_state_re_measured": "git ls-remote origin 'refs/tags/v*' answers exactly four refs: v1.0.0 at cd41a66e71 peeling to ff791807d5, and v6.0.0 at 27d8746661 peeling to 7df5df3ff3. Those are the same objects the previous block recorded, so no act in this campaign moved, republished or deleted a published tag. There is still no GitHub Release for v6.0.0 in this repository, and githubReleaseForThisTag above is the field that records that.",
+      "provenance": "DELEGATED_AGENT_REL6_2026-12-29"
     }
   },
   "supersededDraftIdentities": {
