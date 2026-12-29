@@ -100,8 +100,6 @@
         "lab/interrupt-visualization.mjs",
         "lab/large-dataset-generator.mjs",
         "lab/legacy-format-metadata.mjs",
-        "lab/mission-board.mjs",
-        "lab/mission.mjs",
         "lab/measurement-advanced.mjs",
         "lab/measurement-analysis.mjs",
         "lab/measurement.mjs",
