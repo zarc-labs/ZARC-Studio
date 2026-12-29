@@ -158,9 +158,23 @@ export const digestCanonicalHex = async (value, crypto) => sha256Hex(canonicalBy
 
 /* UTF-8 validation with the byte and position a reader needs to report. A fatal
    TextDecoder cannot name the offending octet, and the corpus pins it, so the
-   sequence walk is done here. */
+   sequence walk is done here.
+
+   THE SPAN, NOT JUST THE OCTET. The reference decoder reports an incomplete sequence as a
+   span — `byte 0x.. in position N` when the span is one octet, `bytes in position N-M` when it
+   is longer — where N is the LEAD octet and M is the last octet the source actually holds. A
+   truncated sequence and a sequence cut short by a bad continuation octet differ only in the
+   reason; both name the whole readable prefix. Measured against the reference decoder:
+     b'\x7b\xf0'              -> byte 0xf0 in position 1: unexpected end of data
+     b'\x7b\xf0\x9f'          -> bytes in position 1-2: unexpected end of data
+     b'\xe2\x28'              -> byte 0xe2 in position 0: invalid continuation byte
+     b'\xe2\x82\x28'          -> bytes in position 0-1: invalid continuation byte */
 function assertUtf8(bytes) {
   const length = bytes.length;
+  const hex = (byte) => byte.toString(16).padStart(2, '0');
+  const failSpan = (start, end, reason) => fail(start + 1 === end
+    ? `'utf-8' codec can't decode byte 0x${hex(bytes[start])} in position ${start}: ${reason}`
+    : `'utf-8' codec can't decode bytes in position ${start}-${end - 1}: ${reason}`);
   for (let index = 0; index < length; index += 1) {
     const lead = bytes[index];
     let continuation = 0;
@@ -169,21 +183,19 @@ function assertUtf8(bytes) {
     else if (lead >= 0xe0 && lead <= 0xef) continuation = 2;
     else if (lead >= 0xf0 && lead <= 0xf4) continuation = 3;
     else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
-    /* A sequence whose remaining octets run past the last byte is TRUNCATED, not malformed,
-       and the reference decoder says so while naming the LEAD octet at the position that lead
-       occupies. `index + continuation` is the index of the final octet the sequence needs, so
-       the sequence is whole exactly while that index is at most `length - 1`. The guard below
-       read `>= length + 1`, which is one octet too late: every truncation short of the last
-       continuation slot fell through to the continuation loop, which reported `0x00` — an
-       octet the input never held — at an index past the end of the source. */
-    if (index + continuation >= length) {
-      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: unexpected end of data`);
-    }
+    /* The octets the source DOES hold are tested before the sequence is called truncated, which
+       is the order the reference decoder uses: a lead followed by an octet that cannot continue it
+       is `invalid continuation byte` even when the source also stops there, and only a sequence
+       whose present octets are all valid runs out of data. `index + continuation` is the index of
+       the final octet the sequence needs, so it is whole exactly while that index is at most
+       `length - 1`. The guard here read `>= length + 1` before this change, one octet too late:
+       a truncation short of the LAST continuation slot fell through to the loop below, which
+       reported `0x00` — an octet the source never held — at an index past the end of the
+       document. */
     for (let k = 1; k <= continuation; k += 1) {
       const next = bytes[index + k];
-      if (next === undefined || next < 0x80 || next > 0xbf) {
-        fail(`'utf-8' codec can't decode byte 0x${(next ?? 0).toString(16).padStart(2, '0')} in position ${index + k}: invalid continuation byte`);
-      }
+      if (next === undefined) failSpan(index, length, 'unexpected end of data');
+      if (next < 0x80 || next > 0xbf) failSpan(index, index + k, 'invalid continuation byte');
     }
     const code = continuation === 1 ? ((lead & 0x1f) << 6) | (bytes[index + 1] & 0x3f)
       : continuation === 2 ? ((lead & 0x0f) << 12) | ((bytes[index + 1] & 0x3f) << 6) | (bytes[index + 2] & 0x3f)

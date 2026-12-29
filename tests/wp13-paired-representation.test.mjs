@@ -385,31 +385,43 @@ test('wp13-d a lone surrogate refuses in a member name as it does in a member va
   assert.deepEqual(Object.keys(readOaifText('{"ü":1}', 'strict-json')), ['ü']);
 });
 
-test('wp13-d a truncated UTF-8 sequence refuses at its lead byte as unexpected end of data', () => {
-  /* The words and the coordinates are the ones a Python `bytes.decode('utf-8')` produces: the
-     LEAD octet of the incomplete sequence, at the position that lead octet occupies. Naming a
-     continuation byte, or a position past the end, would report an octet the input does not have. */
+test('wp13-d an incomplete UTF-8 sequence refuses with the reference octet span', () => {
+  /* Each expected string below was MEASURED from the reference decoder, not written from the
+     implementation: `b'...'.decode('utf-8')` in Python, transcribed into the row. The engine must
+     agree with it because refusal text is part of this read contract (the corpus scores
+     `message_contains` against published reference messages, and OAIF-REF-011 pins exactly one of
+     these shapes for the start-byte case). Nothing here asks the engine what it prints and writes
+     that answer down. */
   const rows = [
-    ['a two-of-three sequence at the end', [0x7b, 0xe2, 0x82], 1],
-    ['a three-of-four sequence at the end', [0x7b, 0xf0, 0x9f, 0x98], 1],
-    ['a lone lead byte', [0xe2], 0],
-    ['a lead byte with one continuation', [0xf0, 0x9f], 0],
+    ['a lone dangling lead octet', [0xe2],
+      "source: 'utf-8' codec can't decode byte 0xe2 in position 0: unexpected end of data"],
+    ['a two-octet start of a four-octet sequence', [0xf0, 0x9f],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"],
+    ['three of four after a brace', [0x7b, 0xf0, 0x9f, 0x98],
+      "source: 'utf-8' codec can't decode bytes in position 1-3: unexpected end of data"],
+    ['two of three after a brace', [0x7b, 0xe2, 0x82],
+      "source: 'utf-8' codec can't decode bytes in position 1-2: unexpected end of data"],
+    ['one lead then a byte that cannot continue it', [0xe2, 0x28],
+      "source: 'utf-8' codec can't decode byte 0xe2 in position 0: invalid continuation byte"],
+    ['two good octets then one that cannot continue', [0xe2, 0x82, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"],
+    ['three good octets then one that cannot continue', [0xf0, 0x9f, 0x98, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-2: invalid continuation byte"],
   ];
-  for (const [label, bytes, position] of rows) {
-    const expected = `source: 'utf-8' codec can't decode byte 0x${bytes[position]
-      .toString(16).padStart(2, '0')} in position ${position}: unexpected end of data`;
+  for (const [label, bytes, expected] of rows) {
     const input = new Uint8Array(bytes);
     const copy = new Uint8Array(bytes);
     let outcome = 'accepted';
     try { readOaifSource(input, 'strict-json'); } catch (error) {
       outcome = error instanceof OaifRefusal ? error.message : 'wrong:' + String(error);
     }
-    assert.equal(outcome, expected, label + ': the truncation refusal is not the reference wording');
+    assert.equal(outcome, expected, label + ': the refusal is not the reference wording');
     assert.deepEqual(input, copy, label + ': the refusal mutated the input bytes');
   }
-  /* Positive control: the same lead octets completed in order read cleanly, so the refusal
-     above is about truncation and not about non-ascii bytes. */
+  /* Positive control: the same lead octets completed in order read cleanly, so the refusals above
+     are about the incomplete sequence and not about non-ascii bytes in general. */
   assert.deepEqual(readOaifSource(new TextEncoder().encode('{"€":1}'), 'strict-json'), {'€': 1});
+  assert.deepEqual(readOaifSource(new TextEncoder().encode('{"😀":1}'), 'strict-json'), {'😀': 1});
 });
 
 /* ---------------------------------------------------------------- anchor table */
