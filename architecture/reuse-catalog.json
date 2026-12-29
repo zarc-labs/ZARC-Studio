@@ -2160,6 +2160,30 @@
         "tests/vehicle-lifecycle.test.mjs"
       ],
       "rationale": "Shared live presentation of the behavioural vehicle model with workspace widgets, operator controls and bounded event export."
+    },
+    {
+      "id": "vehicle-architecture-composer",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/vehicle-composer.mjs"
+      ],
+      "tests": [
+        "tests/vehicle-composer.test.mjs"
+      ],
+      "rationale": "Closed synthetic use-case and peripheral catalog generates validated virtual ECU connections and supports bounded supplier and tuning changes."
+    },
+    {
+      "id": "vehicle-composer-workbench",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/vehicle-composer-ui.mjs"
+      ],
+      "tests": [
+        "tests/vehicle-live-browser.test.mjs"
+      ],
+      "rationale": "Guided architecture preview, virtual ECU candidate bench, installation and live sensor inputs for the behavioural vehicle lab."
     }
   ]
 }
