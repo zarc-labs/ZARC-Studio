@@ -162,11 +162,23 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
     No later gate can see it — the surface tests read their digests from that same
     manifest, so a false pair is self-consistent and green.
 
-    Refuse up front, before the closure walk and before anything is written.
+    WHAT COUNTS AS DIRTY. The claim this guard defends is exactly "the shipped
+    bytes are the bytes HEAD holds", so the paths that can falsify it are the paths
+    this build READS: the transitive packaged closure plus the three configuration
+    inputs below. Measured at `02b25bd89`, refusing on any working-tree difference
+    at all made `node tools/de-generate-all.mjs` unrunnable twice in a row — its own
+    successful first run stamps `sdk/sdk-manifest.json` and `docs/maturity-ladder.json`
+    at HEAD, so the second run aborted at `sdk-mirror` and reported four legs "not
+    run" for files that have no bearing on a packaged byte. The measurement is
+    `git status` before the walk (so the state judged is the state the reads see);
+    the decision is taken after the closure exists and still before the first write,
+    so a refusal leaves the previous package byte-intact.
+
     `--untracked-files=all`, not `no`: `layerFiles` enumerates directories, so an
     untracked file under a public layer is packaged into the mirror too, and HEAD
     does not hold it either. Ignored paths stay out of the comparison (no
-    `--ignored`), since they are neither tracked nor packaged.
+    `--ignored`), since they are neither tracked nor packaged. `core.quotepath=off`
+    keeps a non-ASCII path readable enough to compare with the closure.
 
     SCOPE. This guards a destination INSIDE the repository, which is the only
     destination that can become a committed artifact. A rebuild written outside
@@ -177,16 +189,16 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
  const packageDir=resolve(out);
  const destination=relative(resolve(root),packageDir);
  const insideRepository=destination!==''&&!destination.startsWith('..')&&!isAbsolute(destination);
+ const dirtyPaths=[];
  if(insideRepository){
-  const status=spawnSync('git',['-C',root,'status','--porcelain','--untracked-files=all'],{encoding:'utf8'});
+  const status=spawnSync('git',['-C',root,'-c','core.quotepath=off','status','--porcelain','--untracked-files=all'],{encoding:'utf8'});
   if(status.status!==0)throw new Error(`git status unavailable, so the tree the SDK package is built from cannot be proved clean: ${(status.stderr??'').trim()||'git status exited '+status.status}`);
-  const dirty=status.stdout.split('\n').filter(line=>line.trim()!=='');
-  if(dirty.length){
-   const named=dirty.slice(0,10).map(entry=>entry.trim());
-   throw new Error('Refusing to package the SDK at '+relative(resolve(root),packageDir).replaceAll('\\','/')
-    +' from a dirty tree: '+dirty.length+' path(s) differ from the revision this manifest pins ('+rev+'): '
-    +named.join(', ')+(dirty.length>named.length?', and '+(dirty.length-named.length)+' more':'')
-    +'. The package bytes are working-tree reads while sdk-manifest.json names a commit, so commit or revert them first; a rebuild for comparison goes outside the repository (see --check).');
+  for(const entry of status.stdout.split('\n')){
+   if(entry.trim()==='')continue;
+   // Porcelain v1 is two status columns, a space, then the path; a rename carries
+   // `old -> new` and the NEW name is the path a later read would resolve.
+   const field=entry.slice(3).split(' -> ').pop().replace(/^"|"$/g,'');
+   dirtyPaths.push(field.replaceAll('\\','/'));
   }
  }
 
@@ -215,6 +227,23 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
    }else bare.add(spec);
   }
  }
+
+ // The decision the header above scopes. A packaged path that differs from HEAD is
+ // a false `revision`; a path this build never reads cannot falsify anything, so it
+ // is reported below rather than refused. CONFIG_INPUTS are read by name above and
+ // are therefore decisive even though they are outside the import closure.
+ const CONFIG_INPUTS=['package.json','architecture/boundaries.json','docs/developer-guide.md'];
+ const packaged=new Set([...included].map(([file])=>relative(root,file).replaceAll('\\','/')));
+ const decisive=[...new Set(dirtyPaths.filter(path=>packaged.has(path)||CONFIG_INPUTS.includes(path)))];
+ if(decisive.length){
+  const named=decisive.slice(0,10);
+  throw new Error('Refusing to package the SDK at '+destination.replaceAll('\\','/')
+   +' from a dirty tree: '+decisive.length+' packaged path(s) differ from the revision this manifest pins ('+rev+'): '
+   +named.join(', ')+(decisive.length>named.length?', and '+(decisive.length-named.length)+' more':'')
+   +'. The package bytes are working-tree reads while sdk-manifest.json names a commit, so commit or revert them first; a rebuild for comparison goes outside the repository (see --check).');
+ }
+ // Named in the run summary so the waiver is visible instead of inferred.
+ const unpackagedDirty=[...new Set(dirtyPaths)].filter(path=>!packaged.has(path));
 
  const publicModules=[];
  for(const seed of publicSeeds.sort()){
@@ -299,6 +328,10 @@ export async function buildSdk({root=ROOT,out,revision,commitDate}={}){
   // Audit trail for THIS run, deliberately outside the package bytes: CI keeps
   // it in the job log and the regeneration commit message quotes it.
   buildInstant:new Date().toISOString(),
+  // Working-tree differences this build saw and did not read. Reported so a run
+  // that proceeds past a dirty tree still says which dirt it ignored; an empty
+  // array is the ordinary case for a clean checkout.
+  unpackagedDirtyPaths:unpackagedDirty,
   publicModules:publicModules.length,internalFiles:manifest.internalFiles.length,bareSpecifiers:manifest.bareSpecifiers};
 }
 

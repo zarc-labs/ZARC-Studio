@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 524,
- "testCount": 3778,
+ "testCount": 3784,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -260,8 +260,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 26952,
-   "sha256": "d619bb562759d285bd3d5b7098539aebebeca86637cd9d8d5117eddef34cf4cc",
+   "bytes": 28077,
+   "sha256": "e98c07271c08f91044c4205ac4484b924344dfebd7ed47198eb03898b8ea5bde",
    "titles": ["exactly one automatic main workflow reaches every existing standalone verification workflow","consolidation retains manual linked execution and scopes deployment to main","every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk","the admitted drift leg carries the committed-metadata freshness checks the release leg cannot","every checkout step in every workflow drops the job credential","the consolidated verdict requires the release leg to execute and refuses any gap in it"]
   },
   {
@@ -746,9 +746,9 @@
   },
   {
    "file": "tests/de-sdk-surface.test.mjs",
-   "bytes": 16773,
-   "sha256": "54b062dcbfb5ef3ba7f3076d6b7e295662e4496883bb0edf5c19089cd3fdeb44",
-   "titles": ["fresh SDK build packages every public module with a matching export surface","packaged public modules import standalone and export the manifest symbols","committed sdk/ manifest digests match the tracked files","committed sdk/ lists every file it holds in fileDigests (no stale mirror)","committed sdk/ is byte-identical to a fresh build of the current sources","committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package","committed sdk manifest revision is an ancestor of HEAD","sdk-manifest.json is byte-reproducible for the same input tree","packaging into the repository refuses a dirty tree instead of stamping worktree bytes at a pinned revision"]
+   "bytes": 19293,
+   "sha256": "9adb0051ce9770925fc63111b098e9f7a2288824e4282893a3afbcae8f7b3167",
+   "titles": ["fresh SDK build packages every public module with a matching export surface","packaged public modules import standalone and export the manifest symbols","committed sdk/ manifest digests match the tracked files","committed sdk/ lists every file it holds in fileDigests (no stale mirror)","committed sdk/ is byte-identical to a fresh build of the current sources","committed sdk/DEVELOPER-GUIDE.md carries no relative link that escapes the package","committed sdk manifest revision is an ancestor of HEAD","sdk-manifest.json is byte-reproducible for the same input tree","packaging into the repository refuses a dirty tree instead of stamping worktree bytes at a pinned revision","the dirty-tree guard decides on the paths it reads, and reports the dirt it ignored"]
   },
   {
    "file": "tests/de-secrets.test.mjs",
@@ -1214,8 +1214,8 @@
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
-   "bytes": 19456,
-   "sha256": "97c2e082b16bf080370bb623c5b4494595ffb4c9925244b567b63eef945cd038",
+   "bytes": 20472,
+   "sha256": "0cb829fd83067bd98864815b460ac0dd0ebf7dac4c3f5429833e0343e56e8e4d",
    "titles": ["the gate passes on this repository as committed","the pin check reproduces the PR #827 stranding from committed history","the sdk check fails when the mirror no longer matches a rebuild, and writes nothing","the sdk check refuses to grade a directory that is not an SDK mirror","the sdk check normalizes only the revision pointers it names","the coverage guard refuses a generated register nobody explained","a leg that exits 0 while reporting nothing is a measurement failure","a missing generator fails closed rather than skipping","the command line agrees with the imported result and mutates nothing","the leg table is a registry, not a free-text list","the regeneration chain is derived from the leg table, not beside it","the chain refuses a selection that would run a dependent without its dependency","the chain fails closed when a generator is absent, and writes nothing while doing so","the entry point writes the chain it lists and verifies it with the same gate","the reuse-catalog leg refuses an inventory the graph does not support","the chain\\'s python writers pin their newline endings","the dependency-licence leg goes red when the table no longer matches the lockfile"]
   },
   {
@@ -1388,9 +1388,9 @@
   },
   {
    "file": "tests/layout-recovery.test.mjs",
-   "bytes": 4601,
-   "sha256": "2ee90a2a8437b0d2716bc90dc69c3c658cf464cddd0352f4fd9c8b42b5a9c4a4",
-   "titles": ["current layout is off by default, explicit retention resumes after restart","observed concurrent preference change is not overwritten or deleted","invalid or oversized record remains for explicit removal","failed explicit removal stops further automatic layout retention","inspect is read-only and requires the reviewed layout identity","layout retention verifies write and removal read-back before reporting success"]
+   "bytes": 11780,
+   "sha256": "6536257ccb69a65bb426a1cfd785a49477aba94eab88ea676ab266421e7f3364",
+   "titles": ["current layout is off by default, explicit retention resumes after restart","observed concurrent preference change is not overwritten or deleted","invalid or oversized record remains for explicit removal","failed explicit removal stops further automatic layout retention","inspect is read-only and requires the reviewed layout identity","layout retention verifies write and removal read-back before reporting success","a named-layout read reports every entry it refused instead of dropping it","the named-layout refusal codes are machine-readable tokens, not prose","the shell boots through the refusal-carrying reader and cannot save over a store it could not read"]
   },
   {
    "file": "tests/licence-compatibility.test.mjs",
@@ -2444,9 +2444,9 @@
   },
   {
    "file": "tests/test-discovery.test.mjs",
-   "bytes": 3024,
-   "sha256": "a5c1bcc4c85a574c3773d2c98cb7b118b4cb386598d5e7bd9d97572d0dac0cb2",
-   "titles": ["discover named suites at all depths and ignore non-test fixtures","runner fails closed for an empty suite tree","runner propagates real nested suite failures","runner supports repository-relative fixture paths from another caller directory","long suite lists preserve order and stay within the command budget"]
+   "bytes": 5034,
+   "sha256": "f73e99d8fe3be54efe674216820850eeb91eebf3105ae68fef0a48e95483caf7",
+   "titles": ["discover named suites at all depths and ignore non-test fixtures","runner fails closed for an empty suite tree","runner propagates real nested suite failures","runner supports repository-relative fixture paths from another caller directory","long suite lists preserve order and stay within the command budget","a signal-killed batch still runs the later batches and names what went unobserved"]
   },
   {
    "file": "tests/test-skip-disclosure.test.mjs",
@@ -2642,9 +2642,9 @@
   },
   {
    "file": "tests/w2-scenario-simulation.test.mjs",
-   "bytes": 10301,
-   "sha256": "74920f6a726c41d2b9cdd2d71ca739faa0571b4b40464fa484fa3a1100917a03",
-   "titles": ["runs are deterministic and byte-identical for a fixed seed","different seeds may diverge but every run stays self-consistent","seeded RNG is reproducible and bounded to [0,1)","the pedestrian yields to the red phase and crosses after green","the ego trajectory clears the intersection and final metrics are recorded","car-following keeps a gap behind the lead and honours the speed limit at the default parameter","a multi-rate actor integrates on its own interval","a parameter boost triggers the speed event and the limit violation is observable","scheduled events fire exactly once without repeatEveryMs","conditional events fire while their condition holds and stop after","verdicts are FAIL when a required criterion fails and PASS otherwise","pattern actors traverse both legs and pause between them","seeded variance keeps pattern speeds inside the declared envelope","pointAtS and projectOntoRoad behave on the reference road","the provider honours the engine contract and checkpoint/restore","step other than the fixed 100 ms step is rejected","runScenario rejects invalid documents before any engine step","headway uses both centre offsets and the completed tick in either update order","free-road braking is bounded and converges to the target without overshoot"]
+   "bytes": 11604,
+   "sha256": "503803262809ae7d9968a5d8cc451aab3ce69530b0222292bd7ff873704d7cba",
+   "titles": ["runs are deterministic and byte-identical for a fixed seed","different seeds may diverge but every run stays self-consistent","seeded RNG is reproducible and bounded to [0,1)","the pedestrian yields to the red phase and crosses after green","the ego trajectory clears the intersection and final metrics are recorded","car-following keeps a gap behind the lead and honours the speed limit at the default parameter","a multi-rate actor integrates on its own interval","a parameter boost triggers the speed event and the limit violation is observable","scheduled events fire exactly once without repeatEveryMs","conditional events fire while their condition holds and stop after","verdicts are FAIL when a required criterion fails and PASS otherwise","pattern actors traverse both legs and pause between them","seeded variance keeps pattern speeds inside the declared envelope","pointAtS and projectOntoRoad behave on the reference road","the provider honours the engine contract and checkpoint/restore","a checkpoint belongs to the caller: restoring it twice resumes from the same instant","step other than the fixed 100 ms step is rejected","runScenario rejects invalid documents before any engine step","headway uses both centre offsets and the completed tick in either update order","free-road braking is bounded and converges to the target without overshoot"]
   },
   {
    "file": "tests/w2-twin-components.test.mjs",

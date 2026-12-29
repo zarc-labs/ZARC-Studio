@@ -62,9 +62,19 @@ jobs:
         if: failure() && steps.drift.outcome == 'failure'
         run: |
           set -euo pipefail
-          node tools/de-generate-all.mjs
+          # `de-generate-all` ends with the GATE verdict (`return ok?0:1`), so on the only path that
+          # reaches this step — the read-only gate has just gone red — the command is expected to
+          # return non-zero even when every writing step succeeded. Measured at 02b25bd89: `set -e`
+          # killed the step at that first command, so mkdir, `git add -N`, the patch write and
+          # `test -s` never ran, and the upload guard below (`steps.regenerate.outcome == 'success'`)
+          # was unreachable in exactly the condition it demands. The verdict belongs to the `drift`
+          # step and is already recorded there; capture it as data so a repair patch exists, and ship
+          # it beside the patch. A step that still produces no patch fails, and nothing is uploaded.
+          regenerate_exit=0
+          node tools/de-generate-all.mjs || regenerate_exit=$?
           output="${RUNNER_TEMP}/generated-repair"
           mkdir -p "$output"
+          echo "$regenerate_exit" > "$output/regenerate-exit.txt"
           git rev-parse HEAD > "$output/source-revision.txt"
           # Include new SDK files as well as modifications and removals, but never source files.
           paths=(docs/architecture-boundaries.md docs/licences.md evidence/test-manifest.json
@@ -75,6 +85,14 @@ jobs:
           test -s "$output/generated.patch"
           test "$(wc -c < "$output/generated.patch")" -le 20971520
           git diff --stat -- "${paths[@]}"
+          {
+            echo "## Bounded repair proposal"
+            echo ""
+            echo "Regeneration exited $regenerate_exit after re-deriving the surfaces above; the"
+            echo "patch in \`generated-surface-repair\` is the byte difference at commit"
+            echo "\`${GITHUB_SHA}\`. It is a candidate only: nothing was committed, pushed or"
+            echo "approved, and the gate verdict stays red until a human applies and re-runs it."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the proposed generated repair, not a passing verdict
         if: failure() && steps.regenerate.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

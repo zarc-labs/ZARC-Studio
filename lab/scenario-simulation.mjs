@@ -435,7 +435,12 @@ export class ScenarioTrafficProvider{
   }
   restore(checkpoint){
     expect(checkpoint&&checkpoint.doc&&checkpoint.state, CODES.INVALID_INPUT, 'Invalid scenario checkpoint');
-    this.#doc=validateScenarioDocument(checkpoint.doc);this.#state=checkpoint.state;this.#rng=createSeededRng(this.#seed);
+    // Both halves are detached from the caller's object. `checkpoint()` JSON-clones on the way out,
+    // so the caller owns that copy; installing it by reference here would let the steps that follow
+    // mutate it in place, and a second restore(cp) would then resume from the END of the first
+    // restored run instead of from the checkpoint. The document line above already detaches by
+    // re-validating into a fresh object; the state line had no such guard.
+    this.#doc=validateScenarioDocument(checkpoint.doc);this.#state=structuredClone(checkpoint.state);this.#rng=createSeededRng(this.#seed);
     return structuredClone(this.summary());
   }
   close(){this.#closed=true;this.#state=null;}

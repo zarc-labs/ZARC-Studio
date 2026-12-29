@@ -295,6 +295,19 @@ test('the admitted drift leg carries the committed-metadata freshness checks the
  // artifact is bounded, scoped to generated files and bound to the exact input revision.
  assert.match(drift,/if: failure\(\) && steps\.drift\.outcome == 'failure'/);
  assert.match(drift,/node tools\/de-generate-all\.mjs/);
+ // The repair step must outlive its own verdict. `de-generate-all` exits with the GATE result, and
+ // the only route into this step is a gate that has just gone red, so the bare command returns
+ // non-zero on precisely the path that needs a patch: under `set -e` it ended the step before
+ // mkdir / `git add -N` / the patch write, which made the upload guard below unreachable in exactly
+ // the condition it names. The exit code is captured as data and shipped beside the patch instead.
+ assert.match(drift,/regenerate_exit=0\n {10}node tools\/de-generate-all\.mjs \|\| regenerate_exit=\$\?/,
+  'the repair step must capture the regeneration verdict rather than inherit it');
+ assert.match(drift,/echo "\$regenerate_exit" > "\$output\/regenerate-exit\.txt"/,
+  'the captured verdict has to leave the runner with the patch');
+ assert.match(drift,/mkdir -p "\$output"\n {10}echo "\$regenerate_exit"/,
+  'the output directory must be created before anything is written into it');
+ assert.match(drift,/test -s "\$output\/generated\.patch"/,
+  'an empty patch must fail the step so the upload guard cannot fire on nothing');
  assert.match(drift,/git rev-parse HEAD > "\$output\/source-revision\.txt"/);
  assert.match(drift,/git diff --binary -- "\$\{paths\[@\]\}" > "\$output\/generated\.patch"/);
  assert.match(drift,/20971520/);
