@@ -3,11 +3,13 @@
 // Run against the Studio loopback server with Playwright and Chromium provisioned.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
 import {chromium} from 'playwright';
-const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
-try{
- const page=await browser.newPage({acceptDownloads:true});const errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+export async function runAndroidCentralJourney(page){
+ const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
+ try{
+ await page.setViewportSize({width:1600,height:1000});
  await page.goto(process.env.STUDIO_ORIGIN||'http://127.0.0.1:8760/');
  await page.locator('#nav button[data-page-id=architecture]').click();
  await page.locator('#androidCentralDemo summary').click();
@@ -30,5 +32,9 @@ try{
  assert.ok(report.events.some(e=>e.type==='sensor-recovered'));
  assert.equal(report.architecture.controllers.find(e=>e.id==='body').provider,'external');
  assert.deepEqual(errors,[]);
- console.log('Android central reference browser journey passed');
-}finally{await browser.close();}
+ }finally{page.off('pageerror',onError);}
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
+ try{await runAndroidCentralJourney(await browser.newPage({acceptDownloads:true}));console.log('Android central reference browser journey passed');}finally{await browser.close();}
+}
