@@ -419,3 +419,30 @@ caption.table-caption{color:var(--muted);font-size:var(--text-xs);font-weight:60
    showed no ordinary-composition violation to fix. */
 .page-deck.split .page-index{position:static}
 @media print{.page-index{display:none}}
+
+.demo-center{box-sizing:border-box;width:min(1080px,94vw);max-height:92vh;padding:0;border:1px solid var(--border,#41505d);border-radius:var(--ux-radius-lg);background:var(--panel,#17212b);color:var(--text,#e6eef4);box-shadow:0 20px 90px #0008;overflow:auto}
+.demo-center::backdrop{background:#071019b8;backdrop-filter:blur(4px)}
+.demo-center *{box-sizing:border-box}
+.dc-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ux-space-3);padding:var(--ux-space-3) var(--ux-space-5);border-bottom:1px solid #536470;font-size:var(--text-xs);letter-spacing:.08em}
+.dc-layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:440px}
+.dc-side{padding:var(--ux-space-4);border-right:1px solid #536470}
+.dc-side h2{font-size:var(--text-md);margin:0 0 var(--ux-space-3)}
+.dc-side input{width:100%;margin-bottom:var(--ux-space-3)}
+.dc-list{display:grid;gap:var(--ux-space-1);max-height:62vh;overflow:auto}
+.dc-list button{text-align:left;font-size:var(--text-xs)}
+.dc-list button[aria-current=true]{border-color:#69d9d0;color:#83e8dc;background:#20403f}
+.dc-main{padding:var(--ux-space-6);min-width:0}
+.dc-main h1{font-size:var(--text-hero);letter-spacing:-.04em;margin:var(--ux-space-1) 0 var(--ux-space-3)}
+.dc-main h2{font-size:var(--text-xl);margin:var(--ux-space-3) 0}
+.dc-kicker{color:#69d9d0;font-size:var(--text-xs);letter-spacing:.13em;font-weight:700}
+.dc-note{opacity:.78;font-size:var(--text-sm);line-height:1.5}
+.dc-actions{display:flex;flex-wrap:wrap;gap:var(--ux-space-2);margin:var(--ux-space-5) 0}
+.demo-center progress{width:100%;accent-color:#69d9d0}
+.dc-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;padding:var(--ux-space-3);background:#10202a;border:1px solid #536470;border-radius:var(--ux-radius-sm);color:#d4ede8}
+.dc-error{color:#ffb1a3}
+@media(max-width:700px){.dc-layout{grid-template-columns:1fr}.dc-side{border-right:0;border-bottom:1px solid #536470}.dc-list{max-height:140px}.dc-main{padding:var(--ux-space-4)}}
+
+.dc-contract-table{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:var(--ux-space-3) 0}
+.dc-contract-table caption{text-align:start;font-weight:650;padding:var(--ux-space-2) 0}
+.dc-contract-table th,.dc-contract-table td{text-align:start;vertical-align:top;padding:var(--ux-space-2);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.dc-contract-table th{color:var(--accent)}

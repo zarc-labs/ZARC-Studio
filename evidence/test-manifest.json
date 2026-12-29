@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3751,
+ "testCount": 3758,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2529,14 +2529,21 @@
   },
   {
    "file": "tests/ecu-replacement.test.mjs",
-   "bytes": 3381,
-   "sha256": "df309623fa24a600d3f89e3f7d68849f47fcac2096332da80033c2ab3797b8ff",
+   "bytes": 9038,
+   "sha256": "351ac895a55bc6ccf006caea3bfd36cabd8515d9793c956f9f78ef427b8a4928",
    "titles": [
     "replacement preserves logical identity, position, availability, services and links",
     "insufficient replacement capacity is refused without state mutation",
     "type identities are namespaced and cannot outlive the installed declaration",
     "replacing a disabled ECU does not restore it or invent capabilities",
-    "candidate and type results are detached from source configuration"
+    "candidate and type results are detached from source configuration",
+    "guided catalog covers 25 demonstrations and the flagship has 20 steps",
+    "demonstration replacement rejects insufficient capacity and preserves the source",
+    "demonstration reference runs are deterministic across the virtual replacement",
+    "all demonstration routes point to real native workspaces and controls",
+    "synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges",
+    "reference comparison detects changed signal samples and refuses different inputs",
+    "guided controller exercises every route and the complete replacement journey"
    ]
   },
   {
@@ -3007,8 +3014,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 18373,
-   "sha256": "1f7f8ef6ee0c0780f0c31e9f4b7e3b7965ceb14920e68ef794371107ec2ee7a5",
+   "bytes": 18410,
+   "sha256": "2588d275f9de5667d534b52db1ceade0e990016c8fcba973d5d4adec0351ed07",
    "titles": [
     "externalized cli + workspace files carry no bare user-facing prose",
     "deferred studio prose stays within its ratchet ceiling",
