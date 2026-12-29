@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog,createDemo,scenarios,filterRecords,replay} from './model.mjs';
+import {catalog,createDemo,scenarios,filterRecords,replay,importDemoRecording,exportDemoRecording,MAX_RECORDING_BYTES} from './model.mjs';
 
 test('catalog includes ZARC and non-ZARC synthetic sources and explicit unavailable source',()=>{
  const c=catalog(); assert.ok(c.some(x=>x.runtime==='ZARC')); assert.ok(c.some(x=>x.runtime==='not ZARC'));
@@ -38,4 +38,16 @@ test('invalid phase and retention are rejected',()=>{
 });
 test('recorded JSON round trip retains exact observation data',()=>{
  const demo=createDemo();demo.run('boot'); const r=demo.snapshot();assert.deepEqual(JSON.parse(JSON.stringify(r)),r);
+});
+
+test('validated recording export and import preserve bounded retained suffix',()=>{
+ const demo=createDemo(3); for(const phase of scenarios)demo.run(phase);
+ const r=demo.snapshot(); assert.deepEqual(importDemoRecording(exportDemoRecording(r)),r);
+});
+test('recorded scenario imports refuse unrecognized content and false provenance',()=>{
+ const demo=createDemo();demo.run('boot');
+ for(const change of [r=>r.events[0].message='unrecognized',r=>r.events[0].origin='native',r=>r.events[0].sourceId='other',r=>r.events[0].sequence=2,r=>r.events[0].sourceSequence=1,r=>r.sourceCatalog[0].formats.push('other'),r=>r.dropped=1,r=>r.extra=1]){
+  const r=demo.snapshot();change(r);assert.throws(()=>importDemoRecording(JSON.stringify(r)));
+ }
+ assert.throws(()=>importDemoRecording('x'.repeat(MAX_RECORDING_BYTES+1)));
 });
