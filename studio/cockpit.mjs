@@ -1,3 +1,4 @@
+import {openGenesisDemo} from './supplier-demo.mjs';
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {readCockpitWorkspace,cockpitNavigate,cockpitSelectEcu,cockpitSelectProject,cockpitCommand,cockpitOpenService,cockpitPlanAllocation,cockpitApplyAllocation,cockpitControlState,cockpitReplay,cockpitValidateService,cockpitSaveService,cockpitEnsureGraphics} from './app.mjs';
@@ -20,7 +21,7 @@ function mount(){
  const headerActions=el('div','cw-actions');
  const nativeButton=btn('Engineering tools',()=>openNative());
  const settings=btn('Settings',()=>{exitCockpit();id('settings').click();});
- headerActions.append(btn('Search actions',()=>id('commands').click()),btn('Projects',()=>show('projects')),nativeButton,settings);
+ headerActions.append(btn('Genesis demo',()=>openGenesisDemo()),btn('Search actions',()=>id('commands').click()),btn('Projects',()=>show('projects')),nativeButton,settings);
  header.append(brand,projectName,headerActions);
  const nav=el('nav','cw-nav');nav.setAttribute('aria-label','Studio workspaces');
  const navButtons=new Map();
