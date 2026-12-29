@@ -8,6 +8,8 @@ export const SUPPLIERS=Object.freeze({
   limited:{name:'CAN-only controller',ports:['CAN']}
 });
 export const DEVICES=Object.freeze({
+  brakePressure:{name:'Brake pressure sensor',role:'powertrain',port:'ADC',direction:'input',signal:'brake.pressure',unit:'bar'},
+  door:{name:'Door contact',role:'body',port:'GPIO',direction:'input',signal:'door.open',unit:'bit'},
   speed:{name:'Speed sensor',role:'powertrain',port:'ADC',direction:'input',signal:'vehicle.speed',unit:'m/s'},
   motor:{name:'Traction motor',role:'powertrain',port:'PWM',direction:'output',signal:'drive.command',unit:'ratio'},
   switch:{name:'Light switch',role:'body',port:'GPIO',direction:'input',signal:'light.request',unit:'bit'},
@@ -17,16 +19,17 @@ export const DEVICES=Object.freeze({
   voltage:{name:'Supply monitor',role:'body',port:'ADC',direction:'input',signal:'supply.voltage',unit:'V'},
   display:{name:'Media display',role:'infotainment',port:'UART',direction:'output',signal:'media.display',unit:'bit'}
 });
-export const INPUT_RANGES=Object.freeze({speed:[0,45],switch:[0,1],temperature:[-40,85],voltage:[0,16]});
+export const INPUT_RANGES=Object.freeze({brakePressure:[0,200],door:[0,1],speed:[0,45],switch:[0,1],temperature:[-40,85],voltage:[0,16]});
 export function validateDeviceInput(id,value) {
   const range=INPUT_RANGES[id];
-  check(range&&Number.isFinite(value)&&value>=range[0]&&value<=range[1]&&(id!=='switch'||Number.isInteger(value)),
+  check(range&&Number.isFinite(value)&&value>=range[0]&&value<=range[1]&&(!['switch','door'].includes(id)||Number.isInteger(value)),
     'Invalid sensor input');
   return value;
 }
 export const USE_CASES=Object.freeze({
+  braking:{name:'Braking monitoring',devices:['brakePressure'],links:[['powertrain','gateway','CAN','brake.pressure','bar']]},
   driving:{name:'Vehicle driving',devices:['speed','motor'],links:[['powertrain','gateway','CAN','vehicle.speed','m/s']]},
-  lighting:{name:'Exterior lighting',devices:['switch','lamp'],links:[['body','gateway','UART','light.request','bit']]},
+  lighting:{name:'Exterior lighting',devices:['switch','lamp','door'],links:[['body','gateway','UART','light.request','bit'],['body','gateway','CAN','door.open','bit']]},
   climate:{name:'Cabin climate',devices:['temperature','fan'],links:[['body','gateway','CAN','climate.temperature','°C']]},
   media:{name:'Media service',devices:['display'],links:[['gateway','infotainment','SOMEIP','media.service','bit'],['infotainment','gateway','ETHERNET','network.link','bit']]},
   supply:{name:'Supply monitoring',devices:['voltage'],links:[['body','gateway','CAN','supply.voltage','V']]}
@@ -93,28 +96,29 @@ export function replaceAssemblyEcu(plan,role,supplier,tuning) {
   return composeArchitecture({...p.selection,suppliers:{...p.selection.suppliers,[role]:supplier},
     tuning:{...p.selection.tuning,[role]:tuning??p.selection.tuning[role]}});
 }
-export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],deviceValues={}}={}) {
+export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],deviceValues={},outputs={},disconnected=[]}={}) {
   const enabled=new Set(active),nodes=new Map(plan.nodes.map(n=>[n.id,n]));
-  const raw={speed, motor:throttle,switch:1,lamp:1,temperature:22+2*Math.sin(timeMs/5000),
+  const raw={brakePressure:0,door:0,speed, motor:throttle,switch:1,lamp:1,temperature:22+2*Math.sin(timeMs/5000),
     fan:0.4,voltage:12.4,display:1};
   for(const [id,value] of Object.entries(deviceValues)){
     raw[id]=validateDeviceInput(id,value);
   }
   const transform=(role,v)=>{const t=nodes.get(role).tuning;return +(v*t.gain+t.offset).toFixed(3);};
+  const missing=new Set(disconnected),invalidSignals=new Set([...missing].map(id=>DEVICES[id]?.signal));
   const result=[];
   for(const p of plan.peripherals)if(enabled.has(p.role)){
     const input=DEVICES[p.source];
-    const output=p.destination==='lamp'?raw.switch:p.destination==='fan'?Math.max(0,Math.min(1,(raw.temperature-20)/10)):
+    const output=Object.hasOwn(outputs,p.destination)?outputs[p.destination]:p.destination==='lamp'?raw.switch:p.destination==='fan'?Math.max(0,Math.min(1,(raw.temperature-20)/10)):
       p.destination==='motor'?throttle:raw[p.destination];
-    const value=input?transform(p.role,raw[p.source]):Math.max(0,Math.min(1,transform(p.role,output)));
-    result.push({...p,value,kind:'peripheral'});
+    const value=input&&missing.has(p.source)?null:input?transform(p.role,raw[p.source]):Math.max(0,Math.min(1,transform(p.role,output)));
+    result.push({...p,value,...(value===null?{valid:false}:{}),kind:'peripheral'});
   }
   const values=new Map(result.filter(r=>DEVICES[r.source]).map(r=>[r.signal,r.value]));
-  const signals={'vehicle.speed':speed,'light.request':1,'climate.temperature':raw.temperature,
+  const signals={'brake.pressure':raw.brakePressure,'door.open':raw.door,'vehicle.speed':speed,'light.request':1,'climate.temperature':raw.temperature,
     'supply.voltage':raw.voltage,'media.service':1,'network.link':1,
     'light.command':raw.switch,'drive.command':throttle,'climate.fan':Math.max(0,Math.min(1,(raw.temperature-20)/10)),
     'media.display':1,'network.management':1};
-  for(const l of plan.links)if(enabled.has(l.source)&&enabled.has(l.destination)){
+  for(const l of plan.links)if(enabled.has(l.source)&&enabled.has(l.destination)&&!invalidSignals.has(l.signal)){
     const value=transform(l.source,values.get(l.signal)??signals[l.signal]??0);
     result.push({...l,value,kind:'frame'});
   }

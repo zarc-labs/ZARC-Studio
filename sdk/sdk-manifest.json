@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "5bd57aab903800b7a416dc52e3967f9a83706d21",
+  "revision": "4bce51da6b2a20c93f72f4e20caa00cd03c277e3",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 5bd57aab903800b7a416dc52e3967f9a83706d21; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 4bce51da6b2a20c93f72f4e20caa00cd03c277e3; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -3642,7 +3642,7 @@
     },
     {
       "path": "lab/vehicle-composer.mjs",
-      "sha256": "7cacbd7104edc2c2d21cba6e53c00a835e0b1d9aa2d0471f2eb18cf6394f6ba5"
+      "sha256": "898f69ede8bfaaa8a941ae7235fba70879a511895bb16cccb954be4547973ed6"
     },
     {
       "path": "lab/vehicle-geometry.mjs",
@@ -3650,7 +3650,7 @@
     },
     {
       "path": "lab/vehicle-lifecycle.mjs",
-      "sha256": "f27b450d242484a0ec047793e0491ed38f477e11f14f2f319cbabdd06be53fdb"
+      "sha256": "0852964538f0db4f0dc8d3aeae80c3b6c4c21ef5499ff0fb7c684dbe8aa9f0b3"
     },
     {
       "path": "lab/vendor.mjs",

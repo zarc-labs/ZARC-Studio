@@ -2184,6 +2184,20 @@
         "tests/next-studio.test.mjs"
       ],
       "rationale": "Guided architecture preview, virtual ECU candidate bench, installation and live sensor inputs for the behavioural vehicle lab."
+    },
+    {
+      "id": "mission-workbench",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/mission.mjs",
+        "studio/mission-board.mjs",
+        "studio/mission-workbench.mjs"
+      ],
+      "tests": [
+        "tests/mission.test.mjs"
+      ],
+      "rationale": "Local synthetic vehicle demonstration orchestration, bounded board models and interactive evidence review."
     }
   ]
 }

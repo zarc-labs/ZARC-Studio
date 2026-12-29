@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Deterministic behavioural E/E fixture. No firmware or electrical solver is executed.
-import {validateAssembly,evaluateAssembly,validateDeviceInput,replaceAssemblyEcu} from './vehicle-composer.mjs';
+import {validateAssembly,evaluateAssembly,validateDeviceInput,replaceAssemblyEcu,INPUT_RANGES,DEVICES} from './vehicle-composer.mjs';
 export const ECU_IDS = Object.freeze(['gateway','powertrain','body','infotainment']);
 export const TRANSPORTS = Object.freeze(['UART','CAN','ETHERNET','SOMEIP']);
 export const VENDORS = Object.freeze({
@@ -38,7 +38,8 @@ export class VehicleLab {
   reset() {
     this.time=0;this.sequence=0;this.mode='OFF';this.speed=0;this.throttle=0;
     this.log=[];this.dropped=0;this.faults=new Set();this.media=false;
-    this.demands=new Set();this.idleSince=new Map();this.sleepSince=new Map();this.energyWh=0;this.baselineWh=0;this.deviceInputs={};
+    this.demands=new Set();this.idleSince=new Map();this.sleepSince=new Map();this.energyWh=0;this.baselineWh=0;this.deviceInputs={};this.disconnectedDevices=new Set();
+    this.delays={};this.pending=[];this.road='dry';this.targetSpeed=null;this.boardOutputs={};
     this.ecus=Object.fromEntries(ECU_IDS.map(id=>[id,{id,vendor:'reference',state:'OFF',voltage:0,current:0,power:0,temperature:22}]));
     for(const n of this.assembly?.nodes??[])this.ecus[n.id].vendor=n.supplier;
     this.record('lifecycle',{message:'Vehicle lab reset'});return this.snapshot();
@@ -64,13 +65,18 @@ export class VehicleLab {
     assert(this.mode==='RUNNING'||this.mode==='PARKED','Start the vehicle first');
     assert(Number.isFinite(throttle)&&throttle>=0&&throttle<=1,'Throttle must be 0–1');
     assert(this.installed('powertrain'),'Driving requires a powertrain ECU');
-    this.mode='RUNNING';this.throttle=throttle;
+    this.mode='RUNNING';this.throttle=throttle;this.targetSpeed=null;
     this.demands.add('powertrain');if(this.installed('body'))this.demands.add('body');
     this.reconcile();
   }
+  setTargetSpeed(speed) {
+    assert(Number.isFinite(speed)&&speed>=0&&speed<=45,'Target speed must be 0–45 m/s');
+    assert(this.mode==='RUNNING','Start vehicle before setting speed');
+    this.targetSpeed=speed;this.record('control',{targetSpeed:speed});
+  }
   park() {
     assert(this.mode==='RUNNING'||this.mode==='PARKED','Vehicle is not running');
-    this.mode='PARKED';this.throttle=0;this.speed=0;this.media=false;
+    this.mode='PARKED';this.throttle=0;this.speed=0;this.targetSpeed=null;this.media=false;
     this.demands.clear();this.reconcile(true);
   }
   setPolicy(policy) {
@@ -91,6 +97,12 @@ export class VehicleLab {
     assert(this.assembly?.devices.includes(id),'Sensor is not installed');
     this.deviceInputs[id]=validateDeviceInput(id,value);
     this.record('peripheral',{device:id,message:'Sensor input changed',value});
+  }
+  setDeviceConnected(id,connected) {
+    assert(Object.hasOwn(INPUT_RANGES,id)&&this.assembly?.devices.includes(id)&&typeof connected==='boolean','Invalid sensor connection');
+    if(connected)this.disconnectedDevices.delete(id);else this.disconnectedDevices.add(id);
+    if(!connected)this.pending=this.pending.filter(p=>p.frame.signal!==DEVICES[id].signal);
+    this.record('fault',{device:id,connected,message:connected?'Sensor reconnected':'Sensor disconnected'});
   }
   desired() {
     const active=new Set(['gateway']);
@@ -145,7 +157,7 @@ export class VehicleLab {
     assert(this.wakeFrame(Number(entry[0]),id),'CAN wake request blocked');
   }
   stop() {
-    this.mode='OFF';this.throttle=0;this.speed=0;this.media=false;this.demands.clear();this.idleSince.clear();this.sleepSince.clear();
+    this.mode='OFF';this.throttle=0;this.speed=0;this.targetSpeed=null;this.media=false;this.demands.clear();this.idleSince.clear();this.sleepSince.clear();this.pending=[];
     for(const id of ECU_IDS)this.transition(id,'OFF','Ignition off');
     this.updateElectrical();
   }
@@ -161,6 +173,25 @@ export class VehicleLab {
     assert(TRANSPORTS.includes(bus)&&typeof enabled==='boolean','Invalid transport fault');
     if(enabled)this.faults.add(bus);else this.faults.delete(bus);
     this.record('fault',{bus,enabled});
+  }
+  setDelay(bus,ms) {
+    assert(TRANSPORTS.includes(bus)&&Number.isSafeInteger(ms)&&ms>=0&&ms<=5000,'Invalid message delay');
+    this.delays[bus]=ms;this.record('network',{bus,delayMs:ms});
+  }
+  emitFrame(frame) {
+    this.record('frame',{...frame,action:'SEND'});
+    if(this.faults.has(frame.bus))this.record('frame',{...frame,action:'DROP'});
+    else if(this.delays[frame.bus]){
+      assert(this.pending.length<10000,'Virtual transport queue full');
+      this.pending.push({frame:{...frame},due:this.time+this.delays[frame.bus]});
+      this.record('frame',{...frame,action:'QUEUED'});
+    }else this.deliverFrame(frame);
+  }
+  deliverFrame(frame) {
+    const active=this.ecus[frame.destination]?.state==='ACTIVE';
+    if(this.faults.has(frame.bus)||!active){this.record('frame',{...frame,action:'DROP'});return;}
+    this.record('frame',{...frame,action:'RECEIVE'});
+    this.record('signal',{...frame,ecu:frame.destination});
   }
   updateElectrical() {
     for(const id of ECU_IDS.filter(id=>this.installed(id))) {
@@ -179,7 +210,15 @@ export class VehicleLab {
       this.reconcile(true);
     } else for(const id of ECU_IDS)if(this.ecus[id].state==='WAKING')this.transition(id,'ACTIVE','Wake complete');
     if(this.mode!=='OFF')this.reconcile();
-    if(this.mode==='RUNNING')this.speed=+clamp(this.speed+this.throttle*0.5-0.05,0,45).toFixed(2);
+    if(this.mode==='RUNNING'&&this.targetSpeed!==null){
+      const observed=this.disconnectedDevices.has('speed')?null:(this.deviceInputs.speed??this.speed);
+      this.throttle=observed===null?0:+clamp((this.targetSpeed-observed)*0.25,0,1).toFixed(3);
+      this.record('control',{targetSpeed:this.targetSpeed,observedSpeed:observed,throttle:this.throttle});
+    }
+    if(this.mode==='RUNNING')this.speed=+clamp(this.speed+this.throttle*0.5-({dry:0.05,wet:0.09,rough:0.14}[this.road]??0.05),0,45).toFixed(2);
+    const ready=this.pending.filter(p=>p.due<=this.time);
+    this.pending=this.pending.filter(p=>p.due>this.time);
+    for(const p of ready)this.deliverFrame(p.frame);
     this.updateElectrical();
     const watts=Object.values(this.ecus).reduce((sum,e)=>sum+e.power,0);
     const baseline=this.mode==='OFF'?0:Object.values(this.ecus).filter(e=>this.installed(e.id)).reduce((sum,e)=>sum+VENDORS[e.vendor].watts,0);
@@ -187,30 +226,23 @@ export class VehicleLab {
     this.record('energy',{powerW:watts,baselineW:baseline,energyWh:this.energyWh,baselineWh:this.baselineWh});
     if(this.assembly){
       const active=ECU_IDS.filter(id=>this.ecus[id].state==='ACTIVE');
-      for(const row of evaluateAssembly(this.assembly,{speed:this.speed,throttle:this.throttle,timeMs:this.time,active,deviceValues:this.deviceInputs})){
+      for(const row of evaluateAssembly(this.assembly,{speed:this.speed,throttle:this.throttle,timeMs:this.time,active,deviceValues:this.deviceInputs,outputs:this.boardOutputs,disconnected:[...this.disconnectedDevices]})){
         const {kind,...data}=row;
         if(kind==='peripheral'){this.record('peripheral',data);this.record('signal',{...data,ecu:data.role});continue;}
-        this.record('frame',{...data,action:'SEND'});
-        if(this.faults.has(data.bus))this.record('frame',{...data,action:'DROP'});
-        else {this.record('frame',{...data,action:'RECEIVE'});this.record('signal',{...data,ecu:data.destination});}
+        this.emitFrame(data);
       }
     } else for(const [bus,source,destination,signal] of routes){
       if(this.ecus[source].state!=='ACTIVE'||this.ecus[destination].state!=='ACTIVE')continue;
       const value=signal==='vehicle.speed'?this.speed:signal==='network.link'?1:signal==='body.status'?1:signal==='body.command'?0:1;
       const frame={bus,source,destination,signal,value};
-      this.record('frame',{...frame,action:'SEND'});
-      if(this.faults.has(bus))this.record('frame',{...frame,action:'DROP'});
-      else {
-        this.record('frame',{...frame,action:'RECEIVE'});
-        this.record('signal',{ecu:destination,source,bus,signal,value});
-      }
+      this.emitFrame(frame);
     }
     return this.snapshot();
   }
   snapshot() {
     return {timeMs:this.time,mode:this.mode,speed:this.speed,throttle:this.throttle,media:this.media,
       ecus:ECU_IDS.filter(id=>this.installed(id)).map(id=>({...this.ecus[id]})),faults:[...this.faults],dropped:this.dropped,sequence:this.sequence,
-      policy:this.policy,demands:[...this.demands],energyWh:this.energyWh,baselineWh:this.baselineWh,
+      policy:this.policy,demands:[...this.demands],disconnectedDevices:[...this.disconnectedDevices],energyWh:this.energyWh,baselineWh:this.baselineWh,
       savedWh:this.baselineWh-this.energyWh};
   }
   exportLog(){return {schema:'zarc.virtual-vehicle-log/1',source:'SYNTHETIC_BEHAVIOURAL',capacity:this.capacity,dropped:this.dropped,events:this.log.map(r=>({...r}))};}
