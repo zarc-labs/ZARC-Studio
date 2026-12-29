@@ -1,0 +1,174 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs */
+/* Workbench presentation. Loaded after the original styles. */
+:root[data-theme="dark"] {
+  --bg: #10151b;
+  --surface: #171e26;
+  --raised: #202a35;
+  --line: #303d49;
+  --text: #e6edf3;
+  --muted: #a4b3c1;
+  --accent: #82d8e6;
+  --select: #203d49;
+  --focus: #a0e9f4;
+}
+.cockpit-ready .topbar {
+  min-height: 64px;
+  padding: 10px clamp(16px, 2.5vw, 36px);
+  gap: 18px;
+}
+.cockpit-ready .brand { letter-spacing: .09em; line-height: 1.15; }
+.cockpit-ready .brand small { margin-top: 4px; letter-spacing: .14em; }
+.cockpit-ready .project-title { min-width: 0; }
+.cockpit-ready .top-actions { align-items: center; gap: 6px; }
+.cockpit-navigation {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding-inline: clamp(12px, 2.5vw, 36px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.cockpit-primary { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
+.cockpit-primary button, .cockpit-more summary {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 8px 14px;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 550;
+  cursor: pointer;
+}
+.cockpit-primary button[aria-current="page"], .cockpit-more summary.cockpit-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.cockpit-more { position: relative; flex: none; }
+.cockpit-more summary { list-style: none; }
+.cockpit-more summary::-webkit-details-marker { display: none; }
+.cockpit-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  width: 200px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px #0005;
+}
+.cockpit-menu button { text-align: start; }
+.cockpit-menu [aria-current="page"] { color: var(--accent); background: var(--select); }
+.cockpit-ready:not(.cockpit-tools-open) .menubar,
+.cockpit-ready:not(.cockpit-tools-open) .toolbar,
+.cockpit-ready:not(.cockpit-tools-open) .tab-bar,
+.cockpit-ready:not(.cockpit-tools-open) .shell > nav { display: none; }
+.cockpit-ready:not(.cockpit-tools-open) .shell {
+  grid-template-areas: "explorer left workbench right inspector";
+  grid-template-columns: minmax(155px, 17%) 4px minmax(0, 1fr) 4px minmax(200px, 21%);
+}
+.cockpit-ready:not(.cockpit-tools-open).hide-explorer .shell,
+.cockpit-ready:not(.cockpit-tools-open).focus .shell {
+  grid-template-columns: 0 0 minmax(0, 1fr) 4px minmax(200px, 21%);
+}
+.cockpit-ready:not(.cockpit-tools-open).hide-inspector .shell {
+  grid-template-columns: minmax(155px, 17%) 4px minmax(0, 1fr) 0 0;
+}
+.cockpit-ready:not(.cockpit-tools-open).hide-explorer.hide-inspector .shell,
+.cockpit-ready:not(.cockpit-tools-open).focus .shell {
+  grid-template-columns: 0 0 minmax(0, 1fr) 0 0;
+}
+.cockpit-ready .explorer, .cockpit-ready .inspector { padding: 16px 12px; }
+.cockpit-ready .explorer h2, .cockpit-ready .inspector h2 {
+  font-size: .92rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+}
+.cockpit-ready #componentList button {
+  border-color: transparent;
+  border-radius: 6px;
+  padding: 8px 9px;
+  margin-bottom: 3px;
+  background: transparent;
+}
+.cockpit-ready #componentList button[aria-pressed="true"] {
+  background: var(--select);
+  border-color: var(--accent);
+  color: var(--text);
+}
+.cockpit-ready .page { padding: clamp(14px, 2vw, 28px); }
+.cockpit-ready .heading h1 { font-size: clamp(1.6rem, 2.5vw, 2.35rem); }
+.cockpit-ready .eyebrow, .cockpit-view-caption {
+  font-family: ui-monospace, monospace;
+  letter-spacing: .11em;
+  font-size: .74rem;
+  color: var(--muted);
+}
+.cockpit-view-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 14px 8px;
+}
+.cockpit-view-caption { margin-inline-end: 5px; text-transform: uppercase; }
+.cockpit-view-strip button { border-radius: 20px; padding: 5px 12px; }
+.cockpit-view-strip button[aria-pressed="true"] {
+  background: var(--select);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cockpit-ready .viewport {
+  border-radius: 12px;
+  border-color: var(--line);
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.cockpit-ready .vehicle-hud {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.cockpit-ready .dock { padding: 14px clamp(14px, 2vw, 28px); }
+@media (max-width: 900px) {
+  .cockpit-ready:not(.cockpit-tools-open) .shell {
+    grid-template-areas: "explorer workbench" "inspector inspector";
+    grid-template-columns: minmax(145px, 23%) minmax(0, 1fr);
+  }
+  .cockpit-ready:not(.cockpit-tools-open).hide-explorer .shell,
+  .cockpit-ready:not(.cockpit-tools-open).focus .shell,
+  .cockpit-ready:not(.cockpit-tools-open).hide-inspector .shell,
+  .cockpit-ready:not(.cockpit-tools-open).hide-explorer.hide-inspector .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "workbench" "explorer" "inspector";
+  }
+  .cockpit-ready:not(.cockpit-tools-open).hide-inspector .shell,
+  .cockpit-ready:not(.cockpit-tools-open).hide-explorer .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cockpit-ready:not(.cockpit-tools-open) .splitter { display: none; }
+}
+@media (max-width: 600px) {
+  .cockpit-ready:not(.cockpit-tools-open) .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "workbench" "explorer" "inspector";
+  }
+  .cockpit-ready .topbar { gap: 8px; }
+  .cockpit-ready .project-title { border: 0; padding: 0; }
+  .cockpit-navigation { padding-inline: 8px; gap: 4px; }
+  .cockpit-primary button, .cockpit-more summary { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-navigation *, .cockpit-view-strip * { transition: none; }
+}
