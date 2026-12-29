@@ -129,18 +129,92 @@ export function planDemoReplacement(configuration,kind){
  if(existing&&JSON.stringify(existing)!==JSON.stringify(SUPPLIER_FIXTURE))throw Error('Demonstration package identity conflicts with this project');
  if(!existing)p.packages.push(structuredClone(SUPPLIER_FIXTURE));
  const type=JSON.stringify([SUPPLIER_FIXTURE.id,SUPPLIER_FIXTURE.version,kind]);
- return planEcuReplacement(p,target,type);
+ const plan=planEcuReplacement(p,target,type);
+ const evidence=demoReplacementEvidence(configuration,kind);
+ if(!evidence.contracts.compatible)throw Error('Synthetic interface obligations are incompatible');
+ return {...plan,evidence};
+}
+// Illustrative signal contracts for the reference model. These are not normative OAIF artifacts.
+// Bounds are demonstration assumptions in the units declared by the reference services.
+const DEMO_CONTRACT_FIELDS=Object.freeze({
+ speed:{unit:'m/s',min:0,max:100,meaning:'vehicle.speed'},
+ acceleration:{unit:'m/s²',min:-20,max:20,meaning:'vehicle.acceleration'},
+ steering:{unit:'ratio',min:-1,max:1,meaning:'vehicle.steering'},
+ brake:{unit:'ratio',min:0,max:1,meaning:'vehicle.brake'},
+ energy:{unit:'kWh',min:0,max:1000,meaning:'battery.energy'},
+ position:{unit:'m',min:-1000000,max:1000000,meaning:'vehicle.position'}
+});
+export function demoConsumerContracts(configuration,ecuId){
+ validate(configuration);
+ if(!configuration.ecus.some(e=>e.id===ecuId))throw Error('Unknown logical ECU');
+ return configuration.services.filter(s=>s.ecu===ecuId).map(s=>{
+  const field=DEMO_CONTRACT_FIELDS[s.signal];
+  if(!field||field.unit!==s.unit)throw Error('No admitted synthetic contract for '+s.signal);
+  return {service:s.id,signal:s.signal,version:s.version,type:'number',required:true,...field};
+ });
+}
+export function compareDemoContracts(required,provided){
+ if(!Array.isArray(required)||!Array.isArray(provided))throw Error('Contract lists are required');
+ const findings=[];
+ for(const r of required){
+  const p=provided.find(x=>x.signal===r.signal);
+  const issue=(field,expected,actual)=>findings.push({signal:r.signal,field,expected,actual});
+  if(!p){if(r.required)issue('presence','required','missing');continue;}
+  for(const field of ['meaning','type','unit'])if(p[field]!==r[field])issue(field,r[field],p[field]??null);
+  if(p.version!==r.version)issue('version',r.version,p.version??null);
+  if(!Number.isFinite(p.min)||!Number.isFinite(p.max)||p.min>r.min||p.max<r.max)
+   issue('range',[r.min,r.max],[p.min??null,p.max??null]);
+ }
+ return {compatible:findings.length===0,findings,scope:'Synthetic reference contracts only'};
+}
+export function demoSupplierContracts(kind){
+ if(!['insufficient','alternate'].includes(kind))throw Error('Unknown demonstration candidate');
+ // The fictional suppliers declare the same signal interface. CPU budgets differ.
+ return Object.entries(DEMO_CONTRACT_FIELDS).map(([signal,field])=>({
+  signal,version:'1.0.0',type:'number',required:true,...field
+ }));
+}
+export function demoReplacementEvidence(configuration,kind){
+ const target=demoTarget(configuration);
+ const required=demoConsumerContracts(configuration,target);
+ const provided=demoSupplierContracts(kind);
+ const contracts=compareDemoContracts(required,provided);
+ const services=configuration.services.filter(s=>s.ecu===target);
+ const affected=new Set(services.map(s=>s.id));
+ let changed=true;
+ while(changed){changed=false;for(const s of configuration.services)
+  if(!affected.has(s.id)&&s.requires.some(id=>affected.has(id))){affected.add(s.id);changed=true;}}
+ return {target,contracts,required,provided,affectedServices:[...affected].sort(),
+  affectedSignals:configuration.services.filter(s=>affected.has(s.id)).map(s=>s.signal),
+  links:configuration.links.filter(l=>l.from===target||l.to===target),
+  scope:'SYNTHETIC_TOPOLOGY_CONTRACTS'};
 }
 export function runDemoReference(configuration){
  const result=scenario(new Project(configuration),INPUTS);
  return {provider:result.provider,steps:result.record.frames.length,final:result.final,
+  inputSequence:structuredClone(INPUTS),
+  observations:result.record.frames.map(frame=>frame.map(({id,unit,value,quality,timestampMs})=>({id,unit,value,quality,timestampMs}))),
   validSamples:result.record.frames.flat().filter(s=>s.quality==='valid').length,
   unavailableSamples:result.record.frames.flat().filter(s=>s.quality!=='valid').length};
 }
 export function compareDemoRuns(before,after){
- if(!before||!after||before.steps!==after.steps)throw Error('Matching completed reference runs are required');
+ if(!before||!after||before.steps!==after.steps||
+  JSON.stringify(before.inputSequence)!==JSON.stringify(after.inputSequence)||before.provider!==after.provider)
+  throw Error('Matching completed reference runs are required');
  const rows=Object.keys(before.final).map(key=>({key,before:before.final[key],after:after.final[key],
   delta:after.final[key]-before.final[key]}));
- return {rows,match:rows.every(r=>Number.isFinite(r.delta)&&Math.abs(r.delta)<=1e-9),
-  scope:'Final reference-model state only; no physical or OAIF qualification'};
+ const differences=[];
+ for(let i=0;i<before.observations.length;i++){
+  const a=before.observations[i],b=after.observations[i];
+  for(const sample of a){
+   const other=b.find(x=>x.id===sample.id);
+   if(!other||other.unit!==sample.unit||other.quality!==sample.quality||
+    other.timestampMs!==sample.timestampMs||
+    (typeof sample.value==='number'?typeof other.value!=='number'||Math.abs(other.value-sample.value)>1e-9:other.value!==sample.value))
+    differences.push({step:i,signal:sample.id,before:sample,after:other??null});
+  }
+  for(const sample of b)if(!a.some(x=>x.id===sample.id))differences.push({step:i,signal:sample.id,before:null,after:sample});
+ }
+ return {rows,differences,match:differences.length===0&&rows.every(r=>Number.isFinite(r.delta)&&Math.abs(r.delta)<=1e-9),
+  scope:'Reference-model signals and final state only; no physical or OAIF qualification'};
 }

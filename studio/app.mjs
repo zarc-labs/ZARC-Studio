@@ -38,7 +38,7 @@ import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} 
 import {mountCockpit} from './w3-ux-cockpit.mjs';
 import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
-import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,demoTarget,planDemoReplacement,runDemoReference,compareDemoRuns} from './ecu-replacement.mjs';
+import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,demoTarget,planDemoReplacement,runDemoReference,compareDemoRuns,demoReplacementEvidence} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
@@ -2381,7 +2381,9 @@ function execute(){
   const target=demoTarget(s.project);
   switch(i){
    case 2: demoSelectTarget(target);outcome={selected:target};break;
-   case 6: case 10: case 11: outcome=planDemoReplacement(s.project,'alternate').summary;break;
+   case 3: outcome=demoReplacementEvidence(s.project,'alternate');break;
+   case 6: outcome={candidates:['insufficient','alternate'].map(kind=>({kind,evidence:demoReplacementEvidence(s.project,kind)})),scope:'Synthetic contract declarations'};break;
+   case 10: case 11: outcome=planDemoReplacement(s.project,'alternate').evidence;break;
    case 7: case 8:
     try {planDemoReplacement(s.project,'insufficient');throw Error('Unexpectedly accepted the insufficient candidate');}
     catch(e){if(!/CPU budget exceeded/.test(e.message))throw e;outcome={refused:true,reason:e.message};}break;
@@ -2392,7 +2394,7 @@ function execute(){
    case 13: session.after=runDemoReference(s.project);outcome=session.after;break;
    case 15: outcome=compareDemoRuns(session.before,session.after);break;
    case 17: outcome={declared:s.project.ecus.map(({id,cpu,cost})=>({id,cpu,cost})),scope:'Illustrative declared resources'};break;
-   case 18: exportReport();outcome={exportRequested:true};break;
+   case 18: outcome={exportRequested:true,classification:'Synthetic demonstration candidate'};break;
    case 19:
     if(!confirm('Restore the original demonstration configuration? This replaces subsequent edits in this project.'))return;
     demoRestoreConfiguration(session.projectId,session.original);outcome={restored:true};break;
@@ -2401,6 +2403,7 @@ function execute(){
  }else outcome={inspection:routes()[i].task,project:s.project.name,status:s.status,scope:'Operator inspection'};
  session.records=session.records.filter(r=>r.step!==i);
  session.records.push({step:i,task:routes()[i].task,outcome});
+ if(chosen==='05'&&i===18)exportReport();
  render();
 }
 function exportReport(){
@@ -2414,6 +2417,26 @@ function exportReport(){
 }
 function openRoute(){
  const r=routes()[index()];demoOpenWorkspace(r.page,r.control);dialog.close();
+}
+function contractTable(evidence){
+ const table=el('table','dc-contract-table'),caption=el('caption','','Synthetic interface comparison');
+ table.append(caption);
+ const head=el('thead'),header=el('tr');
+ for(const label of ['Signal','Meaning','Type','Unit','Range','Version','Result'])header.append(el('th','',label));
+ head.append(header);table.append(head);
+ const body=el('tbody');
+ for(const required of evidence.required){
+  const provided=evidence.provided.find(x=>x.signal===required.signal);
+  const findings=evidence.contracts.findings.filter(x=>x.signal===required.signal);
+  const row=el('tr');
+  const pair=(a,b)=>a===b?String(a):String(a)+' / '+String(b??'—');
+  const values=[required.signal,pair(required.meaning,provided?.meaning),pair(required.type,provided?.type),
+   pair(required.unit,provided?.unit),pair(required.min+'…'+required.max,provided?provided.min+'…'+provided.max:'—'),
+   pair(required.version,provided?.version),findings.length?'Refused':'Compatible'];
+  for(const value of values)row.append(el('td','',value));
+  body.append(row);
+ }
+ table.append(body);return table;
 }
 function render(){
  dialog.replaceChildren();
@@ -2455,7 +2478,13 @@ function render(){
   }));
   main.append(actions);
   const record=session.records.find(x=>x.step===i);
-  if(record)main.append(el('pre','dc-result',JSON.stringify(record.outcome,null,2)));
+  if(record){
+   if(record.outcome?.contracts)main.append(contractTable(record.outcome));
+   if(record.outcome?.candidates)for(const candidate of record.outcome.candidates){
+    const label=el('p','dc-note',candidate.kind);main.append(label,contractTable(candidate.evidence));
+   }
+   main.append(el('pre','dc-result',JSON.stringify(record.outcome,null,2)));
+  }
   main.append(el('p','dc-note',paused?'Guide paused. Project state is retained.':'Opening a workspace exposes its existing controls. Recorded inspections reflect operator review.'));
  }
  if(error){const e=el('p','dc-error',error);e.setAttribute('role','alert');main.append(e);}

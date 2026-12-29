@@ -84,3 +84,16 @@ Next.js prototype is retained on its source branch for reference.
 | Supplier and trust | Local declarative packages and review boundaries | Production access control and IP isolation remain open |
 | Extensions and assistance | Local admitted tools and existing advisory workspace | Executable marketplace isolation and external AI require separate authorization |
 | Executive reporting | Native trade-offs and integrated review | Estimates remain explicitly illustrative |
+
+## Flagship contract evidence
+
+The supplier comparison uses illustrative signal contracts derived from the
+reference service model and fictional supplier declarations. It checks meaning,
+type, unit, exact version and required range containment. The impact preview
+includes transitive service dependencies and direct network links. The
+reference comparison checks each timestamped signal sample and final state
+using identical inputs. The report retains the input sequence and observations.
+
+These checks establish compatibility within the synthetic model. They do not
+establish normative OAIF conformance, vendor hardware interoperability or
+physical qualification. The other guided routes remain operator-led.
