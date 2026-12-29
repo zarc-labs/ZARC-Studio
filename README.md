@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 4.0.0](https://img.shields.io/badge/version-4.0.0-green)
+![Version: 6.0.0](https://img.shields.io/badge/version-6.0.0-green)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -116,10 +116,10 @@ qualification, and the carrier states those refusals rather than inventing repla
 
 ## Status, scope and claims
 
-ZARC Studio 4.0.0 is the product release of the frozen engineering baseline
-recorded in this repository. It supersedes the `3.0.0` and `3.0.1` declarations
-of the same baseline: all three name the same engineering content, 4.0.0 adds no
-feature, no dependency and no qualification, and no identity in that line was
+ZARC Studio 6.0.0 is the product release of the frozen engineering baseline
+recorded in this repository. It supersedes the `3.0.0`, `3.0.1` and `4.0.0`
+declarations of the same baseline: all four name the same engineering content,
+6.0.0 adds no feature and no qualification, and no identity in that line was
 ever tagged or published as a GitHub
 Release. Its version is declared in exactly one place — the top-level `version`
 field of

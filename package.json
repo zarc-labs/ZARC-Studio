@@ -1,7 +1,7 @@
 {
   "name": "zarc-studio",
   "private": true,
-  "version": "4.0.0",
+  "version": "6.0.0",
   "type": "module",
   "scripts": {
     "test": "node tools/run-tests.mjs",

@@ -81,6 +81,18 @@ const EXTERNAL_UPSTREAM_PINS=Object.freeze({
  '6.0.0':{record:'docs/oaif-6.0.0-release-pin.json',versionField:'release_version'},
 });
 
+/* The `owner/repository` slug of this repository, read from its git remote so a rename or a fork
+   cannot quietly make a self-pinned path look external. Falls back to the package name, whose slug
+   is the same string lower-cased (asserted by the control below), because a working-tree export has
+   no remote to read. */
+function slug(origin){return String(origin).split('/').filter(Boolean).pop().toLowerCase()}
+function thisRepository(){
+ const run=spawnSync('git',['-C',ROOT,'remote','get-url','origin'],{encoding:'utf8'});
+ const url=String(run.stdout??'').trim();
+ if(run.status!==0||!url)return slug(pkg.name);
+ return slug(url.replace(/\.git$/,''));
+}
+
 /* The revision a versioned path claims to name, read from the `oaif-<MAJOR.MINOR.PATCH>` segment
    the allowlist prefixes are built on. Returns null when the path carries a version component that
    does not name an OAIF release at all — which is the case this guard exists to refuse. */
@@ -131,11 +143,23 @@ test('the external-upstream allowlist stays scoped to the vendored OAIF revision
   assert.ok(versioned.some(path=>path.startsWith('examples/oaif-'+revision+'/')),
    `allowlist revision ${revision} has no vendored example tree under examples/oaif-${revision}/`);
  }
- // Our own baseline must stay out of the admitted set: the guard's whole claim is that no path
- // version describes the product version the authority holds.
- for(const revision of Object.keys(EXTERNAL_UPSTREAM_PINS))
-  assert.notEqual(revision,authority,
-   `the allowlist admits revision ${revision}, which is now the product version in package.json; a versioned path may not name our own baseline`);
+ // Our own baseline must stay out of the admitted set. Measured this way until 2026-12-29, when
+ // the product version could not equal a vendored revision: refusing a path whose revision equalled
+ // package.json proved that no path named our own baseline. The owner directive of 2026-12-27
+ // declared the product 6.0.0 while `docs/oaif-6.0.0-release-pin.json` already pinned the external
+ // OAIF 6.0.0 release, so the two axes now share a number and a bare comparison cannot separate
+ // "names our baseline" from "names the upstream we vendored". The discriminator is the pin record
+ // itself: a revision is admitted only on evidence that it belongs to another repository.
+ for(const [revision,pin] of Object.entries(EXTERNAL_UPSTREAM_PINS)){
+  const record=readJson(pin.record);
+  const origin=String(record.origin_repository??'');
+  assert.match(origin,/^[^/\s]+\/[^/\s]+$/,
+   `allowlist revision ${revision} declares no origin repository: ${origin||'(empty)'}`);
+  assert.notEqual(slug(origin),thisRepository(),
+   `the allowlist admits revision ${revision} pinned to this repository; a versioned path may not name our own baseline`);
+  assert.equal(String(record.vendored_root??''),'examples/oaif-'+revision,
+   `allowlist revision ${revision} is admitted although its vendored root does not name that revision`);
+ }
  for(const path of admitted){
   const revision=claimedRevision(path);
   assert.ok(revision,`versioned path ${path} carries a version component that names no oaif-<MAJOR.MINOR.PATCH> release`);
@@ -144,16 +168,28 @@ test('the external-upstream allowlist stays scoped to the vendored OAIF revision
   assert.ok(EXTERNAL_UPSTREAM_PREFIXES.some(prefix=>path.startsWith(prefix)),
    `versioned path ${path} is admitted without matching an allowlist prefix`);
  }
- // The guard still bites on its own terms: a path that names the product version is never admitted,
- // whatever the allowlist says, so this assertion proves the check is not vacuous.
- for(const planted of ['docs/zarc-studio-'+authority+'-notes.md','examples/oaif-'+authority+'/index.json',
-  'docs/'+authority+'-baseline.md']){
+ /* One path is admissible only on all three limbs of the evidence: it matches a declared prefix,
+    its revision is declared by a pin record, and that pin names a repository other than this one.
+    Used both to refuse the planted paths below and to prove the refusal is not vacuous. */
+ const admissible=(path)=>{
+  const revision=claimedRevision(path);
+  const pin=EXTERNAL_UPSTREAM_PINS[revision];
+  return EXTERNAL_UPSTREAM_PREFIXES.some(prefix=>path.startsWith(prefix))
+   && !!pin && slug(readJson(pin.record).origin_repository)!==thisRepository();
+ };
+ assert.equal(admissible('examples/oaif-2.0.0/index.json'),true,
+  'a genuinely vendored external path is being refused, so the evidence test below cannot bite');
+ // Control for the origin limb: this repository's own slug must resolve, and the pinned upstream
+ // must not be it, otherwise origin_repository separates nothing.
+ assert.equal(thisRepository(),slug('zarc-labs/ZARC-Studio'),
+  'thisRepository() no longer resolves the origin slug, so the self-pinning refusal is untested');
+ assert.notEqual(slug('zarc-labs/OAIF'),thisRepository(),
+  'the external and own repository slugs are identical, so origin_repository can no longer separate the two axes');
+ for(const planted of ['docs/zarc-studio-'+authority+'-notes.md','docs/'+authority+'-baseline.md',
+  'src/ui/'+authority+'/index.mjs','examples/oaif-0.0.1/index.json']){
   assert.ok(VERSION_IN_SEGMENT.test('/'+planted),planted+' should be read as a versioned path');
-  assert.ok(!EXTERNAL_UPSTREAM_PREFIXES.some(prefix=>planted.startsWith(prefix)),
-   'the allowlist admits a path naming our own baseline: '+planted);
-  const plantedRevision=claimedRevision(planted);
-  assert.ok(!plantedRevision||!EXTERNAL_UPSTREAM_PINS[plantedRevision],
-   plantedRevision+' is pinned as an external release, so the guard can no longer refuse a path that names our own baseline');
+  assert.equal(admissible(planted),false,
+   'the allowlist admits a versioned path that names no vendored external release: '+planted);
  }
 });
 

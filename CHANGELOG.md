@@ -54,6 +54,38 @@ fails closed on disagreement and
 component reappears in a tracked path under our own baseline or when a derived
 artifact stops matching a rebuild from the authority.
 
+**Corrected 2026-12-29 by doing it.** The "one-line edit plus two regeneration commands"
+sentence above is not what the 6.0.0 bump cost, and it is kept here only as the superseded
+claim. Measured with `git diff --name-only 3e75bd75a..HEAD` on the branch carrying this
+release: **14 files**. Besides `package.json`, `package-lock.json`, the README badge and this
+heading, the bump moved `sdk/sdk-manifest.json`, `docs/software-bill-of-materials.json`,
+`docs/maturity-ladder.json`, `evidence/completion-dashboard.json` and `evidence/test-manifest.json`
+(all regenerated with their own tools, none hand-edited),
+`docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json` (its
+`tracked_paths_total` is a census of `git ls-files`, so any added path moves it),
+`docs/status-and-claims.md` (two live sentences restate the release identity and the guard
+requires them to name the authority), and
+`evidence/release-publication-register-2026-12-24.json`, whose `productVersionLine.authority`
+is defined by `tests/release-publication-narrative.test.mjs` as the current `package.json`
+version. The honest form of the claim is narrower: **one hand-authored product version**, with
+every derived surface reproducible from it and every document that states it validated against
+it.
+
+One coupling appeared that nothing documented. `tests/version-single-source-guard.test.mjs`
+refused any tracked path whose version component equalled the product version, and that was
+satisfiable only while the two axes carried different numbers: the owner directive of
+2026-12-27 declares product 6.0.0, and `docs/oaif-6.0.0-release-pin.json` already pinned the
+vendored **external** OAIF 6.0.0 release under `examples/oaif-6.0.0/`. Numeric inequality
+cannot separate "names our baseline" from "names the upstream we vendored", so the guard now
+requires evidence: a versioned path is admitted only when its revision is declared by a pin
+record, that pin's `vendored_root` names that revision, and its `origin_repository` resolves to
+a repository other than this one. The planted-path probes were extended to a first-party path
+carrying the authority, an unpinned `oaif-<rev>` root and a positive control that a genuinely
+vendored path stays admitted. Mutation-tested on 2026-12-29: re-pointing `origin_repository` at
+this repository turns the guard red, corrupting `vendored_root` turns it red, and tracking a new
+`docs/6.0.0-baseline.md` turns it red; each was reverted after measurement. The check was
+narrowed to a different discriminator, not relaxed.
+
 Two different publication states must not be collapsed into one sentence, and this
 file previously did exactly that. **As measured on the remote on 2026-12-24: one
 GitHub Release is published** — `v1.0.0`, listed with its date, tag object, commit
@@ -241,7 +273,24 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [4.0.0] - 2026-12-23
+## [6.0.0] - 2026-12-29
+
+The product release of ZARC Studio, declared by the owner directive of 2026-12-27: "put a final
+6.0.0 version of zarc and zarc-studio repo main branches ... and finall put a tag 6.0.0".
+`package.json` `version` is the single authority and moved 4.0.0 -> 6.0.0; `package-lock.json`
+follows mechanically in its two root fields, and the README badge, `sdk/sdk-manifest.json` and
+this heading are the restatements `tests/product-version-authority.test.mjs` requires to agree
+with it. Measured with `node --test tests/product-version-authority.test.mjs`. The whole
+authority diff is three lines: no dependency entry, no version range, no integrity hash and no
+resolved URL changed, and no wire-format token or contract namespace was touched.
+
+What 6.0.0 does not claim is unchanged from every earlier declaration in this line: independent
+review is NOT RUN, no reviewer name or review date is recorded, hardware and target
+qualification is NOT_QUALIFIED, and product acceptance remains NOT RUN.
+
+### Superseded declaration: 4.0.0 (2026-12-23)
+
+Kept verbatim because this file is append-only history; it is not the current authority.
 
 The product release of ZARC Studio, superseding the 3.0.0 and 3.0.1 declarations
 recorded on 2026-12-22. The baseline is identifiable through a single version
