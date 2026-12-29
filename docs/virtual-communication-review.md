@@ -24,3 +24,19 @@ grant runtime authority. The existing trusted Studio runtime profiles
 remain the path for native Zephyr/Renode and P01 observations. The new
 host-process report cannot establish Zephyr/Linux guest communication,
 container networking, CAN, SOME/IP, hypervisor or physical ECU qualification.
+
+## Selected topology review
+
+After running the ZARC selected-topology campaign, provide the original
+Studio topology export and its independently obtained SHA-256.
+
+~~~sh
+node tools/virtual-communication-review.mjs report.json "$REPORT_SHA256" \
+  "$ZARC_COMMIT" topology.json "$TOPOLOGY_SHA256"
+~~~
+
+The reviewer checks the selected revision, graph connectivity, every
+directed ECU pair, hop paths and encoded payloads. It distinguishes host
+process results from separately inspected emulated target images.
+Target-to-target communication remains NOT RUN. The review does not
+authenticate the producer or start a Studio runtime session.
