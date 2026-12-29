@@ -327,3 +327,64 @@ export class AaosDemo{
     implementations:{...this.implementations},centralZarc:this.centralZarc,properties:{...this.properties},events:copy(this.events),
     external:this.external?copy(this.external):null,mission:this.mission.export()};}
 }
+
+/** Predefined heterogeneous SDV demonstration. Platform labels describe deployment
+ * intent. Only the optional external collector establishes observed log sources. */
+export const MIXED_PRESET=Object.freeze({
+  id:'aaos-linux-zephyr',name:'Android Automotive + Linux + Zephyr',
+  roles:Object.freeze({
+    infotainment:{platform:'AAOS',firmware:'VENDOR'},
+    gateway:{platform:'LINUX',firmware:'ZARC'},
+    body:{platform:'ZEPHYR',firmware:'ZARC'},
+    powertrain:{platform:'ZEPHYR',firmware:'VENDOR'}
+  })
+});
+export function applyMixedPreset(demo){
+  check(demo instanceof AaosDemo&&demo.mission.lab.mode==='OFF','POWER_OFF_BEFORE_CHANGING_ARCHITECTURE');
+  demo.reset();
+  for(const [role,config] of Object.entries(MIXED_PRESET.roles))
+    demo.implementation(role,role==='infotainment'?'AAOS':config.firmware);
+  return demo.view();
+}
+const LOG_SOURCES=['AAOS','LINUX','ZEPHYR'];
+/** Admit only fresh collector snapshots. Keep observed rows for this browser
+ * session; the collector's NDJSON archive is the full capture. */
+export class MixedLogView{
+  constructor(){this.reset();}
+  reset(){this.sessionId=null;this.sequence=0;this.rows=[];this.sources={};this.gaps=0;}
+  accept(s,now=Date.now()){
+    check(s&&s.schema==='zarc.mixed-ecu.logs/1'&&typeof s.sessionId==='string'&&
+      /^[a-f0-9-]{36}$/.test(s.sessionId)&&Number.isSafeInteger(s.timestampMs)&&
+      Math.abs(now-s.timestampMs)<=15000&&Number.isSafeInteger(s.sequence)&&s.sequence>=0&&
+      Number.isSafeInteger(s.firstSequence)&&s.firstSequence>=1&&s.sources&&typeof s.sources==='object'&&
+      !Array.isArray(s.sources)&&Object.entries(s.sources).every(([k,v])=>LOG_SOURCES.includes(k)&&
+        ['CONNECTED','WAITING','STOPPED','ERROR'].includes(v))&&Array.isArray(s.rows)&&s.rows.length<=2000,
+      'INVALID_LOG_SNAPSHOT');
+    let seq=s.firstSequence-1;
+    for(const r of s.rows)check(r&&LOG_SOURCES.includes(r.source)&&Number.isSafeInteger(r.sequence)&&
+      r.sequence===++seq&&Number.isSafeInteger(r.receivedMs)&&typeof r.message==='string'&&
+      r.message.length<=8192&&typeof r.truncated==='boolean','INVALID_LOG_ROW');
+    check(seq===s.sequence,'INVALID_LOG_SEQUENCE');
+    if(this.sessionId!==s.sessionId){this.reset();this.sessionId=s.sessionId;}
+    check(s.sequence>=this.sequence,'LOG_SEQUENCE_REGRESSION');
+    if(s.firstSequence>this.sequence+1)this.gaps+=s.firstSequence-this.sequence-1;
+    for(const r of s.rows)if(r.sequence>this.sequence)this.rows.push(copy(r));
+    if(this.rows.length>10000){this.gaps+=this.rows.length-10000;this.rows.splice(0,this.rows.length-10000);}
+    this.sequence=s.sequence;this.sources={...s.sources};return this.view();
+  }
+  view(source='ALL'){return {sessionId:this.sessionId,sequence:this.sequence,sources:{...this.sources},
+    omitted:this.gaps,rows:copy(this.rows.filter(r=>source==='ALL'||r.source===source).slice(-100))};}
+  signals(){
+    for(let i=this.rows.length-1;i>=0;i--){
+      const r=this.rows[i];if(r.source!=='ZEPHYR')continue;
+      try{
+        const v=JSON.parse(r.message);
+        if(v.event==='body-state'&&[v.speed,v.door,v.fault,v.lamp].every(Number.isFinite)&&
+          ['ACTIVE','SLEEP'].includes(v.powerState))return {receivedMs:r.receivedMs,sequence:r.sequence,...v};
+      }catch{}
+    }
+    return null;
+  }
+  export(){return {schema:'zarc.mixed-ecu.observed/1',sessionId:this.sessionId,sequence:this.sequence,
+    sources:{...this.sources},omitted:this.gaps,rows:copy(this.rows)};}
+}
