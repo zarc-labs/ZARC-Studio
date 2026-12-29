@@ -14,7 +14,7 @@ export function mountComposer(lab,changed=()=>{}) {
     }
     return {field,values:()=>Object.keys(inputs).filter(id=>inputs[id].checked),inputs};
   };
-  const cases=group('Vehicle use cases',Object.entries(USE_CASES).map(([k,v])=>[k,v.name]),['driving','lighting','climate','media']);
+  const cases=group('Vehicle use cases',Object.entries(USE_CASES).map(([k,v])=>[k,v.name]),['driving','lighting','climate','braking','media']);
   const devices=group('Additional sensors and devices',Object.entries(DEVICES).map(([k,v])=>[k,v.name]));
   const ecus=group('Additional ECUs',ROLES.map(k=>[k,k]));
   const makeSelect=(title,items)=>{
@@ -37,7 +37,7 @@ export function mountComposer(lab,changed=()=>{}) {
     const [label,control]=makeSelect(d.name+' ECU',ROLES.map(k=>[k,k]));
     control.value=d.role;deviceRoles[id]=control;wiring.append(label);
   }
-  function range(){const [lo,hi]=INPUT_RANGES[sensor.value];value.min=lo;value.max=hi;value.step=sensor.value==='switch'?1:0.1;value.value=Math.max(lo,Math.min(hi,Number(value.value)));}
+  function range(){const [lo,hi]=INPUT_RANGES[sensor.value];value.min=lo;value.max=hi;value.step=['switch','door'].includes(sensor.value)?1:0.1;value.value=Math.max(lo,Math.min(hi,Number(value.value)));}
   sensor.addEventListener('change',range);range();
   const drafts=Object.fromEntries(ROLES.map(id=>[id,{supplier:'reference',gain:1,offset:0}]));
   let editing=role.value,plan=null;
