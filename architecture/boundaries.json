@@ -167,6 +167,7 @@
         "lab/twin-registry.mjs",
         "lab/twin-vehicle-classes.mjs",
         "lab/twin-vehicle-parameters.mjs",
+        "lab/vehicle-composer.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vehicle-lifecycle.mjs",
         "lab/vendor.mjs",
