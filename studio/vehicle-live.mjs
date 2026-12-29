@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,compatible} from '../lab/vehicle-lifecycle.mjs';
+import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 export function mountVehicleLive() {
   const lab=new VehicleLab(), el=(tag,text='',cls='')=>{
     const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;
@@ -20,7 +20,8 @@ export function mountVehicleLive() {
   const [ecuLabel,ecu]=select('ECU',ECU_IDS.map(x=>[x,x]));
   const [vendorLabel,vendor]=select('Supplier',Object.entries(VENDORS).map(([id,v])=>[id,v.name]));
   const [busLabel,bus]=select('Transport',TRANSPORTS.map(x=>[x,x]));
-  const [filterLabel,filter]=select('Log filter',[['ALL','All events'],['lifecycle','Lifecycle'],['frame','Bus frames'],['signal','Signals'],['electrical','Electrical'],['replacement','Replacement'],['fault','Faults']]);
+  const [filterLabel,filter]=select('Log filter',[['ALL','All events'],['lifecycle','Lifecycle'],['network','Partial networking'],['frame','Bus frames'],['signal','Signals'],['electrical','Electrical'],['energy','Energy'],['replacement','Replacement'],['fault','Faults']]);
+  const [policyLabel,policy]=select('Network policy',Object.entries(NETWORK_POLICIES).map(([id,p])=>[id,p.name]));
   let running=false,timer=null,auto=false,stage=0,steps=0;
   function act(fn){try{fn();status.textContent='';}catch(e){status.textContent=e.message;}paint();}
   function pause(){running=false;if(timer!==null)clearInterval(timer);timer=null;}
@@ -30,10 +31,14 @@ export function mountVehicleLive() {
       steps=0;stage++;
       if(stage===1)lab.drive(0.8);
       if(stage===2)lab.park();
-      if(stage===3){lab.replace('infotainment','alternate');lab.wake('infotainment');}
-      if(stage===4)lab.setFault('CAN',true);
-      if(stage===5){lab.setFault('CAN',false);lab.drive(0.5);}
-      if(stage===6){lab.stop();auto=false;pause();}
+      if(stage===3){
+        if(['OFF','SUSPENDED','POWERED_OFF'].includes(lab.ecus.infotainment.state))lab.replace('infotainment','alternate');
+        lab.wake('infotainment');
+      }
+      if(stage===4){lab.release('infotainment');}
+      if(stage===7)lab.setFault('CAN',true);
+      if(stage===8){lab.setFault('CAN',false);lab.drive(0.5);}
+      if(stage===9){lab.stop();auto=false;pause();}
     }
     paint();
   }
@@ -51,6 +56,7 @@ export function mountVehicleLive() {
   );
   const service=el('div','','vehicle-live-controls');
   service.append(ecuLabel,button('Wake ECU',()=>{auto=false;lab.wake(ecu.value);play();}),
+    button('Release ECU demand',()=>{auto=false;lab.release(ecu.value);}),
     vendorLabel,button('Replace suspended ECU',()=>{auto=false;lab.replace(ecu.value,vendor.value);}),
     busLabel,button('Inject bus fault',()=>lab.setFault(bus.value,true)),
     button('Restore bus',()=>lab.setFault(bus.value,false)));
@@ -60,7 +66,12 @@ export function mountVehicleLive() {
     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='zarc-virtual-vehicle-log.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  root.append(summary,note,controls,service,status,cards,logTitle,filterLabel,exportButton,scroll);
+  const network=el('div','','vehicle-live-controls');
+  const [pncLabel,pnc]=select('Wake cluster',[['1','0x01'],['2','0x02'],['4','0x04'],['6','0x06'],['128','0x80 (unmatched)']]);
+  network.append(policyLabel,button('Apply policy while off',()=>{auto=false;lab.setPolicy(policy.value);}),
+    pncLabel,button('Send PNC wake frame',()=>{auto=false;lab.wakeFrame(Number(pnc.value));play();}));
+  const energy=el('p');energy.setAttribute('aria-label','Estimated energy comparison');
+  root.append(summary,note,controls,network,service,status,energy,cards,logTitle,filterLabel,exportButton,scroll);
   document.body.append(root);
   const widgets=[];
   for(const page of document.querySelectorAll('section[data-page]')){
@@ -75,12 +86,14 @@ export function mountVehicleLive() {
     const latest=new Map();
     for(const r of lab.log)if(r.kind==='frame'&&r.action!=='SEND')latest.set(r.bus+' '+r.signal,r);
     for(const w of widgets){
-      w.value.textContent=' '+s.mode+' � '+s.speed.toFixed(2)+' m/s � '+s.faults.length+' bus faults';
-      const cells=[...latest.values()].map(r=>el('span',r.bus+' � '+r.signal+' = '+r.value+' � '+r.action));
+      w.value.textContent=' '+s.mode+' � '+s.speed.toFixed(2)+' m/s � '+s.faults.length+' bus faults � '+s.savedWh.toFixed(4)+' Wh estimated saved';
+      const cells=[...latest.values()].map(r=>el('span',r.bus+' � '+r.signal+' = '+r.value+' � '+r.action+' � '+(s.timeMs-r.timeMs)+' ms ago'));
       for(const e of s.ecus)cells.push(el('span',e.id+' � '+e.state+' � '+e.voltage.toFixed(1)+' V / '+e.current.toFixed(3)+' A / '+e.power.toFixed(2)+' W / '+e.temperature.toFixed(1)+' �C'));
       w.signals.replaceChildren(...cells);
     }
     if(!root.open)return;
+    energy.textContent=NETWORK_POLICIES[s.policy].name+' � '+s.energyWh.toFixed(4)+' Wh estimated � '+
+      s.baselineWh.toFixed(4)+' Wh always-on baseline � '+s.savedWh.toFixed(4)+' Wh difference';
     cards.replaceChildren(...s.ecus.map(e=>{
       const card=el('article','','vehicle-live-card');card.append(el('strong',e.id+' � '+e.state),
         el('span',VENDORS[e.vendor].name),el('span',e.voltage.toFixed(1)+' V � '+e.current.toFixed(3)+' A'),
@@ -89,7 +102,7 @@ export function mountVehicleLive() {
     body.replaceChildren();
     const rows=lab.log.filter(r=>filter.value==='ALL'||r.kind===filter.value).slice(-80).reverse();
     for(const r of rows){
-      const tr=body.insertRow(),v=r.value??(r.kind==='electrical'?r.voltageV+' V / '+r.currentA+' A':r.to??r.message??r.enabled??'');
+      const tr=body.insertRow(),v=r.value??(r.kind==='electrical'?r.voltageV+' V / '+r.currentA+' A / '+r.powerW+' W / '+r.temperatureC+' �C':r.kind==='energy'?r.energyWh.toFixed(5)+' Wh':r.to??r.message??r.enabled??'');
       for(const x of [r.timeMs,r.kind,r.ecu??r.source??'',r.destination??'',r.bus??r.signal??'',r.action?r.action+' '+v:v])tr.insertCell().textContent=String(x);
     }
     logTitle.textContent='Live event log � last '+rows.length+' shown � '+s.dropped+' evicted';
