@@ -283,3 +283,42 @@ test('packaging into the repository refuses a dirty tree instead of stamping wor
   rmSync(outside,{recursive:true,force:true});
  }
 });
+
+// The scope of the same guard, asserted at its boundary. The claim it defends is "the bytes this
+// package ships are the bytes HEAD holds", so the decisive dirt is the dirt in a path the build
+// READS. Measured at 02b25bd89, refusing on any working-tree difference made the single
+// regeneration entry point impossible to run twice: its own first run stamps sdk/sdk-manifest.json
+// and docs/maturity-ladder.json at HEAD, so the second run aborted at sdk-mirror and reported four
+// surfaces "not run". Those four are not inputs to a packaged byte.
+test('the dirty-tree guard decides on the paths it reads, and reports the dirt it ignored',()=>{
+ const root=packagingFixture();
+ try{
+  assert.equal(packageRun(root,['--out',join(root,'sdk')]).status,0,'a clean fixture must package');
+  const manifestPath=join(root,'sdk','sdk-manifest.json');
+
+  // Untracked dirt outside the closure: not a byte the package holds, so not a false revision.
+  writeFileSync(join(root,'docs','stray.md'),'never packaged\n');
+  const ignored=packageRun(root,['--out',join(root,'sdk')]);
+  assert.equal(ignored.status,0,'dirt the build never reads must not strand the mirror: '+ignored.stderr);
+  assert.match(ignored.stdout,/unpackagedDirtyPaths/,'the run must name the dirt it chose to ignore');
+  assert.match(ignored.stdout,/docs\/stray\.md/, 'the ignored list must carry the path itself');
+  assert.equal(JSON.parse(readFileSync(manifestPath,'utf8')).revision,gitAt(root,'rev-parse','HEAD'),
+   'the manifest still pins the commit, not the working tree');
+
+  // A configuration input the build reads by name is decisive even though no import reaches it.
+  writeFileSync(join(root,'docs','developer-guide.md'),'# Rewritten by nobody\n');
+  const readInput=packageRun(root,['--out',join(root,'sdk')]);
+  assert.notEqual(readInput.status,0,'an uncommitted generator input was packaged anyway');
+  assert.match(readInput.stderr,/docs\/developer-guide\.md/,'the refusal names the input it read');
+  rmSync(join(root,'docs','stray.md'));
+  gitAt(root,'checkout','--','docs/developer-guide.md');
+
+  // And the original case still holds: an uncommitted byte inside the closure is a refusal.
+  writeFileSync(join(root,'core','alpha.mjs'),'export const alpha=99;\n');
+  const packagedDirt=packageRun(root,['--out',join(root,'sdk')]);
+  assert.notEqual(packagedDirt.status,0,'an uncommitted packaged source was mirrored');
+  assert.match(packagedDirt.stderr,/core\/alpha\.mjs/);
+ }finally{
+  rmSync(root,{recursive:true,force:true});
+ }
+});

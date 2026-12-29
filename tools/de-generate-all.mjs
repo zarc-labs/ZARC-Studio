@@ -19,8 +19,10 @@
 
    IT REFUSES RATHER THAN GUESSING. A selection that would run a leg without the leg it depends on
    is an error, not a warning. A generator path that is not in the tree is an error. A step that
-   exits non-zero stops the chain, because the steps after it consume what it publishes, and the
-   legs that did not run are named in the output rather than counted as passes. */
+   exits non-zero fails the run, and every step that declares it consumes that publication is
+   withheld and named; steps that consume nothing from it still run, because this entry point exists
+   to repair stranded surfaces and a single absent generator used to strand nine of them. The gate
+   then reports per surface, so a partial chain produces a per-surface verdict rather than none. */
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -131,9 +133,22 @@ function runStep(step,root){
  return {id:step.id,ok:true,detail:out[out.length-1]};
 }
 
+/* What a failed step withholds: exactly the steps that declare they consume it, transitively.
+   `requires` is this file's own declaration of "consumes what that step publishes", so the graph
+   below is the one the table already carries rather than a second policy. Stopping the entire chain
+   at the first failure was measured to be self-defeating: at `02b25bd89` a clean tree, `run 1`
+   succeeded and left three generated surfaces modified, so `run 2` aborted at `sdk-mirror` and
+   reported `not run: maturity-publication, completion-dashboard, oaif5-authority-carrier,
+   oaif200-stale-reference-register` — four surfaces the entry point exists to repair, stranded by
+   dirt the SDK mirror does not read. Continuing past an unrelated failure repairs them and still
+   claims nothing about a step whose input never arrived. */
+function withheldBy(step,failed,withheld){
+ return (step.requires??[]).find(need=>failed.includes(need)||Object.prototype.hasOwnProperty.call(withheld,need))??null;
+}
+
 export function runChain({root=ROOT,only=null}={}){
- // Structural agreement only: whether a generator is on disk is answered per step, so one absent
- // tool produces a named failure and a list of what was never attempted, not a thrown plan error.
+ // Structural agreement only: whether a generator is on disk is answered per step, so an absent
+ // tool produces a named failure for its own step and a named withholding for what consumes it.
  const problems=planProblems(root,{onDisk:false});
  if(problems.length)throw new Error('chain plan is not consistent with the gate:\n  '+problems.join('\n  '));
  let steps=CHAIN;
@@ -144,16 +159,24 @@ export function runChain({root=ROOT,only=null}={}){
   steps=selection.steps;
  }
  const rows=[];
+ const failed=[];
+ const withheld={};
  for(const step of steps){
+  const cause=withheldBy(step,failed,withheld);
+  if(cause){
+   withheld[step.id]=cause;
+   rows.push({id:step.id,ok:false,withheld:true,detail:'not attempted: '+cause+' did not run'});
+   process.stdout.write('HELD   '+step.id+': withheld because '+cause+' failed\n');
+   continue;
+  }
   const row=runStep(step,root);
   rows.push(row);
   process.stdout.write((row.ok?(row.skipped?'SKIP  ':'WROTE  '):'FAIL  ')+step.id+': '+row.detail+'\n');
-  if(!row.ok){
-   const attempted=new Set(rows.map(r=>r.id));
-   return {rows,ok:false,aborted:step.id,notRun:CHAIN.map(s=>s.id).filter(id=>!attempted.has(id))};
-  }
+  if(!row.ok)failed.push(step.id);
  }
- return {rows,ok:true,aborted:null,notRun:[]};
+ const attempted=new Set(rows.filter(row=>!row.withheld).map(row=>row.id));
+ return {rows,ok:failed.length===0,failed,withheld,aborted:failed[0]??null,
+  notRun:CHAIN.map(s=>s.id).filter(id=>!attempted.has(id))};
 }
 
 function cli(){
@@ -175,24 +198,31 @@ function cli(){
   process.stdout.write('\nthe chain and the gate disagree; fix the plan before regenerating anything\n');
   return 1;
  }
+ let chainOk=true;
+ let chainFailed=[];
  if(!args.includes('--check')){
   const onlyIndex=args.indexOf('--only');
   if(onlyIndex>=0&&!args[onlyIndex+1])return fail('--only was given no leg ids');
-  const {rows,ok,aborted,notRun}=runChain({only:onlyIndex>=0?args[onlyIndex+1]:null});
+  const {rows,ok,failed,withheld}=runChain({only:onlyIndex>=0?args[onlyIndex+1]:null});
+  chainOk=ok;
+  chainFailed=failed;
   if(!ok){
-   process.stdout.write('\nchain stopped at '+aborted+(notRun.length?'; not run: '+notRun.join(', '):'')+'\n');
-   process.stdout.write('Nothing below it in the order was attempted, so no verdict about it is claimed.\n');
-   return 1;
+   process.stdout.write('\nchain: '+failed.length+' step(s) failed: '+failed.join(', ')+'\n');
+   const held=Object.entries(withheld);
+   if(held.length)process.stdout.write('withheld: '+held.map(([id,cause])=>id+' (needs '+cause+')').join(', ')+'\n');
+   process.stdout.write('A withheld step published nothing, so no verdict about it is claimed here; the gate below still reports each surface it can read.\n');
   }
-  process.stdout.write('\n'+rows.length+' chain steps ran; verifying them against the committed bytes\n');
+  process.stdout.write('\n'+rows.filter(row=>!row.withheld).length+' chain steps ran; verifying them against the committed bytes\n');
  }
  const {rows,failed,ok}=runGate({root:ROOT});
  for(const row of rows)process.stdout.write((row.ok?'PASS  ':'FAIL  ')+row.id+': '+row.detail+'\n');
- process.stdout.write('\n'+(ok?'every published surface was re-derived and agrees with its generator'
-  :'generated-surface drift: '+failed.length+' of '+rows.length+' checks failed after re-derivation')+'\n');
+ const verdict=ok&&chainOk;
+ process.stdout.write('\n'+(verdict?'every published surface was re-derived and agrees with its generator'
+  :(ok?'the gate agrees with the committed bytes, but a chain step failed: '+chainFailed.join(', ')
+   :failed.length+' of '+rows.length+' checks failed after re-derivation'))+'\n');
  process.stdout.write('This tool runs the generators it names and then compares their publications.'
   +' It approves nothing and is not a review.\n');
- return ok?0:1;
+ return verdict?0:1;
 }
 
 function fail(message){

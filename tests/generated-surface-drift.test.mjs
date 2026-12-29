@@ -246,10 +246,22 @@ test('the chain fails closed when a generator is absent, and writes nothing whil
  assert.match(subset.rows[0].detail,/generator is not present/,'the failure must name the missing generator');
  assert.ok(subset.notRun.includes('sdk-mirror'),'the steps never attempted are named, not counted green');
  const full=runChain({root});
- assert.equal(full.ok,false);
- assert.equal(full.aborted,'architecture-publication','the chain stops at the first step it cannot run');
- assert.equal(full.rows.length,1,'nothing after the failure is attempted');
- assert.equal(full.notRun.length,CHAIN.length-1,'every step that was not attempted is reported, none invented');
+ assert.equal(full.ok,false,'an absent generator is a failure, never a quiet skip');
+ assert.equal(full.aborted,'architecture-publication','the first step that could not run is the one reported');
+ /* The repair path survives its neighbour. A step that declares it consumes nothing from the failed
+    step is still attempted, so one absent generator strands its own dependents instead of every
+    published surface: the abort-everything behaviour this replaces reported nine of nine unattempted. */
+ assert.deepEqual(full.failed,['architecture-publication','dependency-licences','test-manifest',
+  'sdk-mirror','completion-dashboard','oaif5-authority-carrier'],'every unrunnable generator is named');
+ assert.deepEqual(full.withheld,{
+  'reuse-catalog':'architecture-publication',
+  'maturity-publication':'architecture-publication',
+  'oaif200-stale-reference-register':'oaif5-authority-carrier'},
+  'only a step whose declared input never arrived is withheld, and it names that input');
+ assert.equal(full.rows.length,CHAIN.length,'each step is reported once: ran, failed or withheld');
+ assert.deepEqual(full.notRun.slice().sort(),Object.keys(full.withheld).sort(),
+  'the steps never attempted are exactly the withheld ones, none invented');
+ assert.ok(full.rows.every(row=>row.ok||row.detail.length>10),'a reported step states why');
  for(const surface of watched)assert.equal(existsSync(join(root,surface)),false,
   'a failed chain must not leave a half-written publication: '+surface);
  assert.throws(()=>runChain({root:ROOT,only:'no-such-step'}),/not runnable as ordered/);
