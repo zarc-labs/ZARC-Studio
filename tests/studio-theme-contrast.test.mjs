@@ -98,3 +98,35 @@ test('the dark, light and system themes keep text and muted AA-readable on their
   }
  }
 });
+
+// The hole this adds: `.vehicle-live` and `.demo-center` painted their background from `--panel`,
+// which no Studio stylesheet declares (only collaboration/collaboration.css does), so every theme
+// rendered the same hard-coded dark fallback and the light theme put #132238 copy on #18212e —
+// 1.01:1, which the colour-token pairs above cannot see because the pair is not in the table. The
+// hosted browser leg caught one of the two; this catches the class statically for both.
+// Scoped to an undeclared *name*, not a measured ratio: 32 of the 60 var()-painted backgrounds in
+// these files are non-text surfaces (separators, splitters, progress fills) where --text is not the
+// foreground, so a threshold assertion here reports defects that do not exist.
+const COMPONENT_CSS=['studio/style.css','studio/nested-docking.css','studio/vehicle-live.css'];
+const backgroundTokens=()=>{
+ const declared=new Set(['dark','light','system','contrast'].flatMap(theme=>Object.keys(themeTokens(theme))));
+ const sites=[];
+ for(const file of COMPONENT_CSS){
+  for(const rule of stripComments(read(file)).matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   const selector=rule[1].trim().replace(/\s+/g,' ');
+   for(const use of rule[2].matchAll(/(?:^|[;{\s])background(?:-color)?:\s*var\((--[a-z-]+)(?:,[^)]*)?\)/g)){
+    sites.push({file,selector,token:use[1],declared:declared.has(use[1])});
+   }
+  }
+ }
+ return sites;
+};
+
+test('every component background names a token the Studio cascade declares',()=>{
+ const sites=backgroundTokens();
+ assert.ok(sites.length>=60,`resolved only ${sites.length} var()-painted backgrounds; the census itself is broken`);
+ const orphans=sites.filter(s=>!s.declared)
+  .map(s=>`${s.file} {${s.selector}} background:var(${s.token})`);
+ assert.deepEqual(orphans,[],'background painted from a custom property no Studio theme declares, so it '+
+  'renders its fallback in every theme: '+orphans.join(', '));
+});
