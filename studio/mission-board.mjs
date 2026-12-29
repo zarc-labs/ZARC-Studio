@@ -25,7 +25,9 @@ export function configureBoard(board,bindings,program,configuration={}){
 export function executeBoard(board,inputs){
   if(!board)return null;
   const next=structuredClone(board),p=next.program;
-  if(p==='native-capture'){
+  if(p==='native-live'){
+    next.output=next.disconnected?null:next.capture.frames.at(-1).front_output;
+  }else if(p==='native-capture'){
     const index=Math.floor(next.steps/10);
     next.output=index<next.capture.frames.length?next.capture.frames[index].front_output:null;
   }else if(p==='configurable'){
@@ -60,4 +62,24 @@ export function clearNativeCapture(){retainedCapture=null;}
 export function attachNativeBoard(board,capture){
   configureBoard(board,{lamp:'lamp'},'monitor');
   return {board,bindings:{lamp:'lamp'},program:'native-capture',capture:validateNativeCapture(capture),output:null,steps:0};
+}
+
+let liveCapture=null;
+export function validateLiveCapture(c){
+  if(!c||typeof c.operationId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(c.operationId)||
+     typeof c.projectInputSha256!=='string'||!/^[a-f0-9]{64}$/.test(c.projectInputSha256)||
+     !Array.isArray(c.frames)||c.frames.length<1||c.frames.length>32||
+     !c.frames.every((f,i)=>f.sequence===i+1&&f.logical_ms===(i+1)*1000&&[0,1].includes(f.front_output)))
+    throw Error('INVALID_LIVE_CAPTURE');
+  return structuredClone(c);
+}
+export function retainLiveCapture(live,operationId){
+  liveCapture=validateLiveCapture({operationId,projectInputSha256:live.projectInputSha256,
+    frames:live.frames.map(({sequence,logical_ms,front_output})=>({sequence,logical_ms,front_output}))});
+}
+export function getLiveCapture(){return liveCapture?structuredClone(liveCapture):null;}
+export function clearLiveCapture(){liveCapture=null;}
+export function attachLiveBoard(board,capture){
+  configureBoard(board,{lamp:'lamp'},'monitor');
+  return {board,bindings:{lamp:'lamp'},program:'native-live',capture:validateLiveCapture(capture),output:null,steps:0};
 }
