@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 522,
- "testCount": 3765,
+ "suiteCount": 525,
+ "testCount": 3777,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2690,8 +2690,8 @@
   },
   {
    "file": "tests/first-load-preload-hints.test.mjs",
-   "bytes": 5047,
-   "sha256": "4e62691ac8d75207aa4c149a457376b27b87c35718a1a8fae38a9b44fa1a8821",
+   "bytes": 5128,
+   "sha256": "37ba9ff0beab110953b98dbb5bfa72f6c59eb5bd3aaa857c0607b01b9d6d38e4",
    "titles": [
     "the preload hints are exactly the statically imported module closure",
     "every hint resolves on disk and stays inside the document origin",
@@ -5828,6 +5828,17 @@
    ]
   },
   {
+   "file": "tests/vehicle-composer.test.mjs",
+   "bytes": 3074,
+   "sha256": "73832da0bb17782fe3015e9a9d30344c57fa2950b64630aabf65c000cd12766c",
+   "titles": [
+    "use cases synthesize required ECUs, ports and peripheral wiring",
+    "ECU workbench tuning and compatible plug-in affect live signals",
+    "peripheral reassignment creates a validated bridge to the functional ECU",
+    "installed architecture executes, responds to sensors and respects bus faults"
+   ]
+  },
+  {
    "file": "tests/vehicle-geometry.test.mjs",
    "bytes": 20476,
    "sha256": "698ce8785ee817e8dd5f3f4e392c9e2f88a463755922415f57f7b580cd426c38",
@@ -5848,6 +5859,28 @@
     "high tessellation retains component identity and bounded silhouette for all four kinds",
     "fictional reference lamps use separate authored front and rear optical materials",
     "all authored faces have noncollapsed, consistently oriented UV charts at every detail"
+   ]
+  },
+  {
+   "file": "tests/vehicle-lifecycle.test.mjs",
+   "bytes": 4539,
+   "sha256": "bde5ecfd6ecfab9bc51ab06cf699a1a346f2e161ebd7d1db24a60d59d7e40535",
+   "titles": [
+    "ignition, boot, drive, park, wake and shutdown",
+    "all transports and electrical signals are observable; faults do not deliver",
+    "supplier replacement requires compatible interface and safe power state",
+    "bounded logs, deterministic replay and invalid commands",
+    "selective wake, power gating, group coupling and energy baseline",
+    "unmatched and blocked wake frames do not activate sleeping ECUs",
+    "driving demands cannot be released"
+   ]
+  },
+  {
+   "file": "tests/vehicle-live-browser.test.mjs",
+   "bytes": 4222,
+   "sha256": "994a7962720e453ae731a485f2c23dff8c67055152c28f3961f70f82aaf977b3",
+   "titles": [
+    "virtual vehicle operator workflows and workspace widgets"
    ]
   },
   {
