@@ -366,6 +366,71 @@ export async function mountMissionWorkbench(host){
     }));
   group(copy.aaosArchitecture,el('p',copy.aaosScope),aaosControls,aaosStatus,aaosView);showAaos();
 
+
+  const obsStatus=el('p','Disconnected'),obsView=el('pre'),obsRowsView=el('pre');
+  obsStatus.setAttribute('role','status');
+  const [obsSourceLabel,obsSource]=input('Source filter','text','');
+  const [obsLevelLabel,obsLevel]=select('Severity',[['ALL','All'],...['TRACE','DEBUG','INFO','WARN','ERROR','FATAL','UNKNOWN'].map(x=>[x,x])]);
+  let obsDir=null,obsTimer=null,obsBusy=false,obsFresh=false,obsSession=null,obsSequence=0,obsOmitted=0,obsRows=[],obsSummary=null;
+  function showObservability(){
+    const filter=obsSource.value.trim(),level=obsLevel.value||'ALL';
+    obsView.textContent=JSON.stringify({...obsSummary,sessionId:obsSession,sequence:obsSequence,omitted:obsOmitted,fresh:obsFresh},null,2);
+    obsRowsView.textContent=JSON.stringify(obsRows.filter(r=>(!filter||r.sourceId===filter)&&(level==='ALL'||r.severity===level)).slice(-100),null,2);
+  }
+  async function pollObservability(){
+    if(!obsDir||obsBusy)return;
+    const dir=obsDir;obsBusy=true;
+    try{
+      const h=await dir.getFileHandle('observability-live.json');
+      const s=JSON.parse(await (await h.getFile()).text());
+      if(dir!==obsDir)return;
+      if(s.schema!=='zarc.observability.live/1'||typeof s.sessionId!=='string'||
+        !/^[a-f0-9-]{36}$/.test(s.sessionId)||!Number.isSafeInteger(s.timestampMs)||
+        Math.abs(Date.now()-s.timestampMs)>15000||!Number.isSafeInteger(s.sequence)||
+        !Number.isSafeInteger(s.firstSequence)||!Array.isArray(s.rows)||s.rows.length>500||
+        !s.sources||typeof s.sources!=='object')throw Error('Invalid or stale collector snapshot');
+      let n=s.firstSequence-1;
+      for(const r of s.rows)if(!r||r.sequence!==++n||typeof r.sourceId!=='string'||
+        typeof r.format!=='string'||typeof r.severity!=='string'||typeof r.message!=='string'||
+        r.message.length>16384)throw Error('Invalid collector event');
+      if(n!==s.sequence)throw Error('Invalid collector sequence');
+      if(obsSession!==s.sessionId){obsSession=s.sessionId;obsSequence=0;obsOmitted=0;obsRows=[];}
+      if(s.sequence<obsSequence)throw Error('Collector sequence regressed');
+      if(s.firstSequence>obsSequence+1)obsOmitted+=s.firstSequence-obsSequence-1;
+      for(const r of s.rows)if(r.sequence>obsSequence)obsRows.push(r);
+      if(obsRows.length>10000){obsOmitted+=obsRows.length-10000;obsRows.splice(0,obsRows.length-10000);}
+      obsSequence=s.sequence;obsFresh=!s.stopped&&!s.failure;obsSummary={sources:s.sources,failure:s.failure??null};
+      obsStatus.textContent=obsFresh?'Collector connected':'Collector stopped or failed';
+    }catch(e){if(dir===obsDir){obsFresh=false;obsStatus.textContent=e.message;}}
+    finally{obsBusy=false;showObservability();render();}
+  }
+  async function connectObservability(){
+    if(typeof window.showDirectoryPicker!=='function')throw Error('Directory picker unavailable');
+    const dir=await window.showDirectoryPicker({mode:'read'});await dir.getFileHandle('observability-live.json');
+    if(obsTimer!==null)clearInterval(obsTimer);
+    obsDir=dir;obsSession=null;obsSequence=0;obsOmitted=0;obsRows=[];
+    await pollObservability();obsTimer=setInterval(pollObservability,1000);
+  }
+  function disconnectObservability(){
+    if(obsTimer!==null)clearInterval(obsTimer);
+    obsTimer=null;obsDir=null;obsFresh=false;obsStatus.textContent='Disconnected';showObservability();
+  }
+  const obsAction=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=async()=>{
+    try{await fn();showObservability();}catch(e){obsStatus.textContent=e.message;}
+  };return b;};
+  obsSource.oninput=showObservability;obsLevel.onchange=showObservability;
+  group('Live ECU observability',
+    el('p','Connect the local collector directory to view source-tagged native or recorded logs. Unknown formats remain visible as text.'),
+    obsAction('Connect log collector',connectObservability),obsAction('Disconnect collector',disconnectObservability),
+    obsSourceLabel,obsLevelLabel,obsStatus,obsView,obsRowsView,
+    obsAction('Export observed logs',()=>{
+      const blob=new Blob([JSON.stringify({schema:'zarc.observability.observed/1',sessionId:obsSession,
+        omitted:obsOmitted,sourceStatus:obsSummary,rows:obsRows},null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='ecu-observability.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+  showObservability();
+
   const networkLogs=new NetworkLogView(),networkStatus=el('p','Disconnected'),networkView=el('pre');
   networkStatus.setAttribute('role','status');
   const [networkFilterLabel,networkFilter]=select('Virtual ECU log source',
@@ -589,7 +654,7 @@ export async function mountMissionWorkbench(host){
           }
           signals=JSON.stringify({frames:[...latest.values()],electrical:s.ecus.map(({id,voltage,current,power})=>({id,voltage,current,power}))},null,2);
         }
-        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh,virtualNetwork:networkSummary},null,2);
+        w.data.textContent=JSON.stringify({modeled:JSON.parse(signals),observed:mixedLogs.view(),signals:mixedLogs.signals(),collectorFresh:mixedFresh,virtualNetwork:networkSummary,observability:{...obsSummary,fresh:obsFresh,sequence:obsSequence,omitted:obsOmitted,logs:obsRows.slice(-12)}},null,2);
       }
     }
   }
@@ -599,5 +664,5 @@ export async function mountMissionWorkbench(host){
     details.ontoggle=()=>{if(details.open)render();};
     widget.className='view-tools';widget.append(el('strong',copy.demonstrationSession),label,open,details);section.prepend(widget);widgets.push({label,details,data});
   }
-  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();disconnectNetwork();}};
+  render();return {stop:()=>{stop();pauseAaos();disconnectMixed();disconnectNetwork();disconnectObservability();}};
 }
