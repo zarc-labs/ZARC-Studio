@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Mission,runSuite} from '../lab/mission.mjs';
-import {configureBoard} from '../lab/mission-board.mjs';
+import {Mission,runSuite} from '../studio/mission.mjs';
+import {configureBoard} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
   const results=runSuite();
