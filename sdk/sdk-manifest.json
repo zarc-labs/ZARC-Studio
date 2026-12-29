@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "10f38ca175225ab359dfe43d19f912aff87a725a",
+  "revision": "4bce51da6b2a20c93f72f4e20caa00cd03c277e3",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 10f38ca175225ab359dfe43d19f912aff87a725a; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 4bce51da6b2a20c93f72f4e20caa00cd03c277e3; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -1352,22 +1352,6 @@
         "runtimeMeasurementViews",
         "signalKey",
         "signalSeries"
-      ]
-    },
-    {
-      "path": "lab/mission-board.mjs",
-      "exports": [
-        "BOARDS",
-        "configureBoard",
-        "executeBoard"
-      ]
-    },
-    {
-      "path": "lab/mission.mjs",
-      "exports": [
-        "Mission",
-        "SCENARIOS",
-        "runSuite"
       ]
     },
     {
@@ -3399,14 +3383,6 @@
     {
       "path": "lab/measurement.mjs",
       "sha256": "4289d9da95218b10d1c22ec6ce34be437b71ea2aab8d46ec059ae357bf66eb33"
-    },
-    {
-      "path": "lab/mission-board.mjs",
-      "sha256": "69e2f0fc3c91284ab4a175cb63794c0d2590206ab4ec623c278a6666d122dc7e"
-    },
-    {
-      "path": "lab/mission.mjs",
-      "sha256": "a24cdf7f1625b25b298eb33f331f56ff17b2efc2131e08bad4b87ddea3b6331e"
     },
     {
       "path": "lab/native-twin-observations.mjs",
