@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Offline review of retained virtual ECU communication evidence.
+import {createI18n} from './i18n.mjs';
+/* This module is a shell entry (index.html loads it directly), so unlike the panels app.mjs mounts it
+   has no caller that can pass `t` down. assistant-workspace.mjs:9-11 is the in-tree answer for exactly
+   this case: build a fallback instance from the same preference key and locale table the shell uses,
+   which keeps one source of truth for the language rather than a second preference store. */
+let languageStorage;try{languageStorage=globalThis.localStorage;}catch{}
+const fallbackI18n=createI18n({storage:languageStorage,preferredLanguages:typeof navigator==='undefined'?[]:navigator.languages??[]});
 export const buses = Object.freeze(['UART','CAN','ETHERNET','SOMEIP']);
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 const pin = (s,n) => typeof s === 'string' && new RegExp('^[a-f0-9]{'+n+'}$').test(s);
@@ -52,12 +59,22 @@ function mount() {
   const ecu=document.createElement('select');ecu.setAttribute('aria-label','Filter ECU');
   for (const name of ['ALL','0','1']) {const option=document.createElement('option');option.value=name;option.textContent=name==='ALL'?'All ECUs':'ECU '+name;ecu.append(option);}
   const table=document.createElement('table');
+  /* Named from the dialog's own heading instead of a newly authored sentence: createCaption puts the
+     caption in the table's required first position (app.mjs:255 records that append() would follow the
+     head instead), and deriving the text keeps this module from adding untranslated visible prose to the
+     i18n debt the ratchet already carries. */
+  const caption=table.createCaption();caption.className='table-caption';caption.textContent=title.textContent;
   const head=table.createTHead().insertRow();
   for (const name of ['ECU','Transport','Action','Source','Destination','Value']) {
     const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);
   }
   const body=table.createTBody();
-  const close=document.createElement('button');close.type='button';close.textContent='Close';
+  const close=document.createElement('button');close.type='button';
+  /* "Close" is a value the English catalog already owns, so it is read through the catalog rather than
+     copied (tests/i18n-usage.test.mjs names that rule), and the binding attribute is set as well so the
+     shell's refreshLanguage -> bindLocale path repaints this node on a language switch; without it a
+     dialog mounted after boot would keep its first-paint language forever. */
+  close.setAttribute('data-i18n','close');close.textContent=fallbackI18n.t('close');
   let review=null;
   const render=()=>{
     body.replaceChildren();
