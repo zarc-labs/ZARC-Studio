@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { reviewVirtualCommunication } from './virtual-communication-review.mjs';
+import { reviewVirtualCommunication } from '../tools/virtual-communication-review.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const commit = 'a'.repeat(40);
