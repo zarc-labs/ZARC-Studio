@@ -241,7 +241,24 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [4.0.0] - 2026-12-23
+## [6.0.0] - 2026-12-29
+
+The product release of ZARC Studio, declared by the owner directive of 2026-12-27: "put a final
+6.0.0 version of zarc and zarc-studio repo main branches ... and finall put a tag 6.0.0".
+`package.json` `version` is the single authority and moved 4.0.0 -> 6.0.0; `package-lock.json`
+follows mechanically in its two root fields, and the README badge, `sdk/sdk-manifest.json` and
+this heading are the restatements `tests/product-version-authority.test.mjs` requires to agree
+with it. Measured with `node --test tests/product-version-authority.test.mjs`. The whole
+authority diff is three lines: no dependency entry, no version range, no integrity hash and no
+resolved URL changed, and no wire-format token or contract namespace was touched.
+
+What 6.0.0 does not claim is unchanged from every earlier declaration in this line: independent
+review is NOT RUN, no reviewer name or review date is recorded, hardware and target
+qualification is NOT_QUALIFIED, and product acceptance remains NOT RUN.
+
+### Superseded declaration: 4.0.0 (2026-12-23)
+
+Kept verbatim because this file is append-only history; it is not the current authority.
 
 The product release of ZARC Studio, superseding the 3.0.0 and 3.0.1 declarations
 recorded on 2026-12-22. The baseline is identifiable through a single version
