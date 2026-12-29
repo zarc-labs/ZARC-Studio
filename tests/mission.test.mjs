@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry} from '../studio/mission.mjs';
-import bridge from '../examples/aaos-central/bridge.cjs';
+import {parseFloatValue,parseIntValue,validateCommand,parseArgs} from '../core/aaos-commands.mjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
@@ -21,13 +21,13 @@ test('all demonstration requirements pass and replay deterministically',()=>{
     properties:{speed:{value:8,status:'AVAILABLE',area:0},temperatureSet:{value:22,status:'AVAILABLE',area:1},headlights:{value:0,status:'AVAILABLE',area:0}}};
   assert.equal(admitAaosTelemetry(frame,now).properties.speed.value,8);
   assert.throws(()=>admitAaosTelemetry({...frame,serial:'physical-device'},now));
-  assert.equal(bridge.parseFloatValue('floatValues: [12.5]'),12.5);
-  assert.equal(bridge.parseFloatValue('failed to read property'),null);
-  assert.equal(bridge.parseIntValue('int32Values: [1]'),1);
-  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'headlights',value:0.5},'s',0),false);
-  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:8},'s',0),true);
-  assert.equal(bridge.validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:100},'s',0),false);
-  assert.throws(()=>bridge.parseArgs(['--serial','physical-device','--dir','x']));
+  assert.equal(parseFloatValue('floatValues: [12.5]'),12.5);
+  assert.equal(parseFloatValue('failed to read property'),null);
+  assert.equal(parseIntValue('int32Values: [1]'),1);
+  assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'headlights',value:0.5},'s',0),false);
+  assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:8},'s',0),true);
+  assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:100},'s',0),false);
+  assert.throws(()=>parseArgs(['--serial','physical-device','--dir','x']));
   const installed=new Mission();
   for(const r of runInstalledSuite(installed.lab.assembly))assert.equal(r.status,'PASS',JSON.stringify(r));
   for(const r of results)assert.equal(r.status,'PASS',r.id+': '+(r.error??''));

@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "4bce51da6b2a20c93f72f4e20caa00cd03c277e3",
+  "revision": "07bdbe4c4307ece55eae7047907950df897f47d9",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 4bce51da6b2a20c93f72f4e20caa00cd03c277e3; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 07bdbe4c4307ece55eae7047907950df897f47d9; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -43,6 +43,16 @@
         "dialectGap",
         "knownValues",
         "validate"
+      ]
+    },
+    {
+      "path": "core/aaos-commands.mjs",
+      "exports": [
+        "PROPS",
+        "parseArgs",
+        "parseFloatValue",
+        "parseIntValue",
+        "validateCommand"
       ]
     },
     {
@@ -2979,6 +2989,10 @@
     {
       "path": "contracts/schema-subset.mjs",
       "sha256": "52fb151c8bd736b8a395807f34d681bf5503d9d50c0c01e28edb0fb6f779db7f"
+    },
+    {
+      "path": "core/aaos-commands.mjs",
+      "sha256": "2cac937da0fcaae4df03989ecc79cf38ef5d37df5e2d2ebe364c0a9874334389"
     },
     {
       "path": "core/assistant-context.mjs",

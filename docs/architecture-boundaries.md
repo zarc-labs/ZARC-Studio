@@ -6,7 +6,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
-| core | 20 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
+| core | 21 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 193 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 62 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
@@ -25,6 +25,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### core
 
+- `core/aaos-commands.mjs` imports: none
 - `core/assistant-context.mjs` imports: core/assistant-policy.mjs
 - `core/assistant-engineering.mjs` imports: core/assistant-policy.mjs
 - `core/assistant-model-admission.mjs` imports: core/assistant-policy.mjs, core/contracts.mjs
@@ -775,7 +776,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/measurement-review.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, tools/measurement-review.mjs
 - `tests/measurement-virtual-experiment.test.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
 - `tests/measurement.test.mjs` imports: lab/architecture-model.mjs, lab/instruments.mjs, lab/measurement.mjs, lab/simulation-reference.mjs
-- `tests/mission.test.mjs` imports: studio/mission-board.mjs, studio/mission.mjs
+- `tests/mission.test.mjs` imports: core/aaos-commands.mjs, studio/mission-board.mjs, studio/mission.mjs
 - `tests/module-usage-importer-scope.test.mjs` imports: tools/module-usage.mjs
 - `tests/native-crash-recovery.test.mjs` imports: desktop/window-manager.mjs
 - `tests/native-development.test.mjs` imports: core/contracts.mjs, desktop/development.mjs, lab/project.mjs

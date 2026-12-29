@@ -1322,8 +1322,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 20772,
-   "sha256": "407bffc17e13f455798f809bd19631a14e0d88da0ae3fb59ba9c15fa77a12019",
+   "bytes": 22033,
+   "sha256": "8a056118e3e75585b1beb618912776e8117c8a9889f94128e6c823cc9478ccef",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
@@ -1490,8 +1490,8 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 2324,
-   "sha256": "7c4f104d84f8cd920e83256193f3547504cc31cfcef7d7788924d6f911bfecc3",
+   "bytes": 7299,
+   "sha256": "0a8670a8718178de541ebef24aeb596d9716bb53aa2e732b9e07d997339e174d",
    "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated"]
   },
   {
@@ -2528,8 +2528,8 @@
   },
   {
    "file": "tests/vehicle-composer.test.mjs",
-   "bytes": 3610,
-   "sha256": "dade28090f5744c5d0338ed8e6e6cbcf4c1ccf1e33539db3b77e5c484d6c5362",
+   "bytes": 3708,
+   "sha256": "a3ede25a0cbca895675a9320378d6b0925f2d98b992feed10d7e2ef9cb14bd89",
    "titles": ["use cases synthesize required ECUs, ports and peripheral wiring","ECU workbench tuning and compatible plug-in affect live signals","peripheral reassignment creates a validated bridge to the functional ECU","native projection requires an exact revision and connected multi-ECU plan","installed architecture executes, responds to sensors and respects bus faults"]
   },
   {
