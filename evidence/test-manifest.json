@@ -50,8 +50,8 @@
   },
   {
    "file": "tests/android-central-demo.test.mjs",
-   "bytes": 1399,
-   "sha256": "293ab509ee13f7069983e3220ec48f20224b8f921ee4b174c867cfc2df4d03fc",
+   "bytes": 1436,
+   "sha256": "30609213f379fc4af2dcb5f9fc5add7c43787ccf32cafb127cb584e3bf305517",
    "titles": ["central architecture supports mixed firmware and excludes physical authority","boot drive park wake fault recovery replacement and replay","reference regression cases pass"]
   },
   {
@@ -1328,8 +1328,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 22033,
-   "sha256": "8a056118e3e75585b1beb618912776e8117c8a9889f94128e6c823cc9478ccef",
+   "bytes": 22226,
+   "sha256": "e5e87fbe962a40e6debd14f2f4db5394fe6b1d6bd570e1345675b0d9af79cc31",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
@@ -1496,8 +1496,8 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 10056,
-   "sha256": "35edb21d75c488929cbd651ed30b6d22c6d6c29f5edbdfa8429e06a7eec8b025",
+   "bytes": 10051,
+   "sha256": "235e7175b55fab263615176bb3fe88567f0dd98f7c207758144969b3e4117b70",
    "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot"]
   },
   {

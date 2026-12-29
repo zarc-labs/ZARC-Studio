@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "07bdbe4c4307ece55eae7047907950df897f47d9",
+  "revision": "4d63cc1767c63e7820e5403e3c7695f3eefde772",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 07bdbe4c4307ece55eae7047907950df897f47d9; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 4d63cc1767c63e7820e5403e3c7695f3eefde772; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -411,6 +411,7 @@
     {
       "path": "lab/architecture-model.mjs",
       "exports": [
+        "AndroidCentral",
         "architectureTradeoff",
         "buildVariantMatrix",
         "compareArchitecture",
@@ -3112,7 +3113,7 @@
     },
     {
       "path": "lab/architecture-model.mjs",
-      "sha256": "c78c272adbd6feb89aaa1b7a2367e25e675a1f1747f4bf257023fb921268eb53"
+      "sha256": "3d4bba6b5614e1a31acfb7b5b83294f8d2c4f61494295e692cd445a54a6e29d4"
     },
     {
       "path": "lab/architecture-sequence.mjs",

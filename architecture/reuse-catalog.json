@@ -2192,7 +2192,8 @@
       "paths": [
         "studio/mission.mjs",
         "studio/mission-board.mjs",
-        "studio/mission-workbench.mjs"
+        "studio/mission-workbench.mjs",
+        "studio/android-central-demo.mjs"
       ],
       "tests": [
         "tests/mission.test.mjs"
