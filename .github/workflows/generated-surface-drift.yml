@@ -22,3 +22,7 @@ jobs:
           node --input-type=module -e 'import {execFileSync} from "node:child_process"; import {readFileSync} from "node:fs"; import {gzipSync} from "node:zlib"; const paths=execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split(String.fromCharCode(10)).filter(Boolean); const files=Object.fromEntries(paths.map(p=>[p,readFileSync(p,"utf8")])); console.log("ZARC_GENERATED_BEGIN"+gzipSync(JSON.stringify(files)).toString("base64")+"ZARC_GENERATED_END");'
           git diff --stat
           node --test tests/vehicle-lifecycle.test.mjs tests/first-load-preload-hints.test.mjs
+      - run: npm ci --ignore-scripts
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: ZARC_REQUIRE_VEHICLE_BROWSER=1 node --test tests/vehicle-live-browser.test.mjs
