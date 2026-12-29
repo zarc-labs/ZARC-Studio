@@ -2373,6 +2373,10 @@ export function cockpitControlState(){
   diagnosticStatus:$('diagSessionStatus').textContent,diagnosticResult:$('diagSessionResult').textContent,
   replay:{count:series.length,index:replayIndex,playing:replayTimer!==null,
    time:series[replayIndex]?.timestamp?.timeMs??null,point:series[replayIndex]??null,
+   points:Array.from({length:Math.min(500,series.length)},(_,i)=>{
+    const index=series.length<=500?i:Math.round(i*(series.length-1)/499),p=series[index];
+    return {index,timestampMs:p.timestamp.timeMs,value:p.value,quality:p.quality};
+   }),
    signals:(recording?.catalog??[]).map(d=>({key:signalKey(d),name:d.localId,unit:d.unit})),selected:$('recordedSignal').value}};
 }
 export function cockpitReplay(action,value){
