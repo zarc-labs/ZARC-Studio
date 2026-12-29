@@ -29,7 +29,7 @@ function deps(file) {
   return out;
 }
 const entries = [...html.matchAll(/<script type="module" src="([^"]+)"/g)].map((m) => m[1]);
-assert.deepEqual(entries, ['studio/app.mjs', 'studio/collaboration-launch.mjs', 'studio/oaif-review-panel.mjs'],
+assert.deepEqual(entries, ['studio/app.mjs', 'studio/collaboration-launch.mjs', 'studio/oaif-review-panel.mjs', 'studio/bus-campaign.mjs', 'studio/vehicle-live.mjs'],
   'the shell entry set changed; the hint closure has to be re-read from it');
 function closure(entry) {
   const seen = new Set(), stack = [resolve(ROOT, entry)];
@@ -72,7 +72,7 @@ test('the hints are parsed before the entry scripts they cover', () => {
     'a hint after the body would be discovered too late to shorten the cascade');
   /* The three style sheets keep their order: hints must not delay first paint. */
   const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-  assert.deepEqual(css, ['lab/design-tokens.css', 'studio/style.css', 'studio/nested-docking.css']);
+  assert.deepEqual(css, ['lab/design-tokens.css', 'studio/style.css', 'studio/nested-docking.css', 'studio/vehicle-live.css']);
 });
 
 test('the hint set is recorded so its cost is visible, not assumed away', () => {
