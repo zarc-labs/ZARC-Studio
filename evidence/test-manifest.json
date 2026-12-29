@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3733,
+ "testCount": 3736,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5785,8 +5785,8 @@
   },
   {
    "file": "tests/ux-accessibility.test.mjs",
-   "bytes": 4896,
-   "sha256": "e8c22c8b89718e6b799e98fe7c6f3f9f1532ff246b2a2181df7b43b5509fd388",
+   "bytes": 6194,
+   "sha256": "aef59c8467cbfb973efe6a4a664ce9d60295b2c66e297c7b9ef65781046bc7a0",
    "titles": [
     "accessible labels are meaningful: trimmed, non-empty, bounded and identity-bound",
     "focus order traverses forward and backward with wrap and rejects unknown or duplicate entries",
@@ -5795,7 +5795,10 @@
     "reduced motion resolution combines system and user preferences deterministically",
     "motion policy refuses decorative orbit, pulse, spin and flow under reduced motion",
     "every admitted status quality carries a non-color encoding with unique glyph, label and pattern",
-    "status encoding ignores incidental color and rejects color-only or unknown statuses"
+    "status encoding ignores incidental color and rejects color-only or unknown statuses",
+    "cockpit workspaces are unique and resolve to admitted application pages",
+    "cockpit enhancement leaves incomplete documents unchanged",
+    "cockpit assets are locally loaded under the existing content policy"
    ]
   },
   {
