@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {Project,template,availability} from '../lab/domain.mjs';
-import {replacementTypes,planEcuReplacement} from '../studio/ecu-replacement.mjs';
+import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,runDemoReference,compareDemoRuns} from '../studio/ecu-replacement.mjs';
 const packageFixture=(id='example.controller',cpu=40)=>({apiVersion:1,id,version:'1.0.0',permissions:[],dependencies:[],capabilities:['signal-definitions'],signals:[],ecuTypes:[{id:'controller',name:'Declared controller',cpu,cost:500}]});
 test('replacement preserves logical identity, position, availability, services and links',()=>{
  const p=new Project();p.install(packageFixture());const before=p.snapshot();
@@ -32,4 +34,84 @@ test('replacing a disabled ECU does not restore it or invent capabilities',()=>{
 test('candidate and type results are detached from source configuration',()=>{
  const before=template();const plan=planEcuReplacement(before,'ecu-0','reference');plan.candidate.ecus[0].xyz[0]=10;plan.candidate.services[0].requires.push('fixture');assert.notEqual(before.ecus[0].xyz[0],10);assert.deepEqual(before.services[0].requires,[]);
  const types=replacementTypes(before);types[0].cpu=0;assert.equal(replacementTypes(before)[0].cpu,20);
+});
+
+test('guided catalog covers 25 demonstrations and the flagship has 20 steps',()=>{
+ assert.equal(DEMOS.length,25);
+ assert.equal(new Set(DEMOS.map(d=>d.id)).size,25);
+ assert.equal(FLAGSHIP.length,20);
+ for(const d of DEMOS)if(d.id!=='05')assert.ok(d.routes.length>=3&&d.scope);
+});
+test('demonstration replacement rejects insufficient capacity and preserves the source',()=>{
+ const p=template(),original=JSON.stringify(p);
+ assert.throws(()=>planDemoReplacement(p,'insufficient'),/CPU budget exceeded/);
+ const plan=planDemoReplacement(p,'alternate');
+ assert.equal(plan.summary.newName,'Delta virtual controller');
+ assert.equal(JSON.stringify(p),original);
+});
+test('demonstration reference runs are deterministic across the virtual replacement',()=>{
+ const p=template(),plan=planDemoReplacement(p,'alternate');
+ const before=runDemoReference(p),after=runDemoReference(plan.candidate);
+ assert.equal(before.steps,50);
+ assert.ok(before.validSamples>0);
+ assert.equal(compareDemoRuns(before,after).match,true);
+});
+
+test('all demonstration routes point to real native workspaces and controls',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.ok(html.includes('id="demoCenterOpen"'));
+ for(const r of [...DEMOS.flatMap(d=>d.routes),...FLAGSHIP]){
+  assert.ok(html.includes('data-page="'+r.page+'"'),r.page);
+  assert.ok(html.includes('id="'+r.control+'"'),r.control);
+ }
+ assert.ok(DEMOS.every(d=>d.expected&&d.initial&&d.providers));
+});
+
+test('guided controller exercises every route and the complete replacement journey',()=>{
+ const source=readFileSync(new URL('../studio/app.mjs',import.meta.url),'utf8');
+ const start=source.lastIndexOf("const root=document.getElementById('demoCenterOpen')");
+ const end=source.indexOf('\n}\n// End guided demonstration center.',start);
+ assert.ok(start>=0&&end>start);
+ class Element{
+  constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.textContent='';this.value='';}
+  append(...nodes){this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=nodes;}
+  setAttribute(){}
+  addEventListener(k,f){this.listeners[k]=f;}
+  showModal(){this.open=true;}
+  close(){this.open=false;this.listeners.close?.();}
+  focus(){}
+  click(){this.onclick?.();}
+ }
+ const root=new Element('button'),body=new Element('body'),visits=[];
+ const document={body,activeElement:root,createElement:t=>new Element(t),getElementById:id=>id==='demoCenterOpen'?root:null};
+ let project=new Project(template()),original=project.snapshot();
+ const state=()=>({projectId:'demo',project:project.snapshot(),selected:null,status:'stopped'});
+ const context={document,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,
+  runDemoReference,compareDemoRuns,confirm:()=>true,Blob,URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},
+  setTimeout:()=>0,demoWorkspaceState:state,
+  demoOpenWorkspace:(page,control)=>visits.push({page,control}),
+  demoCreateGenesis:()=>{project=new Project(template());original=project.snapshot();return state();},
+  demoSelectTarget:()=>{},demoStopReference:()=>{},
+  demoApplyReplacement:kind=>{const plan=planDemoReplacement(project.snapshot(),kind);project.load(plan.candidate);return plan.summary;},
+  demoRestoreConfiguration:(_,p)=>project.load(p)};
+ runInNewContext(source.slice(start,end),context);
+ root.listeners.click();const dialog=body.children[0];
+ const find=(node,p)=>p(node)?node:node.children.map(n=>find(n,p)).find(Boolean);
+ const button=label=>{const b=find(dialog,n=>n.tag==='button'&&n.textContent===label);assert.ok(b,label);return b;};
+ button('Start demonstration').click();
+ for(let i=0;i<20;i++){
+  button('Execute step').click();
+  assert.ok(!find(dialog,n=>n.className==='dc-error'),'flagship step '+i);
+  if(i<19)button('Next step').click();
+ }
+ assert.deepEqual(project.snapshot(),original);
+ for(const d of DEMOS.filter(d=>d.id!=='05')){
+  button(d.id+'  '+d.title).click();button('Start demonstration').click();
+  for(let i=0;i<d.routes.length;i++){
+   button('Record inspection').click();
+   if(i<d.routes.length-1)button('Next step').click();
+  }
+ }
+ assert.ok(visits.length>=70);
 });
