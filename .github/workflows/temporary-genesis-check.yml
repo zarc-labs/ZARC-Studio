@@ -45,3 +45,5 @@ jobs:
             git commit -m "Refresh verified Genesis test inventory" -- docs/architecture-boundaries.md evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
             git push origin HEAD:refs/heads/fix/genesis-browser-journey
           fi
+
+# Repeat after simulation-state correction.
