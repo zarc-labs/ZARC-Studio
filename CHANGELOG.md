@@ -41,6 +41,23 @@ record is `evidence/release-publication-register-2026-12-24.json`, and
 correction adds a measurement; it records no review, approval or acceptance, and no
 reviewer, approver or review date is recorded here because none was supplied.
 
+**Corrected 2026-12-29 (`DELEGATED_AGENT_REL6_2026-12-29`).** The paragraph above scoped the
+untagged line to `3.0.0`/`3.0.1`/`4.0.0`, and those three remain untagged and unpublished, so the
+sentence still says what it measured. What changed is the identity above them. The owner directive
+of 2026-12-27 declared product `6.0.0`, and on 2026-12-29 an annotated tag naming it was created on
+`main` and re-read from the remote rather than from the local ref: tag object
+`27d87466614a4f05a9cd1508ecac236d81cb6052`, peeling to commit
+`7df5df3ff32f1af3686f7fb5072967a674da0cf2`, whose `Consolidated main verification` run
+`52426083922` completed with 29 jobs successful and 1 skipped. **No GitHub Release was created for
+it.** `gh api repos/zarc-labs/ZARC-Studio/releases` answers a collection of length one — `v1.0.0`,
+`draft=false`, 8 assets — and `releases/tags/v6.0.0` answers 404 while `releases/tags/v1.0.0`
+answers 200 in the same command block, so the absence is a measurement and not a failed read. The
+tagger is the host git-config identity, because an agent holds no separate signing identity; the
+delegation token sits in the tag message and the tag is not republished to re-target it. Publishing
+`6.0.0` therefore remains an owner-gated step that has not happened, and this tag changes none of the
+NOT RUN, NOT_QUALIFIED or NOT RECORDED states above. The machine-readable row is
+`productVersionLine` in `evidence/release-publication-register-2026-12-24.json`.
+
 The product version authority is the single top-level `version` field of
 `package.json`. Every other product-version site either derives from it —
 `package-lock.json` (written by `npm install --package-lock-only`),
@@ -93,7 +110,13 @@ and eight assets in the dated correction above and in
 `evidence/release-publication-register-2026-12-24.json`. **No release tag or GitHub
 Release is asserted for the `4.0.0` product baseline described here**; tagging and
 publication are separate, owner-gated steps, and that step has not been taken for
-this baseline. The sentence this replaces read "Measured on the remote, no release
+this baseline. *(Corrected 2026-12-29, `DELEGATED_AGENT_REL6_2026-12-29`: the sentence is true of the
+identity `4.0.0` and false of the baseline it named. That baseline — the same frozen engineering content,
+declared product `6.0.0` by the owner directive of 2026-12-27 — now carries an annotated tag, `v6.0.0`, on
+`main`, so the first of those two owner-gated steps has been taken. The publication half stands: no
+GitHub Release exists for `v6.0.0`, and `v1.0.0` remains the only published Release, still an unsigned
+source distribution. See the dated correction above and `productVersionLine` in
+`evidence/release-publication-register-2026-12-24.json`.)* The sentence this replaces read "Measured on the remote, no release
 tag for this product exists; `gh api repos/zarc-labs/ZARC-Studio/releases` returns
 an empty collection". That was committed on 2026-12-22, four days after
 `v1.0.0` was published on 2026-12-18, and it was already false when it was written.
@@ -405,6 +428,22 @@ that line was ever tagged or published as a GitHub Release.
   must still refuse a short inventory. Nothing was narrowed to make a run green;
   the release distribution itself is still built and reproduced only by a
   `release-distribution.yml` dispatch with `execute: true`.
+  *(Superseded for the last clause on 2026-12-29, `DELEGATED_AGENT_REL6_2026-12-29`:
+  "still" was true at this entry's revision and stopped being true four days after it
+  was written. `43d4199f9` (X2-013, 2026-12-25) admits that leg in the pilot with
+  `execute: true`, so every consolidated push run builds the deterministic source
+  distribution, re-verifies the produced artifacts, re-derives the SBOM and platform-support
+  declaration, and rebuilds the published `v1.0.0` distribution from its tag and requires it
+  to be byte-identical to the published asset — measured in the 17 steps of
+  `release-distribution / build` in run 52426083922. The leg's only admitted state is
+  success. The rest of this entry stands unchanged, including the design of the verdict
+  program. What did not change: `release-distribution.yml` declares
+  `permissions: contents: read`, uploads run-scoped artifacts only, and publishes, attaches,
+  signs and authorises nothing; a green leg is not a release authorization, an independent
+  review, an acceptance or a qualification. The register block
+  `distributionLeg` in [the publication register](evidence/release-publication-register-2026-12-24.json)
+  carries both readings — the 2026-12-24 skip and the 2026-12-29 success — because a dated
+  record describes the state at its revision.)*
 
 ### History before this release
 

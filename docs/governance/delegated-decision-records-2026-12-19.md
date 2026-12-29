@@ -73,6 +73,35 @@ disposition. F-21, F-24 and F-25 required no action per the review itself.
   `grep -n "!= 24\|admitted.length,24" tests/ci-main-consolidation.test.mjs`.
 - **Hand-back**: none. The decision is to change nothing; release dispatch is covered by D-2.
 
+### Superseded on 2026-12-29 (`DELEGATED_AGENT_REL6_2026-12-29`)
+
+The D-1 text above stands as written; this section records where the world moved and where this record's
+own reasoning was measured false. Nothing here re-decides D-1 at its revision.
+
+- **What changed**: `43d4199f9` (2026-12-25, "fix(ci): execute the release-distribution leg in the required
+  pilot [X2-013]") admits the leg with `execute: true`. Measured at `main` =
+  `7df5df3ff32f1af3686f7fb5072967a674da0cf2`, the call is now
+  `.github/workflows/main-verification-pilot.yml:77-80` (D-1 quoted `:74-77`, correct at its own revision),
+  and `tests/ci-main-consolidation.test.mjs` re-pins the admission. So the D-1 "keep the topology as-is"
+  disposition no longer describes the workflow, and this file was not updated when that landed — which is the
+  defect this section closes, not the change itself.
+- **Which limb of the basis was measured false**: "dispatching `execute: true` could publish unexpectedly".
+  `.github/workflows/release-distribution.yml:24` declares `permissions: contents: read`, and the job's only
+  write actions are `upload-artifact` of run-scoped files; it creates no release, attaches no asset, signs
+  nothing and pushes no tag. Measured across the 17 steps of `release-distribution / build` in run
+  `52426083922`: build, artifact re-verification, SBOM and platform-support re-derivation and digest
+  computation succeeded, and the published `v1.0.0` distribution was rebuilt from its tag and byte-compared
+  with the published asset. The publication risk D-1 deferred for did not exist in the mechanism.
+- **Which limbs stand**: dropping an admitted leg is a scope change rather than a fix, and the admitted-leg
+  count pin is untouched — X2-013 changed a call input, not the inventory, so no leg was added or removed and
+  the `24` pin at `tests/ci-main-consolidation.test.mjs` still describes the topology.
+- **What this does not record**: no owner approval, no human review, no release authorization. X2-013 was
+  authored as a delegated change and this correction is likewise agent-authored; the `OWNER_RECORD_PRESENCE`
+  requirement for sensitive surfaces is unchanged and is not satisfied by this section.
+- **Reproduce**: `sed -n '75,82p' .github/workflows/main-verification-pilot.yml`;
+  `gh api repos/zarc-labs/ZARC-Studio/actions/runs/52426083922/jobs --jq '.jobs[]|select(.name|test("distribution"))|{conclusion,steps:[.steps[]|.name,.conclusion]}'`;
+  `node --test tests/release-publication-narrative.test.mjs`.
+
 ## Decision D-2 — F-05: release publication stays out-of-band
 
 - **Question as recorded**: no `gh release` exists in any of the 27 workflows; CI builds a deterministic
