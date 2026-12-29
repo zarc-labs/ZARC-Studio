@@ -4,6 +4,7 @@ import {createReadStream,createWriteStream} from 'node:fs';
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
+import {encodeCommand,readFreshSpeed} from './signal-contract.mjs';
 const [uart,out,...flags]=process.argv.slice(2);
 if(flags.some(f=>!['--controls','--follow-aaos'].includes(f))||flags.includes('--follow-aaos')&&!flags.includes('--controls'))throw Error('INVALID_FLAG');
 if(!uart||!out){process.stderr.write('Usage: node linux-gateway.mjs UART_PATH OUTPUT_DIR\n');process.exit(1);}
@@ -40,11 +41,10 @@ if(flags.includes('--controls')){
       if(session!==c.sessionId){session=c.sessionId;last=0;}
       if(c.schema!=='zarc.mixed-ecu.command/1'||!Number.isSafeInteger(c.sequence)||c.sequence<=last)return;
       last=c.sequence;
-      const valid=(c.action==='speed'&&Number.isInteger(c.value)&&c.value>=0&&c.value<=45)||
-        (['door','fault'].includes(c.action)&&typeof c.value==='boolean');
+      const line=encodeCommand(c.action,c.value);
+      const valid=line!==null;
       if(valid){
-        const line=c.action.toUpperCase()+' '+Number(c.value);
-        log('uart-send',{action:c.action,value:c.value});output.write(line+'\\n');
+        log('uart-send',{action:c.action,value:c.value});output.write(line);
       }
       const ack={sessionId:session,sequence:last,status:valid?'QUEUED':'REJECTED'};
       const tmp=join(out,'mixed-ack.tmp');await writeFile(tmp,JSON.stringify(ack));await rename(tmp,join(out,'mixed-ack.json'));
@@ -62,12 +62,8 @@ if(flags.includes('--follow-aaos')){
     if(busy||stopping)return;busy=true;
     try{
       const frame=JSON.parse(await readFile(join(out,'telemetry.json'),'utf8'));
-      const speed=frame.properties?.speed;
-      if(frame.schema!=='zarc.aaos.telemetry/1'||frame.source!=='AAOS_REFERENCE_VHAL_DEBUG'||
-        !/^emulator-\d+$/.test(frame.serial??'')||!Number.isSafeInteger(frame.timestampMs)||
-        Math.abs(Date.now()-frame.timestampMs)>15000||speed?.status!=='AVAILABLE'||
-        !Number.isFinite(speed.value)||speed.value<0||speed.value>45){lastSpeed=null;return;}
-      const value=Math.round(speed.value);
+      const value=readFreshSpeed(frame);
+      if(value===null){lastSpeed=null;return;}
       if(value!==lastSpeed){
         output.write('SPEED '+value+'\n');log('aaos-speed-forwarded',{value,serial:frame.serial,sessionId:frame.sessionId});
         lastSpeed=value;
