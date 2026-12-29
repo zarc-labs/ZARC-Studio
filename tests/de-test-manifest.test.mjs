@@ -36,6 +36,29 @@ test('the corpus manifest is byte-identical across constructions',()=>{
  assert.ok(readFileSync(MANIFEST_TARGET,'utf8').includes('"acceptance": "NOT RUN"'));
 });
 
+test('a discovered suite with no titles of its own still serializes and round-trips',()=>{
+ // A re-export shim can enter discovery without declaring anything of its own:
+ // it imports a candidate suite so the corpus runs it, and contributes no titles.
+ // The compaction step used to match an empty array's opening bracket, swallow
+ // the following lines up to the next closing bracket, and throw inside
+ // JSON.parse — so the generator could not produce a manifest at all.
+ const text=buildTestManifest(),document=JSON.parse(text);
+ const empty=document.suites.filter(suite=>suite.titles.length===0);
+ assert.ok(Array.isArray(empty),'zero-title suites are represented, never dropped');
+ assert.equal(document.suiteCount,discoverTests('tests').length);
+ for(const suite of empty){
+  const at=text.indexOf('"file": "'+suite.file+'"');
+  assert.ok(at>=0,'every discovered suite must appear in the emitted document');
+  assert.ok(/"titles": \[\]/.test(text.slice(at,at+4000)),
+   suite.file+' must be emitted with an inline empty titles array');
+ }
+ // Positive control for the compaction the step exists to perform: non-empty
+ // title lists stay on one line, so an "all arrays inline" claim is not vacuous.
+ assert.ok(text.includes('"titles": ["'),'non-empty titles arrays must stay compact');
+ assert.ok(!text.includes('"titles": [\n'),'no titles array may span lines');
+ assert.equal(document.testCount,document.suites.reduce((n,suite)=>n+suite.titles.length,0));
+});
+
 test('title extraction reads declarations only and nests describe titles',()=>{
  const source=[
   "test('flat one',()=>{});",
