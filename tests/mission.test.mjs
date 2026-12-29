@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Mission,runSuite} from '../studio/mission.mjs';
-import {configureBoard} from '../studio/mission-board.mjs';
+import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture} from '../studio/mission-board.mjs';
 
 test('all demonstration requirements pass and replay deterministically',()=>{
   const results=runSuite();
@@ -27,6 +27,20 @@ test('replacement and OTA reject unsafe transitions',()=>{
 });
 test('board pin admission and attachment enforce compatible devices and power state',()=>{
   assert.throws(()=>configureBoard('virtual-gateway',{fan:'fan'},'climate'));
+  assert.throws(()=>configureBoard('virtual-body',{temperature:'temperature',fan:'fan'},'configurable',{input:'temperature',output:'fan',gain:Infinity,offset:0}));
+  const custom=new Mission();
+  custom.command('board-attach',{board:'virtual-body',bindings:{temperature:'temperature',fan:'fan'},program:'configurable',configuration:{input:'temperature',output:'fan',gain:0.1,offset:-2}});
+  custom.command('start');custom.command('sensor',{sensor:'temperature',enabled:true,value:25});custom.command('tick');
+  assert.equal(custom.lab.boardOutputs.fan,0.5);
+  const report={profile:'p01-native',mode:'native-host',sourceRevision:'a'.repeat(40),studioRevision:'b'.repeat(40),providerSha256:'c'.repeat(64),acceptance:'NOT RUN',frames:[{sequence:1,logical_ms:1000,front_output:1},{sequence:2,logical_ms:2000,front_output:0}]};
+  assert.equal(retainNativeCapture(report,'operation-1'),true);
+  const native=new Mission();native.command('native-attach',{board:'virtual-body',capture:getNativeCapture()});
+  native.command('start');native.command('tick');assert.equal(native.lab.boardOutputs.lamp,1);
+  native.command('tick',{steps:10});assert.equal(native.lab.boardOutputs.lamp,0);
+  native.command('tick',{steps:10});assert.deepEqual(native.lab.boardOutputs,{});
+  assert.deepEqual(native.replay().view(),native.view());
+  assert.throws(()=>native.command('native-attach',{board:'virtual-body',capture:getNativeCapture()}));
+  clearNativeCapture();assert.equal(getNativeCapture(),null);
   const m=new Mission();m.command('board-attach',{board:'virtual-body',program:'climate',bindings:{temperature:'temperature',fan:'fan'}});
   m.command('start');m.command('sensor',{sensor:'temperature',enabled:true,value:30});m.command('tick');
   assert.equal(m.lab.boardOutputs.fan,1);
