@@ -26,6 +26,12 @@ Board models include lighting, climate and a bounded configurable gain/offset
 program. Select compatible input and output pins and install the model with
 ignition off. The output is clamped to the device range.
 
+For provisional native output, start an advertised p01-native run in the trusted
+runtime workspace, return to the workbench, and attach the live output while
+ignition is off. The most recent admitted lamp indication is held until the
+next observation. A lost or completed stream marks the attachment disconnected
+and clears its output. Updates are recorded in the mission command history.
+
 For native capture playback, connect the trusted runtime host and select its
 advertised p01-native profile. Run the profile to completion, return to the
 workbench and attach the completed capture as a lamp output while ignition is
