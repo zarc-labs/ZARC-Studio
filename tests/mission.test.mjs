@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry} from '../studio/mission.mjs';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView} from '../studio/mission.mjs';
+import {LogBuffer,parseCollectorArgs,admitLogSnapshot,collect} from '../examples/mixed-ecu/collector.mjs';
 import {parseFloatValue,parseIntValue,validateCommand,parseArgs} from '../core/aaos-commands.mjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
@@ -89,3 +93,42 @@ test('closed loop responds to sensor input and replay is isolated',()=>{
   const old=m.replay(2);assert.notEqual(old.lab.mode,'PARKED');assert.notEqual(old.lab,m.lab);
   assert.throws(()=>m.replay(-1));
 });
+
+test('mixed preset and observed ECU logs preserve source and reject stale or corrupt data',()=>{
+  const aaos=new AaosDemo();applyMixedPreset(aaos);
+  assert.equal(MIXED_PRESET.roles.gateway.platform,'LINUX');
+  assert.equal(aaos.view().implementations.body,'ZARC');
+  aaos.start();assert.throws(()=>applyMixedPreset(aaos));aaos.stop();
+  const buffer=new LogBuffer('a'.repeat(36),2),view=new MixedLogView(),now=Date.now();
+  buffer.add('AAOS','boot',now);buffer.add('LINUX','gateway',now);
+  buffer.add('ZEPHYR','{"event":"body-state","speed":3,"door":0,"fault":0,"lamp":1,"powerState":"ACTIVE"}',now);
+  const snapshot=buffer.snapshot(now);admitLogSnapshot(snapshot,now);view.accept(snapshot,now);
+  assert.equal(view.view('LINUX').rows.length,1);assert.equal(view.signals().lamp,1);assert.equal(view.gaps,1);
+  view.accept(snapshot,now);assert.equal(view.rows.length,2);
+  assert.throws(()=>view.accept({...snapshot,rows:[{...snapshot.rows[0],sequence:99}]},now));
+  assert.throws(()=>view.accept(snapshot,now+16000));
+  assert.throws(()=>parseCollectorArgs(['--dir','out','--aaos-serial','physical-device']));
+  assert.equal(parseCollectorArgs(['--dir','out','--aaos-serial','emulator-5554'])['--aaos-serial'],'emulator-5554');
+});
+
+test('collector archives real file lines and publishes a live snapshot',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'zarc-mixed-')),controller=new AbortController();
+  try{
+    const linux=join(root,'linux.log'),zephyr=join(root,'zephyr.log'),out=join(root,'capture');
+    await writeFile(linux,'linux boot\n');await writeFile(zephyr,'zephyr boot\n');
+    const running=collect(parseCollectorArgs(['--dir',out,'--linux-file',linux,'--zephyr-file',zephyr]),controller.signal);
+    const deadline=Date.now()+10000;
+    while(Date.now()<deadline){
+      try{if(JSON.parse(await readFile(join(out,'ecu-logs.json'),'utf8')).sequence===2)break;}catch{}
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    controller.abort();
+    const {archive}=await running;
+    const rows=(await readFile(archive,'utf8')).trim().split('\n').map(JSON.parse);
+    assert.ok(rows.some(r=>r.source==='LINUX'&&r.message==='linux boot'));
+    assert.ok(rows.some(r=>r.source==='ZEPHYR'&&r.message==='zephyr boot'));
+    const snapshot=JSON.parse(await readFile(join(out,'ecu-logs.json'),'utf8'));
+    assert.equal(snapshot.sequence,2);admitLogSnapshot(snapshot);
+  }finally{controller.abort();await rm(root,{recursive:true,force:true});}
+});
+
