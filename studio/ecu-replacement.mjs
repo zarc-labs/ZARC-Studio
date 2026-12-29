@@ -184,7 +184,10 @@ export function demoReplacementEvidence(configuration,kind){
  let changed=true;
  while(changed){changed=false;for(const s of configuration.services)
   if(!affected.has(s.id)&&s.requires.some(id=>affected.has(id))){affected.add(s.id);changed=true;}}
- return {target,contracts,required,provided,affectedServices:[...affected].sort(),
+ const declaration=SUPPLIER_FIXTURE.ecuTypes.find(x=>x.id===kind);
+ const allocatedCpu=services.reduce((sum,s)=>sum+s.cpu,0);
+ return {target,contracts,required,provided,resources:{allocatedCpu,declaredCpu:declaration.cpu,
+  declaredCost:declaration.cost,sufficient:declaration.cpu>=allocatedCpu},affectedServices:[...affected].sort(),
   affectedSignals:configuration.services.filter(s=>affected.has(s.id)).map(s=>s.signal),
   links:configuration.links.filter(l=>l.from===target||l.to===target),
   scope:'SYNTHETIC_TOPOLOGY_CONTRACTS'};
