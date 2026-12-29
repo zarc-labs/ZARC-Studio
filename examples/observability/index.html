@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Synthetic Observability Lab</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#111822;color:#e5edf6}
+body{max-width:1100px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.75rem} h2{font-size:1.2rem} p{color:#b4c4d5}
+section{padding:1rem;background:#1a2532;border:1px solid #364558;border-radius:.75rem;margin:1rem 0}
+.controls{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+button,select,input{font:inherit;background:#253449;color:inherit;border:1px solid #52667b;border-radius:.4rem;padding:.45rem .6rem}
+button:hover{background:#34516a}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{text-align:left;padding:.6rem;border-bottom:1px solid #384759}
+.scroll{overflow:auto}#metrics{font-variant-numeric:tabular-nums} .notice{color:#f5c77a}
+</style>
+</head>
+<body>
+<h1>Vehicle observability lab</h1>
+<p class="notice">Synthetic reference demonstration only. No live ECU connection, platform discovery, native firmware execution or physical measurement.</p>
+<section><h2>Source catalog</h2><div class="scroll"><table><thead><tr><th>Source</th><th>Platform</th><th>Runtime</th><th>Declared formats</th><th>Coverage</th></tr></thead><tbody id="sources"></tbody></table></div></section>
+<section><h2>Scenarios</h2><div id="actions" class="controls"></div><p id="metrics" aria-live="polite"></p></section>
+<section><h2>Retained observations</h2><div class="controls"><label>Source <select id="source"><option value="all">All</option></select></label><label>Severity <select id="severity"><option value="all">All</option><option>INFO</option><option>WARN</option></select></label><label>Search <input id="query" type="search"></label><label>Replay position <input id="position" type="range" min="0" max="0" value="0"></label></div><div class="scroll"><table><thead><tr><th>Sequence</th><th>Source</th><th>Format</th><th>Severity</th><th>Observation</th></tr></thead><tbody id="events"></tbody></table></div><p id="status" aria-live="polite"></p></section>
+<script type="module">
+import {catalog,createDemo,scenarios,filterRecords,replay} from './model.mjs';
+let demo=createDemo(100);
+const $=id=>document.getElementById(id);
+function row(values){const tr=document.createElement('tr');for(const v of values){const td=document.createElement('td');td.textContent=v;tr.append(td);}return tr;}
+for(const s of catalog()){
+ $('sources').append(row([s.id,s.platform,s.runtime,s.formats.join(', ')||'None',s.coverage]));
+ const option=document.createElement('option');option.value=s.id;option.textContent=s.id;$('source').append(option);
+}
+function display(follow=false){
+ const r=demo.snapshot();$('position').max=r.events.length;if(follow)$('position').value=r.events.length;
+ const view=replay(r,Number($('position').value));
+ const events=filterRecords(view,{sourceId:$('source').value,severity:$('severity').value,query:$('query').value});
+ $('events').replaceChildren(...events.map(e=>row([e.sequence,e.sourceId,e.format,e.severity,e.message])));
+ $('metrics').textContent=r.events.length+' retained · '+r.dropped+' discarded · '+r.sourceCatalog.length+' declared sources';
+ $('status').textContent=events.length+' matching retained observations · logical synthetic order';
+}
+for(const phase of scenarios){const b=document.createElement('button');b.textContent=phase;b.onclick=()=>{demo.run(phase);display(true);};$('actions').append(b);}
+const reset=document.createElement('button');reset.textContent='Reset';reset.onclick=()=>{demo=createDemo(100);display(true);};$('actions').append(reset);
+for(const id of ['source','severity','query','position'])$(id).addEventListener('input',()=>display());
+display(true);
+</script>
+</body></html>
