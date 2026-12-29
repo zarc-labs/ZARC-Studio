@@ -2198,6 +2198,18 @@
         "tests/mission.test.mjs"
       ],
       "rationale": "Local synthetic vehicle demonstration orchestration, bounded board models and interactive evidence review."
+    },
+    {
+      "id": "aaos-command-vocabulary",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/aaos-commands.mjs"
+      ],
+      "tests": [
+        "tests/mission.test.mjs"
+      ],
+      "rationale": "One versioned AAOS property table, value readers and write-admission rule, read by the delivered reference bridge and pinned by the demonstration test. Held only in an uncovered examples script the gate could not list the file at all; in core the edge is resolved and checked. Environment-neutral by the layer grant: no process, filesystem or emulator access."
     }
   ]
 }
