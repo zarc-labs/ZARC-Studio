@@ -1202,8 +1202,8 @@
   },
   {
    "file": "tests/first-load-preload-hints.test.mjs",
-   "bytes": 5128,
-   "sha256": "37ba9ff0beab110953b98dbb5bfa72f6c59eb5bd3aaa857c0607b01b9d6d38e4",
+   "bytes": 5304,
+   "sha256": "03e3d7389e0f15ab9b72801f90b4ee6862332e600d65eaa0d76665a71eb03584",
    "titles": ["the preload hints are exactly the statically imported module closure","every hint resolves on disk and stays inside the document origin","the hints are parsed before the entry scripts they cover","the hint set is recorded so its cost is visible, not assumed away"]
   },
   {
@@ -1322,8 +1322,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 18578,
-   "sha256": "e688574cb3d5e3dc4edee4e7230b4914a9bdad4bf90915b6bc465583bb486367",
+   "bytes": 20772,
+   "sha256": "407bffc17e13f455798f809bd19631a14e0d88da0ae3fb59ba9c15fa77a12019",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
