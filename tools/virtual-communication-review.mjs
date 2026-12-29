@@ -130,6 +130,77 @@ export function reviewTopologyCommunication(bytes, expectedSha256, commit, topol
     physicalHardware: 'NOT RUN', acceptance: 'NOT RUN', authenticity: 'NOT VERIFIED' };
 }
 
+
+/** Verify the scoped Zephyr/Renode campaign inventory and per-ECU route observations. */
+export function reviewTargetCommunication(bytes, expectedSha256, commit, topologyBytes, topologySha256) {
+  insist(Buffer.isBuffer(bytes) && bytes.length > 0 && bytes.length <= 1048576 &&
+    pin(expectedSha256, 64) && hash(bytes) === expectedSha256 && pin(commit, 40),
+    'Invalid report identity');
+  insist(Buffer.isBuffer(topologyBytes) && topologyBytes.length > 0 && topologyBytes.length <= 262144 &&
+    pin(topologySha256, 64) && hash(topologyBytes) === topologySha256, 'Invalid topology identity');
+  const decode = b => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b));
+  const report = decode(bytes), topology = decode(topologyBytes);
+  insist(report?.schema === 'zarc.target-topology-communication/1' && report.source_commit === commit &&
+    report.topology_sha256 === topologySha256 && report.result === 'PASS_SCOPED' &&
+    report.scope === 'ZEPHYR_RENODE_UDP_VIRTUAL_ETHERNET' &&
+    report.zephyr_commit === '413b789deb391d3a37d06b463288a5fe765ee57e' &&
+    report.signal_semantics === 'SYNTHETIC_ZARC_VALUE' &&
+    report.physical_hardware === 'NOT RUN' && report.acceptance === 'NOT RUN' &&
+    topology?.schema === 'zarc.studio-portable-topology/1' && topology.source_commit === commit &&
+    report.architecture === topology.architecture, 'Scope or revision mismatch');
+  insist(Array.isArray(topology.nodes) && topology.nodes.length <= 16 &&
+    topology.nodes.every(n => typeof n.id === 'string' && typeof n.enabled === 'boolean') &&
+    new Set(topology.nodes.map(n => n.id)).size === topology.nodes.length &&
+    Array.isArray(topology.links) && topology.links.length <= 512, 'Invalid topology inventory');
+  const nodes = topology.nodes.filter(n => n.enabled).map(n => n.id).sort();
+  insist(nodes.length >= 2 && nodes.length <= 16, 'Invalid enabled ECU count');
+  const graph = new Map(nodes.map(n => [n, new Set()]));
+  const all = new Set(topology.nodes.map(n => n.id));
+  for (const link of topology.links) {
+    insist(all.has(link.from) && all.has(link.to) && link.from !== link.to &&
+      ['network', 'power'].includes(link.kind), 'Invalid link');
+    if (link.kind === 'network' && graph.has(link.from) && graph.has(link.to)) {
+      graph.get(link.from).add(link.to);
+      graph.get(link.to).add(link.from);
+    }
+  }
+  const expected = nodes.map(() => []);
+  for (let src = 0; src < nodes.length; src++) {
+    const start = nodes[src], paths = new Map([[start, [start]]]), queue = [start];
+    for (const current of queue) for (const next of [...graph.get(current)].sort()) {
+      if (!paths.has(next)) { paths.set(next, [...paths.get(current), next]); queue.push(next); }
+    }
+    insist(paths.size === nodes.length, 'Disconnected topology');
+    for (let dst = 0; dst < nodes.length; dst++) {
+      if (src === dst) continue;
+      const path = paths.get(nodes[dst]);
+      path.forEach((name, position) => expected[nodes.indexOf(name)].push([
+        position === 0 ? 'SEND' : position === path.length - 1 ? 'RECEIVE' : 'FORWARD',
+        src, dst, (src * 17 + dst * 7) % 101
+      ]));
+    }
+  }
+  insist(Array.isArray(report.images) && report.images.length === nodes.length &&
+    report.images.every((image, i) => image.ecu === nodes[i] &&
+      image.elf === 'ecu-' + String(i).padStart(2, '0') + '/build/zephyr/zephyr.elf' &&
+      pin(image.sha256, 64) && pin(image.uart_sha256, 64) && pin(image.composition_sha256, 64)),
+    'Invalid target image inventory');
+  insist(Array.isArray(report.observations) && report.observations.length === nodes.length,
+    'Incomplete ECU observations');
+  const canonical = rows => rows.map(row => JSON.stringify(row)).sort();
+  const rows = report.observations.map((observation, i) => {
+    insist(observation.ecu === nodes[i] && Array.isArray(observation.events) &&
+      JSON.stringify(canonical(observation.events)) === JSON.stringify(canonical(expected[i])),
+      'Target route evidence mismatch');
+    return { ecu: nodes[i], events: observation.events.length, imageSha256: report.images[i].sha256,
+      uartSha256: report.images[i].uart_sha256 };
+  });
+  return { schema: 'zarc-studio.target-topology-communication-review/1', sourceCommit: commit,
+    topologySha256, reportSha256: expectedSha256, architecture: report.architecture,
+    scope: report.scope, rows, signalSemantics: 'SYNTHETIC_ZARC_VALUE',
+    physicalHardware: 'NOT RUN', acceptance: 'NOT RUN', authenticity: 'NOT VERIFIED' };
+}
+
 async function main() {
   const [file, sha, commit, topology, topologySha, ...extra] = process.argv.slice(2);
   insist(file && sha && commit && extra.length === 0 && Boolean(topology) === Boolean(topologySha),
@@ -142,7 +213,9 @@ async function main() {
     insist(t.isFile() && t.size <= 262144, 'Regular bounded topology required');
   }
   const result = topology
-    ? reviewTopologyCommunication(bytes, sha, commit, await readFile(topology), topologySha)
+    ? (JSON.parse(bytes.toString('utf8')).schema === 'zarc.target-topology-communication/1'
+      ? reviewTargetCommunication(bytes, sha, commit, await readFile(topology), topologySha)
+      : reviewTopologyCommunication(bytes, sha, commit, await readFile(topology), topologySha))
     : reviewVirtualCommunication(bytes, sha, commit);
   console.log(JSON.stringify(result, null, 2));
 }

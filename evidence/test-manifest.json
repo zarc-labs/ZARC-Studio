@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 521,
- "testCount": 3762,
+ "testCount": 3763,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -5878,12 +5878,13 @@
   },
   {
    "file": "tests/virtual-communication-review.test.mjs",
-   "bytes": 4359,
-   "sha256": "56cb0386ac86bd3354f009cc3aa4003cefb87dac3a262887d8327758753ba62a",
+   "bytes": 6225,
+   "sha256": "4cbcd529df21d26c1731463cca2e9a5e4410ad1975a5261290f72a2199dc8e45",
    "titles": [
     "bounded report projects six scoped observations",
     "rejects wrong pins, altered frames and unsupported claims",
-    "selected topology review rejects missing or altered directed deliveries"
+    "selected topology review rejects missing or altered directed deliveries",
+    "target review requires all directed sends, forwards and receives"
    ]
   },
   {

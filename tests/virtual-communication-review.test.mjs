@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { reviewVirtualCommunication, reviewTopologyCommunication } from '../tools/virtual-communication-review.mjs';
+import { reviewVirtualCommunication, reviewTopologyCommunication, reviewTargetCommunication } from '../tools/virtual-communication-review.mjs';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const commit = 'a'.repeat(40);
@@ -81,4 +81,36 @@ test('selected topology review rejects missing or altered directed deliveries', 
   assert.throws(inspect, /observation/);
   records.pop();
   assert.throws(inspect, /coverage/);
+});
+
+test('target review requires all directed sends, forwards and receives', () => {
+  const names = ['a', 'b', 'c'];
+  const topology = { schema: 'zarc.studio-portable-topology/1', source_commit: commit,
+    architecture: 'zonal', nodes: names.map(id => ({ id, enabled: true })),
+    links: [{ from: 'a', to: 'b', kind: 'network' }, { from: 'b', to: 'c', kind: 'network' }] };
+  const topologyBytes = Buffer.from(JSON.stringify(topology)), topologySha = hash(topologyBytes);
+  const observations = names.map(ecu => ({ ecu, events: [] }));
+  for (let src = 0; src < 3; src++) for (let dst = 0; dst < 3; dst++) {
+    if (src === dst) continue;
+    const value = (src * 17 + dst * 7) % 101;
+    observations[src].events.push(['SEND', src, dst, value]);
+    if (Math.abs(src - dst) === 2) observations[1].events.push(['FORWARD', src, dst, value]);
+    observations[dst].events.push(['RECEIVE', src, dst, value]);
+  }
+  const report = { schema: 'zarc.target-topology-communication/1', source_commit: commit,
+    topology_sha256: topologySha, architecture: 'zonal',
+    zephyr_commit: '413b789deb391d3a37d06b463288a5fe765ee57e',
+    scope: 'ZEPHYR_RENODE_UDP_VIRTUAL_ETHERNET', result: 'PASS_SCOPED',
+    signal_semantics: 'SYNTHETIC_ZARC_VALUE', physical_hardware: 'NOT RUN', acceptance: 'NOT RUN',
+    images: names.map((ecu, i) => ({ ecu, elf: 'ecu-0' + i + '/build/zephyr/zephyr.elf',
+      sha256: digest, uart_sha256: digest, composition_sha256: digest })), observations };
+  const inspect = () => {
+    const bytes = Buffer.from(JSON.stringify(report));
+    return reviewTargetCommunication(bytes, hash(bytes), commit, topologyBytes, topologySha);
+  };
+  assert.equal(inspect().rows.length, 3);
+  observations[1].events.pop();
+  assert.throws(inspect, /route evidence/);
+  report.scope = 'PHYSICAL';
+  assert.throws(inspect, /scope/i);
 });
