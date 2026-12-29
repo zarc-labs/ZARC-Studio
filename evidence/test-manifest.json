@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3756,
+ "testCount": 3758,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2529,8 +2529,8 @@
   },
   {
    "file": "tests/ecu-replacement.test.mjs",
-   "bytes": 7666,
-   "sha256": "fc543dbdb77de13d147754c4d222b9256c1254af65c5958fa387a578c1bc6821",
+   "bytes": 9038,
+   "sha256": "351ac895a55bc6ccf006caea3bfd36cabd8515d9793c956f9f78ef427b8a4928",
    "titles": [
     "replacement preserves logical identity, position, availability, services and links",
     "insufficient replacement capacity is refused without state mutation",
@@ -2541,6 +2541,8 @@
     "demonstration replacement rejects insufficient capacity and preserves the source",
     "demonstration reference runs are deterministic across the virtual replacement",
     "all demonstration routes point to real native workspaces and controls",
+    "synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges",
+    "reference comparison detects changed signal samples and refuses different inputs",
     "guided controller exercises every route and the complete replacement journey"
    ]
   },
