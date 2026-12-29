@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import {Mission,runSuite,runInstalledSuite,SCENARIOS} from './mission.mjs';
+import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {BOARDS,getNativeCapture,retainNativeCapture,clearNativeCapture,getLiveCapture,retainLiveCapture,clearLiveCapture} from './mission-board.mjs';
-const copy={"vehicleDemonstrationWorkbench":"Vehicle demonstration workbench","localBehaviouralSimulationBusFramesIpcPower":"Local behavioural simulation. Bus frames, IPC, power, DTCs and OTA slots are modeled. Native firmware execution requires the trusted runtime workspace.","sensorValue":"Sensor value","delayMs":"Delay ms","targetMS":"Target m/s","powerPolicy":"Power policy","updateVersion":"Update version","virtualBoard":"Virtual board","firmwareModel":"Firmware model","commandPosition":"Command position","resetSession":"Reset session","ignitionOn":"Ignition on","step":"Step","ignitionOff":"Ignition off","setClosedLoopSpeed":"Set closed-loop speed","applyRoad":"Apply road","drivingSimulation":"Driving simulation","failBus":"Fail bus","restoreBus":"Restore bus","applyDelay":"Apply delay","injectSensorFault":"Inject sensor fault","restoreSensor":"Restore sensor","faultInjectionAndTransportDelay":"Fault injection and transport delay","applyPolicyWhileOff":"Apply policy while off","wakeEcu":"Wake ECU","releaseDemand":"Release demand","replaceSuspendedEcu":"Replace suspended ECU","supplierReplacementAndPartialNetworking":"Supplier replacement and partial networking","send12IpcMessages":"Send 12 IPC messages","drainIpc":"Drain IPC","modeledMulticoreIpc":"Modeled multicore IPC","installArchitectureWhileOff":"Install architecture while off","eEArchitectureBuilder":"E/E architecture builder","attachModelWhileOff":"Attach model while off","detachModel":"Detach model","openNativeEmulatorWorkspace":"Open native emulator workspace","nativeWorkspaceUnavailable":"Native workspace unavailable","nativeReferenceProfile":"Native reference profile","qemuZephyr":"QEMU / Zephyr","selectConnectedNativeProfile":"Select connected native profile","connectATrustedHostAdvertisingThisProfile":"Connect a trusted host advertising this profile first","nativeReferenceProfilesRunThroughTheExisting":"Native reference profiles run through the existing trusted host. Custom board models above execute behaviourally and cannot be deployed as native firmware.","virtualEcuDevelopment":"Virtual ECU development","healthPass":"Health pass","healthFailureRollback":"Health failure / rollback","otaABUpdateModel":"OTA A/B update model","extendedSession":"Extended session","defaultSession":"Default session","captureDtcSnapshot":"Capture DTC snapshot","returnToLive":"Return to live","recordedCommandReplay":"Recorded command replay","runVerificationSuite":"Run verification suite","exportSessionEvidence":"Export session evidence","exportVerificationEvidence":"Export verification evidence","runVerificationFirst":"Run verification first","verificationAndEvidence":"Verification and evidence","modeledConsumption":"Modeled consumption ","alwaysOnBaseline":" Always-on baseline ","liveStateAndModeledEnergy":"Live state and modeled energy","recentBusAndElectricalEvents":"Recent bus and electrical events","ipcUpdateAndCommandEvents":"IPC, update and command events","vehicleDemonstrationWorkbench61":"Vehicle demonstration workbench · ","replay":" · REPLAY","live":" · LIVE","whModeled":" Wh modeled · ","whAlwaysOnReference":" Wh always-on reference","mS":" m/s · ","whModeledSavedIpc":" Wh modeled saved · IPC ","openDemonstration":"Open demonstration","demonstrationSession":"Demonstration session · ","errors":{"INVALID_COMMAND":"Invalid command","SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET":"Session command limit reached; export and reset","POWER_OFF_BEFORE_ATTACHING_A_BOARD":"Power off before attaching a board","BOARD_DEVICE_IS_NOT_INSTALLED":"Board device is not installed","POWER_OFF_BEFORE_DETACHING_A_BOARD":"Power off before detaching a board","INVALID_SENSOR_FAULT":"Invalid sensor fault","SENSOR_NOT_INSTALLED":"Sensor not installed","SENSOR_RESTORED":"Sensor restored","UNKNOWN_ROAD_CONDITION":"Unknown road condition","INVALID_MESSAGE_DELAY":"Invalid message delay","INVALID_IPC_CAPACITY":"Invalid IPC capacity","DRAIN_IPC_QUEUE_BEFORE_RESIZING":"Drain IPC queue before resizing","START_VEHICLE_BEFORE_SENDING_IPC":"Start vehicle before sending IPC","POWER_OFF_BEFORE_CHANGING_ARCHITECTURE":"Power off before changing architecture","DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES":"Detach board before removing its devices","USE_A_SEMANTIC_VERSION":"Use a semantic version","VERSION_ALREADY_ACTIVE":"Version already active","STAGE_AN_UPDATE_FIRST":"Stage an update first","VALIDATION_RESULT_REQUIRED":"Validation result required","VALIDATE_UPDATE_FIRST":"Validate update first","NO_ACTIVE_UPDATE_TO_ASSESS":"No active update to assess","NO_ROLLBACK_IMAGE":"No rollback image","UNKNOWN_DIAGNOSTIC_SESSION":"Unknown diagnostic session","INVALID_STEP_COUNT":"Invalid step count","UNKNOWN_COMMAND":"Unknown command","INVALID_REPLAY_POSITION":"Invalid replay position","VIRTUAL_BODY_CONTROLLER":"Virtual body controller","VIRTUAL_GATEWAY_CONTROLLER":"Virtual gateway controller","UNKNOWN_VIRTUAL_BOARD":"Unknown virtual board","INVALID_PIN_BINDING":"Invalid pin binding","UNKNOWN_FIRMWARE_MODEL":"Unknown firmware model","FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS":"Firmware model requires additional pins","INVALID_NATIVE_CAPTURE":"The native capture is invalid.","INVALID_BOARD_CONFIGURATION":"Check the board devices, gain and offset."},"boardNames":{"virtual-body":"Virtual body controller","virtual-gateway":"Virtual gateway controller"},"configurableBoard":"Configure board behavior","boardInput":"Input device","boardOutput":"Output device","gain":"Gain","offset":"Offset","installConfiguration":"Install configuration while off","attachNativeCapture":"Attach completed native capture as lamp output","nativeCaptureUnavailable":"Run the p01 native profile in the trusted workspace first.","nativeReplayNotice":"Native capture playback uses recorded output at one sample per second. It does not execute new firmware.","deviceRole":"Device ECU","previewArchitecture":"Preview architecture","attachLiveCapture":"Attach provisional native output","liveCaptureUnavailable":"Start a p01 native run with live capture enabled first.","sensor":"Sensor","disconnectSensor":"Disconnect sensor","reconnectSensor":"Reconnect sensor","openDoor":"Open door","closeDoor":"Close door","verifyInstalled":"Run installed architecture regression","architectureCanvas":"Architecture canvas","proposed":"Proposed","signalScope":"Signal oscilloscope","busFilter":"Bus filter","allBuses":"All buses","signalFilter":"Signal filter","allSignals":"All signals","vehicleCockpit":"Vehicle cockpit","ecuConsole":"ECU lab console","evidenceTimeline":"Evidence timeline","applySensorInput":"Apply sensor input","scenario":"Scenario","runSelectedScenario":"Run selected scenario","scenarioRunner":"Scenario runner","energyMonitor":"Energy monitor"};
+const copy={"vehicleDemonstrationWorkbench":"Vehicle demonstration workbench","localBehaviouralSimulationBusFramesIpcPower":"Local behavioural simulation. Bus frames, IPC, power, DTCs and OTA slots are modeled. Native firmware execution requires the trusted runtime workspace.","sensorValue":"Sensor value","delayMs":"Delay ms","targetMS":"Target m/s","powerPolicy":"Power policy","updateVersion":"Update version","virtualBoard":"Virtual board","firmwareModel":"Firmware model","commandPosition":"Command position","resetSession":"Reset session","ignitionOn":"Ignition on","step":"Step","ignitionOff":"Ignition off","setClosedLoopSpeed":"Set closed-loop speed","applyRoad":"Apply road","drivingSimulation":"Driving simulation","failBus":"Fail bus","restoreBus":"Restore bus","applyDelay":"Apply delay","injectSensorFault":"Inject sensor fault","restoreSensor":"Restore sensor","faultInjectionAndTransportDelay":"Fault injection and transport delay","applyPolicyWhileOff":"Apply policy while off","wakeEcu":"Wake ECU","releaseDemand":"Release demand","replaceSuspendedEcu":"Replace suspended ECU","supplierReplacementAndPartialNetworking":"Supplier replacement and partial networking","send12IpcMessages":"Send 12 IPC messages","drainIpc":"Drain IPC","modeledMulticoreIpc":"Modeled multicore IPC","installArchitectureWhileOff":"Install architecture while off","eEArchitectureBuilder":"E/E architecture builder","attachModelWhileOff":"Attach model while off","detachModel":"Detach model","openNativeEmulatorWorkspace":"Open native emulator workspace","nativeWorkspaceUnavailable":"Native workspace unavailable","nativeReferenceProfile":"Native reference profile","qemuZephyr":"QEMU / Zephyr","selectConnectedNativeProfile":"Select connected native profile","connectATrustedHostAdvertisingThisProfile":"Connect a trusted host advertising this profile first","nativeReferenceProfilesRunThroughTheExisting":"Native reference profiles run through the existing trusted host. Custom board models above execute behaviourally and cannot be deployed as native firmware.","virtualEcuDevelopment":"Virtual ECU development","healthPass":"Health pass","healthFailureRollback":"Health failure / rollback","otaABUpdateModel":"OTA A/B update model","extendedSession":"Extended session","defaultSession":"Default session","captureDtcSnapshot":"Capture DTC snapshot","returnToLive":"Return to live","recordedCommandReplay":"Recorded command replay","runVerificationSuite":"Run verification suite","exportSessionEvidence":"Export session evidence","exportVerificationEvidence":"Export verification evidence","runVerificationFirst":"Run verification first","verificationAndEvidence":"Verification and evidence","modeledConsumption":"Modeled consumption ","alwaysOnBaseline":" Always-on baseline ","liveStateAndModeledEnergy":"Live state and modeled energy","recentBusAndElectricalEvents":"Recent bus and electrical events","ipcUpdateAndCommandEvents":"IPC, update and command events","vehicleDemonstrationWorkbench61":"Vehicle demonstration workbench · ","replay":" · REPLAY","live":" · LIVE","whModeled":" Wh modeled · ","whAlwaysOnReference":" Wh always-on reference","mS":" m/s · ","whModeledSavedIpc":" Wh modeled saved · IPC ","openDemonstration":"Open demonstration","demonstrationSession":"Demonstration session · ","errors":{"INVALID_COMMAND":"Invalid command","SESSION_COMMAND_LIMIT_REACHED_EXPORT_AND_RESET":"Session command limit reached; export and reset","POWER_OFF_BEFORE_ATTACHING_A_BOARD":"Power off before attaching a board","BOARD_DEVICE_IS_NOT_INSTALLED":"Board device is not installed","POWER_OFF_BEFORE_DETACHING_A_BOARD":"Power off before detaching a board","INVALID_SENSOR_FAULT":"Invalid sensor fault","SENSOR_NOT_INSTALLED":"Sensor not installed","SENSOR_RESTORED":"Sensor restored","UNKNOWN_ROAD_CONDITION":"Unknown road condition","INVALID_MESSAGE_DELAY":"Invalid message delay","INVALID_IPC_CAPACITY":"Invalid IPC capacity","DRAIN_IPC_QUEUE_BEFORE_RESIZING":"Drain IPC queue before resizing","START_VEHICLE_BEFORE_SENDING_IPC":"Start vehicle before sending IPC","POWER_OFF_BEFORE_CHANGING_ARCHITECTURE":"Power off before changing architecture","DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES":"Detach board before removing its devices","USE_A_SEMANTIC_VERSION":"Use a semantic version","VERSION_ALREADY_ACTIVE":"Version already active","STAGE_AN_UPDATE_FIRST":"Stage an update first","VALIDATION_RESULT_REQUIRED":"Validation result required","VALIDATE_UPDATE_FIRST":"Validate update first","NO_ACTIVE_UPDATE_TO_ASSESS":"No active update to assess","NO_ROLLBACK_IMAGE":"No rollback image","UNKNOWN_DIAGNOSTIC_SESSION":"Unknown diagnostic session","INVALID_STEP_COUNT":"Invalid step count","UNKNOWN_COMMAND":"Unknown command","INVALID_REPLAY_POSITION":"Invalid replay position","VIRTUAL_BODY_CONTROLLER":"Virtual body controller","VIRTUAL_GATEWAY_CONTROLLER":"Virtual gateway controller","UNKNOWN_VIRTUAL_BOARD":"Unknown virtual board","INVALID_PIN_BINDING":"Invalid pin binding","UNKNOWN_FIRMWARE_MODEL":"Unknown firmware model","FIRMWARE_MODEL_REQUIRES_ADDITIONAL_PINS":"Firmware model requires additional pins","INVALID_NATIVE_CAPTURE":"The native capture is invalid.","INVALID_BOARD_CONFIGURATION":"Check the board devices, gain and offset."},"boardNames":{"virtual-body":"Virtual body controller","virtual-gateway":"Virtual gateway controller"},"configurableBoard":"Configure board behavior","boardInput":"Input device","boardOutput":"Output device","gain":"Gain","offset":"Offset","installConfiguration":"Install configuration while off","attachNativeCapture":"Attach completed native capture as lamp output","nativeCaptureUnavailable":"Run the p01 native profile in the trusted workspace first.","nativeReplayNotice":"Native capture playback uses recorded output at one sample per second. It does not execute new firmware.","deviceRole":"Device ECU","previewArchitecture":"Preview architecture","attachLiveCapture":"Attach provisional native output","liveCaptureUnavailable":"Start a p01 native run with live capture enabled first.","sensor":"Sensor","disconnectSensor":"Disconnect sensor","reconnectSensor":"Reconnect sensor","openDoor":"Open door","closeDoor":"Close door","verifyInstalled":"Run installed architecture regression","architectureCanvas":"Architecture canvas","proposed":"Proposed","signalScope":"Signal oscilloscope","busFilter":"Bus filter","allBuses":"All buses","signalFilter":"Signal filter","allSignals":"All signals","vehicleCockpit":"Vehicle cockpit","ecuConsole":"ECU lab console","evidenceTimeline":"Evidence timeline","applySensorInput":"Apply sensor input","scenario":"Scenario","runSelectedScenario":"Run selected scenario","scenarioRunner":"Scenario runner","energyMonitor":"Energy monitor","aaosArchitecture":"Android Automotive central ECU","aaosScope":"Separate behavioral architecture. AAOS is modeled until a local reference-emulator bridge is connected. ZARC and vendor firmware labels are independent.","temperatureSet":"HVAC target °C","currentTemperature":"Cabin temperature °C","aaosSource":"Property source","modeledSource":"Modeled vehicle","bridgeSource":"AAOS VHAL bridge","bridgeConnected":"Bridge connected","bridgeUnavailable":"Bridge unavailable or stale","bridgePickerUnavailable":"Directory access is unavailable in this browser","bridgeWritesDisabled":"Bridge writes are disabled","bridgePending":"Waiting for bridge acknowledgment","bridgeDisconnected":"Bridge disconnected","applyDeployment":"Apply firmware ownership while off","pause":"Pause","resume":"Resume","setTemperature":"Set HVAC target","park":"Park","connectBridge":"Connect local AAOS bridge directory","disconnectBridge":"Disconnect bridge","sendSpeedToAaas":"Send modeled speed to AAOS","sendTemperatureToAaos":"Send HVAC target to AAOS","centralZarc":"Enable modeled ZARC adapter on AAOS","forwardZarc":"Forward native ZARC lamp output to AAOS VHAL","attachZarcLive":"Attach live ZARC reference output","attachZarcRecorded":"Attach recorded ZARC reference output"};
 
 export async function mountMissionWorkbench(host){
   document.addEventListener('zarc-native-capture',event=>{try{retainNativeCapture(event.detail.report,event.detail.operationId);}catch{clearNativeCapture();}});
@@ -260,6 +260,111 @@ export async function mountMissionWorkbench(host){
       timelineRows.append(b);
     }
   }
+  const aaos=new AaosDemo(),aaosControls=el('div'),aaosView=el('pre'),aaosStatus=el('p');
+  aaosStatus.setAttribute('role','status');
+  let aaosTimer=null,bridgeTimer=null,bridgeDir=null,bridgeFrame=null,bridgeBusy=false,submitted=0,forwarding=false,lastForwarded=null;
+  const [aaosSpeedLabel,aaosSpeed]=input(copy.targetMS,'number',12,0,45);
+  const [aaosTempLabel,aaosTemp]=input(copy.temperatureSet,'number',21,16,30);
+  const [aaosCurrentLabel,aaosCurrent]=input(copy.currentTemperature,'number',24,-40,85);
+  const [externalLabel,external]=select(copy.aaosSource,[[0,copy.modeledSource],[1,copy.bridgeSource]]);
+  const forwardZarc=el('input');forwardZarc.type='checkbox';
+  const forwardLabel=el('label',copy.forwardZarc+' ');forwardLabel.append(forwardZarc);aaosControls.append(forwardLabel);
+  const deployment={};
+  const centralZarc=el('input');centralZarc.type='checkbox';
+  const centralLabel=el('label',copy.centralZarc+' ');centralLabel.append(centralZarc);aaosControls.append(centralLabel);
+  for(const [role,kind] of Object.entries(AAOS_ROLES)){
+    const [label,control]=select(role,role==='infotainment'?[[kind,kind]]:[['ZARC','ZARC'],['VENDOR','VENDOR']]);
+    control.value=kind;deployment[role]=control;aaosControls.append(label);
+  }
+  function showAaos(){
+    aaosView.textContent=JSON.stringify({...aaos.view(),bridge:bridgeFrame?{
+      serial:bridgeFrame.serial,source:bridgeFrame.source,properties:bridgeFrame.properties,
+      ack:bridgeFrame.ack,writesEnabled:bridgeFrame.writesEnabled}:null,
+      traffic:aaos.mission.lab.log.slice(-1000).filter(r=>r.kind==='frame'&&r.action==='RECEIVE').slice(-12)},null,2);
+  }
+  function pauseAaos(){if(aaosTimer!==null)clearInterval(aaosTimer);aaosTimer=null;}
+  function playAaos(){if(aaosTimer!==null)return;aaosTimer=setInterval(()=>{
+    try{aaos.step();showAaos();forwardNative();}catch(e){pauseAaos();aaosStatus.textContent=copy.errors[e.message]??e.message;}
+  },100);}
+  function forwardNative(){
+    const board=aaos.mission.board,value=aaos.mission.lab.boardOutputs.lamp;
+    if(!forwardZarc.checked||forwarding||!bridgeFrame?.writesEnabled||!['native-live','native-capture'].includes(board?.program)||
+      ![0,1].includes(value)||lastForwarded===value||submitted>(bridgeFrame.ack?.sequence??0))return;
+    forwarding=true;sendBridge('headlights',value).then(()=>{lastForwarded=value;}).catch(e=>{
+      forwardZarc.checked=false;aaosStatus.textContent=String(e.message);
+    }).finally(()=>{forwarding=false;});
+  }
+  document.addEventListener('zarc-native-live',()=>{
+    const board=aaos.mission.board,capture=getLiveCapture();
+    if(board?.program==='native-live'&&!board.disconnected&&capture){
+      try{aaos.mission.command('native-live-update',{capture});}catch{aaos.mission.command('native-live-disconnect');}
+    }
+  });
+  document.addEventListener('zarc-native-live-clear',()=>{
+    const board=aaos.mission.board;if(board?.program==='native-live'&&!board.disconnected)aaos.mission.command('native-live-disconnect');
+  });
+  const aaosButton=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=async()=>{
+    try{await fn();showAaos();}catch(e){aaosStatus.textContent=copy.errors[e.message]??e.message;}
+  };return b;};
+  async function pollBridge(){
+    if(!bridgeDir||bridgeBusy)return;bridgeBusy=true;
+    try{
+      const handle=await bridgeDir.getFileHandle('telemetry.json'),file=await handle.getFile();
+      const frame=JSON.parse(await file.text());aaos.externalFrame(frame);
+      if(bridgeFrame&&frame.sessionId!==bridgeFrame.sessionId)submitted=0;
+      bridgeFrame=frame;aaosStatus.textContent=copy.bridgeConnected+' · '+frame.serial;
+    }catch(e){bridgeFrame=null;aaos.external=null;
+      if(aaos.useExternal){pauseAaos();aaos.selectExternal(false);external.value='0';}
+      aaosStatus.textContent=copy.bridgeUnavailable;
+    }finally{bridgeBusy=false;showAaos();}
+  }
+  async function connectBridge(){
+    if(typeof window.showDirectoryPicker!=='function')throw Error(copy.bridgePickerUnavailable);
+    const dir=await window.showDirectoryPicker({mode:'readwrite'});
+    await dir.getFileHandle('telemetry.json');await dir.getFileHandle('commands.json');
+    if(bridgeTimer!==null)clearInterval(bridgeTimer);
+    bridgeDir=dir;bridgeFrame=null;submitted=0;lastForwarded=null;await pollBridge();bridgeTimer=setInterval(pollBridge,1000);
+  }
+  function disconnectBridge(){
+    if(bridgeTimer!==null)clearInterval(bridgeTimer);bridgeTimer=null;bridgeDir=null;bridgeFrame=null;forwardZarc.checked=false;lastForwarded=null;
+    aaos.external=null;aaos.selectExternal(false);external.value='0';pauseAaos();aaosStatus.textContent=copy.bridgeDisconnected;
+  }
+  async function sendBridge(property,value){
+    const frame=bridgeFrame&&admitAaosTelemetry(bridgeFrame);
+    if(!bridgeDir||!frame?.writesEnabled)throw Error(copy.bridgeWritesDisabled);
+    if(submitted>(frame.ack?.sequence??0))throw Error(copy.bridgePending);
+    const handle=await bridgeDir.getFileHandle('commands.json'),existing=JSON.parse(await (await handle.getFile()).text());
+    if(existing.sessionId!==frame.sessionId)throw Error(copy.bridgeUnavailable);
+    const sequence=Math.max(submitted,frame.ack?.sequence??0,existing.sequence??0)+1;
+    const stream=await handle.createWritable();try{
+      await stream.write(JSON.stringify({schema:'zarc.aaos.commands/1',sessionId:frame.sessionId,sequence,property,value}));await stream.close();
+    }catch(e){await stream.abort().catch(()=>{});throw e;}
+    submitted=sequence;aaosStatus.textContent=copy.bridgePending;
+  }
+  external.onchange=()=>{try{
+    if(external.value==='1'&&!bridgeFrame)throw Error(copy.bridgeUnavailable);
+    if(external.value==='1')admitAaosTelemetry(bridgeFrame);
+    aaos.selectExternal(external.value==='1');showAaos();
+  }catch(e){external.value='0';aaosStatus.textContent=copy.bridgeUnavailable;}};
+  aaosControls.append(aaosButton(copy.applyDeployment,()=>{
+    for(const [role,c] of Object.entries(deployment))aaos.implementation(role,c.value);
+    aaos.setCentralZarc(centralZarc.checked);
+  }),aaosButton(copy.ignitionOn,()=>{aaos.start();playAaos();}),aaosButton(copy.pause, pauseAaos),
+    aaosButton(copy.resume,playAaos),aaosSpeedLabel,aaosButton(copy.setClosedLoopSpeed,()=>{aaos.drive(Number(aaosSpeed.value));playAaos();}),
+    aaosTempLabel,aaosButton(copy.setTemperature,()=>aaos.temperature(Number(aaosTemp.value))),
+    aaosCurrentLabel,aaosButton(copy.applySensorInput,()=>aaos.mission.command('sensor-input',{sensor:'temperature',value:Number(aaosCurrent.value)})),
+    aaosButton(copy.park,()=>aaos.park()),aaosButton(copy.ignitionOff,()=>{pauseAaos();aaos.stop();}),
+    aaosButton(copy.resetSession,()=>{pauseAaos();aaos.reset();external.value='0';centralZarc.checked=false;for(const [role,control] of Object.entries(deployment))control.value=AAOS_ROLES[role];}),externalLabel,
+    aaosButton(copy.attachZarcLive,()=>{const capture=getLiveCapture();if(!capture)throw Error(copy.liveCaptureUnavailable);aaos.attachZarc(capture,true);lastForwarded=null;}),
+    aaosButton(copy.attachZarcRecorded,()=>{const capture=getNativeCapture();if(!capture)throw Error(copy.nativeCaptureUnavailable);aaos.attachZarc(capture);lastForwarded=null;}),
+    aaosButton(copy.connectBridge,connectBridge),aaosButton(copy.disconnectBridge,disconnectBridge),
+    aaosButton(copy.sendSpeedToAaas,()=>sendBridge('speed',aaos.mission.lab.speed)),
+    aaosButton(copy.sendTemperatureToAaos,()=>sendBridge('temperatureSet',aaos.targetTemperature)),
+    aaosButton(copy.exportSessionEvidence,()=>{
+      const url=URL.createObjectURL(new Blob([JSON.stringify(aaos.export(),null,2)],{type:'application/json'})),a=el('a');
+      a.href=url;a.download='zarc-aaos-central-demo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }));
+  group(copy.aaosArchitecture,el('p',copy.aaosScope),aaosControls,aaosStatus,aaosView);showAaos();
   const energy=el('div'),actual=el('meter'),baseline=el('meter'),energyLabel=el('p');
   const svgNS='http://www.w3.org/2000/svg',chart=document.createElementNS(svgNS,'svg');
   chart.setAttribute('viewBox','0 0 300 90');chart.setAttribute('role','img');chart.setAttribute('aria-label',copy.modeledConsumption+copy.whAlwaysOnReference);
