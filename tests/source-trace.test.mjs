@@ -249,6 +249,15 @@ test('direct source trace pins and unique selectors resolve in current checkout'
         // PRJ-008 adds regression cases without replacing the historical test anchors.
         assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob);
         sameUpToSpdxHeader(b.toString('utf8'),'f67402662d09d82ee9ae3ca136c6e2bafe3f3054',row.requirement_id+' '+a.path);
+      }else if(a.path==='tests/cli.test.mjs'&&a.blob==='2c37b87310ab264a1d57ff847eb1e5297e4f1da6'){
+        // Two records (STU-SDV-002, STU-DATA-003) pin this CLI test blob. The SDK/history
+        // cluster added one regression for the published `source symbols` path, which used
+        // to abort with `Cannot read properties of undefined (reading 'kind')` on a file
+        // ending mid-declaration. Measured purely additive: all 174 non-SPDX pinned lines
+        // survive in order (0 changed, 0 dropped) and exactly 26 lines are gained, so the
+        // historical pin and every anchor it selects stay intact.
+        assert.equal(gitBlob(execFileSync('git',['cat-file','blob',a.blob])),a.blob,row.requirement_id+' '+a.path+' pinned blob missing from history');
+        admitAdditiveSuccessor(b.toString('utf8'),a.blob,26,"source symbols answers a file that ends mid-declaration instead of crashing",row.requirement_id+' '+a.path);
       }else if(row.requirement_id==='STU-DATA-001'&&a.path==='tests/project.test.mjs'&&a.blob==='70e7e74e6e087afed2f95333d513b9a380fcbc21'){
         // The existing selectors are still required; PRJ-008 extends the admitted
         // regressions, W1-SCENE extends them for the persisted scene document and
