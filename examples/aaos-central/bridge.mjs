@@ -1,40 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Local AAOS reference-emulator bridge. No network listener or shell interpolation.
-'use strict';
-const fs=require('node:fs/promises'),path=require('node:path');
-const {execFile}=require('node:child_process'),{promisify}=require('node:util');
-const {randomUUID}=require('node:crypto'),exec=promisify(execFile);
-const PROPS=Object.freeze({
-  speed:{id:'0x11600207',min:0,max:45,area:0},
-  temperatureSet:{id:'0x15600503',min:16,max:30},
-  headlights:{id:'0x11400e00',min:0,max:1,area:0,type:'int'}
-});
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {randomUUID} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {PROPS,parseFloatValue,parseIntValue,validateCommand,parseArgs} from '../../core/aaos-commands.mjs';
+
+const exec=promisify(execFile);
 const SERVICE='android.hardware.automotive.vehicle.IVehicle/default';
-function parseFloatValue(text){
-  if(typeof text!=='string'||/failed to|no property|permission denied|exception|status:\s*(?:UNAVAILABLE|ERROR|[12]\b)/i.test(text))return null;
-  const match=text.match(/floatValues\s*[:=]\s*\[\s*(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i);
-  if(!match)return null;const n=Number(match[1]);return Number.isFinite(n)?n:null;
-}
-function parseIntValue(text){
-  if(typeof text!=='string'||/failed to|no property|permission denied|exception|status:\s*(?:UNAVAILABLE|ERROR|[12]\b)/i.test(text))return null;
-  const match=text.match(/int32Values\s*[:=]\s*\[\s*(-?\d+)/i);
-  return match?Number(match[1]):null;
-}
-function validateCommand(c,session,last){
-  if(!c||c.schema!=='zarc.aaos.commands/1'||c.sessionId!==session||!Number.isSafeInteger(c.sequence)||c.sequence<=last||
-    !Object.hasOwn(PROPS,c.property)||!Number.isFinite(c.value))return false;
-  const p=PROPS[c.property];return c.value>=p.min&&c.value<=p.max&&(p.type!=='int'||Number.isInteger(c.value));
-}
-function parseArgs(args){
-  const options={};for(let i=0;i<args.length;i++){
-    const k=args[i];if(k==='--allow-writes'){options.write=true;continue;}
-    if(!['--serial','--dir','--temp-area'].includes(k)||!args[i+1])throw Error('Use --serial emulator-N --dir PATH [--temp-area N] [--allow-writes]');
-    options[k.slice(2)]=args[++i];
-  }
-  if(!/^emulator-\d+$/.test(options.serial??'')||!options.dir||!/^\d+$/.test(options['temp-area']??'1'))throw Error('A virtual emulator serial and dedicated directory are required');
-  options.area=Number(options['temp-area']??1);if(!Number.isSafeInteger(options.area)||options.area<1||options.area>65535)throw Error('Invalid temperature area');
-  return options;
-}
+
 async function main(){
   const o=parseArgs(process.argv.slice(2)),dir=path.resolve(o.dir),sessionId=randomUUID();
   const adb=async(...args)=>(await exec('adb',['-s',o.serial,...args],{timeout:8000,maxBuffer:1024*1024,windowsHide:true})).stdout.trim();
@@ -85,5 +61,7 @@ async function main(){
     }
   }finally{await restore();}
 }
-module.exports={PROPS,parseFloatValue,parseIntValue,validateCommand,parseArgs};
-if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
+
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
+  main().catch(e=>{console.error(e.message);process.exitCode=1;});
+}

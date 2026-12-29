@@ -91,7 +91,7 @@ supported emulator setup. Use a disposable development AVD.
 1. Identify the emulator with `adb devices`. Check the VHAL debug help with
    `adb -s emulator-5554 shell dumpsys android.hardware.automotive.vehicle.IVehicle/default --help`.
 2. Choose a new dedicated directory. Start the bridge with
-   `node examples/aaos-central/bridge.cjs --serial emulator-5554 --dir PATH`.
+   `node examples/aaos-central/bridge.mjs --serial emulator-5554 --dir PATH`.
    The default is read-only. Add `--allow-writes` to permit the three allowlisted
    property writes. Set `--temp-area N` to an area supported by your image.
 3. In Studio open **Android Automotive central ECU**, connect the dedicated

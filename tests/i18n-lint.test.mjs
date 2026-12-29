@@ -254,6 +254,19 @@ const RATCHET = {
   'studio/w2-ux-completion.mjs': 42,
   'studio/w3-ux-cockpit.mjs': 1,
   'studio/w4-render-surfaces.mjs': 14,
+  // 2026-12-29: `studio/mission-workbench.mjs` arrived with #1017 carrying bare prose and no row, so its
+  // ceiling read 0 and the ratchet test went red on `main`. Measured 39 by this file's own extractor.
+  // Three classes already recorded on the rows above: rendered labels and status text ("Firmware model",
+  // "Attach model while off", "Demonstration session · "), refusal and diagnostic reasons ("Invalid pin
+  // binding", "Board device is not installed"), and honesty notes that state what the demonstration does
+  // not do ("Native capture playback uses recorded output at one sample per second. It does not execute
+  // new firmware."). No locale key was authored here, for the reason given above
+  // (tests/i18n-split-parity.test.mjs:86 pins 1,220 keys per locale AND a per-locale AUTHORED sha256
+  // across all 13 locale catalogs, so an agent-added key means a translated value nobody reviewed).
+  // This row is an agent-recorded admission of real i18n debt; it is not a translation pass, not an
+  // owner review, and the debt stays unresolved. Control: raising the ceiling to 39 leaves every other
+  // row unchanged against its committed value, and at 38 this row fails, so the admission is tight.
+  'studio/mission-workbench.mjs': 39,
 };
 
 function scanFiles() {

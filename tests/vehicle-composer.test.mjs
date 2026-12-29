@@ -5,7 +5,9 @@ import {composeArchitecture,validateAssembly,replaceAssemblyEcu,evaluateAssembly
 import {VehicleLab} from '../lab/vehicle-lifecycle.mjs';
 test('use cases synthesize required ECUs, ports and peripheral wiring',()=>{
   const p=composeArchitecture({useCases:['driving','lighting','climate','media','supply']});
-  assert.equal(p.nodes.length,4);assert.equal(p.devices.length,8);
+  assert.equal(p.nodes.length,4);
+  assert.deepEqual(p.devices.slice().sort(),
+   ['display','door','fan','lamp','motor','speed','switch','temperature','voltage']);
   assert.ok(p.links.some(l=>l.bus==='SOMEIP'));assert.ok(p.peripherals.some(l=>l.bus==='ADC'));
   assert.deepEqual(validateAssembly(p),p);
   const corrupted=structuredClone(p);corrupted.links.pop();assert.throws(()=>validateAssembly(corrupted));
