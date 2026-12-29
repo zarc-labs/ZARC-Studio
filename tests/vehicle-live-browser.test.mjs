@@ -23,10 +23,10 @@ test('virtual vehicle operator workflows and workspace widgets', {skip:!required
     await lab.locator(':scope > summary').click();
     const click=name=>lab.getByRole('button',{name,exact:true}).click();
     await click('Ignition on');await click('Pause');await click('Step 100 ms');
-    assert.match(await lab.locator('summary').innerText(),/RUNNING/);
+    assert.match(await lab.locator(':scope > summary').innerText(),/RUNNING/);
     await click('Drive');await click('Pause');await click('Step 100 ms');
     await click('Park / suspend');await click('Pause');
-    assert.match(await lab.locator('summary').innerText(),/PARKED/);
+    assert.match(await lab.locator(':scope > summary').innerText(),/PARKED/);
     await lab.getByLabel('ECU',{exact:true}).selectOption('infotainment');
     await lab.getByLabel('Supplier',{exact:true}).selectOption('alternate');
     await click('Replace suspended ECU');await click('Wake ECU');await click('Pause');await click('Step 100 ms');
