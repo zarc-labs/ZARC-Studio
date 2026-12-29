@@ -11,7 +11,7 @@ jobs:
       matrix:
         profile: [default, software]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 30  # measured worst 1315s (default leg) across 22 observations; 15 minutes would kill the reference render
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

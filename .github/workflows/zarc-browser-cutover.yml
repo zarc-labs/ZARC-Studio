@@ -13,7 +13,7 @@ jobs:
     # azure.archive.ubuntu.com at 68s/3.5MB, 150s/107kB and 104s/7.5MB. The identical
     # step took 0.3s at c220be4e and 1m14s on the rerun of this very commit, so the
     # ceiling was measuring the mirror, not the code. Repository code never executed.
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       # Retargeted 2026-12-18 from the original ZARC #982 candidate. The pre-1.0.0 tag
       # namespace was retired estate-wide that day, and every ZARC revision older than
