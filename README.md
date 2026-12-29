@@ -119,16 +119,24 @@ qualification, and the carrier states those refusals rather than inventing repla
 ZARC Studio 6.0.0 is the product release of the frozen engineering baseline
 recorded in this repository. It supersedes the `3.0.0`, `3.0.1` and `4.0.0`
 declarations of the same baseline: all four name the same engineering content,
-6.0.0 adds no feature and no qualification, and no identity in that line was
-ever tagged or published as a GitHub
-Release. Its version is declared in exactly one place — the top-level `version`
+6.0.0 adds no feature and no qualification, and none of those three superseded
+declarations was ever tagged or published as a GitHub
+Release. `v6.0.0` is now an annotated tag on `main`, created on the owner
+directive of 2026-12-27 that declared this version; its tag object, target commit
+and re-measurement commands are recorded in
+[evidence/release-publication-register-2026-12-24.json](evidence/release-publication-register-2026-12-24.json),
+which is the authority for this paragraph rather than this sentence. Its version is
+declared in exactly one place — the top-level `version`
 field of
 [package.json](package.json) — and every other product-version site either
 derives from it (`package-lock.json`, `sdk/sdk-manifest.json`,
 `docs/software-bill-of-materials.json`) or is validated against it by
 [tests/product-version-authority.test.mjs](tests/product-version-authority.test.mjs).
-No release tag or GitHub Release is asserted here: tagging and publication are
-separate, owner-gated steps, and this repository claims none of them. It is not
+Tagging and publication are separate, owner-gated steps, and only the first has been
+taken: no GitHub Release object, installer, package-registry entry, update channel or
+signature exists for `v6.0.0`, and the only published Release for this repository
+remains the unsigned `v1.0.0` source distribution. A tag asserts none of those things.
+It is not
 an independently reviewed release (independent review
 NOT RUN), carries no ZARC conformance or certification claim, and no hardware
 target or platform qualification is claimed by it. All status, qualification and

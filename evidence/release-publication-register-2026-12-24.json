@@ -41,6 +41,21 @@
       "claim": "the release commit is an ancestor of the current branch tip and trails it",
       "command": "git rev-list --count v1.0.0..HEAD",
       "observed": "285 at revision 0ae7930308a437a42ac9bb1716f83c4b0bed94cb; the count is re-derived, never restated as a standing number elsewhere"
+    },
+    {
+      "claim": "the product baseline is now tagged on origin",
+      "command": "git ls-remote --tags origin && gh api repos/zarc-labs/ZARC-Studio/tags --jq '[.[].name] | join(\",\")'",
+      "observed": "2026-12-29: four tag refs — refs/tags/v1.0.0 with its peeled object and refs/tags/v6.0.0 with its peeled object; the API lists v6.0.0,v1.0.0. v6.0.0 = 27d87466614a4f05a9cd1508ecac236d81cb6052 peels to 7df5df3ff32f1af3686f7fb5072967a674da0cf2, the main tip whose Consolidated main verification run 52426083922 completed with 29 jobs successful and 1 skipped."
+    },
+    {
+      "claim": "that tag is an annotated object naming the released commit, tagged by the host identity rather than by a delegated one",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v6.0.0 --jq .object && gh api repos/zarc-labs/ZARC-Studio/git/tags/27d87466614a4f05a9cd1508ecac236d81cb6052",
+      "observed": "type=tag, object 27d87466614a4f05a9cd1508ecac236d81cb6052; the object's tag target is 7df5df3ff32f1af3686f7fb5072967a674da0cf2 of type commit, tagger name Susmith, tagger date 2026-12-29T02:26:14Z. The tagger is the host git-config identity: an agent cannot mint a separate signing identity, so the delegation token DELEGATED_AGENT_REL6_2026-12-29 is carried in the tag MESSAGE, and the tag is not republished to re-target it."
+    },
+    {
+      "claim": "no GitHub Release object exists for the tagged baseline",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length' && gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.0 && gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0 --jq .tag_name",
+      "observed": "the collection has length 1 (v1.0.0, draft=false, prerelease=false, 8 assets); the v6.0.0 lookup answers 404 Not Found while the v1.0.0 lookup in the same block answers 200 with tag_name v1.0.0, so the 404 is a real absence and not a failed read."
     }
   ],
   "publishedReleases": [
@@ -109,24 +124,52 @@
       "conclusions": { "success": 28, "skipped": 2 },
       "skippedJobs": ["release-distribution / build", "public-information-site / publish"],
       "command": "gh run view 51619342917 -R zarc-labs/ZARC-Studio --json jobs",
-      "role": "the completed push run at the revision this register was written against; it shows the release-distribution leg is still skipped on push, so no push run may be cited as evidence that the distribution was built"
+      "role": "the completed push run at the revision this register was written against; its release-distribution / build leg reported skipped, as the pilot then admitted it. Scoped to this run and date: commit 43d4199f9 (X2-013, 2026-12-25) admits that leg with execute:true, so a later push run is evidence that the distribution was built. See distributionLeg."
+    },
+    {
+      "id": 52426083922,
+      "workflow": "Consolidated main verification",
+      "event": "push",
+      "headSha": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
+      "status": "completed",
+      "conclusion": "success",
+      "jobCount": 30,
+      "conclusions": { "success": 29, "skipped": 1 },
+      "skippedJobs": ["public-information-site / publish"],
+      "command": "gh run view 52426083922 -R zarc-labs/ZARC-Studio --json jobs",
+      "role": "the completed main push run at the commit the v6.0.0 tag names; the release-distribution / build leg reports success, so the deterministic source distribution, its re-verification, the SBOM and platform-support re-derivation and the published-release reproduction all executed inside the required verdict. Its one skip is the Pages publish leg, admitted as a designed skip."
     }
   ],
   "distributionLeg": {
     "file": ".github/workflows/main-verification-pilot.yml",
     "leg": "release-distribution",
-    "callInputs": { "execute": false },
-    "measuredStateOnPush": "skipped",
-    "meaning": "On a push the required pilot reaches the release-distribution leg for reachability only: the job is gated on inputs.execute, so build, package:verify, the SBOM leg and the tag-reproduction comparison do not run. The distribution is built and reproduced only by a workflow_dispatch of release-distribution.yml with execute: true.",
-    "notClaimed": "Nothing in this register claims the distribution was built by a push run, and no published document may claim it."
+    "callInputs": { "execute": true },
+    "measuredStateOnPush": "success",
+    "measuredOn": "2026-12-29",
+    "measuredByRun": 52426083922,
+    "changedBy": "43d4199f95a69ae85b4f6ba4ca7b3ae079d23993 fix(ci): execute the release-distribution leg in the required pilot [X2-013], 2026-12-25",
+    "meaning": "On a push the required pilot runs the release-distribution leg to completion. Measured in the steps of run 52426083922: the pinned install, the deterministic source distribution build, the re-verification of the produced artifacts, the dependency SBOM and platform-support re-derivation, the artifact digests, and a rebuild of the published v1.0.0 distribution from its tag that must be byte-identical to the published asset. The leg's only admitted state in the verdict is success; a skip, failure or cancellation of it fails the verdict. The pilot passes no tag input, so the optional workflow_dispatch tag-reproduction step is skipped by design inside the called leg.",
+    "notClaimed": "Building a distribution inside a run publishes nothing. The workflow declares `permissions: contents: read`, so it cannot create or edit a GitHub Release, attach or replace an asset, push a tag, or sign anything; it uploads run-scoped artifacts only. A green distribution leg is not a release authorization, not independent review, not acceptance and not qualification, and it does not make the tagged product baseline a published release. This register records exactly one published release, v1.0.0, built by run 50375187471.",
+    "asRecorded2026-12-24": {
+      "callInputs": { "execute": false },
+      "measuredStateOnPush": "skipped",
+      "basisRun": 51619342917,
+      "note": "The original reading was true at its own revision: 06b99290f admitted the leg with execute:false, so on every push its single job — gated on inputs.execute — reported skipped and neither the build, package:verify, the SBOM leg nor the tag-reproduction comparison ran inside the required pilot. X2-013 changed that on 2026-12-25. The block is preserved rather than deleted because a dated record describes the state at its revision."
+    }
   },
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
     "authority": "6.0.0",
     "identities": ["3.0.0", "3.0.1", "4.0.0", "6.0.0"],
-    "tagged": false,
+    "tagged": true,
     "published": false,
-    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them is tagged and none is published as a GitHub Release; the only release-shaped tag on the remote belongs to the v1.0.0 source distribution recorded above. 6.0.0 was declared the same day under the owner directive of 2026-12-27 and is appended to this line rather than replacing it, because 3.0.0, 3.0.1 and 4.0.0 remain declared in dated records. Re-measure this row against the remote before citing it: a tag created after this edit makes `tagged` stale, not this sentence false."
+    "tag": "v6.0.0",
+    "tagObject": "27d87466614a4f05a9cd1508ecac236d81cb6052",
+    "tagTargetCommit": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
+    "taggedOn": "2026-12-29",
+    "githubReleaseForThisTag": false,
+    "taggingProvenance": "DELEGATED_AGENT_REL6_2026-12-29",
+    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them was then tagged and none was published as a GitHub Release; the only release-shaped tag on the remote belonged to the v1.0.0 source distribution recorded above. That reading is kept as the state it measured. CHANGED THE SAME DAY, AFTER IT: on the owner directive of 2026-12-27 an annotated tag naming the authority was created on main and pushed, and the remote was re-read rather than the local ref — `git ls-remote --tags origin` now answers four refs, `refs/tags/v1.0.0` with its peeled object and `refs/tags/v6.0.0` = 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2. `published` stays false: `gh release list -R zarc-labs/ZARC-Studio` still answers exactly one release, v1.0.0, and no Release object, asset, package-registry entry, installer or signature exists for 6.0.0. Tagging and publication are the separate owner-gated steps this line has always distinguished; only the first has now been taken. 3.0.0, 3.0.1 and 4.0.0 remain untagged and are retained in `identities` because they remain declared in dated records. Nothing here records a review, approval, acceptance or qualification for the tagged revision. Re-measure this row against the remote before citing it: a later tag or a publication makes these fields stale, and this register does not call the API itself."
   },
   "supersededDraftIdentities": {
     "identities": ["0.1.0-draft", "0.3.0-draft", "0.3.0-rc.1", "0.3.0-candidate"],
