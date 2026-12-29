@@ -29,7 +29,7 @@ function servedPaths(){
 
 /* Browser entries: the script modules of index.html plus the served studio
    modules that boot their own browser graphs. */
-const entries=['studio/app.mjs','studio/collaboration-launch.mjs','studio/oaif-review-panel.mjs','studio/runtime.mjs','studio/demo-cockpit-views.mjs'];
+const entries=['studio/bus-campaign.mjs','studio/vehicle-live.mjs','studio/app.mjs','studio/collaboration-launch.mjs','studio/oaif-review-panel.mjs','studio/runtime.mjs','studio/demo-cockpit-views.mjs'];
 const importRe=/(?:from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g;
 
 /* One fetch family the literal walk cannot see, declared by the product rather than copied here:
