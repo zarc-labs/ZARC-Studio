@@ -252,12 +252,16 @@ test('the chain fails closed when a generator is absent, and writes nothing whil
     step is still attempted, so one absent generator strands its own dependents instead of every
     published surface: the abort-everything behaviour this replaces reported nine of nine unattempted. */
  assert.deepEqual(full.failed,['architecture-publication','dependency-licences','test-manifest',
-  'sdk-mirror','completion-dashboard','oaif5-authority-carrier'],'every unrunnable generator is named');
+  'completion-dashboard','oaif5-authority-carrier'],'every unrunnable generator is named');
+ /* `sdk-mirror` is absent from `failed` on purpose: its generator is missing, but the step is held
+    before it is attempted because its consumer `maturity-publication` cannot run (#1031) — a withheld
+    step is not reported as an unrunnable generator, and its absence here is the fix, not a lost row. */
  assert.deepEqual(full.withheld,{
   'reuse-catalog':'architecture-publication',
+  'sdk-mirror':'maturity-publication',
   'maturity-publication':'architecture-publication',
   'oaif200-stale-reference-register':'oaif5-authority-carrier'},
-  'only a step whose declared input never arrived is withheld, and it names that input');
+  'only a step whose declared input never arrived, or whose consumer cannot run, is withheld');
  assert.equal(full.rows.length,CHAIN.length,'each step is reported once: ran, failed or withheld');
  assert.deepEqual(full.notRun.slice().sort(),Object.keys(full.withheld).sort(),
   'the steps never attempted are exactly the withheld ones, none invented');
@@ -292,6 +296,50 @@ test('the reuse-catalog leg refuses an inventory the graph does not support',()=
  const rejected=/(\d+) negative catalog cases rejected/.exec(selfTest.stdout);
  assert.ok(rejected,'the self-test must report how many negatives it rejected: '+selfTest.stdout);
  assert.ok(Number(rejected[1])>=5,'a validator that rejects '+rejected[1]+' cases is observing the schema, not echoing it');
+});
+
+/* Issue #1031: the drift gate reported 2 failing legs before CI's own re-derivation step and 4 after
+   it. Measured mechanism, replayed here without touching this repository: `sdk-mirror` has no
+   `requires`, so it is always attempted, while `maturity-publication` — the step that re-pins
+   `docs/maturity-ladder.json` to the bytes `sdk/sdk-manifest.json` has — requires
+   `architecture-publication` and is withheld when that step fails. The chain therefore performs the
+   write that strands the ladder and withholds the only repair of it. `tools/de-sdk-package.mjs:44`
+   normalises `revision`/`generated`/`generatedFrom` away, so its own leg stays green across that write,
+   while `tools/maturity.py` pins the raw SHA-256 of the file (`maturity.py:107`) and
+   `verifyRegisterPins` compares the same raw bytes — the pointer-only change is drift to one leg and
+   invisible to the other. The refusal below is the fail-closed half of that: a step is not attempted
+   when a step that publishes a record of its output is not going to run. */
+test('the chain will not write a publication whose consumer is not going to run',()=>{
+ const build=(failArchitecture)=>{
+  const root=tempRoot();
+  mkdirSync(join(root,'tools'),{recursive:true});
+  for(const tool of new Set(CHAIN.map(step=>step.write?.[1]).filter(Boolean))){
+   writeFileSync(join(root,tool),tool.endsWith('.py')
+    ? 'import sys\nprint("stub generator wrote nothing")\nsys.exit(0)\n'
+    :'process.stdout.write("stub generator wrote nothing\\n");\n');
+  }
+  if(failArchitecture)writeFileSync(join(root,'tools','architecture.py'),
+   'import sys\nprint("generator refused",file=sys.stderr)\nsys.exit(1)\n');
+  return root;
+ };
+ const broken=runChain({root:build(true)});
+ const mirror=broken.rows.find(row=>row.id==='sdk-mirror');
+ assert.equal(mirror.ok,false,'writing the mirror while its consumer is withheld strands the ladder');
+ assert.equal(mirror.withheld,true,'the mirror step is held, not attempted');
+ assert.match(mirror.detail,/maturity-publication/,
+  'the hold must name the consumer whose record the write would strand: '+mirror.detail);
+ assert.ok(!broken.failed.includes('sdk-mirror'),
+  'a withheld step is not a failed generator; it never ran: '+broken.failed.join(', '));
+ // The consumer itself is still withheld for its own declared reason, unchanged by this rule.
+ assert.equal(broken.withheld['maturity-publication'],'architecture-publication');
+ // Positive control: a healthy chain must still repair everything, or the rule is just a refusal.
+ const healthy=runChain({root:build(false)});
+ for(const step of CHAIN)if(step.write){
+  const row=healthy.rows.find(candidate=>candidate.id===step.id);
+  assert.equal(row.ok,true,step.id+' must still run on a chain with no failure: '+row.detail);
+  assert.notEqual(row.withheld,true);
+ }
+ assert.equal(healthy.failed.length,0,healthy.rows.map(r=>r.id+'='+r.detail).join('\n'));
 });
 
 test('the chain\'s python writers pin their newline endings',()=>{
