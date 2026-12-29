@@ -1,0 +1,46 @@
+# Temporary PR verification; removed after the run.
+name: Genesis browser verification
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/temporary-genesis-check.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.event.pull_request.head.ref == 'fix/genesis-browser-journey' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - run: |
+          git rm .github/workflows/temporary-genesis-check.yml
+          npm ci --ignore-scripts --no-audit --no-fund
+          node tools/de-test-manifest.mjs
+          node tools/oaif200-stale-reference-scan.mjs --write
+          npm test
+      - run: |
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run real Chromium workbench smoke
+        run: |
+          node tools/serve.mjs 8760 --bind 127.0.0.1 > /tmp/studio-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node tools/browser-smoke.mjs
+      - name: Commit verified publications
+        run: |
+          git reset HEAD -- .github/workflows/temporary-genesis-check.yml
+          git add evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json; then
+            git commit -m "Refresh verified Genesis test inventory" -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+            git push origin HEAD:refs/heads/fix/genesis-browser-journey
+          fi
