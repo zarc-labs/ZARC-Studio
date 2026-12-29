@@ -1,0 +1,38 @@
+# Temporary integration verification. Removed after the run.
+name: Temporary demo regeneration
+on:
+  pull_request:
+    branches: [pre-main]
+    paths: ['.github/workflows/temporary-demo-regeneration.yml']
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    if: github.event.pull_request.head.ref == 'feat/pre-main-virtual-demo' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - run: |
+          git rm .github/workflows/temporary-demo-regeneration.yml
+          npm ci --ignore-scripts --no-audit --no-fund
+          node tools/de-test-manifest.mjs
+          node tools/oaif200-stale-reference-scan.mjs --write
+          npm test
+      - name: Commit verified publications to feature branch
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git reset HEAD -- .github/workflows/temporary-demo-regeneration.yml
+          git add evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json; then
+            git commit -m "Refresh verified integration publications" -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+            git push origin HEAD:refs/heads/feat/pre-main-virtual-demo
+          fi
