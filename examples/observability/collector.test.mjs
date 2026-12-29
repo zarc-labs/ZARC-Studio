@@ -64,3 +64,18 @@ test('real file, UDP syslog and OTLP HTTP reach archive and live snapshot',async
     for(const line of otlp.trim().split('\n'))assert.ok(JSON.parse(line).resourceLogs);
   }finally{socket?.close();await collector?.close();await rm(root,{recursive:true,force:true});}
 });
+
+test('shutdown drains already accepted observations',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'zarc-drain-'));
+  let collector;
+  try{
+    collector=await createCollector({output:root,sources:[{id:'bench',kind:'file',path:join(root,'..','missing-zarc-drain-input')}]});
+    const pending=Array.from({length:50},(_,i)=>collector.append(normalizeLine({id:'bench'},'event '+i,1000)));
+    await collector.close();
+    await Promise.all(pending);
+    const live=JSON.parse(await readFile(join(root,'observability-live.json'),'utf8'));
+    assert.equal(live.sequence,50);
+    assert.equal((await readFile(join(root,live.sessionId+'.logs.ndjson'),'utf8')).trim().split('\n').length,50);
+    await assert.rejects(collector.append(normalizeLine({id:'bench'},'late',1000)));
+  }finally{await collector?.close();await rm(root,{recursive:true,force:true});}
+});
