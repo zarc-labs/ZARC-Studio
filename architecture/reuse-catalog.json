@@ -2136,6 +2136,30 @@
         "tests/bus-campaign.test.mjs"
       ],
       "rationale": "Review retained virtual ECU transport evidence from the ZARC campaign in a shared workspace dialog. No physical bus access or authenticity claim."
+    },
+    {
+      "id": "behavioural-vehicle-lifecycle",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/vehicle-lifecycle.mjs"
+      ],
+      "tests": [
+        "tests/vehicle-lifecycle.test.mjs"
+      ],
+      "rationale": "Deterministic synthetic E/E vehicle lifecycle and transport fixture mirrored from ZARC. Electrical values are estimates and no firmware or physical hardware executes."
+    },
+    {
+      "id": "live-vehicle-lab",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/vehicle-live.mjs"
+      ],
+      "tests": [
+        "tests/vehicle-lifecycle.test.mjs"
+      ],
+      "rationale": "Shared live presentation of the behavioural vehicle model with workspace widgets, operator controls and bounded event export."
     }
   ]
 }
