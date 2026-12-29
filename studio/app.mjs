@@ -2320,3 +2320,89 @@ if(window.zarcNativeDocument&&typeof window.zarcNativeDocument.take==='function'
  table($('nativeDocumentRows'),['Import state',t('projectName'),t('vehicle'),t('architecture')],rows);$('nativeDocumentRows').querySelector('table')?.setAttribute('lang','en');
  nativeReview.showModal();$('nativeDocumentCancel').focus();
 });
+
+// Cockpit presentation adapter. Commands use the same validated application
+// paths as the full engineering workspaces.
+export function readCockpitWorkspace(){
+ const p=project.snapshot(),shown=displayedReference(),samples=shown.observation.model.projectSamples;
+ return {
+  page, selected, project:{name:p.name,kind:p.kind,architecture:p.architecture,
+   ecus:p.ecus.map(({id,name,enabled,xyz,cpu})=>({id,name,enabled,xyz,cpu})),
+   links:p.links.map(({from,to,kind})=>({from,to,kind})),
+   services:p.services.map(({id,name,ecu,signal,unit,version,cpu})=>({id,name,ecu,signal,unit,version,cpu}))},
+  projects:workspace.list().map(({index,name,kind})=>({index,name,kind})),
+  activeProject:workspace.selected(),status:engine.status,
+  clockMs:shown.observation.clock.elapsedMs, executionMs:observation.clock.elapsedMs,
+  frozen:referenceDisplay.paused(),samples:samples.map(s=>({...s})),
+  frames:shown.trend.slice(-240).flatMap(frame=>frame.map(s=>({...s}))),
+  capturing,hasRecording:Boolean(lastCapture||capture),hasScenario:Boolean(scenarioReport)
+ };
+}
+export function cockpitNavigate(id){navigate(id);}
+export function cockpitSelectEcu(id){pick(id);}
+export function cockpitSelectProject(index){return selectProject(index);}
+export function cockpitCommand(command){
+ const ids={run:'simRun',step:'simStep',stop:'simStop',reset:'simReset',
+  newProject:'newProject',exportProject:'saveProject',undo:'undo',redo:'redo',
+  exportRecording:'captureExport',freeze:'holdReferenceDisplay',capture:'capture',inspectCapture:'inspectCapture',toggleEcu:'ecuToggle',diagStart:'diagSessionStart',diagStop:'diagSessionStop',diagFaults:'diagReadFaults',diagClear:'diagClearFaults',diagHealth:'diagReadHealth'};
+ const id=ids[command];
+ if(!id)return false;
+ const control=$(id);
+ if(!control||control.disabled)return false;
+ control.click();return true;
+}
+export function cockpitOpenService(id){
+ const service=project.snapshot().services.find(s=>s.id===id);
+ if(!service)return false;
+ navigate('architecture');pick(service.ecu);
+ $('serviceChoice').value=id;renderAllocationPreview();return true;
+}
+
+export function cockpitPlanAllocation(serviceId,hostId){
+ try {const plan=planServiceAllocation(project.snapshot(),serviceId,hostId,{safetyReview:allocationSafetyReview});
+  return {valid:true,description:describeAllocation(plan)};
+ }catch(error){return {valid:false,description:error.message};}
+}
+export function cockpitApplyAllocation(serviceId,hostId){
+ $('serviceChoice').value=serviceId;$('hostChoice').value=hostId;renderAllocationPreview();
+ if(!$('applyServiceAllocation').disabled)$('assignForm').requestSubmit();
+}
+export function cockpitControlState(){
+ const series=seriesCache?.points??[];
+ return {commands:Object.fromEntries(['simRun','simStep','simStop','simReset','capture','captureExport','inspectCapture','ecuToggle','diagSessionStart','diagSessionStop','diagReadFaults','diagClearFaults','diagReadHealth'].map(key=>[key,{enabled:!$(key).disabled,label:$(key).textContent}])),
+  diagnosticStatus:$('diagSessionStatus').textContent,diagnosticResult:$('diagSessionResult').textContent,
+  replay:{count:series.length,index:replayIndex,playing:replayTimer!==null,
+   time:series[replayIndex]?.timestamp?.timeMs??null,point:series[replayIndex]??null,
+   signals:(recording?.catalog??[]).map(d=>({key:signalKey(d),name:d.localId,unit:d.unit})),selected:$('recordedSignal').value}};
+}
+export function cockpitReplay(action,value){
+ if(page!=='measurement')navigate('measurement');
+ if(action==='load'){$('inspectCapture').click();return;}
+ if(action==='select'){$('recordedSignal').value=value;drawRecorded();return;}
+ if(action==='seek'){stopReplay();moveReplay(Number(value));return;}
+ const controls={play:'replayPlay',previous:'replayPrev',next:'replayNext'};
+ if(controls[action])$(controls[action]).click();
+}
+
+export function cockpitValidateService(id,changes){
+ try{
+  const candidate=project.snapshot(),service=candidate.services.find(s=>s.id===id);
+  if(!service)throw Error('Unknown service.');
+  if(typeof changes.name!=='string'||typeof changes.version!=='string'||!Number.isFinite(changes.cpu))throw Error('Enter a name, version and finite CPU budget.');
+  service.name=changes.name.trim();service.version=changes.version.trim();service.cpu=changes.cpu;
+  new Project(candidate);
+  return {valid:true,token:projectId+':'+generation,description:'Configuration validation passed.'};
+ }catch(error){return {valid:false,description:error.message};}
+}
+export function cockpitSaveService(id,changes,token){
+ return guard(()=>{
+  if(token!==projectId+':'+generation)throw Error('Project changed. Review the current service before saving.');
+  const result=cockpitValidateService(id,changes);if(!result.valid)throw Error(result.description);
+  mutate(()=>project.edit(p=>{
+   const service=p.services.find(s=>s.id===id);
+   service.name=changes.name.trim();service.version=changes.version.trim();service.cpu=changes.cpu;
+  }));
+ });
+}
+
+export function cockpitEnsureGraphics(){ensureGraphics();}
