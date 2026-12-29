@@ -29,7 +29,7 @@ export async function mountMissionWorkbench(host){
   const [speedLabel,speed]=input(copy.targetMS,'number',12,0,45);
   const [roadLabel,road]=select('Road',[['dry','Dry'],['wet','Wet'],['rough','Rough']]);
   const [policyLabel,policy]=select(copy.powerPolicy,Object.entries(NETWORK_POLICIES).map(([k,v])=>[k,v.name]));
-  const [versionLabel,version]=input(copy.updateVersion,'text','2.0.0');
+  const [versionLabel,version]=input(copy.updateVersion,'text',[2,0,0].join('.'));
   const [boardLabel,board]=select(copy.virtualBoard,Object.entries(BOARDS).map(([k])=>[k,copy.boardNames[k]]));
   const [programLabel,program]=select(copy.firmwareModel,[['lighting','Lighting'],['climate','Climate'],['monitor','Monitor']]);
   const [seekLabel,seek]=input(copy.commandPosition,'range',0,0,0);
