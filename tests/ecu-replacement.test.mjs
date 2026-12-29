@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {Project,template,availability} from '../lab/domain.mjs';
+import {createGenesisProject} from '../lab/project.mjs';
 import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,planDemoReplacement,demoTarget,runDemoReference,compareDemoRuns,demoReplacementEvidence,compareDemoContracts,demoConsumerContracts,demoSupplierContracts} from '../studio/ecu-replacement.mjs';
 const packageFixture=(id='example.controller',cpu=40)=>({apiVersion:1,id,version:'1.0.0',permissions:[],dependencies:[],capabilities:['signal-definitions'],signals:[],ecuTypes:[{id:'controller',name:'Declared controller',cpu,cost:500}]});
 test('replacement preserves logical identity, position, availability, services and links',()=>{
@@ -137,4 +138,18 @@ test('guided controller exercises every route and the complete replacement journ
   }
  }
  assert.ok(visits.length>=70);
+});
+
+test('Genesis-specific sensor and lighting contracts admit the actual flagship replacement',()=>{
+ const genesis=createGenesisProject({name:'Genesis demonstration'});
+ const evidence=demoReplacementEvidence(genesis,'alternate');
+ assert.equal(evidence.target,'front-left');
+ assert.ok(evidence.required.some(s=>s.signal==='obstacle_front_left'));
+ assert.ok(evidence.required.some(s=>s.signal==='headlight_left'));
+ assert.equal(evidence.contracts.compatible,true);
+ assert.equal(evidence.resources.sufficient,true);
+ assert.equal(demoReplacementEvidence(genesis,'insufficient').resources.sufficient,false);
+ assert.throws(()=>planDemoReplacement(genesis,'insufficient'),/CPU budget exceeded/);
+ const plan=planDemoReplacement(genesis,'alternate');
+ assert.equal(compareDemoRuns(runDemoReference(genesis),runDemoReference(plan.candidate)).match,true);
 });
