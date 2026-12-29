@@ -120,3 +120,90 @@ ZARC for the body ECU. The lamp output is projected to HEADLIGHTS_STATE.
 With a writable bridge connected, explicitly enable native lamp forwarding to
 send changes to the reference VHAL. Check acknowledgments and readback. The
 optional AAOS adapter is modeled; no ZARC Android service is installed.
+
+## Android Automotive + Linux + Zephyr preset
+
+Load **Android Automotive + Linux + Zephyr · predefined configuration** in the
+vehicle demonstration workbench while ignition is off. The intended deployment
+is AAOS cockpit, Linux gateway, and Zephyr body and powertrain. Select ZARC or
+vendor firmware per role. The default gateway and body use ZARC in the model;
+the supplied Zephyr body example is vendor firmware. Platform labels describe
+deployment intent. The preset does not boot operating systems.
+
+### Capture actual logs
+
+Run the collector on a host with Node.js. Install Android platform-tools and
+start a disposable AAOS emulator for logcat. Supply Linux and Zephyr log files
+from their actual processes or serial consoles. Files must contain newline-
+terminated UTF-8. Create a dedicated local output directory, separate from the
+input files.
+
+```sh
+node examples/mixed-ecu/collector.mjs --dir ./capture --aaos-serial emulator-5554 --linux-file ./linux.log --zephyr-file ./zephyr.log
+```
+
+On Linux, `--linux-journal` can replace `--linux-file`. Sources can be
+enabled individually. In Studio choose **Connect live ECU logs** and select
+the output directory. The source filter, source status, recent messages and
+Zephyr body signals update while the collector runs. Each source is labeled.
+The collector writes a full session NDJSON archive and publishes a rolling
+2,000-row snapshot. Studio retains up to 10,000 observed rows per session.
+The evidence export includes observed rows and modeled evidence separately.
+The archive is the authoritative full capture. A browser that misses the
+snapshot window reports omitted rows. The collector orders rows by host receipt
+time, which does not establish synchronized ECU clocks. Logcat can contain
+sensitive data. Keep the directory local and review it before sharing.
+
+### Runnable Linux gateway and Zephyr body example
+
+The example uses a real Linux Node process and a Zephyr UART application.
+Build the Zephyr application using an installed Zephyr SDK and west:
+
+```sh
+west build -b qemu_cortex_m3 examples/mixed-ecu/zephyr -d build/mixed-body
+```
+
+Connect the emulator console UART bidirectionally to a Linux PTY. Configure
+the PTY in raw mode at the board's baud rate. QEMU serial socket and PTY
+bridging depend on your Zephyr board runner and host setup. Do not connect
+two readers to the same UART. Start the gateway with that PTY:
+
+```sh
+node examples/mixed-ecu/linux-gateway.mjs /dev/pts/NUMBER ./capture --controls
+node examples/mixed-ecu/collector.mjs --dir ./capture --aaos-serial emulator-5554 --linux-file ./capture/linux.log --zephyr-file ./capture/zephyr.log
+```
+
+The gateway also accepts `SPEED 12`, `DOOR 1` and `FAULT 1` on stdin.
+In Studio select **Connect logs and enable gateway controls**, then choose the
+collector directory. The gateway must have `--controls` enabled and the
+collector and gateway must share the same local directory. Send speed, door
+and fault commands from the preset. The gateway validates commands and writes
+a queued acknowledgment. Confirm the resulting Zephyr body-state log. The
+example models the lamp and sleep label in firmware. It does not physically
+power down the MCU. Gateway commands use UART. AAOS logcat is observed
+independently. Use the existing AAOS VHAL bridge for supported vehicle
+properties. The example does not automatically route VHAL properties or CAN,
+Ethernet and SOME/IP frames to the native Zephyr application.
+
+The supplied native example has no ZARC firmware embedded. Use the trusted
+native p01 profile and attach its output for the separate ZARC reference
+path. Porting ZARC to the example board and implementing a production VHAL
+or native bus adapter remain integration tasks. Verify the actual emulator
+and board configuration before presenting native operation.
+
+For an optional live AAOS-to-Zephyr speed path, start the existing reference
+VHAL bridge in a fresh capture directory before starting the gateway:
+
+```sh
+node examples/aaos-central/bridge.mjs --serial emulator-5554 --dir ./capture --allow-writes
+node examples/mixed-ecu/linux-gateway.mjs /dev/pts/NUMBER ./capture --controls --follow-aaos
+```
+
+Connect the same directory in the Android Automotive central ECU view and
+enable the VHAL source. Use its explicit send-speed control to write the
+reference VHAL. The gateway forwards fresh, changed VHAL speed readbacks over
+UART to the Zephyr example. The reference bridge attempts to restore modified
+properties at exit. The gateway stops forwarding stale feeds. The modeled
+vehicle and the native example remain separate state machines. Command
+acknowledgments mean queued to UART, and the Zephyr state log supplies the
+observed result. The bridge requires a compatible AAOS reference VHAL image.
