@@ -1,0 +1,13 @@
+.vehicle-live{position:fixed;right:1rem;bottom:1rem;z-index:90;width:min(760px,calc(100vw - 2rem));max-height:75vh;overflow:auto;background:var(--panel,#18212e);color:var(--text,#e8edf5);border:1px solid #53677d;border-radius:12px;padding:.7rem;box-shadow:0 6px 28px #0006}
+.vehicle-live:not([open]){width:auto}
+.vehicle-live summary{cursor:pointer;font-weight:700}
+.vehicle-live-controls,.vehicle-live-cards,.vehicle-live-widget{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+.vehicle-live-controls label{display:flex;gap:.3rem;align-items:center}
+.vehicle-live-card{display:grid;gap:.2rem;padding:.65rem;border:1px solid #53677d;border-radius:8px;flex:1 1 135px}
+.vehicle-live-scroll{overflow:auto;max-height:220px}
+.vehicle-live table{width:100%;border-collapse:collapse;font-size:.8rem}
+.vehicle-live th,.vehicle-live td{text-align:left;padding:.3rem;border-bottom:1px solid #53677d}
+.vehicle-live-widget{border:1px solid #53677d;border-radius:8px;padding:.45rem .7rem;font-size:.85rem}
+.vehicle-live-widget span{flex:1}
+.vehicle-live-signals{display:flex;flex-wrap:wrap;gap:.3rem;flex-basis:100%}
+.vehicle-live-signals span{flex:0 1 auto;padding:.2rem .4rem;border:1px solid #53677d;border-radius:5px;font-variant-numeric:tabular-nums}
