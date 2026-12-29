@@ -23,6 +23,7 @@ jobs:
       - name: Generate and export publication candidates
         shell: bash
         run: |
+          git rm --cached -- .github/workflows/demo-publications.yml
           node tools/de-generate-all.mjs || true
           python3 - <<'PY'
           import base64,gzip,json,subprocess,pathlib
