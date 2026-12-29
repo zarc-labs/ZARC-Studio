@@ -76,7 +76,7 @@ alone on top of `42b35982f`:
 ```
 node tools/dependency-change-gate.mjs --base 42b35982f --head <commit carrying this file>
 Dependency/contract change gate: PASS
-Base...head sensitive changes: 0
+Base...head sensitive changes: none
 ```
 
 It does mean that `42b35982f` will stay a refused revision in this repository's history, and that any
