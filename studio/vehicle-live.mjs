@@ -5,7 +5,7 @@ export function mountVehicleLive() {
     const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;
   };
   const button=(name,fn)=>{const b=el('button',name);b.type='button';b.addEventListener('click',()=>act(fn));return b;};
-  const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');
+  const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');s.setAttribute('aria-label',label);
     for(const [value,name] of items){const o=el('option',name);o.value=value;s.append(o);}wrap.append(s);return [wrap,s];};
   const root=el('details','','vehicle-live'),summary=el('summary','Virtual vehicle lab � LIVE');
   const note=el('p','Behavioural simulation � four virtual ECUs � synthetic electrical estimates � no physical hardware or firmware execution.');
@@ -111,3 +111,4 @@ export function mountVehicleLive() {
   return {lab,pause};
 }
 if(typeof document!=='undefined')mountVehicleLive();
+
