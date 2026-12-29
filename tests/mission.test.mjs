@@ -5,7 +5,7 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Mission,runSuite,runInstalledSuite,AaosDemo,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView} from '../studio/mission.mjs';
-import {LogBuffer,parseCollectorArgs,admitLogSnapshot,collect} from '../examples/mixed-ecu/collector.mjs';
+import {LogBuffer,parseCollectorArgs,admitLogSnapshot,collect} from '../tools/ecu-log-collector.mjs';
 import {parseFloatValue,parseIntValue,validateCommand,parseArgs} from '../core/aaos-commands.mjs';
 import {configureBoard,retainNativeCapture,getNativeCapture,clearNativeCapture,retainLiveCapture,getLiveCapture,clearLiveCapture} from '../studio/mission-board.mjs';
 
