@@ -93,7 +93,7 @@ export function replaceAssemblyEcu(plan,role,supplier,tuning) {
   return composeArchitecture({...p.selection,suppliers:{...p.selection.suppliers,[role]:supplier},
     tuning:{...p.selection.tuning,[role]:tuning??p.selection.tuning[role]}});
 }
-export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],deviceValues={}}={}) {
+export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],deviceValues={},outputs={}}={}) {
   const enabled=new Set(active),nodes=new Map(plan.nodes.map(n=>[n.id,n]));
   const raw={speed, motor:throttle,switch:1,lamp:1,temperature:22+2*Math.sin(timeMs/5000),
     fan:0.4,voltage:12.4,display:1};
@@ -104,7 +104,7 @@ export function evaluateAssembly(plan,{speed=0,throttle=0,timeMs=0,active=[],dev
   const result=[];
   for(const p of plan.peripherals)if(enabled.has(p.role)){
     const input=DEVICES[p.source];
-    const output=p.destination==='lamp'?raw.switch:p.destination==='fan'?Math.max(0,Math.min(1,(raw.temperature-20)/10)):
+    const output=Object.hasOwn(outputs,p.destination)?outputs[p.destination]:p.destination==='lamp'?raw.switch:p.destination==='fan'?Math.max(0,Math.min(1,(raw.temperature-20)/10)):
       p.destination==='motor'?throttle:raw[p.destination];
     const value=input?transform(p.role,raw[p.source]):Math.max(0,Math.min(1,transform(p.role,output)));
     result.push({...p,value,kind:'peripheral'});
