@@ -22,6 +22,7 @@ jobs:
       - run: |
           git rm .github/workflows/temporary-genesis-check.yml
           npm ci --ignore-scripts --no-audit --no-fund
+          python3 tools/architecture.py --generate
           node tools/de-test-manifest.mjs
           node tools/oaif200-stale-reference-scan.mjs --write
           npm test
@@ -37,10 +38,10 @@ jobs:
       - name: Commit verified publications
         run: |
           git reset HEAD -- .github/workflows/temporary-genesis-check.yml
-          git add evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+          git add docs/architecture-boundaries.md evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --cached --quiet -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json; then
-            git commit -m "Refresh verified Genesis test inventory" -- evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
+          if ! git diff --cached --quiet -- docs/architecture-boundaries.md evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json; then
+            git commit -m "Refresh verified Genesis test inventory" -- docs/architecture-boundaries.md evidence/test-manifest.json docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json
             git push origin HEAD:refs/heads/fix/genesis-browser-journey
           fi
