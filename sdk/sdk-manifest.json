@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "21f392c5d585a19cd99b98b1b3a3b9a23eced4bf",
+  "revision": "a0ee4c30f5be9b7d232fa2294453b2cb39f573d5",
   "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 21f392c5d585a19cd99b98b1b3a3b9a23eced4bf; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision a0ee4c30f5be9b7d232fa2294453b2cb39f573d5; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2134,6 +2134,23 @@
       ]
     },
     {
+      "path": "lab/vehicle-composer.mjs",
+      "exports": [
+        "DEVICES",
+        "INPUT_RANGES",
+        "PORTS",
+        "ROLES",
+        "SUPPLIERS",
+        "USE_CASES",
+        "composeArchitecture",
+        "evaluateAssembly",
+        "exportPortableTopology",
+        "replaceAssemblyEcu",
+        "validateAssembly",
+        "validateDeviceInput"
+      ]
+    },
+    {
       "path": "lab/vehicle-geometry.mjs",
       "exports": [
         "DETAIL_LEVELS",
@@ -2141,6 +2158,17 @@
         "createVehicleGeometry",
         "encodeReferenceGlb",
         "geometryLimits"
+      ]
+    },
+    {
+      "path": "lab/vehicle-lifecycle.mjs",
+      "exports": [
+        "ECU_IDS",
+        "NETWORK_POLICIES",
+        "TRANSPORTS",
+        "VENDORS",
+        "VehicleLab",
+        "compatible"
       ]
     },
     {
@@ -3613,8 +3641,16 @@
       "sha256": "72bcf32fa56a531b7feb1fcfc2857e8f0d5804c6e6f29dae53365050fea38e66"
     },
     {
+      "path": "lab/vehicle-composer.mjs",
+      "sha256": "7cacbd7104edc2c2d21cba6e53c00a835e0b1d9aa2d0471f2eb18cf6394f6ba5"
+    },
+    {
       "path": "lab/vehicle-geometry.mjs",
       "sha256": "14188594165fa171c9a4ac803eb7b9d6a35dfc8522329762927dbb5925d1fe35"
+    },
+    {
+      "path": "lab/vehicle-lifecycle.mjs",
+      "sha256": "f27b450d242484a0ec047793e0491ed38f477e11f14f2f319cbabdd06be53fdb"
     },
     {
       "path": "lab/vendor.mjs",
