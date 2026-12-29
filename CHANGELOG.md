@@ -123,6 +123,20 @@ an empty collection". That was committed on 2026-12-22, four days after
 It is corrected here rather than deleted so the record stays readable; the register,
 not this prose, is the authority.
 
+**The `v6.0.0` tag body carries a wrong sentence, and it is recorded rather than rewritten.**
+The annotated tag object `27d87466614a4f05a9cd1508ecac236d81cb6052` pushed on 2026-12-29 read
+"The skipped job is the native distribution build on the push path; it is not reported as passing."
+Measured on the remote that same day, `gh api repos/zarc-labs/ZARC-Studio/actions/runs/52426083922/jobs`
+returns 30 jobs, 29 successful and exactly one non-success: `public-information-site / publish`.
+The leg the clause names, `release-distribution / build`, reported **success** with 16 of its 17 steps
+executed — so it is neither the skip nor unexecuted. The counts in the same message are right; its
+attribution of the skip was not, because it was written from the pre-`43d4199f9` reading of the pilot
+that this changelog corrects above. *(Corrected 2026-12-29, `DELEGATED_AGENT_REL6_2026-12-29`: the tag
+object is left exactly as published. Rewriting a pushed tag would destroy the record that the sentence
+was ever there, and the tag identity fields readers rely on are read out of that object; the dated
+`productVersionLine.tagMessageDefect` block in `evidence/release-publication-register-2026-12-24.json`
+is the correction. Nothing in this paragraph publishes, attaches or authorises anything.)*
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
