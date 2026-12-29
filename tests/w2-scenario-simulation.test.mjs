@@ -170,6 +170,30 @@ test('the provider honours the engine contract and checkpoint/restore',()=>{
   assert.throws(()=>provider.step(100));
 });
 
+test('a checkpoint belongs to the caller: restoring it twice resumes from the same instant',()=>{
+  const doc=validateScenarioDocument(urban);
+  const provider=new ScenarioTrafficProvider(doc);
+  provider.initialize(doc,11);
+  provider.reset();
+  for(let i=0;i<30;i++)provider.step(100);
+  const cp=provider.checkpoint();
+  const cpBytes=JSON.stringify(cp);
+  const restored=JSON.stringify(provider.restore(cp));
+  for(let i=0;i<10;i++)provider.step(100);
+  // checkpoint() hands the caller a private copy. If restore() installed that copy by reference, the
+  // ten steps above would have rewritten it and this second restore would resume from the end of the
+  // first restored run instead of from the captured instant.
+  assert.equal(JSON.stringify(provider.restore(cp)),restored,
+   'the second restore returns the state the checkpoint captured, not a mutated one');
+  assert.equal(JSON.stringify(cp),cpBytes,'stepping after a restore must not write through into the checkpoint');
+  for(let i=0;i<5;i++)provider.step(100);
+  const forward=JSON.stringify(provider.snapshot());
+  provider.restore(cp);
+  for(let i=0;i<5;i++)provider.step(100);
+  assert.equal(JSON.stringify(provider.snapshot()),forward,'five steps from a checkpoint are five steps, whenever they are taken');
+  provider.close();
+});
+
 test('step other than the fixed 100 ms step is rejected',()=>{
   const doc=validateScenarioDocument(urban);
   const provider=new ScenarioTrafficProvider(doc);
