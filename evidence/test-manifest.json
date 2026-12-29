@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 520,
- "testCount": 3758,
+ "testCount": 3759,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2529,8 +2529,8 @@
   },
   {
    "file": "tests/ecu-replacement.test.mjs",
-   "bytes": 9038,
-   "sha256": "351ac895a55bc6ccf006caea3bfd36cabd8515d9793c956f9f78ef427b8a4928",
+   "bytes": 9952,
+   "sha256": "d92580b9a778dac57b03aaa96c86d9f01fcc6bad5a91fd2a0ad582a477ccc52f",
    "titles": [
     "replacement preserves logical identity, position, availability, services and links",
     "insufficient replacement capacity is refused without state mutation",
@@ -2543,7 +2543,8 @@
     "all demonstration routes point to real native workspaces and controls",
     "synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges",
     "reference comparison detects changed signal samples and refuses different inputs",
-    "guided controller exercises every route and the complete replacement journey"
+    "guided controller exercises every route and the complete replacement journey",
+    "Genesis-specific sensor and lighting contracts admit the actual flagship replacement"
    ]
   },
   {

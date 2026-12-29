@@ -707,7 +707,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/domain.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/e05-architecture-campaign.test.mjs` imports: tools/e05-architecture-campaign.mjs
 - `tests/ecu-impact-preview.test.mjs` imports: lab/domain.mjs
-- `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, studio/ecu-replacement.mjs
+- `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, lab/project.mjs, studio/ecu-replacement.mjs
 - `tests/empty-state-guidance.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/environment-models.test.mjs` imports: lab/environment-models.mjs
 - `tests/evidence-package.test.mjs` imports: tools/evidence-package-sign.mjs, tools/evidence-package-verify.mjs

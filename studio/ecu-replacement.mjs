@@ -142,7 +142,19 @@ const DEMO_CONTRACT_FIELDS=Object.freeze({
  steering:{unit:'ratio',min:-1,max:1,meaning:'vehicle.steering'},
  brake:{unit:'ratio',min:0,max:1,meaning:'vehicle.brake'},
  energy:{unit:'kWh',min:0,max:1000,meaning:'battery.energy'},
- position:{unit:'m',min:-1000000,max:1000000,meaning:'vehicle.position'}
+ position:{unit:'m',min:-1000000,max:1000000,meaning:'vehicle.position'},
+ obstacle_front_left:{unit:'m',min:0,max:250,meaning:'vehicle.frontLeft.obstacleDistance'},
+ obstacle_front_right:{unit:'m',min:0,max:250,meaning:'vehicle.frontRight.obstacleDistance'},
+ headlight_left:{unit:'ratio',min:0,max:1,meaning:'vehicle.frontLeft.headlight'},
+ headlight_right:{unit:'ratio',min:0,max:1,meaning:'vehicle.frontRight.headlight'},
+ wheel_speed_rear_left:{unit:'m/s',min:0,max:150,meaning:'vehicle.rearLeft.wheelSpeed'},
+ wheel_speed_rear_right:{unit:'m/s',min:0,max:150,meaning:'vehicle.rearRight.wheelSpeed'},
+ rear_light_left:{unit:'ratio',min:0,max:1,meaning:'vehicle.rearLeft.light'},
+ rear_light_right:{unit:'ratio',min:0,max:1,meaning:'vehicle.rearRight.light'},
+ cabin_temperature:{unit:'degC',min:-50,max:100,meaning:'vehicle.cabin.temperature'},
+ door_position:{unit:'ratio',min:0,max:1,meaning:'vehicle.cabin.doorPosition'},
+ seat_occupancy:{unit:'ratio',min:0,max:1,meaning:'vehicle.cabin.seatOccupancy'},
+ vehicle_health:{unit:'ratio',min:0,max:1,meaning:'vehicle.health'}
 });
 export function demoConsumerContracts(configuration,ecuId){
  validate(configuration);

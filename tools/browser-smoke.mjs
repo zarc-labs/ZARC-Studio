@@ -367,5 +367,46 @@ try{
  const navTimes=[];for(let i=0;i<2;i++)for(const id of workspaceIds){const ms=await page.evaluate(async id=>{const start=performance.now();document.querySelector('#nav button[data-page-id='+id+']').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-start;},id);navTimes.push(ms);}navTimes.sort((a,b)=>a-b);report.performance.navigationToSecondAnimationFrame={samples:navTimes.length,p50Ms:navTimes[Math.ceil(navTimes.length*.5)-1],p95Ms:navTimes[Math.ceil(navTimes.length*.95)-1],maxMs:navTimes.at(-1),scope:'Local DOM activation to two animation-frame callbacks; not input-to-photon'};
  dialogs.verify();report.visualReview=[];if(process.env.ZARC_VISUAL_MATRIX==='1'){for(const [width,height] of REVIEW_VIEWPORTS){await page.setViewportSize({width,height});for(const id of workspaceIds){await go(id);const observation=await page.evaluate(()=>({horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),visibleNativeControls:[...document.querySelectorAll('button,input,select,textarea')].filter(e=>e.getClientRects().length>0).length}));const filename=id+'-'+width+'x'+height+'.png';const png=await page.screenshot({path:join(output,filename),scale:'css'});const inventoryFile=id+'-'+width+'x'+height+'-controls.json';const inventory=await page.evaluate(snapshotControls);const row={workspace:id,width,height};const inventoryBytes=Buffer.from(JSON.stringify({...row,...inventory},null,2));writeFileSync(join(output,inventoryFile),inventoryBytes);const artifactIdentity=identifyVisualArtifacts(row,png,inventoryBytes);verifyVisualArtifactIdentity(row,readFileSync(join(output,filename)),readFileSync(join(output,inventoryFile)),artifactIdentity);report.visualReview.push({...row,filename,inventoryFile,artifactIdentity,...observation,review:'NOT REVIEWED; captured for inspection'});}}report.visualMatrix=assessVisualMatrix(workspaceIds,report.visualReview);check('visual-matrix-manifest-complete');check('visual-artifact-byte-identity');}
  report.performance.longTasks=await page.evaluate(()=>({count:globalThis.__studioLongTasks?.length??0,durationsMs:globalThis.__studioLongTasks??[],supported:PerformanceObserver.supportedEntryTypes?.includes('longtask')??false}));
+ // Stop the prior smoke-test simulation before switching projects.
+ await go('simulation');const priorStop=page.locator('#simStop');if(await priorStop.isEnabled())await priorStop.click();
+ await go('vehicle');
+ // Exercise the shipped demonstration center in a real browser against the Genesis project.
+ await page.locator('#demoCenterOpen').click();
+ const demo=page.locator('dialog.demo-center');
+ const demoButton=name=>demo.getByRole('button',{name,exact:true});
+ dialogs.expect({type:'confirm',contains:'Create a separate Genesis demonstration project',decision:'accept'});
+ await demoButton('Start demonstration').click();dialogs.verify();
+ await demoButton('Open workspace').click();assert.equal(await demo.isVisible(),false);
+ await page.locator('#demoCenterOpen').click();assert.equal(await demo.isVisible(),true);
+ for(let step=0;step<20;step++){
+  if(step===12)dialogs.expect({type:'confirm',contains:'Apply the validated virtual controller replacement',decision:'accept'});
+  if(step===19)dialogs.expect({type:'confirm',contains:'Restore the original demonstration configuration',decision:'accept'});
+  if(step===18){
+   const downloadPromise=page.waitForEvent('download');
+   await demoButton('Execute step').click();
+   const download=await downloadPromise,reportFile=await download.path();
+   const result=JSON.parse(readFileSync(reportFile,'utf8'));
+   assert.equal(result.demo,'05');assert.equal(result.records.find(r=>r.step===15)?.outcome.match,true);
+  }else await demoButton('Execute step').click();
+  dialogs.verify();
+  assert.equal(await demo.locator('.dc-error').count(),0,'flagship step '+step);
+  if(step===3)assert.ok(await demo.locator('.dc-contract-table').getByText('obstacle_front_left',{exact:true}).isVisible());
+  if(step===6)assert.equal(await demo.locator('.dc-contract-table').count(),2);
+  if(step<19)await demoButton('Next step').click();
+ }
+ check('genesis-flagship-contract-replacement-regression-export-restore');
+ for(let id=1;id<=25;id++){
+  if(id===5)continue;
+  await demo.locator('.dc-list button').filter({hasText:new RegExp('^'+String(id).padStart(2,'0')+'  ')}).click();
+  await demoButton('Start demonstration').click();
+  for(let step=0;step<4;step++){
+   if(!await demoButton('Record inspection').isVisible())break;
+   await demoButton('Record inspection').click();
+   assert.equal(await demo.locator('.dc-error').count(),0,'guide '+id+' step '+step);
+   if(await demoButton('Next step').count()&&await demoButton('Next step').isEnabled())await demoButton('Next step').click();
+   else break;
+  }
+ }
+ await demoButton('Close').click();check('all-guided-demo-browser-routes');
  await page.setViewportSize({width:390,height:844});await go('vehicle');await page.screenshot({path:join(output,'mobile.png'),fullPage:true});dialogs.verify();check('explicit-dialog-decisions');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);check('no-page-errors-or-external-requests');report.status='passed';await context.close();
 }catch(error){report.status='failed';report.error=String(error.stack??error);throw error;}finally{report.finishedAt=new Date().toISOString();writeFileSync(join(output,'run.json'),JSON.stringify(report,null,2));await browser?.close();console.log(join(output,'run.json'));}
