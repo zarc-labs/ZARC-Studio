@@ -832,6 +832,7 @@ const PLAIN_OBJECT_EXCEPTIONS=new Map([
  ['diagnostics/fault-tree.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
  ['diagnostics/history.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
  ['diagnostics/injection.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
+ ['diagnostics/lifecycle.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
  ['diagnostics/session.mjs','the diagnostics layer declares may_import:[] in architecture/boundaries.json, so reaching core/contracts.mjs needs an owner-approved admitted edge'],
 ]);
 const RESTATEMENT_SKIP=new Set(['node_modules','.git','sdk','tests','docs','examples','evidence','public-site','assets']);
@@ -863,5 +864,20 @@ test('no module that may import core/ restates the plain-object predicate',()=>{
  for(const rel of PLAIN_OBJECT_EXCEPTIONS.keys()) {
   assert.ok(firstPartyModules(repo).some(abs=>relative(repo,abs).split('\\').join('/')===rel),
    'the diagnostics exception table names a file that no longer exists: '+rel);
+ }
+ // The reason strings above are prose, so they are checked against the committed layer table rather
+ // than trusted: an exception is only valid while the module's own layer still forbids importing
+ // core/. If an owner ever admits a diagnostics -> core edge, every entry here becomes a real
+ // duplication defect and this assertion goes red to force the import instead of the restatement.
+ const layers=JSON.parse(readFileSync(join(repo,'architecture','boundaries.json'),'utf8')).layers;
+ for(const rel of PLAIN_OBJECT_EXCEPTIONS.keys()) {
+  const owner=layers.find(layer=>(layer.files||[]).some(pattern=>{
+   if(!pattern.endsWith('/*.mjs')) return false;
+   const prefix=pattern.slice(0,-'*.mjs'.length);
+   return rel.startsWith(prefix)&&!rel.slice(prefix.length).includes('/');
+  }));
+  assert.ok(owner,'the exception table names a module no layer in architecture/boundaries.json claims: '+rel);
+  assert.ok(!(owner.may_import||[]).includes('core'),
+   'the exception for '+rel+' is stale: its layer '+owner.id+' now may import core/, so the predicate must be imported from core/contracts.mjs instead of restated');
  }
 });
