@@ -87,6 +87,7 @@
         "lab/extension-lifecycle.mjs",
         "lab/extension-sdk-v1.mjs",
         "lab/fibex-profile.mjs",
+        "lab/fleet-rollout.mjs",
         "lab/gltf.mjs",
         "lab/hw-board-registry.mjs",
         "lab/hw-device-discovery.mjs",
@@ -246,7 +247,8 @@
       "id": "studio",
       "description": "Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers.",
       "files": [
-        "studio/*.mjs"
+        "studio/*.mjs",
+        "studio/fleet-rollout-ui.mjs"
       ],
       "may_import": [
         "core",
@@ -272,6 +274,7 @@
         "services/ecu-update-provider.mjs",
         "services/fleet-management-surface.mjs",
         "services/oaif-compatibility.mjs",
+        "services/ota-admission.mjs",
         "services/ota-deployment-surface.mjs",
         "services/runtime-bridge-transport.mjs",
         "services/runtime-loopback-transport.mjs",
@@ -281,6 +284,7 @@
         "services/sim-loopback-transport.mjs",
         "services/sso-identity-provider.mjs",
         "services/storage.mjs",
+        "services/sdv-placement.mjs",
         "lab/demo-runtime-interop.mjs"
       ],
       "may_import": [
@@ -309,6 +313,7 @@
       "description": "Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory.",
       "files": [
         "cli/main.mjs",
+        "cli/ota-test-target.mjs",
         "cli/workspace.mjs",
         "cli/collaboration.mjs",
         "cli/delivery-preview.mjs",
@@ -824,3 +829,4 @@
     }
   ]
 }
+

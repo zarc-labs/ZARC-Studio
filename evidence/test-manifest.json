@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 529,
- "testCount": 3843,
+ "suiteCount": 530,
+ "testCount": 3847,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2225,6 +2225,12 @@
    "bytes": 6443,
    "sha256": "0d940dba305ac3b332e1163db5b4ad857cc2bdeb6c08b0a507c3e412037da5b0",
    "titles": ["declares the closed binding kinds and widget types","binds virtual sensors, actuators and cockpit widgets to declared signals","refuses bindings to unknown signals","refuses invalid binding declarations","resolves valid in-range samples to a known state","invalid, stale or missing samples produce an unknown state","snapshots and returned records never alias internal state","enforces the binding limit deterministically"]
+  },
+  {
+   "file": "tests/sdv-placement.test.mjs",
+   "bytes": 6394,
+   "sha256": "0e1243d5d5455320882214ff63bf1f6fea731bf65618c71f0d1e030f60705036",
+   "titles": ["placement, observed process deployment, idempotence and authorized rollback","rejects unauthorized, incompatible, tampered and unprovisioned requests","failed health restores previous running workload and records refusal","authenticated control binds identity and refuses renderer-supplied authority"]
   },
   {
    "file": "tests/security-events.test.mjs",
