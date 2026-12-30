@@ -2,6 +2,7 @@
 // Portable virtual ECU network. TCP carries CAN/UART envelopes, UDP carries
 // SOME/IP messages. These are virtual transports, not physical bus controllers.
 import net from 'node:net';
+import {encodeMessage,decodeMessage} from './someip.mjs';
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import dgram from 'node:dgram';
 import {fork} from 'node:child_process';
@@ -24,17 +25,15 @@ const check=(condition,message)=>{if(!condition)throw Error(message);};
 // protocol version, interface version, message type and return code.
 export function encodeSomeIp(sequence,speed,lamp){
   const payload=Buffer.alloc(5);payload.writeFloatBE(speed,0);payload[4]=lamp?1:0;
-  const b=Buffer.alloc(16+payload.length);
-  b.writeUInt16BE(0x1234,0);b.writeUInt16BE(0x8001,2);b.writeUInt32BE(8+payload.length,4);
-  b.writeUInt16BE(1,8);b.writeUInt16BE(sequence%65535||1,10);
-  b[12]=1;b[13]=1;b[14]=2;b[15]=0;payload.copy(b,16);return b;
+  return encodeMessage({service:0x1234,method:0x8001,client:1,session:sequence%65535||1,type:2,payload});
 }
 export function decodeSomeIp(b){
-  if(!Buffer.isBuffer(b)||b.length!==21||b.readUInt16BE(0)!==0x1234||
-    b.readUInt16BE(2)!==0x8001||b.readUInt32BE(4)!==13||b[12]!==1||
-    b[13]!==1||b[14]!==2||b[15]!==0||b[20]>1)throw Error('INVALID_SOMEIP');
-  const speed=b.readFloatBE(16);if(!Number.isFinite(speed)||speed<0||speed>45)throw Error('INVALID_SPEED');
-  return {sequence:b.readUInt16BE(10),speed,lamp:b[20]};
+  const m=decodeMessage(b);
+  if(m.service!==0x1234||m.method!==0x8001||m.interfaceVersion!==1||m.type!==2||
+    m.returnCode!==0||m.payload.length!==5||m.payload[4]>1)throw Error('INVALID_SOMEIP');
+  const speed=m.payload.readFloatBE(0);
+  if(!Number.isFinite(speed)||speed<0||speed>45)throw Error('INVALID_SPEED');
+  return {sequence:m.session,speed,lamp:m.payload[4]};
 }
 export function validControl(action,value){
   return (['speed','target'].includes(action)&&Number.isFinite(value)&&value>=0&&value<=45)||
