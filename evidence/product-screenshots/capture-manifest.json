@@ -1,0 +1,818 @@
+{
+ "schema": "zarc-studio.product-capture/1",
+ "generatedAt": "2026-12-30T23:21:01.445Z",
+ "startedAt": "2026-12-30T23:20:34.056Z",
+ "qualification": "internal-engineering-observation",
+ "classification": "REAL product capture from a real browser engine — not concept artwork, not a mockup, not generated imagery",
+ "independent": false,
+ "studio": {
+  "revision": "4286b4ad343657459018ff1a55fa96d4982f25ee",
+  "branch": "genesis/studio-quality-2026-12-30",
+  "entrypoint": "http://127.0.0.1:8864/index.html",
+  "documentedDefault": "npm start -> python -m http.server 8760 --bind 127.0.0.1"
+ },
+ "server": {
+  "command": "python -m http.server 8864 --bind 127.0.0.1",
+  "kind": "python-http.server",
+  "port": 8864,
+  "note": "same static tree as the documented default; ephemeral port to avoid colliding with a live 8760"
+ },
+ "browser": {
+  "kind": "chrome",
+  "version": "Google Chrome 159.0.8154.113",
+  "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "command": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --headless=new --remote-debugging-port=0 --no-first-run --no-default-browser-check --disable-extensions --hide-scrollbars --window-size=1600,1000 --enable-unsafe-swiftshader"
+ },
+ "viewport": {
+  "width": 1600,
+  "height": 1000,
+  "deviceScaleFactor": 1,
+  "devicePixelRatio": 1
+ },
+ "host": {
+  "hostname": "ANNA",
+  "platform": "win32",
+  "osRelease": "10.0.26300",
+  "arch": "x64",
+  "node": "v26.13.0",
+  "cpuModel": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "logicalProcessors": 12,
+  "cpuModelCount": 12,
+  "totalMemoryBytes": 16876888064
+ },
+ "renderer": {
+  "webglAvailable": true,
+  "renderer": "WebKit WebGL",
+  "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "unmaskedVendor": "Google Inc. (Intel)",
+  "hardwareBacked": true,
+  "classification": "hardware-backed ANGLE/GL driver observed",
+  "limitation": "A software-rasteriser classification means no hardware-accelerated qualification may be drawn from these numbers. --enable-unsafe-swiftshader was passed because a GPU-less headless Chrome otherwise refuses WebGL entirely; that flag permits software WebGL, it does not create a GPU."
+ },
+ "startup": {
+  "firstContentfulPaintMs": 312,
+  "domContentLoadedMs": 550.7999999523163,
+  "loadEventMs": 590.7999999523163,
+  "responseEndMs": 4.699999988079071,
+  "resourceCount": 143,
+  "moduleGraph": 143
+ },
+ "frames": {
+  "perWorkspace": [
+   {
+    "workspace": "vehicle",
+    "frames": 62,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.7,
+    "longestFrameMs": 18.4
+   },
+   {
+    "workspace": "architecture",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.7,
+    "medianFrameMs": 16.8,
+    "p95FrameMs": 17.5,
+    "longestFrameMs": 17.7
+   },
+   {
+    "workspace": "hardware",
+    "frames": 60,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.8,
+    "p95FrameMs": 17.7,
+    "longestFrameMs": 17.9
+   },
+   {
+    "workspace": "software",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 18.2,
+    "longestFrameMs": 19
+   },
+   {
+    "workspace": "simulation",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.67,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.9,
+    "longestFrameMs": 18.2
+   },
+   {
+    "workspace": "measurement",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 18.1
+   },
+   {
+    "workspace": "diagnostics",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 17.5,
+    "longestFrameMs": 18.1
+   },
+   {
+    "workspace": "requirements",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 18.2,
+    "longestFrameMs": 18.7
+   },
+   {
+    "workspace": "verification",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.6,
+    "longestFrameMs": 17.9
+   },
+   {
+    "workspace": "assistant",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.67,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.8,
+    "longestFrameMs": 18.4
+   },
+   {
+    "workspace": "project",
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 18,
+    "longestFrameMs": 18.6
+   }
+  ]
+ },
+ "memory": {
+  "perWorkspace": [
+   {
+    "workspace": "vehicle",
+    "jsHeapUsedBytes": 7271200,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24131,
+    "listeners": 1230
+   },
+   {
+    "workspace": "architecture",
+    "jsHeapUsedBytes": 7400692,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24336,
+    "listeners": 1242
+   },
+   {
+    "workspace": "hardware",
+    "jsHeapUsedBytes": 7526784,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24712,
+    "listeners": 1265
+   },
+   {
+    "workspace": "software",
+    "jsHeapUsedBytes": 7613660,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24838,
+    "listeners": 1289
+   },
+   {
+    "workspace": "simulation",
+    "jsHeapUsedBytes": 7734412,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25098,
+    "listeners": 1319
+   },
+   {
+    "workspace": "measurement",
+    "jsHeapUsedBytes": 7842480,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25339,
+    "listeners": 1355
+   },
+   {
+    "workspace": "diagnostics",
+    "jsHeapUsedBytes": 7939944,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25549,
+    "listeners": 1397
+   },
+   {
+    "workspace": "requirements",
+    "jsHeapUsedBytes": 8055616,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25790,
+    "listeners": 1445
+   },
+   {
+    "workspace": "verification",
+    "jsHeapUsedBytes": 5370564,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21237,
+    "listeners": 1251
+   },
+   {
+    "workspace": "assistant",
+    "jsHeapUsedBytes": 5480380,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21496,
+    "listeners": 1311
+   },
+   {
+    "workspace": "project",
+    "jsHeapUsedBytes": 5612592,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21848,
+    "listeners": 1379
+   }
+  ]
+ },
+ "network": {
+  "totalRequests": 144,
+  "distinctOrigins": [
+   "http://127.0.0.1:8864"
+  ],
+  "externalOrigins": [],
+  "externalOriginCount": 0,
+  "verdict": "ZERO external network origins observed across all served workspaces",
+  "limitation": "This counts requests the engine actually issued during load and workspace switching of the served tree. It does not cover code paths that were never executed (e.g. an operator-supplied import or an unadmitted provider call), so it evidences observed behaviour, not an exhaustive static guarantee. The static counterpart is tests/desktop-static-allowlist.test.mjs."
+ },
+ "provenance": {
+  "perWorkspace": [
+   {
+    "workspace": "vehicle",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "architecture",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "hardware",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "software",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "simulation",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "measurement",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "diagnostics",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "requirements",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "verification",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "assistant",
+    "labelledElements": 30
+   },
+   {
+    "workspace": "project",
+    "labelledElements": 30
+   }
+  ],
+  "totalLabelledElements": 330,
+  "limitation": "Counts [data-provenance] elements present in the rendered DOM. A count is not a correctness proof for each label; tests/surface-honesty.test.mjs and the studio provenance guards carry that assertion."
+ },
+ "workspaces": [
+  {
+   "workspace": "vehicle",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 5.6
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-vehicle.png",
+   "bytes": 90132,
+   "sha256": "0ee6c553fe632a72c396f3abbda97c42bfc0498ab8a1dbd80b75b8e84ad72219",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:38.209Z",
+   "renderedVisiblePages": [
+    "vehicle"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 62,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.7,
+    "longestFrameMs": 18.4
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7271200,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24131,
+    "listeners": 1230,
+    "layoutCount": 19,
+    "recalcStyleCount": 51,
+    "scriptDurationS": 0.11674,
+    "layoutDurationS": 0.127329,
+    "taskDurationS": 0.477598
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "architecture",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 10.7
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-architecture.png",
+   "bytes": 89990,
+   "sha256": "b00a469c36c699d61df7ffadca5198139ef1e263dd699ae4867f0894a7a2a1ee",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:40.526Z",
+   "renderedVisiblePages": [
+    "architecture"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.7,
+    "medianFrameMs": 16.8,
+    "p95FrameMs": 17.5,
+    "longestFrameMs": 17.7
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7400692,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24336,
+    "listeners": 1242,
+    "layoutCount": 21,
+    "recalcStyleCount": 57,
+    "scriptDurationS": 0.121496,
+    "layoutDurationS": 0.132798,
+    "taskDurationS": 0.518416
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "hardware",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 9.5
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-hardware.png",
+   "bytes": 77138,
+   "sha256": "e0854e65c5f357b39c5f8395adb0152fcb5ef3fca5e36e4584360b75e47a46d9",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:42.826Z",
+   "renderedVisiblePages": [
+    "hardware"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 60,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.8,
+    "p95FrameMs": 17.7,
+    "longestFrameMs": 17.9
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7526784,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24712,
+    "listeners": 1265,
+    "layoutCount": 23,
+    "recalcStyleCount": 64,
+    "scriptDurationS": 0.126925,
+    "layoutDurationS": 0.137016,
+    "taskDurationS": 0.558173
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "software",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 7.8
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-software.png",
+   "bytes": 81090,
+   "sha256": "32bd303fcd98df2211756b20f6a3ad1646c626c7ddcc2c0672cb5ae0d0600f29",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:45.159Z",
+   "renderedVisiblePages": [
+    "software"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 18.2,
+    "longestFrameMs": 19
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7613660,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 24838,
+    "listeners": 1289,
+    "layoutCount": 25,
+    "recalcStyleCount": 70,
+    "scriptDurationS": 0.131969,
+    "layoutDurationS": 0.139996,
+    "taskDurationS": 0.602605
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "simulation",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 10.8
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-simulation.png",
+   "bytes": 86566,
+   "sha256": "048c8e9e9ce11504357ea46adba0a17669b100dbcd4f2265c68b709b9c573dbc",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:47.490Z",
+   "renderedVisiblePages": [
+    "simulation"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.67,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.9,
+    "longestFrameMs": 18.2
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7734412,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25098,
+    "listeners": 1319,
+    "layoutCount": 30,
+    "recalcStyleCount": 78,
+    "scriptDurationS": 0.136694,
+    "layoutDurationS": 0.146094,
+    "taskDurationS": 0.644335
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "measurement",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 8.7
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-measurement.png",
+   "bytes": 87824,
+   "sha256": "957d6427e76bb0e4764a272485510153e5b6464a3add7ece83d93aaa277eb4aa",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:49.824Z",
+   "renderedVisiblePages": [
+    "measurement"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 18.1
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7842480,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25339,
+    "listeners": 1355,
+    "layoutCount": 34,
+    "recalcStyleCount": 86,
+    "scriptDurationS": 0.141474,
+    "layoutDurationS": 0.149176,
+    "taskDurationS": 0.678353
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "diagnostics",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 5.8
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-diagnostics.png",
+   "bytes": 80191,
+   "sha256": "e419caec5a6ff0d788ad08b04b03ee9b92a2ac3e67c3f9802836d4ca36e386ca",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:52.141Z",
+   "renderedVisiblePages": [
+    "diagnostics"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.68,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 17.5,
+    "longestFrameMs": 18.1
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 7939944,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25549,
+    "listeners": 1397,
+    "layoutCount": 38,
+    "recalcStyleCount": 93,
+    "scriptDurationS": 0.14665,
+    "layoutDurationS": 0.151585,
+    "taskDurationS": 0.716893
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "requirements",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 6.6
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-requirements.png",
+   "bytes": 81591,
+   "sha256": "61da6bf9e274332b78bd8570793621fac6a285012f5a071a91f6b631123f8021",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:54.460Z",
+   "renderedVisiblePages": [
+    "requirements"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 18.2,
+    "longestFrameMs": 18.7
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 8055616,
+    "jsHeapTotalBytes": 14417920,
+    "nodes": 25790,
+    "listeners": 1445,
+    "layoutCount": 42,
+    "recalcStyleCount": 100,
+    "scriptDurationS": 0.151522,
+    "layoutDurationS": 0.154378,
+    "taskDurationS": 0.757205
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "verification",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 4.9
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-verification.png",
+   "bytes": 80963,
+   "sha256": "39e7d8bf89e543a618a8e6dda52e8e2b55436660c4f3ae7e98f6f24848f706f5",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:56.775Z",
+   "renderedVisiblePages": [
+    "verification"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.6,
+    "longestFrameMs": 17.9
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 5370564,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21237,
+    "listeners": 1251,
+    "layoutCount": 46,
+    "recalcStyleCount": 107,
+    "scriptDurationS": 0.156044,
+    "layoutDurationS": 0.155935,
+    "taskDurationS": 0.804978
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "assistant",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 6.3
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-assistant.png",
+   "bytes": 83548,
+   "sha256": "9fce27a90342b0fee4f13a97b1c081fee822971fe1e66e2f6a70e5f0f05d6c54",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:20:59.107Z",
+   "renderedVisiblePages": [
+    "assistant"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.67,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.8,
+    "longestFrameMs": 18.4
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 5480380,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21496,
+    "listeners": 1311,
+    "layoutCount": 50,
+    "recalcStyleCount": 114,
+    "scriptDurationS": 0.161332,
+    "layoutDurationS": 0.158273,
+    "taskDurationS": 0.844847
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  },
+  {
+   "workspace": "project",
+   "url": "http://127.0.0.1:8864/index.html",
+   "navigation": {
+    "clicked": true,
+    "synchronousHandlerMs": 7.6
+   },
+   "reachedByNavClick": true,
+   "file": "workspace-project.png",
+   "bytes": 81305,
+   "sha256": "cc091e49def2f3b2b1b44191a76b3f620174f3d478f3a44e0098877b6da98959",
+   "pngMagicVerified": true,
+   "width": 1600,
+   "height": 1000,
+   "capturedAt": "2026-12-30T23:21:01.442Z",
+   "renderedVisiblePages": [
+    "project"
+   ],
+   "provenanceLabelledElements": 30,
+   "navButtons": 11,
+   "firstContentfulPaintMs": 312,
+   "domContentLoadedMs": 550.7999999523163,
+   "loadEventMs": 590.7999999523163,
+   "resourceCount": 143,
+   "frames": {
+    "frames": 61,
+    "windowMs": 1000,
+    "meanFrameMs": 16.69,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 18,
+    "longestFrameMs": 18.6
+   },
+   "cdp": {
+    "jsHeapUsedBytes": 5612592,
+    "jsHeapTotalBytes": 8912896,
+    "nodes": 21848,
+    "listeners": 1379,
+    "layoutCount": 54,
+    "recalcStyleCount": 121,
+    "scriptDurationS": 0.166291,
+    "layoutDurationS": 0.162211,
+    "taskDurationS": 0.887152
+   },
+   "nonBlankCheck": "passed",
+   "duplicateOfPreviousFrame": false
+  }
+ ],
+ "hostLimits": [
+  "Screenshots were captured headless at a fixed viewport; window chrome, real DPI scaling and GPU compositing are not represented.",
+  "Frame timings come from requestAnimationFrame in a headless renderer and are not a display-attached measurement.",
+  "Memory is the browser-reported JS heap only; it is not process RSS and excludes GPU buffers.",
+  "Interaction latency beyond the rAF sample was not driven; no synthetic user journey is represented as real usage."
+ ]
+}
