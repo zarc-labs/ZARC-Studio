@@ -73,7 +73,7 @@ try{
     await ota.getByRole('button',{name:'Activate',exact:true}).click();
     await ota.getByRole('button',{name:'Health failure / rollback',exact:true}).click();
     const seek=panel.getByLabel('Command position');
-    await group('Evidence timeline');
+    await group('Recorded command replay');
     await seek.focus();await seek.press('Home');
     assert.equal(await seek.inputValue(),'0','Timeline must seek to the initial boundary');
     await panel.getByRole('button',{name:'Return to live',exact:true}).click();
@@ -134,5 +134,6 @@ try{
   if(browser)await browser.close();
   report.finishedAt=new Date().toISOString();
   writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2)+'\n');
+  if(report.error)console.error(report.error);
   console.log('SDV browser verification: '+report.status+' ('+out+')');
 }
