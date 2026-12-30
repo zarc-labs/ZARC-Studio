@@ -87,6 +87,7 @@
         "lab/extension-lifecycle.mjs",
         "lab/extension-sdk-v1.mjs",
         "lab/fibex-profile.mjs",
+        "lab/fleet-rollout.mjs",
         "lab/gltf.mjs",
         "lab/hw-board-registry.mjs",
         "lab/hw-device-discovery.mjs",
@@ -246,7 +247,8 @@
       "id": "studio",
       "description": "Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers.",
       "files": [
-        "studio/*.mjs"
+        "studio/*.mjs",
+        "studio/fleet-rollout-ui.mjs"
       ],
       "may_import": [
         "core",
