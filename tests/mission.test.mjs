@@ -188,3 +188,12 @@ test('increased fault rate is a regression and absent observations have null rat
   assert.ok(r.cohorts.every(c=>c.rate===null));
 });
 test('panel requires a browser host',()=>assert.throws(()=>mountFleetIntelligence(null)));
+
+test('fleet discovers recurring fault codes by distinct vehicle',()=>{
+  const rows=generateFleetDemo(100,true);
+  rows.push({vehicle:'extra-1',hardware:'zone-b',version:'1.0.0',phase:'baseline',fault:'power-drop',timeMs:0,observed:true});
+  rows.push({vehicle:'extra-2',hardware:'zone-b',version:'1.0.0',phase:'baseline',fault:'power-drop',timeMs:0,observed:true});
+  const result=analyzeFleet(rows,{fault:'signal-timeout'});
+  assert.equal(result.recurringFaults[0].fault,'signal-timeout');
+  assert.equal(result.recurringFaults.find(f=>f.fault==='power-drop').vehicles,2);
+});

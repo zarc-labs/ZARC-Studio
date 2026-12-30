@@ -449,7 +449,7 @@ function analyzeFleet(rows,{fault,minSample=10,maxRateIncrease=0}={}){
   check(Array.isArray(rows)&&rows.length<=MAX_ROWS,'Invalid observation population');
   check(id(fault)&&Number.isSafeInteger(minSample)&&minSample>=1&&minSample<=MAX_ROWS&&
     Number.isFinite(maxRateIncrease)&&maxRateIncrease>=0&&maxRateIncrease<=1,'Invalid analysis policy');
-  const seen=new Set(),vehicles=new Map(),groups=new Map();
+  const seen=new Set(),vehicles=new Map(),groups=new Map(),discovery=new Map();
   let missing=0;
   for(const r of rows){
     check(valid(r),'Invalid observation');
@@ -464,6 +464,10 @@ function analyzeFleet(rows,{fault,minSample=10,maxRateIncrease=0}={}){
     const g=groups.get(group);g.total++;
     if(!r.observed){missing++;continue;}
     g.observed++;if(r.fault===fault)g.affected++;
+    if(r.fault!==null){
+      if(!discovery.has(r.fault))discovery.set(r.fault,{fault:r.fault,vehicles:new Set(),baseline:0,candidate:0});
+      const d=discovery.get(r.fault);d.vehicles.add(r.vehicle);d[r.phase]++;
+    }
   }
   const cohorts=[...groups.values()].sort((a,b)=>JSON.stringify([a.hardware,a.version,a.phase]).localeCompare(JSON.stringify([b.hardware,b.version,b.phase]),'en'))
     .map(g=>({...g,rate:g.observed?g.affected/g.observed:null}));
@@ -478,6 +482,8 @@ function analyzeFleet(rows,{fault,minSample=10,maxRateIncrease=0}={}){
   }
   return {schema:'zarc-studio.fleet-analysis/1',origin:'CALLER_SUPPLIED',fault,policy:{minSample,maxRateIncrease},
     vehicles:vehicles.size,missing,cohorts,comparisons,
+    recurringFaults:[...discovery.values()].filter(d=>d.vehicles.size>=2).map(d=>({fault:d.fault,vehicles:d.vehicles.size,baseline:d.baseline,candidate:d.candidate}))
+      .sort((a,b)=>b.vehicles-a.vehicles||(a.fault<b.fault?-1:a.fault>b.fault?1:0)).slice(0,100),
     interpretation:'Descriptive cohort comparison only. Vehicle counts use one observation per phase. No causal or deployment approval is inferred.'};
 }
 
