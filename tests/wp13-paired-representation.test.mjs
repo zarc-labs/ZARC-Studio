@@ -424,6 +424,58 @@ test('wp13-d an incomplete UTF-8 sequence refuses with the reference octet span'
   assert.deepEqual(readOaifSource(new TextEncoder().encode('{"😀":1}'), 'strict-json'), {'😀': 1});
 });
 
+test('wp13-d an overlong, surrogate or out-of-range UTF-8 form refuses with the reference wording', () => {
+  /* The predecessor lane deferred this row for want of a corpus vector, on the belief that the
+     reference calls these `illegal UTF-8 start byte`. That premise is retracted here: measured on
+     the reference decoder, every one of them is `invalid continuation byte` naming the LEAD octet,
+     because the reference narrows the band of acceptable SECOND octets per lead instead of deriving
+     a code point and range-checking it. The corpus pins no raw-byte vector for these four shapes
+     (OAIF-REF-009 is a JSON `\ud800` escape, OAIF-REF-011 is a 0xff start byte), so each expected
+     string below is transcribed from `b'...'.decode('utf-8')` in the reference decoder, which is
+     the same instrument the seven rows above were taken from — not from this engine. The refusal
+     SET is unchanged by the fix; only the text and the span of the band-miss-then-EOF rows are. */
+  const rows = [
+    ['overlong three-octet form', [0xe0, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    ['UTF-8-encoded surrogate', [0xed, 0xa0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    ['overlong four-octet form', [0xf0, 0x80, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"],
+    ['above U+10FFFF', [0xf4, 0x90, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    ['band miss on the last octet the source holds', [0xe0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    ['surrogate band miss then EOF', [0xed, 0xa0],
+      "source: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    ['range band miss then EOF', [0xf4, 0x90],
+      "source: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    ['a permitted second octet then a bad third', [0xe0, 0xa0, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"],
+    ['the shortest two-octet form is not a start byte at all', [0xc0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xc0 in position 0: invalid start byte"],
+    ['F5 is past the last legal lead', [0xf5],
+      "source: 'utf-8' codec can't decode byte 0xf5 in position 0: invalid start byte"],
+  ];
+  for (const [label, bytes, expected] of rows) {
+    const input = new Uint8Array(bytes);
+    const copy = new Uint8Array(bytes);
+    let outcome = 'accepted';
+    try { readOaifSource(input, 'strict-json'); } catch (error) {
+      outcome = error instanceof OaifRefusal ? error.message : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, expected, label + ': the refusal is not the reference wording');
+    assert.deepEqual(input, copy, label + ': the refusal mutated the input bytes');
+  }
+  /* Positive controls: the boundary code points the narrowed bands are meant to KEEP — U+0800 just
+     above the three-octet floor, U+D7FF just under the surrogate range, U+10000 just above the
+     four-octet floor and U+10FFFF the last legal code point — all still read. A band that refused
+     these would be a widened gate, not a corrected one. */
+  for (const text of ['\u0800', '\ud7ff', '\uffff', '\u{10000}', '\u{10ffff}']) {
+    assert.deepEqual(readOaifSource(new TextEncoder().encode(JSON.stringify({a: text})), 'strict-json'),
+      {a: text}, 'the band model lost the legal code point U+' + text.codePointAt(0).toString(16));
+  }
+});
+
 /* ---------------------------------------------------------------- anchor table */
 
 test('wp13-a the committed cross-product anchor table agrees with the pinned carrier', () => {
