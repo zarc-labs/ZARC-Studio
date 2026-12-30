@@ -54,3 +54,16 @@ an admin. Configure TLS trust, network access and token rotation in the
 hosting environment. The optional audit callback receives identity and result
 metadata without the bearer token. This adapter does not provision cloud
 infrastructure or attest the target hardware.
+
+## Local zone recovery
+
+`ZoneRecoveryController` monitors supervisor-owned zone profiles using a
+caller-supplied health probe. Call `poll()` for a single cycle or
+`monitor(intervalMs)` for periodic checks. The controller stops the
+previous process before starting a replacement, and stops retrying after
+the configured attempt limit. Call `close()` to stop monitoring and
+owned zone processes. Use separate profiles from deployment coordination.
+
+This is process-level fencing in a trusted local lab. Hardware fencing,
+state transfer, distributed leases and native ECU failover require
+platform-specific integration.
