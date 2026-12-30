@@ -40,6 +40,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `core/oaif-revision.mjs` imports: none
 - `core/oaif-yaml.mjs` imports: none
 - `core/portable-project-paths.mjs` imports: none
+- `core/incident-assistance.mjs` imports: core/assistant-engineering.mjs, core/assistant-policy.mjs
 - `core/project-context.mjs` imports: none
 - `core/saved-project-build.mjs` imports: core/project-context.mjs
 - `core/schema.mjs` imports: core/errors.mjs
@@ -289,8 +290,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/icons.mjs` imports: none
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
+- `studio/incident-assistance-ui.mjs` imports: core/incident-assistance.mjs
 - `studio/mission-board.mjs` imports: none
-- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
+- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/incident-assistance-ui.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
 - `studio/mission.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
