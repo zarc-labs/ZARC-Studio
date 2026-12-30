@@ -7,16 +7,29 @@ set -euo pipefail
 sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
 emulator="$ANDROID_HOME/emulator/emulator"
-image='system-images;android-34;android-automotive;x86_64'
 for tool in "$sdkmanager" "$avdmanager"; do test -x "$tool"; done
 set +o pipefail
 yes | "$sdkmanager" --licenses >/dev/null
+set -o pipefail
+"$sdkmanager" --list --channel=3 >"$RUNNER_TEMP/sdv-aaos-packages.txt"
+# Android publishes Automotive images under extension-level package names.
+image=$(python3 - "$RUNNER_TEMP/sdv-aaos-packages.txt" <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+matches = set(re.findall(r"system-images;android-(\d+)(?:-ext(\d+))?;android-automotive;x86_64(?=\s|\|)", text))
+if not matches:
+    raise SystemExit("No Android Automotive x86_64 image is available")
+api, extension = max(matches, key=lambda x: (int(x[0]), int(x[1] or 0)))
+print("system-images;android-"+api+("-ext"+extension if extension else "")+";android-automotive;x86_64")
+PY
+)
+set +o pipefail
 yes | "$sdkmanager" "$image" 'platform-tools' 'emulator' >/dev/null
 set -o pipefail
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/sdv-aaos-avds"
 mkdir -p "$ANDROID_AVD_HOME"
-echo no | "$avdmanager" create avd --name sdv-aaos --package "$image"
+echo no | "$avdmanager" create avd --name sdv-aaos --package "$image" --device automotive_1024p_landscape
 bridge_dir="$RUNNER_TEMP/sdv-aaos-bridge"
 test ! -e "$bridge_dir"
 emulator_pid=''
@@ -41,4 +54,5 @@ ZARC_AAOS_BRIDGE_DIR="$bridge_dir" node --test --test-reporter=tap tools/aaos-br
 grep -Fx '# pass 1' "$RUNNER_TEMP/sdv-aaos-bridge.tap"
 grep -Fx '# skipped 0' "$RUNNER_TEMP/sdv-aaos-bridge.tap"
 cp "$bridge_dir/telemetry.json" "$RUNNER_TEMP/sdv-aaos-telemetry.json"
-cp "$ANDROID_HOME/system-images/android-34/android-automotive/x86_64/source.properties" "$RUNNER_TEMP/sdv-aaos-image.properties"
+image_path=${image//;/\/}
+cp "$ANDROID_HOME/${image_path/system-images/system-images}/source.properties" "$RUNNER_TEMP/sdv-aaos-image.properties"

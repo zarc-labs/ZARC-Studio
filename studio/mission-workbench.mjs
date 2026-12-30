@@ -50,8 +50,8 @@ export async function mountMissionWorkbench(host){
   let timer=null,preview=null,position=0,widgets=[],suiteResults=null;
   const stop=()=>{if(timer!==null)clearInterval(timer);timer=null;};
   const button=(name,fn)=>{const b=el('button',name);b.type='button';b.onclick=()=>{try{fn();status.textContent='Ready';}catch(e){status.textContent=copy.errors[e.message]??e.message;}render();};return b;};
-  const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');for(const [v,n] of items){const o=el('option',n);o.value=v;s.append(o);}wrap.append(s);return [wrap,s];};
-  const input=(label,type,value,min,max)=>{const wrap=el('label',label+' '),n=el('input');n.type=type;n.value=String(value);if(min!==undefined)n.min=String(min);if(max!==undefined)n.max=String(max);wrap.append(n);return [wrap,n];};
+  const select=(label,items)=>{const wrap=el('label',label+' '),s=el('select');s.setAttribute('aria-label',label);for(const [v,n] of items){const o=el('option',n);o.value=v;s.append(o);}wrap.append(s);return [wrap,s];};
+  const input=(label,type,value,min,max)=>{const wrap=el('label',label+' '),n=el('input');n.setAttribute('aria-label',label);n.type=type;n.value=String(value);if(min!==undefined)n.min=String(min);if(max!==undefined)n.max=String(max);wrap.append(n);return [wrap,n];};
   const cmd=(type,args)=>{
     preview=null;
     if(type==='stop'||type==='board-attach'||type==='native-attach'||type==='native-live-attach'||type==='configure')features.clear();
