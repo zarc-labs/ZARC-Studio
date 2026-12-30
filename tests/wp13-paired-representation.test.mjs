@@ -30,6 +30,7 @@ import {
   hexToBytes, readOaifSource, readOaifText, sha256Hex,
 } from '../core/oaif-canonical.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
+import {OaifYamlRefusal, parseControlledYaml} from '../core/oaif-yaml.mjs';
 import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -474,6 +475,49 @@ test('wp13-d an overlong, surrogate or out-of-range UTF-8 form refuses with the 
     assert.deepEqual(readOaifSource(new TextEncoder().encode(JSON.stringify({a: text})), 'strict-json'),
       {a: text}, 'the band model lost the legal code point U+' + text.codePointAt(0).toString(16));
   }
+});
+
+/* ---------------------------------------------------------------- reader refusals */
+
+test('wp13-d a controlled-YAML refusal names the line its own call site located', () => {
+  /* The expected line numbers below are facts about the INPUT written by hand: each document is
+     built so the refused construct sits on a known line, and nothing here reads the number back out
+     of the engine to use as its own expectation. The reader threads `line.number` into 52 of its 62
+     refusal sites and `OaifYamlRefusal` formats `(line N)` for exactly that purpose, so a refusal
+     that arrives with `line: null` has thrown away the one thing that makes an authoring refusal
+     actionable. Before this row existed the arity of `fail` silently dropped the third argument at
+     every one of those 52 sites, so the feature was unreachable and unfalsifiable at once. */
+  const rows = [
+    ['a duplicate key on line 2', 'a: 1\na: 2\n', 'KEY_DUPLICATE', 'duplicate key "a"', 2],
+    ['an indentation change on line 2', 'a: 1\n b: 2\n', 'INDENT_UNEXPECTED_MAPPING',
+      'unexpected indentation in a block mapping', 2],
+    ['an unknown escape on line 1', 'a: "\\q"\n', 'ESCAPE_UNKNOWN', 'unknown escape \\q', 1],
+    ['an unknown escape on line 3', 'top: 1\nmid: 2\nsub: "x\\z y"\n', 'ESCAPE_UNKNOWN', 'unknown escape \\z', 3],
+    ['a duplicate key inside a nested mapping on line 4', 'top:\n  x: 1\n  y: 2\n  y: 3\n',
+      'KEY_DUPLICATE', 'duplicate key "y"', 4],
+    ['an explicit document end on line 3', 'a: 1\nb: 2\n...\n', 'DOCUMENT_END_NOT_SUPPORTED',
+      'an explicit document end is not supported', 3],
+  ];
+  for (const [label, text, code, detail, line] of rows) {
+    let outcome = 'accepted';
+    try { parseControlledYaml(text); } catch (error) {
+      outcome = error instanceof OaifYamlRefusal
+        ? error.code + '@' + error.line + '@' + error.message
+        : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, code + '@' + line + '@oaif yaml refused: ' + detail + ' (line ' + line + ')',
+      label + ': the refusal lost the line its call site located');
+  }
+  /* Positive controls. A refusal the reader genuinely cannot position — the document-wide tab
+     ban, which runs before any line exists — keeps `line: null` rather than inventing one, and a
+     well-formed document still parses. Both keep the assertion above about the dropped argument
+     rather than about refusals in general. */
+  let global = null;
+  try { parseControlledYaml('a: 1\n\tb: 2\n'); } catch (error) { global = error; }
+  assert.equal(global.code, 'TAB_CHARACTER_NOT_ADMITTED');
+  assert.equal(global.line, null, 'an unpositioned refusal invented a line number');
+  assert.ok(!global.message.includes('(line'), 'the unpositioned refusal claimed a line');
+  assert.deepEqual(parseControlledYaml('a: 1\nb:\n  c: 2\n'), {a: 1, b: {c: 2}});
 });
 
 /* ---------------------------------------------------------------- anchor table */

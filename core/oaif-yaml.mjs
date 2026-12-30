@@ -55,7 +55,14 @@ export class OaifYamlRefusal extends Error{
  }
 }
 
-const fail=(detail,line)=>{throw new OaifYamlRefusal(detail,line)};
+/* The arity below MUST mirror OaifYamlRefusal's own. It used to be (detail,line) while every
+   call site that knows where it failed passes (code,detail,line) — 52 of the 62 sites here — so
+   the rule name landed in `detail`, the human text landed in `line`, and the real line number was
+   dropped by the arrow function before the constructor ever saw it. The result was that the
+   `(line N)` the constructor formats was unreachable and `error.line` was `null` for every
+   refusal the reader positions, including the duplicate-key and indentation refusals whose whole
+   purpose is to tell an author where to look. */
+const fail=(code,detail,line)=>{throw new OaifYamlRefusal(code,detail,line)};
 
 /* `INT_RX` and `NUM_LIKE` from `oaif/contract.py`. */
 const INT_RX=/^-?(?:0|[1-9][0-9]*)$/;
