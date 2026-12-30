@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import {createI18n} from './i18n.mjs';
 import {VehicleRecoveryDemo} from '../lab/vehicle-recovery-demo.mjs';
 export function mountRecoveryWorkbench(host){
   const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
@@ -12,7 +13,7 @@ export function mountRecoveryWorkbench(host){
   function button(name,fn){const b=el('button',name);b.type='button';b.onclick=()=>{try{fn();paint();}catch(e){status.textContent=e.message;}};return b;}
   allow.onchange=()=>{demo.allowRecovery=allow.checked;};
   panel.append(title,scope,allowLabel,button('Inject CAN failure',()=>demo.inject()),
-    button('Advance 100 ms',()=>demo.advance()),button('Reset',()=>{demo.reset();allow.checked=true;}),
+    button('Advance 100 ms',()=>demo.advance()),button(createI18n().t('reset'),()=>{demo.reset();allow.checked=true;}),
     button('Export recovery evidence',()=>{
       const url=URL.createObjectURL(new Blob([JSON.stringify(demo.export(),null,2)],{type:'application/json'}));
       const a=el('a');a.href=url;a.download='synthetic-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

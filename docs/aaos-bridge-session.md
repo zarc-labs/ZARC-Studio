@@ -18,6 +18,8 @@ Run the unit tests with `node --test tests/aaos-bridge-session.test.mjs`.
 For an actual read-only telemetry check, provision an AAOS reference emulator,
 start `node examples/aaos-central/bridge.mjs --serial emulator-5554 --dir PATH`
 in a new dedicated directory, and set `ZARC_AAOS_BRIDGE_DIR` to that directory
-before running `node --test tests/aaos-bridge-provisioned.test.mjs`.
-The test is explicitly skipped without the directory. It does not verify writes,
-physical vehicle behavior, or AAOS qualification.
+before running `node --test tools/aaos-bridge-provisioned.mjs`. The explicitly
+invoked suite fails if the directory is absent. The consolidated native evidence
+workflow provisions an Android 34 Automotive emulator and runs this read-only
+check. Its image metadata and telemetry are retained with the test output.
+The check does not verify writes, physical vehicle behavior, or AAOS qualification.

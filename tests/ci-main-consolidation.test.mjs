@@ -123,7 +123,7 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
  assert.match(caller,/STRUCTURAL_PASS; upstream selectors NOT_RUN \(execute:false\)/);
  assert.match(caller,/GITHUB_STEP_SUMMARY/);
- assert.match(caller,/if len\(results\) != 24/);
+ assert.match(caller,/if len\(results\) != 28/);
  assert.match(caller,/result\.get\("result"\) != "success"/);
  // The drift leg is admitted, not merely reachable: a called workflow that the verdict does not
  // need can be deleted from the graph without any count moving. 23 -> 24 here tracks that reality.
@@ -376,7 +376,7 @@ test('the consolidated verdict requires the release leg to execute and refuses a
   if(!match)break;
   admitted.push(match[1]);
  }
- assert.equal(admitted.length,24,'the verdict job and its inventory check must agree');
+ assert.equal(admitted.length,28,'the verdict job and its inventory check must agree');
  assert.ok(admitted.includes('release-distribution'),'the release leg must stay admitted');
  const python=process.platform==='win32'?'python':'python3';
  const summary=join(mkdtempSync(join(tmpdir(),'studio-verdict-')),'summary.md');

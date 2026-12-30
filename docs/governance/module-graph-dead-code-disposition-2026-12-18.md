@@ -517,3 +517,11 @@ already have copied is worse than leaving the trail.
   citation being right.
 
 Reviewer / approver / review_date: NOT RUN. Provenance: `DELEGATED_AGENT_D19_CITATION_FIX_2026-12-21`.
+
+## SDV placement disposition — 2026-12-30
+
+| Module | Class | Evidence | Disposition |
+|---|---|---|---|
+| `services/sdv-placement.mjs` | `test-only` | `tests/sdv-placement.test.mjs` exercises the operator-provisioned controller; no production caller is connected | RETAIN-TEST-GATED. A host must explicitly provision targets and authorization. Browser placement remains modeled. |
+
+Reviewer / approver / review_date: NOT RUN. Provenance: DELEGATED_AGENT_SDV_DISPOSITION_2026-12-30.

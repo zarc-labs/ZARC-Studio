@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
@@ -8,9 +10,8 @@ import {admitAaosTelemetry} from '../studio/mission.mjs';
 
 // Operator starts the reference bridge against a provisioned AAOS emulator.
 // No writes or emulator discovery are performed by this test.
-test('provisioned AAOS bridge supplies fresh stable telemetry',{
-  skip:!process.env.ZARC_AAOS_BRIDGE_DIR
-},async()=>{
+test('provisioned AAOS bridge supplies fresh stable telemetry',async()=>{
+  assert.ok(process.env.ZARC_AAOS_BRIDGE_DIR,'Provisioned AAOS bridge directory required');
   const root=process.env.ZARC_AAOS_BRIDGE_DIR;
   const dir={async getFileHandle(name){
     assert.equal(name,'telemetry.json');

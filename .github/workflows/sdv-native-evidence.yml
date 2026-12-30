@@ -1,20 +1,37 @@
 # SPDX-License-Identifier: Apache-2.0
 name: SDV native evidence gate
-on:
-  workflow_dispatch:
-    inputs:
-      firmware:
-        description: Run existing provisioned firmware and synchronized campaigns
-        type: boolean
-        default: true
-  workflow_call:
-    inputs:
-      firmware:
-        type: boolean
-        default: true
+on: [workflow_call, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  aaos-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Execute read-only AAOS reference bridge
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          bash tools/ci-aaos-bridge.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: sdv-aaos-reference
+          path: |
+            ${{ runner.temp }}/sdv-aaos-bridge.tap
+            ${{ runner.temp }}/sdv-aaos-telemetry.json
+            ${{ runner.temp }}/sdv-aaos-image.properties
+            ${{ runner.temp }}/sdv-aaos-bridge.log
+            ${{ runner.temp }}/sdv-aaos-emulator.log
+          if-no-files-found: warn
+          retention-days: 14
   host-evidence:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -68,18 +85,3 @@ jobs:
           path: ${{ runner.temp }}/sdv-native/
           if-no-files-found: warn
           retention-days: 14
-  firmware:
-    if: ${{ inputs.firmware }}
-    uses: ./.github/workflows/runtime-bridge.yml
-    permissions:
-      contents: read
-  arm-grant:
-    if: ${{ inputs.firmware }}
-    uses: ./.github/workflows/native-grant.yml
-    permissions:
-      contents: read
-  synchronized:
-    if: ${{ inputs.firmware }}
-    uses: ./.github/workflows/runtime-lockstep.yml
-    permissions:
-      contents: read

@@ -20,6 +20,8 @@ const CALLERS=[
  'actual-native-workspace.yml',
  'linked-unit-campaign.yml',
  'native-grant.yml',
+ 'native-gateway-campaign.yml',
+ 'native-ipc.yml',
  'paired-native.yml',
  'runtime-bridge.yml',
  'runtime-host-router.yml',

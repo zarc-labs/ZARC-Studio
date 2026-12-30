@@ -41,7 +41,7 @@ export function demonstration() {
   return target.snapshot();
 }
 
-async function main(args) {
+export async function runOtaTestTarget(args) {
   if (args.length === 1 && args[0] === 'demo') return demonstration();
   if (args.length !== 5 || args[0] !== 'verify')
     throw Error('Usage: ota-test-target.mjs demo | verify POLICY.json MANIFEST.json SIGNATURE.json IMAGE');
@@ -53,6 +53,6 @@ async function main(args) {
   return target.stage(await json(manifestPath),await json(signaturePath),await boundedFile(imagePath,32*1024*1024));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main(process.argv.slice(2)).then(result=>process.stdout.write(JSON.stringify(result,null,2)+'\n'))
+  runOtaTestTarget(process.argv.slice(2)).then(result=>process.stdout.write(JSON.stringify(result,null,2)+'\n'))
     .catch(error=>{process.stderr.write(error.message+'\n');process.exitCode=1;});
 }

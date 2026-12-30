@@ -2213,6 +2213,105 @@
         "tests/mission.test.mjs"
       ],
       "rationale": "One versioned AAOS property table, value readers and write-admission rule, read by the delivered reference bridge and pinned by the demonstration test. Held only in an uncovered examples script the gate could not list the file at all; in core the edge is resolved and checked. Environment-neutral by the layer grant: no process, filesystem or emulator access."
+    },
+    {
+      "id": "sdv-core",
+      "decision": "adapter",
+      "layer": "core",
+      "paths": [
+        "core/criticality-scheduler.mjs",
+        "core/incident-assistance.mjs"
+      ],
+      "tests": [
+        "tests/criticality.test.mjs",
+        "tests/incident-assistance.test.mjs"
+      ],
+      "rationale": "Reuse bounded scheduling and evidence-based incident assistance."
+    },
+    {
+      "id": "sdv-recovery",
+      "decision": "adapter",
+      "layer": "domain",
+      "paths": [
+        "lab/fleet-rollout.mjs",
+        "lab/recovery-supervisor.mjs",
+        "lab/vehicle-recovery-demo.mjs"
+      ],
+      "tests": [
+        "tests/recovery-supervisor.test.mjs",
+        "tests/fleet-rollout.test.mjs"
+      ],
+      "rationale": "Reuse explicitly synthetic recovery and staged fleet scenario models."
+    },
+    {
+      "id": "sdv-native-coordination",
+      "decision": "adapter",
+      "layer": "runtime",
+      "paths": [
+        "runtime/native-multitarget.mjs"
+      ],
+      "tests": [
+        "tests/native-multitarget.test.mjs"
+      ],
+      "rationale": "Coordinate fixed native campaigns without claiming synchronized execution."
+    },
+    {
+      "id": "sdv-host-adapters",
+      "decision": "adapter",
+      "layer": "services",
+      "paths": [
+        "services/ota-admission.mjs",
+        "services/sdv-placement.mjs"
+      ],
+      "tests": [
+        "tests/ota-admission.test.mjs",
+        "tests/sdv-placement.test.mjs"
+      ],
+      "rationale": "Reuse host-side admission and operator-provisioned placement controls."
+    },
+    {
+      "id": "sdv-cli",
+      "decision": "adapter",
+      "layer": "cli",
+      "paths": [
+        "cli/ota-test-target.mjs"
+      ],
+      "tests": [
+        "tests/ota-admission.test.mjs"
+      ],
+      "rationale": "Expose the bounded local OTA test target through the existing CLI."
+    },
+    {
+      "id": "sdv-studio",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/aaos-bridge-session.mjs",
+        "studio/causal-inspector.mjs",
+        "studio/causal-timeline.mjs",
+        "studio/criticality-panel.mjs",
+        "studio/demonstration-mode.mjs",
+        "studio/feature-runtime-ui.mjs",
+        "studio/feature-runtime.mjs",
+        "studio/fleet-rollout-ui.mjs",
+        "studio/incident-assistance-ui.mjs",
+        "studio/live-topology.mjs",
+        "studio/provenance-panel.mjs",
+        "studio/provenance-policy.mjs",
+        "studio/recovery-workbench.mjs",
+        "studio/vendor-contract-campaign.mjs",
+        "studio/vendor-contract-ui.mjs"
+      ],
+      "tests": [
+        "tests/demonstration-mode.test.mjs",
+        "tests/live-topology.test.mjs",
+        "tests/causal-timeline.test.mjs",
+        "tests/provenance-policy.test.mjs",
+        "tests/aaos-bridge-session.test.mjs",
+        "tests/vendor-contract-campaign.test.mjs",
+        "tests/feature-runtime.test.mjs"
+      ],
+      "rationale": "Compose demonstration controls, provenance, causal inspection and explicitly scoped virtual vehicle views."
     }
   ]
 }
