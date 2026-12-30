@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {mountLiveTopology} from './live-topology.mjs';
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
@@ -633,6 +634,8 @@ export async function mountMissionWorkbench(host){
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
   function evidenceEvents(){return missionEvents;}
   host.insertBefore(panel,host.children[1]??null);
+  const liveTopology=mountLiveTopology(groups,{onSelect:id=>{if(id!=='all')ecu.value=id;}});
+  ecu.addEventListener('change',()=>liveTopology.select(ecu.value));
   function render(){
     const m=preview??mission,v=m.view(),s=v.vehicle;
     seek.max=String(mission.commands.length);if(!preview)seek.value=seek.max;
@@ -644,6 +647,8 @@ export async function mountMissionWorkbench(host){
     baseline.value=s.baselineWh>0?1:0;actual.value=s.baselineWh>0?Math.max(0,Math.min(1,s.energyWh/s.baselineWh)):0;
     energyLabel.textContent=s.energyWh.toFixed(5)+copy.whModeled+s.baselineWh.toFixed(5)+copy.whAlwaysOnReference;
     const rows=m.lab.log;
+    liveTopology.update({vehicle:s,events:rows,network:networkLogs.view(),mixed:mixedLogs.view(),
+      networkFresh,mixedFresh,replay:Boolean(preview)});
     if(topologyGroup.open)drawTopology(draftPlan??m.lab.assembly,draftPlan?[]:rows,draftPlan?{ecus:[]}:s);
     if(scopeGroup.open)drawScope(rows,s.timeMs);
     if(cockpitGroup.open){
