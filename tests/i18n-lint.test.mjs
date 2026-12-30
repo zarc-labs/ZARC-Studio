@@ -296,6 +296,14 @@ const RATCHET = {
   'studio/android-central-demo.mjs': 5,
   // Reference-model refusal reasons and synthetic contract vocabulary.
   'studio/android-central-model.mjs': 10,
+  // SDV demonstration panels retain untranslated labels and scope disclosures.
+  // These measured ceilings record outstanding localization work.
+  'studio/criticality-panel.mjs': 2,
+  'studio/feature-runtime-ui.mjs': 1,
+  'studio/fleet-rollout-ui.mjs': 6,
+  'studio/live-topology.mjs': 4,
+  'studio/provenance-panel.mjs': 1,
+  'studio/recovery-workbench.mjs': 1,
 };
 
 function scanFiles() {
