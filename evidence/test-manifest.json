@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 527,
- "testCount": 3805,
+ "testCount": 3806,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1856,9 +1856,9 @@
   },
   {
    "file": "tests/project-history.test.mjs",
-   "bytes": 7635,
-   "sha256": "712917421add4b504df2565e04cb68cc3d862cb14b3b5ff5b4dc2ba590e2118a",
-   "titles": ["a known revision materialises the exact register bytes with an honest reconstruction basis","register bytes that are not valid UTF-8 are measured as the blob, not as a re-encoding","an absent revision and an absent path are reported absent, never synthesised","list commits touching a path returns the git history for that path","a mutating git subcommand is refused before git is invoked","absurd revisions and escaping paths are refused","standalone CLI entry writes JSON and refuses a bad command without success output"]
+   "bytes": 9346,
+   "sha256": "2ee08921b4c9632448de4dd1e5c3bb1824752c65169a59bd4b0ddd5e3db10dc4",
+   "titles": ["a known revision materialises the exact register bytes with an honest reconstruction basis","register bytes that are not valid UTF-8 are measured as the blob, not as a re-encoding","an absent revision and an absent path are reported absent, never synthesised","list commits touching a path returns the git history for that path","a mutating git subcommand is refused before git is invoked","absurd revisions and escaping paths are refused","standalone CLI entry writes JSON and refuses a bad command without success output","the standalone entry point reaches each reader with its documented arguments"]
   },
   {
    "file": "tests/project-migration.test.mjs",

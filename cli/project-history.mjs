@@ -162,10 +162,10 @@ export function materialiseRegister(directory,name,revision){
 export function runProjectHistory(args,{out=process.stdout,err=process.stderr}={}){
  try{
   const [command,...rest]=args;
-  if(command==='log'&&rest.length===1){out.write(JSON.stringify(listCommits(rest[0]))+'\n');return 0;}
-  if(command==='resolve'&&rest.length===1){out.write(JSON.stringify(resolveRevision(rest[0]))+'\n');return 0;}
-  if(command==='register'&&rest.length===2){out.write(JSON.stringify(materialiseRegister(rest[0],rest[1]))+'\n');return 0;}
-  throw Error(t('cliUsage',{usage:'history log|resolve|register DIRECTORY [NAME REVISION]'}));
+  if(command==='log'&&rest.length===2){out.write(JSON.stringify(listCommits(rest[0],rest[1]))+'\n');return 0;}
+  if(command==='resolve'&&rest.length===2){out.write(JSON.stringify(resolveRevision(rest[0],rest[1]))+'\n');return 0;}
+  if(command==='register'&&rest.length===3){out.write(JSON.stringify(materialiseRegister(rest[0],rest[1],rest[2]))+'\n');return 0;}
+  throw Error(t('cliUsage',{usage:'history log DIRECTORY PATH | history resolve DIRECTORY REVISION | history register DIRECTORY NAME REVISION'}));
  }catch(error){err.write('project-history: '+error.message+'\n');return 1;}
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
