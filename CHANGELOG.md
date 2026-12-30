@@ -149,6 +149,22 @@ number, which would rot on the next landing.
 
 ### Added
 
+- The vendored OAIF release gained `specification/review-values.md` and
+  `specification/requirements.md` as pinned rows, closing the three unresolved relative links that the
+  2026-12-30 estate review found in `examples/oaif-6.0.0/` (`specification/core.md:29` and `:88` cite the
+  former, `:109` cites the latter). The mirror is byte-pinned and `tools/oaif5-pin.mjs` is its only
+  writer, so the documents were re-derived from the pinned commit rather than edited into the prose; the
+  vendored set moved 82 → 84 rows and 396,340 → 406,655 bytes, and `--check` reports `verified 84 files`.
+  `tests/oaif600-vendored-links.test.mjs` (5 tests) now refuses any unresolved relative link in the
+  mirror, refuses a mirrored byte no pin row claims, and derives its own population bound from the pin
+  rather than from a typed count; its fixture control produced two named failures from one appended
+  dangling link before the file was restored byte-identical. `docs/test-command-mapping.md` carries the
+  dated addendum with the surfaces this re-derived (`index.json`, the release pin, the WP13 anchor table,
+  `evidence/test-manifest.json` at 547 suites / 3,920 tests, `docs/architecture-boundaries.md`, and the
+  stale-reference register). No upstream byte, digest or status word moved, and vendoring a
+  normative-adjacent document admits nothing: `consumerCutover` stays `NOT_AUTHORIZED` and
+  `qualification` stays `NOT_RUN`.
+
 - `tools/desktop-candidate-preflight.mjs`: the candidate launch preflight. It probes
   for an Electron runtime in the order an operator can supply one
   (`ZARC_ELECTRON_PATH`, then `node_modules`, then `PATH`), launches

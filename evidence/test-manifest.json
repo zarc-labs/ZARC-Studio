@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 546,
- "testCount": 3915,
+ "suiteCount": 547,
+ "testCount": 3920,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1745,6 +1745,12 @@
    "bytes": 16142,
    "sha256": "a88bae3ce6bbd4ab49c52ccb252a982eb918c585a0a07fb5d643c87e8e460fe9",
    "titles": ["the projected vocabularies are the released ones, not a Studio list","the placement law is the seven clauses with their released enforcement classes","the 29 SDV classes stay unenumerated: Studio invents none","a deployment over the real vocabulary is admitted and reports its zones","every refusal the clauses state actually fires","external ownership is reported with the components it reaches through","a reservation is recorded when it makes the placement legal rather than silent","evolution is classified from the closed vocabulary and never as compatibility","a described architecture is never reported as supported or exercised"]
+  },
+  {
+   "file": "tests/oaif600-vendored-links.test.mjs",
+   "bytes": 10112,
+   "sha256": "f0a2e83d15c37e227e28743ec7d3b3d9bb1474f2925889ea0f4aa84930c6e07a",
+   "titles": ["the vendored mirror resolves every relative link it contains","the mirror leg reads the whole pinned Markdown population, not an empty one","each vendored Markdown byte is a row of the release pin","the cited sibling documents are pinned bytes, not untracked copies","a dangling link the mirror gains is reported, not missed"]
   },
   {
    "file": "tests/observation-handoff.test.mjs",
