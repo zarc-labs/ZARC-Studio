@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {mountFleetRollout} from './fleet-rollout-ui.mjs';
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
@@ -633,6 +634,7 @@ export async function mountMissionWorkbench(host){
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
   function evidenceEvents(){return missionEvents;}
   host.insertBefore(panel,host.children[1]??null);
+  mountFleetRollout(panel);
   function render(){
     const m=preview??mission,v=m.view(),s=v.vehicle;
     seek.max=String(mission.commands.length);if(!preview)seek.value=seek.max;
