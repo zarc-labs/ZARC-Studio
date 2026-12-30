@@ -7,9 +7,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 21 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 193 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 194 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 65 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 66 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 528 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 529 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -111,6 +111,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/extension-lifecycle.mjs` imports: lab/domain.mjs
 - `lab/extension-sdk-v1.mjs` imports: lab/domain.mjs
 - `lab/fibex-profile.mjs` imports: none
+- `lab/fleet-rollout.mjs` imports: none
 - `lab/gltf.mjs` imports: none
 - `lab/hw-board-registry.mjs` imports: core/canonical-order.mjs, core/contracts.mjs, core/errors.mjs, lab/adas-sha256.mjs
 - `lab/hw-device-discovery.mjs` imports: core/contracts.mjs, core/errors.mjs
@@ -268,6 +269,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
+- `studio/fleet-rollout-ui.mjs` imports: lab/fleet-rollout.mjs
 - `studio/genesis-native-capture.mjs` imports: studio/runtime-observation.mjs
 - `studio/i18n-ar.mjs` imports: studio/i18n-registry.mjs
 - `studio/i18n-catalogs.mjs` imports: studio/i18n-ar.mjs, studio/i18n-de.mjs, studio/i18n-en.mjs, studio/i18n-es.mjs, studio/i18n-fr.mjs, studio/i18n-hi.mjs, studio/i18n-it.mjs, studio/i18n-ja.mjs, studio/i18n-ko.mjs, studio/i18n-ml.mjs, studio/i18n-pt.mjs, studio/i18n-zh-Hans.mjs, studio/i18n-zh-Hant.mjs
@@ -290,7 +292,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/mission-board.mjs` imports: none
-- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
+- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/fleet-rollout-ui.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
 - `studio/mission.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
@@ -739,6 +741,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/fibex-profile.test.mjs` imports: lab/fibex-profile.mjs
 - `tests/first-load-preload-hints.test.mjs` imports: none
 - `tests/fleet-management-surface.test.mjs` imports: services/fleet-management-surface.mjs
+- `tests/fleet-rollout.test.mjs` imports: lab/fleet-rollout.mjs
 - `tests/generated-surface-drift.test.mjs` imports: tools/de-generate-all.mjs, tools/de-generated-surface-drift.mjs, tools/de-sdk-package.mjs
 - `tests/genesis-native-capture.test.mjs` imports: studio/genesis-native-capture.mjs, studio/runtime-observation.mjs
 - `tests/genesis-observation-integrity.test.mjs` imports: studio/runtime-observation.mjs
