@@ -255,3 +255,76 @@ export async function serveDeploymentControl({coordinator,principals,host='127.0
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,host,()=>{server.off('error',fail);ok();});});
   return server;
 }
+
+
+ // Local zone failover for supervisor-owned processes. A stopped process is
+ // fenced before its replacement starts. Hardware fencing is outside this lab.
+export class ZoneRecoveryController {
+  constructor(supervisor,{zones,probe,maxAttempts=3,probeTimeoutMs=1000}={}){
+    if(!(supervisor instanceof LabSupervisor)||!Array.isArray(zones)||!zones.length||
+       typeof probe!=='function'||!Number.isSafeInteger(maxAttempts)||maxAttempts<1||maxAttempts>10||
+       !Number.isSafeInteger(probeTimeoutMs)||probeTimeoutMs<1)throw Error('INVALID_RECOVERY_CONFIG');
+    this.supervisor=supervisor;this.probe=probe;this.maxAttempts=maxAttempts;this.timeout=probeTimeoutMs;
+    this.zones=new Map();this.history=[];this.busy=false;this.timer=null;
+    const used=new Set();
+    for(const z of zones){
+      if(!z||typeof z.id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(z.id)||this.zones.has(z.id)||
+         !Array.isArray(z.profiles)||z.profiles.length<2||z.profiles.some(p=>!supervisor.profiles.has(p)||used.has(p))||
+         new Set(z.profiles).size!==z.profiles.length)throw Error('INVALID_ZONE');
+      for(const p of z.profiles)used.add(p);
+      this.zones.set(z.id,{profiles:[...z.profiles],active:null,state:'DEGRADED',attempts:0});
+    }
+  }
+  record(zone,state,profile,reason){
+    this.history.push({sequence:this.sequence=(this.sequence??0)+1,zone,state,profile,reason});
+    if(this.history.length>256)this.history.shift();
+  }
+  snapshot(){return structuredClone({zones:[...this.zones].map(([id,z])=>({id,...z})),events:this.history});}
+  async healthy(zone,profile){
+    if(!this.supervisor.snapshot().some(p=>p.id===profile&&p.state==='RUNNING'))return false;
+    const abort=new AbortController();let timer;
+    try{
+      const timeout=new Promise(resolve=>{timer=setTimeout(()=>{abort.abort();resolve(false);},this.timeout);});
+      const ok=await Promise.race([Promise.resolve().then(()=>this.probe({zone,profile,signal:abort.signal})).catch(()=>false),timeout]);
+      return ok===true&&this.supervisor.snapshot().some(p=>p.id===profile&&p.state==='RUNNING');
+    }finally{clearTimeout(timer);abort.abort();}
+  }
+  async poll(){
+    if(this.busy)throw Error('RECOVERY_BUSY');this.busy=true;
+    try{
+      for(const [id,z] of this.zones){
+        if(z.active&&await this.healthy(id,z.active)){z.attempts=0;continue;}
+        if(z.active){
+          this.record(id,'DEGRADED',z.active,'health-lost');z.state='DEGRADED';
+          await this.supervisor.stop(z.active);z.active=null;
+        }
+        // Fence every candidate owned by this controller before starting one.
+        for(const p of z.profiles)await this.supervisor.stop(p);
+        if(z.attempts>=this.maxAttempts){z.state='UNAVAILABLE';continue;}
+        const candidate=z.profiles[z.attempts%z.profiles.length];z.attempts++;
+        this.record(id,'STARTING',candidate,'recovery-attempt');
+        try{
+          await this.supervisor.start(candidate);
+          if(!await this.healthy(id,candidate))throw Error('UNHEALTHY');
+          z.active=candidate;z.state='HEALTHY';z.attempts=0;
+          this.record(id,'HEALTHY',candidate,'probe-passed');
+        }catch{
+          await this.supervisor.stop(candidate);
+          z.state=z.attempts>=this.maxAttempts?'UNAVAILABLE':'DEGRADED';
+          this.record(id,z.state,candidate,'probe-or-start-failed');
+        }
+      }
+      return this.snapshot();
+    }finally{this.busy=false;}
+  }
+  monitor(intervalMs=1000){
+    if(!Number.isSafeInteger(intervalMs)||intervalMs<10||this.timer)throw Error('INVALID_MONITOR');
+    this.timer=setInterval(()=>{if(!this.busy)void this.poll().catch(()=>this.record('*','UNAVAILABLE',null,'monitor-error'));},intervalMs);
+    return ()=>{clearInterval(this.timer);this.timer=null;};
+  }
+  async close(){
+    if(this.timer){clearInterval(this.timer);this.timer=null;}
+    if(this.busy)throw Error('RECOVERY_BUSY');
+    for(const z of this.zones.values()){for(const p of z.profiles)await this.supervisor.stop(p);z.active=null;z.state='DEGRADED';}
+  }
+}

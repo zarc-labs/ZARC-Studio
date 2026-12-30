@@ -365,3 +365,36 @@ test('control plane enforces roles and executes only provisioned deployments',as
     assert.ok(audit.length>0&&!JSON.stringify(audit).includes(admin));
   }finally{if(server)await new Promise(r=>server.close(r));await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
 });
+
+
+import {ZoneRecoveryController} from '../examples/virtual-lab/supervisor.mjs';
+
+test('zone recovery fences a failed primary and starts a healthy standby',async()=>{
+  const supervisor=new LabSupervisor(['zone-primary','zone-standby'].map(id=>({
+    id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']})));
+  let primaryHealthy=true;
+  const recovery=new ZoneRecoveryController(supervisor,{zones:[{id:'body',profiles:['zone-primary','zone-standby']}],
+    probe:({profile})=>profile==='zone-standby'||primaryHealthy});
+  try{
+    assert.equal((await recovery.poll()).zones[0].active,'zone-primary');
+    primaryHealthy=false;
+    await recovery.poll();
+    const result=await recovery.poll();
+    assert.equal(result.zones[0].active,'zone-standby');
+    assert.equal(supervisor.snapshot().find(p=>p.id==='zone-primary').state,'STOPPED');
+    assert.ok(result.events.some(e=>e.state==='DEGRADED'));
+  }finally{await recovery.close();await supervisor.close();}
+});
+
+test('zone recovery stops retrying after bounded failed probes',async()=>{
+  const supervisor=new LabSupervisor(['primary','standby'].map(id=>({id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']})));
+  const recovery=new ZoneRecoveryController(supervisor,{zones:[{id:'body',profiles:['primary','standby']}],
+    probe:()=>false,maxAttempts:2});
+  try{
+    await recovery.poll();await recovery.poll();
+    const result=await recovery.poll();
+    assert.equal(result.zones[0].state,'UNAVAILABLE');
+    assert.ok(supervisor.snapshot().every(p=>p.state==='STOPPED'));
+    assert.equal(result.events.length,(await recovery.poll()).events.length);
+  }finally{await recovery.close();await supervisor.close();}
+});
