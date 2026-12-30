@@ -92,6 +92,13 @@ pins the 3 MB acceptance and the CI serve command.
 - [Native runtime bridge](runtime/README.md) for revision-pinned upstream
   ZARC execution on a Linux host.
 
+## Genesis guided evaluation
+
+Use the existing Demo Center and its six-node Genesis project for the
+[local synthetic evaluator walkthrough](docs/virtual-demo-coverage.md#genesis-evaluator-walkthrough-local-synthetic-candidate).
+It documents the guided virtual controller comparison, report export and
+restoration; it is not normative OAIF conformance or a hardware demonstration.
+
 ## OAIF contract consumption
 
 A declaration in the pinned `oaif/3.0.0` format can be checked offline against the OAIF 6.0.0 candidate bytes carried by

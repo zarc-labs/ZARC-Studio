@@ -66,6 +66,107 @@ The v0 design informed the guided flow and supplier comparison. The native
 application remains the single execution surface. The earlier standalone
 Next.js prototype is retained on its source branch for reference.
 
+## Genesis evaluator walkthrough (local synthetic candidate)
+
+Use this first-use sequence to evaluate the product without a connected native
+provider. The procedure is source-backed, not an executed acceptance record.
+
+### 1. Start the workspace
+
+Use a fresh checkout of the exact Studio revision listed by the coordinated
+Genesis release candidate. Follow the [standalone installation guide](standalone-demo.md),
+then start `node tools/serve.mjs` and open the local workspace at
+`http://127.0.0.1:8760/`. The dependency installation is required; the browser
+does not fetch an engine from a remote service. No native runtime, physical ECU
+or hardware laboratory is required for this synthetic path.
+
+The toolbar offers two different entry points:
+
+- **New project → Create Genesis vehicle** creates a configuration named
+  **Genesis Vehicle 01** using the editable six-node zonal template.
+- **Demo Center → 05 Multi-vendor ECU replacement → Start demonstration**
+  creates a separate **Genesis demonstration** project after confirmation.
+  Use this second entry point for the complete guided comparison. It retains
+  existing projects. Keep that demonstration project active throughout.
+
+The six logical nodes are the central computer (`hpc`), front-left,
+front-right, rear-left, rear-right and cabin/body zones. The five declared
+network links connect the hub to the five zones. These are configuration
+declarations, not observations of deployed hardware.
+
+### 2. Follow the flagship route
+
+Use **Open workspace** to inspect the named control where appropriate; reopen
+**Demo Center** to return to the guide. Use **Execute step** to record its scoped
+result, then **Next step**. Some steps record an inspection only, rather than
+executing the underlying workspace control. Do not treat guide progress as a
+test verdict. Stop any running reference simulation before modifying the
+configuration.
+
+| Guide steps | Expected action or observation |
+| --- | --- |
+| 1–3 | Inspect the virtual vehicle, topology and selected front-left ECU. |
+| 4–7 | Inspect declared mappings and synthetic comparison; distinguish fictional supplier CPU budgets from measured resource consumption. |
+| 8–9 | The insufficient candidate is refused for exceeding its CPU budget; the project must remain unchanged. |
+| 10–12 | Review the alternative, declared resources, dependency impact and signal contracts. |
+| 13 | Confirm application of the validated alternative to the demonstration project. |
+| 14–16 | Execute the same 50-step reference input after the change, inspect available reference observations, and compare with the baseline. |
+| 17–18 | Review synthetic verification scope and illustrative CPU/cost declarations. |
+| 19 | Export demonstration evidence before restoring the configuration. |
+| 20 | Confirm restoration of the original project configuration and finish. |
+
+The expected outcome in the unchanged reference fixture is that the
+insufficient fictional controller (declared CPU budget 0) is refused, while
+the alternative Delta virtual controller (declared CPU budget 48) is admitted.
+The comparison of the baseline and alternative uses the same provider and
+input sequence and is expected to report `match: true` over the reference
+model. A different result is a finding, not grounds to revise the acceptance
+threshold. This built-in comparison is not an OAIF verification campaign.
+
+### 3. Retain the actual result
+
+Use **Export report** or execute step 19 to download `zarc-demo-05.json`.
+Record the Studio source revision, host operating system and architecture,
+Node.js and browser versions, disposition (pass/fail/incomplete), and any
+unexpected output separately. The report's `before`, `after` and `records`
+fields retain the reference inputs and observations; the classification is
+**Synthetic demonstration candidate**. Inspection records do not substitute
+for the actual actions and evidence of the corresponding tool.
+
+The guided reference runs are computed independently of the visible simulation
+capture controls. If a separate Measurement replay is needed, follow the
+[standalone demo sequence](standalone-demo.md#demo-sequence) to make and export
+a capture explicitly. Export the portable project configuration separately
+through the Project workspace if needed. A project configuration export does
+not save measurements or all session working state; see
+[project persistence scope](project-storage.md#session-state-and-restart).
+
+Retain screenshots from the actual evaluated application, not illustrative
+marketing artwork. Note any unavailable renderer or fallback in the evaluation
+record. A screenshot is not an acceptance result by itself.
+
+### 4. Reproduce the narrow implementation checks
+
+From the same source revision, after installing the declared dependency:
+
+```sh
+node --test tests/genesis-zonal-reference.test.mjs tests/ecu-replacement.test.mjs
+```
+
+These existing tests cover the generated six-node configuration, topology,
+portable round-trip, route binding, candidate refusal, replacement and matching
+synthetic reference runs. See [verification](verification.md) for the evidence
+ladder and browser qualification boundary. Full browser execution, clean-install
+evidence for the eventual release artifact, interface authority approval and
+physical or independent qualification remain separate gates. This walkthrough
+does not assert that they passed.
+
+Source anchors: [project template](../lab/project.mjs),
+[guide definitions and reference comparison](../studio/ecu-replacement.mjs),
+[guide controller](../studio/app.mjs),
+[Genesis structural tests](../tests/genesis-zonal-reference.test.mjs) and
+[replacement tests](../tests/ecu-replacement.test.mjs).
+
 ## Workspace coverage inventory
 
 | Area | Demonstration path | Remaining boundary |
