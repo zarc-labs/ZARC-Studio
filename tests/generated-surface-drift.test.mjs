@@ -184,7 +184,8 @@ test('a residual row must name a generator that exists, or say that it was retir
  rmSync(join(root,...ghost.split('/')));
  const missing=checkCoverage(root,{residual:RESIDUAL});
  assert.equal(missing.ok,false,'a deleted generator cannot keep explaining a register: '+missing.detail);
- assert.match(missing.detail,new RegExp('absent from the tree: '+ghost.replace(/[.\/]/g,'\\$&')));
+ assert.ok(missing.detail.includes('absent from the tree: '+ghost),
+  'the refusal must name the generator it could not find, verbatim: '+missing.detail);
  place(root,ghost,'');
  assert.equal(checkCoverage(root,{residual:RESIDUAL}).ok,true,
   'restoring the file must restore the pass; the verdict tracks existence, not the fixture');

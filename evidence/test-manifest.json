@@ -1220,8 +1220,8 @@
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
-   "bytes": 28219,
-   "sha256": "e21aca9381ab92e37b3593cd86533de25d2e2d88abe980eac85f6f008e80bca5",
+   "bytes": 28275,
+   "sha256": "488a862d78c687eb1930dd0fd395ddf7d9e5df436212d3a209fa095e744bb7f5",
    "titles": ["the gate passes on this repository as committed","the pin check reproduces the PR #827 stranding from committed history","the sdk check fails when the mirror no longer matches a rebuild, and writes nothing","the sdk check refuses to grade a directory that is not an SDK mirror","the sdk check normalizes only the revision pointers it names","the coverage guard refuses a generated register nobody explained","a residual row must name a generator that exists, or say that it was retired","a leg that exits 0 while reporting nothing is a measurement failure","a missing generator fails closed rather than skipping","the command line agrees with the imported result and mutates nothing","the leg table is a registry, not a free-text list","the regeneration chain is derived from the leg table, not beside it","the chain refuses a selection that would run a dependent without its dependency","the chain fails closed when a generator is absent, and writes nothing while doing so","the entry point writes the chain it lists and verifies it with the same gate","the reuse-catalog leg refuses an inventory the graph does not support","the chain will not write a publication whose consumer is not going to run","the chain\\'s python writers pin their newline endings","the dependency-licence leg goes red when the table no longer matches the lockfile"]
   },
   {
