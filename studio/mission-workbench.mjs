@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {mountCausalInspector} from './causal-inspector.mjs';
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
@@ -243,6 +244,7 @@ export async function mountMissionWorkbench(host){
   const cockpitGroup=group(copy.vehicleCockpit,cockpit),ecuGroup=group(copy.ecuConsole,ecuConsole);
   cockpitGroup.ontoggle=ecuGroup.ontoggle=()=>{render();};
   const timelineRows=el('div'),timelineGroup=group(copy.evidenceTimeline,timelineRows);
+  mountCausalInspector(timelineGroup,{getMission:()=>mission,seekTo:p=>{stop();position=p;preview=mission.replay(p);render();}});
   timelineGroup.ontoggle=()=>{if(timelineGroup.open)render();};
   function drawTimeline(m){
     timelineRows.replaceChildren();

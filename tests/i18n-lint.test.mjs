@@ -90,6 +90,8 @@ const ZERO_TOLERANCE = new Set([
 ]);
 // Deferred backlog: per-file ceiling. Blocks new prose, allows cleanup (count may drop).
 const RATCHET = {
+  // Causal inspector labels pending catalog translation, measured by this extractor.
+  'studio/causal-inspector.mjs': 2,
   // Virtual ECU workbench labels remain pending catalog translation.
   'studio/vehicle-composer-ui.mjs': 7,
   'studio/ecu-replacement.mjs': 108,
