@@ -269,6 +269,8 @@ const RATCHET = {
   // real i18n debt; it is not a translation pass, not an owner review, and the debt stays
   // unresolved. Control measured on this tree: at 7 the row fails, at 8 it passes, and every other
   // row is unchanged against its committed value.
+  // Guided demonstration labels, scope disclosures and modeled outcome text.
+  'studio/demonstration-mode.mjs': 8,
   'studio/mission.mjs': 8,
   // 2026-12-29: `studio/mission-workbench.mjs` arrived with #1017 carrying bare prose and no row, so its
   // ceiling read 0 and the ratchet test went red on `main`. Measured 39 by this file's own extractor.
