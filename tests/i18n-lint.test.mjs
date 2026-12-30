@@ -90,6 +90,10 @@ const ZERO_TOLERANCE = new Set([
 ]);
 // Deferred backlog: per-file ceiling. Blocks new prose, allows cleanup (count may drop).
 const RATCHET = {
+  // Causal inspector labels pending catalog translation, measured by this extractor.
+  'studio/causal-inspector.mjs': 2,
+  // Measured bare prose in the incident assistant panel.
+  'studio/incident-assistance-ui.mjs': 2,
   // Virtual ECU workbench labels remain pending catalog translation.
   'studio/vehicle-composer-ui.mjs': 7,
   'studio/ecu-replacement.mjs': 108,
@@ -269,6 +273,8 @@ const RATCHET = {
   // real i18n debt; it is not a translation pass, not an owner review, and the debt stays
   // unresolved. Control measured on this tree: at 7 the row fails, at 8 it passes, and every other
   // row is unchanged against its committed value.
+  // Guided demonstration labels, scope disclosures and modeled outcome text.
+  'studio/demonstration-mode.mjs': 8,
   'studio/mission.mjs': 8,
   // 2026-12-29: `studio/mission-workbench.mjs` arrived with #1017 carrying bare prose and no row, so its
   // ceiling read 0 and the ratchet test went red on `main`. Measured 39 by this file's own extractor.
@@ -290,6 +296,14 @@ const RATCHET = {
   'studio/android-central-demo.mjs': 5,
   // Reference-model refusal reasons and synthetic contract vocabulary.
   'studio/android-central-model.mjs': 10,
+  // SDV demonstration panels retain untranslated labels and scope disclosures.
+  // These measured ceilings record outstanding localization work.
+  'studio/criticality-panel.mjs': 2,
+  'studio/feature-runtime-ui.mjs': 1,
+  'studio/fleet-rollout-ui.mjs': 6,
+  'studio/live-topology.mjs': 4,
+  'studio/provenance-panel.mjs': 1,
+  'studio/recovery-workbench.mjs': 1,
 };
 
 function scanFiles() {
@@ -332,3 +346,4 @@ test('ratchet entries still correspond to real files', () => {
   const stale = Object.keys(RATCHET).filter(rel => !present.has(rel));
   assert.deepEqual(stale, [], 'ratchet references removed files:\n' + stale.join('\n'));
 });
+

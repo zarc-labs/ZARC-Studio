@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+name: SDV demonstration browser verification
+on:
+  workflow_dispatch:
+    inputs:
+      require_guides:
+        description: Require integrated GAP-15 guided mode
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      require_guides:
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - tools/sdv-browser-verification.mjs
+      - .github/workflows/sdv-browser.yml
+      - studio/demonstration-mode.mjs
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Provision browser
+        run: |
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Verify the real workbench
+        env:
+          SDV_REQUIRE_GUIDES: ${{ github.event_name == 'pull_request' && '0' || inputs.require_guides && '1' || '0' }}
+          ZARC_STUDIO_ORIGIN: http://127.0.0.1:8760
+        run: |
+          set -euo pipefail
+          node tools/serve.mjs 8760 --bind 127.0.0.1 --quiet > "$RUNNER_TEMP/sdv-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS "$ZARC_STUDIO_ORIGIN/index.html" >/dev/null; then break; fi
+            sleep 1
+          done
+          kill -0 "$server"
+          node tools/sdv-browser-verification.mjs
+      - name: Retain browser results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sdv-browser-verification
+          path: |
+            build/sdv-browser
+            ${{ runner.temp }}/sdv-server.log
+          if-no-files-found: warn
+          retention-days: 14

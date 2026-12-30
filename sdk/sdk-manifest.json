@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "659acb4016c408d4155ce2d35ae96bc5b0ed399e",
+  "revision": "dfb8d21b21799ae02323f4ea1cadf7d7f4acf3be",
   "generated": "2026-12-30",
-  "generatedFrom": "commit date of revision 659acb4016c408d4155ce2d35ae96bc5b0ed399e; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision dfb8d21b21799ae02323f4ea1cadf7d7f4acf3be; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -209,6 +209,15 @@
       ]
     },
     {
+      "path": "core/criticality-scheduler.mjs",
+      "exports": [
+        "CriticalityScheduler",
+        "DEFAULT_TASKS",
+        "runCriticality",
+        "validateSchedule"
+      ]
+    },
+    {
       "path": "core/desktop-layout.mjs",
       "exports": [
         "desktopWorkspacePages",
@@ -227,6 +236,12 @@
         "expect",
         "fail",
         "isStudioError"
+      ]
+    },
+    {
+      "path": "core/incident-assistance.mjs",
+      "exports": [
+        "createIncidentAssistant"
       ]
     },
     {
@@ -1120,6 +1135,14 @@
       ]
     },
     {
+      "path": "lab/fleet-rollout.mjs",
+      "exports": [
+        "ingestFleetRows",
+        "reviewFleetRollout",
+        "wilsonInterval"
+      ]
+    },
+    {
       "path": "lab/gltf.mjs",
       "exports": [
         "assetLimits",
@@ -1517,6 +1540,12 @@
         "serializeProject",
         "stageArchitectureRestore",
         "workspaceScopeStatement"
+      ]
+    },
+    {
+      "path": "lab/recovery-supervisor.mjs",
+      "exports": [
+        "RecoverySupervisor"
       ]
     },
     {
@@ -2180,6 +2209,13 @@
         "VENDORS",
         "VehicleLab",
         "compatible"
+      ]
+    },
+    {
+      "path": "lab/vehicle-recovery-demo.mjs",
+      "exports": [
+        "SPEED_RECOVERY",
+        "VehicleRecoveryDemo"
       ]
     },
     {
@@ -3028,12 +3064,20 @@
       "sha256": "2d5bc94c3275315a08205df2807e0517f334b807b2e2826f2c52b8d6ab878e6b"
     },
     {
+      "path": "core/criticality-scheduler.mjs",
+      "sha256": "4d6f8184209da9ddee6ead0c24f1af3f7947a6c49ea74e071dc76326ba9f0883"
+    },
+    {
       "path": "core/desktop-layout.mjs",
       "sha256": "8884a1c795f813333fcff06d2cd58cf6ab159d9cda3a135367fdb2fbfb4160c4"
     },
     {
       "path": "core/errors.mjs",
       "sha256": "694e16d50cb63f30bd3582da6bf0cecae2e65cef478f4cea1062877964f3ac28"
+    },
+    {
+      "path": "core/incident-assistance.mjs",
+      "sha256": "dbd4db84e8a51b8916a1a12712455e20e1faec34611b688326ba4b8690f63aa7"
     },
     {
       "path": "core/oaif-canonical.mjs",
@@ -3336,6 +3380,10 @@
       "sha256": "2613e3cce662b3b6b38e2dce5347044c24004abf7f04927057391cff76cd01e1"
     },
     {
+      "path": "lab/fleet-rollout.mjs",
+      "sha256": "ce257e6ae8f58fc79ca375b1edd3bd2feb506cb07b2ca949ae9a6b32ddbeba19"
+    },
+    {
       "path": "lab/gltf.mjs",
       "sha256": "12b6edf09b7ac162e72138748d7f22a2a5ad4211353535393bdbb78fa1f372ef"
     },
@@ -3438,6 +3486,10 @@
     {
       "path": "lab/project.mjs",
       "sha256": "532ea391f2816651cd6daa4ca48f015b5a18019627e921146e0b7b4d2545ab77"
+    },
+    {
+      "path": "lab/recovery-supervisor.mjs",
+      "sha256": "68cb2c6e863b3d88a54848f5508052f106cd0c6d8d2d4e4a1166b53152bcce28"
     },
     {
       "path": "lab/release-record.mjs",
@@ -3666,6 +3718,10 @@
     {
       "path": "lab/vehicle-lifecycle.mjs",
       "sha256": "0852964538f0db4f0dc8d3aeae80c3b6c4c21ef5499ff0fb7c684dbe8aa9f0b3"
+    },
+    {
+      "path": "lab/vehicle-recovery-demo.mjs",
+      "sha256": "dec9181f5407bab767927845bd13a41c92f82157577331ae112038284a722dbe"
     },
     {
       "path": "lab/vendor.mjs",

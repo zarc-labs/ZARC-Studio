@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Native gateway campaign
+on: [workflow_call, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Check evidence parser
+        run: python3 -B tests/test_gateway_campaign.py
+      - name: Provision pinned source and firmware toolchain
+        run: |
+          set -euxo pipefail
+          bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" b356850dbd48285c9e229c83fdf6923b47c06d6c
+          echo "ZARC_SOURCE=$RUNNER_TEMP/zarc-source" >> "$GITHUB_ENV"
+          bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh"
+          bash tools/ci-apt-run.sh install -y --no-install-recommends qemu-system-arm
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Install Zephyr SDK and Renode
+        run: bash tools/ci-provision-firmware-stack.sh
+      - name: Execute two distinct CAN FD to SOMEIP stimuli
+        run: |
+          set -euxo pipefail
+          for value in 17 83; do
+            python3 -B runtime/gateway_campaign.py --source "$ZARC_SOURCE" \
+              --workspace "$RUNNER_TEMP/zephyr-workspace" \
+              --output "$RUNNER_TEMP/gateway-$value" --value "$value"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: native-gateway-evidence
+          path: |
+            ${{ runner.temp }}/gateway-17/
+            ${{ runner.temp }}/gateway-83/
+          if-no-files-found: warn
+          retention-days: 14

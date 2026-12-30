@@ -112,6 +112,16 @@ export class Mission {
         check(!this.board||Object.values(this.board.bindings).every(d=>plan.devices.includes(d)),'DETACH_BOARD_BEFORE_REMOVING_ITS_DEVICES');
         this.lab.configure(plan);break;
       }
+      case 'feature-outputs':{
+        check(a.outputs&&typeof a.outputs==='object'&&!Array.isArray(a.outputs)&&
+          Object.entries(a.outputs).every(([k,v])=>['fan','lamp'].includes(k)&&(v===null||Number.isFinite(v)&&v>=0&&v<=1)),
+          'INVALID_FEATURE_OUTPUTS');
+        check(!this.board||Object.values(a.outputs).every(v=>v===null),'BOARD_OUTPUTS_ALREADY_OWNED');
+        for(const [k,v] of Object.entries(a.outputs)){
+          if(v===null)delete this.lab.boardOutputs[k];else this.lab.boardOutputs[k]=v;
+        }
+        break;
+      }
       case 'ota-stage':
         check(typeof a.version==='string'&&/^\d+\.\d+\.\d+$/.test(a.version),'USE_A_SEMANTIC_VERSION');
         check(a.version!==this.slots.active,'VERSION_ALREADY_ACTIVE');
@@ -523,3 +533,4 @@ function mountFleetIntelligence(host){
 
 return {analyzeFleet,generateFleetDemo,mountFleetIntelligence};
 })();
+

@@ -87,6 +87,8 @@
         "lab/extension-lifecycle.mjs",
         "lab/extension-sdk-v1.mjs",
         "lab/fibex-profile.mjs",
+        "lab/fleet-rollout.mjs",
+        "lab/recovery-supervisor.mjs",
         "lab/gltf.mjs",
         "lab/hw-board-registry.mjs",
         "lab/hw-device-discovery.mjs",
@@ -170,6 +172,7 @@
         "lab/vehicle-composer.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vehicle-lifecycle.mjs",
+        "lab/vehicle-recovery-demo.mjs",
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
@@ -272,6 +275,7 @@
         "services/ecu-update-provider.mjs",
         "services/fleet-management-surface.mjs",
         "services/oaif-compatibility.mjs",
+        "services/ota-admission.mjs",
         "services/ota-deployment-surface.mjs",
         "services/runtime-bridge-transport.mjs",
         "services/runtime-loopback-transport.mjs",
@@ -281,6 +285,7 @@
         "services/sim-loopback-transport.mjs",
         "services/sso-identity-provider.mjs",
         "services/storage.mjs",
+        "services/sdv-placement.mjs",
         "lab/demo-runtime-interop.mjs"
       ],
       "may_import": [
@@ -309,6 +314,7 @@
       "description": "Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory.",
       "files": [
         "cli/main.mjs",
+        "cli/ota-test-target.mjs",
         "cli/workspace.mjs",
         "cli/collaboration.mjs",
         "cli/delivery-preview.mjs",
@@ -358,7 +364,8 @@
       "id": "runtime",
       "description": "Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority.",
       "files": [
-        "runtime/bridge.mjs"
+        "runtime/bridge.mjs",
+        "runtime/native-multitarget.mjs"
       ],
       "may_import": [
         "core"
@@ -454,9 +461,10 @@
       "specifier": "playwright",
       "files": [
         "tools/browser-smoke.mjs",
+        "tools/sdv-browser-verification.mjs",
         "tools/replay-browser-smoke.mjs"
       ],
-      "reason": "Browser automation used only by the smoke runner."
+      "reason": "Browser automation used only by smoke and SDV verification runners."
     },
     {
       "specifier": "playwright",
@@ -824,3 +832,5 @@
     }
   ]
 }
+
+
