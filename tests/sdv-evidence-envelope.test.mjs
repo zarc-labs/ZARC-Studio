@@ -6,6 +6,8 @@ import {runEvidenceCommand} from '../tools/evidence-package.mjs';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {generateSigningKeyPair} from '../tools/evidence-package-sign.mjs';
+import {signEnvelope,verifyEnvelopeSignature} from '../tools/sdv-evidence-signature.mjs';
 
 const rev='a'.repeat(40),bytes=Buffer.from('native output');
 function fixture(){return {session:'run-1',studioRevision:rev,upstreamRevision:rev,
@@ -59,5 +61,17 @@ test('CLI verifies retained artifact bytes and refuses malformed inputs',async()
     await writeFile(join(dir,'output.bin'),'tampered');
     assert.equal(await runEvidenceCommand(['verify',path,'--artifacts',dir],opts),2);
     assert.equal(await runEvidenceCommand(['verify',path,'--pin'],opts),2);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+test('existing Ed25519 verifier checks signed envelope and independently pinned key',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'zarc-signed-envelope-'));
+  try{
+    const file=join(dir,'envelope.json'),keys=generateSigningKeyPair();
+    await writeFile(file,JSON.stringify(createEvidencePackage(fixture())));
+    const signed=signEnvelope(file,keys.privateKeyPem,keys.publicKeyPem,'operator');
+    assert.equal(verifyEnvelopeSignature(signed,dir,signed.keySha256).ok,true);
+    assert.equal(verifyEnvelopeSignature(signed,dir,'0'.repeat(64)).code,'TRUSTED_KEY_MISMATCH');
+    await writeFile(file,'{}');
+    assert.equal(verifyEnvelopeSignature(signed,dir,signed.keySha256).ok,false);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
