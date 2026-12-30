@@ -20,7 +20,9 @@ const check=(id,details={})=>report.checks.push({id,status:'PASS',...details});
 const save=(name,bytes)=>{writeFileSync(join(out,name),bytes);report.artifacts.push({name,bytes:bytes.length,sha256:digest(bytes)});};
 let browser;
 try{
-  browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({headless:true,
+    ...(process.env.SDV_CHROMIUM_EXECUTABLE?{executablePath:process.env.SDV_CHROMIUM_EXECUTABLE}:{}),
+    args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
   for(const degraded of [false,true]){
     const context=await browser.newContext({locale:'en-US',viewport:{width:1280,height:900},acceptDownloads:true});
     if(degraded)await context.addInitScript(()=>{
@@ -43,6 +45,7 @@ try{
     const state=await page.locator('#renderState').getAttribute('data-render-state');
     if(degraded){assert.equal(state,'unavailable','WebGL refusal must reach an explicit fallback');check('graphics-fallback');}
     else {assert.notEqual(state,'unavailable','Normal browser needs a working renderer');check('renderer',{state});}
+    await page.locator('details.vehicle-live > summary').click();
     const panel=page.locator('details.mission-workbench');
     await panel.locator(':scope > summary').click();
     assert.equal(await panel.evaluate(n=>n.open),true);

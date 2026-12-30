@@ -334,11 +334,11 @@ test('new entrypoint and module assets are served by trusted host without old fo
  }finally{await host.close();}
 });
 let chromium,browserReason='Playwright unavailable';
-try{({chromium}=await import('playwright'));browserReason=existsSync(chromium.executablePath())?false:'Chromium binary unavailable';}catch{}
+try{({chromium}=await import('playwright'));browserReason=existsSync(process.env.SDV_CHROMIUM_EXECUTABLE||chromium.executablePath())?false:'Chromium binary unavailable';}catch{}
 test('new shell browser journey: graph, simulation, recording, drafts and display preferences',{timeout:120000},async t=>{
  if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
  const host=await fixture();let browser;
- try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ try{browser=await chromium.launch({headless:true,...(process.env.SDV_CHROMIUM_EXECUTABLE?{executablePath:process.env.SDV_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto(host.origin+'/');await page.locator('#nav button').first().waitFor();await page.waitForFunction(()=>document.querySelector('#projectTitle').textContent==='Reference EV');
  await vehicleJourney(page);await page.goto(host.origin+'/');
  const discovered=await page.evaluate(()=>({navigation:[...document.querySelectorAll('#nav button')].map(e=>e.dataset.pageId),panels:[...document.querySelectorAll('#pageDeck > section[data-page]')].map(e=>e.dataset.page)}));reconcileWorkspaces(discovered.navigation,discovered.panels);assert.equal(await page.locator('#nativeRun').isDisabled(),true);
@@ -666,12 +666,12 @@ test('each long workspace exposes an anchored, keyboard-reachable, catalog-bound
    tools/dependency-change-gate.mjs lists in SENSITIVE_EXACT and states no DELEGATED_AGENT record can
    satisfy: an agent adding an entry there fails the gate instead of clearing it. This suite is already
    admitted for the specifier and already carries the same createWorkspaceServer fixture (line 307) and
-   the same existsSync(chromium.executablePath()) skip convention, so the leg runs here unchanged and
+   the same existsSync(process.env.SDV_CHROMIUM_EXECUTABLE||chromium.executablePath()) skip convention, so the leg runs here unchanged and
    no assertion was dropped, widened or silenced in transit. */
 test('shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints',{timeout:240000},async t=>{
  if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
  const host=await fixture();let browser;
- try{browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{browser=await chromium.launch({headless:true,...(process.env.SDV_CHROMIUM_EXECUTABLE?{executablePath:process.env.SDV_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
   await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
@@ -792,7 +792,7 @@ test('first-screen geometry: the rail, the tab strip and a guard notice land whe
  if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
  const host=await fixture();let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  browser=await chromium.launch({headless:true,...(process.env.SDV_CHROMIUM_EXECUTABLE?{executablePath:process.env.SDV_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
   await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
@@ -925,7 +925,7 @@ test('every view states its provenance class as text in the served page',{timeou
  if(browserReason){if(process.env.ZARC_REQUIRE_NEXT_STUDIO_BROWSER==='1')assert.fail(browserReason);t.skip(browserReason);return;}
  const host=await fixture();let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  browser=await chromium.launch({headless:true,...(process.env.SDV_CHROMIUM_EXECUTABLE?{executablePath:process.env.SDV_CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
   await page.goto(host.origin+'/',{waitUntil:'load',timeout:90000});
@@ -1128,8 +1128,9 @@ async function vehicleJourney(page){
     await click('Drive');await click('Pause');await click('Step 100 ms');
     await click('Park / suspend');await click('Pause');
     assert.match(await lab.locator(':scope > summary').innerText(),/PARKED/);
-    await lab.getByLabel('ECU',{exact:true}).selectOption('infotainment');
-    await lab.getByLabel('Supplier',{exact:true}).selectOption('alternate');
+      const service=lab.locator(':scope > .vehicle-live-controls').filter({has:page.getByRole('button',{name:'Wake ECU',exact:true})});
+      await service.getByLabel('ECU',{exact:true}).selectOption('infotainment');
+      await service.getByLabel('Supplier',{exact:true}).selectOption('alternate');
     await click('Replace suspended ECU');await click('Wake ECU');await click('Pause');await click('Step 100 ms');
     assert.match(await lab.locator('.vehicle-live-cards').innerText(),/Alternate supplier/);
     await lab.getByLabel('Transport',{exact:true}).selectOption('CAN');
