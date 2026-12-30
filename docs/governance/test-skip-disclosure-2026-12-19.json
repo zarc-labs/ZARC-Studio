@@ -53,17 +53,25 @@
    "change": "tests/next-studio.test.mjs gains ONE call-form omission site, force-open guarded by ZARC_REQUIRE_NEXT_STUDIO_BROWSER: the S#875 provenance-chip leg added by 96c6e6ae omits its measured-browser assertions on a host without Playwright and fails instead when that variable demands a browser. The row's occurrences move 3 -> 4. Totals moved as measured: sites: 54 -> 55; entries: 40 -> 40 (unchanged); files: 26 -> 26 (unchanged); call_form: 21 -> 22; option_form: 29 -> 29 (unchanged); logged_return_form: 4 -> 4 (unchanged); force_open_guarded: 8 -> 9; unguarded: 46 -> 46 (unchanged). The derivation ran against the tree this row is committed with: 96c6e6ae plus the [data-provenance-view] selector repair in the same leg, which adds no site. So 55 is the live count at the commit carrying this row, not at its parent.",
    "unchanged": "No file gained or lost a row, no surviving row changed its form or reason wording, and unguarded stays 46: the added site is force-open guarded, so both counts this register caps against regression are unguarded 46 -> 46 and option_form 29 -> 29. The 2ba29488 capture and every earlier re_derived row are kept verbatim; this is an append, not a rewrite.",
    "admission": "Recording a site is not admitting it. The new leg omits browser verification of the rendered provenance chips, and a green npm test does not imply that verification ran: Studio has no pull_request CI, so the chips are proven only on the consolidated pilot browser legs and unproven on any host that skips. Pilot 52228844378 at 96c6e6ae did execute the leg and turned it RED (job 161511740631, test 1820: 19 of 30 chips carried their bounds sentence), which is the inverse of the risk this register discloses — where a browser exists, the gate bites, and the omission never stood in for a pass."
+  },
+  {
+   "on": "2026-12-30",
+   "derived_at_base_revision": "e57860b51e4ba97c2ef0c72a8721b6087647e12d",
+   "method": "Re-derived with the module's own exports (discoverSkipSites + buildSkipRegister) over tools/run-tests.mjs discoverTests; no entry was hand-authored.",
+   "change": "One option-form site added by tests/ci-apt-transport-shared.test.mjs (PR #1055), which skips its bash-driven transport probe on a host without a POSIX shell, coreutils timeout and mktemp. sites 55->56, entries 40->41, files 26->27, option_form 29->30, unguarded 46->47, call_form 22, logged_return_form 4 and force_open_guarded 9 unchanged.",
+   "why_unguarded": "Recorded as unguarded rather than flattered into the guard count. A new ZARC_REQUIRE_* variable would convert the skip into a failure only on a host that lacks the capability, and every Studio leg that runs this suite is ubuntu-latest, so the escape hatch would be permanently unexercised while still demanding a row in docs/governance/ci-force-open-gates-2026-12-24.json and a workflow command line to enforce it. The disclosure is the honest record; the debt stays visible as 47.",
+   "cross_host": "The runner's own measurement agrees: consolidated run 52715836267 reported actual {sites 56, entries 41, files 27, option_form 30, unguarded 47} for the same assertion, identical to this host's derivation, so the count is not a Windows artifact."
   }
  ],
  "totals": {
-  "sites": 55,
-  "entries": 40,
-  "files": 26,
+  "sites": 56,
+  "entries": 41,
+  "files": 27,
   "call_form": 22,
-  "option_form": 29,
+  "option_form": 30,
   "logged_return_form": 4,
   "force_open_guarded": 9,
-  "unguarded": 46
+  "unguarded": 47
  },
  "skips": [
   {
@@ -84,6 +92,13 @@
    "file": "tests/ci-026-release-sign-gate.test.mjs",
    "form": "call",
    "reason": "'bash unavailable'",
+   "force_open_guard": false,
+   "occurrences": 1
+  },
+  {
+   "file": "tests/ci-apt-transport-shared.test.mjs",
+   "form": "option",
+   "reason": "posixProvisioning ? false : 'needs a POSIX shell with coreutils timeout and mktemp'",
    "force_open_guard": false,
    "occurrences": 1
   },
