@@ -298,3 +298,103 @@ test('the orchestrator never claims real fleet deployment or safety qualificatio
   const inv = orch.inventory();
   assert.equal(inv.campaignCount, 0);
 });
+
+
+import {LocalDeploymentCoordinator,LabSupervisor} from '../examples/virtual-lab/supervisor.mjs';
+import {mkdtemp as makeTempDeployment,rm as removeTempDeployment} from 'node:fs/promises';
+import {tmpdir as deploymentTmp} from 'node:os';
+import {join as deploymentJoin} from 'node:path';
+
+test('local deployment rolls back unhealthy versions and deduplicates requests',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-deploy-'));
+  const profiles=['comfort-v1','comfort-v2'].map(id=>({id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']}));
+  const supervisor=new LabSupervisor(profiles);
+  const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'comfort-v1',v2:'comfort-v2'}},
+    health:async({version})=>version==='v1'});
+  try{
+    await assert.rejects(coordinator.deploy({requestId:'first',name:'comfort',version:'v1'}),/RECOVERY_REQUIRED/);
+    await coordinator.recover();
+    assert.equal((await coordinator.deploy({requestId:'first',name:'comfort',version:'v1'})).result,'DEPLOYED');
+    assert.equal((await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'})).result,'ROLLED_BACK');
+    assert.equal(supervisor.snapshot().find(p=>p.id==='comfort-v1').state,'RUNNING');
+    assert.deepEqual(await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'}),
+      await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'}));
+    await assert.rejects(coordinator.deploy({requestId:'second',name:'comfort',version:'v1'}),/REQUEST_CONFLICT/);
+    await assert.rejects(coordinator.deploy({requestId:'third',name:'comfort',version:'unknown'}),/UNKNOWN_WORKLOAD_VERSION/);
+    assert.equal((await coordinator.recover()).active.comfort,'v1');
+  }finally{await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});
+
+test('local deployment rejects unprovisioned profiles and failed health checks',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-deploy-'));
+  const supervisor=new LabSupervisor([{id:'candidate',command:process.execPath,args:['-e','setInterval(()=>{},1000)']}]);
+  try{
+    assert.throws(()=>new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'missing'}},health:()=>true}),/INVALID_WORKLOAD_PROFILE/);
+    const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'candidate'}},health:()=>false});
+    await coordinator.recover();
+    assert.equal((await coordinator.deploy({requestId:'fail',name:'comfort',version:'v1'})).result,'ROLLED_BACK');
+    assert.equal(supervisor.snapshot()[0].state,'STOPPED');
+  }finally{await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});
+
+
+import {serveDeploymentControl} from '../examples/virtual-lab/supervisor.mjs';
+import {randomBytes as deploymentRandom} from 'node:crypto';
+
+test('control plane enforces roles and executes only provisioned deployments',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-control-'));
+  const supervisor=new LabSupervisor([{id:'comfort-v1',command:process.execPath,args:['-e','setInterval(()=>{},1000)']}]);
+  const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'comfort-v1'}},health:()=>true});
+  const viewer=deploymentRandom(32).toString('hex'),admin=deploymentRandom(32).toString('hex'),audit=[];
+  const principals=[{subject:'reader',role:'viewer',token:viewer},{subject:'operator',role:'admin',token:admin}];
+  let server;
+  try{
+    await assert.rejects(serveDeploymentControl({coordinator,principals}),/TLS_REQUIRED/);
+    server=await serveDeploymentControl({coordinator,principals,allowLoopbackHttp:true,audit:e=>audit.push(e)});
+    const url='http://127.0.0.1:'+server.address().port;
+    const call=(route,token,body)=>fetch(url+route,{method:body===undefined?'GET':'POST',
+      headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+      ...(body===undefined?{}:{body:JSON.stringify(body)})});
+    assert.equal((await call('/v1/status','invalid')).status,401);
+    assert.equal((await call('/v1/deploy',viewer,{requestId:'r1',name:'comfort',version:'v1'})).status,403);
+    assert.equal((await call('/v1/recover',admin,{})).status,200);
+    assert.equal((await call('/v1/deploy',admin,{requestId:'r1',name:'comfort',version:'v1',command:'ignored'})).status,400);
+    const deployed=await call('/v1/deploy',admin,{requestId:'r1',name:'comfort',version:'v1'});
+    assert.equal((await deployed.json()).result,'DEPLOYED');
+    assert.equal((await (await call('/v1/status',viewer)).json()).state.active.comfort,'v1');
+    assert.ok(audit.length>0&&!JSON.stringify(audit).includes(admin));
+  }finally{if(server)await new Promise(r=>server.close(r));await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});
+
+
+import {ZoneRecoveryController} from '../examples/virtual-lab/supervisor.mjs';
+
+test('zone recovery fences a failed primary and starts a healthy standby',async()=>{
+  const supervisor=new LabSupervisor(['zone-primary','zone-standby'].map(id=>({
+    id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']})));
+  let primaryHealthy=true;
+  const recovery=new ZoneRecoveryController(supervisor,{zones:[{id:'body',profiles:['zone-primary','zone-standby']}],
+    probe:({profile})=>profile==='zone-standby'||primaryHealthy});
+  try{
+    assert.equal((await recovery.poll()).zones[0].active,'zone-primary');
+    primaryHealthy=false;
+    await recovery.poll();
+    const result=await recovery.poll();
+    assert.equal(result.zones[0].active,'zone-standby');
+    assert.equal(supervisor.snapshot().find(p=>p.id==='zone-primary').state,'STOPPED');
+    assert.ok(result.events.some(e=>e.state==='DEGRADED'));
+  }finally{await recovery.close();await supervisor.close();}
+});
+
+test('zone recovery stops retrying after bounded failed probes',async()=>{
+  const supervisor=new LabSupervisor(['primary','standby'].map(id=>({id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']})));
+  const recovery=new ZoneRecoveryController(supervisor,{zones:[{id:'body',profiles:['primary','standby']}],
+    probe:()=>false,maxAttempts:2});
+  try{
+    await recovery.poll();await recovery.poll();
+    const result=await recovery.poll();
+    assert.equal(result.zones[0].state,'UNAVAILABLE');
+    assert.ok(supervisor.snapshot().every(p=>p.state==='STOPPED'));
+    assert.equal(result.events.length,(await recovery.poll()).events.length);
+  }finally{await recovery.close();await supervisor.close();}
+});

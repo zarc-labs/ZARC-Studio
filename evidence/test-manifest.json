@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 529,
- "testCount": 3837,
+ "testCount": 3842,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2258,9 +2258,9 @@
   },
   {
    "file": "tests/service-orchestration.test.mjs",
-   "bytes": 9982,
-   "sha256": "58c1143a91e62f7f6551fd761af7f4a3fd560c8f0da5f158fceec5b31a5e8e5b",
-   "titles": ["the orchestration schema is versioned and labelled loopback-synthetic","campaign planning validates identity, target ECUs and update sequence","campaign authorization requires administrator role","orchestration steps validate type, target ECU and dependency ordering","campaign execution validates dependency ordering and completes steps","dependency order violation is refused","campaign rollback requires administrator role and resets step status","inventory reports campaign counts and states","refusals are recorded in the orchestration ledger","the orchestrator never claims real fleet deployment or safety qualification"]
+   "bytes": 16654,
+   "sha256": "24cf18b338dc033b29b579cb42860c9ceff7b03637cf44bdaa1b860daba6b8aa",
+   "titles": ["the orchestration schema is versioned and labelled loopback-synthetic","campaign planning validates identity, target ECUs and update sequence","campaign authorization requires administrator role","orchestration steps validate type, target ECU and dependency ordering","campaign execution validates dependency ordering and completes steps","dependency order violation is refused","campaign rollback requires administrator role and resets step status","inventory reports campaign counts and states","refusals are recorded in the orchestration ledger","the orchestrator never claims real fleet deployment or safety qualification","local deployment rolls back unhealthy versions and deduplicates requests","local deployment rejects unprovisioned profiles and failed health checks","control plane enforces roles and executes only provisioned deployments","zone recovery fences a failed primary and starts a healthy standby","zone recovery stops retrying after bounded failed probes"]
   },
   {
    "file": "tests/si-motion.test.mjs",
