@@ -9,7 +9,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | core | 21 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
 | domain | 193 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
-| studio | 65 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
+| studio | 67 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 528 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 529 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -290,7 +290,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/mission-board.mjs` imports: none
-- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
+- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/provenance-panel.mjs, studio/synthetic-observability.mjs
 - `studio/mission.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
@@ -301,6 +301,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/oaif5-zonal-lab.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-conformance.mjs, studio/oaif5-zonal.mjs
 - `studio/oaif5-zonal.mjs` imports: studio/oaif5-authority.mjs
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
+- `studio/provenance-panel.mjs` imports: studio/provenance-policy.mjs
+- `studio/provenance-policy.mjs` imports: none
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/genesis-native-capture.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
@@ -883,6 +885,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/runtime-bridge-transport.test.mjs` imports: runtime/bridge.mjs, services/runtime-bridge-transport.mjs, services/runtime-session-manager.mjs
 - `tests/runtime-bridge.test.mjs` imports: runtime/bridge.mjs, tools/demo-c-live.mjs
 - `tests/runtime-host-routing.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs
+- `tests/provenance-policy.test.mjs` imports: studio/provenance-policy.mjs
 - `tests/runtime-native-measurement.test.mjs` imports: core/contracts.mjs, desktop/ipc.mjs, lab/measurement.mjs
 - `tests/runtime-observation.test.mjs` imports: core/canonical-order.mjs, core/contracts.mjs, studio/runtime-observation.mjs
 - `tests/runtime-protocol.test.mjs` imports: core/contracts.mjs, runtime/bridge.mjs
