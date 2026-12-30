@@ -23,15 +23,41 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 
 /* Static title extraction: only line-leading declarations count, so a title
    inside a string or a comment body is not mistaken for a suite entry. */
-const DECLARATION=/^[ \t]*(?:await[ \t]+)?(test|describe)(?:\.[A-Za-z]+)?\([ \t]*(['"`])/.gm;
+// Find the end of a declaration call so sibling tests do not inherit an
+// already-closed describe. Quoted strings and comments do not affect depth.
+function callEnd(source,open){
+ let depth=0,quote=null,comment=null;
+ for(let i=open;i<source.length;i++){
+  const c=source[i],next=source[i+1];
+  if(comment==='line'){if(c==='\n')comment=null;continue}
+  if(comment==='block'){if(c==='*'&&next==='/'){comment=null;i++}continue}
+  if(quote){
+   if(c==='\\'){i++;continue}
+   if(c===quote)quote=null;
+   continue;
+  }
+  if(c==='/'&&next==='/'){comment='line';i++;continue}
+  if(c==='/'&&next==='*'){comment='block';i++;continue}
+  if(c==="'"||c==='"'||c==='`'){quote=c;continue}
+  if(c==='(')depth++;
+  if(c===')'&&--depth===0)return i;
+ }
+ return source.length;
+}
 export function extractTitles(source){
  const titles=[],stack=[];
  const pattern=/^[ \t]*(?:await[ \t]+)?(test|describe)(?:\.[A-Za-z]+)?\([ \t]*(['"`])((?:\\.|(?!\2)[^])*?)\2/gm;
  let match;
  while((match=pattern.exec(source))!==null){
+  while(stack.length&&match.index>stack.at(-1).end)stack.pop();
   const title=match[3].slice(0,MAX_TITLE);
-  if(match[1]==='describe')stack.push(title);
-  else titles.push(stack.length?[...stack,title].join(' › '):title);
+  if(match[1]==='describe'){
+   const open=source.indexOf('(',match.index);
+   stack.push({title,end:callEnd(source,open)});
+  }else{
+   const prefix=stack.map(group=>group.title);
+   titles.push(prefix.length?[...prefix,title].join(' › '):title);
+  }
  }
  return titles;
 }

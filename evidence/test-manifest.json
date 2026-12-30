@@ -812,8 +812,8 @@
   },
   {
    "file": "tests/de-test-manifest.test.mjs",
-   "bytes": 6480,
-   "sha256": "121762173730d40cdab654543696e093084278bad45518d07c95fb77e48c09df",
+   "bytes": 6753,
+   "sha256": "84fdd8e75c416fae34a9e6720fa4ca666ad9f22693540443272ada35642c4c96",
    "titles": ["the corpus manifest describes the discovered suite set exactly","the corpus manifest is byte-identical across constructions","a discovered suite with no titles of its own still serializes and round-trips","title extraction reads declarations only and nests describe titles","a manifest document is admitted strictly and never claims a run result","corpus search matches declared paths and titles and stays bounded"]
   },
   {
