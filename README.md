@@ -94,7 +94,7 @@ pins the 3 MB acceptance and the CI serve command.
 
 ## OAIF contract consumption
 
-An OAIF 6.0.0 declaration is admitted offline against the release bytes carried by
+A declaration in the pinned `oaif/3.0.0` format can be checked offline against the OAIF 6.0.0 candidate bytes carried by
 `studio/oaif5-authority.mjs`: load it in the Measurement page's OAIF panel, or run
 `node tools/oaif5-consume.mjs <inspect|canonical|admit> <file> [member] [--source-sha256 <hex>]`.
 The revision this carrier was built from is [docs/oaif-6.0.0-release-pin.json](docs/oaif-6.0.0-release-pin.json),
