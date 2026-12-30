@@ -3,7 +3,9 @@
 // D-19 — Service orchestration test suite (studio.service-orchestration/1).
 // Loopback-synthetic orchestration surface; no real fleet, cloud service or
 // vehicle deployment is claimed. The orchestrator composes existing service
-// surfaces into coordinated virtual campaigns.
+// surfaces into coordinated virtual campaigns. The virtual-lab supervision,
+// deployment, control-plane and zone-recovery classes asserted below are exercised
+// through the same covered services module the orchestrator lives in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -11,7 +13,11 @@ import {
   SERVICE_ORCHESTRATION_SCHEMA,
   SERVICE_ORCHESTRATION_MODE,
   ORCHESTRATION_GATES,
-  ORCHESTRATION_STATES
+  ORCHESTRATION_STATES,
+  LabSupervisor,
+  LocalDeploymentCoordinator,
+  serveDeploymentControl,
+  ZoneRecoveryController
 } from '../services/service-orchestration.mjs';
 
 const ADMIN = { subject: 'orch-admin', role: 'administrator' };
@@ -300,7 +306,6 @@ test('the orchestrator never claims real fleet deployment or safety qualificatio
 });
 
 
-import {LocalDeploymentCoordinator,LabSupervisor} from '../examples/virtual-lab/supervisor.mjs';
 import {mkdtemp as makeTempDeployment,rm as removeTempDeployment} from 'node:fs/promises';
 import {tmpdir as deploymentTmp} from 'node:os';
 import {join as deploymentJoin} from 'node:path';
@@ -338,7 +343,6 @@ test('local deployment rejects unprovisioned profiles and failed health checks',
 });
 
 
-import {serveDeploymentControl} from '../examples/virtual-lab/supervisor.mjs';
 import {randomBytes as deploymentRandom} from 'node:crypto';
 
 test('control plane enforces roles and executes only provisioned deployments',async()=>{
@@ -367,7 +371,6 @@ test('control plane enforces roles and executes only provisioned deployments',as
 });
 
 
-import {ZoneRecoveryController} from '../examples/virtual-lab/supervisor.mjs';
 
 test('zone recovery fences a failed primary and starts a healthy standby',async()=>{
   const supervisor=new LabSupervisor(['zone-primary','zone-standby'].map(id=>({
