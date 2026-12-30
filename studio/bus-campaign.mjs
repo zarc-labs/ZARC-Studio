@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Offline review of retained virtual ECU communication evidence.
 import {createI18n} from './i18n.mjs';
 /* This module is a shell entry (index.html loads it directly), so unlike the panels app.mjs mounts it

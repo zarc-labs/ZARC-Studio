@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Behavioural board model. Native emulator profiles are launched by the trusted host separately.
 export const BOARDS=Object.freeze({
   'virtual-body':{name:'VIRTUAL_BODY_CONTROLLER',pins:{temperature:'ADC',switch:'GPIO',fan:'PWM',lamp:'GPIO'},nativeProfile:null},
