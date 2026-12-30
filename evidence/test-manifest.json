@@ -1130,8 +1130,8 @@
   },
   {
    "file": "tests/distribution-public-site.test.mjs",
-   "bytes": 8514,
-   "sha256": "cd5f3a95229a4c40978f7af16349d4e5705935b8ba7473e4ed61582178354b40",
+   "bytes": 9020,
+   "sha256": "a51bdfa03d0e3468cd45c8aec3e5a42376cd7df1b97914f87e5813d10f476155",
    "titles": ["the public site is a static surface with no scripts or remote execution","every local asset and linked repository document referenced by the site exists","the sitemap advertises exactly the canonical public page URL","the site publishes the distribution readiness guidance with honest status wording","the public site keeps its basic accessibility surface","every published page declares a small-screen breakpoint and no fixed desktop width","every published page is discoverable: language, one title, one main landmark, viewport, description, Open Graph tags and a working skip link","the publishing workflow executes the structural suite on the path that gates publication"]
   },
   {
