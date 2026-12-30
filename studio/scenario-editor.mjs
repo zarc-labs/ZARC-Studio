@@ -164,14 +164,19 @@ export function createScenarioEditorPanel(root,{executor,onDocumentChange}={}){
   const timeline=root.createElement('ul');
   wrap.appendChild(editor);wrap.appendChild(validateButton);wrap.appendChild(runButton);wrap.appendChild(status);wrap.appendChild(timeline);
   const setStatus=message=>{status.textContent=message;};
-  const refresh=document=>{
+  // The run report is threaded through: computeTimeline already distinguishes an executed
+  // view from the authored geometry, and a row that only ever shows authored segments would
+  // silently discard the samples the run just produced.
+  const refresh=(document,result=null)=>{
     editor.value=JSON.stringify(document,null,2);
-    const view=computeTimeline(document);
+    const view=computeTimeline(document,result);
     if(typeof timeline.replaceChildren==='function')timeline.replaceChildren();
     else if(Array.isArray(timeline.children))timeline.children.length=0;
     for(const track of view.tracks){
       const item=root.createElement('li');
-      item.textContent=`${track.actorId} (${track.kind}/${track.controller}) — ${track.segments.length} segments`;
+      item.textContent=track.points
+        ? `${track.actorId} (${track.kind}/${track.controller}) — ${track.points.length} executed points · ${track.markers.length} markers`
+        : `${track.actorId} (${track.kind}/${track.controller}) — ${track.segments.length} segments`;
       timeline.appendChild(item);
     }
     onDocumentChange?.(document);
@@ -186,9 +191,8 @@ export function createScenarioEditorPanel(root,{executor,onDocumentChange}={}){
     if(!inspected.valid){setStatus('Invalid: '+inspected.message);return;}
     model.load(inspected.value);
     const report=executor?executor(model.document):runScenario(model.document);
-    const view=computeTimeline(model.document,report);
     setStatus(`Run ${report.verdict?.status??'n/a'} — ${report.terminationReason??'no termination'}`);
-    refresh(model.document);
+    refresh(model.document,report);
     return report;
   });
   return {element:wrap,model,setStatus,refresh};
