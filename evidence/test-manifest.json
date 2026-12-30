@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 527,
- "testCount": 3811,
+ "suiteCount": 528,
+ "testCount": 3825,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -398,9 +398,9 @@
   },
   {
    "file": "tests/comm-modules.test.mjs",
-   "bytes": 25977,
-   "sha256": "c595b6ea390a8377e6cdf98601cb612508d6049aee03a01f087d4dd46024dc18",
-   "titles": ["bus: synthetic clock is deterministic","bus: message schedule creation","bus: bus load measurement","bus: latency measurement","bus: jitter measurement","bus: traffic filter","bus: time synchronization model","someip: message encoding/decoding round-trip","someip: fabric offer and call","doip: header encoding/decoding round-trip","doip: routing activation codes are correct","uds: request encoding/decoding","uds: virtual ECU handles session control","uds: security access flow","uds: unsupported service returns negative response","mqtt: topic filter matching","mqtt: broker connect/disconnect","mqtt: publish/subscribe cycle","mqtt: virtual client workflow","transports: loopback echo mode","transports: loopback discard mode","transports: feasibility summary","faults: isolation authorization gate","faults: fault injection requires authorization","faults: bit corruption is deterministic","faults: campaign runs multiple faults","zarc-native: connector validates batch","zarc-native: bridge converts CAN log","asc: trace writing","asc: CAN frames to ASC conversion","pcap: write and parse round-trip","pcap: CAN frames to PCAP conversion","pcap: packet-level filters (canId, timeRange, dataPrefix)","pcap: filter validation refuses invalid and cross-link predicates","pcap: statistics over SocketCAN parse results","a2l: skeleton generation","a2l: structure validation","protobuf: varint encoding/decoding","protobuf: field tag encoding","protobuf: message encoding/decoding","exporters: XML export","exporters: YAML export","exporters: C header export","exporters: CSV export","exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns","exporters: JSON trace export","compatibility: summary includes all formats","compatibility: validate format support","compatibility: round-trip validation","compatibility: not-supported format","compatibility: feasibility-pending is never counted as supported","all modules export BASIS and ISOLATION"]
+   "bytes": 27155,
+   "sha256": "e01c6be4cd2cd1fbf72bc7c7514fc770b0f2a684125f81c296511ae360d54218",
+   "titles": ["bus: synthetic clock is deterministic","bus: message schedule creation","bus: bus load measurement","bus: latency measurement","bus: jitter measurement","bus: traffic filter","bus: time synchronization model","someip: message encoding/decoding round-trip","someip: fabric offer and call","doip: header encoding/decoding round-trip","doip: routing activation codes are correct","uds: request encoding/decoding","uds: virtual ECU handles session control","uds: security access flow","uds: unsupported service returns negative response","mqtt: topic filter matching","mqtt: broker connect/disconnect","mqtt: publish/subscribe cycle","mqtt: virtual client workflow","transports: loopback echo mode","transports: loopback discard mode","transports: feasibility summary","faults: isolation authorization gate","faults: fault injection requires authorization","faults: bit corruption is deterministic","faults: campaign runs multiple faults","zarc-native: connector validates batch","zarc-native: bridge converts CAN log","asc: trace writing","asc: CAN frames to ASC conversion","pcap: write and parse round-trip","pcap: CAN frames to PCAP conversion","pcap: packet-level filters (canId, timeRange, dataPrefix)","pcap: filter validation refuses invalid and cross-link predicates","pcap: statistics over SocketCAN parse results","a2l: skeleton generation","a2l: structure validation","a2l: measurement address extraction reports unknown instead of fabricating","protobuf: varint encoding/decoding","protobuf: field tag encoding","protobuf: message encoding/decoding","exporters: XML export","exporters: YAML export","exporters: C header export","exporters: CSV export","exporters: CSV export follows RFC 4180 quoting and unions heterogeneous columns","exporters: JSON trace export","compatibility: summary includes all formats","compatibility: validate format support","compatibility: round-trip validation","compatibility: not-supported format","compatibility: feasibility-pending is never counted as supported","all modules export BASIS and ISOLATION"]
   },
   {
    "file": "tests/completion-dashboard.test.mjs",
@@ -1220,9 +1220,9 @@
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
-   "bytes": 20472,
-   "sha256": "0cb829fd83067bd98864815b460ac0dd0ebf7dac4c3f5429833e0343e56e8e4d",
-   "titles": ["the gate passes on this repository as committed","the pin check reproduces the PR #827 stranding from committed history","the sdk check fails when the mirror no longer matches a rebuild, and writes nothing","the sdk check refuses to grade a directory that is not an SDK mirror","the sdk check normalizes only the revision pointers it names","the coverage guard refuses a generated register nobody explained","a leg that exits 0 while reporting nothing is a measurement failure","a missing generator fails closed rather than skipping","the command line agrees with the imported result and mutates nothing","the leg table is a registry, not a free-text list","the regeneration chain is derived from the leg table, not beside it","the chain refuses a selection that would run a dependent without its dependency","the chain fails closed when a generator is absent, and writes nothing while doing so","the entry point writes the chain it lists and verifies it with the same gate","the reuse-catalog leg refuses an inventory the graph does not support","the chain\\'s python writers pin their newline endings","the dependency-licence leg goes red when the table no longer matches the lockfile"]
+   "bytes": 28219,
+   "sha256": "e21aca9381ab92e37b3593cd86533de25d2e2d88abe980eac85f6f008e80bca5",
+   "titles": ["the gate passes on this repository as committed","the pin check reproduces the PR #827 stranding from committed history","the sdk check fails when the mirror no longer matches a rebuild, and writes nothing","the sdk check refuses to grade a directory that is not an SDK mirror","the sdk check normalizes only the revision pointers it names","the coverage guard refuses a generated register nobody explained","a residual row must name a generator that exists, or say that it was retired","a leg that exits 0 while reporting nothing is a measurement failure","a missing generator fails closed rather than skipping","the command line agrees with the imported result and mutates nothing","the leg table is a registry, not a free-text list","the regeneration chain is derived from the leg table, not beside it","the chain refuses a selection that would run a dependent without its dependency","the chain fails closed when a generator is absent, and writes nothing while doing so","the entry point writes the chain it lists and verifies it with the same gate","the reuse-catalog leg refuses an inventory the graph does not support","the chain will not write a publication whose consumer is not going to run","the chain\\'s python writers pin their newline endings","the dependency-licence leg goes red when the table no longer matches the lockfile"]
   },
   {
    "file": "tests/genesis-native-capture.test.mjs",
@@ -1418,9 +1418,9 @@
   },
   {
    "file": "tests/licence.test.mjs",
-   "bytes": 8560,
-   "sha256": "df0e2b7a8042b478921063dee42a3cca950fc6b8cfcedd18b57085349dc16586",
-   "titles": ["committed lockfile admits every dependency under the licence policy","the generated inventory is reproducible and matches the committed document","the report separates direct, transitive, notice and script obligations truthfully","the report names the selected branch when a disjunction is admitted","a mixed AND licence is refused and fails the check","unknown, missing and reciprocal licences require review","a review verdict fails the admission check with the offending package named","lockfile entries without a recorded licence are not silently admitted","scope comes from the lockfile root and the installed manifest is only a fallback","installed licence evidence must match the locked version and declared licence","a lockfile without a package map is rejected"]
+   "bytes": 12870,
+   "sha256": "d847d0ba8ad36cd238e2c7e748ca50c97bbe2887b5af4f52a0455ce289644ad8",
+   "titles": ["committed lockfile admits every dependency under the licence policy","the generated inventory is reproducible and matches the committed document","the report separates direct, transitive, notice and script obligations truthfully","the toolchain and bundled-runtime claims are a function of the tree, not of the prose","the report names the selected branch when a disjunction is admitted","a mixed AND licence is refused and fails the check","unknown, missing and reciprocal licences require review","a review verdict fails the admission check with the offending package named","lockfile entries without a recorded licence are not silently admitted","scope comes from the lockfile root and the installed manifest is only a fallback","installed licence evidence must match the locked version and declared licence","a lockfile without a package map is rejected"]
   },
   {
    "file": "tests/maturity-ladder.test.mjs",
@@ -2173,6 +2173,12 @@
    "titles": ["synthetic assertions retain user test identity, inclusive limits and actual units","missing final fields and empty expectations never imply pass","assertion admission rejects duplicate, malformed and unbounded definitions","completed worker retention and SI model identity are checked before evaluation"]
   },
   {
+   "file": "tests/scenario-batch.test.mjs",
+   "bytes": 6398,
+   "sha256": "e5ecff8c5b690a5d644a61623e17b31973b97086b3a5fb133248e7661fb56750",
+   "titles": ["batch: two valid documents complete with isolated reproducible reports","batch: explicit uint32 seeds must match the document count","batch: empty, oversized and non-array document sets are refused","batch: a bad document is recorded as an error run, never hides the good ones","sweep: unknown parameter, empty, duplicate and out-of-range values are refused","statistics: require a completed run report and derive from its own series","comparison: identical batches MATCH, one-sided scenarios are NOT COMPARED, verdict change is DIFFERENT"]
+  },
+  {
    "file": "tests/scenario-formats.test.mjs",
    "bytes": 23900,
    "sha256": "6cae4a06b3c404244523ac710951b2939a161f84afd75ad65a61116d4772531c",
@@ -2804,9 +2810,9 @@
   },
   {
    "file": "tests/w3-devws-codegen.test.mjs",
-   "bytes": 10046,
-   "sha256": "2b58aeb01b6953668e51730bdf1ffee1d0775c354d38a449e4e63dcfe0c47223",
-   "titles": ["pure SHA-256 matches the FIPS 180-4 test vectors","the authoritative model validates strictly and is idempotent","interface bindings are reproducible, digested and never executed","data-type definitions cover structs and enums in both languages","serialization code declares one fixed convention","configuration, service, application, deployment and adapter artifacts","test scaffolding and documentation stay honest about NOT RUN status","traceability artifacts bind every generated file to the model digest","generated publication refuses manual content without explicit resolution","generator limits are enforced"]
+   "bytes": 11417,
+   "sha256": "1ff18d2008663fe2b763ab76af3a8f8a2f12cf0f0ace87a1814cdf479246eed7",
+   "titles": ["pure SHA-256 matches the FIPS 180-4 test vectors","the authoritative model validates strictly and is idempotent","interface bindings are reproducible, digested and never executed","data-type definitions cover structs and enums in both languages","serialization code declares one fixed convention","serialization decode is a real per-field memcpy mirror, not an inert stub","configuration, service, application, deployment and adapter artifacts","test scaffolding and documentation stay honest about NOT RUN status","traceability artifacts bind every generated file to the model digest","generated publication refuses manual content without explicit resolution","generator limits are enforced"]
   },
   {
    "file": "tests/w3-devws-virtual-ecu.test.mjs",
