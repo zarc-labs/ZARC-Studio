@@ -433,3 +433,93 @@ export function validNetworkControl(action,value){
     (['park','drive','door','fault'].includes(action)&&typeof value==='boolean')||
     (action==='replace'&&['primary','alternate'].includes(value));
 }
+
+export const {analyzeFleet,generateFleetDemo,mountFleetIntelligence}=(()=>{
+// Local synthetic fleet analytics. Observations are supplied by the caller.
+const MAX_ROWS=50000;
+const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(x);
+const check=(v,m)=>{if(!v)throw new TypeError(m);};
+const keys=['vehicle','hardware','version','phase','fault','timeMs','observed'];
+const valid=r=>r!==null&&typeof r==='object'&&!Array.isArray(r)&&
+  Object.keys(r).length===keys.length&&keys.every(k=>Object.hasOwn(r,k))&&
+  [r.vehicle,r.hardware,r.version].every(id)&&['baseline','candidate'].includes(r.phase)&&
+  (r.fault===null||id(r.fault))&&Number.isSafeInteger(r.timeMs)&&r.timeMs>=0&&typeof r.observed==='boolean';
+
+function analyzeFleet(rows,{fault,minSample=10,maxRateIncrease=0}={}){
+  check(Array.isArray(rows)&&rows.length<=MAX_ROWS,'Invalid observation population');
+  check(id(fault)&&Number.isSafeInteger(minSample)&&minSample>=1&&minSample<=MAX_ROWS&&
+    Number.isFinite(maxRateIncrease)&&maxRateIncrease>=0&&maxRateIncrease<=1,'Invalid analysis policy');
+  const seen=new Set(),vehicles=new Map(),groups=new Map(),discovery=new Map();
+  let missing=0;
+  for(const r of rows){
+    check(valid(r),'Invalid observation');
+    const key=JSON.stringify([r.vehicle,r.phase]);
+    check(!seen.has(key),'Duplicate vehicle and phase');
+    seen.add(key);
+    const identity=JSON.stringify([r.hardware,r.version]);
+    if(vehicles.has(r.vehicle))check(vehicles.get(r.vehicle)===identity,'Conflicting vehicle identity');
+    vehicles.set(r.vehicle,identity);
+    const group=JSON.stringify([r.hardware,r.version,r.phase]);
+    if(!groups.has(group))groups.set(group,{hardware:r.hardware,version:r.version,phase:r.phase,total:0,observed:0,affected:0});
+    const g=groups.get(group);g.total++;
+    if(!r.observed){missing++;continue;}
+    g.observed++;if(r.fault===fault)g.affected++;
+    if(r.fault!==null){
+      if(!discovery.has(r.fault))discovery.set(r.fault,{fault:r.fault,vehicles:new Set(),baseline:0,candidate:0});
+      const d=discovery.get(r.fault);d.vehicles.add(r.vehicle);d[r.phase]++;
+    }
+  }
+  const cohorts=[...groups.values()].sort((a,b)=>JSON.stringify([a.hardware,a.version,a.phase]).localeCompare(JSON.stringify([b.hardware,b.version,b.phase]),'en'))
+    .map(g=>({...g,rate:g.observed?g.affected/g.observed:null}));
+  const comparisons=[];
+  for(const baseline of cohorts.filter(g=>g.phase==='baseline')){
+    const candidate=cohorts.find(g=>g.phase==='candidate'&&g.hardware===baseline.hardware&&g.version===baseline.version);
+    if(!candidate)continue;
+    const sufficient=baseline.observed>=minSample&&candidate.observed>=minSample&&baseline.total===baseline.observed&&candidate.total===candidate.observed;
+    const delta=baseline.rate===null||candidate.rate===null?null:candidate.rate-baseline.rate;
+    comparisons.push({hardware:baseline.hardware,version:baseline.version,delta,
+      verdict:!sufficient?'INSUFFICIENT_DATA':delta<=maxRateIncrease?'WITHIN_THRESHOLD':'REGRESSION'});
+  }
+  return {schema:'zarc-studio.fleet-analysis/1',origin:'CALLER_SUPPLIED',fault,policy:{minSample,maxRateIncrease},
+    vehicles:vehicles.size,missing,cohorts,comparisons,
+    recurringFaults:[...discovery.values()].filter(d=>d.vehicles.size>=2).map(d=>({fault:d.fault,vehicles:d.vehicles.size,baseline:d.baseline,candidate:d.candidate}))
+      .sort((a,b)=>b.vehicles-a.vehicles||(a.fault<b.fault?-1:a.fault>b.fault?1:0)).slice(0,100),
+    interpretation:'Descriptive cohort comparison only. Vehicle counts use one observation per phase. No causal or deployment approval is inferred.'};
+}
+
+// Paired synthetic vehicles keep hardware and version fixed. A candidate phase
+// represents a proposed configuration on the same simulated population.
+function generateFleetDemo(count=100,fix=false){
+  check(Number.isSafeInteger(count)&&count>=20&&count<=10000&&typeof fix==='boolean','Invalid demo settings');
+  const rows=[];
+  for(let i=0;i<count;i++){
+    const common={vehicle:'vehicle-'+i,hardware:i%2?'zone-b':'zone-a',version:'1.0.0'};
+    const faulty=i%2===0&&i%5===0;
+    rows.push({...common,phase:'baseline',fault:faulty?'signal-timeout':null,timeMs:0,observed:true});
+    rows.push({...common,phase:'candidate',fault:faulty&&(!fix||i%20===0)?'signal-timeout':null,timeMs:1000,observed:true});
+  }
+  return rows;
+}
+
+function mountFleetIntelligence(host){
+  check(host&&typeof host.append==='function','Invalid fleet panel host');
+  const el=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
+  const panel=el('details'),title=el('summary','Fleet intelligence · synthetic lab');
+  const note=el('p','Compare fault rates by hardware and version using simulated cohorts. Results are descriptive.');
+  const label=el('label','Vehicles '),count=el('input');count.type='number';count.min='20';count.max='10000';count.value='100';label.append(count);
+  const fixLabel=el('label','Apply staged candidate fix '),fix=el('input');fix.type='checkbox';fix.checked=true;fixLabel.append(fix);
+  const status=el('p'),output=el('pre');status.setAttribute('role','status');output.tabIndex=0;
+  const run=el('button','Compare cohorts');run.type='button';
+  let report=null;
+  run.onclick=()=>{try{report=analyzeFleet(generateFleetDemo(Number(count.value),fix.checked),{fault:'signal-timeout'});
+    report.origin='SYNTHETIC';output.textContent=JSON.stringify(report,null,2);status.textContent='Comparison complete';save.disabled=false;
+  }catch(e){report=null;output.textContent='';status.textContent=e.message;save.disabled=true;}};
+  const save=el('button','Export comparison');save.type='button';save.disabled=true;
+  save.onclick=()=>{if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    const a=el('a');a.href=url;a.download='fleet-comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  panel.append(title,note,label,fixLabel,run,save,status,output);host.append(panel);
+  return panel;
+}
+
+return {analyzeFleet,generateFleetDemo,mountFleetIntelligence};
+})();
