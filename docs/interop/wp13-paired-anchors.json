@@ -12,12 +12,12 @@
     "authority": "core/oaif-revision.mjs",
     "carrier_pin_count": 59,
     "index_document": "examples/oaif-6.0.0/index.json",
-    "index_sha256": "1e64b85349ad555a988a1906eae8a44cf5075ad3a65ff5c3dd4e31cbf9fa99f9",
+    "index_sha256": "d7b47414146542d9774599a8065ef8f5831e4acf33c21aaa7a710df45c43bb90",
     "refuse_count": 13,
     "release_pin_document": "docs/oaif-6.0.0-release-pin.json",
-    "release_pin_sha256": "b933da7f3ede1bfd0708b6bc5ce3e6196f8640394733f22acdca7bd408e482f7",
+    "release_pin_sha256": "0918ab76550f550326dc6f88110291ed63d80ca501bb273980380954c3677752",
     "vector_count": 35,
-    "vendored_file_count": 82
+    "vendored_file_count": 84
   },
   "composition": {
     "contract_pins": {

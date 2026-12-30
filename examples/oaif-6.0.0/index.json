@@ -14,7 +14,7 @@
   "release_authorization": "NOT_GRANTED",
   "qualification": "NOT_RUN",
   "status": "RELEASE_BYTES_NOT_AUTHORIZED_FOR_CUTOVER",
-  "file_count": 82,
+  "file_count": 84,
   "files": [
     {
       "path": "examples/oaif-6.0.0/LICENSE",
@@ -589,6 +589,20 @@
       "bytes": 54493,
       "sha256": "f5b4ab74eba3b138f8e78ae8ff12e762453510de7252cee6fc71011ffa25caa1",
       "gitBlob": "adbef9e5b2207fd841ea85ecaf32c7b5885439d3"
+    },
+    {
+      "path": "examples/oaif-6.0.0/specification/requirements.md",
+      "originPath": "specification/requirements.md",
+      "bytes": 1844,
+      "sha256": "6410a8453d9db73952d45bfb158e75eaec86268aae8d3a096962f7c508d68067",
+      "gitBlob": "655579b5e8c776365624df809e579da6d6e46b79"
+    },
+    {
+      "path": "examples/oaif-6.0.0/specification/review-values.md",
+      "originPath": "specification/review-values.md",
+      "bytes": 8471,
+      "sha256": "46e784478364b43153f58f4114d060265b768a689944ff5cd142df9427d48c7a",
+      "gitBlob": "3db829078e1aa0d05a2c298603b33901493abe53"
     }
   ]
 }
