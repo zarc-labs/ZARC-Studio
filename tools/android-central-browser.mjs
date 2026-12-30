@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-import {createRequire} from 'node:module';
 export async function runAndroidCentralJourney(page){
  const errors=[];const onError=e=>errors.push(e.message);page.on('pageerror',onError);
  try{
@@ -37,9 +36,21 @@ export async function runAndroidCentralJourney(page){
  }finally{page.off('pageerror',onError);}
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- const require=createRequire(import.meta.url);
- const playwright=await import(pathToFileURL(require.resolve('playwright')).href);
- const {chromium}=playwright.default??playwright;
- const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
- try{await runAndroidCentralJourney(await browser.newPage({acceptDownloads:true}));console.log('Android central reference browser journey passed');}finally{await browser.close();}
+ /* Issue 1035. This self-runner used to resolve the bare specifier 'playwright' through
+    require.resolve(), which tools/architecture.py does not parse as an import: the file therefore
+    carried an unadmitted dependency edge that the manifest invariant could not see, so
+    architecture/boundaries.json reported a clean tree while this file quietly depended on an
+    unadmitted package. `runAndroidCentralJourney(page)` takes its page as an argument and the
+    lab-browser leg always passes one, so this branch only ever ran from a developer shell.
+    It now refuses, naming the missing admission, instead of resolving a specifier the manifest
+    has never granted. Granting it is an architecture/boundaries.json owner decision, not a
+    change this file can make for itself. */
+ console.error('android-central-browser: this module is a journey, not a standalone runner.');
+ console.error('It needs a Playwright page. The lab-browser leg supplies one by calling');
+ console.error('  runAndroidCentralJourney(page)');
+ console.error('A direct `node tools/android-central-browser.mjs` is refused because this file holds no');
+ console.error('admitted bare-specifier entry for "playwright" in architecture/boundaries.json, so it');
+ console.error('cannot launch a browser of its own. Add that admission (owner decision) and this refusal');
+ console.error('can become a real launcher.');
+ process.exit(2);
 }

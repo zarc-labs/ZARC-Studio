@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 12 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 2 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 144 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 145 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 546 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 548 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -468,6 +468,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/evidence-package-verify.mjs` imports: none
 - `tools/evidence-package.mjs` imports: tools/evidence-package-core.mjs
 - `tools/first-load-census.mjs` imports: none
+- `tools/genesis-product-capture.mjs` imports: none
 - `tools/graphics-dependency.mjs` imports: none
 - `tools/host-support-matrix.mjs` imports: none
 - `tools/inspect-oaif-review.mjs` imports: lab/oaif-review-inspection.mjs
@@ -579,6 +580,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/agent06-legacy-formats.test.mjs` imports: lab/legacy-format-metadata.mjs
 - `tests/agent06-standards-inventory.test.mjs` imports: lab/standards-inventory.mjs
 - `tests/agent06-xml-metadata.test.mjs` imports: none
+- `tests/android-central-browser-admission.test.mjs` imports: none
 - `tests/android-central-demo.test.mjs` imports: studio/android-central-model.mjs
 - `tests/architecture-control-flow.test.mjs` imports: lab/architecture-control-flow.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/project.mjs, lab/w3-swa-model.mjs
 - `tests/architecture-sequence.test.mjs` imports: lab/architecture-sequence.mjs, lab/measurement.mjs
@@ -780,6 +782,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/generated-surface-drift.test.mjs` imports: tools/de-generate-all.mjs, tools/de-generated-surface-drift.mjs, tools/de-sdk-package.mjs
 - `tests/genesis-native-capture.test.mjs` imports: studio/genesis-native-capture.mjs, studio/runtime-observation.mjs
 - `tests/genesis-observation-integrity.test.mjs` imports: studio/runtime-observation.mjs
+- `tests/genesis-product-capture.test.mjs` imports: none
 - `tests/genesis-zonal-reference.test.mjs` imports: lab/project.mjs, studio/runtime-observation.mjs
 - `tests/gltf.test.mjs` imports: lab/gltf.mjs
 - `tests/graphics-quality-control.test.mjs` imports: lab/render-config.mjs, studio/i18n-catalogs.mjs, studio/i18n.mjs
