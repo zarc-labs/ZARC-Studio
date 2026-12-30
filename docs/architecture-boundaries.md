@@ -265,6 +265,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/demo-cockpit-views.mjs` imports: lab/w3-ux-cockpit.mjs, lab/w3-ux-perspectives.mjs
 - `studio/demo-shell.mjs` imports: none
 - `studio/development.mjs` imports: core/semantic-rename.mjs, lab/w3-devws-workspace.mjs, ui/runtime-client.mjs
+- `studio/demonstration-mode.mjs` imports: studio/mission.mjs
 - `studio/digital-twin.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, lab/gltf.mjs, lab/twin-imports.mjs, lab/twin-registry.mjs, requirements/artifact-signature.mjs, studio/virtual-window.mjs
 - `studio/ecu-replacement.mjs` imports: lab/domain.mjs
 - `studio/engineering.mjs` imports: lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/network-observations.mjs, lab/safety-project.mjs
@@ -290,7 +291,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/layout-recovery.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/mission-board.mjs` imports: none
-- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
+- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/demonstration-mode.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/synthetic-observability.mjs
 - `studio/mission.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
@@ -719,6 +720,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/diagnostic-session.test.mjs` imports: diagnostics/dtc.mjs, diagnostics/session.mjs
 - `tests/diagnostic-view.test.mjs` imports: diagnostics/view.mjs
 - `tests/diagnostic-virtual.test.mjs` imports: diagnostics/virtual-ecu.mjs
+- `tests/demonstration-mode.test.mjs` imports: studio/demonstration-mode.mjs
 - `tests/digital-twin.test.mjs` imports: lab/digital-twin.mjs, lab/electronic-assembly.mjs, studio/digital-twin.mjs
 - `tests/display-layout-dense-work-areas.test.mjs` imports: core/desktop-layout.mjs
 - `tests/distribution-obligations.test.mjs` imports: tools/distribution-obligations.mjs
