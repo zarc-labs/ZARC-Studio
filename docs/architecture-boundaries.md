@@ -733,7 +733,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/empty-state-guidance.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/environment-models.test.mjs` imports: lab/environment-models.mjs
 - `tests/sdv-evidence-envelope.test.mjs` imports: tools/evidence-package-core.mjs, tools/evidence-package-sign.mjs, tools/evidence-package.mjs, tools/sdv-evidence-signature.mjs
-- `tests/sdv-evidence-envelope.test.mjs` imports: tools/evidence-package-sign.mjs, tools/evidence-package-verify.mjs
+- `tests/evidence-package.test.mjs` imports: tools/evidence-package-sign.mjs, tools/evidence-package-verify.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/extension-lifecycle.test.mjs` imports: lab/extension-lifecycle.mjs
 - `tests/extension-schema-parity.test.mjs` imports: lab/extension-sdk-v1.mjs, lab/project.mjs
