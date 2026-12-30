@@ -48,3 +48,11 @@ test('trace timeline preserves event order and does not fabricate timestamps',()
  }
  assert.ok(timeline.events.every(e=>typeof e.timeMs==='number'),'All events must have numeric timestamps');
 });
+import {inspectCausalTrace} from '../diagnostics/view.mjs';
+test('causal trace follows explicit cross-clock parents without comparing unrelated clocks',()=>{
+ const rows=[{id:'receive',source:'body',clockDomain:'b',timeMs:1,parents:['send']},
+ {id:'send',source:'gateway',clockDomain:'a',timeMs:100,parents:[]}];
+ assert.deepEqual(inspectCausalTrace(rows,'receive').ancestors,['send','receive']);
+ assert.throws(()=>inspectCausalTrace([{...rows[1],parents:['receive']},rows[0]]));
+ assert.throws(()=>inspectCausalTrace([{...rows[0],parents:['missing']},rows[1]]));
+});

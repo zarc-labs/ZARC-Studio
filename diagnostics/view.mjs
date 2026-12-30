@@ -120,3 +120,37 @@ export function buildInterruptDebugView(surface){
   interpretation:'VIRTUAL_INTERRUPT_OBSERVATIONS_DISTINCT_FROM_FAULT_INJECTION',acceptance:'NOT RUN',
   note:'Debug-view projection of an admitted virtual interrupt surface; interrupts are not diagnostic fault-injection kinds.'};
 }
+
+// Explicit causal observations. Parent IDs must be supplied by the recorder.
+export function inspectCausalTrace(events, focus=null){
+ const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(x);
+ const fail=()=>{throw new TypeError('Invalid causal trace');};
+ if(!Array.isArray(events)||events.length>10000)fail();
+ const index=new Map(),children=new Map();
+ for(const e of events){
+  if(!e||!id(e.id)||!id(e.source)||!id(e.clockDomain)||!Number.isSafeInteger(e.timeMs)||e.timeMs<0||
+     !Array.isArray(e.parents)||e.parents.length>64||!e.parents.every(id)||new Set(e.parents).size!==e.parents.length||
+     index.has(e.id))fail();
+  index.set(e.id,{id:e.id,source:e.source,clockDomain:e.clockDomain,timeMs:e.timeMs,parents:[...e.parents]});
+  children.set(e.id,[]);
+ }
+ const degrees=new Map();
+ for(const e of index.values()){
+  degrees.set(e.id,e.parents.length);
+  for(const p of e.parents){
+   const parent=index.get(p);
+   if(!parent||p===e.id||parent.clockDomain===e.clockDomain&&parent.timeMs>e.timeMs)fail();
+   children.get(p).push(e.id);
+  }
+ }
+ const queue=[...degrees].filter(([,n])=>n===0).map(([k])=>k);
+ for(let i=0;i<queue.length;i++)for(const child of children.get(queue[i])){
+  degrees.set(child,degrees.get(child)-1);if(degrees.get(child)===0)queue.push(child);
+ }
+ if(queue.length!==index.size)fail();
+ if(focus!==null&&!index.has(focus))fail();
+ const ancestors=new Set(),pending=focus===null?[]:[focus];
+ while(pending.length){const k=pending.pop();if(ancestors.has(k))continue;ancestors.add(k);pending.push(...index.get(k).parents);}
+ return {schema:'zarc-studio.causal-trace/1',order:queue,events:queue.map(k=>index.get(k)),
+   focus,ancestors:queue.filter(k=>ancestors.has(k)),interpretation:'EXPLICIT_PARENT_LINKS_ONLY',acceptance:'NOT RUN'};
+}

@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 529,
- "testCount": 3831,
+ "testCount": 3832,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -2510,9 +2510,9 @@
   },
   {
    "file": "tests/trace-timeline.test.mjs",
-   "bytes": 2708,
-   "sha256": "5eeefbebf410181b08105713ac9af064327d3c44482f1630315e2d868ab82b64",
-   "titles": ["trace timeline builds chronological event sequence from messages and faults","trace timeline separates timestamped communication from untimed faults","trace timeline rejects invalid datasets","trace timeline preserves event order and does not fabricate timestamps"]
+   "bytes": 3278,
+   "sha256": "7134467d52938e7868bde13a4902daa8a7a610dcd1c1021708558036c6b5e417",
+   "titles": ["trace timeline builds chronological event sequence from messages and faults","trace timeline separates timestamped communication from untimed faults","trace timeline rejects invalid datasets","trace timeline preserves event order and does not fabricate timestamps","causal trace follows explicit cross-clock parents without comparing unrelated clocks"]
   },
   {
    "file": "tests/twin-imports-registry.test.mjs",
