@@ -152,3 +152,39 @@ test('snapshot publication retries sharing failures and preserves other errors',
   }),{code:'ENOENT'});
 });
 
+
+import {analyzeFleet,generateFleetDemo,mountFleetIntelligence} from '../studio/mission.mjs';
+
+test('paired synthetic cohorts expose staged improvement and unchanged control',()=>{
+  const base=analyzeFleet(generateFleetDemo(100,false),{fault:'signal-timeout'});
+  const fix=analyzeFleet(generateFleetDemo(100,true),{fault:'signal-timeout'});
+  assert.equal(base.vehicles,100);
+  assert.equal(base.comparisons.length,2);
+  assert.equal(fix.comparisons.find(c=>c.hardware==='zone-a').delta,-0.1);
+  assert.equal(fix.comparisons.find(c=>c.hardware==='zone-b').delta,0);
+  assert.deepEqual(base,analyzeFleet(generateFleetDemo(100,false),{fault:'signal-timeout'}));
+});
+test('missing observations and small samples cannot approve a candidate',()=>{
+  const rows=generateFleetDemo(20,true);rows[0].observed=false;
+  const r=analyzeFleet(rows,{fault:'signal-timeout'});
+  assert.equal(r.missing,1);
+  assert.equal(r.comparisons.find(c=>c.hardware==='zone-a').verdict,'INSUFFICIENT_DATA');
+  assert.equal(r.comparisons.find(c=>c.hardware==='zone-b').verdict,'WITHIN_THRESHOLD');
+});
+test('invalid, duplicate, inconsistent and oversized populations are refused',()=>{
+  const rows=generateFleetDemo(20);
+  assert.throws(()=>analyzeFleet([...rows,rows[0]],{fault:'signal-timeout'}),/Duplicate/);
+  const conflict=structuredClone(rows);conflict[1].hardware='other';
+  assert.throws(()=>analyzeFleet(conflict,{fault:'signal-timeout'}),/Conflicting/);
+  assert.throws(()=>analyzeFleet([{...rows[0],timeMs:-1}],{fault:'signal-timeout'}));
+  assert.throws(()=>analyzeFleet(Array(50001).fill(rows[0]),{fault:'signal-timeout'}));
+  assert.throws(()=>analyzeFleet(rows,{fault:'signal-timeout',minSample:0}));
+});
+test('increased fault rate is a regression and absent observations have null rate',()=>{
+  const rows=generateFleetDemo(100,true);
+  for(const r of rows)if(r.phase==='candidate')r.fault='signal-timeout';
+  assert.ok(analyzeFleet(rows,{fault:'signal-timeout'}).comparisons.every(c=>c.verdict==='REGRESSION'));
+  const r=analyzeFleet(rows.map(x=>({...x,observed:false})),{fault:'signal-timeout'});
+  assert.ok(r.cohorts.every(c=>c.rate===null));
+});
+test('panel requires a browser host',()=>assert.throws(()=>mountFleetIntelligence(null)));

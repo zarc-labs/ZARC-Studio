@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 529,
- "testCount": 3831,
+ "testCount": 3836,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1502,9 +1502,9 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 11147,
-   "sha256": "79b2bbae9e111d5d5692ba83260c1bceae8c7723bdd9e8145d573f207099571a",
-   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot","snapshot publication retries sharing failures and preserves other errors"]
+   "bytes": 13382,
+   "sha256": "d332e2cf67ac6b2b6b315464b4fa39d7d4119a44dcd9169ef295439337a54524",
+   "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot","snapshot publication retries sharing failures and preserves other errors","paired synthetic cohorts expose staged improvement and unchanged control","missing observations and small samples cannot approve a candidate","invalid, duplicate, inconsistent and oversized populations are refused","increased fault rate is a regression and absent observations have null rate","panel requires a browser host"]
   },
   {
    "file": "tests/module-usage-importer-scope.test.mjs",
