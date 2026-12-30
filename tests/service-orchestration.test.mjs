@@ -336,3 +336,32 @@ test('local deployment rejects unprovisioned profiles and failed health checks',
     assert.equal(supervisor.snapshot()[0].state,'STOPPED');
   }finally{await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
 });
+
+
+import {serveDeploymentControl} from '../examples/virtual-lab/supervisor.mjs';
+import {randomBytes as deploymentRandom} from 'node:crypto';
+
+test('control plane enforces roles and executes only provisioned deployments',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-control-'));
+  const supervisor=new LabSupervisor([{id:'comfort-v1',command:process.execPath,args:['-e','setInterval(()=>{},1000)']}]);
+  const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'comfort-v1'}},health:()=>true});
+  const viewer=deploymentRandom(32).toString('hex'),admin=deploymentRandom(32).toString('hex'),audit=[];
+  const principals=[{subject:'reader',role:'viewer',token:viewer},{subject:'operator',role:'admin',token:admin}];
+  let server;
+  try{
+    await assert.rejects(serveDeploymentControl({coordinator,principals}),/TLS_REQUIRED/);
+    server=await serveDeploymentControl({coordinator,principals,allowLoopbackHttp:true,audit:e=>audit.push(e)});
+    const url='http://127.0.0.1:'+server.address().port;
+    const call=(route,token,body)=>fetch(url+route,{method:body===undefined?'GET':'POST',
+      headers:{authorization:'Bearer '+token,'content-type':'application/json'},
+      ...(body===undefined?{}:{body:JSON.stringify(body)})});
+    assert.equal((await call('/v1/status','invalid')).status,401);
+    assert.equal((await call('/v1/deploy',viewer,{requestId:'r1',name:'comfort',version:'v1'})).status,403);
+    assert.equal((await call('/v1/recover',admin,{})).status,200);
+    assert.equal((await call('/v1/deploy',admin,{requestId:'r1',name:'comfort',version:'v1',command:'ignored'})).status,400);
+    const deployed=await call('/v1/deploy',admin,{requestId:'r1',name:'comfort',version:'v1'});
+    assert.equal((await deployed.json()).result,'DEPLOYED');
+    assert.equal((await (await call('/v1/status',viewer)).json()).state.active.comfort,'v1');
+    assert.ok(audit.length>0&&!JSON.stringify(audit).includes(admin));
+  }finally{if(server)await new Promise(r=>server.close(r));await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});

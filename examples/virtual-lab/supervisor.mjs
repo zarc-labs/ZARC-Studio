@@ -192,3 +192,66 @@ export class LocalDeploymentCoordinator {
     });
   }
 }
+
+
+// Authenticated control-plane adapter for an explicitly provisioned coordinator.
+// Network listeners are opt-in. Non-loopback listeners require TLS.
+export async function serveDeploymentControl({coordinator,principals,host='127.0.0.1',port=0,
+  tls=null,allowLoopbackHttp=false,audit=()=>{}}={}){
+  if(!(coordinator instanceof LocalDeploymentCoordinator)||!Array.isArray(principals)||!principals.length||
+     !Number.isInteger(port)||port<0||port>65535||typeof audit!=='function')throw Error('INVALID_CONTROL_CONFIG');
+  if(!tls&&!(allowLoopbackHttp&&host==='127.0.0.1'))throw Error('TLS_REQUIRED');
+  if(tls&&(!tls.key||!tls.cert))throw Error('TLS_REQUIRED');
+  const {createHash,timingSafeEqual}=await import('node:crypto');
+  const hash=s=>createHash('sha256').update(s).digest();
+  const identities=principals.map(p=>{
+    if(!p||typeof p.subject!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(p.subject)||
+       !['viewer','operator','admin'].includes(p.role)||typeof p.token!=='string'||p.token.length<32||p.token.length>512)
+      throw Error('INVALID_PRINCIPAL');
+    return {subject:p.subject,role:p.role,digest:hash(p.token)};
+  });
+  if(new Set(identities.map(p=>p.digest.toString('hex'))).size!==identities.length)throw Error('DUPLICATE_CREDENTIAL');
+  const handler=async(req,res)=>{
+    const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store',
+      'x-content-type-options':'nosniff'});res.end(JSON.stringify(body));};
+    const auth=req.headers.authorization;
+    const token=typeof auth==='string'&&/^Bearer [^ ]{32,512}$/.test(auth)?auth.slice(7):'';
+    const candidate=hash(token);
+    const actor=identities.find(p=>timingSafeEqual(p.digest,candidate));
+    if(!actor){send(401,{error:'UNAUTHORIZED'});return;}
+    const route=req.url,allowed=req.method==='GET'&&route==='/v1/status'||
+      req.method==='POST'&&route==='/v1/deploy'&&['operator','admin'].includes(actor.role)||
+      req.method==='POST'&&route==='/v1/recover'&&actor.role==='admin';
+    if(!allowed){send(403,{error:'FORBIDDEN'});return;}
+    try{
+      let result;
+      if(route==='/v1/status'){
+        result=await coordinator.exclusive(async(fs,path)=>({
+          state:await coordinator.read(fs,path),processes:coordinator.supervisor.snapshot(),ready:coordinator.ready}));
+      }else if(route==='/v1/recover'){
+        result=await coordinator.recover();
+      }else{
+        const chunks=[];let size=0;
+        for await(const chunk of req){size+=chunk.length;if(size>4096)throw Error('BODY_TOO_LARGE');chunks.push(chunk);}
+        let body;
+        try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_REQUEST');}
+        if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==3||
+           !['requestId','name','version'].every(k=>typeof body[k]==='string'&&body[k].length<=64))
+          throw Error('INVALID_REQUEST');
+        result=await coordinator.deploy(body);
+      }
+      try{audit({subject:actor.subject,route,result:'OK'});}catch{}
+      send(200,result);
+    }catch(e){
+      const known=['DEPLOYMENT_BUSY','RECOVERY_REQUIRED','UNKNOWN_WORKLOAD_VERSION','INVALID_REQUEST',
+        'INVALID_REQUEST_ID','REQUEST_CONFLICT','REQUEST_LEDGER_FULL','BODY_TOO_LARGE'];
+      const code=known.includes(e.message)?e.message:'CONTROL_FAILED';
+      try{audit({subject:actor.subject,route,result:code});}catch{}
+      send(code==='DEPLOYMENT_BUSY'||code==='REQUEST_CONFLICT'?409:400,{error:code});
+    }
+  };
+  const server=tls?(await import('node:https')).createServer(tls,handler):(await import('node:http')).createServer(handler);
+  server.requestTimeout=10000;server.headersTimeout=10000;server.maxHeadersCount=32;
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,host,()=>{server.off('error',fail);ok();});});
+  return server;
+}

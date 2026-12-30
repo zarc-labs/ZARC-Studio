@@ -32,10 +32,25 @@ conflicting reuse is refused. A failed health check restores the previous
 version when possible. The callback receives an abort signal on timeout.
 
 This example controls local child processes. Profile commands and the health
-callback must come from trusted operator configuration. The coordinator does
-not authenticate remote callers, download artifacts, provision vehicles or
-provide a cloud service. The state directory must be protected from other
+callback must come from trusted operator configuration. The coordinator itself does not authenticate callers, download artifacts or
+provision vehicles. The optional control adapter below authenticates requests. The state directory must be protected from other
 writers. After a crash, terminate orphaned child processes and remove a stale
 `.coordinator-lock` only after confirming the old coordinator has stopped.
 Recovery reconstructs the last committed active versions. Filesystem
 power-loss durability depends on the host filesystem.
+
+## Deployment control adapter
+
+`serveDeploymentControl` exposes the coordinator through an opt-in HTTPS
+listener. Supply a TLS key and certificate, an explicit host and port, and
+principals with high-entropy tokens and viewer, operator or admin roles.
+Keep credentials outside the repository. The default listener is loopback.
+Plain HTTP is available only for explicitly enabled loopback tests.
+
+Authenticated routes are `GET /v1/status`, `POST /v1/deploy` and
+`POST /v1/recover`. Deployment accepts only requestId, name and version.
+The operator or admin role may deploy provisioned versions. Recovery requires
+an admin. Configure TLS trust, network access and token rotation in the
+hosting environment. The optional audit callback receives identity and result
+metadata without the bearer token. This adapter does not provision cloud
+infrastructure or attest the target hardware.
