@@ -312,7 +312,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/service-allocation.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `studio/synthetic-observability.mjs` imports: none
 - `studio/vehicle-composer-ui.mjs` imports: lab/vehicle-composer.mjs
-- `studio/vehicle-live.mjs` imports: lab/vehicle-lifecycle.mjs, studio/i18n.mjs, studio/mission-workbench.mjs, studio/vehicle-composer-ui.mjs
+- `studio/vehicle-live.mjs` imports: lab/vehicle-lifecycle.mjs, studio/i18n.mjs, studio/mission-workbench.mjs, studio/mission.mjs, studio/vehicle-composer-ui.mjs
 - `studio/virtual-simulation.mjs` imports: lab/scenario-simulation.mjs, lab/simulation-fidelity.mjs, lab/simulation-reference.mjs, studio/scenario-editor.mjs
 - `studio/virtual-window.mjs` imports: none
 - `studio/w2-ux-completion.mjs` imports: lab/w3-devws-virtual-ecu.mjs

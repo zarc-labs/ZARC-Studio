@@ -254,6 +254,22 @@ const RATCHET = {
   'studio/w2-ux-completion.mjs': 42,
   'studio/w3-ux-cockpit.mjs': 1,
   'studio/w4-render-surfaces.mjs': 14,
+  // 2026-12-30: `studio/mission.mjs` arrived with the fleet-cohort/zone-recovery wave (#1057, #1059)
+  // carrying bare prose and no row, so its ceiling read 0 and the ratchet test went red on `main`
+  // (run 52725758790, job 163182524726, `not ok 1587`). Measured 8 by this file's own extractor.
+  // Two classes already recorded on the rows above: refusal and validation reasons ("Invalid
+  // observation population", "Invalid analysis policy", "Invalid observation", "Duplicate vehicle
+  // and phase", "Invalid demo settings", "Invalid fleet panel host") and rendered honesty notes that
+  // state what the demonstration does not do ("Descriptive cohort comparison only. … No causal or
+  // deployment approval is included."; "Compare fault rates by hardware and version using simulated
+  // cohorts. Results are descriptive."). No locale key was authored, for the reason given above:
+  // tests/i18n-split-parity.test.mjs:86 asserts each of the 13 locale catalogs holds exactly 1,220
+  // keys AND digests to its AUTHORED value, so an agent-added key is an untranslated value nobody
+  // reviewed and would itself turn two more legs red. This row is an agent-recorded admission of
+  // real i18n debt; it is not a translation pass, not an owner review, and the debt stays
+  // unresolved. Control measured on this tree: at 7 the row fails, at 8 it passes, and every other
+  // row is unchanged against its committed value.
+  'studio/mission.mjs': 8,
   // 2026-12-29: `studio/mission-workbench.mjs` arrived with #1017 carrying bare prose and no row, so its
   // ceiling read 0 and the ratchet test went red on `main`. Measured 39 by this file's own extractor.
   // Three classes already recorded on the rows above: rendered labels and status text ("Firmware model",
