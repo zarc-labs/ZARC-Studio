@@ -1,20 +1,20 @@
 {
  "schema": "zarc-studio.product-capture/1",
- "generatedAt": "2026-12-30T23:22:29.102Z",
- "startedAt": "2026-12-30T23:22:01.052Z",
+ "generatedAt": "2026-12-30T23:35:57.672Z",
+ "startedAt": "2026-12-30T23:35:29.671Z",
  "qualification": "internal-engineering-observation",
  "classification": "REAL product capture from a real browser engine — not concept artwork, not a mockup, not generated imagery",
  "independent": false,
  "studio": {
-  "revision": "a9e3ab38e76b70da371e842ae4f33fbd405b8a85",
+  "revision": "5e54a7e397f67e58bcbe2c3b883092ebe73814c3",
   "branch": "genesis/studio-quality-2026-12-30",
-  "entrypoint": "http://127.0.0.1:8864/index.html",
+  "entrypoint": "http://127.0.0.1:8780/index.html",
   "documentedDefault": "npm start -> python -m http.server 8760 --bind 127.0.0.1"
  },
  "server": {
-  "command": "python -m http.server 8864 --bind 127.0.0.1",
+  "command": "python -m http.server 8780 --bind 127.0.0.1",
   "kind": "python-http.server",
-  "port": 8864,
+  "port": 8780,
   "note": "same static tree as the documented default; ephemeral port to avoid colliding with a live 8760"
  },
  "browser": {
@@ -50,10 +50,10 @@
   "limitation": "A software-rasteriser classification means no hardware-accelerated qualification may be drawn from these numbers. --enable-unsafe-swiftshader was passed because a GPU-less headless Chrome otherwise refuses WebGL entirely; that flag permits software WebGL, it does not create a GPU."
  },
  "startup": {
-  "firstContentfulPaintMs": 436,
-  "domContentLoadedMs": 682.1999999880791,
-  "loadEventMs": 734.3999999761581,
-  "responseEndMs": 7.899999976158142,
+  "firstContentfulPaintMs": 560,
+  "domContentLoadedMs": 941.8999999761581,
+  "loadEventMs": 1001.3999999761581,
+  "responseEndMs": 7.399999976158142,
   "resourceCount": 143,
   "moduleGraph": 143
  },
@@ -63,100 +63,100 @@
     "workspace": "vehicle",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.58,
+    "meanFrameMs": 16.45,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18,
-    "longestFrameMs": 31.1
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.2
    },
    {
     "workspace": "architecture",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.42,
+    "meanFrameMs": 16.53,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 18.3
+    "p95FrameMs": 17,
+    "longestFrameMs": 18.2
    },
    {
     "workspace": "hardware",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.51,
+    "meanFrameMs": 16.5,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 17.6
+    "p95FrameMs": 17.1,
+    "longestFrameMs": 17.5
    },
    {
     "workspace": "software",
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.51,
+    "meanFrameMs": 16.67,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.6,
-    "longestFrameMs": 18.2
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.1
    },
    {
     "workspace": "simulation",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.6,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 17.8,
-    "longestFrameMs": 18.3
+    "meanFrameMs": 16.48,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.4
    },
    {
     "workspace": "measurement",
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.45,
+    "meanFrameMs": 16.68,
     "medianFrameMs": 16.7,
     "p95FrameMs": 16.9,
-    "longestFrameMs": 17.9
+    "longestFrameMs": 18.3
    },
    {
     "workspace": "diagnostics",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.64,
-    "medianFrameMs": 16.6,
+    "meanFrameMs": 16.63,
+    "medianFrameMs": 16.7,
     "p95FrameMs": 17,
-    "longestFrameMs": 17.7
+    "longestFrameMs": 18.6
    },
    {
     "workspace": "requirements",
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
     "meanFrameMs": 16.66,
     "medianFrameMs": 16.7,
     "p95FrameMs": 17,
-    "longestFrameMs": 17.4
+    "longestFrameMs": 18.3
    },
    {
     "workspace": "verification",
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.4,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 16.9,
-    "longestFrameMs": 17.7
+    "meanFrameMs": 16.49,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17,
+    "longestFrameMs": 18.2
    },
    {
     "workspace": "assistant",
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.47,
+    "meanFrameMs": 16.67,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17,
-    "longestFrameMs": 17.5
+    "p95FrameMs": 17.3,
+    "longestFrameMs": 18.1
    },
    {
     "workspace": "project",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.52,
+    "meanFrameMs": 16.6,
     "medianFrameMs": 16.7,
     "p95FrameMs": 16.9,
-    "longestFrameMs": 17.4
+    "longestFrameMs": 18.4
    }
   ]
  },
@@ -164,78 +164,78 @@
   "perWorkspace": [
    {
     "workspace": "vehicle",
-    "jsHeapUsedBytes": 7261340,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7228600,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24131,
     "listeners": 1230
    },
    {
     "workspace": "architecture",
-    "jsHeapUsedBytes": 7394900,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7365960,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24336,
     "listeners": 1242
    },
    {
     "workspace": "hardware",
-    "jsHeapUsedBytes": 7523236,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7494340,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24712,
     "listeners": 1265
    },
    {
     "workspace": "software",
-    "jsHeapUsedBytes": 7612692,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7583424,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24838,
     "listeners": 1289
    },
    {
     "workspace": "simulation",
-    "jsHeapUsedBytes": 7736628,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7707460,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25098,
     "listeners": 1319
    },
    {
     "workspace": "measurement",
-    "jsHeapUsedBytes": 7847600,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7818124,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25339,
     "listeners": 1355
    },
    {
     "workspace": "diagnostics",
-    "jsHeapUsedBytes": 7947512,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7917944,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25549,
     "listeners": 1397
    },
    {
     "workspace": "requirements",
-    "jsHeapUsedBytes": 8066192,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 8036600,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25790,
     "listeners": 1445
    },
    {
     "workspace": "verification",
-    "jsHeapUsedBytes": 5404804,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5402432,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21237,
     "listeners": 1251
    },
    {
     "workspace": "assistant",
-    "jsHeapUsedBytes": 5517084,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5514980,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21496,
     "listeners": 1311
    },
    {
     "workspace": "project",
-    "jsHeapUsedBytes": 5652152,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5650084,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21848,
     "listeners": 1379
    }
@@ -244,7 +244,7 @@
  "network": {
   "totalRequests": 144,
   "distinctOrigins": [
-   "http://127.0.0.1:8864"
+   "http://127.0.0.1:8780"
   ],
   "externalOrigins": [],
   "externalOriginCount": 0,
@@ -341,10 +341,10 @@
  "workspaces": [
   {
    "workspace": "vehicle",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 5.2
+    "synchronousHandlerMs": 6.4
    },
    "reachedByNavClick": true,
    "file": "workspace-vehicle.png",
@@ -353,7 +353,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:05.380Z",
+   "capturedAt": "2026-12-30T23:35:34.224Z",
    "renderedVisiblePages": [
     "vehicle"
    ],
@@ -365,38 +365,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.58,
+    "meanFrameMs": 16.45,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18,
-    "longestFrameMs": 31.1
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.2
    },
    "cdp": {
-    "jsHeapUsedBytes": 7261340,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7228600,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24131,
     "listeners": 1230,
     "layoutCount": 19,
-    "recalcStyleCount": 51,
-    "scriptDurationS": 0.154691,
-    "layoutDurationS": 0.160863,
-    "taskDurationS": 0.60972
+    "recalcStyleCount": 52,
+    "scriptDurationS": 0.223797,
+    "layoutDurationS": 0.256518,
+    "taskDurationS": 0.905982
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "architecture",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 20.6
+    "synchronousHandlerMs": 19.1
    },
    "reachedByNavClick": true,
    "file": "workspace-architecture.png",
@@ -405,7 +405,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:07.730Z",
+   "capturedAt": "2026-12-30T23:35:36.587Z",
    "renderedVisiblePages": [
     "architecture"
    ],
@@ -417,38 +417,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.42,
+    "meanFrameMs": 16.53,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 18.3
+    "p95FrameMs": 17,
+    "longestFrameMs": 18.2
    },
    "cdp": {
-    "jsHeapUsedBytes": 7394900,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7365960,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24336,
     "listeners": 1242,
     "layoutCount": 21,
-    "recalcStyleCount": 57,
-    "scriptDurationS": 0.160777,
-    "layoutDurationS": 0.172447,
-    "taskDurationS": 0.667377
+    "recalcStyleCount": 58,
+    "scriptDurationS": 0.230866,
+    "layoutDurationS": 0.26787,
+    "taskDurationS": 0.96007
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "hardware",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 15.2
+    "synchronousHandlerMs": 10.7
    },
    "reachedByNavClick": true,
    "file": "workspace-hardware.png",
@@ -457,7 +457,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:10.080Z",
+   "capturedAt": "2026-12-30T23:35:38.937Z",
    "renderedVisiblePages": [
     "hardware"
    ],
@@ -469,38 +469,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.51,
+    "meanFrameMs": 16.5,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 17.6
+    "p95FrameMs": 17.1,
+    "longestFrameMs": 17.5
    },
    "cdp": {
-    "jsHeapUsedBytes": 7523236,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7494340,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24712,
     "listeners": 1265,
     "layoutCount": 23,
-    "recalcStyleCount": 64,
-    "scriptDurationS": 0.166811,
-    "layoutDurationS": 0.181285,
-    "taskDurationS": 0.717946
+    "recalcStyleCount": 65,
+    "scriptDurationS": 0.236574,
+    "layoutDurationS": 0.272981,
+    "taskDurationS": 1.004135
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "software",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 11.2
+    "synchronousHandlerMs": 7.5
    },
    "reachedByNavClick": true,
    "file": "workspace-software.png",
@@ -509,7 +509,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:12.446Z",
+   "capturedAt": "2026-12-30T23:35:41.254Z",
    "renderedVisiblePages": [
     "software"
    ],
@@ -521,38 +521,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.51,
+    "meanFrameMs": 16.67,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.6,
-    "longestFrameMs": 18.2
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.1
    },
    "cdp": {
-    "jsHeapUsedBytes": 7612692,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7583424,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 24838,
     "listeners": 1289,
     "layoutCount": 25,
-    "recalcStyleCount": 70,
-    "scriptDurationS": 0.1725,
-    "layoutDurationS": 0.186556,
-    "taskDurationS": 0.765808
+    "recalcStyleCount": 71,
+    "scriptDurationS": 0.241942,
+    "layoutDurationS": 0.276448,
+    "taskDurationS": 1.046773
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "simulation",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 25.2
+    "synchronousHandlerMs": 19.7
    },
    "reachedByNavClick": true,
    "file": "workspace-simulation.png",
@@ -561,7 +561,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:14.880Z",
+   "capturedAt": "2026-12-30T23:35:43.587Z",
    "renderedVisiblePages": [
     "simulation"
    ],
@@ -573,38 +573,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.6,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 17.8,
-    "longestFrameMs": 18.3
+    "meanFrameMs": 16.48,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.4
    },
    "cdp": {
-    "jsHeapUsedBytes": 7736628,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7707460,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25098,
     "listeners": 1319,
     "layoutCount": 30,
-    "recalcStyleCount": 78,
-    "scriptDurationS": 0.179038,
-    "layoutDurationS": 0.2019,
-    "taskDurationS": 0.835341
+    "recalcStyleCount": 79,
+    "scriptDurationS": 0.247214,
+    "layoutDurationS": 0.290599,
+    "taskDurationS": 1.102386
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "measurement",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 14.9
+    "synchronousHandlerMs": 12.2
    },
    "reachedByNavClick": true,
    "file": "workspace-measurement.png",
@@ -613,7 +613,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:17.280Z",
+   "capturedAt": "2026-12-30T23:35:45.988Z",
    "renderedVisiblePages": [
     "measurement"
    ],
@@ -625,38 +625,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.45,
+    "meanFrameMs": 16.68,
     "medianFrameMs": 16.7,
     "p95FrameMs": 16.9,
-    "longestFrameMs": 17.9
+    "longestFrameMs": 18.3
    },
    "cdp": {
-    "jsHeapUsedBytes": 7847600,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7818124,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25339,
     "listeners": 1355,
     "layoutCount": 34,
-    "recalcStyleCount": 86,
-    "scriptDurationS": 0.186538,
-    "layoutDurationS": 0.209487,
-    "taskDurationS": 0.893557
+    "recalcStyleCount": 87,
+    "scriptDurationS": 0.252702,
+    "layoutDurationS": 0.296164,
+    "taskDurationS": 1.146637
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "diagnostics",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 7.7
+    "synchronousHandlerMs": 6.2
    },
    "reachedByNavClick": true,
    "file": "workspace-diagnostics.png",
@@ -665,7 +665,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:19.663Z",
+   "capturedAt": "2026-12-30T23:35:48.321Z",
    "renderedVisiblePages": [
     "diagnostics"
    ],
@@ -677,38 +677,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.64,
-    "medianFrameMs": 16.6,
+    "meanFrameMs": 16.63,
+    "medianFrameMs": 16.7,
     "p95FrameMs": 17,
-    "longestFrameMs": 17.7
+    "longestFrameMs": 18.6
    },
    "cdp": {
-    "jsHeapUsedBytes": 7947512,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 7917944,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25549,
     "listeners": 1397,
     "layoutCount": 38,
-    "recalcStyleCount": 93,
-    "scriptDurationS": 0.191974,
-    "layoutDurationS": 0.213128,
-    "taskDurationS": 0.939104
+    "recalcStyleCount": 94,
+    "scriptDurationS": 0.258117,
+    "layoutDurationS": 0.298316,
+    "taskDurationS": 1.18387
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "requirements",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 8.9
+    "synchronousHandlerMs": 9.5
    },
    "reachedByNavClick": true,
    "file": "workspace-requirements.png",
@@ -717,7 +717,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:22.013Z",
+   "capturedAt": "2026-12-30T23:35:50.654Z",
    "renderedVisiblePages": [
     "requirements"
    ],
@@ -729,38 +729,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
     "meanFrameMs": 16.66,
     "medianFrameMs": 16.7,
     "p95FrameMs": 17,
-    "longestFrameMs": 17.4
+    "longestFrameMs": 18.3
    },
    "cdp": {
-    "jsHeapUsedBytes": 8066192,
-    "jsHeapTotalBytes": 14155776,
+    "jsHeapUsedBytes": 8036600,
+    "jsHeapTotalBytes": 13893632,
     "nodes": 25790,
     "listeners": 1445,
     "layoutCount": 42,
-    "recalcStyleCount": 100,
-    "scriptDurationS": 0.197467,
-    "layoutDurationS": 0.217637,
-    "taskDurationS": 0.983487
+    "recalcStyleCount": 101,
+    "scriptDurationS": 0.263892,
+    "layoutDurationS": 0.301618,
+    "taskDurationS": 1.227675
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "verification",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 10.4
+    "synchronousHandlerMs": 6.6
    },
    "reachedByNavClick": true,
    "file": "workspace-verification.png",
@@ -769,7 +769,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:24.396Z",
+   "capturedAt": "2026-12-30T23:35:52.988Z",
    "renderedVisiblePages": [
     "verification"
    ],
@@ -781,38 +781,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.4,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 16.9,
-    "longestFrameMs": 17.7
+    "meanFrameMs": 16.49,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17,
+    "longestFrameMs": 18.2
    },
    "cdp": {
-    "jsHeapUsedBytes": 5404804,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5402432,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21237,
     "listeners": 1251,
     "layoutCount": 46,
-    "recalcStyleCount": 107,
-    "scriptDurationS": 0.204195,
-    "layoutDurationS": 0.220333,
-    "taskDurationS": 1.059187
+    "recalcStyleCount": 108,
+    "scriptDurationS": 0.269227,
+    "layoutDurationS": 0.303694,
+    "taskDurationS": 1.291023
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "assistant",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 7.9
+    "synchronousHandlerMs": 8.2
    },
    "reachedByNavClick": true,
    "file": "workspace-assistant.png",
@@ -821,7 +821,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:26.746Z",
+   "capturedAt": "2026-12-30T23:35:55.320Z",
    "renderedVisiblePages": [
     "assistant"
    ],
@@ -833,38 +833,38 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 62,
+    "frames": 61,
     "windowMs": 1000,
-    "meanFrameMs": 16.47,
+    "meanFrameMs": 16.67,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17,
-    "longestFrameMs": 17.5
+    "p95FrameMs": 17.3,
+    "longestFrameMs": 18.1
    },
    "cdp": {
-    "jsHeapUsedBytes": 5517084,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5514980,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21496,
     "listeners": 1311,
     "layoutCount": 50,
-    "recalcStyleCount": 114,
-    "scriptDurationS": 0.209445,
-    "layoutDurationS": 0.223819,
-    "taskDurationS": 1.103615
+    "recalcStyleCount": 115,
+    "scriptDurationS": 0.27447,
+    "layoutDurationS": 0.306986,
+    "taskDurationS": 1.331467
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
   },
   {
    "workspace": "project",
-   "url": "http://127.0.0.1:8864/index.html",
+   "url": "http://127.0.0.1:8780/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 11.9
+    "synchronousHandlerMs": 11.1
    },
    "reachedByNavClick": true,
    "file": "workspace-project.png",
@@ -873,7 +873,7 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:22:29.096Z",
+   "capturedAt": "2026-12-30T23:35:57.671Z",
    "renderedVisiblePages": [
     "project"
    ],
@@ -885,28 +885,28 @@
     "unlabelledSample": []
    },
    "navButtons": 11,
-   "firstContentfulPaintMs": 436,
-   "domContentLoadedMs": 682.1999999880791,
-   "loadEventMs": 734.3999999761581,
+   "firstContentfulPaintMs": 560,
+   "domContentLoadedMs": 941.8999999761581,
+   "loadEventMs": 1001.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.52,
+    "meanFrameMs": 16.6,
     "medianFrameMs": 16.7,
     "p95FrameMs": 16.9,
-    "longestFrameMs": 17.4
+    "longestFrameMs": 18.4
    },
    "cdp": {
-    "jsHeapUsedBytes": 5652152,
-    "jsHeapTotalBytes": 8650752,
+    "jsHeapUsedBytes": 5650084,
+    "jsHeapTotalBytes": 9175040,
     "nodes": 21848,
     "listeners": 1379,
     "layoutCount": 54,
-    "recalcStyleCount": 121,
-    "scriptDurationS": 0.216242,
-    "layoutDurationS": 0.22996,
-    "taskDurationS": 1.154775
+    "recalcStyleCount": 122,
+    "scriptDurationS": 0.280508,
+    "layoutDurationS": 0.31191,
+    "taskDurationS": 1.377312
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false

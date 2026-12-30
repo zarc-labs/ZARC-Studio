@@ -375,7 +375,8 @@ async function main() {
       'Interaction latency beyond the rAF sample was not driven; no synthetic user journey is represented as real usage.',
     ],
   };
-  writeFileSync(join(ROOT, OUT_DIR, 'capture-manifest.json'), JSON.stringify(manifest, null, 1));
+  // Trailing newline: docs/governance/source-hygiene-2026-12-18.json tracks text files without one as debt.
+  writeFileSync(join(ROOT, OUT_DIR, 'capture-manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
   console.log('\nwrote ' + OUT_DIR + '/capture-manifest.json  (' + shots.length + ' workspaces)');
   console.log('renderer: ' + manifest.renderer.classification);
   console.log('external origins: ' + manifest.network.verdict);
