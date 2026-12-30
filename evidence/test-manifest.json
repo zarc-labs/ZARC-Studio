@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 547,
- "testCount": 3920,
+ "suiteCount": 549,
+ "testCount": 3924,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -53,6 +53,12 @@
    "bytes": 6095,
    "sha256": "f5c30b66365fad53e5850ea4002cc9fb63845ac71d3759791f807168d3d94924",
    "titles": ["XML metadata classification only; no external model loading","XML intake refuses invalid and unsupported metadata and resource excess","XML content projections preserve selected data and refuse unsupported content"]
+  },
+  {
+   "file": "tests/android-central-browser-admission.test.mjs",
+   "bytes": 2786,
+   "sha256": "7a7cdb890ec6971cf48e808354587cecc5eb13f3d2522beb94dea48bd5cfd554",
+   "titles": ["android-central-browser does not resolve an unadmitted bare specifier","running android-central-browser directly refuses instead of launching a browser"]
   },
   {
    "file": "tests/android-central-demo.test.mjs",
@@ -1283,6 +1289,12 @@
    "bytes": 26990,
    "sha256": "a907539283434f6cc3adc2048f07ba0f0bd63ce0a530c979edd18e123ae49bd3",
    "titles": ["a well-formed capture is admitted and still claims no acceptance","capture zone ordinals map onto the declared role table without shuffling","a capture whose bytes do not match the independent pin is refused","the pin is a lowercase SHA-256 or the capture is not inspected at all","an absent, empty or oversized raw capture is refused before hashing","observations ahead of the central boot marker are refused","a duplicated central boot marker is refused","out-of-order, repeated and skipped zone samples are refused","an acknowledgement that outruns the round is refused","a command that contradicts the declared bench logic is refused","a round summary that overclaims completeness or warning is refused","a round that closes without an acknowledgement disposition is refused","non-ASCII and unrecognised prefixed observations are refused outright","a capture line beyond the bound is refused","unprefixed noise cannot inject an observation, an acceptance or a revision","an incomplete trailing round is excluded rather than half-admitted","line endings change the digest but never the admitted rounds","the round bound is enforced at three thousand six hundred rounds","the exported capture contract stays frozen for its consumers","a genesis capture record cannot be re-admitted as a runtime report view","the retained-row APIs refuse a genesis capture record as if it were observations","resource evidence refuses an upgraded acceptance and infers nothing when no report exists","no input or mutation turns a retained capture into an affirmative claim"]
+  },
+  {
+   "file": "tests/genesis-product-capture.test.mjs",
+   "bytes": 6692,
+   "sha256": "949fc312334a02cabdeb47e94747130c080310d1e39130708740ee058a6d43b5",
+   "titles": ["product capture producer refuses instead of fabricating when no capture exists","product capture record is self-consistent with the bytes it names"]
   },
   {
    "file": "tests/genesis-zonal-reference.test.mjs",
