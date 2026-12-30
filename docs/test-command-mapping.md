@@ -310,3 +310,50 @@ superseded pin `8db91c4f0…`; nothing in it was re-pointed retroactively. This 
   identical upstream at `154a75858`, verified against the read-only clone),
   `node --test tests/de-test-manifest.test.mjs` 5/5. The whole-suite `npm test` was not run; no hosted
   run was executed. `acceptance` stays `NOT RUN` and no publication, cutover or admission state moved.
+
+## Addendum, 2026-12-30: the vendored set grew to 84 rows to close the mirror's last three dangling links
+
+Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2026-12-30`. No reviewer, review date or approval is
+recorded here; none was supplied. The entries above keep their own numbers as measurements at the
+revision they were written against; nothing above was re-pointed retroactively.
+
+- The 2026-12-30 estate review measured three unresolved relative links in
+  `examples/oaif-6.0.0/`: `specification/core.md:29` and `:88` to `review-values.md`, and `:109` to
+  `requirements.md`. Reproduced independently at this revision rather than taken from the review: a
+  scan of every `examples/oaif-6.0.0/**/*.md` for an inline relative link that resolves neither against
+  the linking file's directory nor against the mirror root returns exactly those three.
+- Repairing them inside the mirror is not available. `tools/oaif5-pin.mjs` is the only writer of those
+  bytes and derives them from one immutable commit, so editing `core.md` would make
+  `docs/oaif-6.0.0-release-pin.json` describe bytes absent at the revision it names. The two cited
+  documents were therefore added to `VENDORED` instead: `specification/review-values.md`
+  (`8471` bytes, blob `3db829078e…`) and `specification/requirements.md` (`1844` bytes, blob
+  `655579b5e8…`), both re-derived through the tool, not copied.
+- `node tools/oaif5-pin.mjs --repo <OAIF checkout> --revision 154a7585881b06a0e45547a9b7536eec277e62d3`
+  now reports `vendored 84 files …` and the same command with `--check` reports `verified 84 files`;
+  the vendored set grew 82 → 84 rows and 396,340 → 406,655 bytes. Before adding them the two files were
+  measured for links of their own: **zero each**, so closing three links opens no fourth. Measured after
+  the regeneration, the scan above returns zero unresolved links.
+- `tests/oaif600-vendored-links.test.mjs` (5 tests) keeps that state. It refuses any unresolved relative
+  link in the mirror, refuses a mirrored byte that no pin row claims, derives its own population bound
+  from the pin's Markdown rows rather than from a typed number, pins the three citations by line, and
+  carries a tempfile fixture proving the scanner reports a dangling sibling link while ignoring a
+  resolvable anchor, an up-one path and an absolute URL. Control: appending one dangling link to
+  `examples/oaif-6.0.0/edition6/LANGUAGE.md` produced two named failures — the navigation leg and the
+  digest leg — and `git checkout --` restored the file byte-identical (verified with `cmp`).
+- Surfaces this moved, all re-derived here and each confirmed by its own gate:
+  `docs/oaif-6.0.0-release-pin.json` and `examples/oaif-6.0.0/index.json` (the tool),
+  `docs/interop/wp13-paired-anchors.json` (`index_sha256`, `release_pin_sha256`,
+  `vendored_file_count` 82 → 84; `tests/wp13-paired-representation.test.mjs` then passes 17/17),
+  `evidence/test-manifest.json` (`node tools/de-test-manifest.mjs` → **547 suites, 3,920 tests**, up from
+  the 546/3,915 the review measured at `6a20b81a`), `docs/architecture-boundaries.md`
+  (`test` rows 545 → 546, plus the new import line) and
+  `docs/governance/oaif-2.0.0-stale-reference-register-2026-12-19.json` (tracked paths 3,287 → 3,290).
+  `node tools/de-generated-surface-drift.mjs` reports `generated surfaces are consistent with their
+  generators`, and the drift and manifest suites pass 25/25. At the base revision `6a20b81a` the same
+  drift tool exits 0 with no FAIL, which is how each of those three FAILs was attributed to this change
+  rather than inherited.
+- `node tools/oaif5-authority.mjs --check` and `node tools/de-sdk-package.mjs --check` are unchanged by
+  this (`59 payloads, 35 vectors, 19 sources, 2 grammars, 2 edition records`; mirror matches rebuild).
+  Nothing here advances a status: `core/oaif-revision.mjs` still states `normativeAdmission:false`,
+  `consumerCutover:'NOT_AUTHORIZED'`, and the pin still records `qualification: NOT_RUN` and
+  `independent_review: NOT_RUN`. Vendoring a normative-adjacent document is not admission of it.

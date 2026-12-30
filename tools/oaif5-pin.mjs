@@ -56,7 +56,7 @@ export const PIN_RECORD = 'docs/oaif-6.0.0-release-pin.json';
     Studio embeds inline — but their state is not derived from them. */
 export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/provenance.json']);
 
-/* The vendored set: 82 files / 396,340 bytes, in five blocks. All rows are
+/* The vendored set: 84 files / 406,655 bytes, in five blocks. All rows are
    measured from `git ls-tree` at the pinned commit, never from a working tree.
 
    1. The conformance corpus the Studio runner scores: `conformance/manifest.json`
@@ -78,8 +78,17 @@ export const EDITION_RECORDS = Object.freeze(['edition6/release.json','edition6/
       this commit: `VERSION` between the releases (5.0.0 -> 6.0.0) and
       `specification/core.md` between the superseded pin and this one (blob
       7df66d63c… -> adbef9e5b…, 54543 -> 54493 bytes — an upstream link deletion, no
-      token change). Both are recorded here so the move is visible in the pin, not
-      only in git.
+      token change). Two more rows join this block at the present pin:
+      `specification/review-values.md` and `specification/requirements.md`. They are
+      not bytes a Studio surface executes — they are the two documents that the
+      vendored `specification/core.md` links to by name at three sites (lines 29 and
+      88 cite `review-values.md`, line 109 cites `requirements.md`), and until now
+      those were the only unresolved relative links anywhere in the mirror. Vendoring
+      them closes the gap with the release's own bytes rather than with a shim, and
+      each is recorded by blob, length and SHA-256 like every other row. Measured
+      before adding them: neither file contains a single Markdown link, so closing
+      three opens no fourth (tests/oaif600-vendored-links.test.mjs re-derives that
+      fact from the tree on every run, in both directions).
    5. The edition-6 records Studio actually ships bytes for. Two are the control
       records, named by upstream's own `artifacts` classification rather than by a
       path glob: `edition6/release.json` states the bundle format, the publication
@@ -180,6 +189,8 @@ export const VENDORED = Object.freeze([
  'schemas/value.schema.json|2871|88b0335cc428536f7e2cd5de13fd90cf19860efd',
  'schemas/wire-plan.schema.json|7004|1bfd4043176038e0cbf277d3acdf2f18a5c93454',
  'specification/core.md|54493|adbef9e5b2207fd841ea85ecaf32c7b5885439d3',
+ 'specification/requirements.md|1844|655579b5e8c776365624df809e579da6d6e46b79',
+ 'specification/review-values.md|8471|3db829078e1aa0d05a2c298603b33901493abe53',
 ].map(row=>{
  const [originPath,bytes,gitBlob]=row.split('|');
  return Object.freeze({originPath,bytes:Number(bytes),gitBlob});
