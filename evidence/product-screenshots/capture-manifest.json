@@ -1,12 +1,12 @@
 {
  "schema": "zarc-studio.product-capture/1",
- "generatedAt": "2026-12-30T23:21:01.445Z",
- "startedAt": "2026-12-30T23:20:34.056Z",
+ "generatedAt": "2026-12-30T23:22:29.102Z",
+ "startedAt": "2026-12-30T23:22:01.052Z",
  "qualification": "internal-engineering-observation",
  "classification": "REAL product capture from a real browser engine — not concept artwork, not a mockup, not generated imagery",
  "independent": false,
  "studio": {
-  "revision": "4286b4ad343657459018ff1a55fa96d4982f25ee",
+  "revision": "a9e3ab38e76b70da371e842ae4f33fbd405b8a85",
   "branch": "genesis/studio-quality-2026-12-30",
   "entrypoint": "http://127.0.0.1:8864/index.html",
   "documentedDefault": "npm start -> python -m http.server 8760 --bind 127.0.0.1"
@@ -50,10 +50,10 @@
   "limitation": "A software-rasteriser classification means no hardware-accelerated qualification may be drawn from these numbers. --enable-unsafe-swiftshader was passed because a GPU-less headless Chrome otherwise refuses WebGL entirely; that flag permits software WebGL, it does not create a GPU."
  },
  "startup": {
-  "firstContentfulPaintMs": 312,
-  "domContentLoadedMs": 550.7999999523163,
-  "loadEventMs": 590.7999999523163,
-  "responseEndMs": 4.699999988079071,
+  "firstContentfulPaintMs": 436,
+  "domContentLoadedMs": 682.1999999880791,
+  "loadEventMs": 734.3999999761581,
+  "responseEndMs": 7.899999976158142,
   "resourceCount": 143,
   "moduleGraph": 143
  },
@@ -63,100 +63,100 @@
     "workspace": "vehicle",
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.58,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.7,
-    "longestFrameMs": 18.4
+    "p95FrameMs": 18,
+    "longestFrameMs": 31.1
    },
    {
     "workspace": "architecture",
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.7,
-    "medianFrameMs": 16.8,
-    "p95FrameMs": 17.5,
-    "longestFrameMs": 17.7
+    "meanFrameMs": 16.42,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 18.3
    },
    {
     "workspace": "hardware",
-    "frames": 60,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
-    "medianFrameMs": 16.8,
-    "p95FrameMs": 17.7,
-    "longestFrameMs": 17.9
+    "meanFrameMs": 16.51,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 17.6
    },
    {
     "workspace": "software",
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 18.2,
-    "longestFrameMs": 19
-   },
-   {
-    "workspace": "simulation",
-    "frames": 61,
-    "windowMs": 1000,
-    "meanFrameMs": 16.67,
+    "meanFrameMs": 16.51,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.9,
+    "p95FrameMs": 17.6,
     "longestFrameMs": 18.2
    },
    {
-    "workspace": "measurement",
-    "frames": 61,
+    "workspace": "simulation",
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
-    "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 18.1
-   },
-   {
-    "workspace": "diagnostics",
-    "frames": 61,
-    "windowMs": 1000,
-    "meanFrameMs": 16.68,
+    "meanFrameMs": 16.6,
     "medianFrameMs": 16.6,
-    "p95FrameMs": 17.5,
-    "longestFrameMs": 18.1
+    "p95FrameMs": 17.8,
+    "longestFrameMs": 18.3
    },
    {
-    "workspace": "requirements",
-    "frames": 61,
+    "workspace": "measurement",
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.45,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18.2,
-    "longestFrameMs": 18.7
-   },
-   {
-    "workspace": "verification",
-    "frames": 61,
-    "windowMs": 1000,
-    "meanFrameMs": 16.69,
-    "medianFrameMs": 16.7,
-    "p95FrameMs": 17.6,
+    "p95FrameMs": 16.9,
     "longestFrameMs": 17.9
    },
    {
-    "workspace": "assistant",
-    "frames": 61,
+    "workspace": "diagnostics",
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.67,
+    "meanFrameMs": 16.64,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.7
+   },
+   {
+    "workspace": "requirements",
+    "frames": 62,
+    "windowMs": 1000,
+    "meanFrameMs": 16.66,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.8,
-    "longestFrameMs": 18.4
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.4
+   },
+   {
+    "workspace": "verification",
+    "frames": 62,
+    "windowMs": 1000,
+    "meanFrameMs": 16.4,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.7
+   },
+   {
+    "workspace": "assistant",
+    "frames": 62,
+    "windowMs": 1000,
+    "meanFrameMs": 16.47,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.5
    },
    {
     "workspace": "project",
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.52,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18,
-    "longestFrameMs": 18.6
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.4
    }
   ]
  },
@@ -164,78 +164,78 @@
   "perWorkspace": [
    {
     "workspace": "vehicle",
-    "jsHeapUsedBytes": 7271200,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7261340,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24131,
     "listeners": 1230
    },
    {
     "workspace": "architecture",
-    "jsHeapUsedBytes": 7400692,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7394900,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24336,
     "listeners": 1242
    },
    {
     "workspace": "hardware",
-    "jsHeapUsedBytes": 7526784,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7523236,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24712,
     "listeners": 1265
    },
    {
     "workspace": "software",
-    "jsHeapUsedBytes": 7613660,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7612692,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24838,
     "listeners": 1289
    },
    {
     "workspace": "simulation",
-    "jsHeapUsedBytes": 7734412,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7736628,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25098,
     "listeners": 1319
    },
    {
     "workspace": "measurement",
-    "jsHeapUsedBytes": 7842480,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7847600,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25339,
     "listeners": 1355
    },
    {
     "workspace": "diagnostics",
-    "jsHeapUsedBytes": 7939944,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7947512,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25549,
     "listeners": 1397
    },
    {
     "workspace": "requirements",
-    "jsHeapUsedBytes": 8055616,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 8066192,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25790,
     "listeners": 1445
    },
    {
     "workspace": "verification",
-    "jsHeapUsedBytes": 5370564,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5404804,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21237,
     "listeners": 1251
    },
    {
     "workspace": "assistant",
-    "jsHeapUsedBytes": 5480380,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5517084,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21496,
     "listeners": 1311
    },
    {
     "workspace": "project",
-    "jsHeapUsedBytes": 5612592,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5652152,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21848,
     "listeners": 1379
    }
@@ -255,51 +255,88 @@
   "perWorkspace": [
    {
     "workspace": "vehicle",
-    "labelledElements": 30
+    "inViewLabelled": 0,
+    "inViewDataBearing": 15,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "architecture",
-    "labelledElements": 30
+    "inViewLabelled": 2,
+    "inViewDataBearing": 59,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "hardware",
-    "labelledElements": 30
+    "inViewLabelled": 0,
+    "inViewDataBearing": 5,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "software",
-    "labelledElements": 30
+    "inViewLabelled": 0,
+    "inViewDataBearing": 15,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "simulation",
-    "labelledElements": 30
+    "inViewLabelled": 4,
+    "inViewDataBearing": 34,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "measurement",
-    "labelledElements": 30
+    "inViewLabelled": 2,
+    "inViewDataBearing": 34,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "diagnostics",
-    "labelledElements": 30
+    "inViewLabelled": 2,
+    "inViewDataBearing": 12,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "requirements",
-    "labelledElements": 30
+    "inViewLabelled": 1,
+    "inViewDataBearing": 19,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "verification",
-    "labelledElements": 30
+    "inViewLabelled": 1,
+    "inViewDataBearing": 16,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "assistant",
-    "labelledElements": 30
+    "inViewLabelled": 0,
+    "inViewDataBearing": 7,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    },
    {
     "workspace": "project",
-    "labelledElements": 30
+    "inViewLabelled": 4,
+    "inViewDataBearing": 26,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
    }
   ],
-  "totalLabelledElements": 330,
-  "limitation": "Counts [data-provenance] elements present in the rendered DOM. A count is not a correctness proof for each label; tests/surface-honesty.test.mjs and the studio provenance guards carry that assertion."
+  "totals": {
+   "labelled": 16,
+   "dataBearing": 242,
+   "unlabelled": 0
+  },
+  "limitation": "Counts elements inside the visible [data-page] section only, because every section stays mounted and a document-wide count is constant. A data-bearing container is counted unlabelled when it carries no data-provenance attribute and is not inside one. This is coverage measurement, not a correctness proof for each label; tests/surface-honesty.test.mjs and the studio provenance guards carry that assertion."
  },
  "workspaces": [
   {
@@ -307,7 +344,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 5.6
+    "synchronousHandlerMs": 5.2
    },
    "reachedByNavClick": true,
    "file": "workspace-vehicle.png",
@@ -316,34 +353,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:38.209Z",
+   "capturedAt": "2026-12-30T23:22:05.380Z",
    "renderedVisiblePages": [
     "vehicle"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 0,
+    "inViewDataBearing": 15,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
     "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.58,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.7,
-    "longestFrameMs": 18.4
+    "p95FrameMs": 18,
+    "longestFrameMs": 31.1
    },
    "cdp": {
-    "jsHeapUsedBytes": 7271200,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7261340,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24131,
     "listeners": 1230,
     "layoutCount": 19,
     "recalcStyleCount": 51,
-    "scriptDurationS": 0.11674,
-    "layoutDurationS": 0.127329,
-    "taskDurationS": 0.477598
+    "scriptDurationS": 0.154691,
+    "layoutDurationS": 0.160863,
+    "taskDurationS": 0.60972
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -353,7 +396,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 10.7
+    "synchronousHandlerMs": 20.6
    },
    "reachedByNavClick": true,
    "file": "workspace-architecture.png",
@@ -362,34 +405,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:40.526Z",
+   "capturedAt": "2026-12-30T23:22:07.730Z",
    "renderedVisiblePages": [
     "architecture"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 2,
+    "inViewDataBearing": 59,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.7,
-    "medianFrameMs": 16.8,
-    "p95FrameMs": 17.5,
-    "longestFrameMs": 17.7
+    "meanFrameMs": 16.42,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 18.3
    },
    "cdp": {
-    "jsHeapUsedBytes": 7400692,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7394900,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24336,
     "listeners": 1242,
     "layoutCount": 21,
     "recalcStyleCount": 57,
-    "scriptDurationS": 0.121496,
-    "layoutDurationS": 0.132798,
-    "taskDurationS": 0.518416
+    "scriptDurationS": 0.160777,
+    "layoutDurationS": 0.172447,
+    "taskDurationS": 0.667377
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -399,7 +448,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 9.5
+    "synchronousHandlerMs": 15.2
    },
    "reachedByNavClick": true,
    "file": "workspace-hardware.png",
@@ -408,34 +457,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:42.826Z",
+   "capturedAt": "2026-12-30T23:22:10.080Z",
    "renderedVisiblePages": [
     "hardware"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 0,
+    "inViewDataBearing": 5,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 60,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
-    "medianFrameMs": 16.8,
-    "p95FrameMs": 17.7,
-    "longestFrameMs": 17.9
+    "meanFrameMs": 16.51,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.4,
+    "longestFrameMs": 17.6
    },
    "cdp": {
-    "jsHeapUsedBytes": 7526784,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7523236,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24712,
     "listeners": 1265,
     "layoutCount": 23,
     "recalcStyleCount": 64,
-    "scriptDurationS": 0.126925,
-    "layoutDurationS": 0.137016,
-    "taskDurationS": 0.558173
+    "scriptDurationS": 0.166811,
+    "layoutDurationS": 0.181285,
+    "taskDurationS": 0.717946
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -445,7 +500,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 7.8
+    "synchronousHandlerMs": 11.2
    },
    "reachedByNavClick": true,
    "file": "workspace-software.png",
@@ -454,34 +509,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:45.159Z",
+   "capturedAt": "2026-12-30T23:22:12.446Z",
    "renderedVisiblePages": [
     "software"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 0,
+    "inViewDataBearing": 15,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
-    "medianFrameMs": 16.6,
-    "p95FrameMs": 18.2,
-    "longestFrameMs": 19
+    "meanFrameMs": 16.51,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 17.6,
+    "longestFrameMs": 18.2
    },
    "cdp": {
-    "jsHeapUsedBytes": 7613660,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7612692,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 24838,
     "listeners": 1289,
     "layoutCount": 25,
     "recalcStyleCount": 70,
-    "scriptDurationS": 0.131969,
-    "layoutDurationS": 0.139996,
-    "taskDurationS": 0.602605
+    "scriptDurationS": 0.1725,
+    "layoutDurationS": 0.186556,
+    "taskDurationS": 0.765808
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -491,7 +552,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 10.8
+    "synchronousHandlerMs": 25.2
    },
    "reachedByNavClick": true,
    "file": "workspace-simulation.png",
@@ -500,34 +561,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:47.490Z",
+   "capturedAt": "2026-12-30T23:22:14.880Z",
    "renderedVisiblePages": [
     "simulation"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 4,
+    "inViewDataBearing": 34,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.67,
-    "medianFrameMs": 16.7,
-    "p95FrameMs": 17.9,
-    "longestFrameMs": 18.2
+    "meanFrameMs": 16.6,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 17.8,
+    "longestFrameMs": 18.3
    },
    "cdp": {
-    "jsHeapUsedBytes": 7734412,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7736628,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25098,
     "listeners": 1319,
     "layoutCount": 30,
     "recalcStyleCount": 78,
-    "scriptDurationS": 0.136694,
-    "layoutDurationS": 0.146094,
-    "taskDurationS": 0.644335
+    "scriptDurationS": 0.179038,
+    "layoutDurationS": 0.2019,
+    "taskDurationS": 0.835341
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -537,7 +604,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 8.7
+    "synchronousHandlerMs": 14.9
    },
    "reachedByNavClick": true,
    "file": "workspace-measurement.png",
@@ -546,34 +613,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:49.824Z",
+   "capturedAt": "2026-12-30T23:22:17.280Z",
    "renderedVisiblePages": [
     "measurement"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 2,
+    "inViewDataBearing": 34,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
+    "meanFrameMs": 16.45,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.4,
-    "longestFrameMs": 18.1
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.9
    },
    "cdp": {
-    "jsHeapUsedBytes": 7842480,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7847600,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25339,
     "listeners": 1355,
     "layoutCount": 34,
     "recalcStyleCount": 86,
-    "scriptDurationS": 0.141474,
-    "layoutDurationS": 0.149176,
-    "taskDurationS": 0.678353
+    "scriptDurationS": 0.186538,
+    "layoutDurationS": 0.209487,
+    "taskDurationS": 0.893557
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -583,7 +656,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 5.8
+    "synchronousHandlerMs": 7.7
    },
    "reachedByNavClick": true,
    "file": "workspace-diagnostics.png",
@@ -592,34 +665,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:52.141Z",
+   "capturedAt": "2026-12-30T23:22:19.663Z",
    "renderedVisiblePages": [
     "diagnostics"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 2,
+    "inViewDataBearing": 12,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.68,
+    "meanFrameMs": 16.64,
     "medianFrameMs": 16.6,
-    "p95FrameMs": 17.5,
-    "longestFrameMs": 18.1
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.7
    },
    "cdp": {
-    "jsHeapUsedBytes": 7939944,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 7947512,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25549,
     "listeners": 1397,
     "layoutCount": 38,
     "recalcStyleCount": 93,
-    "scriptDurationS": 0.14665,
-    "layoutDurationS": 0.151585,
-    "taskDurationS": 0.716893
+    "scriptDurationS": 0.191974,
+    "layoutDurationS": 0.213128,
+    "taskDurationS": 0.939104
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -629,7 +708,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 6.6
+    "synchronousHandlerMs": 8.9
    },
    "reachedByNavClick": true,
    "file": "workspace-requirements.png",
@@ -638,34 +717,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:54.460Z",
+   "capturedAt": "2026-12-30T23:22:22.013Z",
    "renderedVisiblePages": [
     "requirements"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 1,
+    "inViewDataBearing": 19,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.66,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18.2,
-    "longestFrameMs": 18.7
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.4
    },
    "cdp": {
-    "jsHeapUsedBytes": 8055616,
-    "jsHeapTotalBytes": 14417920,
+    "jsHeapUsedBytes": 8066192,
+    "jsHeapTotalBytes": 14155776,
     "nodes": 25790,
     "listeners": 1445,
     "layoutCount": 42,
     "recalcStyleCount": 100,
-    "scriptDurationS": 0.151522,
-    "layoutDurationS": 0.154378,
-    "taskDurationS": 0.757205
+    "scriptDurationS": 0.197467,
+    "layoutDurationS": 0.217637,
+    "taskDurationS": 0.983487
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -675,7 +760,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 4.9
+    "synchronousHandlerMs": 10.4
    },
    "reachedByNavClick": true,
    "file": "workspace-verification.png",
@@ -684,34 +769,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:56.775Z",
+   "capturedAt": "2026-12-30T23:22:24.396Z",
    "renderedVisiblePages": [
     "verification"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 1,
+    "inViewDataBearing": 16,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
-    "medianFrameMs": 16.7,
-    "p95FrameMs": 17.6,
-    "longestFrameMs": 17.9
+    "meanFrameMs": 16.4,
+    "medianFrameMs": 16.6,
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.7
    },
    "cdp": {
-    "jsHeapUsedBytes": 5370564,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5404804,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21237,
     "listeners": 1251,
     "layoutCount": 46,
     "recalcStyleCount": 107,
-    "scriptDurationS": 0.156044,
-    "layoutDurationS": 0.155935,
-    "taskDurationS": 0.804978
+    "scriptDurationS": 0.204195,
+    "layoutDurationS": 0.220333,
+    "taskDurationS": 1.059187
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -721,7 +812,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 6.3
+    "synchronousHandlerMs": 7.9
    },
    "reachedByNavClick": true,
    "file": "workspace-assistant.png",
@@ -730,34 +821,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:20:59.107Z",
+   "capturedAt": "2026-12-30T23:22:26.746Z",
    "renderedVisiblePages": [
     "assistant"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 0,
+    "inViewDataBearing": 7,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.67,
+    "meanFrameMs": 16.47,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 17.8,
-    "longestFrameMs": 18.4
+    "p95FrameMs": 17,
+    "longestFrameMs": 17.5
    },
    "cdp": {
-    "jsHeapUsedBytes": 5480380,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5517084,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21496,
     "listeners": 1311,
     "layoutCount": 50,
     "recalcStyleCount": 114,
-    "scriptDurationS": 0.161332,
-    "layoutDurationS": 0.158273,
-    "taskDurationS": 0.844847
+    "scriptDurationS": 0.209445,
+    "layoutDurationS": 0.223819,
+    "taskDurationS": 1.103615
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false
@@ -767,7 +864,7 @@
    "url": "http://127.0.0.1:8864/index.html",
    "navigation": {
     "clicked": true,
-    "synchronousHandlerMs": 7.6
+    "synchronousHandlerMs": 11.9
    },
    "reachedByNavClick": true,
    "file": "workspace-project.png",
@@ -776,34 +873,40 @@
    "pngMagicVerified": true,
    "width": 1600,
    "height": 1000,
-   "capturedAt": "2026-12-30T23:21:01.442Z",
+   "capturedAt": "2026-12-30T23:22:29.096Z",
    "renderedVisiblePages": [
     "project"
    ],
    "provenanceLabelledElements": 30,
+   "provenance": {
+    "inViewLabelled": 4,
+    "inViewDataBearing": 26,
+    "inViewUnlabelled": 0,
+    "unlabelledSample": []
+   },
    "navButtons": 11,
-   "firstContentfulPaintMs": 312,
-   "domContentLoadedMs": 550.7999999523163,
-   "loadEventMs": 590.7999999523163,
+   "firstContentfulPaintMs": 436,
+   "domContentLoadedMs": 682.1999999880791,
+   "loadEventMs": 734.3999999761581,
    "resourceCount": 143,
    "frames": {
-    "frames": 61,
+    "frames": 62,
     "windowMs": 1000,
-    "meanFrameMs": 16.69,
+    "meanFrameMs": 16.52,
     "medianFrameMs": 16.7,
-    "p95FrameMs": 18,
-    "longestFrameMs": 18.6
+    "p95FrameMs": 16.9,
+    "longestFrameMs": 17.4
    },
    "cdp": {
-    "jsHeapUsedBytes": 5612592,
-    "jsHeapTotalBytes": 8912896,
+    "jsHeapUsedBytes": 5652152,
+    "jsHeapTotalBytes": 8650752,
     "nodes": 21848,
     "listeners": 1379,
     "layoutCount": 54,
     "recalcStyleCount": 121,
-    "scriptDurationS": 0.166291,
-    "layoutDurationS": 0.162211,
-    "taskDurationS": 0.887152
+    "scriptDurationS": 0.216242,
+    "layoutDurationS": 0.22996,
+    "taskDurationS": 1.154775
    },
    "nonBlankCheck": "passed",
    "duplicateOfPreviousFrame": false

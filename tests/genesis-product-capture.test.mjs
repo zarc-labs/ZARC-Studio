@@ -28,8 +28,11 @@ test('product capture record is self-consistent with the bytes it names', {skip:
   assert.equal(m.independent, false, 'a self-captured record must never present itself as independent');
   assert.equal(m.qualification, 'internal-engineering-observation');
   assert.match(m.classification, /REAL product capture/, 'a product capture must declare it is a real capture');
-  assert.doesNotMatch(JSON.stringify(m).toLowerCase(), /concept art|mockup image|generated artwork/,
-    'the capture record must not present generated imagery as product output');
+  /* The record must positively own its provenance rather than be scanned for forbidden words: the honest
+     disclaimer ("not concept artwork, not a mockup") contains the very phrases a naive ban would reject. */
+  assert.ok(/not concept artwork/.test(m.classification) && /not a mockup/.test(m.classification),
+    'a product capture must state that it is not concept artwork or a mockup');
+  for (const w of m.workspaces) assert.notEqual(w.generated, true, w.file + ' must not be a generated image');
 
   // The revision it names must be a real object in this repository.
   assert.match(m.studio.revision, /^[0-9a-f]{40}$/, 'capture must name a full revision');

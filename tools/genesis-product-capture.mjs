@@ -152,6 +152,13 @@ const PROBE = `(() => {
   const pages = [...document.querySelectorAll('[data-page]')].map(p => p.dataset.page);
   const visible = [...document.querySelectorAll('[data-page]:not([hidden])')].map(p => p.dataset.page);
   const labelled = document.querySelectorAll('[data-provenance]').length;
+  /* T2 has to be measured on what is on screen. Every section stays in the DOM and is only hidden, so a
+     document-wide count is a constant (measured: 30 on every workspace) and proves nothing per view. Scope
+     the count to the visible page, and count the data-bearing containers that carry NO label. */
+  const vis = [...document.querySelectorAll('[data-page]:not([hidden])')];
+  const inView = vis.flatMap(p => [...p.querySelectorAll('[data-provenance]')]);
+  const dataBearing = vis.flatMap(p => [...p.querySelectorAll('pre, table, .metric-grid, [id$="Result"], [id$="Rows"], [id$="Status"]')]);
+  const unlabelled = dataBearing.filter(e => !e.hasAttribute('data-provenance') && !e.closest('[data-provenance]'));
   return {
     readyState: document.readyState, title: document.title, url: location.href,
     nav: {domContentLoaded: nav.domContentLoadedEventEnd || null, loadEvent: nav.loadEventEnd || null,
@@ -164,6 +171,8 @@ const PROBE = `(() => {
     webgl: {available: !!gl, renderer, unmaskedRenderer: unmasked, unmaskedVendor: vendor, hardwareBacked: hw},
     devicePixelRatio: devicePixelRatio, userAgent: navigator.userAgent,
     pages, visiblePages: visible, provenanceLabelledElements: labelled,
+    inViewLabelled: inView.length, inViewDataBearing: dataBearing.length, inViewUnlabelled: unlabelled.length,
+    unlabelledSample: unlabelled.slice(0, 6).map(e => (e.id || e.className || e.tagName) + ''),
     navButtons: document.querySelectorAll('#nav [data-page-id]').length
   };
 })()`;
@@ -287,6 +296,8 @@ async function main() {
       capturedAt: new Date().toISOString(),
       renderedVisiblePages: visible,
       provenanceLabelledElements: probe.provenanceLabelledElements,
+      provenance: {inViewLabelled: probe.inViewLabelled, inViewDataBearing: probe.inViewDataBearing,
+        inViewUnlabelled: probe.inViewUnlabelled, unlabelledSample: probe.unlabelledSample},
       navButtons: probe.navButtons,
       firstContentfulPaintMs: probe.firstContentfulPaintMs,
       domContentLoadedMs: probe.nav.domContentLoaded, loadEventMs: probe.nav.loadEvent,
@@ -348,10 +359,14 @@ async function main() {
       verdict: external.size === 0 ? 'ZERO external network origins observed across all served workspaces'
         : external.size + ' external origin(s) observed — see externalOrigins',
       limitation: 'This counts requests the engine actually issued during load and workspace switching of the served tree. It does not cover code paths that were never executed (e.g. an operator-supplied import or an unadmitted provider call), so it evidences observed behaviour, not an exhaustive static guarantee. The static counterpart is tests/desktop-static-allowlist.test.mjs.'},
-    // T2 / issue #875: provenance labelling, counted in the live DOM per workspace.
-    provenance: {perWorkspace: shots.map((s) => ({workspace: s.workspace, labelledElements: s.provenanceLabelledElements})),
-      totalLabelledElements: shots.reduce((a, s) => a + (s.provenanceLabelledElements || 0), 0),
-      limitation: 'Counts [data-provenance] elements present in the rendered DOM. A count is not a correctness proof for each label; tests/surface-honesty.test.mjs and the studio provenance guards carry that assertion.'},
+    // T2 / issue #875: provenance labelling, counted per VISIBLE workspace in the live DOM.
+    provenance: {perWorkspace: shots.map((s) => ({workspace: s.workspace, ...s.provenance})),
+      totals: {
+        labelled: shots.reduce((a, s) => a + (s.provenance.inViewLabelled || 0), 0),
+        dataBearing: shots.reduce((a, s) => a + (s.provenance.inViewDataBearing || 0), 0),
+        unlabelled: shots.reduce((a, s) => a + (s.provenance.inViewUnlabelled || 0), 0),
+      },
+      limitation: 'Counts elements inside the visible [data-page] section only, because every section stays mounted and a document-wide count is constant. A data-bearing container is counted unlabelled when it carries no data-provenance attribute and is not inside one. This is coverage measurement, not a correctness proof for each label; tests/surface-honesty.test.mjs and the studio provenance guards carry that assertion.'},
     workspaces: shots,
     hostLimits: [
       'Screenshots were captured headless at a fixed viewport; window chrome, real DPI scaling and GPU compositing are not represented.',
