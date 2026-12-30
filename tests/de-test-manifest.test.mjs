@@ -73,6 +73,15 @@ test('title extraction reads declarations only and nests describe titles',()=>{
  // declaration embedded in another expression are not corpus entries.
  assert.deepEqual(extractTitles(source),['flat one','indented two','group › nested']);
  assert.deepEqual(extractTitles(''),[]);
+ assert.deepEqual(extractTitles([
+  "describe('outer',()=>{",
+  " describe('inner',()=>{",
+  "  test('deep',()=>{});",
+  " });",
+  " test('sibling',()=>{});",
+  "});",
+  "test('outside',()=>{});",
+ ].join('\n')),['outer › inner › deep','outer › sibling','outside']);
 });
 
 test('a manifest document is admitted strictly and never claims a run result',()=>{
