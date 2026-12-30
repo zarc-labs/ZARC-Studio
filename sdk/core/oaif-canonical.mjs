@@ -178,11 +178,20 @@ function assertUtf8(bytes) {
   for (let index = 0; index < length; index += 1) {
     const lead = bytes[index];
     let continuation = 0;
+    /* The band of SECOND octets this lead accepts; later octets are always 80-BF. */
+    let lo = 0x80;
+    let hi = 0xbf;
     if (lead < 0x80) continue;
     else if (lead >= 0xc2 && lead <= 0xdf) continuation = 1;
-    else if (lead >= 0xe0 && lead <= 0xef) continuation = 2;
-    else if (lead >= 0xf0 && lead <= 0xf4) continuation = 3;
-    else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
+    else if (lead >= 0xe0 && lead <= 0xef) {
+      continuation = 2;
+      if (lead === 0xe0) lo = 0xa0;
+      else if (lead === 0xed) hi = 0x9f;
+    } else if (lead >= 0xf0 && lead <= 0xf4) {
+      continuation = 3;
+      if (lead === 0xf0) lo = 0x90;
+      else if (lead === 0xf4) hi = 0x8f;
+    } else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
     /* The octets the source DOES hold are tested before the sequence is called truncated, which
        is the order the reference decoder uses: a lead followed by an octet that cannot continue it
        is `invalid continuation byte` even when the source also stops there, and only a sequence
@@ -195,17 +204,23 @@ function assertUtf8(bytes) {
     for (let k = 1; k <= continuation; k += 1) {
       const next = bytes[index + k];
       if (next === undefined) failSpan(index, length, 'unexpected end of data');
-      if (next < 0x80 || next > 0xbf) failSpan(index, index + k, 'invalid continuation byte');
+      if (next < (k === 1 ? lo : 0x80) || next > (k === 1 ? hi : 0xbf)) failSpan(index, index + k, 'invalid continuation byte');
     }
-    const code = continuation === 1 ? ((lead & 0x1f) << 6) | (bytes[index + 1] & 0x3f)
-      : continuation === 2 ? ((lead & 0x0f) << 12) | ((bytes[index + 1] & 0x3f) << 6) | (bytes[index + 2] & 0x3f)
-      : ((lead & 0x07) << 18) | ((bytes[index + 1] & 0x3f) << 12) | ((bytes[index + 2] & 0x3f) << 6) | (bytes[index + 3] & 0x3f);
-    if (continuation === 2 && (code < 0x800 || (code >= 0xd800 && code <= 0xdfff))) {
-      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid Unicode surrogate`);
-    }
-    if (continuation === 3 && (code < 0x10000 || code > 0x10ffff)) {
-      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: code point outside Unicode range`);
-    }
+    /* The four bands above are the whole of the reference's overlong, surrogate and out-of-range
+       refusals, and they replace a code-point computation that used to happen here. That walk
+       derived a code point and then tested it, which refused exactly the same documents but called
+       them `invalid Unicode surrogate` and `code point outside Unicode range` — two phrases the
+       reference decoder never prints for a raw octet sequence. Measured against the reference:
+         b'\xe0\x80\x80' -> byte 0xe0 in position 0: invalid continuation byte
+         b'\xed\xa0\x80' -> byte 0xed in position 0: invalid continuation byte
+         b'\xf0\x80\x80\x80' -> byte 0xf0 in position 0: invalid continuation byte
+         b'\xf4\x90\x80\x80' -> byte 0xf4 in position 0: invalid continuation byte
+       and the span matters as much as the reason: because the band is applied to the SECOND octet,
+       a source that ends right there names the lead alone (`b'\xf0\x80'` is `byte 0xf0 in position
+       0: invalid continuation byte`), where the old permissive range 80-BF accepted the octet, ran
+       out of data one slot later and reported a two-octet `unexpected end of data` span instead.
+       `invalid Unicode surrogate` remains the correct text where the surrogate arrives as a JSON
+       `\uD800` escape — that is the shape OAIF-REF-009 pins, and it is a different branch. */
     index += continuation;
   }
 }
