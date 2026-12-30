@@ -298,3 +298,41 @@ test('the orchestrator never claims real fleet deployment or safety qualificatio
   const inv = orch.inventory();
   assert.equal(inv.campaignCount, 0);
 });
+
+
+import {LocalDeploymentCoordinator,LabSupervisor} from '../examples/virtual-lab/supervisor.mjs';
+import {mkdtemp as makeTempDeployment,rm as removeTempDeployment} from 'node:fs/promises';
+import {tmpdir as deploymentTmp} from 'node:os';
+import {join as deploymentJoin} from 'node:path';
+
+test('local deployment rolls back unhealthy versions and deduplicates requests',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-deploy-'));
+  const profiles=['comfort-v1','comfort-v2'].map(id=>({id,command:process.execPath,args:['-e','setInterval(()=>{},1000)']}));
+  const supervisor=new LabSupervisor(profiles);
+  const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'comfort-v1',v2:'comfort-v2'}},
+    health:async({version})=>version==='v1'});
+  try{
+    await assert.rejects(coordinator.deploy({requestId:'first',name:'comfort',version:'v1'}),/RECOVERY_REQUIRED/);
+    await coordinator.recover();
+    assert.equal((await coordinator.deploy({requestId:'first',name:'comfort',version:'v1'})).result,'DEPLOYED');
+    assert.equal((await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'})).result,'ROLLED_BACK');
+    assert.equal(supervisor.snapshot().find(p=>p.id==='comfort-v1').state,'RUNNING');
+    assert.deepEqual(await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'}),
+      await coordinator.deploy({requestId:'second',name:'comfort',version:'v2'}));
+    await assert.rejects(coordinator.deploy({requestId:'second',name:'comfort',version:'v1'}),/REQUEST_CONFLICT/);
+    await assert.rejects(coordinator.deploy({requestId:'third',name:'comfort',version:'unknown'}),/UNKNOWN_WORKLOAD_VERSION/);
+    assert.equal((await coordinator.recover()).active.comfort,'v1');
+  }finally{await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});
+
+test('local deployment rejects unprovisioned profiles and failed health checks',async()=>{
+  const directory=await makeTempDeployment(deploymentJoin(deploymentTmp(),'zarc-deploy-'));
+  const supervisor=new LabSupervisor([{id:'candidate',command:process.execPath,args:['-e','setInterval(()=>{},1000)']}]);
+  try{
+    assert.throws(()=>new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'missing'}},health:()=>true}),/INVALID_WORKLOAD_PROFILE/);
+    const coordinator=new LocalDeploymentCoordinator(supervisor,{directory,workloads:{comfort:{v1:'candidate'}},health:()=>false});
+    await coordinator.recover();
+    assert.equal((await coordinator.deploy({requestId:'fail',name:'comfort',version:'v1'})).result,'ROLLED_BACK');
+    assert.equal(supervisor.snapshot()[0].state,'STOPPED');
+  }finally{await supervisor.close();await removeTempDeployment(directory,{recursive:true,force:true});}
+});
