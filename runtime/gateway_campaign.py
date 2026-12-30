@@ -100,7 +100,12 @@ def execute(source, workspace, output, value):
     with (output / "renode.log").open("xb") as log:
         subprocess.run([tools["renode-test"], "--results-dir", str(output / "results"), str(robot_path)],
                        cwd=output, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=600)
-    robot_pass(output / "robot_output.xml", CASE)
+    # The upstream validator imports simulation modules lazily.
+    sys.path.insert(0, str(source))
+    try:
+        robot_pass(output / "robot_output.xml", CASE)
+    finally:
+        sys.path.pop(0)
     for index, image in enumerate(images):
         uart = output / f"ecu-{index}.uart"
         image["events"] = parse_uart(uart.read_text(encoding="utf-8", errors="replace"), index, value)
