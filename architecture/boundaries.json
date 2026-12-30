@@ -272,6 +272,7 @@
         "services/ecu-update-provider.mjs",
         "services/fleet-management-surface.mjs",
         "services/oaif-compatibility.mjs",
+        "services/ota-admission.mjs",
         "services/ota-deployment-surface.mjs",
         "services/runtime-bridge-transport.mjs",
         "services/runtime-loopback-transport.mjs",
@@ -309,6 +310,7 @@
       "description": "Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory.",
       "files": [
         "cli/main.mjs",
+        "cli/ota-test-target.mjs",
         "cli/workspace.mjs",
         "cli/collaboration.mjs",
         "cli/delivery-preview.mjs",

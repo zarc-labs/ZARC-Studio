@@ -10,14 +10,14 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | domain | 193 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 65 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
-| services | 21 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
+| services | 22 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
-| cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
+| cli | 12 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 528 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 529 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -335,6 +335,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `services/ecu-update-provider.mjs` imports: none
 - `services/fleet-management-surface.mjs` imports: none
 - `services/oaif-compatibility.mjs` imports: core/contracts.mjs
+- `services/ota-admission.mjs` imports: none
 - `services/ota-deployment-surface.mjs` imports: none
 - `services/runtime-bridge-transport.mjs` imports: runtime/bridge.mjs
 - `services/runtime-loopback-transport.mjs` imports: none
@@ -358,6 +359,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `cli/collaboration.mjs` imports: cli/cli-i18n.mjs, services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `cli/delivery-preview.mjs` imports: cli/cli-i18n.mjs, contracts/contract-package.mjs, core/contracts.mjs
 - `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, cli/project-history.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
+- `cli/ota-test-target.mjs` imports: services/ota-admission.mjs
 - `cli/project-artifacts.mjs` imports: cli/cli-i18n.mjs, services/collaboration-metadata.mjs
 - `cli/project-autosave.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
 - `cli/project-git-status.mjs` imports: cli/cli-i18n.mjs
@@ -819,6 +821,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif5-zonal.test.mjs` imports: studio/oaif5-authority.mjs, studio/oaif5-zonal.mjs
 - `tests/observation-handoff.test.mjs` imports: tools/observation-handoff.mjs
 - `tests/onboarding-next-step.test.mjs` imports: studio/i18n-catalogs.mjs
+- `tests/ota-admission.test.mjs` imports: services/ota-admission.mjs
 - `tests/ota-deployment-surface.test.mjs` imports: services/ota-deployment-surface.mjs
 - `tests/p01-live.test.mjs` imports: desktop/ipc.mjs
 - `tests/p01-sustained-progress.test.mjs` imports: desktop/ipc.mjs, desktop/main.mjs
