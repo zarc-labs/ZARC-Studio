@@ -630,9 +630,9 @@ export async function mountMissionWorkbench(host){
   for(const meter of [actual,baseline]){meter.min=0;meter.max=1;meter.value=0;}
   energy.append(el('span',copy.modeledConsumption),actual,el('span',copy.alwaysOnBaseline),baseline,energyLabel,chart);
   group(copy.energyMonitor,energy);
-  mountDemonstrationMode(panel);
   panel.append(title,scope,controls,groups,status,el('h3',copy.liveStateAndModeledEnergy),summary,
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
+  mountDemonstrationMode(panel);
   function evidenceEvents(){return missionEvents;}
   host.insertBefore(panel,host.children[1]??null);
   function render(){
