@@ -111,7 +111,7 @@ product. `node-only` = reached only from a Node entry point. `orphan` = reached 
 | `studio/analysis.mjs` | 334 | eager:index.html | `studio/app.mjs` `studio/measurement-tools.mjs` `studio/runtime.mjs` `studio/scenario-regression.mjs` | SYNTHETIC RECORDED | Local presentation calculations. No physical measurement, runtime authority or external services. |
 | `studio/android-central-demo.mjs` | 53 | graph (shell) | `studio/app.mjs` | — | SPDX-License-Identifier: Apache-2.0 |
 | `studio/android-central-model.mjs` | 57 | graph (shell) | `studio/android-central-demo.mjs` | — | SPDX-License-Identifier: Apache-2.0 |
-| `studio/app.mjs` | 2533 | eager:index.html | — | SYNTHETIC RECORDED AUTHORED CANDIDATE IMPORTED VERIFIED SIMULATED HISTORICAL | Clean-sheet application composition. Existing engineering services are reused directly. |
+| `studio/app.mjs` | 2578 | eager:index.html | — | SYNTHETIC RECORDED AUTHORED CANDIDATE IMPORTED VERIFIED SIMULATED HISTORICAL | Clean-sheet application composition. Existing engineering services are reused directly. |
 | `studio/assistant-workspace.mjs` | 94 | eager:index.html | `studio/app.mjs` | — | Modern workspace; only an explicitly configured trusted host may contact a model. User-facing strings route through the shared catalog; callers may inject the active tran |
 | `studio/bus-campaign.mjs` | 105 | eager:index.html | — | VERIFIED | This module is a shell entry (index.html loads it directly), so unlike the panels app.mjs mounts it has no caller that can pass `t` down. assistant-workspace.mjs:9-11 is  |
 | `studio/causal-inspector.mjs` | 52 | eager:index.html | `studio/mission-workbench.mjs` | — | SPDX-License-Identifier: Apache-2.0 |

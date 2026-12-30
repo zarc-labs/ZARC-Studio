@@ -546,8 +546,25 @@ function renderQuickContext(){
  if(page==='assistant'){
   items.push(text('li',t('assistantQuickDisabled')),text('li',t('assistantQuickPreview')),text('li',t('assistantQuickReview')));
  }
+ /* Genesis L7 first-run coherence: Quick start was six independent jumps and the guided multi-workspace
+    journey lived behind a separate top-bar button, so nothing joined them. Point the picker at the guide
+    that already walks vehicle -> architecture -> simulation -> measurement -> verification and back, and
+    borrow the label the shipped control owns instead of introducing unreviewed copy. The action drives the
+    real button, so it cannot offer a flow the app cannot complete; the step count and provenance word come
+    from the route table and the workspace markup respectively. */
+ const demoTrigger=$('demoCenterOpen');
+ if(demoTrigger){
+  const li=document.createElement('li');li.className='quick-guided';
+  const b=document.createElement('button');b.type='button';b.lang='en';
+  b.textContent=String(demoTrigger.textContent??'').trim()||'Demo Center';
+  b.append(document.createTextNode(' · Genesis journey · '+FLAGSHIP.length+' steps · '+guideQuickPages().length+' workspaces'));
+  b.title='Opens the guided demonstration center on the flagship Genesis journey. All data in this flow is declared synthetic unless a workspace states otherwise.';
+  b.onclick=()=>{$('quickDialog').close();demoTrigger.click();};
+  li.append(b);items.push(li);
+ }
  root.replaceChildren(...items);
 }
+function guideQuickPages(){const seen=[];for(const r of FLAGSHIP)if(!seen.includes(r.page))seen.push(r.page);return seen}
 $('quickStart').onclick=()=>{renderQuickContext();$('quickDialog').showModal();};$('quickClose').onclick=()=>$('quickDialog').close();for(const [id,target] of [['quickVehicle','vehicle'],['quickSimulation','simulation'],['quickMeasure','measurement'],['quickNative','simulation'],['quickTrace','requirements']])$(id).onclick=()=>{$('quickDialog').close();navigate(target);if(id==='quickNative')$('nativeToken').focus();};$('quickCreate').onclick=()=>{$('quickDialog').close();$('newProject').click();};
 /* S2-043: the Quick start picker used to be the end of onboarding — choosing a journey navigated and
    then left the user at the disabled-control wall with no next action. This strip states the next
@@ -2470,6 +2487,23 @@ function contractTable(evidence){
  }
  table.append(body);return table;
 }
+/* Genesis L7 (issue #875 follow-through): the guide used to print the fixed string
+   "synthetic / local scope" on every step of every guide. That is false for the guides that inspect a
+   recording (15, 16), a supplied OAIF artifact (03, 22) or a native provider (04, 08, 11, 21) — the exact
+   recorded-vs-synthetic blur #875 exists to prevent. The class is now read from the markup the release
+   ledger already pins: each `data-page` section carries its own `data-provenance`, which
+   renderProvenanceChips() renders as a chip when the workspace is shown. Reading it here means the guide
+   can never disagree with the workspace it just opened, and no new provenance declaration is authored.
+   "NOT DECLARED" is a real answer, surfaced rather than papered over. */
+const declaredClass=(pageId)=>{
+ try{
+  const section=typeof document.querySelector==='function'?document.querySelector('[data-page="'+pageId+'"]'):null;
+  const cls=String(section?.getAttribute?.('data-provenance')??'').trim();
+  return cls||'NOT DECLARED';
+ }catch{return 'NOT DECLARED'}};
+/* One line per guide: which workspaces the journey traverses and how many. Derived from the route
+   table itself, so the summary cannot drift from the steps that follow. */
+const guideRoutePages=(rs)=>{const seen=[];for(const r of rs)if(!seen.includes(r.page))seen.push(r.page);return seen};
 function render(){
  dialog.replaceChildren();
  const head=el('header','dc-head');head.append(el('strong','','ZARC STUDIO / DEMONSTRATION CENTER'),btn('Close',()=>dialog.close()));
@@ -2477,12 +2511,23 @@ function render(){
  side.append(el('h2','','Demonstrations'));
  const search=el('input');search.type='search';search.placeholder='Filter demonstrations';search.setAttribute('aria-label','Filter demonstrations');
  const list=el('div','dc-list');
+ const flagshipGuide=x=>x.id==='05';
  const fill=()=>{list.replaceChildren();for(const d of DEMOS.filter(d=>(d.id+' '+d.title+' '+d.customers).toLowerCase().includes(search.value.toLowerCase()))){
-  const b=btn(d.id+'  '+d.title,()=>{chosen=d.id;paused=false;render();});b.setAttribute('aria-current',String(chosen===d.id));list.append(b);
+  const b=btn(d.id+'  '+d.title,()=>{chosen=d.id;paused=false;render();});b.setAttribute('aria-current',String(chosen===d.id));
+  /* Genesis L7: the coherent first-run journey was indistinguishable from the other 24 entries and is
+     only reachable by knowing that id '05' is the one wired to FLAGSHIP. Name it in the picker, in the
+     same shipped-English style the rest of this dialog uses, and describe the traversal it performs. */
+  if(flagshipGuide(d)){b.lang='en';b.textContent=d.id+'  Genesis journey — '+d.title;b.title='Guided Genesis first-run journey: '+FLAGSHIP.length+' steps across the vehicle, architecture, simulation, measurement and verification workspaces';}
+  list.append(b);
  }};
  search.oninput=fill;fill();side.append(search,list);
  const d=definition();const title=el('h1','',d.title);title.setAttribute('id','demoCenterTitle');
- main.append(el('p','dc-kicker','DEMO '+d.id+' / 25'),title,el('p','',d.value),
+ const journey=chosen==='05'?FLAGSHIP:d.routes;
+ main.append(el('p','dc-kicker','DEMO '+d.id+' / '+DEMOS.length),title,el('p','',d.value),
+  /* The route table is the only honest description of what a guide does: which workspaces it opens and
+     how many steps it takes. Counting it at render time means this line cannot claim a traversal the
+     catalog does not perform, and a guide with no declared route says so instead of implying one. */
+  el('p','dc-note',journey.length?'Traverses '+guideRoutePages(journey).length+' workspace'+(guideRoutePages(journey).length===1?'':'s')+' ('+guideRoutePages(journey).join(', ')+') in '+journey.length+' steps, on data this workspace declares as '+guideRoutePages(journey).map(declaredClass).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')+'.':'Inspection scope only: this guide declares no workspace route, so every step records your own review.'),
   el('p','dc-note','Audience · '+d.customers),el('p','dc-note','Initial configuration · '+d.initial),el('p','dc-note','Providers · '+d.providers),el('p','dc-note','Expected outcome · '+d.expected),el('p','dc-note','Scope · '+d.scope));
  if(!active()){
   main.append(el('p','dc-note',chosen==='05'?'Starts a new Genesis project with fictional supplier declarations.':'Uses the active project and existing engineering workspaces.'),
@@ -2491,7 +2536,7 @@ function render(){
   const rs=routes(),i=Math.min(index(),rs.length-1),r=rs[i],done=session.records.some(x=>x.step===i);
   const progress=el('progress');progress.max=rs.length;progress.value=session.records.length;
   main.append(el('p','dc-kicker','STEP '+(i+1)+' / '+rs.length),progress,el('h2','',r.task),
-   el('p','dc-note','Workspace · '+r.page+' · synthetic / local scope'));
+   el('p','dc-note','Workspace · '+r.page+' · '+declaredClass(r.page)+' (declared by that workspace) · guide scope: '+d.scope));
   const actions=el('div','dc-actions');
   actions.append(btn('Open workspace',openRoute));
   if(demoWorkspaceState().status==='running')actions.append(btn('Stop reference',()=>{demoStopReference();render();}));
