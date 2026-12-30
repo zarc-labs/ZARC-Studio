@@ -140,6 +140,28 @@ test('A3 the editor panel runs through an injected executor and reports honest s
  } finally {restore();}
 });
 
+test('A3 the panel timeline switches to executed samples when a run supplies them',()=>{
+ const {doc,restore}=installStandInDom();
+ try{
+  const panel=createScenarioEditorPanel(doc,{executor:document=>runScenario(document)});
+  panel.refresh(panel.model.load(FIXTURE));
+  const timeline=panel.element.children.find(node=>node.tagName==='UL');
+  const rows=()=>[...timeline.children].map(li=>String(li.textContent));
+  const authored=rows();
+  assert.equal(authored.length,FIXTURE.actors.length,'one timeline row per actor before the run');
+  assert.ok(authored.every(text=>/segments$/.test(text)),'before a run the rows report authored geometry');
+  panel.element.children.find(node=>node.tagName==='BUTTON'&&node.textContent==='Run (simulated)').click();
+  const executed=rows();
+  assert.equal(executed.length,FIXTURE.actors.length,'the run keeps one row per actor');
+  const ego=executed.find(text=>text.startsWith('ego '));
+  assert.ok(ego,'the ego actor still has a row after the run');
+  const points=/— ([0-9]+) executed points/.exec(ego);
+  assert.ok(points,'the row says the samples came from the completed run, not from authored waypoints');
+  assert.ok(Number(points[1])>0,'a real run of the reference scenario yields ego samples');
+  assert.notDeepEqual(executed,authored,'the run result reaches the rendered timeline');
+ } finally {restore();}
+});
+
 test('A4 inspectScenarioDocument and computeTimeline classify authored versus executed views',()=>{
  const inspected=inspectScenarioDocument(JSON.stringify(FIXTURE));
  assert.equal(inspected.valid,true);

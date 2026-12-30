@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Standalone synthetic demonstration; no device access or platform integrations.
 const sources = [
   {id:'aaos', platform:'Android Automotive', runtime:'not ZARC', formats:['logcat'], coverage:'synthetic'},

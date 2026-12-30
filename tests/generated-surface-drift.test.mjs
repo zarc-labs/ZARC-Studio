@@ -147,6 +147,73 @@ test('the coverage guard refuses a generated register nobody explained',()=>{
   'residual row names a generator that declares no register here: '+entry.generator);
 });
 
+/* Discovery proves that a register *names* a generator; it never proved the generator exists. The
+   two directions of the old coverage check were both proxies for the same thing — a row is kept
+   while some document still mentions the tool — so when tools/oaif-200-format-tokens.mjs was deleted
+   in 7ef61406 its RESIDUAL row went on "explaining" a register, and the reason text kept asserting a
+   format-token test suite that had been deleted with it. A gate whose failure mode is silence is the
+   defect class this lane was sent to find, so the row now has to state the retirement out loud. */
+test('a residual row must name a generator that exists, or say that it was retired',()=>{
+ const retired=RESIDUAL.filter(entry=>entry.retired);
+ const live=RESIDUAL.filter(entry=>!entry.retired);
+ assert.ok(retired.length,'the deleted 2.0.0 format-token generator is a tombstone, not a live obligation');
+ for(const entry of retired){
+  assert.match(entry.retired,/[0-9a-f]{7,40}/,entry.generator+' retirement must cite the commit that removed it');
+  assert.ok(!isFile(join(ROOT,entry.generator)),
+   entry.generator+' is marked retired but is back in the tree: wire a leg or drop the retirement');
+ }
+ for(const entry of live)assert.ok(isFile(join(ROOT,entry.generator)),
+  entry.generator+' is absent from the tree without a retirement marker: re-measure it or mark it retired');
+ assert.ok(retired.some(entry=>entry.generator==='tools/oaif-200-format-tokens.mjs'),
+  'the retired tool must stay explained while its dated register still names it');
+
+ // Synthetic root: every residual generator is declared by a fixture register and present on disk,
+ // and every leg surface exists, so the ONLY thing that can move the verdict is generator existence.
+ const root=tempRoot();
+ RESIDUAL.forEach((entry,index)=>{
+  place(root,'docs/fixture-register-'+index+'.json',
+   JSON.stringify({schema:1,generated_by:entry.generator,rows:[]},null,1)+'\n');
+  if(!entry.retired)place(root,entry.generator,'');
+ });
+ for(const leg of LEGS)for(const surface of leg.surfaces)place(root,surface,'');
+ const clean=checkCoverage(root,{residual:RESIDUAL});
+ assert.equal(clean.ok,true,'the fixture must be a clean instrument before it can prove a failure: '+clean.detail);
+
+ // Inject the absence this guard was written to catch.
+ const ghost=RESIDUAL.find(entry=>!entry.retired).generator;
+ rmSync(join(root,...ghost.split('/')));
+ const missing=checkCoverage(root,{residual:RESIDUAL});
+ assert.equal(missing.ok,false,'a deleted generator cannot keep explaining a register: '+missing.detail);
+ assert.ok(missing.detail.includes('absent from the tree: '+ghost),
+  'the refusal must name the generator it could not find, verbatim: '+missing.detail);
+ place(root,ghost,'');
+ assert.equal(checkCoverage(root,{residual:RESIDUAL}).ok,true,
+  'restoring the file must restore the pass; the verdict tracks existence, not the fixture');
+
+ // The retirement marker is honoured while the tool is gone, and refused the moment it returns.
+ const tombstone={generator:'tools/fixture-retired-tool.mjs',
+  retired:'deleted in a0000000 fixture commit, with the suite that asserted it',
+  reason:'fixture tombstone for the retirement direction of the existence guard, deliberately long'};
+ place(root,'docs/fixture-register-retired.json',
+  JSON.stringify({schema:1,generated_by:tombstone.generator,rows:[]},null,1)+'\n');
+ const gone=checkCoverage(root,{residual:[...RESIDUAL,tombstone]});
+ assert.equal(gone.ok,true,'a row that states the tool is retired is honest about its absence: '+gone.detail);
+ place(root,tombstone.generator,'');
+ const back=checkCoverage(root,{residual:[...RESIDUAL,tombstone]});
+ assert.equal(back.ok,false,'a retired row whose generator is back in the tree must be re-measured');
+ assert.match(back.detail,/present again/);
+ rmSync(join(root,...tombstone.generator.split('/')));
+
+ // A marker that does not cite anything is not allowed to buy a pass.
+ const vague={generator:'tools/fixture-vague-tool.mjs',retired:'',
+  reason:'fixture row proving an uncited retirement marker stays a failure, which needs over forty characters'};
+ place(root,'docs/fixture-register-vague.json',
+  JSON.stringify({schema:1,generated_by:vague.generator,rows:[]},null,1)+'\n');
+ const uncited=checkCoverage(root,{residual:[...RESIDUAL,vague]});
+ assert.equal(uncited.ok,false,'an empty retirement marker must not explain an absent generator: '+uncited.detail);
+ assert.match(uncited.detail,/absent from the tree: tools\/fixture-vague-tool\.mjs/);
+});
+
 test('a leg that exits 0 while reporting nothing is a measurement failure',()=>{
  const root=tempRoot();
  // Stub generator: success, no output. A silent pass must never become a clean verdict.
@@ -252,12 +319,16 @@ test('the chain fails closed when a generator is absent, and writes nothing whil
     step is still attempted, so one absent generator strands its own dependents instead of every
     published surface: the abort-everything behaviour this replaces reported nine of nine unattempted. */
  assert.deepEqual(full.failed,['architecture-publication','dependency-licences','test-manifest',
-  'sdk-mirror','completion-dashboard','oaif5-authority-carrier'],'every unrunnable generator is named');
+  'completion-dashboard','oaif5-authority-carrier'],'every unrunnable generator is named');
+ /* `sdk-mirror` is absent from `failed` on purpose: its generator is missing, but the step is held
+    before it is attempted because its consumer `maturity-publication` cannot run (#1031) — a withheld
+    step is not reported as an unrunnable generator, and its absence here is the fix, not a lost row. */
  assert.deepEqual(full.withheld,{
   'reuse-catalog':'architecture-publication',
+  'sdk-mirror':'maturity-publication',
   'maturity-publication':'architecture-publication',
   'oaif200-stale-reference-register':'oaif5-authority-carrier'},
-  'only a step whose declared input never arrived is withheld, and it names that input');
+  'only a step whose declared input never arrived, or whose consumer cannot run, is withheld');
  assert.equal(full.rows.length,CHAIN.length,'each step is reported once: ran, failed or withheld');
  assert.deepEqual(full.notRun.slice().sort(),Object.keys(full.withheld).sort(),
   'the steps never attempted are exactly the withheld ones, none invented');
@@ -292,6 +363,50 @@ test('the reuse-catalog leg refuses an inventory the graph does not support',()=
  const rejected=/(\d+) negative catalog cases rejected/.exec(selfTest.stdout);
  assert.ok(rejected,'the self-test must report how many negatives it rejected: '+selfTest.stdout);
  assert.ok(Number(rejected[1])>=5,'a validator that rejects '+rejected[1]+' cases is observing the schema, not echoing it');
+});
+
+/* Issue #1031: the drift gate reported 2 failing legs before CI's own re-derivation step and 4 after
+   it. Measured mechanism, replayed here without touching this repository: `sdk-mirror` has no
+   `requires`, so it is always attempted, while `maturity-publication` — the step that re-pins
+   `docs/maturity-ladder.json` to the bytes `sdk/sdk-manifest.json` has — requires
+   `architecture-publication` and is withheld when that step fails. The chain therefore performs the
+   write that strands the ladder and withholds the only repair of it. `tools/de-sdk-package.mjs:44`
+   normalises `revision`/`generated`/`generatedFrom` away, so its own leg stays green across that write,
+   while `tools/maturity.py` pins the raw SHA-256 of the file (`maturity.py:107`) and
+   `verifyRegisterPins` compares the same raw bytes — the pointer-only change is drift to one leg and
+   invisible to the other. The refusal below is the fail-closed half of that: a step is not attempted
+   when a step that publishes a record of its output is not going to run. */
+test('the chain will not write a publication whose consumer is not going to run',()=>{
+ const build=(failArchitecture)=>{
+  const root=tempRoot();
+  mkdirSync(join(root,'tools'),{recursive:true});
+  for(const tool of new Set(CHAIN.map(step=>step.write?.[1]).filter(Boolean))){
+   writeFileSync(join(root,tool),tool.endsWith('.py')
+    ? 'import sys\nprint("stub generator wrote nothing")\nsys.exit(0)\n'
+    :'process.stdout.write("stub generator wrote nothing\\n");\n');
+  }
+  if(failArchitecture)writeFileSync(join(root,'tools','architecture.py'),
+   'import sys\nprint("generator refused",file=sys.stderr)\nsys.exit(1)\n');
+  return root;
+ };
+ const broken=runChain({root:build(true)});
+ const mirror=broken.rows.find(row=>row.id==='sdk-mirror');
+ assert.equal(mirror.ok,false,'writing the mirror while its consumer is withheld strands the ladder');
+ assert.equal(mirror.withheld,true,'the mirror step is held, not attempted');
+ assert.match(mirror.detail,/maturity-publication/,
+  'the hold must name the consumer whose record the write would strand: '+mirror.detail);
+ assert.ok(!broken.failed.includes('sdk-mirror'),
+  'a withheld step is not a failed generator; it never ran: '+broken.failed.join(', '));
+ // The consumer itself is still withheld for its own declared reason, unchanged by this rule.
+ assert.equal(broken.withheld['maturity-publication'],'architecture-publication');
+ // Positive control: a healthy chain must still repair everything, or the rule is just a refusal.
+ const healthy=runChain({root:build(false)});
+ for(const step of CHAIN)if(step.write){
+  const row=healthy.rows.find(candidate=>candidate.id===step.id);
+  assert.equal(row.ok,true,step.id+' must still run on a chain with no failure: '+row.detail);
+  assert.notEqual(row.withheld,true);
+ }
+ assert.equal(healthy.failed.length,0,healthy.rows.map(r=>r.id+'='+r.detail).join('\n'));
 });
 
 test('the chain\'s python writers pin their newline endings',()=>{

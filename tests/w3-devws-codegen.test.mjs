@@ -83,6 +83,29 @@ test('serialization code declares one fixed convention', () => {
   assert.equal(serde.execution, 'NOT RUN');
 });
 
+test('serialization decode is a real per-field memcpy mirror, not an inert stub', () => {
+  const m = normalizeCodegenModel({
+    schema: MODEL_SCHEMA, projectId: 'w3-serde',
+    interfaces: [{id: 'i', name: 'I', version: '1.0.0', operations: [{name: 'op', inputs: [], outputs: []}]}],
+    dataTypes: [{id: 'pair_t', name: 'Pair', version: '1.0.0', kind: 'struct',
+      fields: [{name: 'lo', type: 'uint8'}, {name: 'hi', type: 'float64'}, {name: 'flag', type: 'boolean'}]}],
+  });
+  const [serde] = generateSerializationCode(m);
+  const decode = serde.content.split('static bool pair_t_decode(')[1] ?? '';
+  assert.ok(decode, 'generated serialization must declare a decode for each struct');
+  // Each field materialises in its own memcpy at its type's width, in declaration order.
+  const expected = ['memcpy(&value->lo, in + at, 1);', 'memcpy(&value->hi, in + at, 8);', 'memcpy(&value->flag, in + at, 1);'];
+  let cursor = 0;
+  for (const needle of expected) {
+    const at = decode.indexOf(needle, cursor);
+    assert.ok(at >= 0, `decode missing ${needle}`);
+    cursor = at;
+  }
+  // An inert stub never touches the cursor or the destination fields.
+  assert.ok(!decode.includes('(void)at;'), 'decode still discards its cursor (inert stub)');
+  assert.equal(decode.split('memcpy(').length - 1, expected.length, 'decode must emit exactly one memcpy per field');
+});
+
 test('configuration, service, application, deployment and adapter artifacts', () => {
   const m = model();
   const [config] = generateConfigurationArtifact(m);

@@ -158,35 +158,69 @@ export const digestCanonicalHex = async (value, crypto) => sha256Hex(canonicalBy
 
 /* UTF-8 validation with the byte and position a reader needs to report. A fatal
    TextDecoder cannot name the offending octet, and the corpus pins it, so the
-   sequence walk is done here. */
+   sequence walk is done here.
+
+   THE SPAN, NOT JUST THE OCTET. The reference decoder reports an incomplete sequence as a
+   span — `byte 0x.. in position N` when the span is one octet, `bytes in position N-M` when it
+   is longer — where N is the LEAD octet and M is the last octet the source actually holds. A
+   truncated sequence and a sequence cut short by a bad continuation octet differ only in the
+   reason; both name the whole readable prefix. Measured against the reference decoder:
+     b'\x7b\xf0'              -> byte 0xf0 in position 1: unexpected end of data
+     b'\x7b\xf0\x9f'          -> bytes in position 1-2: unexpected end of data
+     b'\xe2\x28'              -> byte 0xe2 in position 0: invalid continuation byte
+     b'\xe2\x82\x28'          -> bytes in position 0-1: invalid continuation byte */
 function assertUtf8(bytes) {
   const length = bytes.length;
+  const hex = (byte) => byte.toString(16).padStart(2, '0');
+  const failSpan = (start, end, reason) => fail(start + 1 === end
+    ? `'utf-8' codec can't decode byte 0x${hex(bytes[start])} in position ${start}: ${reason}`
+    : `'utf-8' codec can't decode bytes in position ${start}-${end - 1}: ${reason}`);
   for (let index = 0; index < length; index += 1) {
     const lead = bytes[index];
     let continuation = 0;
+    /* The band of SECOND octets this lead accepts; later octets are always 80-BF. */
+    let lo = 0x80;
+    let hi = 0xbf;
     if (lead < 0x80) continue;
     else if (lead >= 0xc2 && lead <= 0xdf) continuation = 1;
-    else if (lead >= 0xe0 && lead <= 0xef) continuation = 2;
-    else if (lead >= 0xf0 && lead <= 0xf4) continuation = 3;
-    else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
-    if (index + continuation >= length + 1) {
-      fail(`'utf-8' codec can't decode byte 0x${bytes[index + 1]?.toString(16).padStart(2, '0') ?? '00'} in position ${Math.min(index + 1, length - 1)}: unexpected end of data`);
-    }
+    else if (lead >= 0xe0 && lead <= 0xef) {
+      continuation = 2;
+      if (lead === 0xe0) lo = 0xa0;
+      else if (lead === 0xed) hi = 0x9f;
+    } else if (lead >= 0xf0 && lead <= 0xf4) {
+      continuation = 3;
+      if (lead === 0xf0) lo = 0x90;
+      else if (lead === 0xf4) hi = 0x8f;
+    } else fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid start byte`);
+    /* The octets the source DOES hold are tested before the sequence is called truncated, which
+       is the order the reference decoder uses: a lead followed by an octet that cannot continue it
+       is `invalid continuation byte` even when the source also stops there, and only a sequence
+       whose present octets are all valid runs out of data. `index + continuation` is the index of
+       the final octet the sequence needs, so it is whole exactly while that index is at most
+       `length - 1`. The guard here read `>= length + 1` before this change, one octet too late:
+       a truncation short of the LAST continuation slot fell through to the loop below, which
+       reported `0x00` — an octet the source never held — at an index past the end of the
+       document. */
     for (let k = 1; k <= continuation; k += 1) {
       const next = bytes[index + k];
-      if (next === undefined || next < 0x80 || next > 0xbf) {
-        fail(`'utf-8' codec can't decode byte 0x${(next ?? 0).toString(16).padStart(2, '0')} in position ${index + k}: invalid continuation byte`);
-      }
+      if (next === undefined) failSpan(index, length, 'unexpected end of data');
+      if (next < (k === 1 ? lo : 0x80) || next > (k === 1 ? hi : 0xbf)) failSpan(index, index + k, 'invalid continuation byte');
     }
-    const code = continuation === 1 ? ((lead & 0x1f) << 6) | (bytes[index + 1] & 0x3f)
-      : continuation === 2 ? ((lead & 0x0f) << 12) | ((bytes[index + 1] & 0x3f) << 6) | (bytes[index + 2] & 0x3f)
-      : ((lead & 0x07) << 18) | ((bytes[index + 1] & 0x3f) << 12) | ((bytes[index + 2] & 0x3f) << 6) | (bytes[index + 3] & 0x3f);
-    if (continuation === 2 && (code < 0x800 || (code >= 0xd800 && code <= 0xdfff))) {
-      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: invalid Unicode surrogate`);
-    }
-    if (continuation === 3 && (code < 0x10000 || code > 0x10ffff)) {
-      fail(`'utf-8' codec can't decode byte 0x${lead.toString(16).padStart(2, '0')} in position ${index}: code point outside Unicode range`);
-    }
+    /* The four bands above are the whole of the reference's overlong, surrogate and out-of-range
+       refusals, and they replace a code-point computation that used to happen here. That walk
+       derived a code point and then tested it, which refused exactly the same documents but called
+       them `invalid Unicode surrogate` and `code point outside Unicode range` — two phrases the
+       reference decoder never prints for a raw octet sequence. Measured against the reference:
+         b'\xe0\x80\x80' -> byte 0xe0 in position 0: invalid continuation byte
+         b'\xed\xa0\x80' -> byte 0xed in position 0: invalid continuation byte
+         b'\xf0\x80\x80\x80' -> byte 0xf0 in position 0: invalid continuation byte
+         b'\xf4\x90\x80\x80' -> byte 0xf4 in position 0: invalid continuation byte
+       and the span matters as much as the reason: because the band is applied to the SECOND octet,
+       a source that ends right there names the lead alone (`b'\xf0\x80'` is `byte 0xf0 in position
+       0: invalid continuation byte`), where the old permissive range 80-BF accepted the octet, ran
+       out of data one slot later and reported a two-octet `unexpected end of data` span instead.
+       `invalid Unicode surrogate` remains the correct text where the surrogate arrives as a JSON
+       `\uD800` escape — that is the shape OAIF-REF-009 pins, and it is a different branch. */
     index += continuation;
   }
 }
@@ -346,19 +380,34 @@ export function parseStrictJson(text) {
     fail('top-level document must be an object');
   }
   /* A lone surrogate survives string assembly and would encode to invalid
-     UTF-8, which is exactly what core.md §2 refuses. */
-  for (const key of Object.keys(value)) assertScalarStrings(value, key);
+     UTF-8, which is exactly what core.md §2 refuses. The rule binds a member NAME
+     as hard as it binds a value: `canonicalBytes` runs a TextEncoder over the
+     whole canonical text, so a surrogate left in a key is silently rewritten to
+     U+FFFD and the digest covers octets the source never held. */
+  assertScalarStrings(value);
   return value;
 }
 
-function assertScalarStrings(node, key) {
-  if (typeof node === 'string') {
-    for (const ch of node) if (ch.codePointAt(0) >= 0xd800 && ch.codePointAt(0) <= 0xdfff) fail('invalid Unicode surrogate');
-    return;
+/* Walk every string an encoder can reach — each member name and every scalar
+   value, at any depth — and refuse the first lone surrogate. Keys are read from
+   the object itself rather than passed down, so a nested document cannot put a
+   name outside the walk. */
+function assertScalarStrings(node) {
+  if (typeof node === 'string') return assertScalarText(node);
+  if (Array.isArray(node)) return node.forEach((item) => assertScalarStrings(item));
+  if (node && typeof node === 'object') {
+    for (const key of Object.keys(node)) {
+      assertScalarText(key);
+      assertScalarStrings(node[key]);
+    }
   }
-  void key;
-  if (Array.isArray(node)) return node.forEach((item) => assertScalarStrings(item, key));
-  if (node && typeof node === 'object') return Object.keys(node).forEach((child) => assertScalarStrings(node[child], child));
+}
+
+function assertScalarText(text) {
+  for (const ch of text) {
+    const point = ch.codePointAt(0);
+    if (point >= 0xd800 && point <= 0xdfff) fail('invalid Unicode surrogate');
+  }
 }
 
 /* ------------------------------------------------------------------- readers */

@@ -22,7 +22,7 @@ Lockfile version: 3. Packages: 1. Direct: 1. Transitive: 0. Install scripts reco
 - Direct npm dependencies: 1 package. The licence text of direct dependency bytes must travel with any redistribution of those bytes.
 - Transitive npm dependencies: 0 packages in the committed lockfile, carrying the same attribution obligation if their bytes are redistributed.
 - Install scripts recorded in the lockfile: babylonjs; the install policy above means none of them runs.
-- Binary or bundled runtimes: 0 inventoried and 0 claimed. No Chromium, Electron or other bundled runtime is installed in this repository, so no notice set is asserted for one.
+- Binary or bundled runtimes: 0 of the 4 planned candidates below appear in the locked package map, measured by name at render time. No Chromium, Electron or other bundled runtime is recorded as installed in this repository, so no notice set is asserted for one; a runtime outside that candidate list is outside this measurement.
 - This tool reads the lockfile and the installed manifest. It does not read notice files inside an installed package, so the presence or absence of a NOTICE file is not claimed here.
 
 ## Native and binary packages
@@ -41,7 +41,7 @@ decision, and none is an admission record:
 | @electron/fuses | 2.1.3 | planned, not installed |
 | playwright | 1.66 | planned, not installed |
 
-Toolchain metadata: the verify workflows pin Node 22, while `package.json` declares no Node range.
+Toolchain metadata: 27 workflow files under `.github/workflows/` declare the literal Node pin [22]; `package.json` declares no Node range.
 This report therefore records the planned packager and runtime versions above without asserting
 that a Node release, an Electron packager or any other binary is installed in this checkout.
 

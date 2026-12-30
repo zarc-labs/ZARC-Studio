@@ -95,14 +95,23 @@ export const LEGS=[
 ];
 
 /* Registers this gate deliberately does NOT run, named by generator with the measured reason.
-   The guard refuses an *unlisted* new generator; it never refuses one listed here, so this set
-   shrinks only when somebody actually wires the leg. */
+   The guard refuses an *unlisted* new generator; it never refuses one listed here merely because it
+   is listed, so this set shrinks only when somebody actually wires the leg. Listing is not a
+   licence to be wrong about the tree though: every row must name a generator that EXISTS here, or
+   carry a `retired` field citing the commit that removed it. A tool can be deleted while a dated
+   register still names it, and discovery cannot tell that apart from a live obligation. */
 export const RESIDUAL=[
  {generator:'tools/w3-delivery-sbom.mjs',
   reason:'no --check mode; its default is stdout, so a leg is one comparison away. Covered today by'
    +' tests/w3-delivery-sbom-ci.test.mjs.'},
  {generator:'tools/oaif-200-format-tokens.mjs',
-  reason:'writes only under --write and is asserted by the format-token coverage suite under tests/.'},
+  retired:'deleted in 7ef61406 chore(oaif): retire the 2.0.0 consumption island',
+  reason:'tombstone, not a live obligation: the generator and the suite that asserted it '
+   +'(tests/oaif-200-format-tokens-regen.mjs, tests/zarc-oaif-200-format-tokens.test.mjs) were deleted '
+   +'together in 7ef61406, so there is nothing to wire a leg to. The row stays because '
+   +'docs/governance/oaif-200-format-token-coverage-2026-12-19.json still names this generator in a '
+   +'machine-readable field, and that dated governance record is not this gate to rewrite. '
+   +'tests/oaif-single-authority.test.mjs and tests/oaif200-stale-reference.test.mjs pin the same absence.'},
  {generator:'tools/make-twin-examples.mjs',
   reason:'deterministic example generator asserted by its own suite; not a repository publication.'},
  {generator:'tools/de-issue-register.mjs',
@@ -210,16 +219,28 @@ function runLeg(leg,root){
 
 /* Coverage guard. Fails on an unexplained generator and, in the other direction, on a listed
    generator that no longer publishes anything here: a stale RESIDUAL row is a sign the surface
-   moved and nobody re-measured it. */
-export function checkCoverage(root=ROOT){
+   moved and nobody re-measured it. A third direction is not covered by either of those: a row whose
+   generator has been DELETED from the tree can still look perfectly current, because discovery reads
+   the register's claim rather than the filesystem. So each row must name a present generator, or
+   state a cited retirement — and a cited retirement is refused the moment the tool comes back. */
+export function checkCoverage(root=ROOT,{residual=RESIDUAL}={}){
  const discovered=discoverGenerators(root);
  const covered=new Set(LEGS.flatMap(leg=>leg.generators));
- const residual=new Set(RESIDUAL.map(entry=>entry.generator));
- const unexplained=[...discovered.keys()].filter(name=>!covered.has(name)&&!residual.has(name)).sort();
+ const residualNames=new Set(residual.map(entry=>entry.generator));
+ const unexplained=[...discovered.keys()].filter(name=>!covered.has(name)&&!residualNames.has(name)).sort();
  // Only RESIDUAL rows are matched against discovery: they exist to explain a discovered register.
  // A leg's generator is checked through the surfaces it publishes instead, because a publication
  // may declare its generator in prose (docs/architecture-boundaries.md does) rather than in JSON.
- const stale=RESIDUAL.filter(entry=>!discovered.has(entry.generator)).map(entry=>entry.generator);
+ const stale=residual.filter(entry=>!discovered.has(entry.generator)).map(entry=>entry.generator);
+ const absent=[],returned=[];
+ for(const entry of residual){
+  // An empty or invented marker buys nothing: it has to read like a citation of a real commit.
+  const retired=typeof entry.retired==='string'&&/\b(deleted|removed|retired)\b/i.test(entry.retired)
+   &&/[0-9a-f]{7,40}/.test(entry.retired);
+  const present=existsSync(join(root,entry.generator));
+  if(!present&&!retired)absent.push(entry.generator);
+  if(present&&retired)returned.push(entry.generator);
+ }
  const missing=[];
  for(const leg of LEGS)for(const surface of leg.surfaces){
   if(!existsSync(join(root,surface)))missing.push(leg.id+' -> '+surface);
@@ -229,10 +250,15 @@ export function checkCoverage(root=ROOT){
   .map(name=>name+' -> '+discovered.get(name).join(', ')).join('; '));
  if(stale.length)lines.push('residual generator(s) no longer declare a register here: '+stale.sort().join(', ')
   +' — re-measure it; the residual may no longer be owed');
+ if(absent.length)lines.push('residual generator(s) absent from the tree: '+absent.sort().join(', ')
+  +' — a deleted tool cannot explain a live register; wire the leg, or mark the row retired with the commit that removed it');
+ if(returned.length)lines.push('retired residual generator(s) present again: '+returned.sort().join(', ')
+  +' — the retirement claim is now false; re-measure it as a leg or a live residual');
  if(missing.length)lines.push('leg surface(s) absent: '+missing.join(', ')+' — the gate is not observing what it claims');
  return {ok:lines.length===0,detail:lines.join(' | ')||
   discovered.size+' discovered generators, all covered by a leg or an enumerated residual; '+
-  LEGS.reduce((n,leg)=>n+leg.surfaces.length,0)+' leg surfaces present'};
+  LEGS.reduce((n,leg)=>n+leg.surfaces.length,0)+' leg surfaces present; '+
+  residual.length+' residual rows, every one naming a generator that is present or retired on the record'};
 }
 
 export function runGate({root=ROOT,only=null}={}){

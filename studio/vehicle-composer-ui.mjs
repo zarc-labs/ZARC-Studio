@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {ROLES,DEVICES,USE_CASES,SUPPLIERS,INPUT_RANGES,composeArchitecture,
   replaceAssemblyEcu,evaluateAssembly,exportPortableTopology} from '../lab/vehicle-composer.mjs';
 export function mountComposer(lab,changed=()=>{}) {

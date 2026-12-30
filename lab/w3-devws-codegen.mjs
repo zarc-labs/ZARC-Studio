@@ -26,6 +26,7 @@ export const MODEL_SCHEMA = 1;
 export const TYPE_VOCABULARY = Object.freeze(['uint8', 'uint16', 'uint32', 'int8', 'int16', 'int32', 'float32', 'float64', 'boolean']);
 export const C_TYPES = Object.freeze({uint8: 'uint8_t', uint16: 'uint16_t', uint32: 'uint32_t', int8: 'int8_t', int16: 'int16_t', int32: 'int32_t', float32: 'float', float64: 'double', boolean: 'bool'});
 export const TS_TYPES = Object.freeze({uint8: 'number', uint16: 'number', uint32: 'number', int8: 'number', int16: 'number', int32: 'number', float32: 'number', float64: 'number', boolean: 'boolean'});
+const TYPE_WIDTHS = Object.freeze({uint8: 1, uint16: 2, uint32: 4, int8: 1, int16: 2, int32: 4, float32: 4, float64: 8, boolean: 1});
 const RESERVED = Object.freeze(['constructor', 'prototype', '__proto__', '__defineGetter__']);
 const identifier = v => typeof v === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(v) && !RESERVED.includes(v);
 const semver = v => typeof v === 'string' && v.length <= CODEGEN_LIMITS.versionLength && /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(v);
@@ -226,16 +227,16 @@ export function generateSerializationCode(model) {
     ' * Sizes below are byte widths, not measured or qualified encodings. */',
     '#include <stdint.h>\n#include <stdbool.h>\n#include <string.h>\n'];
   for (const dt of normalized.dataTypes.filter(d => d.kind === 'struct')) {
-    const width = dt.fields.reduce((sum, f) => sum + ({uint8: 1, uint16: 2, uint32: 4, int8: 1, int16: 2, int32: 4, float32: 4, float64: 8, boolean: 1}[f.type]), 0);
+    const width = dt.fields.reduce((sum, f) => sum + TYPE_WIDTHS[f.type], 0);
     lines.push(`/* ${dt.name}_t wire width: ${width} bytes (computed, not measured). */`,
       `static void ${dt.id}_encode(const ${dt.name}_t *value, uint8_t *out) {`,
       `  size_t at = 0;`);
-    for (const f of dt.fields) lines.push(`  memcpy(out + at, &value->${f.name}, ${ {uint8: 1, uint16: 2, uint32: 4, int8: 1, int16: 2, int32: 4, float32: 4, float64: 8, boolean: 1}[f.type] }); at += ${ {uint8: 1, uint16: 2, uint32: 4, int8: 1, int16: 2, int32: 4, float32: 4, float64: 8, boolean: 1}[f.type] };`);
+    for (const f of dt.fields) lines.push(`  memcpy(out + at, &value->${f.name}, ${TYPE_WIDTHS[f.type]}); at += ${TYPE_WIDTHS[f.type]};`);
     lines.push('}', `static bool ${dt.id}_decode(${dt.name}_t *value, const uint8_t *in) {`,
-      `  size_t at = 0;`,
-      `  (void)at;`,
-      `  /* Decode mirrors encode order; endianness conversion belongs to the`,
-      `   * target platform and is NOT RUN here. */`,
+      `  size_t at = 0;`);
+    for (const f of dt.fields) lines.push(`  memcpy(&value->${f.name}, in + at, ${TYPE_WIDTHS[f.type]}); at += ${TYPE_WIDTHS[f.type]};`);
+    lines.push('  /* Decode mirrors encode field-for-field; byte order and alignment',
+      '   * conversion belong to the target platform and are NOT RUN here. */',
       `  return true;`,
       '}\n');
   }

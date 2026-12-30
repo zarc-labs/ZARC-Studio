@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
 import {createI18n} from './i18n.mjs';
 import {mountComposer} from './vehicle-composer-ui.mjs';

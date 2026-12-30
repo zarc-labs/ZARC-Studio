@@ -40,7 +40,7 @@ import { createZarcNativeConnector, createZarcBridge,
 // Format modules.
 import { parseAscTrace, writeAscTrace, canFramesToAsc } from '../lab/comm-asc.mjs';
 import { parsePcap, writePcap, canFramesToPcap, filterPcap, pcapStatistics, PCAP_LINK_TYPES } from '../lab/comm-pcap.mjs';
-import { parseA2l, generateA2lSkeleton, validateA2lStructure } from '../lab/comm-a2l.mjs';
+import { parseA2l, generateA2lSkeleton, validateA2lStructure, extractMeasurementAddresses } from '../lab/comm-a2l.mjs';
 import { encodeVarint, decodeVarint, encodeMessage, decodeMessage,
  WIRE_TYPES, encodeFieldTag, decodeFieldTag } from '../lab/comm-protobuf.mjs';
 import { exportNetworkXml, exportSignalsYaml, exportMeasurementsCHeader,
@@ -492,6 +492,32 @@ test('a2l: structure validation',()=>{
  };
  const validation=validateA2lStructure({a2lResult:parseResult});
  assert.equal(validation.valid,true);
+});
+
+test('a2l: measurement address extraction reports unknown instead of fabricating',()=>{
+ const parseResult={
+  schema:'zarc-studio.a2l-parse/1',
+  measurementCount:2,
+  measurements:[{name:'EngineSpeed',line:3},{name:'VehicleSpeed',line:9}],
+  characteristics:[],
+  memoryLayouts:[],
+  modCommon:[]
+ };
+ const result=extractMeasurementAddresses({a2lResult:parseResult});
+ assert.equal(result.schema,'zarc-studio.a2l-measurement-addr/1');
+ assert.deepEqual(result.measurements.map(m=>m.name),['EngineSpeed','VehicleSpeed']);
+ // The bounded parser records names and line numbers only; ASAP2 keeps ECU
+ // addresses outside that subset. Unknown must stay null — a zero placeholder
+ // is a value a downstream consumer could act on as if it were real.
+ for(const m of result.measurements){
+  assert.equal(m.address,null);
+  assert.equal(m.dataType,null);
+  assert.equal(m.resolved,false);
+ }
+ assert.equal(result.resolvedCount,0);
+ assert.equal(result.basis,'simulated');
+ assert.throws(()=>extractMeasurementAddresses({a2lResult:{schema:'zarc-studio.a2l-skeleton/1'}}),TypeError);
+ assert.throws(()=>extractMeasurementAddresses({}),TypeError);
 });
 
 // ============================================================================

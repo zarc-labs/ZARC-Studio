@@ -16,7 +16,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inventory,render,output as licencesDocument} from './licence.mjs';
+import {inventory,render,measureTree,output as licencesDocument} from './licence.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const REVIEW_SCHEMA = 'zarc-studio.licence-review/1';
@@ -25,7 +25,13 @@ export const REVIEW_ARTEFACT = path.join(root, 'evidence', 'licensing-review-202
 export function runLicensingReview() {
   const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const entries = inventory(lock);
-  const markdown = render(entries, { lockfileVersion: lock.lockfileVersion });
+  // The toolchain lines in docs/licences.md are measured from the tree (see
+  // measureTree in tools/licence.mjs); a render that omitted them would disagree
+  // with the committed document on a clean tree and report it stale.
+  const markdown = render(entries, {
+    lockfileVersion: lock.lockfileVersion,
+    toolchain: measureTree({lockPackages: lock.packages ?? {}})
+  });
   const documentCurrent = existsSync(licencesDocument) && readFileSync(licencesDocument, 'utf8') === markdown;
   const review = entries.filter(entry => entry.verdict !== 'permitted');
   const scripts = entries.filter(entry => entry.installScript);
