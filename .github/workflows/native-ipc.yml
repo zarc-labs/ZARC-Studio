@@ -1,0 +1,34 @@
+name: Native host IPC campaign
+on:
+  pull_request:
+    paths:
+      - 'runtime/fixtures/native_ipc*'
+      - 'runtime/fixtures/test_native_ipc_campaign.py'
+      - 'runtime/native-host-revision.txt'
+      - '.github/workflows/native-ipc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-ipc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned upstream
+        run: |
+          revision="$(cat runtime/native-host-revision.txt)"
+          git clone --no-checkout https://github.com/zarc-labs/ZARC.git "$RUNNER_TEMP/ZARC"
+          git -C "$RUNNER_TEMP/ZARC" checkout --detach "$revision"
+      - name: Test report validation
+        run: python3 -B runtime/fixtures/test_native_ipc_campaign.py
+      - name: Execute host IPC campaign
+        run: |
+          python3 -B runtime/fixtures/native_ipc_campaign.py \
+            --source "$RUNNER_TEMP/ZARC" \
+            --revision "$(cat runtime/native-host-revision.txt)" \
+            --output "$RUNNER_TEMP/native-ipc-evidence.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-host-ipc-evidence
+          path: ${{ runner.temp }}/native-ipc-evidence.json
+          if-no-files-found: error
