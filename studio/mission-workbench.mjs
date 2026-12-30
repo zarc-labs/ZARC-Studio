@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {AaosBridgeSession} from './aaos-bridge-session.mjs';
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
@@ -264,7 +265,8 @@ export async function mountMissionWorkbench(host){
   }
   const aaos=new AaosDemo(),aaosControls=el('div'),aaosView=el('pre'),aaosStatus=el('p');
   aaosStatus.setAttribute('role','status');
-  let aaosTimer=null,bridgeTimer=null,bridgeDir=null,bridgeFrame=null,bridgeBusy=false,submitted=0,forwarding=false,lastForwarded=null;
+  const bridge=new AaosBridgeSession({admit:admitAaosTelemetry});
+  let aaosTimer=null,bridgeTimer=null,bridgeFrame=null,forwarding=false,lastForwarded=null;
   const [aaosSpeedLabel,aaosSpeed]=input(copy.targetMS,'number',12,0,45);
   const [aaosTempLabel,aaosTemp]=input(copy.temperatureSet,'number',21,16,30);
   const [aaosCurrentLabel,aaosCurrent]=input(copy.currentTemperature,'number',24,-40,85);
@@ -281,7 +283,7 @@ export async function mountMissionWorkbench(host){
   function showAaos(){
     aaosView.textContent=JSON.stringify({...aaos.view(),bridge:bridgeFrame?{
       serial:bridgeFrame.serial,source:bridgeFrame.source,properties:bridgeFrame.properties,
-      ack:bridgeFrame.ack,writesEnabled:bridgeFrame.writesEnabled}:null,
+      ack:bridgeFrame.ack,writesEnabled:bridgeFrame.writesEnabled,session:bridge.view().state,result:bridge.lastResult,pending:bridge.pending}:null,
       traffic:aaos.mission.lab.log.slice(-1000).filter(r=>r.kind==='frame'&&r.action==='RECEIVE').slice(-12)},null,2);
   }
   function pauseAaos(){if(aaosTimer!==null)clearInterval(aaosTimer);aaosTimer=null;}
@@ -290,8 +292,8 @@ export async function mountMissionWorkbench(host){
   },100);}
   function forwardNative(){
     const board=aaos.mission.board,value=aaos.mission.lab.boardOutputs.lamp;
-    if(!forwardZarc.checked||forwarding||!bridgeFrame?.writesEnabled||!['native-live','native-capture'].includes(board?.program)||
-      ![0,1].includes(value)||lastForwarded===value||submitted>(bridgeFrame.ack?.sequence??0))return;
+    if(!forwardZarc.checked||forwarding||!bridgeFrame?.writesEnabled||bridge.state!=='CONNECTED'||!['native-live','native-capture'].includes(board?.program)||
+      ![0,1].includes(value)||lastForwarded===value )return;
     forwarding=true;sendBridge('headlights',value).then(()=>{lastForwarded=value;}).catch(e=>{
       forwardZarc.checked=false;aaosStatus.textContent=String(e.message);
     }).finally(()=>{forwarding=false;});
@@ -309,39 +311,33 @@ export async function mountMissionWorkbench(host){
     try{await fn();showAaos();}catch(e){aaosStatus.textContent=copy.errors[e.message]??e.message;}
   };return b;};
   async function pollBridge(){
-    if(!bridgeDir||bridgeBusy)return;bridgeBusy=true;
     try{
-      const handle=await bridgeDir.getFileHandle('telemetry.json'),file=await handle.getFile();
-      const frame=JSON.parse(await file.text());aaos.externalFrame(frame);
-      if(bridgeFrame&&frame.sessionId!==bridgeFrame.sessionId)submitted=0;
-      bridgeFrame=frame;aaosStatus.textContent=copy.bridgeConnected+' · '+frame.serial;
-    }catch(e){bridgeFrame=null;aaos.external=null;
-      if(aaos.useExternal){pauseAaos();aaos.selectExternal(false);external.value='0';}
-      aaosStatus.textContent=copy.bridgeUnavailable;
-    }finally{bridgeBusy=false;showAaos();}
+      const state=await bridge.poll();
+      bridgeFrame=state.frame;
+      if(bridgeFrame){aaos.externalFrame(bridgeFrame);aaosStatus.textContent=copy.bridgeConnected+' · '+bridgeFrame.serial+' · '+state.state;}
+    }catch(e){
+      bridgeFrame=null;aaos.external=null;
+      if(aaos.useExternal)pauseAaos();
+      forwardZarc.checked=false;aaosStatus.textContent=copy.bridgeUnavailable;
+    }finally{showAaos();}
   }
   async function connectBridge(){
     if(typeof window.showDirectoryPicker!=='function')throw Error(copy.bridgePickerUnavailable);
     const dir=await window.showDirectoryPicker({mode:'readwrite'});
-    await dir.getFileHandle('telemetry.json');await dir.getFileHandle('commands.json');
+    await dir.getFileHandle('commands.json');
     if(bridgeTimer!==null)clearInterval(bridgeTimer);
-    bridgeDir=dir;bridgeFrame=null;submitted=0;lastForwarded=null;await pollBridge();bridgeTimer=setInterval(pollBridge,1000);
+    bridgeFrame=null;lastForwarded=null;
+    try{await bridge.connect(dir);await pollBridge();bridgeTimer=setInterval(pollBridge,1000);}
+    catch(e){bridge.disconnect();throw e;}
   }
   function disconnectBridge(){
-    if(bridgeTimer!==null)clearInterval(bridgeTimer);bridgeTimer=null;bridgeDir=null;bridgeFrame=null;forwardZarc.checked=false;lastForwarded=null;
+    if(bridgeTimer!==null)clearInterval(bridgeTimer);bridgeTimer=null;bridge.disconnect();
+    bridgeFrame=null;forwardZarc.checked=false;lastForwarded=null;
     aaos.external=null;aaos.selectExternal(false);external.value='0';pauseAaos();aaosStatus.textContent=copy.bridgeDisconnected;
   }
   async function sendBridge(property,value){
-    const frame=bridgeFrame&&admitAaosTelemetry(bridgeFrame);
-    if(!bridgeDir||!frame?.writesEnabled)throw Error(copy.bridgeWritesDisabled);
-    if(submitted>(frame.ack?.sequence??0))throw Error(copy.bridgePending);
-    const handle=await bridgeDir.getFileHandle('commands.json'),existing=JSON.parse(await (await handle.getFile()).text());
-    if(existing.sessionId!==frame.sessionId)throw Error(copy.bridgeUnavailable);
-    const sequence=Math.max(submitted,frame.ack?.sequence??0,existing.sequence??0)+1;
-    const stream=await handle.createWritable();try{
-      await stream.write(JSON.stringify({schema:'zarc.aaos.commands/1',sessionId:frame.sessionId,sequence,property,value}));await stream.close();
-    }catch(e){await stream.abort().catch(()=>{});throw e;}
-    submitted=sequence;aaosStatus.textContent=copy.bridgePending;
+    const state=await bridge.send(property,value);
+    aaosStatus.textContent=copy.bridgePending+' · '+state.pending.sequence;
   }
   external.onchange=()=>{try{
     if(external.value==='1'&&!bridgeFrame)throw Error(copy.bridgeUnavailable);
