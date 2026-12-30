@@ -3,6 +3,7 @@ import {mountProvenancePanel} from './provenance-panel.mjs';
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {mountLiveTopology} from './live-topology.mjs';
 import {mountCausalInspector} from './causal-inspector.mjs';
+import {mountRecoveryWorkbench} from './recovery-workbench.mjs';
 import {mountCriticalityPanel} from './criticality-panel.mjs';
 import {AaosBridgeSession} from './aaos-bridge-session.mjs';
 import {mountVendorContractPanel} from './vendor-contract-ui.mjs';
@@ -648,6 +649,7 @@ export async function mountMissionWorkbench(host){
   mountDemonstrationMode(panel);
   function evidenceEvents(){return missionEvents;}
   mountCriticalityPanel(panel);
+  mountRecoveryWorkbench(panel);
   mountVendorContractPanel(panel,()=>mission.view().vehicle);
   host.insertBefore(panel,host.children[1]??null);
   const liveTopology=mountLiveTopology(groups,{onSelect:id=>{if(id!=='all')ecu.value=id;}});

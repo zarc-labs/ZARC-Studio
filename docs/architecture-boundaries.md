@@ -305,7 +305,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/live-topology.mjs` imports: none
 - `studio/measurement-tools.mjs` imports: lab/measurement-analysis.mjs, lab/measurement.mjs, studio/analysis.mjs
 - `studio/mission-board.mjs` imports: none
-- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/aaos-bridge-session.mjs, studio/causal-inspector.mjs, studio/criticality-panel.mjs, studio/demonstration-mode.mjs, studio/feature-runtime-ui.mjs, studio/feature-runtime.mjs, studio/fleet-rollout-ui.mjs, studio/incident-assistance-ui.mjs, studio/live-topology.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/provenance-panel.mjs, studio/synthetic-observability.mjs, studio/vendor-contract-ui.mjs
+- `studio/mission-workbench.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/aaos-bridge-session.mjs, studio/causal-inspector.mjs, studio/criticality-panel.mjs, studio/demonstration-mode.mjs, studio/feature-runtime-ui.mjs, studio/feature-runtime.mjs, studio/fleet-rollout-ui.mjs, studio/incident-assistance-ui.mjs, studio/live-topology.mjs, studio/mission-board.mjs, studio/mission.mjs, studio/provenance-panel.mjs, studio/recovery-workbench.mjs, studio/synthetic-observability.mjs, studio/vendor-contract-ui.mjs
 - `studio/mission.mjs` imports: lab/vehicle-composer.mjs, lab/vehicle-lifecycle.mjs, studio/mission-board.mjs
 - `studio/nested-docking.mjs` imports: core/desktop-layout.mjs
 - `studio/oaif-review-panel.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif5-contract.mjs
