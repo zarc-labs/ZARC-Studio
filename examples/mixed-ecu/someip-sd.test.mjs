@@ -30,3 +30,13 @@ test('UDP discovery registers and removes stopped offers',async()=>{
     a.expire(Date.now()+4000);assert.equal(a.services.size,0);
   }finally{a.close();b.close();}
 });
+
+test('unicast FindService receives matching OfferService',async()=>{
+  const server=new Discovery(),client=new Discovery();
+  const addr=await server.bind();await client.bind();server.register(offer);
+  try{
+    const received=once(client,'offer',{signal:AbortSignal.timeout(3000)});
+    await client.find({service:offer.service,instance:offer.instance},addr.port,'127.0.0.1');
+    assert.equal((await received)[0].service,offer.service);
+  }finally{server.close();client.close();}
+});
