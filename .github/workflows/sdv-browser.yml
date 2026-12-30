@@ -12,11 +12,6 @@ on:
       require_guides:
         type: boolean
         default: true
-  pull_request:
-    paths:
-      - tools/sdv-browser-verification.mjs
-      - .github/workflows/sdv-browser.yml
-      - studio/demonstration-mode.mjs
 permissions:
   contents: read
 jobs:
@@ -37,7 +32,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify the real workbench
         env:
-          SDV_REQUIRE_GUIDES: ${{ github.event_name == 'pull_request' && '0' || inputs.require_guides && '1' || '0' }}
+          SDV_REQUIRE_GUIDES: ${{ inputs.require_guides && '1' || '0' }}
           ZARC_STUDIO_ORIGIN: http://127.0.0.1:8760
         run: |
           set -euo pipefail

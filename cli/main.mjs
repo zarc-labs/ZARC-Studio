@@ -281,6 +281,11 @@ export async function run(args,{out=process.stdout,err=process.stderr}={}) {
       output(out,materialiseRegister(rest[0],rest[1],rest[2]));
       return 0;
     }
+    if(group==='ota-test' && (command==='demo'||command==='verify')){
+      const {runOtaTestTarget}=await import('./ota-test-target.mjs');
+      output(out,await runOtaTestTarget([command,...rest]));
+      return 0;
+    }
     if(group==='batch' && command==='run'){
       expectArgs(rest,1,'batch run CONFIG');
       output(out,await executeBatch(rest[0]));

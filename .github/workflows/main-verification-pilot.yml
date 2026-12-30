@@ -56,6 +56,16 @@ jobs:
       execute: false
   measurement-mdf:
     uses: ./.github/workflows/measurement-mdf.yml
+  native-gateway-campaign:
+    uses: ./.github/workflows/native-gateway-campaign.yml
+  native-ipc:
+    uses: ./.github/workflows/native-ipc.yml
+  sdv-browser:
+    uses: ./.github/workflows/sdv-browser.yml
+    with:
+      require_guides: true
+  sdv-native-evidence:
+    uses: ./.github/workflows/sdv-native-evidence.yml
   native-grant:
     uses: ./.github/workflows/native-grant.yml
   paired-native:
@@ -112,7 +122,9 @@ jobs:
       - lab-browser
       - linked-unit-campaign
       - measurement-mdf
+      - native-gateway-campaign
       - native-grant
+      - native-ipc
       - paired-native
       - public-information-site
       - release-distribution
@@ -120,6 +132,8 @@ jobs:
       - runtime-bridge
       - runtime-host-router
       - runtime-lockstep
+      - sdv-browser
+      - sdv-native-evidence
       - task-queue
       - upstream-candidate-plan
       - upstream-obligations
@@ -167,7 +181,7 @@ jobs:
           lines.extend(["", "Admitted non-success states (machine-readable): " + json.dumps(designed, sort_keys=True)])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
-          if len(results) != 24:
+          if len(results) != 28:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success" and result.get("result") not in designed.get(name, ())}

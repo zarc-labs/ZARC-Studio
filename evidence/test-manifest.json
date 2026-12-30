@@ -3,9 +3,15 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 530,
- "testCount": 3847,
+ "suiteCount": 546,
+ "testCount": 3915,
  "suites": [
+  {
+   "file": "tests/aaos-bridge-session.test.mjs",
+   "bytes": 2668,
+   "sha256": "386418956fae58151a0aa18f99df32dc30b9204016e6884052d404d79edb57ad",
+   "titles": ["writes await matching acknowledgement and retain result","rejects invalid writes, read-only and conflicting writers","rejects identity changes and exposes unknown pending result","failed acknowledgements and timestamp regression are visible"]
+  },
   {
    "file": "tests/adas-controllers.test.mjs",
    "bytes": 18903,
@@ -247,6 +253,18 @@
    "titles": ["parameter discovery reads declared vehicle model parameters only","virtual roles gate every calibration action","parameter editing enforces range, unit and role with honest change tracking","snapshots and restoration are exact and append-only","datasets compare exactly and round-trip through JSON","1D/2D/3D interpolation honours the declared extrapolation policy","characteristic curves and tables project declared data only","simulated calibration closes the loop between edit and response","external interface boundaries are recorded honestly and physical ops are gated"]
   },
   {
+   "file": "tests/causal-mission.test.mjs",
+   "bytes": 928,
+   "sha256": "7e18cc09678a257ac244f7f5278c29cdaf3bc37ba4c193dc7abd779bc54c87f8",
+   "titles": ["real mission replay and causal command boundaries remain consistent across configure and recovery"]
+  },
+  {
+   "file": "tests/causal-timeline.test.mjs",
+   "bytes": 2242,
+   "sha256": "eeb05db1e1a64a38b6a9a0086f3b2bf2650c6323182506bcd2a711258fd1dd17",
+   "titles": ["timeline correlates matching frames with explicit candidate basis and command boundaries","bounded retention and unknown references are visible","bookmarks validate and return independent copies","comparison replays both command boundaries and rejects out of range positions"]
+  },
+  {
    "file": "tests/cdf-profile.test.mjs",
    "bytes": 3695,
    "sha256": "d6e331004ae2125bd10c25322efb40d1e6c0de50d81d81e8a6fba706fe4acb23",
@@ -273,7 +291,7 @@
   {
    "file": "tests/ci-main-consolidation.test.mjs",
    "bytes": 28077,
-   "sha256": "e98c07271c08f91044c4205ac4484b924344dfebd7ed47198eb03898b8ea5bde",
+   "sha256": "6f601bd1595a8ea784e384075d156611fb424555db4651e18e93b87e3edfea59",
    "titles": ["exactly one automatic main workflow reaches every existing standalone verification workflow","consolidation retains manual linked execution and scopes deployment to main","every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk","the admitted drift leg carries the committed-metadata freshness checks the release leg cannot","every checkout step in every workflow drops the job credential","the consolidated verdict requires the release leg to execute and refuses any gap in it"]
   },
   {
@@ -284,8 +302,8 @@
   },
   {
    "file": "tests/ci-zarc-checkout-shared.test.mjs",
-   "bytes": 2833,
-   "sha256": "62ad294d333ec638f95be8a542f71b28e090c92151473868ee80594a49ca3b40",
+   "bytes": 2884,
+   "sha256": "7ebc57ba7ff1c3358a848436a3b831709ce0b6d0f81ea242232a1561da5a3732",
    "titles": ["the shared checkout script proves the revision it was given","every workflow that pins a revision routes through the script","only the documented clone-only workflows hand-roll a clone"]
   },
   {
@@ -443,6 +461,12 @@
    "bytes": 7625,
    "sha256": "79654056275e503b4eb7d2991d1e348c1fc2a8e6f9182c32f35d7f9199a093d3",
    "titles": ["the enforcing platform reports that the owner-only mode control runs","the exempt platform states plainly that credential isolation is NOT enforced","the mode admission is per platform branch and fails closed when it cannot run","the live registry read carries an enforcement status matching the running platform","the file authenticator exposes isolation instead of implying it checked","the assistant audit sink reports its own isolation state on a synthetic file","the launcher isolation report is machine-visible and makes no compliance claim"]
+  },
+  {
+   "file": "tests/criticality.test.mjs",
+   "bytes": 2441,
+   "sha256": "52530c12da430444f827074795674e32bda9f927b5cb099cdab9c34def0ed0a6",
+   "titles": ["isolation contains the competing task and protects control deadlines","reject invalid timing and bound execution","an overloaded critical task has explicit misses and containment","host campaign records measured durations and logical provenance","host campaign rejects cancellation and invalid bounds"]
   },
   {
    "file": "tests/dbc-arxml-profiles.test.mjs",
@@ -967,6 +991,12 @@
    "titles": ["the shell view model is deterministic and carries the honesty labels","mountDemoShell builds a deterministic scene graph on the real NullEngine","the shell server admits exactly the documented paths and nothing else","the server defaults to port 8761 and exposes the frozen allowlist"]
   },
   {
+   "file": "tests/demonstration-mode.test.mjs",
+   "bytes": 1301,
+   "sha256": "beed9439c18d2d164b0fcb22cac601ae505cd1c5001f276469ce35a91a35e21c",
+   "titles": ["all guides execute and export a scoped reproducible result","timeline inspection leaves active session unchanged and reset clears evidence"]
+  },
+  {
    "file": "tests/dependency-change-gate.test.mjs",
    "bytes": 29715,
    "sha256": "e295cc66d91bb67c39a35f993795eb618e4b9332089923351fafddea538f6b0c",
@@ -1195,6 +1225,12 @@
    "titles": ["SDK v1 discovers independent packages without rebuilding core; deterministic namespace and units","public manifest profile rejects executable, incompatible and ambiguous nested declarations","SDK boundary accepts 128 distinct signals and 32 manifest documents; refuses excess and aggregate bytes","SDK snapshot lifecycle preserves unrelated configuration and refuses duplicates without side effects","unified CLI exposes SDK discovery and refuses a mixed valid/invalid batch without partial output"]
   },
   {
+   "file": "tests/feature-runtime.test.mjs",
+   "bytes": 3274,
+   "sha256": "a492226f9bb4f743a45b2150b24071783ef171dea3afdf80aa547fe5b6cdd1bf",
+   "titles": ["catalog dependencies reject cycles and unknown features","activation resolves dependencies, executes board models and replays outputs","budget rejection leaves active services and outputs unchanged","configuration changes the observed output and rejects invalid targets","sensor loss disables features and records recovery","reject invalid outputs, stopped vehicle and conflicting board ownership"]
+  },
+  {
    "file": "tests/feature-status-claims.test.mjs",
    "bytes": 6643,
    "sha256": "8fce03fa0bc7c731336082608b4807c30747a0ca396a6dda2295c749ba27f755",
@@ -1223,6 +1259,12 @@
    "bytes": 4787,
    "sha256": "11c24cf1a86c9edb9b2fec2e1cc2b1c4ee8df433e5d94976002cea90dc793e2e",
    "titles": ["the surface is labelled loopback-synthetic and virtual-only","the fleet inventory and per-target state track commands","command authorization refuses viewer and unregistered actors with a reason","real fleet targets are refused: only virtual targets are admitted","bounded batch operations are atomic: one unknown target applies nothing","offline targets refuse commands and only administrators mark offline","refusals are recorded in the decision ledger"]
+  },
+  {
+   "file": "tests/fleet-rollout.test.mjs",
+   "bytes": 1916,
+   "sha256": "5b7083e866e942b7d1ab30b97af05122a290a987afcb1cd18648b170e248a04b",
+   "titles": ["requires explicit authorization and rejects duplicate or conflicting observations","reviews paired cohorts without authorizing deployment","missing observations and time windows prevent a favorable decision","regressions and uncertain comparisons remain visible"]
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
@@ -1334,8 +1376,8 @@
   },
   {
    "file": "tests/i18n-lint.test.mjs",
-   "bytes": 23923,
-   "sha256": "eb88afa2c8d88cab1561e1364653d3b8c14b6035017b6a332d4ab838299867d7",
+   "bytes": 24627,
+   "sha256": "8d6b08a3a36f8b2d3dffe9bb4a84c5accb2093a3a0be722571978ebe3cca568d",
    "titles": ["externalized cli + workspace files carry no bare user-facing prose","deferred studio prose stays within its ratchet ceiling","ratchet entries still correspond to real files"]
   },
   {
@@ -1361,6 +1403,12 @@
    "bytes": 21934,
    "sha256": "3022a6114bdd7ed9fc0ee58339f700e9ca17179080693efa4394d0b290800e9c",
    "titles": ["13 complete provisional catalogs: exact keys and placeholder parity","locale detection, script distinction and fallback","explicit preference persists, auto clears it, change notifies","storage denial does not prevent language switching","Unicode, placeholders, numbers, dates, units and plural selection","explicit DOM binding preserves non-localized technical content","static bindings reference known keys","migrated catalog keys have explicit source bindings (not a whole-product string audit)","absence of preference storage is reported without disabling switching","localized options have explicit, preserved values","locale formatting keeps the canonical numeric value unchanged","localized detached observation and source-position labels preserve canonical values","quick-start cards and controlled-workflow help have explicit translated child nodes","role preset localization preserves stable IDs and translates all labels","measurement and recording workflow presentation has explicit translated keys","project lifecycle, recovery and local collaboration controls are explicitly localized","graphics and native configuration review translations retain approval boundaries","native observation and synthetic stimulus labels localize without changing operating boundaries","architecture and scratch recovery operations retain explicit review and approval labels","static engineering choices are translated without changing canonical enum values","PRD-091/PRD-271 (S1-016/S2-014): the i18n payload reachable before first paint is a recorded budget","PRD-092 corollary: a row that is English in all thirteen locales is English, not a translation"]
+  },
+  {
+   "file": "tests/incident-assistance.test.mjs",
+   "bytes": 1963,
+   "sha256": "b567c025bd2ce0491cb81f4f7132c8d206a4d631c8fead172088b66626aa4b5a",
+   "titles": ["advice cites retained observations and identifies synthetic scope","approval is explicit, bound to mission and one-use","changed or reset fault evidence invalidates proposals","cancelled analysis and unsupported actions fail closed"]
   },
   {
    "file": "tests/integration/agent12-synthetic-exchange.test.mjs",
@@ -1427,6 +1475,12 @@
    "bytes": 12870,
    "sha256": "d847d0ba8ad36cd238e2c7e748ca50c97bbe2887b5af4f52a0455ce289644ad8",
    "titles": ["committed lockfile admits every dependency under the licence policy","the generated inventory is reproducible and matches the committed document","the report separates direct, transitive, notice and script obligations truthfully","the toolchain and bundled-runtime claims are a function of the tree, not of the prose","the report names the selected branch when a disjunction is admitted","a mixed AND licence is refused and fails the check","unknown, missing and reciprocal licences require review","a review verdict fails the admission check with the offending package named","lockfile entries without a recorded licence are not silently admitted","scope comes from the lockfile root and the installed manifest is only a fallback","installed licence evidence must match the locked version and declared licence","a lockfile without a package map is rejected"]
+  },
+  {
+   "file": "tests/live-topology.test.mjs",
+   "bytes": 2659,
+   "sha256": "68da4df7a20a4d356468014dc4f630e206eb3756aaa8f5aa029af82c9889693b",
+   "titles": ["only observed receives create modeled paths and latest values win","replay and stale paths remain explicitly labeled","observed logs stay separate from simulated nodes and cannot create paths","missing, future and disconnected observations never appear fresh","rejects invalid input and bounds path history"]
   },
   {
    "file": "tests/maturity-ladder.test.mjs",
@@ -1541,6 +1595,12 @@
    "bytes": 4490,
    "sha256": "34a7d728d3894214ccc7d5b361e381e4742b9980f56ea53579b7f2a193dfe4d2",
    "titles": ["actual ARM QEMU grant campaign and two independent emulated guests","actual synchronized Renode SIL Kit QEMU runtime campaign"]
+  },
+  {
+   "file": "tests/native-multitarget.test.mjs",
+   "bytes": 3260,
+   "sha256": "4844ff2fd6480d7dff23e3f25c61e5948a8f065f8c231e33484a73165fca7fc1",
+   "titles": ["coordinates fixed sessions and retains separate provenance","rejects duplicate identities and replay profiles","refuses mismatched completion and mixed Studio revisions","propagates failure and cancellation without fabricating observations","a session error does not discard other results"]
   },
   {
    "file": "tests/native-project-switch.test.mjs",
@@ -1697,6 +1757,12 @@
    "bytes": 12519,
    "sha256": "f32c965ff11047e395eb8642c5681f4c5b5c0d132fa3f039682384432e69b1e2",
    "titles": ["the strip target follows the session state, not a fixed sentence","the strip label is borrowed from the control it drives, so no locale gains new English copy","the strip cannot offer a step the application itself refuses to take","closing Quick start retires the first-visit rule so onboarding cannot loop","the rules cover the whole workspace set the acceptance names, in a fixed precedence","the per-workspace rules fire only on their own missing state","markup and style expose the strip without shipping unbound English","every catalog key the strip depends on is non-empty in all thirteen locales"]
+  },
+  {
+   "file": "tests/ota-admission.test.mjs",
+   "bytes": 4144,
+   "sha256": "5cb98e79b368f67ec08675e9701e4a998e4c634239c780202612bbe7c03e13ed",
+   "titles": ["signed images activate, confirm and recover with bound authorization","rejects tampering, incompatible targets, dependencies and unknown keys","confirmation raises the floor, recovery requires separate authority and never lowers it","canonicalization rejects ambiguous fields and dependency duplicates"]
   },
   {
    "file": "tests/ota-deployment-surface.test.mjs",
@@ -1903,6 +1969,12 @@
    "titles": ["every admitted kind and architecture combination creates a named project","new project names are trimmed and bounded at 100 characters","portable project import and workspace replacement refuse blank names without changing state","serialization is deterministic and preserves configuration metadata","only the admitted configuration travels with a project","unsupported versions and malformed documents are rejected","invalid graphs and packages are reported explicitly","portable project import and workspace replacement refuse duplicate prerequisites","serialization refuses invalid hosted snapshots","the UTF-8 byte limit applies to import and export","the portable fixture is valid and stable under round trip","a template snapshot remains valid after creation","replacement ordering is separate from session identity","reads bind their session generation and per-input request identity","cancelling a replacement leaves current-session reads valid","a same-session edit supersedes pending replacements without advancing the session","PRJ-006 multi-project workspace selects, closes and round-trips independent configurations","workspace duplicate, invalid graph, invalid selection and unsupported schema are transactional","workspace project-count and UTF-8 byte bounds refuse excess input without partial publication","workspace export admits configuration only and refuses oversized individual projects","workspace replacement is isolated, validated and atomic","workspace recovery is explicit, retains last copy on stop and refuses unclaimed overwrite","workspace recovery stops on observed competing writes and never deletes changed copies","workspace recovery preserves prior valid bytes on validation, quota and UTF-8 limit errors","selected P01 native project export matches the fixed upstream contract","native project demand schedules reject unsupported values and enforce upstream bounds","shared editor handoff preserves other projects and rejects stale storage revision","architecture snapshot is a configuration-only deterministic round trip","architecture snapshot rejects invalid inputs and foreign project labels","snapshot review binds exact configuration and active project, restore is reversible"]
   },
   {
+   "file": "tests/provenance-policy.test.mjs",
+   "bytes": 2880,
+   "sha256": "13fe789f969af741544dc03bd8e562f22f7776522fd786452b88d422ecc7f6c4",
+   "titles": ["native and emulated claims require independently admitted matching host receipt","simulation, historical replay and planned capability retain distinct labels","ledger rejects replayed rows and source identity upgrades","browser board reports cannot elevate mission simulation to native"]
+  },
+  {
    "file": "tests/python-bridge.test.mjs",
    "bytes": 4307,
    "sha256": "87724fef34df190de056be229c28a378d8cfe2fcc446d7783320dc507dab0119",
@@ -1949,6 +2021,12 @@
    "bytes": 3560,
    "sha256": "5ae57bb197f05764ef0be7a7182fde0e2ca693a1ea6b6ed41eabbe750ed0faf9",
    "titles": ["the committed browser-run report is digest-pinned","the report carries the honest boundary fields of a headless browser run","every assigned mission leg is present and PASS with recorded evidence","every recorded artifact digest reproduces from the committed files"]
+  },
+  {
+   "file": "tests/recovery-supervisor.test.mjs",
+   "bytes": 2898,
+   "sha256": "0340bcbd7fb3eded356b2dd879c5af26954cd138c8096b5c4586d3cd60b3d3db",
+   "titles": ["timeout requests recovery and requires fresh distinct samples","wrong identity, future, stale and out-of-order observations cannot recover","denial and retries terminate at bounded attempt limit","accepted request without fresh data eventually fails","vehicle adapter recovers only when permitted","retention is bounded and exported data is detached"]
   },
   {
    "file": "tests/reference-performance.test.mjs",
@@ -2227,10 +2305,22 @@
    "titles": ["declares the closed binding kinds and widget types","binds virtual sensors, actuators and cockpit widgets to declared signals","refuses bindings to unknown signals","refuses invalid binding declarations","resolves valid in-range samples to a known state","invalid, stale or missing samples produce an unknown state","snapshots and returned records never alias internal state","enforces the binding limit deterministically"]
   },
   {
+   "file": "tests/sdv-evidence-envelope.test.mjs",
+   "bytes": 4830,
+   "sha256": "c2eb470f5fbeaa64c8c2d365c38d2124190bc620e9b21dcd12b0e7a341a70e90",
+   "titles": ["portable package binds payload, summary and optional independent pins","recomputed self hashes do not bypass independent pin and artifact verification","reject unbound native sources, unknown fields and invalid causal links","mission projection omits arbitrary command payloads and private paths","CLI verifies retained artifact bytes and refuses malformed inputs","existing Ed25519 verifier checks signed envelope and independently pinned key"]
+  },
+  {
    "file": "tests/sdv-placement.test.mjs",
    "bytes": 6394,
    "sha256": "0e1243d5d5455320882214ff63bf1f6fea731bf65618c71f0d1e030f60705036",
    "titles": ["placement, observed process deployment, idempotence and authorized rollback","rejects unauthorized, incompatible, tampered and unprovisioned requests","failed health restores previous running workload and records refusal","authenticated control binds identity and refuses renderer-supplied authority"]
+  },
+  {
+   "file": "tests/sdv-release-readiness.test.mjs",
+   "bytes": 2972,
+   "sha256": "df016db341886dd092489d6132d0ffa1f3cbc3f56c5c57fa45abe7adb3b1efec",
+   "titles": ["trace checks missing, duplicate, orphan and mismatched records","historical pins report drift without granting approval or reading outside root","checkout without revision is blocked","startup checks served resources and rejects missing engine"]
   },
   {
    "file": "tests/security-events.test.mjs",
@@ -2573,6 +2663,12 @@
    "bytes": 4539,
    "sha256": "bde5ecfd6ecfab9bc51ab06cf699a1a346f2e161ebd7d1db24a60d59d7e40535",
    "titles": ["ignition, boot, drive, park, wake and shutdown","all transports and electrical signals are observable; faults do not deliver","supplier replacement requires compatible interface and safe power state","bounded logs, deterministic replay and invalid commands","selective wake, power gating, group coupling and energy baseline","unmatched and blocked wake frames do not activate sleeping ECUs","driving demands cannot be released"]
+  },
+  {
+   "file": "tests/vendor-contract-campaign.test.mjs",
+   "bytes": 1835,
+   "sha256": "d9e6d4f87fe28ad0cfa9d736edc526ef9b6442484e66ef2e000b327843c6e50e",
+   "titles": ["independent supplier encodings satisfy unchanged consumer contract","switch preserves consumer state and rejects incompatible contract","consumer rejects stale, repeated, wrong-unit and out-of-range samples","malformed provider packets are rejected"]
   },
   {
    "file": "tests/vendor.test.mjs",

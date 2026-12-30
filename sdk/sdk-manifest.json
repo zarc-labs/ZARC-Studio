@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "dfb8d21b21799ae02323f4ea1cadf7d7f4acf3be",
+  "revision": "2c95d8a00a484c0171dc2e2fa04809741d386ee6",
   "generated": "2026-12-30",
-  "generatedFrom": "commit date of revision dfb8d21b21799ae02323f4ea1cadf7d7f4acf3be; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 2c95d8a00a484c0171dc2e2fa04809741d386ee6; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -2990,11 +2990,13 @@
   "internalFiles": [
     "cli/cli-i18n.mjs",
     "cli/delivery-preview.mjs",
+    "cli/ota-test-target.mjs",
     "cli/project-history.mjs",
     "diagnostics/dtc.mjs",
     "diagnostics/injection.mjs",
     "diagnostics/session.mjs",
     "runtime/bridge.mjs",
+    "services/ota-admission.mjs",
     "services/runtime-loopback-transport.mjs",
     "services/runtime-session-manager.mjs",
     "studio/i18n-en.mjs",
@@ -3013,7 +3015,11 @@
     },
     {
       "path": "cli/main.mjs",
-      "sha256": "1421e33fca73efcc2ace3e00080211a81800713174b8dde8dab1fa6d034d2f47"
+      "sha256": "932f034e9dd1e39c0ac13d3fea492f05ccae0aa63b05d060c62d3abb8a6bcee5"
+    },
+    {
+      "path": "cli/ota-test-target.mjs",
+      "sha256": "2e42639f894c2bd4d93d1fa792b79215edc4233e1b9f043b8ec4bd9ee2c876e7"
     },
     {
       "path": "cli/project-history.mjs",
@@ -3918,6 +3924,10 @@
     {
       "path": "runtime/bridge.mjs",
       "sha256": "cbfce7f99f03fe989d8604fa1a7b364fd9d021bd534650a50b534d5c2859f3d7"
+    },
+    {
+      "path": "services/ota-admission.mjs",
+      "sha256": "36218a4b6323110dd90c4296bc14154b5d90b38992a47d104f94ae6fa7bf56a7"
     },
     {
       "path": "services/runtime-loopback-transport.mjs",

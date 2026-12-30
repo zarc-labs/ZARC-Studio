@@ -188,7 +188,8 @@ def checkout(runner, root, pin=None):
     require(top == root, "select the repository root")
     rev = runner.run(["git", "rev-parse", "HEAD"], root).decode("utf-8").strip()
     require(PIN.fullmatch(rev) and (pin is None or rev == pin), "source revision mismatch")
-    require(not runner.run(["git", "status", "--porcelain", "--untracked-files=all"], root).strip(), "checkout is dirty")
+    status = runner.run(["git", "status", "--porcelain", "--untracked-files=all"], root).decode("utf-8").strip()
+    require(not status, "checkout is dirty: " + str(root) + ": " + status[:2000])
     return rev
 
 

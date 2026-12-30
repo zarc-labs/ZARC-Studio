@@ -41,7 +41,7 @@ decision, and none is an admission record:
 | @electron/fuses | 2.1.3 | planned, not installed |
 | playwright | 1.66 | planned, not installed |
 
-Toolchain metadata: 27 workflow files under `.github/workflows/` declare the literal Node pin [22]; `package.json` declares no Node range.
+Toolchain metadata: 31 workflow files under `.github/workflows/` declare the literal Node pin [22]; `package.json` declares no Node range.
 This report therefore records the planned packager and runtime versions above without asserting
 that a Node release, an Electron packager or any other binary is installed in this checkout.
 

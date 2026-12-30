@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 12 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 2 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 143 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 144 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 546 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 545 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -318,7 +318,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/provenance-panel.mjs` imports: studio/provenance-policy.mjs
 - `studio/provenance-policy.mjs` imports: none
-- `studio/recovery-workbench.mjs` imports: lab/vehicle-recovery-demo.mjs
+- `studio/recovery-workbench.mjs` imports: lab/vehicle-recovery-demo.mjs, studio/i18n.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/genesis-native-capture.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
@@ -379,7 +379,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `cli/cli-i18n.mjs` imports: studio/i18n.mjs
 - `cli/collaboration.mjs` imports: cli/cli-i18n.mjs, services/collaboration-credentials.mjs, services/collaboration-http.mjs, services/collaboration-metadata.mjs, services/collaboration.mjs, services/storage.mjs
 - `cli/delivery-preview.mjs` imports: cli/cli-i18n.mjs, contracts/contract-package.mjs, core/contracts.mjs
-- `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, cli/project-history.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
+- `cli/main.mjs` imports: cli/cli-i18n.mjs, cli/delivery-preview.mjs, cli/ota-test-target.mjs, cli/project-history.mjs, core/source-workbench.mjs, lab/architecture-model.mjs, lab/domain.mjs, lab/extension-sdk-v1.mjs, lab/measurement.mjs, lab/project.mjs
 - `cli/ota-test-target.mjs` imports: services/ota-admission.mjs
 - `cli/project-artifacts.mjs` imports: cli/cli-i18n.mjs, services/collaboration-metadata.mjs
 - `cli/project-autosave.mjs` imports: cli/cli-i18n.mjs, services/storage.mjs
@@ -420,6 +420,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/demo-comms-ws.mjs` imports: core/errors.mjs
 - `lab/w3-interop-fmi.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `lab/w3-sim-batch.mjs` imports: core/contracts.mjs, core/errors.mjs
+- `tools/aaos-bridge-provisioned.mjs` imports: studio/aaos-bridge-session.mjs, studio/mission.mjs
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/android-central-browser.mjs` imports: none
 - `tools/artifact-signing.mjs` imports: none
@@ -570,7 +571,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 
 ### test
 
-- `tests/aaos-bridge-provisioned.test.mjs` imports: studio/aaos-bridge-session.mjs, studio/mission.mjs
 - `tests/aaos-bridge-session.test.mjs` imports: studio/aaos-bridge-session.mjs
 - `tests/adas-controllers.test.mjs` imports: lab/adas-contract.mjs, lab/adas-controllers.mjs
 - `tests/agent02-engineering-cli.test.mjs` imports: cli/main.mjs, lab/architecture-model.mjs, lab/project.mjs
