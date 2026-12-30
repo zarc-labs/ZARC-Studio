@@ -154,3 +154,31 @@ export function inspectCausalTrace(events, focus=null){
  return {schema:'zarc-studio.causal-trace/1',order:queue,events:queue.map(k=>index.get(k)),
    focus,ancestors:queue.filter(k=>ancestors.has(k)),interpretation:'EXPLICIT_PARENT_LINKS_ONLY',acceptance:'NOT RUN'};
 }
+
+// Reconstruct a recorded projection at a causal boundary. This does not rewind
+// native processes. Every mutation is supplied by the recorder.
+export function replayCausalProjection(events,changes,focus=null){
+ const trace=inspectCausalTrace(events,focus);
+ if(!Array.isArray(changes)||changes.length>10000)throw new TypeError('Invalid projection changes');
+ const byId=new Map(trace.events.map(e=>[e.id,e])),updates=new Map();
+ for(const change of changes){
+  if(!change||!byId.has(change.eventId)||updates.has(change.eventId)||!Array.isArray(change.values)||change.values.length>64)
+   throw new TypeError('Invalid projection change');
+  const keys=new Set();
+  for(const entry of change.values){
+   if(!entry||typeof entry.key!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(entry.key)||keys.has(entry.key)||
+      !(entry.value===null||typeof entry.value==='boolean'||typeof entry.value==='string'&&entry.value.length<=256||Number.isFinite(entry.value)))
+    throw new TypeError('Invalid projection value');
+   keys.add(entry.key);
+  }
+  updates.set(change.eventId,change.values);
+ }
+ const selected=new Set(focus===null?trace.order:trace.ancestors),state=Object.create(null);
+ for(const id of trace.order)if(selected.has(id)){
+  const source=byId.get(id).source;
+  if(!state[source])state[source]=Object.create(null);
+  for(const entry of updates.get(id)??[])state[source][entry.key]=entry.value;
+ }
+ return {schema:'zarc-studio.causal-projection/1',focus,events:trace.order.filter(id=>selected.has(id)),
+   state:JSON.parse(JSON.stringify(state)),interpretation:'RECORDED_PROJECTION_ONLY',acceptance:'NOT RUN'};
+}
