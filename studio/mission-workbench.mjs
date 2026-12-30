@@ -1,3 +1,4 @@
+import {mountProvenancePanel} from './provenance-panel.mjs';
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
@@ -31,6 +32,7 @@ export async function mountMissionWorkbench(host){
   const panel=el('details'),title=el('summary',copy.vehicleDemonstrationWorkbench),scope=el('p',
     copy.localBehaviouralSimulationBusFramesIpcPower);
   panel.className='mission-workbench';
+  const provenance=mountProvenancePanel(panel);
   const status=el('p','Ready');status.setAttribute('role','status');
   const controls=el('div'),groups=el('div'),summary=el('pre'),events=el('pre'),evidence=el('pre'),missionEvents=el('pre');
   controls.className=groups.className='view-tools';
@@ -58,7 +60,7 @@ export async function mountMissionWorkbench(host){
   const [programLabel,program]=select(copy.firmwareModel,[['lighting','Lighting'],['climate','Climate'],['monitor','Monitor']]);
   const [seekLabel,seek]=input(copy.commandPosition,'range',0,0,0);
   seek.oninput=()=>{try{stop();position=Number(seek.value);preview=mission.replay(position);render();}catch(e){status.textContent=copy.errors[e.message]??e.message;}};
-  controls.append(button(copy.resetSession,()=>{stop();preview=null;mission.reset();}),
+  controls.append(button(copy.resetSession,()=>{stop();preview=null;mission.reset();provenance.reset();}),
     button(copy.ignitionOn,()=>{cmd('start');play();}),button('Pause',stop),button('Resume',()=>{preview=null;play();}),
     button(copy.step,()=>{stop();cmd('tick');}),button('Park',()=>cmd('park')),button(copy.ignitionOff,()=>{stop();cmd('stop');}));
   function group(name,...children){const d=el('details'),h=el('summary',name);d.append(h,...children);groups.append(d);return d;}
@@ -139,7 +141,7 @@ export async function mountMissionWorkbench(host){
   group('Diagnostics',diag);
   const replay=el('div');replay.append(seekLabel,button(copy.returnToLive,()=>{preview=null;}));
   group(copy.recordedCommandReplay,replay);
-  const download=()=>{const blob=new Blob([JSON.stringify(mission.export(),null,2)],{type:'application/json'});
+  const download=()=>{const blob=new Blob([JSON.stringify(provenance.exportEvidence(mission.export()),null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='zarc-studio-mission.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   function verifyInstalled(){
     suiteResults=runInstalledSuite(mission.lab.assembly);
@@ -635,6 +637,7 @@ export async function mountMissionWorkbench(host){
   host.insertBefore(panel,host.children[1]??null);
   function render(){
     const m=preview??mission,v=m.view(),s=v.vehicle;
+    provenance.update(v,Boolean(preview));
     seek.max=String(mission.commands.length);if(!preview)seek.value=seek.max;
     title.textContent=copy.vehicleDemonstrationWorkbench61+s.mode+(preview?copy.replay:copy.live);
     summary.textContent=JSON.stringify({timeMs:s.timeMs,speed:s.speed,road:v.road,ecus:s.ecus.map(({id,state,vendor,voltage,current,power})=>({id,state,vendor,voltage,current,power})),
