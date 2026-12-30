@@ -49,6 +49,9 @@ trap cleanup EXIT
 emulator_pid=$!
 timeout 480 adb -s emulator-5554 wait-for-device
 timeout 480 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+# AOSP VHAL debug commands require root on a disposable reference emulator.
+adb -s emulator-5554 root
+timeout 120 adb -s emulator-5554 wait-for-device
 node examples/aaos-central/bridge.mjs --serial emulator-5554 --dir "$bridge_dir" >"$RUNNER_TEMP/sdv-aaos-bridge.log" 2>&1 &
 bridge_pid=$!
 for i in $(seq 1 60); do
