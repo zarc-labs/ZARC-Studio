@@ -35,6 +35,12 @@ test ! -e "$bridge_dir"
 emulator_pid=''
 bridge_pid=''
 cleanup() {
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    for log in "$RUNNER_TEMP/sdv-aaos-bridge.log" "$RUNNER_TEMP/sdv-aaos-emulator.log"; do
+      if [ -f "$log" ]; then echo "=== $log ==="; tail -n 100 "$log"; fi
+    done
+  fi
   if [ -n "$bridge_pid" ]; then kill -TERM "$bridge_pid" 2>/dev/null || true; wait "$bridge_pid" || true; fi
   if [ -n "$emulator_pid" ]; then kill "$emulator_pid" 2>/dev/null || true; wait "$emulator_pid" || true; fi
 }
