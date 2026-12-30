@@ -120,3 +120,65 @@ export function buildInterruptDebugView(surface){
   interpretation:'VIRTUAL_INTERRUPT_OBSERVATIONS_DISTINCT_FROM_FAULT_INJECTION',acceptance:'NOT RUN',
   note:'Debug-view projection of an admitted virtual interrupt surface; interrupts are not diagnostic fault-injection kinds.'};
 }
+
+// Explicit causal observations. Parent IDs must be supplied by the recorder.
+export function inspectCausalTrace(events, focus=null){
+ const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(x);
+ const fail=()=>{throw new TypeError('Invalid causal trace');};
+ if(!Array.isArray(events)||events.length>10000)fail();
+ const index=new Map(),children=new Map();
+ for(const e of events){
+  if(!e||!id(e.id)||!id(e.source)||!id(e.clockDomain)||!Number.isSafeInteger(e.timeMs)||e.timeMs<0||
+     !Array.isArray(e.parents)||e.parents.length>64||!e.parents.every(id)||new Set(e.parents).size!==e.parents.length||
+     index.has(e.id))fail();
+  index.set(e.id,{id:e.id,source:e.source,clockDomain:e.clockDomain,timeMs:e.timeMs,parents:[...e.parents]});
+  children.set(e.id,[]);
+ }
+ const degrees=new Map();
+ for(const e of index.values()){
+  degrees.set(e.id,e.parents.length);
+  for(const p of e.parents){
+   const parent=index.get(p);
+   if(!parent||p===e.id||parent.clockDomain===e.clockDomain&&parent.timeMs>e.timeMs)fail();
+   children.get(p).push(e.id);
+  }
+ }
+ const queue=[...degrees].filter(([,n])=>n===0).map(([k])=>k);
+ for(let i=0;i<queue.length;i++)for(const child of children.get(queue[i])){
+  degrees.set(child,degrees.get(child)-1);if(degrees.get(child)===0)queue.push(child);
+ }
+ if(queue.length!==index.size)fail();
+ if(focus!==null&&!index.has(focus))fail();
+ const ancestors=new Set(),pending=focus===null?[]:[focus];
+ while(pending.length){const k=pending.pop();if(ancestors.has(k))continue;ancestors.add(k);pending.push(...index.get(k).parents);}
+ return {schema:'zarc-studio.causal-trace/1',order:queue,events:queue.map(k=>index.get(k)),
+   focus,ancestors:queue.filter(k=>ancestors.has(k)),interpretation:'EXPLICIT_PARENT_LINKS_ONLY',acceptance:'NOT RUN'};
+}
+
+// Reconstruct a recorded projection at a causal boundary. This does not rewind
+// native processes. Every mutation is supplied by the recorder.
+export function replayCausalProjection(events,changes,focus=null){
+ const trace=inspectCausalTrace(events,focus);
+ if(!Array.isArray(changes)||changes.length>10000)throw new TypeError('Invalid projection changes');
+ const byId=new Map(trace.events.map(e=>[e.id,e])),updates=new Map();
+ for(const change of changes){
+  if(!change||!byId.has(change.eventId)||updates.has(change.eventId)||!Array.isArray(change.values)||change.values.length>64)
+   throw new TypeError('Invalid projection change');
+  const keys=new Set();
+  for(const entry of change.values){
+   if(!entry||typeof entry.key!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(entry.key)||keys.has(entry.key)||
+      !(entry.value===null||typeof entry.value==='boolean'||typeof entry.value==='string'&&entry.value.length<=256||Number.isFinite(entry.value)))
+    throw new TypeError('Invalid projection value');
+   keys.add(entry.key);
+  }
+  updates.set(change.eventId,change.values);
+ }
+ const selected=new Set(focus===null?trace.order:trace.ancestors),state=Object.create(null);
+ for(const id of trace.order)if(selected.has(id)){
+  const source=byId.get(id).source;
+  if(!state[source])state[source]=Object.create(null);
+  for(const entry of updates.get(id)??[])state[source][entry.key]=entry.value;
+ }
+ return {schema:'zarc-studio.causal-projection/1',focus,events:trace.order.filter(id=>selected.has(id)),
+   state:JSON.parse(JSON.stringify(state)),interpretation:'RECORDED_PROJECTION_ONLY',acceptance:'NOT RUN'};
+}

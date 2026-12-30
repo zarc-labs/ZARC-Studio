@@ -4,6 +4,7 @@ import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,NETWORK_POLICIES} from '../lab/veh
 import {createI18n} from './i18n.mjs';
 import {mountComposer} from './vehicle-composer-ui.mjs';
 import {mountMissionWorkbench} from './mission-workbench.mjs';
+import {mountFleetIntelligence} from './mission.mjs';
 export function mountVehicleLive() {
   const i18n=createI18n();
   const lab=new VehicleLab(), el=(tag,text='',cls='')=>{
@@ -79,6 +80,7 @@ export function mountVehicleLive() {
   const energy=el('p');energy.setAttribute('aria-label','Estimated energy comparison');
   root.append(summary,note,controls,network,service,mountComposer(lab,paint),status,energy,cards,logTitle,filterLabel,exportButton,scroll);
   mountMissionWorkbench(root);
+  mountFleetIntelligence(root);
   document.body.append(root);
   const widgets=[];
   for(const page of document.querySelectorAll('section[data-page]')){
