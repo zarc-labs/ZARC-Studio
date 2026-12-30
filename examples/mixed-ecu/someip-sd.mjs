@@ -6,6 +6,14 @@ import {encodeMessage,decodeMessage} from './someip.mjs';
 
 const SD_SERVICE=0xffff, SD_METHOD=0x8100;
 const uint=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+export function encodeFind({service=0xffff,instance=0xffff,major=0xff,minor=0xffffffff,ttl=3,session=1}={}){
+  if(!uint(service,65535)||!uint(instance,65535)||!uint(major,255)||!uint(minor,0xffffffff)||
+    !uint(ttl,0xffffff)||!uint(session,65535))throw Error('INVALID_FIND');
+  const p=Buffer.alloc(28);p[0]=0xc0;p.writeUInt32BE(16,4);
+  p.writeUInt16BE(service,12);p.writeUInt16BE(instance,14);p[16]=major;
+  p.writeUIntBE(ttl,17,3);p.writeUInt32BE(minor,20);
+  return encodeMessage({service:SD_SERVICE,method:SD_METHOD,client:0,session,type:2,payload:p});
+}
 export function encodeOffer({service,instance,major=1,minor=0,ttl=3,address,port,session=1}){
   if(!uint(service,0xfffe)||!uint(instance,65535)||!uint(major,255)||!uint(minor,0xffffffff)||
     !uint(ttl,0xffffff)||!uint(port,65535)||port===0||!uint(session,65535))throw Error('INVALID_OFFER');
@@ -23,7 +31,7 @@ export function encodeOffer({service,instance,major=1,minor=0,ttl=3,address,port
   Buffer.from(octets).copy(p,o+4);p[o+9]=0x11;p.writeUInt16BE(port,o+10);
   return encodeMessage({service:SD_SERVICE,method:SD_METHOD,client:0,session,type:2,payload:p});
 }
-export function decodeOffers(datagram){
+export function decodeEntries(datagram){
   const m=decodeMessage(datagram),p=m.payload;
   if(m.service!==SD_SERVICE||m.method!==SD_METHOD||m.interfaceVersion!==1||m.type!==2||
     m.returnCode!==0||p.length<12)throw Error('INVALID_SD');
@@ -43,27 +51,41 @@ export function decodeOffers(datagram){
   }
   const offers=[];
   for(let i=8;i<8+n;i+=16){
-    if(p[i]!==1)continue;
+    if(p[i]!==1&&p[i]!==0)continue;
     const runs=[[p[i+1],p[i+3]>>4],[p[i+2],p[i+3]&15]];
     const endpoints=[];
     for(const [index,count] of runs){
       if(index+count>options.length)throw Error('INVALID_SD_OPTION_REFERENCE');
       endpoints.push(...options.slice(index,index+count).filter(Boolean));
     }
-    offers.push({service:p.readUInt16BE(i+4),instance:p.readUInt16BE(i+6),major:p[i+8],
+    offers.push({type:p[i]===1?'offer':'find',service:p.readUInt16BE(i+4),instance:p.readUInt16BE(i+6),major:p[i+8],
       ttl:p.readUIntBE(i+9,3),minor:p.readUInt32BE(i+12),endpoints});
   }
   return offers;
 }
+export function decodeOffers(datagram){return decodeEntries(datagram).filter(e=>e.type==='offer').map(({type,...offer})=>offer);}
+function matches(find,offer){
+  return (find.service===0xffff||find.service===offer.service)&&
+    (find.instance===0xffff||find.instance===offer.instance)&&
+    (find.major===0xff||find.major===offer.major)&&
+    (find.minor===0xffffffff||find.minor===offer.minor);
+}
 // Socket binds to a specific local interface. Multicast is opt-in. The registry
 // expires offers by TTL and removes StopOfferService (TTL zero) immediately.
 export class Discovery extends EventEmitter {
-  constructor(){super();this.services=new Map();this.socket=dgram.createSocket({type:'udp4',reuseAddr:true});}
+  constructor(){super();this.services=new Map();this.local=[];this.session=1;this.socket=dgram.createSocket({type:'udp4',reuseAddr:true});}
   async bind({address='127.0.0.1',port=0,group=null,interfaceAddress}={}){
     await new Promise((ok,fail)=>{this.socket.once('error',fail);this.socket.bind(port,address,ok);});
     if(group)this.socket.addMembership(group,interfaceAddress);
     this.socket.on('message',(buf,peer)=>{
-      try{for(const offer of decodeOffers(buf))this.accept(offer,peer.address);}
+      try{for(const {type,...entry} of decodeEntries(buf)){
+        if(type==='offer')this.accept(entry,peer.address);
+        else {
+          this.emit('find',{...entry,peer:peer.address});
+          for(const offer of this.local.filter(o=>matches(entry,o)))
+            void this.send(offer,peer.port,peer.address).catch(e=>this.emit('send-error',e));
+        }
+      }}
       catch(e){this.emit('invalid',{reason:e.message,peer:peer.address});}
     });
     this.timer=setInterval(()=>this.expire(),250);this.timer.unref();
@@ -80,8 +102,13 @@ export class Discovery extends EventEmitter {
       this.services.delete(key);this.emit('removed',{key,reason:'expired'});
     }
   }
+  register(offer){encodeOffer(offer);this.local.push({...offer});}
+  nextSession(){const current=this.session;this.session=current%65535+1;return current;}
+  find(query,port,address){
+    return new Promise((ok,fail)=>this.socket.send(encodeFind({...query,session:this.nextSession()}),port,address,e=>e?fail(e):ok()));
+  }
   send(offer,port,address){
-    return new Promise((ok,fail)=>this.socket.send(encodeOffer(offer),port,address,e=>e?fail(e):ok()));
+    return new Promise((ok,fail)=>this.socket.send(encodeOffer({...offer,session:this.nextSession()}),port,address,e=>e?fail(e):ok()));
   }
   close(){clearInterval(this.timer);this.socket.close();}
 }
