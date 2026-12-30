@@ -4,7 +4,7 @@
 // Run `node tools/licence.mjs` to regenerate docs/licences.md, add --check to verify it in CI.
 // The expression rules and the binary admission validator live in tools/licence-policy.mjs; this
 // module only reads the lockfile, applies that policy and publishes the fact report.
-import {readFileSync, writeFileSync, existsSync} from 'node:fs';
+import {readFileSync, writeFileSync, existsSync, readdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PERMITTED, evaluateLicenceExpression, plannedBinaries} from './licence-policy.mjs';
@@ -59,10 +59,66 @@ export function assertCompliance(entries){
  return entries.length;
 }
 
+// Two claims in this report are about the tree rather than about the lockfile, so they are measured
+// here instead of written as prose. `docs/licences.md` is a generated surface pinned by
+// tools/de-generated-surface-drift.mjs, and a literal inside `render()` is a claim that gate can never
+// see go stale: a workflow could move off Node 22, `package.json` could grow an `engines` range, or an
+// admitted binary candidate could arrive in the lockfile, and the published sentences would keep
+// reading "pin Node 22 / declares no Node range / 0 inventoried" forever. Deriving them means each of
+// those changes makes the committed document stale — the only state in which a human re-reads the
+// claim. An absent `meta.toolchain` renders an explicit NOT MEASURED line rather than the old literal,
+// so a render that skips the measurement cannot be mistaken for the published report.
+export function measureTree({lockPackages={}}={}){
+ const nodePins=new Set(), expressions=new Set();
+ const directory=path.join(root,'.github','workflows');
+ let files=[];
+ try{files=readdirSync(directory).filter(name=>/\.ya?ml$/.test(name)).sort()}catch{/* reported as unmeasured below */}
+ for(const file of files){
+  let text='';
+  try{text=readFileSync(path.join(directory,file),'utf8')}catch{continue}
+  for(const match of text.matchAll(/^\s*(?:-\s+)?node-version:\s*(.+?)\s*(?:#.*)?$/gm)){
+   const value=match[1].replace(/^['"]|['"]$/g,'').trim();
+   if(/^\d+(\.\d+)*$/.test(value))nodePins.add(value);else expressions.add(value);
+  }
+ }
+ let enginesNode=null,enginesReadable=false;
+ try{
+  const pkg=JSON.parse(readFileSync(path.join(root,'package.json'),'utf8'));
+  enginesReadable=true;
+  enginesNode=typeof pkg?.engines?.node==='string'?pkg.engines.node:null;
+ }catch{/* stays unmeasured */}
+ // The lockfile is the committed input this report is a function of. `node_modules` is deliberately
+ // not consulted for a published byte: an installed tree differs between a developer box and a
+ // checkout that never ran `npm ci`, so reading it would make docs/licences.md host-dependent —
+ // precisely the non-idempotence this tool must not add. The inventory below already flags a locked
+ // package whose installed manifest conflicts with it, which is where node_modules does get read.
+ const present=plannedBinaries.map(candidate=>candidate.package)
+  .filter(name=>Object.hasOwn(lockPackages,'node_modules/'+name));
+ return {
+  measured:files.length>0&&enginesReadable,
+  workflowFiles:files.length,
+  nodePins:[...nodePins].sort(),
+  nodeVersionExpressions:[...expressions].sort(),
+  enginesNode,
+  plannedBinaryCount:plannedBinaries.length,
+  plannedBinariesPresent:present.sort(),
+ };
+}
+
 export function render(entries,meta={}){
  const direct=entries.filter(entry=>entry.scope==='direct');
  const transitive=entries.filter(entry=>entry.scope==='transitive');
  const scripts=entries.filter(entry=>entry.installScript);
+ const toolchain=meta.toolchain??{measured:false,workflowFiles:0,nodePins:[],nodeVersionExpressions:[],
+  enginesNode:null,plannedBinaryCount:plannedBinaries.length,plannedBinariesPresent:[]};
+ const binaryLine=toolchain.measured
+  ? (toolchain.plannedBinariesPresent.length
+   ? `- Binary or bundled runtimes: ${toolchain.plannedBinariesPresent.length} of the ${toolchain.plannedBinaryCount} planned candidates are present in this tree (${toolchain.plannedBinariesPresent.join(', ')}); they are named here, not admitted, and the notice set for each is an open obligation.`
+   : `- Binary or bundled runtimes: 0 of the ${toolchain.plannedBinaryCount} planned candidates below appear in the locked package map, measured by name at render time. No Chromium, Electron or other bundled runtime is recorded as installed in this repository, so no notice set is asserted for one; a runtime outside that candidate list is outside this measurement.`)
+  : '- Binary or bundled runtimes: NOT MEASURED — this render received no `meta.toolchain`, so it makes no claim about an installed runtime.';
+ const toolchainLine=toolchain.measured
+  ? `Toolchain metadata: ${toolchain.workflowFiles} workflow files under \`.github/workflows/\` declare the literal Node pin${toolchain.nodePins.length===1?' ':':s '}[${toolchain.nodePins.join(', ')||'none'}]${toolchain.nodeVersionExpressions.length?`, plus ${toolchain.nodeVersionExpressions.length} non-literal expression(s): ${toolchain.nodeVersionExpressions.join(', ')}`:''}; \`package.json\` ${toolchain.enginesNode?`declares engines.node "${toolchain.enginesNode}"`:'declares no Node range'}.`
+  : 'Toolchain metadata: NOT MEASURED — this render received no `meta.toolchain`, so it states no Node pin and no `package.json` engines claim.';
  const lines=[
   '# Dependency licences',
   '',
@@ -90,7 +146,7 @@ export function render(entries,meta={}){
   `- Direct npm dependencies: ${direct.length} package${direct.length===1?'':'s'}. The licence text of direct dependency bytes must travel with any redistribution of those bytes.`,
   `- Transitive npm dependencies: ${transitive.length} package${transitive.length===1?'':'s'} in the committed lockfile, carrying the same attribution obligation if their bytes are redistributed.`,
   `- Install scripts recorded in the lockfile: ${scripts.length===0?'none':scripts.map(entry=>entry.name).join(', ')}; the install policy above means none of them runs.`,
-  '- Binary or bundled runtimes: 0 inventoried and 0 claimed. No Chromium, Electron or other bundled runtime is installed in this repository, so no notice set is asserted for one.',
+  binaryLine,
   '- This tool reads the lockfile and the installed manifest. It does not read notice files inside an installed package, so the presence or absence of a NOTICE file is not claimed here.',
   '',
   '## Native and binary packages',
@@ -108,7 +164,7 @@ export function render(entries,meta={}){
  for(const candidate of plannedBinaries)lines.push(`| ${candidate.package} | ${candidate.plannedVersion} | ${candidate.state} |`);
  lines.push(
   '',
-  'Toolchain metadata: the verify workflows pin Node 22, while `package.json` declares no Node range.',
+  toolchainLine,
   'This report therefore records the planned packager and runtime versions above without asserting',
   'that a Node release, an Electron packager or any other binary is installed in this checkout.',
   '',
@@ -137,7 +193,8 @@ export function build(options={}){
  const lock=JSON.parse(readFileSync(options.lock??path.join(root,'package-lock.json'),'utf8'));
  const entries=inventory(lock,options);
  assertCompliance(entries);
- return {entries,markdown:render(entries,{lockfileVersion:lock.lockfileVersion})};
+ return {entries,markdown:render(entries,{lockfileVersion:lock.lockfileVersion,
+  toolchain:options.toolchain??measureTree({lockPackages:lock.packages??{}})})};
 }
 
 function main(argv){
