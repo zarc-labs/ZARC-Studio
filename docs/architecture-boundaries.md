@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 527 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 528 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -582,6 +582,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/calibration-environment.test.mjs` imports: lab/calibration-datasets.mjs, lab/calibration-external.mjs, lab/calibration-maps.mjs, lab/calibration-parameters.mjs, lab/calibration-simulation.mjs, lab/domain.mjs, lab/legacy-format-metadata.mjs
 - `tests/cdf-profile.test.mjs` imports: lab/cdf-profile.mjs
 - `tests/ci-026-release-sign-gate.test.mjs` imports: tools/release-candidate-signing.mjs, tools/release-sign-gate.mjs
+- `tests/ci-apt-transport-shared.test.mjs` imports: none
 - `tests/ci-gate-declaration.test.mjs` imports: none
 - `tests/ci-main-consolidation.test.mjs` imports: none
 - `tests/ci-provision-shared.test.mjs` imports: none

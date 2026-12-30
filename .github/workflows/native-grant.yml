@@ -24,7 +24,7 @@ jobs:
           ZARC_COMMIT=$(cat runtime/native-host-revision.txt)
           bash tools/ci-checkout-zarc-revision.sh "$RUNNER_TEMP/zarc-source" "$ZARC_COMMIT"
           bash "$RUNNER_TEMP/zarc-source/.github/scripts/install-native-host-tools.sh" synchronized
-          sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
+          bash "$GITHUB_WORKSPACE/tools/ci-apt-run.sh" install -y --no-install-recommends bubblewrap apparmor-profiles apparmor-utils qemu-system-arm
           python3 -m venv "$RUNNER_TEMP/renode-venv"
           echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
           printf 'ZARC_COMMIT=%s\nZARC_SOURCE=%s\nZARC_RUNTIME_EVIDENCE=%s\nZARC_TEST_NAMESPACE=1\n' "$ZARC_COMMIT" "$RUNNER_TEMP/zarc-source" "$RUNNER_TEMP/runtime-evidence" >> "$GITHUB_ENV"

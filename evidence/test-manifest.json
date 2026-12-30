@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 528,
- "testCount": 3825,
+ "suiteCount": 529,
+ "testCount": 3831,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -257,6 +257,12 @@
    "bytes": 5125,
    "sha256": "cce607257dad93ab667f71429c17083ca5c68552b684c7c8c8ed8bf60dff4737",
    "titles": ["the gate signs every artifact and the manifest, then verifies the round trip","the gate refuses empty releases, missing keys and post-sign tampering","self-check proves the gate on ephemeral keys and the step definition is emitted","the gate runs through the repository CI gate recorder"]
+  },
+  {
+   "file": "tests/ci-apt-transport-shared.test.mjs",
+   "bytes": 10922,
+   "sha256": "cd5e022061b8d9e3f568ed9e74e1dd406763089ed08b5359ebf7a9120356137a",
+   "titles": ["the detector fires on the bare forms it exists to refuse","no workflow calls apt-get without the bounded wrapper","every named caller keeps its package set and reaches the wrapper","the wrapper bounds each attempt and the whole step, and refuses to retry answers","the default wall fits inside the tightest job bound that calls it","a stalled mirror fails inside its wall, an answer is not retried, a flake recovers"]
   },
   {
    "file": "tests/ci-gate-declaration.test.mjs",
