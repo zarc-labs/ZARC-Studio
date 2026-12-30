@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+import {mountDemonstrationMode} from './demonstration-mode.mjs';
 import {Mission,runSuite,runInstalledSuite,SCENARIOS,AaosDemo,AAOS_ROLES,admitAaosTelemetry,MIXED_PRESET,applyMixedPreset,MixedLogView,NetworkLogView,validNetworkControl} from './mission.mjs';
 import {USE_CASES,DEVICES,SUPPLIERS,ROLES,composeArchitecture,INPUT_RANGES} from '../lab/vehicle-composer.mjs';
 import {ECU_IDS,TRANSPORTS,NETWORK_POLICIES} from '../lab/vehicle-lifecycle.mjs';
@@ -629,6 +630,7 @@ export async function mountMissionWorkbench(host){
   for(const meter of [actual,baseline]){meter.min=0;meter.max=1;meter.value=0;}
   energy.append(el('span',copy.modeledConsumption),actual,el('span',copy.alwaysOnBaseline),baseline,energyLabel,chart);
   group(copy.energyMonitor,energy);
+  mountDemonstrationMode(panel);
   panel.append(title,scope,controls,groups,status,el('h3',copy.liveStateAndModeledEnergy),summary,
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
   function evidenceEvents(){return missionEvents;}
