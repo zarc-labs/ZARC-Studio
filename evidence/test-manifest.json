@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 527,
- "testCount": 3806,
+ "testCount": 3807,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -1814,9 +1814,9 @@
   },
   {
    "file": "tests/postmortem-checkpoint.test.mjs",
-   "bytes": 7515,
-   "sha256": "f5b6c72b8666f709e383842d9e391cbf0a07bd5b01de4771294e0f043bd66bb5",
-   "titles": ["DBG-029 a virtual checkpoint pins SHA-256 artifacts and admits cleanup validation","DBG-029 cleanup validation stays PENDING with a stated reason until cleanup is validated","DBG-029 artifact re-verification refuses altered, missing or extra artifacts","DBG-029 physical targets are refused by the checkpoint contract with a stated reason","DBG-029 recoverDebugState admits a compatible verified virtual post-mortem checkpoint","DBG-029 without a checkpoint, for physical targets or on incompatible contracts recovery stays refused"]
+   "bytes": 9049,
+   "sha256": "f3cebd4499f023f5b7550d7de9c6ef3173e2e5be0a391155735d32eeb4ff183b",
+   "titles": ["DBG-029 a virtual checkpoint pins SHA-256 artifacts and admits cleanup validation","DBG-029 cleanup validation stays PENDING with a stated reason until cleanup is validated","DBG-029 artifact re-verification refuses altered, missing or extra artifacts","DBG-029 physical targets are refused by the checkpoint contract with a stated reason","DBG-029 recoverDebugState admits a compatible verified virtual post-mortem checkpoint","DBG-029 without a checkpoint, for physical targets or on incompatible contracts recovery stays refused","DBG-029 a snapshot must be a plain record and may not name a different checkpoint"]
   },
   {
    "file": "tests/pre-region-focus.test.mjs",
