@@ -88,6 +88,7 @@
         "lab/extension-sdk-v1.mjs",
         "lab/fibex-profile.mjs",
         "lab/fleet-rollout.mjs",
+        "lab/recovery-supervisor.mjs",
         "lab/gltf.mjs",
         "lab/hw-board-registry.mjs",
         "lab/hw-device-discovery.mjs",
@@ -171,6 +172,7 @@
         "lab/vehicle-composer.mjs",
         "lab/vehicle-geometry.mjs",
         "lab/vehicle-lifecycle.mjs",
+        "lab/vehicle-recovery-demo.mjs",
         "lab/vendor.mjs",
         "lab/viewport-cameras.mjs",
         "lab/virtual-hardware.mjs",
@@ -247,8 +249,7 @@
       "id": "studio",
       "description": "Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers.",
       "files": [
-        "studio/*.mjs",
-        "studio/fleet-rollout-ui.mjs"
+        "studio/*.mjs"
       ],
       "may_import": [
         "core",
@@ -363,7 +364,8 @@
       "id": "runtime",
       "description": "Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority.",
       "files": [
-        "runtime/bridge.mjs"
+        "runtime/bridge.mjs",
+        "runtime/native-multitarget.mjs"
       ],
       "may_import": [
         "core"
@@ -459,9 +461,10 @@
       "specifier": "playwright",
       "files": [
         "tools/browser-smoke.mjs",
+        "tools/sdv-browser-verification.mjs",
         "tools/replay-browser-smoke.mjs"
       ],
-      "reason": "Browser automation used only by the smoke runner."
+      "reason": "Browser automation used only by smoke and SDV verification runners."
     },
     {
       "specifier": "playwright",
@@ -829,4 +832,5 @@
     }
   ]
 }
+
 

@@ -7,15 +7,15 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | Layer | Files | May import | Node built-ins | Description |
 | --- | --- | --- | --- | --- |
 | core | 23 | nothing | refused | Headless contracts and services: error taxonomy, fixed-step clock, bounded event bus, versioned schema registry, and the protocol-version-1 contracts shared by every consumer. Environment-neutral, so no Node built-in may appear here. |
-| domain | 194 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
+| domain | 196 | core | refused | Engineering model: project document and lifecycle, dynamics, signal namespace, declarative packages, bounded geometry admission, and the vehicle geometry kernel. Pure data and rules, no rendering and no DOM. |
 | view | 7 | core, domain | refused | Presentation: the Babylon viewport and its scene graph. Consumes immutable snapshots and never owns engineering state. |
 | studio | 80 | core, domain, view, ui, diagnostics | refused | Clean-sheet vehicle-centric application and direct presentation composition over admitted engineering modules. No imports from previous application controllers or privileged host layers. |
 | services | 23 | core, domain | permitted | Trusted local storage and opt-in collaboration candidate services. No renderer imports or implicit filesystem authority; workspace and project-session services remain planned. |
 | ui | 4 | core, domain | refused | Reusable browser runtime transport and explicit local draft storage. Never decides native authorization. |
 | cli | 12 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
-| runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 144 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| runtime | 2 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
+| tooling | 143 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
 | test | 546 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
@@ -140,6 +140,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/physics-tires.mjs` imports: none
 - `lab/physics-vehicle.mjs` imports: core/contracts.mjs, lab/domain.mjs, lab/environment-models.mjs, lab/physics-kernel.mjs, lab/physics-powertrain.mjs, lab/physics-tires.mjs, lab/simulation-fidelity.mjs
 - `lab/project.mjs` imports: lab/domain.mjs, lab/environment-generator.mjs, lab/scene-model.mjs
+- `lab/recovery-supervisor.mjs` imports: none
 - `lab/release-record.mjs` imports: core/contracts.mjs
 - `lab/render-config.mjs` imports: none
 - `lab/render-features.mjs` imports: lab/render-config.mjs
@@ -197,6 +198,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/vehicle-composer.mjs` imports: none
 - `lab/vehicle-geometry.mjs` imports: none
 - `lab/vehicle-lifecycle.mjs` imports: lab/vehicle-composer.mjs
+- `lab/vehicle-recovery-demo.mjs` imports: lab/recovery-supervisor.mjs, lab/vehicle-lifecycle.mjs
 - `lab/vendor.mjs` imports: lab/domain.mjs
 - `lab/viewport-cameras.mjs` imports: none
 - `lab/virtual-hardware.mjs` imports: core/contracts.mjs, core/errors.mjs
@@ -316,7 +318,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `studio/project-services.mjs` imports: core/project-context.mjs, core/saved-project-build.mjs, core/workspace-selection.mjs, lab/architecture-model.mjs, lab/project.mjs, ui/native-workspace-client.mjs, ui/runtime-client.mjs
 - `studio/provenance-panel.mjs` imports: studio/provenance-policy.mjs
 - `studio/provenance-policy.mjs` imports: none
-- `studio/recovery-workbench.mjs` imports: none
+- `studio/recovery-workbench.mjs` imports: lab/vehicle-recovery-demo.mjs
 - `studio/requirements.mjs` imports: requirements/draft-model.mjs, requirements/draft-store.mjs, requirements/reqif.mjs
 - `studio/runtime-observation.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
 - `studio/runtime.mjs` imports: core/contracts.mjs, lab/architecture-model.mjs, lab/measurement.mjs, lab/native-twin-observations.mjs, lab/project.mjs, lab/renderer.mjs, studio/analysis.mjs, studio/genesis-native-capture.mjs, studio/runtime-observation.mjs, ui/runtime-client.mjs
@@ -405,6 +407,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ### runtime
 
 - `runtime/bridge.mjs` imports: core/canonical-order.mjs, core/contracts.mjs
+- `runtime/native-multitarget.mjs` imports: runtime/bridge.mjs
 
 ### tooling
 
@@ -419,7 +422,6 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `lab/w3-sim-batch.mjs` imports: core/contracts.mjs, core/errors.mjs
 - `tools/accessibility-browser.mjs` imports: none
 - `tools/android-central-browser.mjs` imports: none
-- `tools/architecture.py` imports: none
 - `tools/artifact-signing.mjs` imports: none
 - `tools/assessment-ledger.mjs` imports: none
 - `tools/atomic-log-publication.mjs` imports: none
@@ -829,7 +831,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/native-dock.test.mjs` imports: desktop/native-dock.mjs
 - `tests/native-documents.test.mjs` imports: desktop/native-documents.mjs
 - `tests/native-grant.test.mjs` imports: runtime/bridge.mjs
-- `tests/native-multitarget.test.mjs` imports: none
+- `tests/native-multitarget.test.mjs` imports: runtime/native-multitarget.mjs
 - `tests/native-project-switch.test.mjs` imports: desktop/ipc.mjs
 - `tests/native-release.test.mjs` imports: tools/native-release.mjs
 - `tests/native-session.test.mjs` imports: desktop/native-session.mjs
@@ -904,7 +906,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/qa-visual-artifact.test.mjs` imports: tools/qa-visual-artifact.mjs
 - `tests/qa-workspace-coverage.test.mjs` imports: tools/qa-workspace-coverage.mjs
 - `tests/r3b-browser-verification.test.mjs` imports: none
-- `tests/recovery-supervisor.test.mjs` imports: none
+- `tests/recovery-supervisor.test.mjs` imports: lab/recovery-supervisor.mjs, lab/vehicle-recovery-demo.mjs
 - `tests/reference-performance.test.mjs` imports: tools/reference-performance.mjs
 - `tests/register-provenance.test.mjs` imports: tests/python-bridge.mjs
 - `tests/rel-019-signed-manifest.test.mjs` imports: tools/release-candidate-signing.mjs
@@ -1128,7 +1130,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 ## Admitted bare specifiers
 
 - `babylonjs` in `lab/renderer.mjs`: Locally served UMD build of the pinned viewport engine.
-- `playwright` in `tools/browser-smoke.mjs`, `tools/replay-browser-smoke.mjs`: Browser automation used only by the smoke runner.
+- `playwright` in `tools/browser-smoke.mjs`, `tools/sdv-browser-verification.mjs`, `tools/replay-browser-smoke.mjs`: Browser automation used only by smoke and SDV verification runners.
 - `playwright` in `tests/runtime-workspace.test.mjs`: Optional browser integration fixture test in the existing browser verification environment.
 - `playwright` in `tools/qa-browser-controls.mjs`: Agent 12 synthetic browser controls and renderer fallback regression runner.
 - `playwright` in `tests/next-studio.test.mjs`: New vehicle-centric frontend browser journey in the existing browser verification environment.
