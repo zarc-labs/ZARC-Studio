@@ -12,7 +12,7 @@ node tools/evidence-package.mjs pack input.json > package.json
 node tools/evidence-package.mjs verify package.json
 node tools/evidence-package.mjs verify package.json --pin <trusted-sha256> --artifacts <directory>
 node tools/evidence-package.mjs mission mission-export.json <session-id> <studio-commit-sha> > projected.json
-node --test tests/evidence-package.test.mjs
+node --test tests/sdv-evidence-envelope.test.mjs
 ```
 
 The artifact directory contains files named exactly by their bounded artifact
