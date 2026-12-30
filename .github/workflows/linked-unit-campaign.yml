@@ -53,8 +53,8 @@ jobs:
         if: env.EXECUTE_CAMPAIGN == 'true'
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld poppler-utils
+          bash "$GITHUB_WORKSPACE/tools/ci-apt-run.sh" update
+          bash "$GITHUB_WORKSPACE/tools/ci-apt-run.sh" install -y --no-install-recommends clang lld poppler-utils
           python3 -m pip install --require-hashes --only-binary=:all: -r "$ZARC_SOURCE/.github/dependencies/native-verification-requirements.txt"
           python3 -m pip install --only-binary=:all: -r "$ZARC_SOURCE/.github/dependencies/platform-verification-requirements.txt"
           python3 -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
