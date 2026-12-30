@@ -633,7 +633,7 @@ export async function mountMissionWorkbench(host){
   panel.append(title,scope,controls,groups,status,el('h3',copy.liveStateAndModeledEnergy),summary,
     el('h3',copy.recentBusAndElectricalEvents),events,el('h3',copy.ipcUpdateAndCommandEvents),evidenceEvents());
   function evidenceEvents(){return missionEvents;}
-  mountVendorContractPanel(panel);
+  mountVendorContractPanel(panel,()=>mission.view().vehicle);
   host.insertBefore(panel,host.children[1]??null);
   function render(){
     const m=preview??mission,v=m.view(),s=v.vehicle;
