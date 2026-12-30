@@ -42,6 +42,23 @@
 export const MAX_BYTES=1_048_576;
 export const MAX_DEPTH=48;
 export const SAFE_INT=Number.MAX_SAFE_INTEGER;
+/* The third read-dialect ceiling of `specification/core.md` §2: "The reference parser limits encoded
+   source to 1 MiB, nesting to 48 levels and parsed nodes to 50,000". Restated here rather than
+   imported, exactly as the two ceilings above are, because `core/oaif-canonical.mjs` imports THIS
+   module and must not be imported by it. `tests/wp13-paired-representation.test.mjs` compares all
+   three against the pinned release document, and both readers are now held to the node ceiling:
+   only `strict-json` enforced it, so one 700 KiB restricted-yaml document of 60,000 mapping entries
+   was admitted where the identical JSON spelling refused. */
+export const MAX_NODES=50_000;
+
+/* One parse at a time, counted once per node the reader produces: each mapping and sequence
+   collection and each scalar value, mapping keys excluded — the same accounting `parseStrictJson`
+   does through its `bump`. A counted node is a value the canonical form will have to carry. */
+let nodeCount=0;
+function bumpNode(){
+ nodeCount+=1;
+ if(nodeCount>MAX_NODES)fail('NODE_LIMIT','parsed node limit exceeded');
+}
 
 /**
  * A refusal of a document this reader will not interpret.
@@ -231,6 +248,7 @@ function resolveKey(content,line){
 function parseFlow(text,start,line){
  const open=text[start];
  const close=open==='['?']':'}';
+ bumpNode();
  let index=start+1;
  const items=[];
  const pairs=[];
@@ -251,6 +269,7 @@ function parseFlow(text,start,line){
     const next=index+1>=text.length?'':text[index+1];
     if(next===''||next===' '||next==='\t'||next===','||next===']'||next==='}'){index++;return [out,true]}
    }
+   bumpNode();
    return [out,false];
   }
   let token='';
@@ -263,6 +282,7 @@ function parseFlow(text,start,line){
    }
    token+=here;index++;
   }
+  bumpNode();
   return [resolvePlain(token.replace(/[ \t]+$/,''),line),false];
  }
  skip();
@@ -306,6 +326,7 @@ function parseInline(text,line){
  if(isQuote(first)){
   const [value,end]=readQuoted(trimmed,0,line);
   if(trimmed.slice(end).trim()!=='')fail('SCALAR_TRAILING_CONTENT','trailing content after a quoted scalar: '+JSON.stringify(trimmed.slice(end,end+20)),line);
+  bumpNode();
   return value;
  }
  if(/^[|>][+-]?\d*$/.test(trimmed))fail('BLOCK_SCALAR_NOT_SUPPORTED','a block scalar is not supported in the controlled subset',line);
@@ -314,6 +335,7 @@ function parseInline(text,line){
     of a block plain scalar. Several frozen descriptions rely on that, e.g.
     "Synthetic robot pose observation, not an actuation interface." */
  if(/^[&*!%@`]/.test(trimmed))fail('INDICATOR_NOT_SUPPORTED','an anchor, alias, explicit tag or reserved indicator is not supported: '+JSON.stringify(trimmed.slice(0,40)),line);
+ bumpNode();
  return resolvePlain(trimmed,line);
 }
 
@@ -327,6 +349,7 @@ const isSequenceEntry=content=>content==='-'||content.startsWith('- ')||content.
  */
 export function parseControlledYaml(text){
  if(typeof text!=='string')fail('INPUT_NOT_TEXT','document text must be a string');
+ nodeCount=0;
  if(new TextEncoder().encode(text).length>MAX_BYTES)fail('DOCUMENT_TOO_LARGE','document exceeds 1 MiB');
  /* PyYAML treats a bare carriage return as a line break too. Silently folding it
     would move indentation, so CRLF is the only spelling admitted and a stray CR
@@ -379,7 +402,7 @@ export function parseControlledYaml(text){
 
  /* Phase 2: recursive descent over the logical lines. */
  let depth=0;
- const enter=()=>{depth++;if(depth>MAX_DEPTH)fail('NESTING_LIMIT','document nesting limit exceeded')};
+ const enter=()=>{depth++;if(depth>MAX_DEPTH)fail('NESTING_LIMIT','document nesting limit exceeded');bumpNode()};
  const leave=()=>{depth--};
 
  function nodeAt(index,indent){

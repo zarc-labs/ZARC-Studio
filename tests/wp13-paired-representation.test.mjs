@@ -30,7 +30,7 @@ import {
   hexToBytes, readOaifSource, readOaifText, sha256Hex,
 } from '../core/oaif-canonical.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
-import {OaifYamlRefusal, parseControlledYaml} from '../core/oaif-yaml.mjs';
+import {MAX_NODES, OaifYamlRefusal, parseControlledYaml} from '../core/oaif-yaml.mjs';
 import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -518,6 +518,57 @@ test('wp13-d a controlled-YAML refusal names the line its own call site located'
   assert.equal(global.line, null, 'an unpositioned refusal invented a line number');
   assert.ok(!global.message.includes('(line'), 'the unpositioned refusal claimed a line');
   assert.deepEqual(parseControlledYaml('a: 1\nb:\n  c: 2\n'), {a: 1, b: {c: 2}});
+});
+
+test('wp13-d the parsed-node ceiling binds both read dialects at the same count', () => {
+  /* `specification/core.md` §2 states one ceiling for the read dialects — 1 MiB, 48 levels, 50,000
+     parsed nodes — and OAIF_LIMITS publishes it, but only `strict-json` enforced the third: the
+     restricted-yaml reader checked the byte and depth ceilings and counted nothing, so a 588 KiB
+     document of 49,999 mappings was admitted where the identical JSON spelling of the same document
+     refused. The ceiling is restated as MAX_NODES in the YAML module for the same reason MAX_BYTES
+     and MAX_DEPTH are (canonical imports yaml, never the other way), so the first assertion below
+     binds the restatement to the published value instead of trusting the comment. The two documents
+     built here are the SAME document in the two dialects, and each has 2 collections plus one scalar
+     per entry: 49,998 entries is exactly 50,000 nodes, 49,999 is one past it. Both dialects must
+     agree at both sides of that line — this is a parity claim, not a claim about either reader. */
+  const pinFile = JSON.parse(readFileSync(join(ROOT, 'docs/oaif-6.0.0-release-pin.json'), 'utf8'));
+  assert.equal(MAX_NODES, OAIF_LIMITS.maxParsedNodes, 'the YAML restatement drifted from OAIF_LIMITS');
+  assert.equal(pinFile.read_dialect.max_parsed_nodes, MAX_NODES, 'the ceiling moved off the pinned release');
+  assert.ok(readVendoredText('specification/core.md').includes('50,000'),
+    'the pinned specification no longer states the parsed-node ceiling');
+  const encoder = new TextEncoder();
+  const entries = (n) => Array.from({length: n}, (_, index) => 'k' + index);
+  const jsonSource = (n) => JSON.stringify({top: Object.fromEntries(entries(n).map((key) => [key, 1]))});
+  const yamlSource = (n) => 'top:\n' + entries(n).map((key) => '  ' + key + ': 1').join('\n') + '\n';
+  const read = (text, reader) => {
+    try { return 'accepted:' + Object.keys(readOaifSource(encoder.encode(text), reader).top).length; }
+    catch (error) {
+      if (!(error instanceof OaifRefusal) && !(error instanceof OaifYamlRefusal)) return 'wrong:' + String(error);
+      /* Parity is a claim about the RULE each reports. The two families decorate it differently —
+         the engine prefixes `source: `, the YAML reader carries the prose in `detail` — so the
+         decoration is stripped here and asserted separately below; otherwise the comparison could
+         pass for two different rules or fail for one rule stated by two readers. */
+      return 'refused:' + (error instanceof OaifYamlRefusal
+        ? error.detail : error.message.replace(/^source: /, ''));
+    }
+  };
+  assert.equal(read(jsonSource(49_998), 'strict-json'), 'accepted:49998');
+  assert.equal(read(yamlSource(49_998), 'restricted-yaml'), 'accepted:49998');
+  assert.equal(read(jsonSource(49_999), 'strict-json'), 'refused:parsed node limit exceeded');
+  assert.equal(read(yamlSource(49_999), 'restricted-yaml'), 'refused:parsed node limit exceeded',
+    'the YAML reader either missed the ceiling or reported a different rule for it');
+  assert.throws(() => readOaifSource(encoder.encode(jsonSource(49_999)), 'strict-json'),
+    (error) => error.message === 'source: parsed node limit exceeded',
+    'the engine refusal lost the stage prefix the corpus pins');
+  assert.throws(() => readOaifSource(encoder.encode(yamlSource(49_999)), 'restricted-yaml'),
+    (error) => error.code === 'NODE_LIMIT' && error.line === null && !error.message.includes('(line'),
+    'a document-wide ceiling invented a position or lost its rule name');
+  /* Positive control: the ceilings are not being reached by accident at ordinary sizes, and the two
+     dialects still produce one identical document — the refusal above is about the count, not about
+     the YAML reader being stricter in general. */
+  assert.deepEqual(readOaifSource(encoder.encode(yamlSource(40)), 'restricted-yaml'),
+    readOaifSource(encoder.encode(jsonSource(40)), 'strict-json'));
+  assert.equal(Object.keys(readOaifSource(encoder.encode(yamlSource(200)), 'restricted-yaml').top).length, 200);
 });
 
 /* ---------------------------------------------------------------- anchor table */

@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 527,
- "testCount": 3810,
+ "testCount": 3811,
  "suites": [
   {
    "file": "tests/adas-controllers.test.mjs",
@@ -3152,9 +3152,9 @@
   },
   {
    "file": "tests/wp13-paired-representation.test.mjs",
-   "bytes": 40483,
-   "sha256": "9abcba0ab5aa33e6651654f099e74d3316f7fb166b6bf1eeb708219e8ab750c3",
-   "titles": ["wp13-a every pinned accept vector survives an unchanged re-export byte-for-byte","wp13-a the release declaration round-trips through admission with identity, values and state intact","wp13-a the file form adds only the declared delimiter and re-reads to the same document","wp13-c the pinned yaml vectors agree with the json reader on the same published bytes","wp13-c the release ships one declaration as yaml and json and both forms agree exactly","wp13-c non-ascii keys stay raw, ordered by code point, per the pinned vectors","wp13-c the exact tokens of the pinned release survive the canonical form unchanged","wp13-d every pinned refusal vector refuses at the pinned stage in the pinned words","wp13-d the ingress ceilings come from the vendored specification text, not from the engine","wp13-d an unresolved reference refuses at the rule, and nothing is left admitted","wp13-d duplicate, unknown, malformed and oversize inputs refuse without a partial result","wp13-d a lone surrogate refuses in a member name as it does in a member value","wp13-d an incomplete UTF-8 sequence refuses with the reference octet span","wp13-d an overlong, surrogate or out-of-range UTF-8 form refuses with the reference wording","wp13-d a controlled-YAML refusal names the line its own call site located","wp13-a the committed cross-product anchor table agrees with the pinned carrier"]
+   "bytes": 44619,
+   "sha256": "1b913c65af4264dd8f7415edc23079c5670937ce9886a86f912dea7d5ba1a4be",
+   "titles": ["wp13-a every pinned accept vector survives an unchanged re-export byte-for-byte","wp13-a the release declaration round-trips through admission with identity, values and state intact","wp13-a the file form adds only the declared delimiter and re-reads to the same document","wp13-c the pinned yaml vectors agree with the json reader on the same published bytes","wp13-c the release ships one declaration as yaml and json and both forms agree exactly","wp13-c non-ascii keys stay raw, ordered by code point, per the pinned vectors","wp13-c the exact tokens of the pinned release survive the canonical form unchanged","wp13-d every pinned refusal vector refuses at the pinned stage in the pinned words","wp13-d the ingress ceilings come from the vendored specification text, not from the engine","wp13-d an unresolved reference refuses at the rule, and nothing is left admitted","wp13-d duplicate, unknown, malformed and oversize inputs refuse without a partial result","wp13-d a lone surrogate refuses in a member name as it does in a member value","wp13-d an incomplete UTF-8 sequence refuses with the reference octet span","wp13-d an overlong, surrogate or out-of-range UTF-8 form refuses with the reference wording","wp13-d a controlled-YAML refusal names the line its own call site located","wp13-d the parsed-node ceiling binds both read dialects at the same count","wp13-a the committed cross-product anchor table agrees with the pinned carrier"]
   },
   {
    "file": "tests/zarc-contract-package.test.mjs",
