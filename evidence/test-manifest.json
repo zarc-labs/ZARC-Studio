@@ -1496,8 +1496,8 @@
   },
   {
    "file": "tests/mission.test.mjs",
-   "bytes": 10688,
-   "sha256": "49bba4afa53701948c9ee36cd9efd8724b48193779c975b3b714c5a356781004",
+   "bytes": 11147,
+   "sha256": "79b2bbae9e111d5d5692ba83260c1bceae8c7723bdd9e8145d573f207099571a",
    "titles": ["all demonstration requirements pass and replay deterministically","delayed frames are not delivered early and faults discard queued frames","replacement and OTA reject unsafe transitions","board pin admission and attachment enforce compatible devices and power state","closed loop responds to sensor input and replay is isolated","mixed preset and observed ECU logs preserve source and reject stale or corrupt data","collector archives real file lines and publishes a live snapshot","snapshot publication retries sharing failures and preserves other errors"]
   },
   {
