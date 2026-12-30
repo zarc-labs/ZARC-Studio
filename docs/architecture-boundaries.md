@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 11 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 1 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 137 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 139 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 528 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 529 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -437,8 +437,10 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/e05-architecture-campaign.mjs` imports: lab/architecture-model.mjs, lab/domain.mjs
 - `tools/ecu-log-collector.mjs` imports: tools/atomic-log-publication.mjs
 - `tools/environment-campaign.mjs` imports: lab/environment-conditions.mjs, lab/environment-generator.mjs, lab/environment-serialization.mjs, lab/environment-validation.mjs
+- `tools/evidence-package-core.mjs` imports: none
 - `tools/evidence-package-sign.mjs` imports: none
 - `tools/evidence-package-verify.mjs` imports: none
+- `tools/evidence-package.mjs` imports: tools/evidence-package-core.mjs
 - `tools/first-load-census.mjs` imports: none
 - `tools/graphics-dependency.mjs` imports: none
 - `tools/host-support-matrix.mjs` imports: none
@@ -729,7 +731,8 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/ecu-replacement.test.mjs` imports: lab/domain.mjs, lab/project.mjs, studio/ecu-replacement.mjs
 - `tests/empty-state-guidance.test.mjs` imports: studio/i18n-catalogs.mjs
 - `tests/environment-models.test.mjs` imports: lab/environment-models.mjs
-- `tests/evidence-package.test.mjs` imports: tools/evidence-package-sign.mjs, tools/evidence-package-verify.mjs
+- `tests/sdv-evidence-envelope.test.mjs` imports: tools/evidence-package-core.mjs, tools/evidence-package.mjs
+- `tests/sdv-evidence-envelope.test.mjs` imports: tools/evidence-package-sign.mjs, tools/evidence-package-verify.mjs
 - `tests/evidence.test.mjs` imports: lab/domain.mjs, lab/vendor.mjs
 - `tests/extension-lifecycle.test.mjs` imports: lab/extension-lifecycle.mjs
 - `tests/extension-schema-parity.test.mjs` imports: lab/extension-sdk-v1.mjs, lab/project.mjs
