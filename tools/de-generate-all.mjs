@@ -22,7 +22,10 @@
    exits non-zero fails the run, and every step that declares it consumes that publication is
    withheld and named; steps that consume nothing from it still run, because this entry point exists
    to repair stranded surfaces and a single absent generator used to strand nine of them. The gate
-   then reports per surface, so a partial chain produces a per-surface verdict rather than none. */
+   then reports per surface, so a partial chain produces a per-surface verdict rather than none.
+   The reverse edge is refused too, and for a different reason (#1031): a WRITING step whose output a
+   later writing step records is withheld when that recorder will not run, because the write strands
+   the record instead of repairing it. See `writingConsumers` below for the measurement. */
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -146,6 +149,53 @@ function withheldBy(step,failed,withheld){
  return (step.requires??[]).find(need=>failed.includes(need)||Object.prototype.hasOwnProperty.call(withheld,need))??null;
 }
 
+/* The reverse edge of the same declaration, and the reason #1031 AMPLIFIES rather than merely fails.
+   `requires` reads forward ("I consume that step's publication"); read backward it says "that step
+   records what I publish". `sdk-mirror` publishes `sdk/sdk-manifest.json` and `maturity-publication`
+   requires it, because the ladder stores the manifest's SHA-256 (`tools/maturity.py:107`, and the
+   independent `verifyRegisterPins` in the gate compares the same raw bytes). So when the ladder is not
+   going to run — withheld by an unrelated failure, or simply outside the selection — writing the mirror
+   is not a partial repair, it is a NEW stranding: the write moves bytes the committed ladder pins, and
+   `tools/de-sdk-package.mjs:44` hides that from the mirror leg by normalising `revision`, `generated`
+   and `generatedFrom` away. Measured at `448886f6f8` (run 52627658623, job 162857801612): the read-only
+   gate reported 2 failing legs, the chain's `WROTE sdk-mirror` at 22:29:16 turned it into 4, and neither
+   addition was a defect in the tree the job was handed. Refusing the write is the fail-closed half of
+   that measurement: fewer repairs, never a stranded surface the run caused.
+   Only a WRITING consumer counts. A check-only step such as `reuse-catalog` publishes nothing, so
+   running its producer without it leaves no committed surface inconsistent — it leaves a check unmade,
+   which is exactly what the gate below still reports. */
+function writingConsumers(){
+ const consumers=new Map();
+ for(const step of CHAIN)if(step.write)for(const need of step.requires??[]){
+  if(!consumers.has(need))consumers.set(need,[]);
+  if(!consumers.get(need).includes(step.id))consumers.get(need).push(step.id);
+ }
+ return consumers;
+}
+
+/* Steps that cannot publish in this run, to a fixed point over `requires`: outside the selection,
+   already failed, already withheld, or dependent on one of those. A step whose prerequisites have not
+   been attempted yet is not assumed doomed; it is reported as it turns out. */
+function doomedSteps({selected,failed,withheld}){
+ const doomed=new Set();
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const step of CHAIN){
+   if(doomed.has(step.id))continue;
+   if(!selected.has(step.id)){doomed.add(step.id);changed=true;continue}
+   if((step.requires??[]).some(need=>doomed.has(need)||failed.includes(need)
+    ||Object.prototype.hasOwnProperty.call(withheld,need))){doomed.add(step.id);changed=true}
+  }
+ }
+ return doomed;
+}
+
+/* A writing step is stranded when a step that records its output will not run in this attempt. */
+function strandedBy(step,consumers,doomed){
+ return (consumers.get(step.id)??[]).find(consumer=>doomed.has(consumer))??null;
+}
+
 export function runChain({root=ROOT,only=null}={}){
  // Structural agreement only: whether a generator is on disk is answered per step, so an absent
  // tool produces a named failure for its own step and a named withholding for what consumes it.
@@ -158,15 +208,23 @@ export function runChain({root=ROOT,only=null}={}){
   if(!selection.steps.length)throw new Error('the selection ran nothing');
   steps=selection.steps;
  }
+ const consumers=writingConsumers();
+ const selected=new Set(steps.map(step=>step.id));
  const rows=[];
  const failed=[];
  const withheld={};
  for(const step of steps){
-  const cause=withheldBy(step,failed,withheld);
+  const doomed=doomedSteps({selected,failed,withheld});
+  const cause=withheldBy(step,failed,withheld)
+   ??(step.write?strandedBy(step,consumers,doomed):null);
   if(cause){
    withheld[step.id]=cause;
-   rows.push({id:step.id,ok:false,withheld:true,detail:'not attempted: '+cause+' did not run'});
-   process.stdout.write('HELD   '+step.id+': withheld because '+cause+' failed\n');
+   const known=failed.includes(cause)||Object.prototype.hasOwnProperty.call(withheld,cause);
+   const reason=known?cause+' did not run':!selected.has(cause)?cause+' is not part of this run'
+    :cause+' cannot run';
+   rows.push({id:step.id,ok:false,withheld:true,detail:'not attempted: '+reason
+    +', so writing '+(step.publishes??[]).join(', ')+' would strand it un-re-derived'});
+   process.stdout.write('HELD   '+step.id+': withheld because '+reason+'\n');
    continue;
   }
   const row=runStep(step,root);

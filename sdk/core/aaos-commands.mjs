@@ -21,7 +21,7 @@ export function parseFloatValue(text){
 export function parseIntValue(text){
   if(typeof text!=='string'||/failed to|no property|permission denied|exception|status:\s*(?:UNAVAILABLE|ERROR|[12]\b)/i.test(text))return null;
   const match=text.match(/int32Values\s*[:=]\s*\[\s*(-?\d+)/i);
-  return match?Number(match[1]):null;
+  if(!match)return null;const n=Number(match[1]);return Number.isFinite(n)?n:null;
 }
 
 export function validateCommand(c,session,last){

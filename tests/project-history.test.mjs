@@ -147,3 +147,40 @@ test('standalone CLI entry writes JSON and refuses a bad command without success
  assert.equal(out,'');
  assert.match(err,/Usage/);
 });
+
+/* The same entry point must be able to SUCCEED. Each subcommand used to forward
+   one argument fewer than the exported reader takes, so every leg died in the
+   validators and only the failure branch above was ever observed. The
+   assertions below are the reported values, not a re-run of the library. */
+test('the standalone entry point reaches each reader with its documented arguments',()=>{
+ const {root,oid}=fixture();
+ let out='',err='';
+ const capture={out:{write:s=>out+=s},err:{write:s=>err+=s}};
+ const run=(...args)=>{out='';err='';return runProjectHistory(args,capture);};
+ try{
+  assert.equal(run('resolve',root,oid),0,`resolve refused: ${err.trim()}`);
+  const resolved=JSON.parse(out);
+  assert.equal(resolved.status,'present');
+  assert.equal(resolved.revision,oid);
+  assert.equal(resolved.resolvedOid,oid);
+  assert.equal(resolved.limitations,LIMITATIONS);
+
+  assert.equal(run('log',root,REGISTER),0,`log refused: ${err.trim()}`);
+  const listed=JSON.parse(out);
+  assert.equal(listed.path,REGISTER);
+  assert.equal(listed.commitCount,1);
+  assert.equal(listed.commits[0].oid,oid);
+
+  assert.equal(run('register',root,'register',oid),0,`register refused: ${err.trim()}`);
+  const materialised=JSON.parse(out);
+  assert.equal(materialised.status,'present');
+  assert.equal(materialised.register,'register');
+  assert.equal(materialised.content,CONTENT);
+  assert.equal(materialised.sha256,createHash('sha256').update(CONTENT,'utf8').digest('hex'));
+
+  // wrong arity still refuses, and refuses without writing a success document
+  assert.equal(run('register',root,'register'),1);
+  assert.equal(out,'');
+  assert.match(err,/Usage/);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});

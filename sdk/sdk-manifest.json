@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.0",
-  "revision": "07bdbe4c4307ece55eae7047907950df897f47d9",
-  "generated": "2026-12-29",
-  "generatedFrom": "commit date of revision 07bdbe4c4307ece55eae7047907950df897f47d9; reproducible, not a build timestamp",
+  "revision": "659acb4016c408d4155ce2d35ae96bc5b0ed399e",
+  "generated": "2026-12-30",
+  "generatedFrom": "commit date of revision 659acb4016c408d4155ce2d35ae96bc5b0ed399e; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -273,6 +273,7 @@
       "exports": [
         "MAX_BYTES",
         "MAX_DEPTH",
+        "MAX_NODES",
         "OaifYamlRefusal",
         "SAFE_INT",
         "parseControlledYaml"
@@ -2980,7 +2981,7 @@
     },
     {
       "path": "cli/project-history.mjs",
-      "sha256": "8f079da2e737585b3a19e356c941c10aff111ee1d8e1c5ff267fd12e17165fc9"
+      "sha256": "6bb45bebf89fcd1a65530c2ca80bec58ed60e2dce83929eb04f5942e87ade1d1"
     },
     {
       "path": "contracts/contract-package.mjs",
@@ -2992,7 +2993,7 @@
     },
     {
       "path": "core/aaos-commands.mjs",
-      "sha256": "2cac937da0fcaae4df03989ecc79cf38ef5d37df5e2d2ebe364c0a9874334389"
+      "sha256": "24d83e8cd51c60ef666a3f350a83714e04763d9d9a845b720f543cd25c4ced0c"
     },
     {
       "path": "core/assistant-context.mjs",
@@ -3036,7 +3037,7 @@
     },
     {
       "path": "core/oaif-canonical.mjs",
-      "sha256": "9eff554c65cd820f43f149c5329cb60bcf18365dba8baede4ae9752f6223d217"
+      "sha256": "a4ce84a1c63abeba720dfa9c861825d23feaab4b37190a54fa2e52e15c24ac54"
     },
     {
       "path": "core/oaif-revision.mjs",
@@ -3044,7 +3045,7 @@
     },
     {
       "path": "core/oaif-yaml.mjs",
-      "sha256": "a81fe35b38828aa58e771f4ba8be46bb4dc2f6029d38c0264172243defb71845"
+      "sha256": "7beb55462aed7e9cf9d052fe38f801cd4821da6c7c713a3a36f1f80b9f79555c"
     },
     {
       "path": "core/portable-project-paths.mjs",
@@ -3156,7 +3157,7 @@
     },
     {
       "path": "lab/comm-a2l.mjs",
-      "sha256": "442e7160e50b9d587c4af5786ca95bcfd5da73d044f2d78dd087a7eaf2d13233"
+      "sha256": "000c314bbcd3e825b14f8d3c00b627da57844a82409a335042fd351a8cb1a704"
     },
     {
       "path": "lab/comm-asc.mjs",
@@ -3740,7 +3741,7 @@
     },
     {
       "path": "lab/w3-devws-codegen.mjs",
-      "sha256": "c5039c2765ef6916d2a74d209f3714dd257f3717be4071e0dba76d93792d6020"
+      "sha256": "15413495213c5f837a62a80df68390c606023b49e9ad4ddc2db6e4fca27106f4"
     },
     {
       "path": "lab/w3-devws-virtual-ecu.mjs",

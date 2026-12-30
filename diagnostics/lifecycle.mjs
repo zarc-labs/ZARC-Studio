@@ -95,9 +95,14 @@ function admitCheckpointContract(inspected,checkpoint){
  if(checkpoint.cleanupVerification!=='VERIFIED')return {ok:false,reason:'CHECKPOINT_CLEANUP_NOT_VERIFIED'};
  return {ok:true};
 }
+const plainObject=v=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
 export function recoverDebugState(session,stateSnapshot,checkpoint=null){
  check(session!==null&&typeof session==='object','Invalid debug session for recovery');
- check(stateSnapshot!==null&&typeof stateSnapshot==='object','Invalid state snapshot for recovery');
+ // The snapshot is caller-owned and its state fields are never interpreted here, so
+ // the admitted record may only claim what it can actually check: that the snapshot is
+ // a plain record, and — when it names a checkpoint — that the name is the admitted
+ // contract's. Anything else stays an unbound pass-through, not an accepted state.
+ check(plainObject(stateSnapshot),'Invalid state snapshot for recovery');
  const inspected=inspectLifecycle(session);
  const base={schema:'zarc-studio.debug-state-recovery/1',profile:inspected.profile,sourceRevision:inspected.sourceRevision,studioRevision:inspected.studioRevision,providerSha256:inspected.providerSha256,frameCount:inspected.frames.length,writeAuthority:false,acceptance:'NOT RUN'};
  // DBG-029: a compatible, cleanup-verified virtual debug-checkpoint contract
@@ -106,7 +111,11 @@ export function recoverDebugState(session,stateSnapshot,checkpoint=null){
  // can never authenticate or restore debugger state.
  const admitted=admitCheckpointContract(inspected,checkpoint);
  if(!admitted.ok)return {...base,snapshotAccepted:false,recovery:'NOT RUN',reason:checkpoint===null?'NO_ADMITTED_DEBUG_CHECKPOINT_CONTRACT':admitted.reason};
+ if(Object.hasOwn(stateSnapshot,'checkpointId')&&stateSnapshot.checkpointId!==checkpoint.checkpointId)
+  return {...base,snapshotAccepted:false,recovery:'NOT RUN',reason:'SNAPSHOT_CHECKPOINT_MISMATCH',snapshotCheckpointBinding:'MISMATCH'};
  return {...base,snapshotAccepted:true,recovery:'VIRTUAL_POST_MORTEM_STATE_ADMITTED',reason:null,
+  snapshotCheckpointBinding:Object.hasOwn(stateSnapshot,'checkpointId')?'MATCHED':'ABSENT_FROM_SNAPSHOT',
+  snapshotFieldCount:Object.keys(stateSnapshot).length,
   checkpointId:checkpoint.checkpointId,targetClass:'virtual',checkpointState:checkpoint.state,stopReason:checkpoint.stopReason,
   pinnedArtifacts:checkpoint.artifacts.map(a=>({name:a.name,sizeBytes:a.sizeBytes,sha256:a.sha256})),
   artifactVerification:'PINNED_DIGESTS_STRUCTURALLY_ADMITTED_REHASH_NOT_PERFORMED_IN_LIFECYCLE_VIEW',

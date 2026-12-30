@@ -30,6 +30,7 @@ import {
   hexToBytes, readOaifSource, readOaifText, sha256Hex,
 } from '../core/oaif-canonical.mjs';
 import {sortedMemberNames} from '../core/canonical-order.mjs';
+import {MAX_NODES, OaifYamlRefusal, parseControlledYaml} from '../core/oaif-yaml.mjs';
 import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -352,6 +353,222 @@ test('wp13-d duplicate, unknown, malformed and oversize inputs refuse without a 
   }, 'the unknown-field refusal does not enumerate the declared fields');
   const ok = await openOaifContract(base);
   assert.equal(ok.inspect().status, 'ACCEPTED', 'the control document no longer admits');
+});
+
+/* ---------------------------------------------------------------- reader refusals */
+
+test('wp13-d a lone surrogate refuses in a member name as it does in a member value', () => {
+  /* Pinned vector OAIF-REF-009 covers the VALUE position only. The rule is about the document's
+     UTF-8 form, so it binds a name exactly as hard: a name that survives here reaches
+     `canonicalBytes` and is replaced with U+FFFD, which digests a byte sequence the source never
+     held. Nothing here asks the engine what it produces — the expected words are the pinned
+     reference text of OAIF-REF-009, and the expected shape is that the document is refused. */
+  const REFUSED = 'invalid Unicode surrogate';
+  const cases = [
+    ['the pinned value position', '{"a":"\\ud800"}'],
+    ['a top-level member name', '{"\\ud800":"a"}'],
+    ['a nested member name', '{"a":{"\\ud800":1}}'],
+    ['an array element object name', '{"a":[{"\\udfff":1}]}'],
+  ];
+  for (const [label, text] of cases) {
+    let outcome = 'accepted';
+    try {
+      const value = readOaifText(text, 'strict-json');
+      outcome = 'accepted:' + encodeCanonical(value);
+    } catch (error) {
+      outcome = error instanceof OaifRefusal && error.message.includes(REFUSED) ? 'refused' : 'wrong:' + error.message;
+    }
+    assert.equal(outcome, 'refused', label + ': a lone surrogate was not refused as ' + REFUSED);
+  }
+  /* Positive controls: a well-formed astral key and a BMP non-ascii key both survive, so the
+     refusal above is about the lone surrogate and not about the key position in general. */
+  assert.deepEqual(Object.keys(readOaifText('{"\\ud83d\\ude00":1}', 'strict-json')), ['\u{1F600}']);
+  assert.deepEqual(Object.keys(readOaifText('{"ü":1}', 'strict-json')), ['ü']);
+});
+
+test('wp13-d an incomplete UTF-8 sequence refuses with the reference octet span', () => {
+  /* Each expected string below was MEASURED from the reference decoder, not written from the
+     implementation: `b'...'.decode('utf-8')` in Python, transcribed into the row. The engine must
+     agree with it because refusal text is part of this read contract (the corpus scores
+     `message_contains` against published reference messages, and OAIF-REF-011 pins exactly one of
+     these shapes for the start-byte case). Nothing here asks the engine what it prints and writes
+     that answer down. */
+  const rows = [
+    ['a lone dangling lead octet', [0xe2],
+      "source: 'utf-8' codec can't decode byte 0xe2 in position 0: unexpected end of data"],
+    ['a two-octet start of a four-octet sequence', [0xf0, 0x9f],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: unexpected end of data"],
+    ['three of four after a brace', [0x7b, 0xf0, 0x9f, 0x98],
+      "source: 'utf-8' codec can't decode bytes in position 1-3: unexpected end of data"],
+    ['two of three after a brace', [0x7b, 0xe2, 0x82],
+      "source: 'utf-8' codec can't decode bytes in position 1-2: unexpected end of data"],
+    ['one lead then a byte that cannot continue it', [0xe2, 0x28],
+      "source: 'utf-8' codec can't decode byte 0xe2 in position 0: invalid continuation byte"],
+    ['two good octets then one that cannot continue', [0xe2, 0x82, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"],
+    ['three good octets then one that cannot continue', [0xf0, 0x9f, 0x98, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-2: invalid continuation byte"],
+  ];
+  for (const [label, bytes, expected] of rows) {
+    const input = new Uint8Array(bytes);
+    const copy = new Uint8Array(bytes);
+    let outcome = 'accepted';
+    try { readOaifSource(input, 'strict-json'); } catch (error) {
+      outcome = error instanceof OaifRefusal ? error.message : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, expected, label + ': the refusal is not the reference wording');
+    assert.deepEqual(input, copy, label + ': the refusal mutated the input bytes');
+  }
+  /* Positive control: the same lead octets completed in order read cleanly, so the refusals above
+     are about the incomplete sequence and not about non-ascii bytes in general. */
+  assert.deepEqual(readOaifSource(new TextEncoder().encode('{"€":1}'), 'strict-json'), {'€': 1});
+  assert.deepEqual(readOaifSource(new TextEncoder().encode('{"😀":1}'), 'strict-json'), {'😀': 1});
+});
+
+test('wp13-d an overlong, surrogate or out-of-range UTF-8 form refuses with the reference wording', () => {
+  /* The predecessor lane deferred this row for want of a corpus vector, on the belief that the
+     reference calls these `illegal UTF-8 start byte`. That premise is retracted here: measured on
+     the reference decoder, every one of them is `invalid continuation byte` naming the LEAD octet,
+     because the reference narrows the band of acceptable SECOND octets per lead instead of deriving
+     a code point and range-checking it. The corpus pins no raw-byte vector for these four shapes
+     (OAIF-REF-009 is a JSON `\ud800` escape, OAIF-REF-011 is a 0xff start byte), so each expected
+     string below is transcribed from `b'...'.decode('utf-8')` in the reference decoder, which is
+     the same instrument the seven rows above were taken from — not from this engine. The refusal
+     SET is unchanged by the fix; only the text and the span of the band-miss-then-EOF rows are. */
+  const rows = [
+    ['overlong three-octet form', [0xe0, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    ['UTF-8-encoded surrogate', [0xed, 0xa0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    ['overlong four-octet form', [0xf0, 0x80, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xf0 in position 0: invalid continuation byte"],
+    ['above U+10FFFF', [0xf4, 0x90, 0x80, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    ['band miss on the last octet the source holds', [0xe0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xe0 in position 0: invalid continuation byte"],
+    ['surrogate band miss then EOF', [0xed, 0xa0],
+      "source: 'utf-8' codec can't decode byte 0xed in position 0: invalid continuation byte"],
+    ['range band miss then EOF', [0xf4, 0x90],
+      "source: 'utf-8' codec can't decode byte 0xf4 in position 0: invalid continuation byte"],
+    ['a permitted second octet then a bad third', [0xe0, 0xa0, 0x28],
+      "source: 'utf-8' codec can't decode bytes in position 0-1: invalid continuation byte"],
+    ['the shortest two-octet form is not a start byte at all', [0xc0, 0x80],
+      "source: 'utf-8' codec can't decode byte 0xc0 in position 0: invalid start byte"],
+    ['F5 is past the last legal lead', [0xf5],
+      "source: 'utf-8' codec can't decode byte 0xf5 in position 0: invalid start byte"],
+  ];
+  for (const [label, bytes, expected] of rows) {
+    const input = new Uint8Array(bytes);
+    const copy = new Uint8Array(bytes);
+    let outcome = 'accepted';
+    try { readOaifSource(input, 'strict-json'); } catch (error) {
+      outcome = error instanceof OaifRefusal ? error.message : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, expected, label + ': the refusal is not the reference wording');
+    assert.deepEqual(input, copy, label + ': the refusal mutated the input bytes');
+  }
+  /* Positive controls: the boundary code points the narrowed bands are meant to KEEP — U+0800 just
+     above the three-octet floor, U+D7FF just under the surrogate range, U+10000 just above the
+     four-octet floor and U+10FFFF the last legal code point — all still read. A band that refused
+     these would be a widened gate, not a corrected one. */
+  for (const text of ['\u0800', '\ud7ff', '\uffff', '\u{10000}', '\u{10ffff}']) {
+    assert.deepEqual(readOaifSource(new TextEncoder().encode(JSON.stringify({a: text})), 'strict-json'),
+      {a: text}, 'the band model lost the legal code point U+' + text.codePointAt(0).toString(16));
+  }
+});
+
+/* ---------------------------------------------------------------- reader refusals */
+
+test('wp13-d a controlled-YAML refusal names the line its own call site located', () => {
+  /* The expected line numbers below are facts about the INPUT written by hand: each document is
+     built so the refused construct sits on a known line, and nothing here reads the number back out
+     of the engine to use as its own expectation. The reader threads `line.number` into 52 of its 62
+     refusal sites and `OaifYamlRefusal` formats `(line N)` for exactly that purpose, so a refusal
+     that arrives with `line: null` has thrown away the one thing that makes an authoring refusal
+     actionable. Before this row existed the arity of `fail` silently dropped the third argument at
+     every one of those 52 sites, so the feature was unreachable and unfalsifiable at once. */
+  const rows = [
+    ['a duplicate key on line 2', 'a: 1\na: 2\n', 'KEY_DUPLICATE', 'duplicate key "a"', 2],
+    ['an indentation change on line 2', 'a: 1\n b: 2\n', 'INDENT_UNEXPECTED_MAPPING',
+      'unexpected indentation in a block mapping', 2],
+    ['an unknown escape on line 1', 'a: "\\q"\n', 'ESCAPE_UNKNOWN', 'unknown escape \\q', 1],
+    ['an unknown escape on line 3', 'top: 1\nmid: 2\nsub: "x\\z y"\n', 'ESCAPE_UNKNOWN', 'unknown escape \\z', 3],
+    ['a duplicate key inside a nested mapping on line 4', 'top:\n  x: 1\n  y: 2\n  y: 3\n',
+      'KEY_DUPLICATE', 'duplicate key "y"', 4],
+    ['an explicit document end on line 3', 'a: 1\nb: 2\n...\n', 'DOCUMENT_END_NOT_SUPPORTED',
+      'an explicit document end is not supported', 3],
+  ];
+  for (const [label, text, code, detail, line] of rows) {
+    let outcome = 'accepted';
+    try { parseControlledYaml(text); } catch (error) {
+      outcome = error instanceof OaifYamlRefusal
+        ? error.code + '@' + error.line + '@' + error.message
+        : 'wrong:' + String(error);
+    }
+    assert.equal(outcome, code + '@' + line + '@oaif yaml refused: ' + detail + ' (line ' + line + ')',
+      label + ': the refusal lost the line its call site located');
+  }
+  /* Positive controls. A refusal the reader genuinely cannot position — the document-wide tab
+     ban, which runs before any line exists — keeps `line: null` rather than inventing one, and a
+     well-formed document still parses. Both keep the assertion above about the dropped argument
+     rather than about refusals in general. */
+  let global = null;
+  try { parseControlledYaml('a: 1\n\tb: 2\n'); } catch (error) { global = error; }
+  assert.equal(global.code, 'TAB_CHARACTER_NOT_ADMITTED');
+  assert.equal(global.line, null, 'an unpositioned refusal invented a line number');
+  assert.ok(!global.message.includes('(line'), 'the unpositioned refusal claimed a line');
+  assert.deepEqual(parseControlledYaml('a: 1\nb:\n  c: 2\n'), {a: 1, b: {c: 2}});
+});
+
+test('wp13-d the parsed-node ceiling binds both read dialects at the same count', () => {
+  /* `specification/core.md` §2 states one ceiling for the read dialects — 1 MiB, 48 levels, 50,000
+     parsed nodes — and OAIF_LIMITS publishes it, but only `strict-json` enforced the third: the
+     restricted-yaml reader checked the byte and depth ceilings and counted nothing, so a 588 KiB
+     document of 49,999 mappings was admitted where the identical JSON spelling of the same document
+     refused. The ceiling is restated as MAX_NODES in the YAML module for the same reason MAX_BYTES
+     and MAX_DEPTH are (canonical imports yaml, never the other way), so the first assertion below
+     binds the restatement to the published value instead of trusting the comment. The two documents
+     built here are the SAME document in the two dialects, and each has 2 collections plus one scalar
+     per entry: 49,998 entries is exactly 50,000 nodes, 49,999 is one past it. Both dialects must
+     agree at both sides of that line — this is a parity claim, not a claim about either reader. */
+  const pinFile = JSON.parse(readFileSync(join(ROOT, 'docs/oaif-6.0.0-release-pin.json'), 'utf8'));
+  assert.equal(MAX_NODES, OAIF_LIMITS.maxParsedNodes, 'the YAML restatement drifted from OAIF_LIMITS');
+  assert.equal(pinFile.read_dialect.max_parsed_nodes, MAX_NODES, 'the ceiling moved off the pinned release');
+  assert.ok(readVendoredText('specification/core.md').includes('50,000'),
+    'the pinned specification no longer states the parsed-node ceiling');
+  const encoder = new TextEncoder();
+  const entries = (n) => Array.from({length: n}, (_, index) => 'k' + index);
+  const jsonSource = (n) => JSON.stringify({top: Object.fromEntries(entries(n).map((key) => [key, 1]))});
+  const yamlSource = (n) => 'top:\n' + entries(n).map((key) => '  ' + key + ': 1').join('\n') + '\n';
+  const read = (text, reader) => {
+    try { return 'accepted:' + Object.keys(readOaifSource(encoder.encode(text), reader).top).length; }
+    catch (error) {
+      if (!(error instanceof OaifRefusal) && !(error instanceof OaifYamlRefusal)) return 'wrong:' + String(error);
+      /* Parity is a claim about the RULE each reports. The two families decorate it differently —
+         the engine prefixes `source: `, the YAML reader carries the prose in `detail` — so the
+         decoration is stripped here and asserted separately below; otherwise the comparison could
+         pass for two different rules or fail for one rule stated by two readers. */
+      return 'refused:' + (error instanceof OaifYamlRefusal
+        ? error.detail : error.message.replace(/^source: /, ''));
+    }
+  };
+  assert.equal(read(jsonSource(49_998), 'strict-json'), 'accepted:49998');
+  assert.equal(read(yamlSource(49_998), 'restricted-yaml'), 'accepted:49998');
+  assert.equal(read(jsonSource(49_999), 'strict-json'), 'refused:parsed node limit exceeded');
+  assert.equal(read(yamlSource(49_999), 'restricted-yaml'), 'refused:parsed node limit exceeded',
+    'the YAML reader either missed the ceiling or reported a different rule for it');
+  assert.throws(() => readOaifSource(encoder.encode(jsonSource(49_999)), 'strict-json'),
+    (error) => error.message === 'source: parsed node limit exceeded',
+    'the engine refusal lost the stage prefix the corpus pins');
+  assert.throws(() => readOaifSource(encoder.encode(yamlSource(49_999)), 'restricted-yaml'),
+    (error) => error.code === 'NODE_LIMIT' && error.line === null && !error.message.includes('(line'),
+    'a document-wide ceiling invented a position or lost its rule name');
+  /* Positive control: the ceilings are not being reached by accident at ordinary sizes, and the two
+     dialects still produce one identical document — the refusal above is about the count, not about
+     the YAML reader being stricter in general. */
+  assert.deepEqual(readOaifSource(encoder.encode(yamlSource(40)), 'restricted-yaml'),
+    readOaifSource(encoder.encode(jsonSource(40)), 'strict-json'));
+  assert.equal(Object.keys(readOaifSource(encoder.encode(yamlSource(200)), 'restricted-yaml').top).length, 200);
 });
 
 /* ---------------------------------------------------------------- anchor table */

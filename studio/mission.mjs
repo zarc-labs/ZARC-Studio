@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
 // Local, deterministic demonstration orchestration. No physical or native claims.
 import {VehicleLab,ECU_IDS,TRANSPORTS,VENDORS,compatible} from '../lab/vehicle-lifecycle.mjs';
 import {composeArchitecture,validateAssembly,DEVICES,USE_CASES,INPUT_RANGES} from '../lab/vehicle-composer.mjs';

@@ -29,6 +29,12 @@ test('all demonstration requirements pass and replay deterministically',()=>{
   assert.equal(parseFloatValue('floatValues: [12.5]'),12.5);
   assert.equal(parseFloatValue('failed to read property'),null);
   assert.equal(parseIntValue('int32Values: [1]'),1);
+  assert.equal(parseIntValue('int32Values: [-2147483648]'),-2147483648);
+  assert.equal(parseIntValue('int32Values: [2147483647]'),2147483647);
+  assert.equal(parseIntValue('int32Values: ['+'9'.repeat(400)+']'),null,
+    'a dump that cannot be an int32 is a failed read, as it is for the float sibling');
+  assert.equal(parseFloatValue('floatValues: ['+'9'.repeat(400)+']'),null);
+  assert.equal(parseIntValue('int32Values: [failed to read property]'),null);
   assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'headlights',value:0.5},'s',0),false);
   assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:8},'s',0),true);
   assert.equal(validateCommand({schema:'zarc.aaos.commands/1',sessionId:'s',sequence:1,property:'speed',value:100},'s',0),false);

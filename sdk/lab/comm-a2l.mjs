@@ -108,18 +108,24 @@ export function parseA2l({content}){
   basis:BASIS,isolation:ISOLATION});
 }
 
-/** Extract measurement addresses from A2L (bounded subset). */
+/** Extract measurement addresses from A2L (bounded subset). The bounded parser
+ * records measurement names and line numbers only; ASAP2 keeps ECU addresses
+ * in MEMORY_SEGMENT/IF_DATA sections this parser does not read. Unknown is
+ * therefore reported as null with resolved:false — never a zero placeholder a
+ * consumer could act on as a real pin. */
 export function extractMeasurementAddresses({a2lResult}){
  check(a2lResult&&a2lResult.schema==='zarc-studio.a2l-parse/1','Invalid A2L parse result');
- // In a full implementation, this would extract ECU address and address extension.
- // Bounded subset: return measurement names with placeholder addresses.
+ const measurements=a2lResult.measurements.map(m=>({
+  name:m.name,
+  address:null, // ECU address is outside the bounded parsed subset.
+  dataType:null, // Not recorded by the bounded parser for this schema.
+  byteOrder:null,
+  resolved:false
+ }));
  return Object.freeze({schema:'zarc-studio.a2l-measurement-addr/1',interpretation:'bounded A2L measurement addresses (simulated)',
-  measurements:a2lResult.measurements.map(m=>({
-   name:m.name,
-   address:0x00000000, // Placeholder: real implementation would parse ECU and address.
-   dataType:'ULONG', // Placeholder.
-   byteOrder:'1'
-  })),
+  measurementCount:measurements.length,
+  resolvedCount:measurements.filter(m=>m.resolved).length,
+  measurements:copy(measurements),
   basis:BASIS,isolation:ISOLATION});
 }
 

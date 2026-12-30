@@ -91,3 +91,28 @@ test('DBG-029 without a checkpoint, for physical targets or on incompatible cont
  assert.throws(()=>recoverDebugState(null,{}),/Invalid debug session/);
  assert.throws(()=>recoverDebugState(s,null),/Invalid state snapshot/);
 });
+
+/* The recovery verdict used to accept ANY object as the state snapshot: an array,
+   a Map, or a snapshot taken at a different checkpoint all produced
+   snapshotAccepted:true, while the returned document claimed a post-mortem state
+   was admitted. The snapshot is caller-owned, so the only claims this function may
+   make are (a) the value is a plain record and (b) if it names a checkpoint, that
+   name matches the admitted checkpoint contract produced by
+   captureVirtualDebugCheckpoint. */
+test('DBG-029 a snapshot must be a plain record and may not name a different checkpoint',async()=>{
+ const s=session();
+ const cleaned=await verifiedCheckpoint();
+ assert.throws(()=>recoverDebugState(s,[],cleaned),/Invalid state snapshot/);
+ assert.throws(()=>recoverDebugState(s,new Map(),cleaned),/Invalid state snapshot/);
+ const mismatch=recoverDebugState(s,{state:'STOPPED',checkpointId:'cp-other'},cleaned);
+ assert.equal(mismatch.snapshotAccepted,false);
+ assert.equal(mismatch.recovery,'NOT RUN');
+ assert.equal(mismatch.reason,'SNAPSHOT_CHECKPOINT_MISMATCH');
+ const matched=recoverDebugState(s,{state:'STOPPED',checkpointId:'cp-029'},cleaned);
+ assert.equal(matched.snapshotAccepted,true);
+ assert.equal(matched.snapshotCheckpointBinding,'MATCHED');
+ // No checkpoint name in the caller's record stays an explicitly unbound pass-through.
+ const unbound=recoverDebugState(s,{state:'STOPPED'},cleaned);
+ assert.equal(unbound.snapshotAccepted,true);
+ assert.equal(unbound.snapshotCheckpointBinding,'ABSENT_FROM_SNAPSHOT');
+});
