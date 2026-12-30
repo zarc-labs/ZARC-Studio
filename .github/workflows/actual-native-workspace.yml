@@ -39,8 +39,8 @@ jobs:
       - name: Verify actual semantic language services
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y clangd gdb
+          bash "$GITHUB_WORKSPACE/tools/ci-apt-run.sh" update
+          bash "$GITHUB_WORKSPACE/tools/ci-apt-run.sh" install -y clangd gdb
           command -v clangd
           python3 -B tests/test_native_development.py -v
           ZARC_TEST_INTERACTIVE_GDB=1 python3 -B tests/test_native_debug_session.py -v
