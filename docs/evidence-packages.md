@@ -12,7 +12,7 @@ node tools/evidence-package.mjs pack input.json > package.json
 node tools/evidence-package.mjs verify package.json
 node tools/evidence-package.mjs verify package.json --pin <trusted-sha256> --artifacts <directory>
 node tools/evidence-package.mjs mission mission-export.json <session-id> <studio-commit-sha> > projected.json
-node --test tests/sdv-evidence-envelope.test.mjs
+node --test tests/evidence-package.test.mjs
 ```
 
 The artifact directory contains files named exactly by their bounded artifact
@@ -20,6 +20,21 @@ IDs. Verification checks the declared length and SHA-256 of every declared
 artifact when the directory is supplied. Without it, only the envelope is
 checked. Inputs and individual artifact files are limited to 32 MiB.
 Commands return 0 for consistent output and 2 on refusal.
+
+The existing repository Ed25519 candidate signer and verifier can also protect
+the envelope file. Generate and protect keys outside the repository using the
+existing `tools/evidence-package-sign.mjs keygen` command, then run
+
+```sh
+node tools/sdv-evidence-signature.mjs sign envelope.json private.pem public.pem signer-id > signed.json
+node tools/sdv-evidence-signature.mjs verify signed.json <envelope-directory> <trusted-key-sha256>
+```
+
+The signed manifest binds the envelope basename and bytes. The verifier requires
+an independently obtained public-key fingerprint and checks the envelope
+itself after verifying the signature. Verify the envelope's underlying artifact
+bytes separately with `--artifacts` when they are available. Key custody and
+authorization remain operator responsibilities.
 
 ## Input dialect
 
