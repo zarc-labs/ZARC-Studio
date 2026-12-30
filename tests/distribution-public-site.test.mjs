@@ -23,6 +23,11 @@ test('the public site is a static surface with no scripts or remote execution',(
 });
 
 test('every local asset and linked repository document referenced by the site exists',()=>{
+ const pin=JSON.parse(readFileSync(new URL('docs/oaif-6.0.0-release-pin.json',root),'utf8'));
+ assert.ok(page.includes('OAIF interface contracts'),'the public page must identify the contract boundary');
+ assert.ok(page.includes('<code>'+pin.interface_format+'</code>'),'the public format must match the pinned declaration dialect');
+ assert.ok(page.includes('OAIF '+pin.release_version+' candidate'),'the public version must match the candidate pin');
+ assert.equal(pin.consumer_cutover,'NOT_AUTHORIZED');
  const site=new URL('public-site/',root);
  const local=[...page.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m=>m[1]).filter(value=>!/^https?:/.test(value));
  assert.ok(local.length>0,'the site should reference at least one local asset');
