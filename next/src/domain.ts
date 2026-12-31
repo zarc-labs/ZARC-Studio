@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 // The existing domain remains authoritative. No UI logic is imported.
 import { Project, template, validate, availability, scenario } from "../../lab/domain.mjs";
-import { parseProject, serializeProject } from "../../lab/project.mjs";
+import { parseProject, serializeProject, createProject, createProjectWorkspace } from "../../lab/project.mjs";
 import { generateEnvironment, validateEnvironmentDocument } from "../../lab/environment-generator.mjs";
 import {createReferenceSimulation} from "../../lab/simulation-reference.mjs";
 import {editConnection} from "../../lab/architecture-model.mjs";
@@ -10,13 +10,21 @@ import {addEntity,deleteEntities,setEntityTransform} from "../../lab/scene-model
 import {importVendorCapture} from "../../lab/vendor.mjs";
 export type ECU={id:string;name:string;cpu:number;cost:number;enabled:boolean;xyz:number[]};
 export type Service={id:string;name:string;signal:string;unit:string;cpu:number;ecu:string;version:string;requires:string[]};
-export type Snapshot={version:number;name:string;kind:string;architecture:string;ecus:ECU[];services:Service[];environment?:ReturnType<typeof generateEnvironment>|null;links:{from:string;to:string;kind:string}[]};
+export type Snapshot={version:number;name:string;kind:string;architecture:string;ecus:ECU[];services:Service[];scene?:ReturnType<InstanceType<typeof Project>["sceneState"]>;environment?:ReturnType<typeof generateEnvironment>|null;links:{from:string;to:string;kind:string}[]};
 export const architectures=["distributed","domain","zonal","centralized","hybrid"] as const;
 export type Architecture=typeof architectures[number];
 export const vehicleTypes=["EV","ICE","Hybrid","Commercial"] as const;
 export type VehicleType=typeof vehicleTypes[number];
 export class Workbench {
  private project=new Project(template());
+ private workspace=createProjectWorkspace();
+ constructor(){this.workspace.add(this.export())}
+ projectList(){return this.workspace.list()}
+ selectedProject(){return this.workspace.selected()}
+ newProject(name:string,kind:VehicleType,architecture:Architecture){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(createProject({name,kind,architecture})));this.project=new Project(next)}
+ switchProject(index:number){this.workspace.replace(this.export());this.project=new Project(this.workspace.select(index))}
+ exportWorkspace(){this.workspace.replace(this.export());return this.workspace.exportText()}
+ importWorkspace(text:string){const next=createProjectWorkspace();const active=next.restore(text);if(!active)throw Error("Workspace contains no active configuration");this.workspace=next;this.project=new Project(active)}
  snapshot():Snapshot{return this.project.snapshot() as Snapshot}
  metrics(){return this.project.compare()}
  availability():Record<string,boolean>{return availability(this.project.snapshot())}
@@ -42,6 +50,6 @@ export class Workbench {
  runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;source:string;unit:string;value:number|null;timestampMs:number;quality:string;clockDomain:string;sourceKind:string}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
  undo(){return this.project.undo()}
  redo(){return this.project.redo()}
- rename(name:string){this.project.edit((p: {name:string})=>{p.name=name})}
+ rename(name:string){if(this.workspace.list().some(p=>p.index!==this.workspace.selected()&&p.name.toLowerCase()===name.trim().toLowerCase()))throw Error("Duplicate project name");this.project.edit((p: {name:string})=>{p.name=name})}
  compare(){const p=this.snapshot(); return architectures.map(architecture=>({architecture,...new Project(template(p.kind,architecture)).compare()}))}
 }
