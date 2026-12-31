@@ -90,3 +90,21 @@ test("projection does not relabel changed signal semantics or invent a publicati
  assert.throws(()=>recordEvent(s,"not-a-runtime","stop"),/Unknown/);
  assert.throws(()=>recordEvent({...s,events:Array(MAX_EVENTS).fill(s.events[0])},"esc","stop"),/limit/);
 });
+
+import {inspectGenesisNativeCapture} from "../../studio/runtime-observation.mjs";
+import {createHash} from "node:crypto";
+test("retained capture review requires matching bytes and preserves unavailable, NO_ACK, and sequence-only semantics",async()=>{
+ const prefix="ZARC-GENESIS-HPC ";
+ const lines=["READY zones=5","SAMPLE seq=1 zone=1 value=1","SAMPLE seq=1 zone=2 value=0","UNAVAILABLE seq=1 zone=3","SAMPLE seq=1 zone=4 value=0","SAMPLE seq=1 zone=5 value=1","ACK seq=1 zone=1 led=0","NO_ACK seq=1 zone=2 led=0","ACK seq=1 zone=4 led=0","ACK seq=1 zone=5 led=0","ROUND seq=1 complete=0 warning=0","SAMPLE seq=2 zone=1 value=0"];
+ const bytes=new TextEncoder().encode(lines.map(l=>prefix+l).join("\r\n")+"\r\n"),pin=createHash("sha256").update(bytes).digest("hex");
+ const capture=await inspectGenesisNativeCapture(bytes,pin);
+ assert.equal(capture.completed_rounds,1);
+ assert.equal(capture.trailing_round_incomplete,true);
+ assert.equal(capture.rounds[0].zones[2].button,null);
+ assert.equal(capture.rounds[0].zones[1].led.acknowledged,false);
+ assert.equal(capture.clock_order,"SEQUENCE_ONLY");
+ assert.equal(capture.acceptance,"NOT RUN");
+ await assert.rejects(()=>inspectGenesisNativeCapture(bytes,"0".repeat(64)),/digest mismatch/);
+ const impossible=new TextEncoder().encode(new TextDecoder().decode(bytes).replace("complete=0","complete=1"));
+ await assert.rejects(()=>inspectGenesisNativeCapture(impossible,createHash("sha256").update(impossible).digest("hex")),/contradicts/);
+});

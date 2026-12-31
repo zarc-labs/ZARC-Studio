@@ -5,6 +5,7 @@
 Start the built next/ preview on loopback port 4173. All state is isolated in a
 test browser context. Synthetic calculations and fixture lifecycle only.
 """
+import hashlib
 import json
 import os
 import re
@@ -146,6 +147,37 @@ def run():
         pane.get_by_role("button", name="Restore", exact=True).click()
         expect(pane.get_by_role("status").filter(has_text="Snapshot declaration basis differs")).to_be_visible()
         print("PASS: catalog filters, contract revision, stale campaign exclusion and stale snapshot refusal")
+        # Test-only capture grammar fixture, not a physical observation.
+        prefix = "ZARC-GENESIS-HPC "
+        lines = ["READY zones=5", "SAMPLE seq=1 zone=1 value=1", "SAMPLE seq=1 zone=2 value=0",
+                 "UNAVAILABLE seq=1 zone=3", "SAMPLE seq=1 zone=4 value=0", "SAMPLE seq=1 zone=5 value=1",
+                 "ACK seq=1 zone=1 led=0", "NO_ACK seq=1 zone=2 led=0", "ACK seq=1 zone=4 led=0",
+                 "ACK seq=1 zone=5 led=0", "ROUND seq=1 complete=0 warning=0", "SAMPLE seq=2 zone=1 value=0"]
+        raw = ("\r\n".join(prefix + line for line in lines) + "\r\n").encode()
+        pin = hashlib.sha256(raw).hexdigest()
+        pane.get_by_role("button", name="Native capture", exact=True).click()
+        native = pane.get_by_role("region", name="Retained native capture inspection")
+        digest = native.get_by_label("Independent capture SHA-256")
+        source = native.get_by_label("Raw UART capture file")
+        file = {"name":"synthetic-fixture.txt","mimeType":"text/plain","buffer":raw}
+        expect(source).to_be_disabled()
+        digest.fill("0"*64)
+        source.set_input_files(file)
+        expect(native.get_by_role("alert")).to_contain_text("Capture digest mismatch")
+        digest.fill(pin)
+        source.set_input_files(file)
+        expect(native.get_by_role("status")).to_contain_text("1 completed rounds")
+        native.get_by_label("Native capture zone").select_option("rear-left")
+        expect(native.get_by_role("row").filter(has_text="rear-left")).to_contain_text("UNAVAILABLE")
+        native.get_by_label("Native capture zone").select_option("front-right")
+        native.get_by_label("Native capture filter").select_option("unacknowledged")
+        expect(native.get_by_role("row").filter(has_text="front-right")).to_contain_text("NO_ACK")
+        with page.expect_download() as downloaded:
+            native.get_by_role("button",name="Export native capture inspection").click()
+        inspection=json.loads(downloaded.value.path().read_text())
+        assert inspection["capture_sha256"]==pin and inspection["clock_order"]=="SEQUENCE_ONLY"
+        assert inspection["acceptance"]=="NOT RUN" and inspection["trailing_round_incomplete"]
+        print("PASS: offline test capture pin refusal, admitted sequence, unavailable/NO_ACK, native inspection export")
         assert not errors, errors
         browser.close()
 
