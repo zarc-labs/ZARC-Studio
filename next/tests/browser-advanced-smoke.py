@@ -112,8 +112,75 @@ def run():
         expect(native.get_by_role("alert")).to_contain_text("revision changed")
         expect(native.get_by_role("button",name="Save stored project",exact=True)).to_be_disabled()
         assert page.evaluate("window.mockNativeState().saves")==1
-        assert not errors,errors
         print("PASS: localized scene labels, RTL, mocked native workspace inspection, confirmed CAS save, apply and stale revision refusal")
+        # Same-origin typed transport fixture, deliberately not a physical run.
+        scope={"workspaceId":"workspace-test","projectId":"host-project","sessionGeneration":1}
+        profile={"id":"native-service","mode":"native-host","origin":"test-only-protocol-fixture"}
+        report={"version":1,"profile":profile["id"],"mode":profile["mode"],"origin":profile["origin"],
+                "sourceRevision":"b"*40,"studioRevision":"c"*40,"providerSha256":"d"*64,"acceptance":"NOT RUN",
+                "frames":[{"sequence":0,"controller_epoch":1,"guest_epoch":1,"session":True,"snapshot":True,
+                           "availability_mask":3,"service_available":True,"restarts":0,"service_expiries":0}],
+                "omissionReason":None}
+        host={"started":False,"interrupted":False,"runs":0}
+        def operation(status):
+            return {"id":"operation-test",**scope,"sequence":1,"status":status,"progress":None,
+                    "cancellable":status=="running","diagnostics":[]}
+        def route_api(route):
+            request=route.request
+            path=request.url.split("/api/v1/")[-1]
+            body=request.post_data_json if request.method=="POST" else None
+            def reply(value,status=200):route.fulfill(status=status,json=value)
+            if path=="session":return reply({"version":1,"scope":scope,"profiles":[profile]})
+            if path=="runtime-recovery/list":
+                return reply({"version":1,"operations":[{"operationId":"operation-test","profileId":profile["id"],"status":"succeeded","cleanupPending":False,"reportAvailable":True}] if host["started"] else []})
+            if path=="runtime-recovery/attach":
+                return reply({"version":1,"operationId":"operation-test","profileId":profile["id"],"subscription":"subscription-test"})
+            if path=="observe":
+                if not host["interrupted"]:
+                    host["interrupted"]=True
+                    return reply({},503)
+                return reply({"operation":operation("succeeded"),"cleanupPending":False,"cancelRequested":False,"report":report})
+            assert path=="invoke"
+            method,req=body["method"],body["request"]
+            if method=="providerCapabilities":
+                data={"provider":{"id":profile["id"],"version":"1.0.0","health":"ok","authorization":{"state":"granted","grantId":"test-grant"},"capabilities":["run-batch","observe","cancel"],"unsupported":[]}}
+            elif method=="startOperation":
+                host["runs"]+=1
+                host["started"]=True
+                data={"operation":operation("running")}
+            elif method=="subscribeOperation":data={"subscription":"subscription-test"}
+            elif method=="unsubscribeOperation":data={"removed":True}
+            else:raise AssertionError(method)
+            return reply({"protocolVersion":req["protocolVersion"],"requestId":req["requestId"],**scope,"ok":True,"data":data})
+        page.route("**/api/v1/**",route_api)
+        nav.get_by_role("button",name="Simulation",exact=True).click()
+        runtime=page.get_by_role("region",name="Authorized native runtime")
+        run=runtime.get_by_role("button",name="Run native",exact=True)
+        expect(run).to_be_disabled()
+        runtime.get_by_label("Operator token").fill("a"*64)
+        runtime.get_by_role("button",name="Connect",exact=True).click()
+        expect(run).to_be_enabled()
+        expect(runtime.get_by_label("Operator token")).to_have_value("")
+        run.click()
+        expect(runtime.get_by_role("status").filter(has_text="Observation interrupted")).to_be_visible(timeout=15000)
+        expect(runtime.get_by_role("button",name="Export observed result")).to_have_count(0)
+        runtime.get_by_role("button",name="Retry observation").click()
+        expect(runtime.get_by_role("status").filter(has_text="succeeded · settled")).to_be_visible()
+        with page.expect_download() as downloaded:
+            runtime.get_by_role("button",name="Export observed result").click()
+        assert json.loads(downloaded.value.path().read_text())==report
+        expect(runtime.get_by_role("button",name="Inspect admitted measurement")).to_be_disabled()
+        runtime.get_by_role("button",name="Disconnect",exact=True).click()
+        expect(run).to_be_disabled()
+        expect(runtime.get_by_role("button",name="Export observed result")).to_have_count(0)
+        runtime.get_by_label("Operator token").fill("a"*64)
+        runtime.get_by_role("button",name="Connect",exact=True).click()
+        runtime.get_by_text("Retained operation",exact=True).first.click()
+        runtime.get_by_role("button",name="Reattach",exact=True).click()
+        expect(runtime.get_by_role("button",name="Export observed result")).to_be_visible(timeout=15000)
+        assert host["runs"]==1
+        assert not errors,errors
+        print("PASS: native protocol fixture connection, run, interrupted observation, explicit retry, retained export, disconnect and reattach without repeat execution")
         browser.close()
 
 if __name__=="__main__":

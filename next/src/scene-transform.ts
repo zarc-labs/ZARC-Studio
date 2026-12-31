@@ -13,10 +13,13 @@ export function transformOf(entity:SceneEntity):Transform{
 export function admitViewportTransform(scene:Scene,id:string,transform:Transform):Scene{
  const entity=scene.entities.find((e:SceneEntity)=>e.id===id);
  if(!entity)throw Error("Selected scene object no longer exists");
- // The interactive gizmo operates on root nodes only: composing a world-space
- // drag with nonuniform parent scales can introduce shear not in the contract.
- if(entity.parent!==null)throw Error("Use the scene configuration for nested transforms");
- if(entity.locked||!entity.visible||!scene.layers.find((l:{id:string;visible:boolean})=>l.id===entity.layerId)?.visible)throw Error("Selected object is locked or hidden");
+ // Numeric fields are always the canonical parent-local transform. Gizmos
+ // remain root-only because world-space manipulation under nonuniform scales
+ // can introduce shear that the canonical scene contract cannot represent.
+ const admitted=(e:SceneEntity)=>!e.locked&&e.visible&&scene.layers.find((l:{id:string;visible:boolean})=>l.id===e.layerId)?.visible===true;
+ if(!admitted(entity))throw Error("Selected object is locked or hidden");
+ let ancestor=entity.parent;
+ while(ancestor!==null){const parent=scene.entities.find((e:SceneEntity)=>e.id===ancestor);if(!parent||!admitted(parent))throw Error("Selected object has a locked or hidden ancestor");ancestor=parent.parent}
  // Moving a parent moves all descendants. Respect descendant locks as well.
  for(const child of scene.entities){
   if(!child.locked)continue;

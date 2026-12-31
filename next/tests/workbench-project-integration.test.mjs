@@ -143,3 +143,52 @@ test("native workspace review uses explicit revision CAS and verifies exact read
  await assert.rejects(()=>client.save(current,model.exportWorkspace()),/Read a valid/);
  client.close();await assert.rejects(()=>client.read(),/disconnected/);
 });
+
+import {createNativeExecution} from "../src/native-runtime.ts";
+import {createRuntimeClient} from "../../ui/runtime-client.mjs";
+import {IPC,okResult} from "../../core/contracts.mjs";
+// Explicit protocol fixture, not a native execution or credential.
+function runtimeFixture(){
+ const scope={workspaceId:"workspace-test",projectId:"host-project",sessionGeneration:1};
+ const profile={id:"native-service",mode:"native-host",origin:"test-only-protocol-fixture"};
+ const report={version:1,profile:profile.id,mode:profile.mode,origin:profile.origin,sourceRevision:"b".repeat(40),studioRevision:"c".repeat(40),providerSha256:"d".repeat(64),acceptance:"NOT RUN",frames:[{sequence:0,controller_epoch:1,guest_epoch:1,session:true,snapshot:true,availability_mask:3,service_available:true,restarts:0,service_expiries:0}],omissionReason:null};
+ let status="running",present=false,runCalls=0,unsubscribed=0,failObserve=false,failStart=false,deny=false;
+ const operation=()=>({id:"operation-1",...scope,sequence:1,status,progress:null,cancellable:status==="running",diagnostics:[]});
+ const json=(value,code=200)=>new Response(JSON.stringify(value),{status:code,headers:{"content-type":"application/json"}});
+ const client=createRuntimeClient({requestId:()=>"request-1",fetchImpl:async(path,options)=>{
+  if(path==="/api/v1/session")return json({version:1,scope,profiles:[profile]});
+  const body=JSON.parse(options.body);
+  if(path==="/api/v1/runtime-recovery/list")return json({version:1,operations:present?[{operationId:"operation-1",profileId:profile.id,status,cleanupPending:status==="running",reportAvailable:status==="succeeded"}]:[]});
+  if(path==="/api/v1/runtime-recovery/attach")return json({version:1,operationId:"operation-1",profileId:profile.id,subscription:"subscription-1"});
+  if(path==="/api/v1/observe"){
+   if(failObserve){failObserve=false;return json({},503)}
+   return json({operation:operation(),cleanupPending:status==="running",cancelRequested:status==="cancelled",report:status==="succeeded"?report:null});
+  }
+  assert.equal(path,"/api/v1/invoke");
+  const {method,request}=body;
+  switch(method){
+   case IPC.PROVIDER_CAPABILITIES:return json(okResult(method,request,{provider:{id:profile.id,version:"1.0.0",health:"ok",authorization:deny?{state:"denied",grantId:null}:{state:"granted",grantId:"fixture-grant"},capabilities:["run-batch","observe","cancel"],unsupported:[]}}));
+   case IPC.START_OPERATION:runCalls++;present=true;status="running";if(failStart){failStart=false;return json({},503)}return json(okResult(method,request,{operation:operation()}));
+   case IPC.SUBSCRIBE_OPERATION:return json(okResult(method,request,{subscription:"subscription-1"}));
+   case IPC.CANCEL_OPERATION:status="cancelled";return json(okResult(method,request,{operation:operation(),outcome:{cancelled:true,reason:"cancellation-requested",status}}));
+   case IPC.UNSUBSCRIBE_OPERATION:unsubscribed++;return json(okResult(method,request,{removed:true}));
+   default:throw Error("Unexpected test method "+method);
+  }
+ }});
+ return {controller:createNativeExecution(client),report,complete:()=>{status="succeeded"},interrupt:()=>{failObserve=true},ambiguous:()=>{failStart=true},denied:()=>{deny=true},metrics:()=>({runCalls,unsubscribed})};
+}
+test("native execution uses retained typed transport, explicit observation recovery and terminal export without synthetic fallback",async()=>{
+ const f=runtimeFixture(),c=f.controller;assert.equal(c.controls().run.enabled,false);
+ await c.connect("a".repeat(64));assert.equal(c.controls().run.enabled,true);assert.equal(c.getState().report,null);
+ await c.start(50);assert.equal(c.getState().active.id,"operation-1");assert.equal(c.controls().run.enabled,false);
+ f.interrupt();await c.observe();assert.equal(c.getState().interrupted,true);assert.equal(c.getState().report,null);
+ f.complete();await c.observe();assert.equal(c.getState().active,null);assert.deepEqual(c.getState().report,f.report);assert.equal(c.getState().view.acceptance,"NOT RUN");assert.equal(c.getState().measurements.length,0);assert.equal(f.metrics().unsubscribed,1);
+ c.disconnect();assert.equal(c.getState().report,null);assert.equal(c.controls().run.enabled,false);
+ await c.connect("a".repeat(64));assert.equal(c.getState().recoveries.length,1);await c.reattach("operation-1");await c.observe();assert.deepEqual(c.getState().report,f.report);assert.equal(f.metrics().runCalls,1);c.close();
+});
+test("native execution refuses unauthorized providers and duplicate start after uncertain outcome, permits explicit recovery and cancellation",async()=>{
+ const denied=runtimeFixture();denied.denied();await denied.controller.connect("a".repeat(64));assert.equal(denied.controller.controls().run.enabled,false);await denied.controller.start(50);assert.equal(denied.metrics().runCalls,0);denied.controller.close();
+ const f=runtimeFixture(),c=f.controller;await c.connect("a".repeat(64));f.ambiguous();await c.start(50);assert.equal(c.getState().reviewRequired,true);
+ await c.start(50);assert.equal(f.metrics().runCalls,1);await c.reviewRecoveries();assert.equal(c.controls().run.enabled,false);
+ await c.reattach("operation-1");await c.observe();assert.equal(c.controls().stop.enabled,true);await c.cancel();await c.observe();assert.equal(c.getState().observation.operation.status,"cancelled");assert.equal(c.getState().report,null);assert.equal(c.getState().active,null);c.close();
+});

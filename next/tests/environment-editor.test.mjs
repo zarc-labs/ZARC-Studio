@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {generateEnvironment,admitHeightmap,ENVIRONMENT_KINDS} from "../../lab/environment-generator.mjs";
 import {normalizeEnvironmentDraft,replaceHeightmap} from "../src/environment-edit.ts";
-import {sceneElevation,sceneRoadMesh} from "../src/environment-render.ts";
+import {sceneElevation,sceneRoadMesh,sceneBuildingMesh} from "../src/environment-render.ts";
 test("normalization preserves an unedited generated environment and rebuilds edited road declarations",()=>{
  const source=generateEnvironment({kind:"test-track",seed:3});
  assert.deepEqual(normalizeEnvironmentDraft(source),source);
@@ -84,4 +84,26 @@ test("every retained procedural environment admits the graphical plan with uniqu
   const targets=listPlanTargets(source);
   assert.equal(new Set(targets.map(t=>t.key)).size,targets.length,kind);
  }
+});
+
+test("concave building extrusion follows polygon area and rejects ambiguous footprints",()=>{
+ const terrain=generateEnvironment({kind:"test-track",seed:3}).terrain;
+ const shape=[[0,0],[4,0],[4,1],[1,1],[1,4],[0,4]].map(([xM,zM])=>({xM,zM}));
+ for(const points of [shape,[...shape].reverse(),[...shape,shape[0]]]){
+  const mesh=sceneBuildingMesh(points,3,terrain);
+  assert.equal(mesh.footprintAreaM2,7);
+  assert.equal(mesh.roofTriangleCount,4);
+  let area=0;
+  for(let i=0;i<mesh.indices.length;i+=3){
+   const [a,b,c]=mesh.indices.slice(i,i+3).map(v=>mesh.positions.slice(v*3,v*3+3));
+   const u=b.map((v,j)=>v-a[j]),v=c.map((v,j)=>v-a[j]);
+   const normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   const expected=mesh.normals.slice(mesh.indices[i]*3,mesh.indices[i]*3+3);
+   assert.ok(normal.reduce((sum,n,j)=>sum+n*expected[j],0)>0);
+   if(i<mesh.roofTriangleCount*3)area+=normal[1]/2;
+  }
+  assert.equal(area,7);
+ }
+ assert.throws(()=>sceneBuildingMesh([[0,0],[3,3],[0,3],[3,0]].map(([xM,zM])=>({xM,zM})),3,terrain));
+ assert.throws(()=>sceneBuildingMesh(shape,0,terrain));
 });

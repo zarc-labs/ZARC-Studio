@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import {LocaleText} from "./locale";
-import {useState,useRef} from "react";
+import {useState,useRef,useEffect} from "react";
 import {importMeasurementJSON,importMeasurementCSV,exportMeasurementJSON,exportMeasurementCSV,signalKey,signalSeries,measurementStatistics} from "../../lab/measurement.mjs";
 import {measurementHistogram,measurementScatter,filterSeries,thresholdCrossings,synchronizeSignals,compareSessionSummaries} from "../../lab/measurement-advanced.mjs";
 import {createSignalView,searchSignals} from "../../lab/signal-views.mjs";
@@ -14,10 +14,12 @@ type BindingRecord={id:string;label:string;kind:string;signalKey:string};
 const signalWindow=createSignalView as unknown as (record:RecordData,options:{clockDomain:string;fromMs:number;toMs:number;quality:string|null;keys:string[]})=>unknown;
 type BindingSet=ReturnType<typeof createBindingSet>;
 function download(name:string,text:string){const url=URL.createObjectURL(new Blob([text],{type:name.endsWith(".csv")?"text/csv":"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-export function MeasurementRecords(){
+export function MeasurementRecords({nativeRecording=null}:{nativeRecording?:ReturnType<typeof import("../../lab/measurement.mjs").runtimeMeasurementViews>[number]["record"]|null}={}){
  const [record,setRecord]=useState<RecordData|null>(null),[reference,setReference]=useState<RecordData|null>(null),[mdf,setMdf]=useState<ReturnType<typeof parseMdf4>|null>(null),[query,setQuery]=useState(""),[selected,setSelected]=useState(""),[additional,setAdditional]=useState<string[]>([]),[from,setFrom]=useState(0),[to,setTo]=useState(120000),[quality,setQuality]=useState(""),[error,setError]=useState(""),[result,setResult]=useState<unknown>(null),[threshold,setThreshold]=useState(0),[windowSize,setWindowSize]=useState(5),[bins,setBins]=useState(16),[bindingId,setBindingId]=useState(""),[bindingKind,setBindingKind]=useState("cockpit-widget"),[widgetType,setWidgetType]=useState("readout"),[bindingLabel,setBindingLabel]=useState(""),[bindings,setBindings]=useState<BindingSet|null>(null),[bindingRows,setBindingRows]=useState<BindingRecord[]>([]),[aligned,setAligned]=useState(false),[alignmentNote,setAlignmentNote]=useState("");
  const file=useRef<HTMLInputElement>(null),mdfFile=useRef<HTMLInputElement>(null);
- async function read(f:File){try{if(f.size>20_000_000)throw Error("Recording exceeds local file limit");const data=f.name.toLowerCase().endsWith(".csv")?importMeasurementCSV(await f.text()):importMeasurementJSON(await f.text());setRecord(data as RecordData);setAligned(false);setAlignmentNote("");setSelected(data.catalog[0]?signalKey(data.catalog[0]):"");setAdditional([]);setResult(null);setBindings(createBindingSet(data.catalog));setBindingRows([]);setError("");setFrom(0);setTo(120000)}catch(e){setError(String(e))}}
+ function loadRecord(data:ReturnType<typeof importMeasurementJSON>){setRecord(data as RecordData);setAligned(false);setAlignmentNote("");setSelected(data.catalog[0]?signalKey(data.catalog[0]):"");setAdditional([]);setResult(null);setBindings(createBindingSet(data.catalog));setBindingRows([]);setError("");setFrom(0);setTo(120000)}
+ useEffect(()=>{if(nativeRecording)try{loadRecord(importMeasurementJSON(exportMeasurementJSON(nativeRecording)))}catch(e){setError(String(e))}},[nativeRecording]);
+ async function read(f:File){try{if(f.size>20_000_000)throw Error("Recording exceeds local file limit");const data=f.name.toLowerCase().endsWith(".csv")?importMeasurementCSV(await f.text()):importMeasurementJSON(await f.text());loadRecord(data)}catch(e){setError(String(e))}}
  async function readMdf(f:File){try{if(f.size>MDF_LIMITS.bytes)throw Error("MDF file exceeds admitted subset size");setMdf(parseMdf4(new Uint8Array(await f.arrayBuffer())));setError("")}catch(e){setMdf(null);setError(String(e))}}
  function run(fn:()=>unknown){try{setResult(fn());setError("")}catch(e){setError(String(e))}}
  const definition=record?.catalog.find(d=>signalKey(d)===selected),domain=definition?.clockDomain;

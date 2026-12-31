@@ -33,7 +33,7 @@ test("portable workspace selects, exports, restores and closes projects",()=>{
 import {Workbench} from "../src/domain.ts";
 import {admitViewportTransform,commitViewportTransform,transformOf} from "../src/scene-transform.ts";
 import {setEntityLocked,setEntityParent} from "../../lab/scene-model.mjs";
-test("staged viewport transforms validate exact project basis and reject locked/nested objects",()=>{
+test("staged viewport transforms validate exact project basis, local nested coordinates, and locks",()=>{
  const model=new Workbench();
  model.addSceneEntity("box","Test object");
  const scene=model.scene(),entity=scene.entities[0];
@@ -54,7 +54,10 @@ test("staged viewport transforms validate exact project basis and reject locked/
  model.addSceneEntity("group","Test group");
  const parent=model.scene().entities[1];
  model.editScene(s=>setEntityParent(s,entity.id,parent.id));
- assert.throws(()=>admitViewportTransform(model.scene(),entity.id,transform),/nested/);
+ assert.deepEqual(admitViewportTransform(model.scene(),entity.id,transform).entities[0].position,transform.position);
+ model.editScene(s=>setEntityLocked(s,parent.id,true));
+ assert.throws(()=>admitViewportTransform(model.scene(),entity.id,transform),/locked or hidden ancestor/);
+ model.editScene(s=>setEntityLocked(s,parent.id,false));
  model.editScene(s=>setEntityLocked(s,entity.id,true));
  assert.throws(()=>admitViewportTransform(model.scene(),parent.id,transformOf(parent)),/locked descendant/);
 });
