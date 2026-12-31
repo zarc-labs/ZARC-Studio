@@ -42,6 +42,7 @@ export class Workbench {
 
  importVendor(text:string){return importVendorCapture(this.project.snapshot().packages,JSON.parse(text)).export()}
  setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed} as Parameters<typeof generateEnvironment>[0] & {kind:string}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
+ setEnvironmentDocument(value:Parameters<typeof validateEnvironmentDocument>[0]){const environment=validateEnvironmentDocument(value);this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
  clearEnvironment(){this.project.edit((p:{environment:unknown})=>{p.environment=null})}
  disable(id:string){return this.project.remove(id)}
  enable(id:string){return this.project.restore(id)}
