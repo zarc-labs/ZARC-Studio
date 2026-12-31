@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import {createSignalCatalog,signalKey} from "../../lab/measurement.mjs";
 import {createBindingSet,LIMITS} from "../../lab/sdv-bindings.mjs";
-export type SignalDefinition={namespace:string;schemaVersion:number;localId:string;sourceId:string;clockDomain:string;type:string;unit:string;min:number|null;max:number|null;staleAfterMs:number|null};
+type SignalDefinition={namespace:string;schemaVersion:number;localId:string;sourceId:string;clockDomain:string;type:string;unit:string;min:number|null;max:number|null;staleAfterMs:number|null};
 export type Catalog=SignalDefinition[];
 type BindingSet=ReturnType<typeof createBindingSet>;
 type Binding=ReturnType<BindingSet["bindings"]>[number];

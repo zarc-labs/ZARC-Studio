@@ -4,9 +4,9 @@ import { BUS_BASE_LATENCY_MS, LINKS } from '../vehicle'
 import type { Asil, Contract } from '../types'
 import { COMPONENT_BY_ID, FUNCTION_BY_ID, SERVICES, SLOT_BY_ID, servicesOn, type CatalogComponent } from './genesis'
 
-export type FindingLevel = 'pass' | 'warn' | 'fail'
+type FindingLevel = 'pass' | 'warn' | 'fail'
 
-export interface Finding {
+interface Finding {
   id: string
   level: FindingLevel
   area: 'Slot' | 'Network' | 'Interface' | 'Signal' | 'Safety' | 'Resources' | 'Power'
@@ -14,7 +14,7 @@ export interface Finding {
   detail: string
 }
 
-export interface CompatResult {
+interface CompatResult {
   slotId: string
   componentId: string
   ok: boolean
@@ -23,7 +23,7 @@ export interface CompatResult {
 
 const ASIL_RANK: Record<Asil, number> = { QM: 0, A: 1, B: 2, C: 3, D: 4 }
 
-export function maxAsil(list: Asil[]): Asil {
+function maxAsil(list: Asil[]): Asil {
   return list.reduce<Asil>((m, a) => (ASIL_RANK[a] > ASIL_RANK[m] ? a : m), 'QM')
 }
 
@@ -105,7 +105,7 @@ export function checkCompatibility(slotId: string, componentId: string, contract
       else if (d.min > sig.min || d.max < sig.max) add('fail', 'Signal', `${sig.name} range too narrow`, `Provides ${d.min}.${d.max} ${d.unit}; contract requires ${sig.min}.${sig.max} ${sig.unit}.`)
       else if (d.periodMs > sig.periodMs) add('fail', 'Signal', `${sig.name} period ${d.periodMs} ms > ${sig.periodMs} ms`, 'Publication rate is slower than the contract requires.')
       else if (ASIL_RANK[d.asil] < ASIL_RANK[sig.asil]) add('fail', 'Safety', `${sig.name} ASIL ${d.asil} < ${sig.asil}`, 'Signal integrity level is below the contract requirement.')
-      else add('pass', 'Signal', sig.name, `${d.type} � ${d.unit || 'enum'} � ${d.min}.${d.max} � ${d.periodMs} ms � ASIL ${d.asil}`)
+      else add('pass', 'Signal', sig.name, `${d.type} · ${d.unit || 'enum'} · ${d.min}.${d.max} · ${d.periodMs} ms · ASIL ${d.asil}`)
     }
   }
 
@@ -156,7 +156,7 @@ export function impactOf(slotId: string, contracts: Contract[]) {
   }
 }
 
-export interface TestResult {
+interface TestResult {
   id: string
   name: string
   slotId: string

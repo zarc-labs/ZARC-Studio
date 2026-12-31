@@ -7,7 +7,7 @@ export const SCENARIO_ID = "genesis-nominal-120s/v1";
 export const DURATION_MS = 120000;
 export const TICK_MS = 100;
 export const MAX_EVENTS = 512;
-export type RuntimeMode = "stopped" | "running" | "paused";
+type RuntimeMode = "stopped" | "running" | "paused";
 export type RuntimeAction = "stop" | "start" | "inject-offline" | "recover";
 export type RuntimeEvent = { id: number; timeMs: number; node: string; action: RuntimeAction };
 export type RuntimeState = { time: number; mode: RuntimeMode; rate: number; replay: boolean; events: RuntimeEvent[] };
@@ -77,7 +77,7 @@ export function publicationProjection(events: RuntimeEvent[], node: string, time
  const lastScheduled=Math.floor(timeMs/periodMs)*periodMs;
  return {count,sampleTime:available&&lastScheduled>=start?lastScheduled:null};
 }
-export function nominalValue(id:string,t:number):number|string|null{
+function nominalValue(id:string,t:number):number|string|null{
  const s=t/1000;
  switch(id){
  case "sig-speed":return Math.max(0,62+28*Math.sin(s/9)+6*Math.sin(s/2.3));

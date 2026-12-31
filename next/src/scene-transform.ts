@@ -4,7 +4,7 @@ import {setEntityTransform} from "../../lab/scene-model.mjs";
 import type {Workbench} from "./domain";
 
 export type Transform={position:number[];rotation:number[];scaling:number[]};
-export type Scene=ReturnType<Workbench["scene"]>;
+type Scene=ReturnType<Workbench["scene"]>;
 export type SceneEntity=Scene["entities"][number];
 export type StagedTransform={id:string;basis:string;transform:Transform};
 export function transformOf(entity:SceneEntity):Transform{

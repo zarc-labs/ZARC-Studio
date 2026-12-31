@@ -27,7 +27,7 @@ export const INITIAL_CONTRACTS: Contract[] = [
     signals: [
       spec({ id: 'sig-speed', name: 'vehicle.speed', type: 'float32', unit: 'km/h', min: 0, max: 250, periodMs: 10, latencyBudgetMs: 5, asil: 'D', description: 'Fused longitudinal vehicle speed' }),
       spec({ id: 'sig-brake-p', name: 'brake.pressure', type: 'float32', unit: 'bar', min: 0, max: 200, periodMs: 10, latencyBudgetMs: 5, asil: 'D', description: 'Master cylinder pressure demand' }),
-      spec({ id: 'sig-pad-t', name: 'brake.pad_temp_fl', type: 'int16', unit: '�C', min: -40, max: 800, periodMs: 100, latencyBudgetMs: 50, asil: 'B', description: 'Front-left pad temperature estimate' }),
+      spec({ id: 'sig-pad-t', name: 'brake.pad_temp_fl', type: 'int16', unit: '°C', min: -40, max: 800, periodMs: 100, latencyBudgetMs: 50, asil: 'B', description: 'Front-left pad temperature estimate' }),
     ],
   },
   {
@@ -53,7 +53,7 @@ export const INITIAL_CONTRACTS: Contract[] = [
     transport: 'CAN-FD',
     signals: [
       spec({ id: 'sig-soc', name: 'battery.soc', type: 'float32', unit: '%', min: 0, max: 100, periodMs: 1000, latencyBudgetMs: 200, asil: 'QM', description: 'State of charge' }),
-      spec({ id: 'sig-cell-t', name: 'battery.cell_temp_max', type: 'float32', unit: '�C', min: -40, max: 80, periodMs: 100, latencyBudgetMs: 20, asil: 'C', description: 'Hottest cell temperature' }),
+      spec({ id: 'sig-cell-t', name: 'battery.cell_temp_max', type: 'float32', unit: '°C', min: -40, max: 80, periodMs: 100, latencyBudgetMs: 20, asil: 'C', description: 'Hottest cell temperature' }),
       spec({ id: 'sig-pack-v', name: 'battery.pack_voltage', type: 'float32', unit: 'V', min: 0, max: 900, periodMs: 10, latencyBudgetMs: 5, asil: 'C', description: 'HV pack terminal voltage' }),
       spec({ id: 'sig-chg-i', name: 'charge.port_current', type: 'float32', unit: 'A', min: 0, max: 250, periodMs: 100, latencyBudgetMs: 30, asil: 'B', description: 'Inlet current (0 while driving)' }),
     ],
@@ -66,8 +66,8 @@ export const INITIAL_CONTRACTS: Contract[] = [
     consumers: ['hpc', 'esc'],
     transport: 'CAN-FD',
     signals: [
-      spec({ id: 'sig-torque', name: 'drive.rear_torque', type: 'float32', unit: 'N�m', min: -400, max: 400, periodMs: 10, latencyBudgetMs: 5, asil: 'D', description: 'Delivered axle torque' }),
-      spec({ id: 'sig-motor-t', name: 'drive.rear_motor_temp', type: 'float32', unit: '�C', min: -40, max: 180, periodMs: 100, latencyBudgetMs: 50, asil: 'QM', description: 'Stator winding temperature' }),
+      spec({ id: 'sig-torque', name: 'drive.rear_torque', type: 'float32', unit: 'N·m', min: -400, max: 400, periodMs: 10, latencyBudgetMs: 5, asil: 'D', description: 'Delivered axle torque' }),
+      spec({ id: 'sig-motor-t', name: 'drive.rear_motor_temp', type: 'float32', unit: '°C', min: -40, max: 180, periodMs: 100, latencyBudgetMs: 50, asil: 'QM', description: 'Stator winding temperature' }),
     ],
   },
   {
@@ -86,20 +86,20 @@ export const INITIAL_CONTRACTS: Contract[] = [
   },
 ]
 
-export const TYPE_RANGE: Partial<Record<SignalType, [number, number]>> = {
+const TYPE_RANGE: Partial<Record<SignalType, [number, number]>> = {
   uint8: [0, 255],
   uint16: [0, 65535],
   int16: [-32768, 32767],
   float32: [-3.4e38, 3.4e38],
 }
 
-export const isNumericType = (t: SignalType) => t !== 'bool' && t !== 'enum'
+const isNumericType = (t: SignalType) => t !== 'bool' && t !== 'enum'
 
 const NAME_RE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 
-export type SpecErrors = Partial<Record<keyof SignalSpec, string>>
+type SpecErrors = Partial<Record<keyof SignalSpec, string>>
 
-export function validateSpec(s: SignalSpec, siblings: SignalSpec[]): SpecErrors {
+function validateSpec(s: SignalSpec, siblings: SignalSpec[]): SpecErrors {
   const e: SpecErrors = {}
   const name = s.name.trim()
   if (!name) e.name = 'Name is required.'
@@ -139,12 +139,3 @@ export function validateSpec(s: SignalSpec, siblings: SignalSpec[]): SpecErrors 
 export function contractErrorCount(c: Contract) {
   return c.signals.reduce((n, s) => n + Object.keys(validateSpec(s, c.signals)).length, 0)
 }
-
-export function findSpec(contracts: Contract[], specId: string) {
-  for (const c of contracts) {
-    const s = c.signals.find((x) => x.id === specId)
-    if (s) return { contract: c, spec: s }
-  }
-  return null
-}
-

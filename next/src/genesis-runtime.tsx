@@ -8,7 +8,6 @@ import {INITIAL_CONTRACTS} from "./genesis/contracts";
 import {advanceRuntime,stepRuntime,seekRuntime,replayRuntime,newRuntime,nodeState,recordEvent,projectSignals,eventSeverity,DURATION_MS,TICK_MS,type RuntimeState,type RuntimeAction} from "./genesis/model/runtime";
 import {downloadJson} from "./genesis/model/evidence-package";
 import type {Contract} from "./genesis/types";
-export type {RuntimeState} from "./genesis/model/runtime";
 
 const eventLabels:Record<RuntimeAction,string>={stop:"Fixture stopped",start:"Fixture restarted","inject-offline":"Offline fault injected",recover:"Offline fault recovered"};
 

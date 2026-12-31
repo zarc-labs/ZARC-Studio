@@ -3,6 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {registerHooks} from "node:module";
+import {readFileSync,readdirSync} from "node:fs";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+import ts from "typescript";
 
 // Vite resolves the existing headless fixture's extensionless relative TS
 // specifiers. Use the same local-only rule for Node's native TS stripping.
@@ -14,7 +18,7 @@ registerHooks({resolve(specifier,context,nextResolve){
  }
 }});
 const {INITIAL_CONTRACTS}=await import("../src/genesis/contracts.ts");
-const {DEFAULT_INSTALLED}=await import("../src/genesis/model/genesis.ts");
+const {DEFAULT_INSTALLED,CATALOG}=await import("../src/genesis/model/genesis.ts");
 const {checkCompatibility,runRegression}=await import("../src/genesis/model/compat.ts");
 const {createCampaign,campaignPair,compareCampaigns,sameAllocation}=await import("../src/genesis/model/campaign.ts");
 const {buildEvidencePackage}=await import("../src/genesis/model/evidence-package.ts");
@@ -107,4 +111,67 @@ test("retained capture review requires matching bytes and preserves unavailable,
  await assert.rejects(()=>inspectGenesisNativeCapture(bytes,"0".repeat(64)),/digest mismatch/);
  const impossible=new TextEncoder().encode(new TextDecoder().decode(bytes).replace("complete=0","complete=1"));
  await assert.rejects(()=>inspectGenesisNativeCapture(impossible,createHash("sha256").update(impossible).digest("hex")),/contradicts/);
+});
+
+// The v0 fixture arrived with damaged punctuation and engineering unit labels.
+// Keep the admitted synthetic declarations consistent without converting values.
+test("Genesis fixture engineering units remain intact in contracts, catalog and projection",()=>{
+ const signals=INITIAL_CONTRACTS.flatMap(c=>c.signals);
+ const units={"brake.pad_temp_fl":"°C","battery.cell_temp_max":"°C","drive.rear_torque":"N·m","drive.rear_motor_temp":"°C"};
+ for(const [name,unit] of Object.entries(units)){
+  assert.equal(signals.find(s=>s.name===name)?.unit,unit);
+  const declarations=CATALOG.flatMap(c=>c.provides.flatMap(i=>i.signals??[])).filter(s=>s.name===name);
+  assert.ok(declarations.length, name);
+  assert.ok(declarations.every(s=>s.unit===unit), name);
+  assert.equal(projectSignals(stepRuntime(newRuntime()),INITIAL_CONTRACTS,INITIAL_CONTRACTS).find(s=>s.name===name)?.unit,unit);
+ }
+});
+
+test("candidate source has valid UTF-8, no replacement characters, LF endings and final newline",()=>{
+ const root=fileURLToPath(new URL("../src/",import.meta.url));
+ function walk(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(dir,e.name)):[join(dir,e.name)]);}
+ const paths=walk(root).filter(p=>/\.(?:mjs|ts|tsx|css)$/.test(p));
+ assert.ok(paths.length>0);
+ for(const path of paths){
+  const source=new TextDecoder("utf-8",{fatal:true}).decode(readFileSync(path));
+  assert.ok(!source.includes("\uFFFD"),path+": corrupted character");
+  assert.ok(!source.includes("\r"),path+": carriage return");
+  assert.ok(source.endsWith("\n"),path+": missing final newline");
+ }
+});
+
+// The candidate is a private package, not the public SDK. This static guard
+// only covers named top-level exported declarations, their symbol references
+// and checked-in candidate consumers; it is not proof of runtime reachability.
+test("private candidate exports have a resolved consumer outside their declaring file",()=>{
+ const root=fileURLToPath(new URL("../",import.meta.url));
+ function walk(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(dir,e.name)):[join(dir,e.name)]);}
+ const src=walk(join(root,"src")).filter(p=>/\.(?:tsx?|mjs)$/.test(p));
+ const consumers=[...src,...walk(join(root,"tests")).filter(p=>p.endsWith(".mjs")),...walk(join(root,"tools")).filter(p=>p.endsWith(".mjs"))];
+ const opts={target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,allowJs:true,checkJs:false,noEmit:true,skipLibCheck:true};
+ const host={
+  getCompilationSettings:()=>opts,getScriptFileNames:()=>consumers,getScriptVersion:()=>"0",
+  getScriptSnapshot:p=>{const content=ts.sys.readFile(p);return content===undefined?undefined:ts.ScriptSnapshot.fromString(content);},
+  getCurrentDirectory:()=>root,getDefaultLibFileName:o=>ts.getDefaultLibFilePath(o),
+  fileExists:ts.sys.fileExists,readFile:ts.sys.readFile,readDirectory:ts.sys.readDirectory,directoryExists:ts.sys.directoryExists,getDirectories:ts.sys.getDirectories
+ };
+ const service=ts.createLanguageService(host);
+ try{
+  const program=service.getProgram();assert.ok(program);
+  const unused=[];let checked=0;
+  for(const path of src){
+   const file=program.getSourceFile(path);assert.ok(file,path);
+   for(const node of file.statements){
+    if(!node.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword))continue;
+    const names=ts.isVariableStatement(node)?node.declarationList.declarations.map(d=>d.name):node.name?[node.name]:[];
+    for(const name of names){
+     if(!ts.isIdentifier(name))continue;
+     checked++;
+     const refs=service.findReferences(path,name.getStart(file))??[];
+     if(!refs.some(group=>group.references.some(ref=>ref.fileName!==path)))unused.push(`${path.slice(root.length)}:${name.text}`);
+    }
+   }
+  }
+  assert.ok(checked>0);assert.deepEqual(unused,[],"Remove unused exports or make internally used declarations private");
+ }finally{service.dispose();}
 });

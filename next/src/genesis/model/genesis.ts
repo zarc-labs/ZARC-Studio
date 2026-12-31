@@ -2,9 +2,7 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import type { Asil, BusType, SignalType } from '../types'
 
-export type Provenance = 'synthetic' | 'recorded' | 'live' | 'derived' | 'verified'
-
-export interface Supplier {
+interface Supplier {
   id: string
   name: string
   short: string
@@ -12,9 +10,9 @@ export interface Supplier {
   focus: string
 }
 
-export type ComponentCategory = 'central-compute' | 'zone-controller' | 'ecu' | 'switch' | 'sensor' | 'actuator' | 'os' | 'middleware'
+type ComponentCategory = 'central-compute' | 'zone-controller' | 'ecu' | 'switch' | 'sensor' | 'actuator' | 'os' | 'middleware'
 
-export interface SignalDecl {
+interface SignalDecl {
   name: string
   type: SignalType
   unit: string
@@ -24,7 +22,7 @@ export interface SignalDecl {
   asil: Asil
 }
 
-export interface InterfaceDecl {
+interface InterfaceDecl {
   contract: string
   version: string
   signals?: SignalDecl[]
@@ -53,7 +51,7 @@ export interface CatalogComponent {
   notes: string
 }
 
-export interface Slot {
+interface Slot {
   nodeId: string
   label: string
   short: string
@@ -64,7 +62,7 @@ export interface Slot {
   defaultComponent: string
 }
 
-export interface Service {
+interface Service {
   id: string
   name: string
   host: string
@@ -76,24 +74,24 @@ export interface Service {
   asil: Asil
 }
 
-export interface VehicleFunction {
+interface VehicleFunction {
   id: string
   name: string
   domain: 'Chassis' | 'Propulsion' | 'Energy' | 'ADAS' | 'Body' | 'Cockpit'
 }
 
-export interface RuntimeInstance {
+interface RuntimeInstance {
   id: string
   nodeId: string
   version: string
 }
 
-export const SUPPLIERS: Supplier[] = [
-  { id: 'sup-aster', name: 'Aster Microsystems', short: 'Aster', region: 'Fictional � EU', focus: 'Chassis and safety ECUs' },
-  { id: 'sup-borealis', name: 'Borealis Automotive', short: 'Borealis', region: 'Fictional � Nordics', focus: 'Cost-optimised body and chassis ECUs' },
-  { id: 'sup-corvane', name: 'Corvane Electronics', short: 'Corvane', region: 'Fictional � APAC', focus: 'Motion control and sensors' },
-  { id: 'sup-delta', name: 'Delta Kinetik', short: 'Delta', region: 'Fictional � EU', focus: 'ASIL D motion and energy controllers' },
-  { id: 'sup-halden', name: 'Halden Systems', short: 'Halden', region: 'Fictional � NA', focus: 'Central compute and zonal gateways' },
+const SUPPLIERS: Supplier[] = [
+  { id: 'sup-aster', name: 'Aster Microsystems', short: 'Aster', region: 'Fictional · EU', focus: 'Chassis and safety ECUs' },
+  { id: 'sup-borealis', name: 'Borealis Automotive', short: 'Borealis', region: 'Fictional · Nordics', focus: 'Cost-optimised body and chassis ECUs' },
+  { id: 'sup-corvane', name: 'Corvane Electronics', short: 'Corvane', region: 'Fictional · APAC', focus: 'Motion control and sensors' },
+  { id: 'sup-delta', name: 'Delta Kinetik', short: 'Delta', region: 'Fictional · EU', focus: 'ASIL D motion and energy controllers' },
+  { id: 'sup-halden', name: 'Halden Systems', short: 'Halden', region: 'Fictional · NA', focus: 'Central compute and zonal gateways' },
 ]
 
 export const SUPPLIER_BY_ID = Object.fromEntries(SUPPLIERS.map((s) => [s.id, s])) as Record<string, Supplier>
@@ -101,7 +99,7 @@ export const SUPPLIER_BY_ID = Object.fromEntries(SUPPLIERS.map((s) => [s.id, s])
 const chassis24: SignalDecl[] = [
   { name: 'vehicle.speed', type: 'float32', unit: 'km/h', min: 0, max: 300, periodMs: 10, asil: 'D' },
   { name: 'brake.pressure', type: 'float32', unit: 'bar', min: 0, max: 220, periodMs: 10, asil: 'D' },
-  { name: 'brake.pad_temp_fl', type: 'int16', unit: '�C', min: -40, max: 900, periodMs: 100, asil: 'B' },
+  { name: 'brake.pad_temp_fl', type: 'int16', unit: '°C', min: -40, max: 900, periodMs: 100, asil: 'B' },
 ]
 
 export const CATALOG: CatalogComponent[] = [
@@ -122,7 +120,7 @@ export const CATALOG: CatalogComponent[] = [
     provides: [{ contract: 'ChassisDynamics', version: '2.3.0', signals: chassis24.map((s) => ({ ...s, max: s.name === 'vehicle.speed' ? 250 : s.name === 'brake.pressure' ? 200 : 800 })) }],
     consumes: [{ contract: 'RearPropulsion', version: '1.2.0' }],
     processingMs: 1.6,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['abs', 'esc', 'tcs', 'brake-blend'],
     slotKinds: ['chassis-ecu'],
     notes: 'Currently installed reference stability controller.',
@@ -153,7 +151,7 @@ export const CATALOG: CatalogComponent[] = [
     ],
     consumes: [{ contract: 'RearPropulsion', version: '1.0.0' }],
     processingMs: 3.1,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['abs', 'tcs'],
     slotKinds: ['chassis-ecu'],
     notes: 'Low-cost alternative for QM/ASIL B programmes.',
@@ -179,13 +177,13 @@ export const CATALOG: CatalogComponent[] = [
         signals: [
           { name: 'vehicle.speed', type: 'float32', unit: 'm/s', min: 0, max: 85, periodMs: 10, asil: 'D' },
           { name: 'brake.pressure', type: 'float32', unit: 'bar', min: 0, max: 200, periodMs: 10, asil: 'D' },
-          { name: 'brake.pad_temp_fl', type: 'int16', unit: '�C', min: -40, max: 800, periodMs: 100, asil: 'B' },
+          { name: 'brake.pad_temp_fl', type: 'int16', unit: '°C', min: -40, max: 800, periodMs: 100, asil: 'B' },
         ],
       },
     ],
     consumes: [{ contract: 'RearPropulsion', version: '1.2.0' }],
     processingMs: 1.2,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['abs', 'esc', 'tcs', 'brake-blend', 'torque-vectoring'],
     slotKinds: ['chassis-ecu'],
     notes: 'Publishes vehicle speed in m/s; no admitted unit mapping in this project.',
@@ -207,7 +205,7 @@ export const CATALOG: CatalogComponent[] = [
     provides: [{ contract: 'ChassisDynamics', version: '2.4.0', signals: chassis24 }],
     consumes: [{ contract: 'RearPropulsion', version: '1.2.0' }],
     processingMs: 1.1,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['abs', 'esc', 'tcs', 'brake-blend', 'torque-vectoring'],
     slotKinds: ['chassis-ecu'],
     notes: 'Backward-compatible minor version of ChassisDynamics (2.4.0 ? 2.3.0).',
@@ -232,7 +230,7 @@ export const CATALOG: CatalogComponent[] = [
         version: '3.0.1',
         signals: [
           { name: 'battery.soc', type: 'float32', unit: '%', min: 0, max: 100, periodMs: 1000, asil: 'QM' },
-          { name: 'battery.cell_temp_max', type: 'float32', unit: '�C', min: -40, max: 80, periodMs: 100, asil: 'C' },
+          { name: 'battery.cell_temp_max', type: 'float32', unit: '°C', min: -40, max: 80, periodMs: 100, asil: 'C' },
           { name: 'battery.pack_voltage', type: 'float32', unit: 'V', min: 0, max: 900, periodMs: 10, asil: 'C' },
           { name: 'charge.port_current', type: 'float32', unit: 'A', min: 0, max: 250, periodMs: 100, asil: 'B' },
         ],
@@ -240,7 +238,7 @@ export const CATALOG: CatalogComponent[] = [
     ],
     consumes: [],
     processingMs: 2.0,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['cell-balance', 'soc-estimation', 'isolation-monitor'],
     slotKinds: ['energy-ecu'],
     notes: 'Installed battery management controller.',
@@ -265,7 +263,7 @@ export const CATALOG: CatalogComponent[] = [
         version: '3.1.0',
         signals: [
           { name: 'battery.soc', type: 'float32', unit: '%', min: 0, max: 100, periodMs: 500, asil: 'QM' },
-          { name: 'battery.cell_temp_max', type: 'float32', unit: '�C', min: -40, max: 85, periodMs: 100, asil: 'C' },
+          { name: 'battery.cell_temp_max', type: 'float32', unit: '°C', min: -40, max: 85, periodMs: 100, asil: 'C' },
           { name: 'battery.pack_voltage', type: 'float32', unit: 'V', min: 0, max: 1000, periodMs: 10, asil: 'C' },
           { name: 'charge.port_current', type: 'float32', unit: 'A', min: 0, max: 350, periodMs: 50, asil: 'B' },
         ],
@@ -273,7 +271,7 @@ export const CATALOG: CatalogComponent[] = [
     ],
     consumes: [],
     processingMs: 1.7,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['cell-balance', 'soc-estimation', 'isolation-monitor', '800v'],
     slotKinds: ['energy-ecu'],
     notes: 'Compatible alternative BMS with 800 V capability.',
@@ -297,14 +295,14 @@ export const CATALOG: CatalogComponent[] = [
         contract: 'RearPropulsion',
         version: '1.2.0',
         signals: [
-          { name: 'drive.rear_torque', type: 'float32', unit: 'N�m', min: -400, max: 400, periodMs: 10, asil: 'D' },
-          { name: 'drive.rear_motor_temp', type: 'float32', unit: '�C', min: -40, max: 180, periodMs: 100, asil: 'QM' },
+          { name: 'drive.rear_torque', type: 'float32', unit: 'N·m', min: -400, max: 400, periodMs: 10, asil: 'D' },
+          { name: 'drive.rear_motor_temp', type: 'float32', unit: '°C', min: -40, max: 180, periodMs: 100, asil: 'QM' },
         ],
       },
     ],
     consumes: [{ contract: 'EnergyStorage', version: '3.0.0' }],
     processingMs: 0.9,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['field-oriented-control', 'regen'],
     slotKinds: ['propulsion-ecu'],
     notes: 'Installed rear inverter.',
@@ -316,7 +314,7 @@ export const CATALOG: CatalogComponent[] = [
     model: 'HX-2',
     name: 'Halden HX-2 Vehicle Computer',
     firmware: '2.8.0',
-    soc: '12� A78AE + safety island',
+    soc: '12× A78AE + safety island',
     cores: 12,
     dmips: 180000,
     memoryMb: 16384,
@@ -333,7 +331,7 @@ export const CATALOG: CatalogComponent[] = [
       { contract: 'RearPropulsion', version: '1.2.0' },
     ],
     processingMs: 0.4,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['hypervisor', 'gpu', 'service-broker'],
     slotKinds: ['central-compute'],
     notes: 'Central high-performance computer.',
@@ -355,7 +353,7 @@ export const CATALOG: CatalogComponent[] = [
     provides: [],
     consumes: [],
     processingMs: 0.2,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['tsn-switch', 'power-distribution', 'can-gateway'],
     slotKinds: ['zone-controller'],
     notes: 'Zonal gateway used in all five zones.',
@@ -367,7 +365,7 @@ export const CATALOG: CatalogComponent[] = [
     model: 'CX-1',
     name: 'Halden CX-1 Cockpit Domain',
     firmware: '1.3.0',
-    soc: '8� A76 + GPU',
+    soc: '8× A76 + GPU',
     cores: 8,
     dmips: 90000,
     memoryMb: 8192,
@@ -377,7 +375,7 @@ export const CATALOG: CatalogComponent[] = [
     provides: [],
     consumes: [{ contract: 'ChassisDynamics', version: '2.0.0' }],
     processingMs: 0.6,
-    license: 'Per-unit � production',
+    license: 'Per-unit · production',
     capabilities: ['cluster', 'infotainment'],
     slotKinds: ['cockpit'],
     notes: 'Cluster and centre display host.',
@@ -403,7 +401,7 @@ export const SLOT_BY_ID = Object.fromEntries(SLOTS.map((s) => [s.nodeId, s])) as
 
 export const DEFAULT_INSTALLED: Record<string, string> = Object.fromEntries(SLOTS.map((s) => [s.nodeId, s.defaultComponent]))
 
-export const FUNCTIONS: VehicleFunction[] = [
+const FUNCTIONS: VehicleFunction[] = [
   { id: 'fn-brake', name: 'Service braking', domain: 'Chassis' },
   { id: 'fn-esc', name: 'Electronic stability', domain: 'Chassis' },
   { id: 'fn-acc', name: 'Adaptive cruise control', domain: 'ADAS' },
@@ -441,18 +439,8 @@ export const SERVICES: Service[] = [
   { id: 'svc-cluster', name: 'ClusterRenderer', host: 'ivi', dmips: 20000, memoryMb: 1024, publishes: [], subscribes: ['ChassisDynamics', 'EnergyStorage'], functions: ['fn-cluster'], asil: 'B' },
 ]
 
-export const SERVICE_BY_ID = Object.fromEntries(SERVICES.map((s) => [s.id, s])) as Record<string, Service>
-
 export const RUNTIMES: RuntimeInstance[] = SLOTS.map((s) => ({ id: `rt-${s.nodeId}`, nodeId: s.nodeId, version: 'zarc-rt 0.9 (synthetic provider)' }))
-
-export const VEHICLE_TEMPLATES = [
-  { id: 'tpl-bev', name: 'Battery electric vehicle', detail: 'Genesis reference � 5 zones � HPC � BMS � rear drive', available: true },
-  { id: 'tpl-ice', name: 'Internal combustion vehicle', detail: 'Engine ECU and transmission controller replace BMS and inverter', available: false },
-  { id: 'tpl-hev', name: 'Hybrid vehicle', detail: 'Adds engine ECU and hybrid supervisor to the BEV layout', available: false },
-  { id: 'tpl-lcv', name: 'Commercial vehicle', detail: 'Hauler LCV � 4 zones � trailer gateway', available: false },
-]
 
 export function servicesOn(nodeId: string) {
   return SERVICES.filter((s) => s.host === nodeId)
 }
-

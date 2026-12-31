@@ -6,7 +6,7 @@ import {workspaceScopeStatement} from "../../lab/project.mjs";
 import {createWorkbenchRecovery} from "./workspace-recovery.mjs";
 import type {Workbench} from "./domain";
 
-export type Recovery=ReturnType<typeof createWorkbenchRecovery>;
+type Recovery=ReturnType<typeof createWorkbenchRecovery>;
 type Review=ReturnType<Recovery["review"]>;
 
 export function WorkspaceRecoveryPanel({model,recovery,status,onStatus,onRestore}:{model:Workbench;recovery:Recovery;status:string;onStatus:(text:string)=>void;onRestore:(restore:()=>string)=>void}){

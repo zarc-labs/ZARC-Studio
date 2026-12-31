@@ -44,7 +44,7 @@ export function replaceHeightmap(environment:Environment,text:string):Environmen
 export type PlanPoint={xM:number;zM:number};
 export const PLAN_COLLECTIONS=["buildings","vegetation","furniture","obstacles","pedestrianAreas","signs","signals"] as const;
 export type PlanCollection=typeof PLAN_COLLECTIONS[number];
-export type PlanTarget={kind:"road-vertex";id:string;vertex:number}|{kind:PlanCollection;id:string};
+type PlanTarget={kind:"road-vertex";id:string;vertex:number}|{kind:PlanCollection;id:string};
 export type PlanTargetEntry={key:string;label:string;target:PlanTarget;point:PlanPoint};
 export const planTargetKey=(target:PlanTarget)=>JSON.stringify(target.kind==="road-vertex"?[target.kind,target.id,target.vertex]:[target.kind,target.id]);
 const rounded=(n:number)=>Math.round(n*1000)/1000;
@@ -55,7 +55,7 @@ function buildingCenter(building:{footprint:PlanPoint[]}):PlanPoint{
  const sum=building.footprint.reduce((total,p)=>({xM:total.xM+p.xM,zM:total.zM+p.zM}),{xM:0,zM:0});
  return {xM:sum.xM/building.footprint.length,zM:sum.zM/building.footprint.length};
 }
-export function planTargetPoint(env:Environment,target:PlanTarget):PlanPoint{
+function planTargetPoint(env:Environment,target:PlanTarget):PlanPoint{
  if(target.kind==="road-vertex"){
   const p=roadById(env,target.id).waypoints[target.vertex];if(!p)throw Error("Road waypoint no longer exists");return point(p)
  }

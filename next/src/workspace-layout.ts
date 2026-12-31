@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import {TEXT_SCALE_STEPS} from "../../lab/accessibility-model.mjs";
 import {perspectiveIds} from "../../lab/w3-ux-perspectives.mjs";
-export const LAYOUT_VIEWS=["Vehicle","Architecture","Hardware","Software","Simulation","Measurement","Diagnostics","Requirements","Verification","Project","Assistant","Comparison","Genesis"] as const;
-export type LayoutView=typeof LAYOUT_VIEWS[number];
+const LAYOUT_VIEWS=["Vehicle","Architecture","Hardware","Software","Simulation","Measurement","Diagnostics","Requirements","Verification","Project","Assistant","Comparison","Genesis"] as const;
+type LayoutView=typeof LAYOUT_VIEWS[number];
 export type Layout={schema:"zarc.studio.next.layout/1";view:LayoutView;secondary:LayoutView|null;direction:"horizontal"|"vertical";split:number;explorer:boolean;inspector:boolean;metrics:boolean;role:string;preset:string;textScale:number;reduced:boolean;contrast:boolean};
 type Named={name:string;layout:Layout};
 type Storage=Pick<StorageLike,"getItem"|"setItem">;
