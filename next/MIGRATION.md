@@ -18,11 +18,11 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | 004 | Existing bounded GLTF/GLB parser, digest, embedded material maps and anchor display | Texture sampler and anchor persistence parity; browser verification |
 | 005 | Validated service placement, links and scene editing: hierarchy, transform/snap, groups, duplication, clipboard, layers, material/collision declarations, metadata/tags, undo/redo | Browser workflows; remaining geometry and visual fidelity |
 | 006 | Reference simulation and fixed-step transport with recorder | Native provider and continuity browser validation |
-| 007 | Local requirement draft creation/edit/remove, link hierarchy, comments, local freeze/reopen and revision history; controlled feature register and filtered trace export | Controlled baseline decision and ReqIF workflows |
+| 007 | Local requirement draft creation/edit/remove, link hierarchy, comments, local freeze/reopen and revision history; canonical ReqIF draft import/export; controlled feature register and filtered trace export | Controlled baseline decision and ReqIF browser verification |
 | 008 | Baseline, upstream inventory and candidate applicability display | Independent acceptance and review |
 | 009 | Existing project validator retained | Dependency admission and build evidence |
 | 010 | Evidence source labels | Full provenance and claims review |
-| 011 | Portable configuration and multi-project create, switch, close, import/export; staged architecture restore with exact configuration guard | Native persistence and local recovery |
+| 011 | Portable configuration and multi-project create, switch, close, import/export; staged architecture restore with exact configuration guard; curated templates, exact duplication, staged manifest/archive admission and declared asset resolution | Native persistence, asset reference persistence, local recovery and browser tests |
 | 012 | Existing contracts preserved | Native adapter UI parity |
 | 013 | Existing baseline unchanged | Separate authorization review |
 | 014 | Browser candidate | Existing desktop/service workflows |
@@ -37,11 +37,11 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | 023 | Local manifest discovery integrated into lifecycle plan | Browser validation |
 | 024 | Existing SDK retained | SDK workflow parity |
 | 025 | SIL/MIL/HIL metadata declaration display and export | Provider and fidelity workflow parity |
-| 026 | Determinism check, bounded scenario assertions via batch runner and campaign comparison/export | Broader regression packages and UI validation |
+| 026 | Determinism check, bounded scenario assertions via worker batch runner, editable authored scenarios, cancellation, parameter sweeps and campaign comparison/export | Broader regression packages and UI validation |
 | 027 | Explicit declared wiring, CPU, cost and energy assumptions; template and active configuration review | Remaining specialized engineering trade-off workflows |
 | 028 | Baseline unchanged | Existing record review scope |
 | 029 | Import/shape inspection and export of recorded release metadata; baseline locked inventory and candidate declarations distinguished | Controlled final release issuance not migrated |
-| 030 | Keyboard topology, native command dialog, skip link, text scale, reduced motion and contrast, split panes | Full localization/accessibility/browser tests |
+| 030 | Keyboard topology, native command dialog, skip link, text scale, reduced motion and contrast, split panes and 13 existing language catalogs for workspace navigation | Complete panel localization, RTL layout and accessibility/browser tests |
 | 031 | Canonical retained identity-based virtual sensor, actuator and cockpit binding declarations; resolve retained samples | Binding persistence and full cockpit presentation |
 | 032 | Candidate scope documented | Complete audience help and status mapping |
 | 033 | Local configuration import/export | Local collaboration workflow parity |
@@ -50,7 +50,7 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | 036 | Bounded browser frame interval probe using actual requestAnimationFrame samples and declared limits | Repeatable host-qualified benchmark evidence; probe not yet run |
 | 037 | Domain-local synchronized signal windows, replay, search, thresholds, histogram, scatter, moving average and explicitly aligned summary comparison | Full interactive visual and native observation parity |
 | 038 | Reference educational model | Full fidelity model and scenario contracts |
-| 039 | Deterministic environment generation, terrain, roads and bounding-box buildings | Remaining terrain assets, traffic objects and environment editing |
+| 039 | Deterministic environment generation, validated JSON import/export, terrain, roads, bounding-box buildings and schematic markers for signs/signals/vegetation/furniture/pedestrian areas/obstacles | Heightmap editor, road/terrain fine editing, exact geometry and browser verification |
 
 No entries in this register claim completed feature parity. The existing UI is retained on this development branch until all required replacement behavior is proven. It must not be presented as a completed clean-sheet production release.
 
@@ -68,3 +68,10 @@ See [V0-USE-CASES.md](V0-USE-CASES.md) for the separate v0 migration inventory. 
 - See [SOURCE-DISPOSITION.md](SOURCE-DISPOSITION.md) for the read-only inventory and non-destructive cutover blockers. Superseded root UI and entrypoints have not been removed because the replacement is still incomplete and unverified.
 
 The Software workspace adds validated declarative software architecture analysis and application-instance projection using the existing model, without external execution. The local requirement freeze action requires an explicit user reviewer name and rationale and remains LOCAL REVIEW ONLY. No controlled release or baseline was approved.
+
+
+## Further implementation and validation — 2026-12-31
+
+The candidate gained canonical ReqIF draft exchange, curated project templates, duplication and staged portable manifests/archives, worker-based scenario batch and parameter-sweep execution, authored scenario editing, validated environment document exchange and schematic object rendering, and shell navigation backed by the existing locale catalogs. Project manifests declare assets without copying files or permanently binding imported asset references to a project. No physical fidelity is claimed for the schematic environment objects. Full panel localization is not claimed.
+
+The local retained-domain snapshot returned 75/75 passing tests covering project lifecycle, procedural environment generation/validation/serialization/conditions, scenario document/simulation and existing locale catalog parity. This is separate from frontend verification and does not establish feature or perspective parity. A diagnostic-only compilation identified an inferred archive option mismatch; the caller was corrected without modifying the canonical domain API. No real dependency-resolved build or browser validation has been completed. The old product entrypoint remains until verified cutover.
