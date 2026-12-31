@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2026 ZARC Labs
+import test from "node:test";
+import assert from "node:assert/strict";
+import {perspectiveIds,perspectiveDescriptor} from "../../lab/w3-ux-perspectives.mjs";
+import {Project,template,scenario,Recorder} from "../../lab/domain.mjs";
+import {inspectArchitecture} from "../../lab/architecture-model.mjs";
+import {newDraft,changeDraft,validateDraft} from "../../requirements/draft-model.mjs";
+import {findSource,formatSourceWhitespace,parseCompilerDiagnostics} from "../../core/source-workbench.mjs";
+test("twenty perspective presets reference admitted workspace pages",()=>{
+ const pages=new Set(["vehicle","architecture","hardware","software","simulation","measurement","diagnostics","requirements","verification","project","assistant"]);
+ assert.equal(perspectiveIds.length,20);
+ for(const id of perspectiveIds){const p=perspectiveDescriptor(id);assert.ok(pages.has(p.page));assert.ok(p.tabs.every(t=>pages.has(t)));assert.ok(p.secondary===null||pages.has(p.secondary));}
+});
+test("reference recording round trip retains signal value and source",()=>{
+ const project=new Project(template());const run=scenario(project,[{throttle:.5,brake:0,steering:0}]);assert.deepEqual(Recorder.import(run.record).export(),run.record);
+ const report=inspectArchitecture(project.snapshot());assert.equal(report.ecus.length,project.snapshot().ecus.length);
+});
+test("local requirement draft and source workflows use retained business models",()=>{
+ const draft=changeDraft(newDraft(),{type:"add",record:{id:"PRQ-TEST",kind:"system",statement:"System shall provide a view.",acceptance:"View opens.",parent:null,links:[]}});
+ assert.equal(validateDraft(changeDraft(draft,{type:"submit"})).state,"IN_REVIEW");
+ assert.equal(findSource("alpha alpha","alpha").length,2);
+ assert.equal(formatSourceWhitespace("alpha  \n"),"alpha\n");
+ assert.equal(parseCompilerDiagnostics("main.c:2:1: warning: example").length,1);
+});
