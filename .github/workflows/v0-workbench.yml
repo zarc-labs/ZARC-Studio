@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+name: v0 workbench build gate
+# Why this file exists and why it looks different from every other leg.
+#
+# `v0-workbench/` is a Next.js application that was imported once (245ee7097bcc) and then dropped by
+# an octopus merge whose result tree adopted parent 1 wholesale, leaving 61 files / 10,785 lines in no
+# working tree at any tip. The recovery is recorded in
+# docs/governance/v0-workbench-loss-2026-12-31.md. Restoring the directory without a build leg would
+# put 10,785 lines of unverified application code on `main`, which is the failure mode that lost it in
+# the first place: nothing in CI could observe it, so nothing in CI could notice it decaying.
+#
+# This workflow is therefore admitted as the 29th leg of main-verification-pilot.yml rather than
+# added to the advisory exemption set. An advisory leg cannot turn a red build into a red verdict.
+#
+# Concurrency does not reference github.workflow: inside a called workflow that context evaluates to
+# the CALLER's name, so a group keyed on it would collide with the pilot's own run.
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-v0-workbench-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Install, typecheck and build the recovered application
+    runs-on: ubuntu-24.04
+    # Measured margin: a frozen-lockfile install of 11 runtime plus 7 development packages and a
+    # `next build` of ten views. The bound is a ceiling, not an expectation; if it is ever reached,
+    # split the leg rather than raise the number.
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v0-workbench
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # pnpm is obtained through corepack, which ships with the Node toolchain, rather than through a
+      # third-party action: every other workflow in this repository pins its actions to a 40-hex
+      # commit, and a pnpm bootstrap action would need a SHA this change cannot derive honestly.
+      # The version comes from the application's own `packageManager` field, so the installer is the
+      # one that produced the committed lockfile.
+      - name: Activate the package manager the lockfile was produced with
+        run: |
+          set -euo pipefail
+          corepack enable
+          corepack prepare "$(node -p "require('./package.json').packageManager")" --activate
+          pnpm --version
+      - name: Install exactly what the committed lockfile declares
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: |
+          set -euo pipefail
+          pnpm run typecheck
+      - name: Build
+        run: |
+          set -euo pipefail
+          pnpm run build
+      - name: Report the scope of this verdict
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## v0 workbench build gate"
+            echo ""
+            echo "Installs from \`pnpm-lock.yaml\` without resolution drift, runs \`tsc --noEmit\` and"
+            echo "builds the application. It executes no ZARC, OAIF or hardware surface and starts no"
+            echo "browser."
+            echo ""
+            echo "A PASS here means this application compiles at this revision. It does not approve a"
+            echo "dependency, certify a licence, review the interface claims the views display, or"
+            echo "qualify the demonstration they render. Product acceptance: NOT RUN."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -102,6 +102,8 @@ jobs:
     uses: ./.github/workflows/upstream-candidate-plan.yml
   upstream-obligations:
     uses: ./.github/workflows/upstream-obligations.yml
+  v0-workbench:
+    uses: ./.github/workflows/v0-workbench.yml
   verify:
     uses: ./.github/workflows/verify.yml
   wp06-accessibility:
@@ -137,6 +139,7 @@ jobs:
       - task-queue
       - upstream-candidate-plan
       - upstream-obligations
+      - v0-workbench
       - verify
       - wp06-accessibility
       - zarc-browser-cutover
@@ -181,7 +184,7 @@ jobs:
           lines.extend(["", "Admitted non-success states (machine-readable): " + json.dumps(designed, sort_keys=True)])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
-          if len(results) != 28:
+          if len(results) != 29:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success" and result.get("result") not in designed.get(name, ())}
