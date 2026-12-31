@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 // The existing domain remains authoritative. No UI logic is imported.
-import { Project, template, validate, availability } from "../../lab/domain.mjs";
+import { Project, template, validate, availability, scenario } from "../../lab/domain.mjs";
+import { parseProject, serializeProject } from "../../lab/project.mjs";
 export type ECU={id:string;name:string;cpu:number;cost:number;enabled:boolean;xyz:number[]};
 export type Service={id:string;name:string;signal:string;unit:string;cpu:number;ecu:string;version:string;requires:string[]};
 export type Snapshot={version:number;name:string;kind:string;architecture:string;ecus:ECU[];services:Service[];links:{from:string;to:string;kind:string}[]};
@@ -17,6 +18,9 @@ export class Workbench {
  load(kind:VehicleType,architecture:Architecture){this.project.load(template(kind,architecture))}
  assign(service:string,host:string){this.project.assign(service,host)}
  validate(){return validate(this.project.snapshot())}
+ open(text:string){this.project.load(parseProject(text))}
+ export(){return serializeProject(this.project.snapshot())}
+ runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;value:number|null;timestampMs:number}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
  undo(){return this.project.undo()}
  redo(){return this.project.redo()}
  rename(name:string){this.project.edit((p: {name:string})=>{p.name=name})}
