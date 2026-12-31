@@ -159,8 +159,18 @@
   },
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
-    "authority": "6.0.0",
-    "identities": ["3.0.0", "3.0.1", "4.0.0", "6.0.0"],
+    "authority": "6.0.1",
+    "identities": ["3.0.0", "3.0.1", "4.0.0", "6.0.0", "6.0.1"],
+    "authority_history": {
+      "moved_on": "2026-12-31",
+      "from": "6.0.0",
+      "to": "6.0.1",
+      "decision": "owner decision of 2026-12-31: publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips",
+      "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
+      "measured": "git ls-remote --tags origin 'refs/tags/v*' on 2026-12-31 answers refs/tags/v1.0.0 and refs/tags/v6.0.0 only, so no tag names 6.0.1; gh release list -R zarc-labs/ZARC-Studio still answers exactly one release, v1.0.0",
+      "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority."
+    },
+    "currentAuthorityTagged": false,
     "tagged": true,
     "published": false,
     "tag": "v6.0.0",
@@ -169,7 +179,7 @@
     "taggedOn": "2026-12-29",
     "githubReleaseForThisTag": false,
     "taggingProvenance": "DELEGATED_AGENT_REL6_2026-12-29",
-    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them was then tagged and none was published as a GitHub Release; the only release-shaped tag on the remote belonged to the v1.0.0 source distribution recorded above. That reading is kept as the state it measured. CHANGED THE SAME DAY, AFTER IT: on the owner directive of 2026-12-27 an annotated tag naming the authority was created on main and pushed, and the remote was re-read rather than the local ref — `git ls-remote --tags origin` now answers four refs, `refs/tags/v1.0.0` with its peeled object and `refs/tags/v6.0.0` = 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2. `published` stays false: `gh release list -R zarc-labs/ZARC-Studio` still answers exactly one release, v1.0.0, and no Release object, asset, package-registry entry, installer or signature exists for 6.0.0. Tagging and publication are the separate owner-gated steps this line has always distinguished; only the first has now been taken. 3.0.0, 3.0.1 and 4.0.0 remain untagged and are retained in `identities` because they remain declared in dated records. Nothing here records a review, approval, acceptance or qualification for the tagged revision. Re-measure this row against the remote before citing it: a later tag or a publication makes these fields stale, and this register does not call the API itself.",
+    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them was then tagged and none was published as a GitHub Release; the only release-shaped tag on the remote belonged to the v1.0.0 source distribution recorded above. That reading is kept as the state it measured. CHANGED THE SAME DAY, AFTER IT: on the owner directive of 2026-12-27 an annotated tag naming the authority was created on main and pushed, and the remote was re-read rather than the local ref — `git ls-remote --tags origin` now answers four refs, `refs/tags/v1.0.0` with its peeled object and `refs/tags/v6.0.0` = 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2. `published` stays false: `gh release list -R zarc-labs/ZARC-Studio` still answers exactly one release, v1.0.0, and no Release object, asset, package-registry entry, installer or signature exists for 6.0.0. Tagging and publication are the separate owner-gated steps this line has always distinguished; only the first has now been taken. 3.0.0, 3.0.1 and 4.0.0 remain untagged and are retained in `identities` because they remain declared in dated records. Nothing here records a review, approval, acceptance or qualification for the tagged revision. Re-measure this row against the remote before citing it: a later tag or a publication makes these fields stale, and this register does not call the API itself. DATED ADDENDUM 2026-12-31 (DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31): the `authority` field above this sentence moved 6.0.0 -> 6.0.1 on the owner decision of that date, recorded in `authority_history`, and `6.0.1` was added to `identities` because it names the same frozen baseline. Every sentence in this note that says \"the authority\" or \"the tagged revision\" was written while the authority read `6.0.0` and describes that state; `tagged`, `tag`, `tagObject`, `tagTargetCommit` and `taggedOn` still describe `v6.0.0` and were not re-pointed, and `currentAuthorityTagged` is `false` because no tag and no GitHub Release named 6.0.1 when this was measured.",
     "tagMessageDefect": {
       "found_on": "2026-12-29",
       "found_while": "correcting the distribution-leg record in this same register, after the tag had already been pushed",

@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 6.0.0](https://img.shields.io/badge/version-6.0.0-green)
+![Version: 6.0.1](https://img.shields.io/badge/version-6.0.1-green)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -123,14 +123,17 @@ qualification, and the carrier states those refusals rather than inventing repla
 
 ## Status, scope and claims
 
-ZARC Studio 6.0.0 is the product release of the frozen engineering baseline
-recorded in this repository. It supersedes the `3.0.0`, `3.0.1` and `4.0.0`
-declarations of the same baseline: all four name the same engineering content,
-6.0.0 adds no feature and no qualification, and none of those three superseded
-declarations was ever tagged or published as a GitHub
-Release. `v6.0.0` is now an annotated tag on `main`, created on the owner
-directive of 2026-12-27 that declared this version; its tag object, target commit
-and re-measurement commands are recorded in
+ZARC Studio 6.0.1 is the product declaration of the frozen engineering baseline
+recorded in this repository. It supersedes the `3.0.0`, `3.0.1`, `4.0.0` and
+`6.0.0` declarations of the same baseline: all five name the same engineering
+content, 6.0.1 adds no feature and no qualification, and none of those four
+superseded declarations was ever published as a GitHub Release. The authority
+moved from `6.0.0` to the value in the badge above on 2026-12-31, under the owner
+decision of that date to publish `v6.0.1` GitHub Releases for ZARC and ZARC-Studio
+at their post-Genesis green tips; until a tag names it, **no tag for `6.0.1` is
+asserted by this sentence**. `v6.0.0` remains an annotated tag on `main`, created
+on the owner directive of 2026-12-27 that declared the superseded version; its tag
+object, target commit and re-measurement commands are recorded in
 [evidence/release-publication-register-2026-12-24.json](evidence/release-publication-register-2026-12-24.json),
 which is the authority for this paragraph rather than this sentence. Its version is
 declared in exactly one place — the top-level `version`
@@ -139,9 +142,12 @@ field of
 derives from it (`package-lock.json`, `sdk/sdk-manifest.json`,
 `docs/software-bill-of-materials.json`) or is validated against it by
 [tests/product-version-authority.test.mjs](tests/product-version-authority.test.mjs).
-Tagging and publication are separate, owner-gated steps, and only the first has been
-taken: no GitHub Release object, installer, package-registry entry, update channel or
-signature exists for `v6.0.0`, and the only published Release for this repository
+Tagging and publication are separate, owner-gated steps. For `6.0.1` neither has been
+taken: re-measured on 2026-12-31 with `git ls-remote --tags origin 'refs/tags/v*'`, the
+remote answers `v1.0.0` and `v6.0.0` only, and no GitHub Release object, installer,
+package-registry entry, update channel or signature exists for `6.0.1`. For the
+superseded `6.0.0` only the first had been taken — no Release and no signature exists for
+`v6.0.0`, and the only published Release for this repository
 remains the unsigned `v1.0.0` source distribution. A tag asserts none of those things.
 It is not
 an independently reviewed release (independent review
