@@ -45,6 +45,12 @@ export function slotRequirements(slotId: string, contracts: Contract[]) {
   return { node, services, provides, consumes, dmips, memoryMb, asil, bus: node?.bus ?? null, powerBudgetW: node?.powerBudgetW ?? 0 }
 }
 
+// Illustrative declared processing + bus + two fixed backbone hops. This
+// is the same formula used by the synthetic regression, not a measured path.
+function declaredLatencyMs(component: CatalogComponent, bus: ReturnType<typeof slotRequirements>["bus"]): number {
+  return +(component.processingMs + (bus ? BUS_BASE_LATENCY_MS[bus] : 0) + 0.18 * 2).toFixed(2)
+}
+
 export function checkCompatibility(slotId: string, componentId: string, contracts: Contract[]): CompatResult {
   const slot = SLOT_BY_ID[slotId]
   const cmp = COMPONENT_BY_ID[componentId]
@@ -79,17 +85,23 @@ export function checkCompatibility(slotId: string, componentId: string, contract
     } else if (have.min < need.min) {
       add('fail', 'Interface', `${contract.name} v${decl.version} older than v${contract.version}`, 'Provider minor version must be equal or newer than the project contract.')
     } else {
-      add('pass', 'Interface', `${contract.name} v${decl.version}`, have.min > need.min ? `Backward-compatible minor update of v${contract.version}.` : 'Exact version match.')
+      add('pass', 'Interface', `${contract.name} v${decl.version}`, have.min > need.min ? `Backward-compatible minor update of v${contract.version}.` : have.pat === need.pat ? 'Exact version match.' : 'Compatible major/minor; patch version differs.')
     }
-    if (!decl.signals) continue
+    if (!decl.signals) {
+      add('fail', 'Signal', `${contract.name} signal declarations missing`, 'Interface version alone is insufficient to evaluate required signal semantics; virtual replacement is refused.')
+      continue
+    }
     for (const sig of contract.signals) {
       const d = decl.signals.find((s) => s.name === sig.name)
       if (!d) {
         add('fail', 'Signal', `${sig.name} missing`, `Required by ${contract.name}; ${cmp.model} does not publish it.`)
         continue
       }
+      const projected = declaredLatencyMs(cmp,req.bus)
+      add(projected > sig.latencyBudgetMs ? 'fail' : 'pass','Signal',`${sig.name} declared latency budget`,`${projected} ms calculated from the fixture processing and bus assumptions; budget ${sig.latencyBudgetMs} ms.`)
       if (d.unit !== sig.unit) add('fail', 'Signal', `${sig.name} unit ${d.unit} ? ${sig.unit}`, 'Semantic unit mismatch. No admitted unit mapping exists in this project, so substitution is refused.')
       else if (d.type !== sig.type) add('fail', 'Signal', `${sig.name} type ${d.type} ? ${sig.type}`, 'Data type change breaks consumer decoding.')
+      else if (sig.type === 'enum') add('fail', 'Signal', `${sig.name} enumeration mapping not declared`, 'Catalog declaration does not carry an enum value mapping.')
       else if (d.min > sig.min || d.max < sig.max) add('fail', 'Signal', `${sig.name} range too narrow`, `Provides ${d.min}.${d.max} ${d.unit}; contract requires ${sig.min}.${sig.max} ${sig.unit}.`)
       else if (d.periodMs > sig.periodMs) add('fail', 'Signal', `${sig.name} period ${d.periodMs} ms > ${sig.periodMs} ms`, 'Publication rate is slower than the contract requires.')
       else if (ASIL_RANK[d.asil] < ASIL_RANK[sig.asil]) add('fail', 'Safety', `${sig.name} ASIL ${d.asil} < ${sig.asil}`, 'Signal integrity level is below the contract requirement.')
@@ -161,6 +173,8 @@ export interface Campaign {
   at: number
   digest: string
   installed: Record<string, string>
+  contracts: Contract[]
+  scenarioId: string
   results: TestResult[]
 }
 
@@ -182,9 +196,8 @@ export function runRegression(installed: Record<string, string>, contracts: Cont
     const cmp: CatalogComponent | undefined = COMPONENT_BY_ID[installed[slotId]]
     if (!cmp) continue
     const req = slotRequirements(slotId, contracts)
-    const bus = req.bus ? BUS_BASE_LATENCY_MS[req.bus] : 0
     const tag = slotId.toUpperCase().replace('-R', '')
-    const e2e = +(cmp.processingMs + bus + 0.18 * 2).toFixed(2)
+    const e2e = declaredLatencyMs(cmp,req.bus)
     const budget = Math.min(...req.provides.flatMap((c) => c.signals.map((s) => s.latencyBudgetMs)), 10)
     out.push({ id: `TC-${tag}-LAT`, name: `${req.node.short} end-to-end latency`, slotId, value: e2e, unit: 'ms', limit: budget, better: 'lower', pass: e2e <= budget })
     const cpu = +((req.dmips / cmp.dmips) * 100).toFixed(1)
@@ -194,7 +207,7 @@ export function runRegression(installed: Record<string, string>, contracts: Cont
     const check = checkCompatibility(slotId, cmp.id, contracts)
     const conf = check.findings.filter((x) => x.area === 'Signal' || x.area === 'Interface')
     const confPct = conf.length ? +((conf.filter((x) => x.level === 'pass').length / conf.length) * 100).toFixed(0) : 100
-    out.push({ id: `TC-${tag}-CTR`, name: `${req.node.short} contract conformance`, slotId, value: confPct, unit: '%', limit: 100, better: 'higher', pass: confPct >= 100 })
+    out.push({ id: `TC-${tag}-CTR`, name: `${req.node.short} declared interface/signal checks`, slotId, value: confPct, unit: '%', limit: 100, better: 'higher', pass: confPct >= 100 })
     out.push({ id: `TC-${tag}-PWR`, name: `${req.node.short} power draw`, slotId, value: cmp.powerW, unit: 'W', limit: req.powerBudgetW, better: 'lower', pass: cmp.powerW <= req.powerBudgetW })
   }
   return out
@@ -213,4 +226,3 @@ export function utilisation(nodeId: string, installed: Record<string, string>) {
     component: cmp,
   }
 }
-

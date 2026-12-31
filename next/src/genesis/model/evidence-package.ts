@@ -2,30 +2,29 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import type { Contract } from '../types'
 import { checkCompatibility, digest, type Campaign } from './compat'
+import { campaignPair, compareCampaigns } from './campaign'
+import { SCENARIO_ID, type RuntimeEvent } from './runtime'
 import { COMPONENT_BY_ID, DEFAULT_INSTALLED, SLOTS, SUPPLIER_BY_ID } from './genesis'
 
-export function buildEvidencePackage(installed: Record<string, string>, contracts: Contract[], campaigns: Campaign[], history: { label: string }[]) {
+export function buildEvidencePackage(installed: Record<string, string>, contracts: Contract[], campaigns: Campaign[], history: { label: string }[], trace: RuntimeEvent[] = []) {
   const changed = SLOTS.filter((s) => installed[s.nodeId] !== DEFAULT_INSTALLED[s.nodeId])
-  const before = campaigns.find((c) => digest(c.installed) === digest(DEFAULT_INSTALLED))
-  const after = campaigns.find((c) => digest(c.installed) === digest(installed))
-  const comparison =
-    before && after
-      ? after.results.map((r) => {
-          const b = before.results.find((x) => x.id === r.id)
-          return { test: r.id, name: r.name, unit: r.unit, limit: r.limit, before: b?.value ?? null, after: r.value, delta: b ? +(r.value - b.value).toFixed(2) : null, pass: r.pass }
-        })
-      : []
+  const {baseline:before,current:after} = campaignPair(campaigns,installed,contracts)
+  const comparison = before && after ? compareCampaigns(before,after) : []
   const body = {
     schema: 'zarc-studio.evidence-package/synthetic-v1',
     project: 'Genesis SDV Reference',
     generatedAt: new Date().toISOString(),
     provenance: {
       data: 'synthetic',
-      runtime: 'in-browser simulated runtime provider (not native ZARC execution)',
+      runtime: 'deterministic logical fixture projection (not a native runtime provider or actual delivery)',
       suppliers: 'fictional',
       disclaimer: 'Demonstration evidence. Not valid for homologation, safety cases, or release decisions.',
     },
     configurationDigest: digest(installed),
+    digestKind: 'Non-cryptographic fixture identifier; not integrity verification',
+    scenarioId: SCENARIO_ID,
+    installed: structuredClone(installed),
+    contractDeclarations: structuredClone(contracts),
     contracts: contracts.map((c) => ({ name: c.name, version: c.version, provider: c.provider, signals: c.signals.length })),
     replacements: changed.map((s) => {
       const from = COMPONENT_BY_ID[DEFAULT_INSTALLED[s.nodeId]]
@@ -40,6 +39,9 @@ export function buildEvidencePackage(installed: Record<string, string>, contract
       }
     }),
     campaigns: { before: before?.id ?? null, after: after?.id ?? null },
+    campaignRecords: [before,after].filter((c,i,a)=>c&&a.indexOf(c)===i),
+    comparisonBasis: before && after ? 'Same scenario identifier and exact contract declaration snapshots' : 'Missing matched campaign; no comparison asserted',
+    runtimeTrace: { provenance: 'Logical operator actions, unrelated to the calculated regression metrics', events: structuredClone(trace) },
     comparison,
     changeHistory: history.map((h) => h.label),
   }
@@ -52,6 +54,5 @@ export function downloadJson(name: string, data: unknown) {
   a.href = url
   a.download = name
   a.click()
-  URL.revokeObjectURL(url)
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
-
