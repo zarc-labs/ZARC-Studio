@@ -29,3 +29,32 @@ test("portable workspace selects, exports, restores and closes projects",()=>{
  const restored=createProjectWorkspace();restored.restore(w.exportText());assert.deepEqual(restored.list(),w.list());
  assert.equal(restored.select(0).name,p.snapshot().name);restored.select(1);assert.equal(restored.close().name,p.snapshot().name);assert.equal(restored.list().length,1);
 });
+
+import {Workbench} from "../src/domain.ts";
+import {admitViewportTransform,commitViewportTransform,transformOf} from "../src/scene-transform.ts";
+import {setEntityLocked,setEntityParent} from "../../lab/scene-model.mjs";
+test("staged viewport transforms validate exact project basis and reject locked/nested objects",()=>{
+ const model=new Workbench();
+ model.addSceneEntity("box","Test object");
+ const scene=model.scene(),entity=scene.entities[0];
+ const transform={...transformOf(entity),position:[2,3,4]};
+ const candidate=admitViewportTransform(scene,entity.id,transform);
+ assert.deepEqual(candidate.entities[0].position,[2,3,4]);
+ assert.notDeepEqual(model.scene().entities[0].position,[2,3,4]);
+ const draft={id:entity.id,basis:model.export(),transform};
+ commitViewportTransform(model,draft);
+ assert.deepEqual(model.scene().entities[0].position,[2,3,4]);
+ model.undo();assert.deepEqual(model.scene().entities[0],entity);
+ model.redo();assert.deepEqual(model.scene().entities[0].position,[2,3,4]);
+ assert.throws(()=>commitViewportTransform(model,draft),/Project changed/);
+ assert.throws(()=>admitViewportTransform(model.scene(),entity.id,{...transform,scaling:[-1,1,1]}));
+ model.editScene(s=>setEntityLocked(s,entity.id,true));
+ assert.throws(()=>admitViewportTransform(model.scene(),entity.id,transform),/locked/);
+ model.editScene(s=>setEntityLocked(s,entity.id,false));
+ model.addSceneEntity("group","Test group");
+ const parent=model.scene().entities[1];
+ model.editScene(s=>setEntityParent(s,entity.id,parent.id));
+ assert.throws(()=>admitViewportTransform(model.scene(),entity.id,transform),/nested/);
+ model.editScene(s=>setEntityLocked(s,entity.id,true));
+ assert.throws(()=>admitViewportTransform(model.scene(),parent.id,transformOf(parent)),/locked descendant/);
+});

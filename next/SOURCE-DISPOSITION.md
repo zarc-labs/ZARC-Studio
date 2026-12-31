@@ -64,3 +64,11 @@ The next deletion pass must be based on the exact branch import/host/test closur
 Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-31. GitHub recursive tree of exact baseline `05077577ddcc516cd1e7cef4363b38a6c98085fa` (tree `99686ebaf63b8de386110370469e197c72e9aa13`, not truncated): **3,350 tracked blobs**, 114 directory tree entries, 1,537 blobs ending in `.mjs,.js,.ts,.tsx,.jsx,.py,.css,.html,.c,.h,.cpp,.hpp,.rs,.sh,.ps1,.go,.java,.cs,.cmake,.yml,.yaml`. The latter is an explicitly defined extension census, not necessarily comparable to the prior census and not a semantic file-by-file audit.
 
 The previous npm availability blocker was resolved for this focused candidate run. Actual dependency-resolved TypeScript and Vite production bundling succeed; the full legacy import/host/test closure and packaging remain unverified. No source was removed and the authorized root entrypoint remains unchanged. This measured correction does not authorize cutover, dependency admission, or a release. The remaining duplicate production presentation stays until the comparative replacement journeys, host and package checks, and owner gates are complete.
+
+## Candidate progress and remaining cutover blockers — 2026-12-31
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-31. Baseline `4bab5c5b133623ebd36efec2634c8c3f07fb5efc`.
+
+The new scene viewport uses Babylon gizmos for validated root transforms and the native workspace page consumes the existing bounded `ui/native-workspace-client.mjs` transport (not a legacy DOM surface). These are examples of replacing presentation without duplicating authority. The corresponding legacy UI modules cannot yet be deleted: the native disk/selection/build/provider journeys, document and asset workflows, complete 39-feature comparative behavior, cross-platform packaging, performance and locale/accessibility qualification still need evidence. The 13 retained locale catalogs are authoring assets, not duplicate presentation; the candidate-specific catalog is separate and provisional.
+
+No dependency or root launch change was attempted; the repository owner approval requirement for controlled surfaces remains. A passing candidate build or observed graphics backend does not substitute for the legacy removal gate.

@@ -39,3 +39,22 @@ test("all admitted interface languages persist and unsupported storage values fa
  assert.deepEqual(readLanguagePreference(denied),{language:"en",persisted:false});
  assert.equal(writeLanguagePreference(denied,"ar"),false);
 });
+
+import {candidateCatalogs,candidateLocaleKeys,candidateTranslation} from "../src/candidate-locales.mjs";
+test("candidate scene and native controls provide the entire provisional key set across all admitted locales",()=>{
+ assert.deepEqual(new Set(Object.keys(candidateCatalogs)),new Set(localeCodes));
+ for(const locale of localeCodes){
+  assert.deepEqual(Object.keys(candidateCatalogs[locale]),candidateLocaleKeys);
+  for(const key of candidateLocaleKeys)assert.ok(candidateTranslation(locale,key).trim());
+  if(locale!=="en")assert.notEqual(candidateTranslation(locale,"candidateSceneTransform"),candidateTranslation("en","candidateSceneTransform"));
+ }
+ assert.equal(candidateTranslation("unsupported","candidateSceneTransform"),candidateTranslation("en","candidateSceneTransform"));
+});
+
+import {perspectiveLocaleKey} from "../src/candidate-locales.mjs";
+test("all twenty perspective names map to the retained thirteen catalog translations",async()=>{
+ for(const locale of localeCodes){
+  const {catalog}=await import("../../studio/i18n-"+locale+".mjs");
+  for(const id of perspectiveIds)assert.ok(catalog[perspectiveLocaleKey(id)]?.trim(),locale+" "+id);
+ }
+});

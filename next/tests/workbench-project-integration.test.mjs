@@ -118,3 +118,28 @@ test("equivalent Unicode project names are refused before changing the active co
  assert.throws(()=>w.rename("Cafe\u0301"),/Duplicate/);
  assert.equal(w.export(),before);
 });
+
+import {createHash} from "node:crypto";
+import {createNativeWorkspaceReview} from "../src/native-workspace.ts";
+test("native workspace review uses explicit revision CAS and verifies exact read-back",async()=>{
+ const model=new Workbench();let stored=null,sha=null,saves=0,ambiguous=false;
+ const revision=()=>({version:1,state:stored?"VALID":"MISSING",sha256:sha});
+ const result=(changed=null,durability=null)=>({...revision(),workspace:stored,changed,durability});
+ const put=text=>{stored=JSON.parse(text);sha=createHash("sha256").update(text).digest("hex")};
+ const bridge={read:async()=>result(),revision:async()=>revision(),save:async(expected,text)=>{saves++;if(expected!==sha)throw Error("CAS refused");put(text);const response=result(true,"FILE_AND_DIRECTORY_SYNCED");if(ambiguous)put(new Workbench().exportWorkspace());return response},restore:async()=>{throw Error("Not invoked")},selectionRead:async()=>({version:1,selection:null}),selectionPublish:async()=>{throw Error("Not invoked")}};
+ const client=createNativeWorkspaceReview(bridge);
+ const missing=await client.read();assert.equal(missing.state,"MISSING");assert.equal(saves,0);
+ model.rename("Stored project");
+ const saved=await client.save(missing,model.exportWorkspace());assert.equal(saved.durability,"FILE_AND_DIRECTORY_SYNCED");assert.equal(saved.review.projects[0].name,"Stored project");assert.equal(saved.review.text,model.exportWorkspace());
+ const reviewed=await client.read();assert.equal((await client.check(reviewed)).sha256,reviewed.sha256);
+ model.rename("Local edit");put(model.exportWorkspace());
+ await assert.rejects(()=>client.check(reviewed),/revision changed/);
+ await assert.rejects(()=>client.save(reviewed,model.exportWorkspace()),/Read a valid/);
+ assert.equal(saves,1);
+ const current=await client.read();
+ model.rename("Attempted save");ambiguous=true;
+ await assert.rejects(()=>client.save(current,model.exportWorkspace()),/not confirmed/);
+ assert.equal(saves,2);
+ await assert.rejects(()=>client.save(current,model.exportWorkspace()),/Read a valid/);
+ client.close();await assert.rejects(()=>client.read(),/disconnected/);
+});

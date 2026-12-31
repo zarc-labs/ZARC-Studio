@@ -3,6 +3,7 @@
 import {createContext,createElement,useContext,useEffect,useState,type ReactNode} from "react";
 import {catalog as english} from "../../studio/i18n-en.mjs";
 import {localeCodes,isLocaleCode} from "../../studio/i18n-locales.mjs";
+import {candidateTranslation} from "./candidate-locales.mjs";
 import {readLanguagePreference,writeLanguagePreference} from "./locale-preference.mjs";
 type Catalog=Record<string,string>;
 const loaders=import.meta.glob<{catalog:Catalog}>(["../../studio/i18n-*.mjs","!../../studio/i18n-en.mjs","!../../studio/i18n-locales.mjs","!../../studio/i18n-registry.mjs","!../../studio/i18n-catalogs.mjs"]);
@@ -33,7 +34,7 @@ function useLanguageState(){
   }
   return()=>{active=false};
  },[language]);
- const t=(key:string,fallback:string)=>words[key]??base[key]??fallback;
+ const t=(key:string,fallback:string)=>candidateTranslation(applied,key)??words[key]??base[key]??fallback;
  return {language,setLanguage,localeCodes,t,error:error||(!persisted?"Language preference could not be retained in browser storage":""),applied};
 }
 
