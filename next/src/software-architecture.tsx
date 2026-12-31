@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2026 ZARC Labs
+import {useState,useRef} from "react";
+import {createSoftwareArchitecture,createApplicationInstances} from "../../lab/w3-swa-model.mjs";
+import type {Snapshot} from "./domain";
+type Architecture=ReturnType<typeof createSoftwareArchitecture>;
+const validateArchitecture=createSoftwareArchitecture as unknown as (document:unknown,project:Snapshot)=>Architecture;
+function download(name:string,data:unknown){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function SoftwareArchitecture({snapshot}:{snapshot:Snapshot}){
+ const [document,setDocument]=useState(""),[result,setResult]=useState<Architecture|null>(null),[basis,setBasis]=useState(""),[error,setError]=useState(""),[view,setView]=useState("components");
+ const file=useRef<HTMLInputElement>(null);
+ async function read(f:File){try{if(f.size>2_000_000)throw Error("Architecture definition exceeds local limit");setDocument(await f.text());setResult(null);setError("")}catch(e){setError(String(e))}}
+ function validate(){try{const next=validateArchitecture(JSON.parse(document),snapshot);setResult(next);setBasis(JSON.stringify(snapshot));setError("")}catch(e){setResult(null);setError(String(e))}}
+ const stale=result!==null&&basis!==JSON.stringify(snapshot);
+ const sections:Record<string,unknown>=result?{components:result.components,interfaces:result.interfaces,dataTypes:result.dataTypes,applications:result.applications,instances:createApplicationInstances(result),stateMachines:result.stateMachines,lifecycle:result.lifecycle,contexts:result.executionContexts,scheduling:result.schedulingRows,resources:result.resources,deployment:result.deployment,portSatisfaction:result.portSatisfaction,warnings:result.warnings}:{};
+ return <section className="panel"><h2>Declarative software architecture</h2><p className="note">Imports the existing bounded software architecture contract and resolves its declared application instances and placement against the current project. No execution or schedulability guarantee.</p><input ref={file} hidden type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void read(f)}}/><button onClick={()=>file.current?.click()}>Open software architecture JSON</button><textarea className="source-editor" aria-label="Software architecture document" value={document} onChange={e=>{setDocument(e.target.value);setResult(null)}}/><button onClick={validate}>Validate declaration against current project</button>{error&&<p role="alert">{error}</p>}{stale&&<p role="alert">Project changed. Revalidate this declaration before exporting.</p>}{result&&<><h2>{result.name}</h2><label>Inspect section<select value={view} onChange={e=>setView(e.target.value)}>{Object.keys(sections).map(k=><option key={k}>{k}</option>)}</select></label><pre className="wrap-pre">{JSON.stringify(sections[view],null,2)}</pre><button disabled={stale} onClick={()=>download("software-architecture-analysis.json",result)}>Export admitted declaration analysis</button><button disabled={stale} onClick={()=>download("software-application-instances.json",createApplicationInstances(result))}>Export declared instances</button></>}</section>
+}
