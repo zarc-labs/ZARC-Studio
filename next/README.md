@@ -48,3 +48,5 @@ For the focused candidate browser journey, build the candidate, then start `npm 
 See [MIGRATION.md](MIGRATION.md) for precise executed results, evidence scope and remaining limitations.
 
 The separate Genesis fixture browser journey is available as `python next/tests/browser-genesis-smoke.py` from the repository root against the same production preview and disposable Playwright/Chromium context. It executes all 20 guided actions and verifies the exported synthetic evidence, fault event replay and declaration-basis guards. Both browser scripts are focused candidate checks; see the v0 inventory for scope and known incomplete declarations.
+
+The Vehicle environment plan provides staged schematic 2D authoring of road waypoints and properties, seven object collections and individual terrain elevations, with validated JSON exchange and a single undoable project apply. Run `python next/tests/browser-environment-smoke.py` against the same built preview to verify the focused graphical-authoring journey. Structure-linked road geometry requires explicit document review; full 3D manipulation and physical fidelity remain outside this candidate check.
