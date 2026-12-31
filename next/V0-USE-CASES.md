@@ -35,7 +35,7 @@ Sources inspected: local v0-studio-reference, v0-genesis-snapshot-1 and v0-genes
 | Guided 20-step demonstration, step navigation and progress | 20 navigable executable fixture actions, visited progress, nominal runtime, regression and synthetic export; browser and exact v0 parity unverified |
 | Ten role-focused views | Ten role-focused navigation orderings and separate 20 Studio presets in source |
 | Command palette, shortcuts and help | Command palette, Ctrl+K, Ctrl+Z, Ctrl+Shift+Z and Escape; remaining exact v0 shortcuts open |
-| Panel preferences, reduced motion, timeline and inspector controls | Responsive workbench and explorer/inspector/metrics toggles; remaining preference and split layout parity open |
+| Panel preferences, reduced motion, timeline and inspector controls | Responsive workbench with single-instance horizontal/vertical split panes, explorer/inspector/metrics toggles, text scale, contrast and reduced motion; exact v0 interaction parity remains open |
 
 The 20-step v0 demo sequence is: open deterministic Genesis baseline; inspect architecture; select ESC; review contracts; observe services; search alternatives; compare; reject incompatible option; examine semantic mismatch; select compatible option; validate interfaces/resources; preview impact; install; replay scenario; observe runtime; run regression; compare measurements; compare architecture; export evidence; restore reference.
 
