@@ -58,3 +58,25 @@ Genesis also includes offline Native capture inspection: import a bounded raw UA
 The Simulation workspace now exposes explicit authenticated fixed-batch native execution through the retained same-origin loopback runtime client. A connected authorized host, operator token and admitted profile are required; interrupted observation can be retried or reattached without issuing another run. Native observations and canonical admitted recordings are separate from synthetic simulation. Disconnecting does not cancel a running host operation. The token remains in memory only. Browser route fixtures exercise this contract without hardware access.
 
 The Verification workspace contains a bounded WebGPU compute/readback probe with JSON export. It reports API/adapter availability, reported fallback status (if exposed), exact readback values and functional result; it never declares physical hardware qualification. Run on a supported physical device and retain separately reviewed hardware, driver, browser and benchmark evidence before release. The accessibility browser journey is `python next/tests/browser-accessibility-smoke.py`; it checks keyboard focus, locale attributes and exportable probe results, not full WCAG compliance.
+
+### Release-blocker checks
+
+The Project workspace includes **Exact stored project build**. Connect to the authorized local host, inspect the stored identity, and explicitly request a build of that revision. This does not save or submit the synthetic editor. Start and cancel re-check host state; uncertain outcomes require an explicit refresh, never an automatic retry. Retained history and the current host observation can be exported. A disconnected UI never means the build was cancelled.
+
+From a complete clean checkout with installed, reviewed dependencies and the existing Python Playwright/Chromium fixture tooling, run:
+
+```sh
+python next/tools/verify-release.py --output /path/outside/repository/studio-verification
+```
+
+The runner invokes the root JS, Python, register and dependency-record checks plus the candidate inventory, unit tests, production build and all six browser journeys. It records individual exit codes and logs; it is not the consolidated CI pilot or an approval. `--candidate-only` permits a focused run on an unbound source closure. No existing server is reused if the local preview port is occupied.
+
+A mechanical candidate dependency inventory can be generated with `node next/tools/dependency-review.mjs` after obtaining a proposed npm v3 lock. Missing tarball or SHA-512 declarations fail the inventory; its output does not approve packages or verify tarball bytes, licenses or vulnerabilities. The proposed lock and declarations still require exact owner-authored admission.
+
+For separate physical device evidence, serve the built candidate on loopback port 4173 and run the headed Chromium observation tool on a supported physical workstation:
+
+```sh
+python next/tools/observe-physical-webgpu.py --device "GPU model" --driver "driver version" --revision FULL_40_HEX_SOURCE_REVISION --output webgpu-device-observation.json
+```
+
+It requires a reported WebGPU backend with at least 60 completed frames, three matching numerical compute/readbacks and an explicit adapter-reported non-fallback state. It records operator-declared device/driver/revision and leaves qualification NOT_RUN; evidence must be independently reviewed. A missing adapter, fallback or unreadable fallback flag does not pass.
