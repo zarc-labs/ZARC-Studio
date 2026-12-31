@@ -2,12 +2,23 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import {createContext,createElement,useContext,useEffect,useState,type ReactNode} from "react";
 import {catalog as english} from "../../studio/i18n-en.mjs";
-import {localeCodes} from "../../studio/i18n-locales.mjs";
+import {localeCodes,isLocaleCode} from "../../studio/i18n-locales.mjs";
+import {readLanguagePreference,writeLanguagePreference} from "./locale-preference.mjs";
 type Catalog=Record<string,string>;
-const loaders=import.meta.glob<{catalog:Catalog}>("../../studio/i18n-*.mjs");
+const loaders=import.meta.glob<{catalog:Catalog}>(["../../studio/i18n-*.mjs","!../../studio/i18n-en.mjs","!../../studio/i18n-locales.mjs","!../../studio/i18n-registry.mjs","!../../studio/i18n-catalogs.mjs"]);
 const base:Catalog=english;
 function useLanguageState(){
- const [language,setLanguage]=useState("en");
+ const [initial]=useState(()=>readLanguagePreference({getItem:(key:string)=>window.localStorage.getItem(key)}));
+ const [language,selectLanguage]=useState(initial.language);
+ const [persisted,setPersisted]=useState(initial.persisted);
+ function setLanguage(value:string){
+  if(!isLocaleCode(value))return;
+  selectLanguage(value);
+  setPersisted(writeLanguagePreference({
+   getItem:(key:string)=>window.localStorage.getItem(key),
+   setItem:(key:string,text:string)=>window.localStorage.setItem(key,text)
+  },value));
+ }
  const [words,setWords]=useState<Catalog>(base);
  const [error,setError]=useState("");
  const [applied,setApplied]=useState("en");
@@ -23,7 +34,7 @@ function useLanguageState(){
   return()=>{active=false};
  },[language]);
  const t=(key:string,fallback:string)=>words[key]??base[key]??fallback;
- return {language,setLanguage,localeCodes,t,error,applied};
+ return {language,setLanguage,localeCodes,t,error:error||(!persisted?"Language preference could not be retained in browser storage":""),applied};
 }
 
 const LanguageContext=createContext<ReturnType<typeof useLanguageState>|null>(null);

@@ -38,3 +38,11 @@ The spatial layout includes authored vehicle geometry, admitted local embedded m
 Focused business-model checks for placement, undo/redo, validation, comparison, project round-trip and reference determinism passed on an existing local snapshot whose domain/project source blob digests matched main. Three additional lifecycle tests passed against the local retained-domain snapshot. Controlled trace assembly returned 71 local records and 428 upstream obligations with candidate applicability; the retained v0 fixture rejected both incompatible ESC alternatives and accepted the compatible declaration, with 20 calculated checks per configuration. These are domain checks only. The new React application has not been built or browser-tested; those checks are NOT RUN.
 
 The baseline UI is still present in the branch while these gates are open. This branch is not complete and must not be merged as a production release.
+
+## Executable validation continuation — 2026-12-31
+
+On source baseline `05077577ddcc516cd1e7cef4363b38a6c98085fa`, the previously blocked candidate registry installation and real `npm run build` succeeded. The focused `npm test` suite passes 18 tests. A locally generated candidate lock allowed an `npm ci --ignore-scripts` rehearsal; it is not committed pending the repository's controlled dependency decision. No product dependency or root launch entrypoint has changed.
+
+For the focused candidate browser journey, build the candidate, then start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` from `next/`. In another terminal run `python next/tests/browser-recovery-smoke.py` from the repository root using an independently installed Playwright/Chromium environment (optional `ZARC_TEST_CHROMIUM` executable override). The test origin must be disposable: the journey explicitly changes candidate local-storage contents in its isolated browser context. This is a focused candidate check, not complete M4 feature parity or release approval.
+
+See [MIGRATION.md](MIGRATION.md) for precise executed results, evidence scope and remaining limitations.

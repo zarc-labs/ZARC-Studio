@@ -23,3 +23,19 @@ test("local requirement draft and source workflows use retained business models"
  assert.equal(formatSourceWhitespace("alpha  \n"),"alpha\n");
  assert.equal(parseCompilerDiagnostics("main.c:2:1: warning: example").length,1);
 });
+
+import {readLanguagePreference,writeLanguagePreference,LANGUAGE_PREFERENCE_KEY} from "../src/locale-preference.mjs";
+import {localeCodes} from "../../studio/i18n-locales.mjs";
+test("all admitted interface languages persist and unsupported storage values fall back safely",()=>{
+ const data=new Map(),storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
+ for(const language of localeCodes){
+  assert.equal(writeLanguagePreference(storage,language),true);
+  assert.deepEqual(readLanguagePreference(storage),{language,persisted:true});
+ }
+ assert.throws(()=>writeLanguagePreference(storage,"../../private"),/Unsupported/);
+ data.set(LANGUAGE_PREFERENCE_KEY,"../../private");
+ assert.equal(readLanguagePreference(storage).language,"en");
+ const denied={getItem:()=>{throw Error("Denied")},setItem:()=>{throw Error("Denied")}};
+ assert.deepEqual(readLanguagePreference(denied),{language:"en",persisted:false});
+ assert.equal(writeLanguagePreference(denied,"ar"),false);
+});

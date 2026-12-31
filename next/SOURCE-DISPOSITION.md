@@ -58,3 +58,9 @@ The following lists every observed file in `studio/` and `ui/`. Files are candid
 Do not claim cutover completion: the product root still starts the existing UI, 166 static legacy-reference candidates remain, and the candidate dependency install and browser build were blocked by npm registry resolution. Under the repository's existing instructions, do not remove required verification or change controlled dependency and entrypoint records without the actual owner review record and verified replacement. No backup folders or copied legacy presentation modules were added to the branch in this continuation.
 
 The next deletion pass must be based on the exact branch import/host/test closure after executable feature parity, otherwise removal would break the only currently admitted launch surface.
+
+## Current branch inventory and build correction — 2026-12-31
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-31. GitHub recursive tree of exact baseline `05077577ddcc516cd1e7cef4363b38a6c98085fa` (tree `99686ebaf63b8de386110370469e197c72e9aa13`, not truncated): **3,350 tracked blobs**, 114 directory tree entries, 1,537 blobs ending in `.mjs,.js,.ts,.tsx,.jsx,.py,.css,.html,.c,.h,.cpp,.hpp,.rs,.sh,.ps1,.go,.java,.cs,.cmake,.yml,.yaml`. The latter is an explicitly defined extension census, not necessarily comparable to the prior census and not a semantic file-by-file audit.
+
+The previous npm availability blocker was resolved for this focused candidate run. Actual dependency-resolved TypeScript and Vite production bundling succeed; the full legacy import/host/test closure and packaging remain unverified. No source was removed and the authorized root entrypoint remains unchanged. This measured correction does not authorize cutover, dependency admission, or a release. The remaining duplicate production presentation stays until the comparative replacement journeys, host and package checks, and owner gates are complete.

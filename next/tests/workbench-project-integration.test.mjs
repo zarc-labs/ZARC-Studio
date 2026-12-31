@@ -28,3 +28,93 @@ test("workbench creates and duplicates canonical projects, retaining independent
  w.switchProject(2);
  assert.deepEqual(w.snapshot().environment,environment);
 });
+
+import {createWorkbenchRecovery} from "../src/workspace-recovery.mjs";
+import {WORKSPACE_RECOVERY_KEY,serializeProject} from "../../lab/project.mjs";
+function memoryStorage(){
+ const data=new Map();
+ return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)};
+}
+test("explicit recovery retains validated configurations and selection across workbench restart",()=>{
+ const storage=memoryStorage(),first=new Workbench(),recovery=createWorkbenchRecovery(storage);
+ assert.equal(recovery.enabled(),false);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),null);
+ first.createFromTemplate(PROJECT_TEMPLATES[0].id,"One");
+ recovery.enable(first.exportWorkspace());
+ first.duplicateActive("Two");
+ first.setEnvironment("urban",23);
+ recovery.save(first.exportWorkspace());
+ recovery.stop();
+ const restarted=new Workbench(),next=createWorkbenchRecovery(storage),review=next.review();
+ assert.equal(next.enabled(),false);
+ assert.deepEqual(review.projects.map(p=>p.name),first.projectList().map(p=>p.name));
+ assert.equal(review.active,2);
+ restarted.importWorkspace(next.restore(review));
+ assert.deepEqual(restarted.snapshot(),first.snapshot());
+ assert.equal(restarted.exportWorkspace(),first.exportWorkspace());
+ assert.throws(()=>next.enable(restarted.exportWorkspace()),/handled first/);
+});
+test("stale recovery review and external writes fail closed without losing retained bytes",()=>{
+ const storage=memoryStorage(),w=new Workbench(),first=createWorkbenchRecovery(storage),second=createWorkbenchRecovery(storage);
+ first.enable(w.exportWorkspace());
+ const review=second.review();
+ w.rename("Edited");
+ first.save(w.exportWorkspace());
+ const updated=storage.getItem(WORKSPACE_RECOVERY_KEY);
+ assert.throws(()=>second.restore(review),/changed/);
+ assert.throws(()=>second.discard(review),/changed/);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),updated);
+ storage.setItem(WORKSPACE_RECOVERY_KEY,"corrupted");
+ assert.throws(()=>first.save(w.exportWorkspace()),/changed/);
+ assert.equal(first.enabled(),false);
+ const invalid=second.review();
+ assert.ok(invalid.error);
+ assert.throws(()=>second.restore(invalid),/valid recovery/);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),"corrupted");
+ second.discard(invalid);
+ assert.equal(storage.getItem(WORKSPACE_RECOVERY_KEY),null);
+});
+test("unconfirmed and quota-failed recovery saves stop retention without reporting success",()=>{
+ const w=new Workbench();
+ const ignored={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
+ const a=createWorkbenchRecovery(ignored);
+ assert.throws(()=>a.enable(w.exportWorkspace()),/could not be confirmed/);
+ assert.equal(a.enabled(),false);
+ const full={...ignored,setItem:()=>{throw Error("Quota exceeded")}};
+ const b=createWorkbenchRecovery(full);
+ assert.throws(()=>b.enable(w.exportWorkspace()),/Quota exceeded/);
+ assert.equal(b.enabled(),false);
+});
+
+test("manifest declarations survive switches and duplicates but never enter configuration-only recovery",()=>{
+ const w=new Workbench();
+ const asset={id:"vehicle-model",kind:"model",label:"Model",expectedSha256:null,required:true};
+ w.setAssetReferences([asset]);
+ w.duplicateActive("With assets");
+ assert.deepEqual(w.assetReferences(),[asset]);
+ w.setAssetReferences([]);
+ w.switchProject(0);
+ assert.deepEqual(w.assetReferences(),[asset]);
+ const portable=serializeProject({ ...w.snapshot(),name:"Imported assets" });
+ w.addPortable(portable,[asset]);
+ assert.deepEqual(w.assetReferences(),[asset]);
+ w.closeProject();
+ assert.deepEqual(w.assetReferences(),[]);
+ w.switchProject(0);
+ assert.throws(()=>w.setAssetReferences([asset,asset]),/Duplicate/);
+ assert.deepEqual(w.assetReferences(),[asset]);
+ w.replacePortable(w.export(),[]);
+ assert.deepEqual(w.assetReferences(),[]);
+ w.setAssetReferences([asset]);
+ const restarted=new Workbench();
+ restarted.importWorkspace(w.exportWorkspace());
+ assert.deepEqual(restarted.assetReferences(),[]);
+});
+test("equivalent Unicode project names are refused before changing the active configuration",()=>{
+ const w=new Workbench();
+ w.rename("Café");
+ w.duplicateActive("Other");
+ const before=w.export();
+ assert.throws(()=>w.rename("Cafe\u0301"),/Duplicate/);
+ assert.equal(w.export(),before);
+});
