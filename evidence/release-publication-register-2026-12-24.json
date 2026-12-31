@@ -15,7 +15,13 @@
     {
       "claim": "exactly one GitHub Release is published",
       "command": "gh release list -R zarc-labs/ZARC-Studio",
-      "observed": "ZARC Studio 1.0.0 <em-dash> unsigned engineering candidate\\tLatest\\tv1.0.0\\t2026-12-18T19:50:15Z"
+      "observed": "ZARC Studio 1.0.0 <em-dash> unsigned engineering candidate\\tLatest\\tv1.0.0\\t2026-12-18T19:50:15Z",
+      "superseded_on_2026-12-31": {
+        "still_true_at_its_own_measurement": true,
+        "what_changed": "measured 2026-12-18 (claim: exactly one GitHub Release is published); on 2026-12-31 the owner directive published a second Release, so the count is 2 and a Release does exist for the declared authority. Read the dated entry above for the live state; the text of this row is left as published.",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length'",
+        "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31"
+      }
     },
     {
       "claim": "the tag v1.0.0 exists as a git ref",
@@ -55,7 +61,19 @@
     {
       "claim": "no GitHub Release object exists for the tagged baseline",
       "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length' && gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.0 && gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0 --jq .tag_name",
-      "observed": "the collection has length 1 (v1.0.0, draft=false, prerelease=false, 8 assets); the v6.0.0 lookup answers 404 Not Found while the v1.0.0 lookup in the same block answers 200 with tag_name v1.0.0, so the 404 is a real absence and not a failed read."
+      "observed": "the collection has length 1 (v1.0.0, draft=false, prerelease=false, 8 assets); the v6.0.0 lookup answers 404 Not Found while the v1.0.0 lookup in the same block answers 200 with tag_name v1.0.0, so the 404 is a real absence and not a failed read.",
+      "superseded_on_2026-12-31": {
+        "still_true_at_its_own_measurement": true,
+        "what_changed": "measured 2026-12-18 (claim: no GitHub Release object exists for the tagged baseline); on 2026-12-31 the owner directive published a second Release, so the count is 2 and a Release does exist for the declared authority. Read the dated entry above for the live state; the text of this row is left as published.",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length'",
+        "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31"
+      }
+    },
+    {
+      "claim": "a second GitHub Release now exists, naming the declared authority 6.0.1",
+      "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq '[.[]|{id,tag_name,draft,prerelease,published_at}]'",
+      "observed": "Measured 2026-12-31: the collection has length 2 - v1.0.0 (id 488400521, 2026-12-18T19:50:15Z, draft=False, prerelease=False, 8 assets), v6.0.1 (id 504873349, 2026-12-31T03:46:06Z, draft=False, prerelease=False, 9 assets). The tag v6.0.1 is annotated: object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peels to cf276dbdf77e384fe56d0b38301a620aad84d10b.",
+      "supersedes": "measurements[0] and measurements[8] of the 2026-12-24 set"
     }
   ],
   "publishedReleases": [
@@ -71,20 +89,112 @@
       "tagTargetCommit": "ff791807d560bf997780f740a1fa5927b6fa16d4",
       "assetCount": 8,
       "assets": [
-        { "name": "BUILD_SHA", "size": 41 },
-        { "name": "VERSION", "size": 6 },
-        { "name": "dependency-sbom.json", "size": 820 },
-        { "name": "distribution-SHA256SUMS.txt", "size": 360 },
-        { "name": "platform-support-declaration.json", "size": 2468 },
-        { "name": "zarc-studio-1.0.0-ff791807d560-source.SHA256SUMS.txt", "size": 226 },
-        { "name": "zarc-studio-1.0.0-ff791807d560-source.manifest.json", "size": 468282 },
-        { "name": "zarc-studio-1.0.0-ff791807d560-source.zip", "size": 37260180 }
+        {
+          "name": "BUILD_SHA",
+          "size": 41
+        },
+        {
+          "name": "VERSION",
+          "size": 6
+        },
+        {
+          "name": "dependency-sbom.json",
+          "size": 820
+        },
+        {
+          "name": "distribution-SHA256SUMS.txt",
+          "size": 360
+        },
+        {
+          "name": "platform-support-declaration.json",
+          "size": 2468
+        },
+        {
+          "name": "zarc-studio-1.0.0-ff791807d560-source.SHA256SUMS.txt",
+          "size": 226
+        },
+        {
+          "name": "zarc-studio-1.0.0-ff791807d560-source.manifest.json",
+          "size": 468282
+        },
+        {
+          "name": "zarc-studio-1.0.0-ff791807d560-source.zip",
+          "size": 37260180
+        }
       ],
       "builtByRun": 50375187471,
       "contentClass": "unsigned SOURCE distribution only",
       "qualification": "NOT_QUALIFIED",
       "acceptance": "NOT RUN",
       "signing": "NOT RUN"
+    },
+    {
+      "tag": "v6.0.1",
+      "releaseId": 504873349,
+      "url": "https://github.com/zarc-labs/ZARC-Studio/releases/tag/v6.0.1",
+      "publishedAt": "2026-12-31T03:46:06Z",
+      "draft": false,
+      "prerelease": false,
+      "targetCommitish": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+      "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+      "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+      "tagTargetTree": "b4911d02e230ece743d440990556d581e0650436",
+      "assetCount": 9,
+      "assets": [
+        {
+          "name": "BUILD_SHA",
+          "size": 41,
+          "sha256": "f3cd58219f3544ce9deaa2dd0a398f944b012006a0f3dc9086356f86b967f09d"
+        },
+        {
+          "name": "VERSION",
+          "size": 6,
+          "sha256": "cf3701cb2416e87a99c0e77dbd0518fc4fc27e390f025c024e6ed1c389c928e0"
+        },
+        {
+          "name": "dependency-sbom.json",
+          "size": 2555,
+          "sha256": "95ac54ebee4081aba7637b2aa35d230d6539946b6d17a732071ce03f671aa6fa"
+        },
+        {
+          "name": "distribution-SHA256SUMS.txt",
+          "size": 360,
+          "sha256": "b70404e1e09bafe3a70654f64b63c6e817334f5ef769fc39dceefe96f2feed45"
+        },
+        {
+          "name": "platform-support-declaration.json",
+          "size": 2739,
+          "sha256": "a114260d487d053902bba04fee3541e5e3da911a22c14788fe019fe9464b4a07"
+        },
+        {
+          "name": "reproduce-v1.0.0-SHA256.txt",
+          "size": 148,
+          "sha256": "a2ef1821e36c75e95a5015080ddad6729b1130c96fc34d9ae4300e4e95f561bd"
+        },
+        {
+          "name": "zarc-studio-6.0.1-cf276dbdf77e-source.SHA256SUMS.txt",
+          "size": 226,
+          "sha256": "0442b6659a7d5c9919ca8dba8636845aab214cb5bb478e7a39fd8bfb76b322cc"
+        },
+        {
+          "name": "zarc-studio-6.0.1-cf276dbdf77e-source.manifest.json",
+          "size": 552102,
+          "sha256": "a74b4c63538215b5da02dc0066eed4629b4d57f16f9cb6e91779e4d4c6875041"
+        },
+        {
+          "name": "zarc-studio-6.0.1-cf276dbdf77e-source.zip",
+          "size": 19318530,
+          "sha256": "8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6"
+        }
+      ],
+      "builtByRun": 52893921838,
+      "builtByRunDetail": "The assets are the `studio-release-distribution` (id 18300223349) and `studio-release-metadata` (id 18300238421) artifacts of run 52893921838, the Consolidated main verification push run at this exact commit, downloaded from the actions artifact endpoint and uploaded to the Release unchanged. No local build produced any uploaded byte; no local object was treated as proof of publication.",
+      "contentClass": "unsigned SOURCE distribution only",
+      "qualification": "NOT_QUALIFIED",
+      "acceptance": "NOT RUN",
+      "signing": "NOT RUN",
+      "recordedAt": "2026-12-31",
+      "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31"
     }
   ],
   "verificationRuns": [
@@ -94,8 +204,14 @@
       "event": "push",
       "conclusion": "success",
       "jobCount": 29,
-      "conclusions": { "success": 27, "skipped": 2 },
-      "skippedJobs": ["release-distribution / build", "public-information-site / publish"],
+      "conclusions": {
+        "success": 27,
+        "skipped": 2
+      },
+      "skippedJobs": [
+        "release-distribution / build",
+        "public-information-site / publish"
+      ],
       "command": "gh run view 50373533717 -R zarc-labs/ZARC-Studio --json jobs",
       "usedAsReleaseBasis": true,
       "basisClaimAsPublished": "29 jobs, 0 non-green",
@@ -105,10 +221,15 @@
       "id": 50375187471,
       "workflow": "Release distribution build and reproduction",
       "event": "workflow_dispatch",
-      "inputs": { "execute": true, "tag": "v1.0.0" },
+      "inputs": {
+        "execute": true,
+        "tag": "v1.0.0"
+      },
       "conclusion": "success",
       "jobCount": 1,
-      "conclusions": { "success": 1 },
+      "conclusions": {
+        "success": 1
+      },
       "command": "gh run view 50375187471 -R zarc-labs/ZARC-Studio --json jobs",
       "usedAsReleaseBasis": true,
       "role": "the only run that built the published assets and executed the tag-reproduction comparison"
@@ -121,8 +242,14 @@
       "status": "completed",
       "conclusion": "success",
       "jobCount": 30,
-      "conclusions": { "success": 28, "skipped": 2 },
-      "skippedJobs": ["release-distribution / build", "public-information-site / publish"],
+      "conclusions": {
+        "success": 28,
+        "skipped": 2
+      },
+      "skippedJobs": [
+        "release-distribution / build",
+        "public-information-site / publish"
+      ],
       "command": "gh run view 51619342917 -R zarc-labs/ZARC-Studio --json jobs",
       "role": "the completed push run at the revision this register was written against; its release-distribution / build leg reported skipped, as the pilot then admitted it. Scoped to this run and date: commit 43d4199f9 (X2-013, 2026-12-25) admits that leg with execute:true, so a later push run is evidence that the distribution was built. See distributionLeg."
     },
@@ -134,16 +261,39 @@
       "status": "completed",
       "conclusion": "success",
       "jobCount": 30,
-      "conclusions": { "success": 29, "skipped": 1 },
-      "skippedJobs": ["public-information-site / publish"],
+      "conclusions": {
+        "success": 29,
+        "skipped": 1
+      },
+      "skippedJobs": [
+        "public-information-site / publish"
+      ],
       "command": "gh run view 52426083922 -R zarc-labs/ZARC-Studio --json jobs",
       "role": "the completed main push run at the commit the v6.0.0 tag names; the release-distribution / build leg reports success, so the deterministic source distribution, its re-verification, the SBOM and platform-support re-derivation and the published-release reproduction all executed inside the required verdict. Its one skip is the Pages publish leg, admitted as a designed skip."
+    },
+    {
+      "id": 52893921838,
+      "workflow": "Consolidated main verification",
+      "event": "push",
+      "headSha": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+      "status": "completed",
+      "conclusion": "success",
+      "jobCount": 35,
+      "conclusions": {
+        "success": 35
+      },
+      "skippedJobs": [],
+      "command": "gh run view 52893921838 -R zarc-labs/ZARC-Studio --json jobs",
+      "usedAsReleaseBasis": true,
+      "role": "The release basis for v6.0.1: a completed/success Consolidated main verification push run at exactly the commit the tag names (cf276dbdf77e384fe56d0b38301a620aad84d10b), with 35 jobs and 0 skipped. Unlike the 2026-12-18 basis record above, this run has no skipped `release-distribution / build` leg: the distribution was built, re-verified and the published v1.0.0 asset reproduced inside the required verdict. Building a distribution publishes nothing: the leg declares `permissions: contents: read` and uploads run-scoped artifacts only, so the Release was created by a separate act under the owner directive of 2026-12-31."
     }
   ],
   "distributionLeg": {
     "file": ".github/workflows/main-verification-pilot.yml",
     "leg": "release-distribution",
-    "callInputs": { "execute": true },
+    "callInputs": {
+      "execute": true
+    },
     "measuredStateOnPush": "success",
     "measuredOn": "2026-12-29",
     "measuredByRun": 52426083922,
@@ -151,7 +301,9 @@
     "meaning": "On a push the required pilot runs the release-distribution leg to completion. Measured in the steps of run 52426083922: the pinned install, the deterministic source distribution build, the re-verification of the produced artifacts, the dependency SBOM and platform-support re-derivation, the artifact digests, and a rebuild of the published v1.0.0 distribution from its tag that must be byte-identical to the published asset. The leg's only admitted state in the verdict is success; a skip, failure or cancellation of it fails the verdict. The pilot passes no tag input, so the optional workflow_dispatch tag-reproduction step is skipped by design inside the called leg.",
     "notClaimed": "Building a distribution inside a run publishes nothing. The workflow declares `permissions: contents: read`, so it cannot create or edit a GitHub Release, attach or replace an asset, push a tag, or sign anything; it uploads run-scoped artifacts only. A green distribution leg is not a release authorization, not independent review, not acceptance and not qualification, and it does not make the tagged product baseline a published release. This register records exactly one published release, v1.0.0, built by run 50375187471.",
     "asRecorded2026-12-24": {
-      "callInputs": { "execute": false },
+      "callInputs": {
+        "execute": false
+      },
       "measuredStateOnPush": "skipped",
       "basisRun": 51619342917,
       "note": "The original reading was true at its own revision: 06b99290f admitted the leg with execute:false, so on every push its single job — gated on inputs.execute — reported skipped and neither the build, package:verify, the SBOM leg nor the tag-reproduction comparison ran inside the required pilot. X2-013 changed that on 2026-12-25. The block is preserved rather than deleted because a dated record describes the state at its revision."
@@ -160,7 +312,13 @@
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
     "authority": "6.0.1",
-    "identities": ["3.0.0", "3.0.1", "4.0.0", "6.0.0", "6.0.1"],
+    "identities": [
+      "3.0.0",
+      "3.0.1",
+      "4.0.0",
+      "6.0.0",
+      "6.0.1"
+    ],
     "authority_history": {
       "moved_on": "2026-12-31",
       "from": "6.0.0",
@@ -170,16 +328,16 @@
       "measured": "git ls-remote --tags origin 'refs/tags/v*' on 2026-12-31 answers refs/tags/v1.0.0 and refs/tags/v6.0.0 only, so no tag names 6.0.1; gh release list -R zarc-labs/ZARC-Studio still answers exactly one release, v1.0.0",
       "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority."
     },
-    "currentAuthorityTagged": false,
+    "currentAuthorityTagged": true,
     "tagged": true,
-    "published": false,
-    "tag": "v6.0.0",
-    "tagObject": "27d87466614a4f05a9cd1508ecac236d81cb6052",
-    "tagTargetCommit": "7df5df3ff32f1af3686f7fb5072967a674da0cf2",
-    "taggedOn": "2026-12-29",
-    "githubReleaseForThisTag": false,
-    "taggingProvenance": "DELEGATED_AGENT_REL6_2026-12-29",
-    "note": "These identities name the same frozen engineering baseline. Measured 2026-12-29 with `git ls-remote --tags origin`: none of them was then tagged and none was published as a GitHub Release; the only release-shaped tag on the remote belonged to the v1.0.0 source distribution recorded above. That reading is kept as the state it measured. CHANGED THE SAME DAY, AFTER IT: on the owner directive of 2026-12-27 an annotated tag naming the authority was created on main and pushed, and the remote was re-read rather than the local ref — `git ls-remote --tags origin` now answers four refs, `refs/tags/v1.0.0` with its peeled object and `refs/tags/v6.0.0` = 27d87466614a4f05a9cd1508ecac236d81cb6052 peeling to 7df5df3ff32f1af3686f7fb5072967a674da0cf2. `published` stays false: `gh release list -R zarc-labs/ZARC-Studio` still answers exactly one release, v1.0.0, and no Release object, asset, package-registry entry, installer or signature exists for 6.0.0. Tagging and publication are the separate owner-gated steps this line has always distinguished; only the first has now been taken. 3.0.0, 3.0.1 and 4.0.0 remain untagged and are retained in `identities` because they remain declared in dated records. Nothing here records a review, approval, acceptance or qualification for the tagged revision. Re-measure this row against the remote before citing it: a later tag or a publication makes these fields stale, and this register does not call the API itself. DATED ADDENDUM 2026-12-31 (DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31): the `authority` field above this sentence moved 6.0.0 -> 6.0.1 on the owner decision of that date, recorded in `authority_history`, and `6.0.1` was added to `identities` because it names the same frozen baseline. Every sentence in this note that says \"the authority\" or \"the tagged revision\" was written while the authority read `6.0.0` and describes that state; `tagged`, `tag`, `tagObject`, `tagTargetCommit` and `taggedOn` still describe `v6.0.0` and were not re-pointed, and `currentAuthorityTagged` is `false` because no tag and no GitHub Release named 6.0.1 when this was measured.",
+    "published": true,
+    "tag": "v6.0.1",
+    "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+    "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+    "taggedOn": "2026-12-31",
+    "githubReleaseForThisTag": true,
+    "taggingProvenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
+    "note": "Measured 2026-12-31: `git ls-remote --tags origin 'refs/tags/v*'` answers ['v1.0.0', 'v6.0.0', 'v6.0.1']; the annotated tag object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peels to cf276dbdf77e384fe56d0b38301a620aad84d10b, the tip of main, whose tree is b4911d02e230ece743d440990556d581e0650436 - the tree certified by Consolidated main verification run 52893921838 (completed/success, 35 jobs, conclusions {\"success\": 35}). `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1` answers release id 504873349 with 9 assets, draft=False, prerelease=False. `v1.0.0` and `v6.0.0` were not moved or re-pointed, and no value describing the v1.0.0 cut was edited. Product acceptance, independent review and signing remain NOT RUN and hardware/target qualification NOT_QUALIFIED; no reviewer, approver or review date is recorded because none exists.",
     "tagMessageDefect": {
       "found_on": "2026-12-29",
       "found_while": "correcting the distribution-leg record in this same register, after the tag had already been pushed",
@@ -192,7 +350,14 @@
     },
     "postTagMainAdvancement": {
       "measured_on": "2026-12-29",
-      "commands": ["git fetch origin main && git rev-parse origin/main", "git rev-list --count 7df5df3ff32f1af3686f7fb5072967a674da0cf2..origin/main", "git diff --name-only 7df5df3ff3..origin/main | wc -l", "git merge-base --is-ancestor 7df5df3ff32f1af3686f7fb5072967a674da0cf2 origin/main && echo ANCESTOR", "git ls-remote --tags origin 'refs/tags/v*'", "gh api repos/zarc-labs/ZARC-Studio/commits/00a68c986b7fb8de0e3f74c0fb09ef53892ec6b4/check-runs?per_page=100"],
+      "commands": [
+        "git fetch origin main && git rev-parse origin/main",
+        "git rev-list --count 7df5df3ff32f1af3686f7fb5072967a674da0cf2..origin/main",
+        "git diff --name-only 7df5df3ff3..origin/main | wc -l",
+        "git merge-base --is-ancestor 7df5df3ff32f1af3686f7fb5072967a674da0cf2 origin/main && echo ANCESTOR",
+        "git ls-remote --tags origin 'refs/tags/v*'",
+        "gh api repos/zarc-labs/ZARC-Studio/commits/00a68c986b7fb8de0e3f74c0fb09ef53892ec6b4/check-runs?per_page=100"
+      ],
       "main_tip_measured": "00a68c986b7fb8de0e3f74c0fb09ef53892ec6b4",
       "commits_on_main_after_the_tag": 8,
       "files_differing_between_tag_and_main": 10,
@@ -225,11 +390,74 @@
       "count_is_not_maintained_live": "commits_on_main_after_the_tag advances with every merge to main and no gate reads it, so this field decays by construction. Re-measure with the commands above instead of trusting a value in this file, and cite the tip you measured.",
       "tag_state_re_measured": "git ls-remote origin 'refs/tags/v*' answers exactly four refs: v1.0.0 at cd41a66e71 peeling to ff791807d5, and v6.0.0 at 27d8746661 peeling to 7df5df3ff3. Those are the same objects the previous block recorded, so no act in this campaign moved, republished or deleted a published tag. There is still no GitHub Release for v6.0.0 in this repository, and githubReleaseForThisTag above is the field that records that.",
       "provenance": "DELEGATED_AGENT_REL6_2026-12-29"
+    },
+    "publication_prior_state_2026_12_24_to_2026_12_30": {
+      "asRecorded2026-12-24_through_2026-12-30": {
+        "published": false,
+        "currentAuthorityTagged": false,
+        "tag": "v6.0.0",
+        "githubReleaseForThisTag": false,
+        "note": "Preserved unchanged: these four fields described the 6.0.0 baseline through 2026-12-30, when no GitHub Release named the declared authority and the `v6.0.0` ref was a tag without a Release. The owner directive of 2026-12-31 moved the publication state, so the live fields below move with it and this block keeps the earlier reading readable instead of overwriting it."
+      }
     }
   },
   "supersededDraftIdentities": {
-    "identities": ["0.1.0-draft", "0.3.0-draft", "0.3.0-rc.1", "0.3.0-candidate"],
+    "identities": [
+      "0.1.0-draft",
+      "0.3.0-draft",
+      "0.3.0-rc.1",
+      "0.3.0-candidate"
+    ],
     "published": false,
     "note": "These appear in dated task records under evidence/ and in dated governance notes. None was a product release and none is carried forward as release history."
+  },
+  "tag_namespace_2026_12_31": {
+    "measured_on": "2026-12-31",
+    "command": "git ls-remote --tags origin 'refs/tags/v*'",
+    "release_tags": [
+      "v1.0.0",
+      "v6.0.0",
+      "v6.0.1"
+    ],
+    "ref_lines_including_peeled": 6,
+    "objects": {
+      "v1.0.0": {
+        "tag_object": "cd41a66e719867bf0ab287bfec2d82cb34292615",
+        "peeled_commit": "ff791807d560bf997780f740a1fa5927b6fa16d4"
+      },
+      "v6.0.0": {
+        "tag_object": "27d87466614a4f05a9cd1508ecac236d81cb6052",
+        "peeled_commit": "7df5df3ff32f1af3686f7fb5072967a674da0cf2"
+      },
+      "v6.0.1": {
+        "tag_object": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+        "peeled_commit": "cf276dbdf77e384fe56d0b38301a620aad84d10b"
+      }
+    },
+    "v6_0_0_and_v1_0_0_unmoved": "v6.0.0 still peels to 7df5df3ff32f1af3686f7fb5072967a674da0cf2 and v1.0.0 to ff791807d560bf997780f740a1fa5927b6fa16d4, the same objects the 2026-12-29 and 2026-12-24 blocks record; this act added one ref and moved none.",
+    "github_releases": [
+      {
+        "tag": "v1.0.0",
+        "releaseId": 488400521
+      },
+      {
+        "tag": "v6.0.1",
+        "releaseId": 504873349
+      }
+    ],
+    "v6_0_0_release_absence_re_measured": "`gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.0` still answers 404 on 2026-12-31, so the tagged baseline 6.0.0 remains a tag without a Release; the Release that exists is the one naming 6.0.1.",
+    "main_tip_at_record": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+    "tag_is_ancestor_of_main": true,
+    "commits_on_main_after_the_tag": 0,
+    "count_is_not_maintained_live": "`commits_on_main_after_the_tag` advances with every merge to main and no gate reads it, so it decays by design; it is a measurement of this instant, not a standing number."
+  },
+  "reproduction_of_the_published_v1_0_0_asset_2026-12-31": {
+    "measured_on": "2026-12-31",
+    "detail": "Run 52893921838 executed the `Reproduce the published release distribution from its tag` step of `.github/workflows/release-distribution.yml` inside the required verdict. The asset it reproduces is `zarc-studio-1.0.0-ff791807d560-source.zip` at REPRODUCE_REVISION ff791807d560bf997780f740a1fa5927b6fa16d4; the digest rebuilt from that tag and the digest of the published asset are the same value, so the v1.0.0 artifact is byte-reproducible from this baseline's tooling. The pairing is attached to the v6.0.1 Release as `reproduce-v1.0.0-SHA256.txt`.",
+    "lines": [
+      "rebuilt 9e97bd53795e43d93f4eeea652a00cca8dad45237204dd813dbd7ed8a41704db",
+      "published 9e97bd53795e43d93f4eeea652a00cca8dad45237204dd813dbd7ed8a41704db"
+    ],
+    "does_not_change": "Nothing in the v1.0.0 Release, its assets or its register entry was modified, re-uploaded or re-pointed by this act; its eight assets stay immutable."
   }
 }

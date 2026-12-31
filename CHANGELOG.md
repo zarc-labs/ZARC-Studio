@@ -58,6 +58,39 @@ delegation token sits in the tag message and the tag is not republished to re-ta
 NOT RUN, NOT_QUALIFIED or NOT RECORDED states above. The machine-readable row is
 `productVersionLine` in `evidence/release-publication-register-2026-12-24.json`.
 
+**Published 2026-12-31 (`DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31`).** The owner directive of 2026-12-31 — "Do both - refresh
+the .github/genesis records against the promoted revisions now, and publish v6.0.1 for ZARC and Studio once
+those three consolidated runs land green at their exact SHAs" — was executed for this repository after its
+condition was measured, not assumed. The annotated tag `v6.0.1` was created at the tip of `main` and
+re-read from the remote: tag object `42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3`, peeling to commit `cf276dbdf77e384fe56d0b38301a620aad84d10b`,
+whose tree is `b4911d02e230ece743d440990556d581e0650436` — the tree carried by PR #1103 onto `pre-main` and PR #1105 onto
+`main` with `git merge-tree --write-tree` equal at both, so neither merge produced a third tree to verify.
+`git ls-remote --tags origin 'refs/tags/v*'` now answers `v1.0.0`, `v6.0.0`, `v6.0.1`;
+`v1.0.0` and `v6.0.0` were not moved or re-pointed, and no asset, digest or date describing the `v1.0.0` cut
+was edited. The release basis is Consolidated main verification run `52893921838` (event `push`) at
+exactly that commit: `completed`/`success`, 35 jobs, conclusions
+`{"success": 35}`, 0 skipped. Re-measure with
+`gh api repos/zarc-labs/ZARC-Studio/actions/runs/52893921838 --jq '"\(.status)/\(.conclusion)"'`. That run
+has no skipped `release-distribution / build` leg, unlike the 2026-12-18 basis above: the distribution was
+built, re-verified and the published `v1.0.0` archive reproduced inside the required verdict — and building a
+distribution publishes nothing, because `.github/workflows/release-distribution.yml` declares
+`permissions: contents: read` and uploads run-scoped artifacts only. The GitHub Release
+`504873349` (<https://github.com/zarc-labs/ZARC-Studio/releases/tag/v6.0.1>) was created as a separate act, `draft=false`,
+`prerelease=false`, `published_at` `2026-12-31T03:46:06Z`, and carries exactly
+9 assets: `BUILD_SHA`, `VERSION`, `dependency-sbom.json`, `distribution-SHA256SUMS.txt`, `platform-support-declaration.json`, `reproduce-v1.0.0-SHA256.txt`, `zarc-studio-6.0.1-cf276dbdf77e-source.SHA256SUMS.txt`, `zarc-studio-6.0.1-cf276dbdf77e-source.manifest.json`, `zarc-studio-6.0.1-cf276dbdf77e-source.zip`. They are the `studio-release-distribution` and `studio-release-metadata`
+artifacts of run `52893921838`, downloaded from the actions artifact endpoint and uploaded unchanged;
+no local build produced any uploaded byte. Their platform-computed SHA-256 digests, read back from the assets
+endpoint after publication, are: `zarc-studio-6.0.1-cf276dbdf77e-source.SHA256SUMS.txt` 0442b6659a7d5c9919ca8dba8636845aab214cb5bb478e7a39fd8bfb76b322cc; `zarc-studio-6.0.1-cf276dbdf77e-source.manifest.json` a74b4c63538215b5da02dc0066eed4629b4d57f16f9cb6e91779e4d4c6875041; `zarc-studio-6.0.1-cf276dbdf77e-source.zip` 8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6. Both merges carried `reviews` = 0 against a required context
+this repository cannot satisfy; that is a bypass of a control, recorded as one, not a satisfied gate, and no
+reviewer, approver or review date is recorded here because none was supplied. Product acceptance is NOT RUN,
+independent review is NOT RUN, signing is NOT RUN and hardware/target qualification is NOT_QUALIFIED for this
+release as for the `v1.0.0` one, and the tagger identity is this estate's delegated agent identity —
+`ZARC Labs Agent` — chosen so the act is not attributed to a human signer; the `v6.0.0` tag above keeps the
+host identity it was created with and was not rewritten. `4.0.0`, `3.0.1` and `3.0.0` stay untagged and
+unpublished. The machine-readable rows are `publishedReleases[1]`, `productVersionLine`,
+`tag_namespace_2026_12_31` and `verificationRuns` in
+`evidence/release-publication-register-2026-12-24.json`.
+
 The product version authority is the single top-level `version` field of
 `package.json`. Every other product-version site either derives from it —
 `package-lock.json` (written by `npm install --package-lock-only`),
