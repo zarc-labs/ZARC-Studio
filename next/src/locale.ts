@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
-import {useEffect,useState} from "react";
+import {createContext,createElement,useContext,useEffect,useState,type ReactNode} from "react";
 import {catalog as english} from "../../studio/i18n-en.mjs";
 import {localeCodes} from "../../studio/i18n-locales.mjs";
 type Catalog=Record<string,string>;
 const loaders=import.meta.glob<{catalog:Catalog}>("../../studio/i18n-*.mjs");
 const base:Catalog=english;
-export function useInterfaceLanguage(){
+function useLanguageState(){
  const [language,setLanguage]=useState("en");
  const [words,setWords]=useState<Catalog>(base);
  const [error,setError]=useState("");
@@ -25,3 +25,8 @@ export function useInterfaceLanguage(){
  const t=(key:string,fallback:string)=>words[key]??base[key]??fallback;
  return {language,setLanguage,localeCodes,t,error,applied};
 }
+
+const LanguageContext=createContext<ReturnType<typeof useLanguageState>|null>(null);
+export function InterfaceLanguageProvider({children}:{children:ReactNode}){return createElement(LanguageContext.Provider,{value:useLanguageState()},children)}
+export function useInterfaceLanguage(){const context=useContext(LanguageContext);if(!context)throw Error("Interface language provider is missing");return context}
+export function LocaleText({code,fallback}:{code:string;fallback:string}){return useInterfaceLanguage().t(code,fallback)}
