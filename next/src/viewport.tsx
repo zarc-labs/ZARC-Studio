@@ -11,7 +11,7 @@ export function Viewport({snapshot,model,transaction}:{snapshot:Snapshot;model:W
  const canvas=useRef<HTMLCanvasElement>(null),file=useRef<HTMLInputElement>(null),request=useRef(0);
  const [mode,setMode]=useState("Initializing renderer"),[asset,setAsset]=useState<Asset|null>(null),[error,setError]=useState(""),[digest,setDigest]=useState(""),[environment,setEnvironment]=useState("test-track"),[seed,setSeed]=useState(1);
  useEffect(()=>()=>{request.current++},[]);
- async function importAsset(f:File){const current=++request.current;try{if(f.size>assetLimits.bytes)throw Error("Asset exceeds the existing admission limit");const data=await parseAssetAndDigest(new Uint8Array(await f.arrayBuffer()));if(current!==request.current)return;setAsset(data.parsed);setDigest(data.sha256);setError("")}catch(e){if(current===request.current)setError(e instanceof Error?e.message:String(e))}}
+ async function importAsset(f:File){const current=++request.current;try{if(f.size>assetLimits.bytes)throw Error("Asset exceeds the existing admission limit");const data=await parseAssetAndDigest(new Uint8Array(await f.arrayBuffer()));if(current!==request.current)return;setAsset(data.value as Asset);setDigest(data.sha256);setError("")}catch(e){if(current===request.current)setError(e instanceof Error?e.message:String(e))}}
  useEffect(()=>{
   let disposed=false;let engine:Engine|WebGPUEngine|undefined;let scene:Scene|undefined;
   const resize=()=>engine?.resize();
