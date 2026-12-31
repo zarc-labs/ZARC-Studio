@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2026 ZARC Labs
+import {useEffect,useRef,useState} from "react";
+import {ENVIRONMENT_KINDS,generateEnvironment,environmentDigest} from "../../lab/environment-generator.mjs";
+import {normalizeEnvironmentDraft,parseBoundedJson,replaceHeightmap} from "./environment-edit";
+import type {Snapshot,Workbench} from "./domain";
+type Tx=(action:()=>unknown,message:string)=>void;
+function download(name:string,data:unknown){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function EnvironmentPanel({snapshot,model,transaction}:{snapshot:Snapshot;model:Workbench;transaction:Tx}){
+ const [kind,setKind]=useState("test-track"),[seed,setSeed]=useState(1),[source,setSource]=useState(""),[heightmap,setHeightmap]=useState(""),[basis,setBasis]=useState(""),[error,setError]=useState(""),[validated,setValidated]=useState<ReturnType<typeof normalizeEnvironmentDraft>|null>(null);
+ const request=useRef(0);useEffect(()=>()=>{request.current++},[]);
+ function stage(value:unknown,base=model.export()){const candidate=normalizeEnvironmentDraft(value);setSource(JSON.stringify(candidate,null,2));setValidated(candidate);setBasis(base);setError("")}
+ function attempt(action:()=>void){try{action();setError("")}catch(e){setValidated(null);setError(String(e))}}
+ async function read(file:File){const token=++request.current,base=model.export();try{if(file.size>4_000_000)throw Error("Environment input exceeds 4 MB");const text=await file.text();if(token!==request.current)return;if(model.export()!==base)throw Error("Project changed while importing");stage(parseBoundedJson(text),base)}catch(e){if(token===request.current){setError(String(e));setValidated(null)}}}
+ const active=snapshot.environment;
+ return <section className="panel"><h2>Virtual environment</h2><p className="note">Generate, author and validate deterministic local scene documents before applying a project transaction.</p>
+ <div className="sim-controls"><label>Environment kind<select value={kind} onChange={e=>setKind(e.target.value)}>{ENVIRONMENT_KINDS.filter(k=>k!=="custom").map(k=><option key={k}>{k}</option>)}</select></label><label>Seed<input type="number" min={0} max={4294967295} value={seed} onChange={e=>setSeed(Number(e.target.value))}/></label></div>
+ <div className="panel-actions"><button onClick={()=>attempt(()=>stage(generateEnvironment({kind,seed} as Parameters<typeof generateEnvironment>[0]&{kind:string})))}>Generate candidate</button><button disabled={!active} onClick={()=>attempt(()=>stage(active))}>Edit current environment</button><button disabled={!active} onClick={()=>download("environment.json",active)}>Export active environment</button><button disabled={!active} onClick={()=>{if(window.confirm("Clear active environment?"))transaction(()=>model.clearEnvironment(),"Environment cleared")}}>Clear active environment</button></div>
+ <label>Import environment JSON<input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void read(f)}}/></label>
+ {active&&<p>{active.name} · {active.roads.length} roads · {active.buildings.length} buildings · {active.terrain.rows} × {active.terrain.cols} terrain samples</p>}
+ <label>Environment document JSON<textarea className="source-editor" rows={12} value={source} onChange={e=>{if(!source)setBasis(model.export());setSource(e.target.value);setValidated(null)}}/></label>
+ <div className="panel-actions"><button disabled={!source.trim()} onClick={()=>attempt(()=>stage(parseBoundedJson(source),basis||model.export()))}>Validate and regenerate derived geometry</button><button onClick={()=>{setSource("");setHeightmap("");setValidated(null);setBasis("");setError("")}}>Discard candidate</button></div>
+ <details><summary>Import or edit terrain heightmap</summary><p>JSON fields: rows, cols, cellSizeM, material and data (row-major elevations in metres).</p><textarea aria-label="Heightmap JSON" rows={6} value={heightmap} onChange={e=>setHeightmap(e.target.value)}/><button disabled={!source.trim()||!heightmap.trim()} onClick={()=>attempt(()=>stage(replaceHeightmap(parseBoundedJson(source),heightmap),basis||model.export()))}>Replace candidate terrain</button>{validated&&<button onClick={()=>{const {rows,cols,cellSizeM,material,elevations}=validated.terrain;setHeightmap(JSON.stringify({rows,cols,cellSizeM,material,data:elevations},null,2))}}>Load candidate terrain into editor</button>}</details>
+ {validated&&<><p role="status">Validated candidate: {validated.name} · {validated.roads.length} roads · {validated.lanes.length} lane groups</p><p className="wrap-pre">Content digest: {environmentDigest(validated)}</p><div className="panel-actions"><button onClick={()=>download("environment-candidate.json",validated)}>Export candidate</button><button className="primary" onClick={()=>transaction(()=>{if(model.export()!==basis)throw Error("Project changed; re-stage the candidate");model.setEnvironmentDocument(validated);setBasis(model.export())},"Validated environment applied")}>Apply environment</button></div></>}
+ {error&&<p role="alert">{error}</p>}</section>;
+}
