@@ -326,7 +326,40 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [6.0.0] - 2026-12-29
+## [6.0.1] - 2026-12-31
+
+The product declaration of ZARC Studio, moved from `6.0.0` by the owner decision of 2026-12-31 to
+publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips. 6.0.1 adds
+no feature, no dependency, no wire-format change and no qualification: it names the same frozen
+engineering baseline the `3.0.0`, `3.0.1`, `4.0.0` and `6.0.0` declarations named. The supersession
+order and the publication state are recorded in
+`evidence/release-publication-register-2026-12-24.json`, which is the authority for publication facts
+rather than this sentence, and that register is re-measured against the remote rather than trusted to
+age well.
+
+`package.json` `version` is the single authority and moved 6.0.0 -> 6.0.1; `package-lock.json` follows
+mechanically in its two root fields, and the README badge, `sdk/sdk-manifest.json`,
+`docs/software-bill-of-materials.json`, the public information site and this heading are the
+restatements `tests/product-version-authority.test.mjs` requires to agree with it. Measured with
+`node --test tests/product-version-authority.test.mjs`. The authority diff changes no dependency entry,
+no version range, no integrity hash and no resolved URL, and no wire-format token or contract namespace
+was touched.
+
+Independent review of this release: NOT RUN. No reviewer, approver or review date is recorded here;
+none was supplied. Hardware and target qualification: NOT_QUALIFIED. No ZARC conformity, certification
+or standards-compliance claim is made. Product acceptance: NOT RUN. Continuous integration is
+Linux-only, so nothing in this entry qualifies a non-Linux host.
+
+What is **not** claimed by this heading, measured on 2026-12-31 with
+`git ls-remote --tags origin 'refs/tags/v*'`: the remote answers `v1.0.0` and `v6.0.0` only, so no tag
+names 6.0.1, and `gh release list -R zarc-labs/ZARC-Studio` answers exactly one release — the unsigned
+`v1.0.0` source distribution — so no GitHub Release, installer, package-registry entry, update channel
+or signature exists for 6.0.1. The date on this heading is the date the version authority moved, not a
+publication date: tagging and Release publication are separate owner-gated steps that follow a green
+consolidated verdict at the revision being named, and neither step had been taken for 6.0.1 when this
+entry was written.
+
+### Superseded declaration: 6.0.0 (2026-12-29)
 
 The product release of ZARC Studio, declared by the owner directive of 2026-12-27: "put a final
 6.0.0 version of zarc and zarc-studio repo main branches ... and finall put a tag 6.0.0".
