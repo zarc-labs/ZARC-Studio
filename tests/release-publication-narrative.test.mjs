@@ -53,13 +53,19 @@ const live = {
 };
 const published = register.publishedReleases[0];
 
-/* The tag identities a narrative may name, read out of the register rather than written here: the
-   published release, plus the product baseline only while the register says that baseline is tagged.
-   Flipping `productVersionLine.tagged` back to false removes v6.0.0 from the set, so a narrative
-   cannot keep naming a tag the remote stopped carrying. */
-const recordedTags = new Set([published.tag]);
+/* The tag identities a narrative may name, read out of the register rather than written here: every
+   published release, the product baseline tag, and the tag refs the register measured on the remote.
+   Written 2026-12-24 as "the published release, plus the product baseline only while the register says
+   that baseline is tagged"; on 2026-12-31 the owner published a second Release, `v6.0.1`, so a set built
+   from `publishedReleases[0]` alone would refuse the true sentence "the `v6.0.1` release names…". The
+   authority under enforcement is unchanged — the register is the admissible set — and it is now read in
+   full instead of at its head, so a tag nobody measured is still refused by the bounded case below. */
+const publishedReleases = register.publishedReleases;
+const publishedTags = new Set(publishedReleases.map((each) => each.tag));
+const recordedTags = new Set(publishedTags);
 if (register.productVersionLine.tagged && register.productVersionLine.tag)
   recordedTags.add(register.productVersionLine.tag);
+for (const tag of register.tag_namespace_2026_12_31?.release_tags ?? []) recordedTags.add(tag);
 
 /* Whitespace-flexible so a sentence wrapped across source lines still matches. */
 function spans(text, words) {
@@ -80,17 +86,37 @@ function assertOnlyCited(text, words, path) {
   }
 }
 
-test('the register is internally consistent, self-limiting and names exactly one published release', () => {
+test('the register is internally consistent, self-limiting and names its published releases', () => {
   assert.equal(register.schema, 'zarc.studio.release-publication-register/1');
   assert.match(register.provenance, /^DELEGATED_AGENT_PUBLICATION_\d{4}-\d{2}-\d{2}$/);
   assert.ok(Array.isArray(register.limitations) && register.limitations.length >= 3);
   const joined = register.limitations.join(' ');
   for (const claim of ['not an independent human review', 'NOT RUN', 'No reviewer, approver or review date'])
     assert.ok(joined.includes(claim), `the register must disclaim ${claim}`);
-  assert.equal(register.publishedReleases.length, 1, 'the register must name exactly one published release');
+  /* Was `assert.equal(publishedReleases.length, 1)` — a count of the estate written into the gate. On
+     2026-12-31 the owner published `v6.0.1` beside `v1.0.0`, so the literal went false while nothing about
+     the rule did. The rule is that the set is non-empty and that every entry is a complete publication
+     record; the per-entry invariants below are what the single-entry pin was actually protecting. */
+  assert.ok(publishedReleases.length >= 1, 'the register must name at least one published release');
+  assert.equal(new Set(publishedReleases.map((each) => each.tag)).size, publishedReleases.length,
+    'a tag identity may not be recorded as published twice');
+  for (const release of publishedReleases) {
+    assert.match(release.tag, /^v\d+\.\d+\.\d+$/, 'each published release must name a tag');
+    assert.equal(release.draft, false, `release ${release.tag} must be recorded as not a draft`);
+    assert.equal(release.prerelease, false, `release ${release.tag} must be recorded as not a prerelease`);
+    assert.equal(release.assetCount, release.assets.length, `${release.tag} asset count disagrees with its list`);
+    assert.ok(release.assetCount >= 1, `${release.tag} records an empty asset set`);
+    for (const field of ['tagObject', 'tagTargetCommit', 'publishedAt', 'url', 'builtByRun', 'releaseId'])
+      assert.match(String(release[field]), /\S/, `the register omits ${release[field]} for ${release.tag}`);
+    assert.equal(release.acceptance, 'NOT RUN', `${release.tag} must not record acceptance`);
+    assert.equal(release.qualification, 'NOT_QUALIFIED', `${release.tag} must not record qualification`);
+    assert.equal(release.signing, 'NOT RUN', `${release.tag} must not record a signature`);
+    assert.ok(release.assets.some((asset) => asset.name.endsWith('-source.zip')),
+      `${release.tag} must carry the source archive it published`);
+  }
   assert.equal(published.tag, 'v1.0.0');
   assert.equal(published.assetCount, published.assets.length);
-  assert.equal(published.assets.length, 8, 'the measured asset set is eight entries');
+  assert.equal(published.assets.length, 8, 'the measured v1.0.0 asset set is eight entries');
   const zip = published.assets.find((asset) => asset.name.endsWith('-source.zip'));
   assert.ok(zip && zip.size > 3.5e7, 'the register must record the published source archive size');
   for (const field of ['tagObject', 'tagTargetCommit', 'publishedAt', 'url', 'builtByRun'])
@@ -98,8 +124,21 @@ test('the register is internally consistent, self-limiting and names exactly one
   assert.equal(published.acceptance, 'NOT RUN');
   assert.equal(published.qualification, 'NOT_QUALIFIED');
   assert.equal(published.signing, 'NOT RUN');
-  assert.equal(register.productVersionLine.published, false,
-    'the product baseline must stay recorded as not published as a GitHub Release; its tag state is a separate field');
+  /* Was `assert.equal(productVersionLine.published, false)`. The publication state is a fact about the
+     remote, not a standing prohibition: it must equal whether the register lists a Release for the tag the
+     product baseline actually carries, and the register keeps the pre-2026-12-31 reading as a dated sibling. */
+  const authorityTagged = register.productVersionLine.tagged === true;
+  assert.equal(register.productVersionLine.published, authorityTagged && publishedTags.has(register.productVersionLine.tag),
+    'the product baseline may be recorded published only if a release entry names its tag');
+  assert.equal(register.productVersionLine.currentAuthorityTagged,
+    register.tag_namespace_2026_12_31.release_tags.includes(register.productVersionLine.tag),
+    'the current-authority tag state must agree with the measured tag namespace');
+  assert.equal(register.productVersionLine.githubReleaseForThisTag,
+    register.productVersionLine.published,
+    'a baseline may not be recorded as having a Release for its tag while recorded unpublished');
+  assert.equal(register.productVersionLine.publication_prior_state_2026_12_24_to_2026_12_30
+    ["asRecorded2026-12-24_through_2026-12-30"].published, false,
+    'the register must keep the reading it replaced instead of overwriting it');
   assert.equal(register.productVersionLine.authority, JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version,
     'the register states a baseline authority other than the package.json version');
 });
@@ -185,20 +224,28 @@ test('feature-status and the site agree with the register instead of with each o
   }
 });
 
-test('the admitted tag set is the register, so widening it to a second identity cannot admit a third', () => {
+test('the admitted tag set is the register, so widening it cannot admit an unrecorded identity', () => {
   const names = (text) => [...text.matchAll(/`(v\d+\.\d+\.\d+)`/g)].map((match) => match[1]);
   const refused = (text) => names(text).filter((tag) => !recordedTags.has(tag));
-  // Both recorded identities pass, which is the part that changed on 2026-12-29.
-  assert.deepEqual(refused('the `v1.0.0` release and the `v6.0.0` tag'), [],
-    'the register records both identities, so a narrative naming either must not be refused');
+  // Every identity the remote actually carries is admitted, which is the part that moved on 2026-12-29
+  // (the baseline tag) and again on 2026-12-31 (the published 6.0.1 Release).
+  assert.deepEqual(refused('the `v1.0.0` release and the `v6.0.0` tag and the `v6.0.1` release'), [],
+    'the register records all three identities, so a narrative naming any of them must not be refused');
   // An identity the register does not record is still refused: the guard is the register, not a count.
   assert.deepEqual(refused('the `v9.9.9` release'), ['v9.9.9'],
     'a narrative may not introduce a release identity the register does not carry');
-  // And only one recorded identity may be a published release.
-  assert.equal(register.publishedReleases.length, 1, 'exactly one identity may be published');
-  assert.equal(register.productVersionLine.published, false,
-    'the tagged baseline must stay recorded as tagged and not published');
-  assert.equal(recordedTags.size, 2, 'two identities are recorded: one published release, one tag');
+  // The admissible set is exactly what the register measured on the remote, no wider.
+  assert.deepEqual([...recordedTags].sort(),
+    [...new Set([...register.tag_namespace_2026_12_31.release_tags,
+      ...publishedReleases.map((each) => each.tag)])].sort(),
+    'the narrative may name only tags the register measured, plus published releases it records');
+  assert.equal(recordedTags.size, register.tag_namespace_2026_12_31.release_tags.length,
+    'every recorded tag must be a ref the register measured on the remote');
+  // Each published identity is distinct and the product baseline is one of them now, so the published
+  // flag is a derived agreement rather than a literal: a Release that does not name the baseline tag
+  // would make `productVersionLine.published` false again.
+  assert.ok(publishedTags.has(register.productVersionLine.tag) === register.productVersionLine.published,
+    'the baseline publication flag must follow the release set');
 });
 
 /* THE DISTRIBUTION LEG, IN BOTH DIRECTIONS. Written 2026-12-24 against a pilot that admitted

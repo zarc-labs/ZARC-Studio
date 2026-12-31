@@ -130,10 +130,10 @@ content, 6.0.1 adds no feature and no qualification, and none of those four
 superseded declarations was ever published as a GitHub Release. The authority
 moved from `6.0.0` to the value in the badge above on 2026-12-31, under the owner
 decision of that date to publish `v6.0.1` GitHub Releases for ZARC and ZARC-Studio
-at their post-Genesis green tips; until a tag names it, **no tag for `6.0.1` is
-asserted by this sentence**. `v6.0.0` remains an annotated tag on `main`, created
-on the owner directive of 2026-12-27 that declared the superseded version; its tag
-object, target commit and re-measurement commands are recorded in
+at their post-Genesis green tips; the tag was cut at the green revision on
+2026-12-31, so **the annotated tag `v6.0.1` and a GitHub Release naming it exist**,
+and the tag object, target commit, release id, asset digests and the verdict that
+authorised them are recorded — with their re-measurement commands — in
 [evidence/release-publication-register-2026-12-24.json](evidence/release-publication-register-2026-12-24.json),
 which is the authority for this paragraph rather than this sentence. Its version is
 declared in exactly one place — the top-level `version`
@@ -142,13 +142,15 @@ field of
 derives from it (`package-lock.json`, `sdk/sdk-manifest.json`,
 `docs/software-bill-of-materials.json`) or is validated against it by
 [tests/product-version-authority.test.mjs](tests/product-version-authority.test.mjs).
-Tagging and publication are separate, owner-gated steps. For `6.0.1` neither has been
-taken: re-measured on 2026-12-31 with `git ls-remote --tags origin 'refs/tags/v*'`, the
-remote answers `v1.0.0` and `v6.0.0` only, and no GitHub Release object, installer,
-package-registry entry, update channel or signature exists for `6.0.1`. For the
-superseded `6.0.0` only the first had been taken — no Release and no signature exists for
-`v6.0.0`, and the only published Release for this repository
-remains the unsigned `v1.0.0` source distribution. A tag asserts none of those things.
+Tagging and publication are separate, owner-gated steps, and both were taken for
+`6.0.1` on 2026-12-31 in that order: the Consolidated main verification push run
+`52893921838` concluded green at exactly the commit the tag names before the tag or
+the Release was created. What publication does not supply is a binary product: no
+installer, package-registry entry, update channel or signature exists for `6.0.1`,
+and its Release distributes an unsigned source archive. For the superseded `6.0.0`
+only the first step was taken — no Release and no signature exists for `v6.0.0` —
+and `v1.0.0` remains published and immutable, so two unsigned source distributions
+are published for this repository. A tag asserts none of those things.
 It is not
 an independently reviewed release (independent review
 NOT RUN), carries no ZARC conformance or certification claim, and no hardware
