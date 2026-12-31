@@ -16,11 +16,16 @@ export class Workbench {
  metrics(){return this.project.compare()}
  availability():Record<string,boolean>{return availability(this.project.snapshot())}
  load(kind:VehicleType,architecture:Architecture){this.project.load(template(kind,architecture))}
+ disable(id:string){return this.project.remove(id)}
+ enable(id:string){return this.project.restore(id)}
+ install(manifest:unknown){return this.project.install(manifest)}
+ uninstall(id:string){return this.project.uninstall(id)}
+ packages():{id:string;version:string}[]{return this.project.snapshot().packages}
  assign(service:string,host:string){this.project.assign(service,host)}
  validate(){return validate(this.project.snapshot())}
  open(text:string){this.project.load(parseProject(text))}
  export(){return serializeProject(this.project.snapshot())}
- runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;value:number|null;timestampMs:number}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
+ runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;source:string;unit:string;value:number|null;timestampMs:number;quality:string;clockDomain:string;sourceKind:string}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
  undo(){return this.project.undo()}
  redo(){return this.project.redo()}
  rename(name:string){this.project.edit((p: {name:string})=>{p.name=name})}
