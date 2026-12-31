@@ -14,8 +14,8 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | --- | --- | --- |
 | 001 | Shared shell, project selection, all page entry points | Docked layout, presets, accessibility journeys |
 | 002 | Declarative package admission | Vendor input workflows |
-| 003 | Babylon spatial controller view | Full authored geometry, scene tools |
-| 004 | Not migrated | Bounded GLTF/GLB import |
+| 003 | Babylon authored vehicle geometry and controller view | Texture/material fidelity, scene tools and verification |
+| 004 | Existing bounded GLTF/GLB parser, digest and mesh rendering | Texture fidelity, anchor workflows and verification |
 | 005 | Validated placement, undo/redo | Full connection/scene transactions |
 | 006 | Reference simulation | Full coordinator controls |
 | 007 | Requirement and feature register display | All existing admission and baseline decision workflows |
@@ -50,6 +50,8 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | 036 | Not measured | Performance budget and repeatable benchmark evidence |
 | 037 | Recording data and selected signal plot | Full synchronized multi-signal views |
 | 038 | Reference educational model | Full fidelity model and scenario contracts |
-| 039 | Not migrated | Environment generation and editing |
+| 039 | Deterministic environment generation, clear and terrain view | Remaining environment rendering and editing |
 
 No entries in this register claim completed feature parity. The existing UI is retained on this development branch until all required replacement behavior is proven. It must not be presented as a completed clean-sheet production release.
+
+See [V0-USE-CASES.md](V0-USE-CASES.md) for the separate v0 migration inventory. The Genesis fixture laboratory has been integrated into the new application shell without the old Next.js UI.
