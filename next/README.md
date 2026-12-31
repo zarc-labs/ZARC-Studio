@@ -80,3 +80,13 @@ python next/tools/observe-physical-webgpu.py --device "GPU model" --driver "driv
 ```
 
 It requires a reported WebGPU backend with at least 60 completed frames, three matching numerical compute/readbacks and an explicit adapter-reported non-fallback state. It records operator-declared device/driver/revision and leaves qualification NOT_RUN; evidence must be independently reviewed. A missing adapter, fallback or unreadable fallback flag does not pass.
+
+### Feature-parity workflows
+
+The local source workspace supports multiple scratch documents, explicit UTF-8 file import/export, literal workspace search, exact replacement preview, stale-preview refusal, reviewed apply and one exact replacement undo. It uses the retained lexical workbench for outline/completions, conflict markers and whitespace formatting. Scratch files are not host paths, do not execute, and are not included in portable project or layout storage.
+
+Named workspace layouts can be saved explicitly in browser storage, restored, removed, exported and imported. Only view, related view, split arrangement, panel visibility, role/perspective and display preferences are retained. The candidate layout JSON format is bounded and does not contain project data, credentials, source or recordings. Import rejects unsupported fields or values; saving checks read-back.
+
+The canonical measurement workspace now has editable read-only SDV cockpit bindings, gauge/readout cards, explicit quality, timestamp and clock-domain labels, and validated cockpit layout exchange. Imported layouts must match the complete admitted signal definition catalog; the old declaration-only export is still available. A later missing/invalid sample never falls back to an older valid value. No output or native actuation is invoked; no clocks are inferred.
+
+The seventh focused candidate browser journey is `python next/tests/browser-parity-smoke.py`. The localization inventory `node next/tools/locale-inventory.mjs` reports static translation references and literal-text review candidates. It cannot certify translation completeness or linguistic quality. The existing accessibility journey also checks narrow viewport/enlarged-text reflow on selected workspaces.

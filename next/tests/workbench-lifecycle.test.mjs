@@ -61,3 +61,27 @@ test("staged viewport transforms validate exact project basis, local nested coor
  model.editScene(s=>setEntityLocked(s,entity.id,true));
  assert.throws(()=>admitViewportTransform(model.scene(),parent.id,transformOf(parent)),/locked descendant/);
 });
+
+import {validateLayout,createLayoutStore,parseLayout,exportLayout} from "../src/workspace-layout.ts";
+import {validateSourceDocuments,stageSourceReplacement,commitSourceReplacement,findInSourceWorkspace} from "../src/source-workspace.ts";
+test("named workspace layouts persist only admitted display state; malformed and duplicate names fail closed",()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const layout={schema:"zarc.studio.next.layout/1",view:"Measurement",secondary:"Software",direction:"vertical",split:65,explorer:true,inspector:false,metrics:false,role:"engineer",preset:"",textScale:150,reduced:true,contrast:true};
+ const store=createLayoutStore(storage);assert.deepEqual(store.save("Inspection",layout),[{name:"Inspection",layout}]);
+ assert.deepEqual(createLayoutStore(storage).list(),[{name:"Inspection",layout}]);assert.deepEqual(parseLayout(exportLayout(layout)),layout);
+ assert.throws(()=>store.save(" inspection ",layout),/already exists/);
+ for(const invalid of [{...layout,secondary:"Measurement"},{...layout,split:71},{...layout,role:"unknown"},{...layout,project:"private"},{...layout,textScale:999}])assert.throws(()=>validateLayout(invalid));
+ assert.deepEqual(store.remove("Inspection"),[]);
+ const unavailable=createLayoutStore({getItem:()=>null,setItem:()=>{throw Error("storage denied")}});
+ assert.throws(()=>unavailable.save("Unavailable",layout),/denied/);
+ const ignored=createLayoutStore({getItem:()=>null,setItem:()=>{}});assert.throws(()=>ignored.save("Ignored",layout),/read-back differs/);
+});
+test("multi-document source replacement is bounded, exact and refuses stale previews",()=>{
+ const original=[{name:"a.c",text:"int foo; foo"},{name:"b.h",text:"int foo;"}];
+ const result=findInSourceWorkspace(original,"foo");assert.equal(result.length,2);
+ const preview=stageSourceReplacement(original,"foo","bar");
+ assert.deepEqual(commitSourceReplacement(original,preview),[{name:"a.c",text:"int bar; bar"},{name:"b.h",text:"int bar;"}]);
+ assert.throws(()=>commitSourceReplacement([{...original[0],text:"changed"},original[1]],preview),/Stale/);
+ assert.equal(original[0].text,"int foo; foo");
+ for(const bad of [[{name:"../a",text:""}],[{name:"a.c",text:""},{name:"A.C",text:""}],[{name:"a",text:"x".repeat(2_000_001)}]])assert.throws(()=>validateSourceDocuments(bad));
+});

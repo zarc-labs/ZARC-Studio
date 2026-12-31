@@ -21,3 +21,34 @@ footer{overflow-wrap:anywhere}
  .inspector{grid-column:2;grid-row:auto;border-inline-start:0}
  .app.no-explorer .inspector{grid-column:1}
 }
+
+.cockpit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-top:.75rem}
+.cockpit-widget{border:1px solid var(--line,#617184);border-radius:.5rem;padding:.75rem;min-width:0;overflow-wrap:anywhere}
+.cockpit-value{font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums}
+.cockpit-widget meter{width:100%;height:1rem}
+
+/* Keep controls and user-authored text usable when text size grows or a pane narrows.
+   Wide engineering tables and code stay locally scrollable inside their panels. */
+.sim-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.sim-controls>*{min-inline-size:0;overflow-wrap:anywhere}
+.panel-actions>*{min-inline-size:0;max-inline-size:100%}
+button{overflow-wrap:anywhere;white-space:normal}
+select{max-inline-size:100%;min-inline-size:0}
+input,textarea,button,select,summary,a, [tabindex]:not([tabindex="-1"]){scroll-margin-block:0.5rem}
+input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.workspace-preferences{min-inline-size:0;overflow-wrap:anywhere}
+.workspace-preferences .sim-controls{min-inline-size:0}
+@media(max-width:650px){
+ .heading{flex-wrap:wrap}
+ .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+ .app header,.app main,.app .nav,.app .inspector{min-inline-size:0;max-inline-size:100%}
+ .app main{padding-inline:0.75rem}
+ .source-editor{min-height:12rem}
+}
+/* Native controls otherwise retain a font-dependent intrinsic minimum at 200%. */
+input,textarea{min-inline-size:0;max-inline-size:100%}
+label{min-inline-size:0}
+.nav label,.inspector label,.panel label,.sim-controls label,.workspace-preferences label{grid-template-columns:minmax(0,1fr)}
+label>input:not([type="checkbox"]):not([type="radio"]),label>select,label>textarea{inline-size:100%;min-inline-size:0;max-inline-size:100%}
+/* Long workspace titles must wrap, including at the largest text setting. */
+.heading>*{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}

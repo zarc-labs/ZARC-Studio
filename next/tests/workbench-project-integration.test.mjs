@@ -192,3 +192,25 @@ test("native execution refuses unauthorized providers and duplicate start after 
  await c.start(50);assert.equal(f.metrics().runCalls,1);await c.reviewRecoveries();assert.equal(c.controls().run.enabled,false);
  await c.reattach("operation-1");await c.observe();assert.equal(c.controls().stop.enabled,true);await c.cancel();await c.observe();assert.equal(c.getState().observation.operation.status,"cancelled");assert.equal(c.getState().report,null);assert.equal(c.getState().active,null);c.close();
 });
+
+import {createBindingSet} from "../../lab/sdv-bindings.mjs";
+import {signalKey} from "../../lab/measurement.mjs";
+import {rebuildBindings,exportCockpit,importCockpit,cockpitObservations} from "../src/sdv-cockpit.ts";
+test("cockpit layout round trip binds full definitions, preserves unknown quality and supports validated edit/remove",()=>{
+ const d={namespace:"fixture",schemaVersion:1,localId:"speed",sourceId:"controller",clockDomain:"domain-a",type:"number",unit:"m/s",min:0,max:100,staleAfterMs:null};
+ const catalog=[d],set=createBindingSet(catalog);
+ const binding={id:"speed",kind:"cockpit-widget",label:"Speed",signal:{namespace:d.namespace,schemaVersion:d.schemaVersion,localId:d.localId,sourceId:d.sourceId,clockDomain:d.clockDomain},widget:{type:"gauge",label:"Speed"}};
+ set.bind(binding);
+ const text=exportCockpit(catalog,set),loaded=importCockpit(text,catalog);
+ assert.deepEqual(loaded.bindings(),set.bindings());
+ assert.throws(()=>importCockpit(text,[{...d,unit:"km/h"}]),/definitions differ/);
+ const corrupted=JSON.parse(text);corrupted.bindings[0].signalKey="wrong";assert.throws(()=>importCockpit(JSON.stringify(corrupted),catalog),/identity mismatch/);
+ const foreign={type:"signal",timestamp:{clockDomain:"foreign",timeMs:1},payload:{signalKey:signalKey(d),quality:"valid",value:88}};
+ const sample={type:"signal",timestamp:{clockDomain:d.clockDomain,timeMs:2},payload:{signalKey:signalKey(d),quality:"valid",value:40}};
+ const invalid={...sample,timestamp:{clockDomain:d.clockDomain,timeMs:3},payload:{signalKey:signalKey(d),quality:"missing",value:null}};
+ let observation=cockpitObservations(catalog,loaded,[foreign,sample])[0];assert.deepEqual(observation.gauge,{min:0,max:100,value:40});assert.equal(observation.timeMs,2);
+ observation=cockpitObservations(catalog,loaded,[sample,invalid])[0];assert.equal(observation.result.state,"unknown");assert.equal(observation.gauge,null);assert.equal(observation.quality,"missing");
+ const updated=rebuildBindings(catalog,loaded.bindings(),{replace:{...binding,label:"Vehicle speed",widget:{type:"readout",label:"Vehicle speed"}}});
+ assert.equal(updated.binding("speed").label,"Vehicle speed");
+ assert.equal(rebuildBindings(catalog,updated.bindings(),{remove:"speed"}).bindings().length,0);
+});

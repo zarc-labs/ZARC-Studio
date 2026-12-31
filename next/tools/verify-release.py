@@ -15,7 +15,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[2]
 NEXT=ROOT/"next"
-BROWSER=("accessibility","advanced","environment","genesis","native-build","recovery")
+BROWSER=("accessibility","advanced","environment","genesis","native-build","parity","recovery")
 LIMITATIONS=("Exit codes and source identity only; test skips remain visible in local logs. "
              "Not the consolidated CI pilot, independent review, dependency admission, physical hardware "
              "qualification, native provider acceptance, WCAG conformance or legacy cutover authorization.")
@@ -86,6 +86,7 @@ def main():
     else:
         omitted("repository","Candidate-only requested")
     record("candidate-dependency-inventory",["node","tools/dependency-review.mjs"],NEXT)
+    record("candidate-localization-inventory",["node","tools/locale-inventory.mjs"],NEXT)
     record("candidate-unit",[npm,"test"],NEXT)
     built=record("candidate-build",[npm,"run","build"],NEXT)
     if built:
