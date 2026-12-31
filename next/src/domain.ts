@@ -24,9 +24,9 @@ export class Workbench {
  createSession(){return createReferenceSimulation(this.project)}
  editLink(action:"add"|"remove",from:string,to:string,kind:"network"|"power"){return editConnection(this.project,{action,from,to,kind})}
  scene(){return this.project.sceneState()}
- addSceneEntity(kind:string,name:string){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>addEntity(scene,{kind,name}).scene)}
- deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>deleteEntities(scene,[id]).scene??deleteEntities(scene,[id]))}
- moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
+ addSceneEntity(kind:string,name:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>addEntity(scene,{kind,name}).scene)}
+ deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>deleteEntities(scene,[id]).scene)}
+ moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
  importVendor(text:string){return importVendorCapture(this.project.snapshot().packages,JSON.parse(text)).export()}
  setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
  clearEnvironment(){this.project.edit((p:{environment:unknown})=>{p.environment=null})}
