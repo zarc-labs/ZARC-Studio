@@ -10,7 +10,7 @@ export function SessionTransport({model,onRecord}:{model:Workbench;onRecord:(dat
  const ref=useRef<Session|null>(null),recorder=useRef(new Recorder(1200)),[snapshot,setSnapshot]=useState<State|null>(null),[error,setError]=useState(""),[throttle,setThrottle]=useState(.5),[brake,setBrake]=useState(0),[steering,setSteering]=useState(0),[rate,setRate]=useState(1);
  useEffect(()=>{const e=model.createSession();ref.current=e;setSnapshot(e.snapshot());return()=>{e.close();ref.current=null}},[model]);
  function save(){onRecord(recorder.current.export() as Recording)}
- function invoke(fn:(session:Session)=>State){try{if(!ref.current)throw Error("Session not ready");setSnapshot(fn(ref.current));setError("")}catch(e){setError(e instanceof Error?e.message:String(e));if(ref.current)setSnapshot(ref.current.snapshot())}}
+ function invoke(fn:(session:Session)=>State){try{if(!ref.current)throw Error("Session not ready");setSnapshot(fn(ref.current));setError("")}catch(e){setError(e instanceof Error?e.message:String(e));if(ref.current){try{setSnapshot(ref.current.snapshot())}catch{setSnapshot(null)}}}}
  function tick(e:Session,one=false){const s=one?e.singleStep({throttle,brake,steering,friction:1}):e.step({throttle,brake,steering,friction:1});recorder.current.add(s.model.projectSamples);return s}
  useEffect(()=>{if(snapshot?.status!=="running")return;const timer=window.setInterval(()=>{invoke(e=>{if(e.snapshot().clock.ticks>=10000){const s=e.stop();save();return s}return tick(e)})},100/rate);return()=>window.clearInterval(timer)},[snapshot?.status,throttle,brake,steering,rate]);
  const status=snapshot?.status??"initializing",vehicle=snapshot?.model.vehicle;
