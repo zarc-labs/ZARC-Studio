@@ -18,7 +18,7 @@ All 11 top-level pages now have candidate React implementations: Vehicle, Archit
 | 004 | Existing bounded GLTF/GLB parser, digest, embedded material maps and anchor display | Texture sampler and anchor persistence parity; browser verification |
 | 005 | Validated service placement, links and scene editing: hierarchy, transform/snap, groups, duplication, clipboard, layers, material/collision declarations, metadata/tags, undo/redo | Browser workflows; remaining geometry and visual fidelity |
 | 006 | Reference simulation and fixed-step transport with recorder | Native provider and continuity browser validation |
-| 007 | Requirement draft and feature register, filtered controlled trace export | All existing admission and baseline decision workflows |
+| 007 | Local requirement draft creation/edit/remove, link hierarchy, comments, local freeze/reopen and revision history; controlled feature register and filtered trace export | Controlled baseline decision and ReqIF workflows |
 | 008 | Baseline, upstream inventory and candidate applicability display | Independent acceptance and review |
 | 009 | Existing project validator retained | Dependency admission and build evidence |
 | 010 | Evidence source labels | Full provenance and claims review |
@@ -63,6 +63,8 @@ See [V0-USE-CASES.md](V0-USE-CASES.md) for the separate v0 migration inventory. 
 ## 2026-12-31 continuation: verification and cutover disposition
 
 - Local retained-domain suite: 61/61 pass across architecture tradeoffs, extension lifecycle, canonical measurement analysis, SDV bindings, synchronized signal views, scene hierarchy/tags and accessibility model. Local baseline snapshot: `b7b40c345c79df1d551914f4f7da98b6f9f77e61`; the tests are not a browser or release verdict.
-- The available IDE TypeScript 6.0.0-dev compiler reported no syntax diagnostics in 18 candidate TypeScript/TSX files at the first scan. An additional diagnostic-only compilation using temporary local declarations for the unavailable React/Vite types returned exit 0 after fixing model-boundary issues. Temporary declarations were deleted and not committed. This is not a real dependency-resolved type check or build.
+- The available IDE TypeScript 6.0.0-dev compiler reported no syntax diagnostics in 18 candidate TypeScript/TSX files at the first scan. An additional diagnostic-only compilation using temporary local declarations for the unavailable React/Vite types returned exit 0 after fixing model-boundary issues, including the final requirements and software architecture additions. Temporary declarations were deleted and not committed. This is not a real dependency-resolved type check or build.
 - npm registry resolution failed with ENOTFOUND for registry.npmjs.org. React/Vite/TypeScript dependency resolution, lock generation, actual frontend build, browser journeys, host benchmarks and replacement product entrypoint validation remain NOT RUN. The repository's dependency and product cutover policy remains unchanged; no owner approval record was fabricated.
 - See [SOURCE-DISPOSITION.md](SOURCE-DISPOSITION.md) for the read-only inventory and non-destructive cutover blockers. Superseded root UI and entrypoints have not been removed because the replacement is still incomplete and unverified.
+
+The Software workspace adds validated declarative software architecture analysis and application-instance projection using the existing model, without external execution. The local requirement freeze action requires an explicit user reviewer name and rationale and remains LOCAL REVIEW ONLY. No controlled release or baseline was approved.
