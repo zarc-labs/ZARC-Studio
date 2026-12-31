@@ -3,7 +3,7 @@
 import {LocaleText} from "./locale";
 import {useState,useRef,useEffect} from "react";
 import {Recorder,validate} from "../../lab/domain.mjs";
-import {findSource,sourceLanguage,sourceSymbols,formatSourceWhitespace,parseCompilerDiagnostics} from "../../core/source-workbench.mjs";
+import {parseCompilerDiagnostics} from "../../core/source-workbench.mjs";
 import {exportReqIF,importReqIF} from "../../requirements/reqif.mjs";
 import {newDraft,changeDraft,validateDraft} from "../../requirements/draft-model.mjs";
 import {createEngineeringProvider} from "../../core/assistant-engineering.mjs";
@@ -28,7 +28,7 @@ export function MeasurementPanel({record,setRecord}:{record:Recording|null;setRe
  async function read(f:File){try{if(f.size>20_000_000)throw Error("Recording exceeds the candidate import limit");const data=Recorder.import(JSON.parse(await f.text())).export() as Recording;setRecord(data);setIndex(0);setError("");setSignal(data.frames[0]?.[0]?.id??"speed")}catch(e){setError(message(e))}}
  useEffect(()=>{setIndex(0);setPlaying(false);setSelected([]);setSignal(record?.frames[0]?.[0]?.id??"speed")},[record]);
  useEffect(()=>{if(!playing||!record)return;const timer=window.setInterval(()=>setIndex(i=>Math.min(record.frames.length-1,i+1)),100/rate);return()=>window.clearInterval(timer)},[playing,record,rate]);
- const frames=record?.frames??[],at=frames[Math.min(index,Math.max(0,frames.length-1))]??[];const ids=[...new Set(frames.flatMap(f=>f.map(s=>s.id)))];const points=frames.flatMap(f=>f.filter(s=>s.id===signal&&s.quality==="valid"&&s.value!==null));const ys=points.map(p=>p.value!);const low=ys.length?Math.min(...ys):0,high=ys.length?Math.max(...ys):0,first=points[0]?.timestampMs??0,last=points.at(-1)?.timestampMs??0;
+ const frames=record?.frames??[],at=frames[Math.min(index,Math.max(0,frames.length-1))]??[];const ids=[...new Set(frames.flatMap(f=>f.map(s=>s.id)))];const points=frames.flatMap(f=>f.filter(s=>s.id===signal&&s.quality==="valid"&&s.value!==null));const ys=points.map(p=>p.value!);const low=ys.length?Math.min(...ys):0,high=ys.length?Math.max(...ys):0;
  useEffect(()=>{if(index>=frames.length-1)setPlaying(false)},[index,frames.length]);
  const plotIds=[...new Set([signal,...selected])].filter(id=>ids.includes(id)).slice(0,5),cursor=at[0]?.timestampMs??0;
  const timeMin=frames[0]?.[0]?.timestampMs??0,timeMax=frames.at(-1)?.[0]?.timestampMs??timeMin;

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 import {useMemo,useState} from "react";
 import {ROAD_SURFACE_KEYS} from "../../lab/environment-surfaces.mjs";
-import {addPlanObject,insertPlanWaypoint,listPlanTargets,movePlanTarget,planTargetKey,removePlanRoad,removePlanTarget,setPlanTerrainCell,terrainCellAt,updatePlanRoad,PLAN_COLLECTIONS,type Environment,type PlanCollection,type PlanPoint,type PlanTargetEntry,type RoadProperties} from "./environment-edit";
+import {addPlanObject,insertPlanWaypoint,listPlanTargets,movePlanTarget,planTargetKey,removePlanRoad,removePlanTarget,setPlanTerrainCell,terrainCellAt,updatePlanRoad,type Environment,type PlanCollection,type PlanPoint,type PlanTargetEntry,type RoadProperties} from "./environment-edit";
 
 const colors:Record<PlanCollection|string,string>={"road-vertex":"#9faebb",buildings:"#69b6db",vegetation:"#73b88a",furniture:"#ab9bc9",obstacles:"#f2ad65",pedestrianAreas:"#d1d1b3",signs:"#e4cb61",signals:"#eb8290"};
 const labels:Record<PlanCollection|"road",string>={road:"Road",buildings:"Building",vegetation:"Vegetation",furniture:"Street furniture",obstacles:"Obstacle",pedestrianAreas:"Pedestrian area",signs:"Traffic sign",signals:"Traffic signal"};
