@@ -45,6 +45,8 @@ export class Workbench {
  install(manifest:unknown){return this.project.install(manifest)}
  uninstall(id:string){return this.project.uninstall(id)}
  packages():{id:string;version:string}[]{return this.project.snapshot().packages}
+ packageManifests(){return structuredClone(this.project.snapshot().packages)}
+ applyPackagePlan(expected:string,manifests:ReturnType<Workbench["packageManifests"]>){if(this.export()!==expected)throw Error("Project changed; re-stage the package lifecycle plan");this.project.edit(p=>{p.packages=structuredClone(manifests)})}
  assign(service:string,host:string){this.project.assign(service,host)}
  validate(){return validate(this.project.snapshot())}
  open(text:string){const next=parseProject(text);if(this.workspace.list().some(p=>p.index!==this.workspace.selected()&&p.name.toLowerCase()===next.name.toLowerCase()))throw Error("Duplicate project name");this.project.load(next)}
