@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2026 ZARC Labs
 // The existing domain remains authoritative. No UI logic is imported.
+import {createProjectFromTemplate,duplicateProject} from "../../lab/w3-project-lifecycle.mjs";
 import { Project, template, validate, availability, scenario } from "../../lab/domain.mjs";
 import { parseProject, serializeProject, createProject, createProjectWorkspace } from "../../lab/project.mjs";
 import { generateEnvironment, validateEnvironmentDocument } from "../../lab/environment-generator.mjs";
@@ -22,6 +23,9 @@ export class Workbench {
  projectList(){return this.workspace.list()}
  selectedProject(){return this.workspace.selected()}
  newProject(name:string,kind:VehicleType,architecture:Architecture){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(createProject({name,kind,architecture})));this.project=new Project(next)}
+ createFromTemplate(templateId:string,name:string){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(createProjectFromTemplate(templateId,{name})));this.project=new Project(next)}
+ duplicateActive(name:string){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(duplicateProject(this.project.snapshot(),name)));this.project=new Project(next)}
+ addPortable(text:string){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(parseProject(text)));this.project=new Project(next)}
  switchProject(index:number){this.workspace.replace(this.export());this.project=new Project(this.workspace.select(index))}
  closeProject(){if(this.workspace.list().length<=1)throw Error("Keep at least one project open");this.workspace.replace(this.export());const next=this.workspace.close();if(!next)throw Error("No active project");this.project=new Project(next)}
  exportWorkspace(){this.workspace.replace(this.export());return this.workspace.exportText()}
