@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 550,
- "testCount": 3930,
+ "testCount": 3931,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1016,9 +1016,9 @@
   },
   {
    "file": "tests/design-tokens.test.mjs",
-   "bytes": 17719,
-   "sha256": "85bef03fd9b32e41c8ca3ed066979124b288d4a429e9c6a7c6a20b13c32cfc28",
-   "titles": ["the master token surface exists and is a tracked file","the master surface holds exactly the pinned token inventory, name for name and value for value","no token is declared inline outside the master surface (drift back into a stylesheet fails)","index.html loads the token surface before the stylesheets that consume it","the trusted desktop host serves the token surface","the type scale exists as tokens and holds no more than eight steps","every font-size in the Studio stylesheets consumes a --text-* token (an ad-hoc rem/pt/px literal fails here)","no tokenised font-size computes below the legibility floor at the default text scale","the synthetic-mode badge is styled as a surface and clears 12px","the --ux-* scale is the documented grid, not a grab-bag","raw px literals in padding/margin/gap/radius do not grow past the recorded ceiling"]
+   "bytes": 20797,
+   "sha256": "576ced34f32de5fcaef475083b1e5b169179c6bc56091368f0b78ddc5695c832",
+   "titles": ["the master token surface exists and is a tracked file","the master surface holds exactly the pinned token inventory, name for name and value for value","no token is declared inline outside the master surface (drift back into a stylesheet fails)","each documented local surface still needs its exemption, and the census fires when one is removed","index.html loads the token surface before the stylesheets that consume it","the trusted desktop host serves the token surface","the type scale exists as tokens and holds no more than eight steps","every font-size in the Studio stylesheets consumes a --text-* token (an ad-hoc rem/pt/px literal fails here)","no tokenised font-size computes below the legibility floor at the default text scale","the synthetic-mode badge is styled as a surface and clears 12px","the --ux-* scale is the documented grid, not a grab-bag","raw px literals in padding/margin/gap/radius do not grow past the recorded ceiling"]
   },
   {
    "file": "tests/desktop-candidate-preflight.test.mjs",

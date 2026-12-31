@@ -65,7 +65,20 @@ const PINNED_INVENTORY=[
 // collaboration/collaboration.css belongs to a different page (linked only by
 // collaboration/collaboration.html, never by index.html) and keeps its own local surface.
 // Enumerated by name, never by pattern: a second file cannot join the exemption silently.
-const DOCUMENTED_LOCAL_SURFACES=new Set(['collaboration/collaboration.css']);
+// v0-workbench/app/globals.css joins on the same structural basis and for a stronger reason: it is a
+// separate application tree with its own build, and its declarations are the Tailwind v4 contract —
+// 29 inside `@theme inline` (which is how the framework defines utility-generating design values) and
+// 16 in the shadcn `:root` block its `@theme` references. Measured, not assumed: index.html links only
+// lab/design-tokens.css, studio/style.css, studio/nested-docking.css and studio/vehicle-live.css, so no
+// rule in this file can override a Studio shell token. Migrating it into lab/design-tokens.css would
+// break the application's own theming to satisfy a law written for the shell, so the file is exempt and
+// the anti-rot test below refuses an exemption that stops being needed.
+const DOCUMENTED_LOCAL_SURFACES=new Set(['collaboration/collaboration.css','v0-workbench/app/globals.css']);
+
+// Declarations the census refuses: a custom property whose innermost rule is not attribute-qualified.
+const inlineTokenViolations=css=>[...css.matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*[^;}]+/g)]
+ .map(m=>[m[1],ruleSelector(css,m.index)])
+ .filter(([,selector])=>!selector||!selector.startsWith(':root['));
 
 const parseDeclarations=css=>[...stripComments(css).matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*([^;}]+)/g)]
  .map(m=>[m[1],m[2].trim()]);
@@ -133,14 +146,34 @@ test('no token is declared inline outside the master surface (drift back into a 
  assert.ok(cssFiles.includes(MASTER),'the census must see the master surface itself');
  for(const file of cssFiles){
   if(file===MASTER||DOCUMENTED_LOCAL_SURFACES.has(file))continue;
-  const css=stripComments(read(file));
-  for(const m of css.matchAll(/(--[A-Za-z0-9_-]+)\s*:\s*[^;}]+/g)){
-   const selector=ruleSelector(css,m.index);
-   assert.ok(selector&&selector.startsWith(':root['),
-    file+' declares '+m[1]+' inline outside the master surface (selector: '+selector+'); '+
+  for(const [name,selector]of inlineTokenViolations(stripComments(read(file)))){
+   assert.fail(file+' declares '+name+' inline outside the master surface (selector: '+selector+'); '+
     'base tokens belong in '+MASTER+' and only attribute-qualified variant overrides may stay here');
   }
  }
+});
+
+/* Two failure modes an exemption list invites, both refused here. First, an exemption that outlives its
+   reason: a file that stops declaring tokens outside the master rule must not stay on the list, because
+   the next reader would take it as precedent for a real violation. Second, a predicate that passes
+   vacuously: if the matcher stopped matching anything, every file would be "clean". The synthetic
+   controls below are what distinguish a quiet tree from a working census. */
+test('each documented local surface still needs its exemption, and the census fires when one is removed',()=>{
+ for(const file of DOCUMENTED_LOCAL_SURFACES){
+  assert.ok(trackedCssFiles().includes(file),'exempt file is not tracked, so it is a stale claim: '+file);
+  const violations=inlineTokenViolations(stripComments(read(file)));
+  assert.ok(violations.length>0,file+' is exempt but declares no token outside an attribute-qualified '+
+   ':root rule any more; drop it from DOCUMENTED_LOCAL_SURFACES rather than keep an unearned exemption');
+  // The census above reports any non-master file with a hit, so these two facts together are exactly
+  // its report condition: without the exemption this file would fail the gate.
+  assert.notEqual(file,MASTER,'the master surface must never be exempt from its own census');
+ }
+ assert.deepEqual(inlineTokenViolations(':root{--x:1px}'),[['--x',':root']],
+  'control: an unqualified :root declaration must be reported');
+ assert.deepEqual(inlineTokenViolations(':root[data-theme=light]{--x:1px}'),[],
+  'control: an attribute-qualified override must not be reported');
+ assert.deepEqual(inlineTokenViolations('--x:1px;'),[['--x',null]],
+  'control: a declaration with no enclosing rule must be reported, not skipped');
 });
 
 test('index.html loads the token surface before the stylesheets that consume it',()=>{
