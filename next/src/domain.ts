@@ -33,6 +33,7 @@ export class Workbench {
  createSession(){return createReferenceSimulation(this.project)}
  editLink(action:"add"|"remove",from:string,to:string,kind:"network"|"power"){return editConnection(this.project,{action,from,to,kind})}
  scene(){return this.project.sceneState()}
+ editScene(action:(scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>ReturnType<InstanceType<typeof Project>["sceneState"]>){this.project.editScene(action)}
  addSceneEntity(kind:string,name:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>addEntity(scene,{kind,name}).scene)}
  deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>deleteEntities(scene,[id]).scene)}
  moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
