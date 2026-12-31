@@ -38,7 +38,7 @@ import {mountW2UxCompletion,readUnitPreferences,convertDistance,DISTANCE_UNITS} 
 import {mountCockpit} from './w3-ux-cockpit.mjs';
 import {classifyEmptyState,buildEmptyState,createBusyIndicator,createBusyMonitor,DEFAULT_ANNOUNCE_AFTER_MS} from './w4-loading-states.mjs';
 import {perspectiveLayout as w3uxPerspectiveLayout} from '../lab/w3-ux-perspectives.mjs';
-import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,demoTarget,planDemoReplacement,runDemoReference,compareDemoRuns,demoReplacementEvidence} from './ecu-replacement.mjs';
+import {replacementTypes,planEcuReplacement,DEMOS,FLAGSHIP,demoTarget,planDemoReplacement,runDemoReference,compareDemoRuns,demoReplacementEvidence,genesisTraceReferences} from './ecu-replacement.mjs';
 import {planServiceAllocation} from './service-allocation.mjs';
 import {createNestedDock,initialNestedDock} from './nested-docking.mjs';
 import {createScratchRecovery,summarizeScratchCheckpoint,validateScratchCheckpoint} from './scratch-recovery.mjs';
@@ -2442,6 +2442,7 @@ function execute(){
     outcome=demoApplyReplacement('alternate');break;
    case 13: session.after=runDemoReference(s.project);outcome=session.after;break;
    case 15: outcome=compareDemoRuns(session.before,session.after);break;
+   case 16: outcome=genesisTraceReferences();break;
    case 17: outcome={declared:s.project.ecus.map(({id,cpu,cost})=>({id,cpu,cost})),scope:'Illustrative declared resources'};break;
    case 18: outcome={exportRequested:true,classification:'Synthetic demonstration candidate'};break;
    case 19:
@@ -2451,16 +2452,26 @@ function execute(){
   }
  }else outcome={inspection:routes()[i].task,project:s.project.name,status:s.status,scope:'Operator inspection'};
  session.records=session.records.filter(r=>r.step!==i);
- session.records.push({step:i,task:routes()[i].task,outcome});
+ const route=routes()[i];
+ const recordType=chosen!=='05'?'OPERATOR_INSPECTION':i===16?'REFERENCE_POINTER_REVIEW':i===18?'REPORT_EXPORT_REQUEST':
+  [2,3,6,7,8,9,10,11,12,13,15,17,19].includes(i)?'SYNTHETIC_REFERENCE_ACTION':'OPERATOR_INSPECTION';
+ session.records.push({step:i,task:route.task,page:route.page,control:route.control,recordType,
+  workspaceProvenance:declaredClass(route.page),outcome});
  if(chosen==='05'&&i===18)exportReport();
  render();
 }
 function exportReport(){
  if(!active())throw Error('Start a demonstration first.');
- const report={schema:'zarc.studio.demonstration/1',classification:'Synthetic demonstration candidate',
+ const flagship=chosen==='05';
+ const recorded=session.records.slice().sort((a,b)=>a.step-b.step);
+ const report={schema:'zarc.studio.demonstration/1',classification:flagship?'Synthetic demonstration candidate':'Operator inspection candidate',
   demo:definition().id,title:definition().title,scope:definition().scope,projectId:session.projectId,
-  before:session.before??null,after:session.after??null,records:session.records,
-  limitations:['No physical ECU operation','No normative OAIF conformance or qualification asserted']};
+  before:session.before??null,after:session.after??null,records:recorded,acceptance:'NOT RUN',
+  stepsRecorded:recorded.length,totalSteps:routes().length,
+  traceReferences:flagship?recorded.find(r=>r.recordType==='REFERENCE_POINTER_REVIEW')?.outcome??null:null,
+  limitations:['No physical ECU operation','No normative OAIF conformance or qualification asserted',
+   'Workspace provenance is a declaration, not proof of the data actually inspected or provider executed',
+   'Operator inspections do not execute or qualify underlying tools; reference pointers are not acceptance evidence']};
  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  const a=el('a');a.href=url;a.download='zarc-demo-'+chosen+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -2517,7 +2528,7 @@ function render(){
   /* Genesis L7: the coherent first-run journey was indistinguishable from the other 24 entries and is
      only reachable by knowing that id '05' is the one wired to FLAGSHIP. Name it in the picker, in the
      same shipped-English style the rest of this dialog uses, and describe the traversal it performs. */
-  if(flagshipGuide(d)){b.lang='en';b.textContent=d.id+'  Genesis journey — '+d.title;b.title='Guided Genesis first-run journey: '+FLAGSHIP.length+' steps across the vehicle, architecture, simulation, measurement and verification workspaces';}
+  if(flagshipGuide(d)){b.lang='en';b.textContent=d.id+'  Genesis journey — '+d.title;b.title='Guided Genesis first-run journey: '+FLAGSHIP.length+' steps across '+guideRoutePages(FLAGSHIP).join(', ')+' workspaces';}
   list.append(b);
  }};
  search.oninput=fill;fill();side.append(search,list);

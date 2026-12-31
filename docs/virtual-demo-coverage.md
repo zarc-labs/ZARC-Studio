@@ -111,7 +111,7 @@ configuration.
 | 10–12 | Review the alternative, declared resources, dependency impact and signal contracts. |
 | 13 | Confirm application of the validated alternative to the demonstration project. |
 | 14–16 | Execute the same 50-step reference input after the change, inspect available reference observations, and compare with the baseline. |
-| 17–18 | Review synthetic verification scope and illustrative CPU/cost declarations. |
+| 17–18 | Review synthetic verification scope and cross-repository reference pointers in Requirements; inspect illustrative CPU/cost declarations. |
 | 19 | Export demonstration evidence before restoring the configuration. |
 | 20 | Confirm restoration of the original project configuration and finish. |
 
@@ -129,9 +129,24 @@ Use **Export report** or execute step 19 to download `zarc-demo-05.json`.
 Record the Studio source revision, host operating system and architecture,
 Node.js and browser versions, disposition (pass/fail/incomplete), and any
 unexpected output separately. The report's `before`, `after` and `records`
-fields retain the reference inputs and observations; the classification is
-**Synthetic demonstration candidate**. Inspection records do not substitute
-for the actual actions and evidence of the corresponding tool.
+fields retain the reference inputs and observations; the flagship classification is
+**Synthetic demonstration candidate**. Other guides export **Operator inspection candidate**.
+Every step records its workspace, control, declared workspace provenance and record type:
+synthetic reference action, operator inspection, reference pointer review, or report export request.
+Declared workspace provenance is not proof of the data or provider actually observed.
+`stepsRecorded` and `totalSteps` expose progress; the pre-restore export intentionally omits
+the final restore step, and an export after restore records that action. `acceptance` remains
+`NOT RUN`. Inspection records do not substitute for the actual actions and evidence of the
+corresponding tool.
+
+Step 17 makes the cross-repository trace references visible and records them in `traceReferences`.
+The report cites the exact master SRS requirements and Genesis classification registers, distinguishing
+mandatory candidate requirements from hardware-dependent and independent-provider replacement objectives.
+It also retains an OAIF Genesis declaration pointer, the different Studio consumer pin, a historical
+OAIF-verification campaign, ZARC reference scenario source, and the separate Studio native-provider pin.
+These are read-only reference pointers; the campaign and native execution were not run by this guide.
+No candidate requirement is marked accepted, no pin is changed, and no normative cutover is implied.
+Follow the pinned repository revision and path in the report to inspect the upstream source.
 
 The guided reference runs are computed independently of the visible simulation
 capture controls. If a separate Measurement replay is needed, follow the

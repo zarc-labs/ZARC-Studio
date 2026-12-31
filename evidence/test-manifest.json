@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 549,
- "testCount": 3924,
+ "testCount": 3925,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1184,9 +1184,9 @@
   },
   {
    "file": "tests/ecu-replacement.test.mjs",
-   "bytes": 9952,
-   "sha256": "d92580b9a778dac57b03aaa96c86d9f01fcc6bad5a91fd2a0ad582a477ccc52f",
-   "titles": ["replacement preserves logical identity, position, availability, services and links","insufficient replacement capacity is refused without state mutation","type identities are namespaced and cannot outlive the installed declaration","replacing a disabled ECU does not restore it or invent capabilities","candidate and type results are detached from source configuration","guided catalog covers 25 demonstrations and the flagship has 20 steps","demonstration replacement rejects insufficient capacity and preserves the source","demonstration reference runs are deterministic across the virtual replacement","all demonstration routes point to real native workspaces and controls","synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges","reference comparison detects changed signal samples and refuses different inputs","guided controller exercises every route and the complete replacement journey","Genesis-specific sensor and lighting contracts admit the actual flagship replacement"]
+   "bytes": 12625,
+   "sha256": "d762e40908ca4b6d2313285b2bc659ed59f0e5ccc872869d4e416f8a83e0032d",
+   "titles": ["replacement preserves logical identity, position, availability, services and links","insufficient replacement capacity is refused without state mutation","type identities are namespaced and cannot outlive the installed declaration","replacing a disabled ECU does not restore it or invent capabilities","candidate and type results are detached from source configuration","guided catalog covers 25 demonstrations and the flagship has 20 steps","demonstration replacement rejects insufficient capacity and preserves the source","demonstration reference runs are deterministic across the virtual replacement","all demonstration routes point to real native workspaces and controls","synthetic contract comparison rejects missing fields, changed semantics and narrowed ranges","reference comparison detects changed signal samples and refuses different inputs","guided controller exercises every route and the complete replacement journey","Genesis-specific sensor and lighting contracts admit the actual flagship replacement","Genesis trace review keeps candidate identities and nonacceptance distinct"]
   },
   {
    "file": "tests/empty-state-guidance.test.mjs",

@@ -99,11 +99,45 @@ export const FLAGSHIP=[
  ['simulation','simStep','Run the identical deterministic scenario'],
  ['measurement','inspectCapture','Inspect reference signal observations'],
  ['verification','scenarioRegressionCompare','Compare before and after results'],
- ['verification','scenarioRun','Review verification scope'],
+ ['requirements','loadTrace','Review verification scope and requirement-to-evidence links'],
  ['architecture','tradeoffExport','Review declared resource implications'],
  ['verification','scenarioExport','Export demonstration evidence'],
  ['architecture','ecuReplace','Restore the original configuration']
 ].map(([page,control,task])=>({page,control,task}));
+
+// Read-only cross-repository reference pointers. These are related requirement objectives,
+// not completed allocations or an assertion that the synthetic run meets their acceptance criteria.
+export function genesisTraceReferences(){
+ return {
+  acceptance:'NOT RUN',classification:'Reference pointers only; no external campaign executed',
+  master:{repository:'zarc-labs/zarc-master-srs',revision:'58d7211f4fac69c8f00433996f58965bda67f315',
+   requirements:'registers/master.csv',applicability:'registers/genesis-classification.csv',
+   related:[
+    {id:'ZRS-SIM-001',scope:'genesis-mandatory',relation:'Identical logical input and comparison; seed, replay and full acceptance not established'},
+    {id:'ZRS-SIM-003',scope:'genesis-mandatory',relation:'Synthetic provider limitations; independent measured capabilities not established'},
+    {id:'ZRS-OAIF-201',scope:'genesis-mandatory',relation:'Inspection of explicit consumer format pin only'},
+    {id:'ZRS-EVI-025',scope:'genesis-mandatory',relation:'Missing required verification blocks acceptance'},
+    {id:'ZRS-EVI-208',scope:'genesis-mandatory',relation:'Unresolved evidence must remain disclosed'},
+    {id:'ZRS-ADO-019',scope:'hardware-dependent',relation:'Illustrative supplier substitution; published-contract and independent-integrator acceptance not established'},
+    {id:'ZRS-ADO-010',scope:'not-applicable-to-initial-supported-release',relation:'Future independent supplier integration objective'},
+    {id:'ZRS-SIM-004',scope:'external-qualification-dependent',relation:'The same synthetic provider runs both scenarios here; not independent provider replacement'}
+   ].map(row=>({...row,requirementStatus:'DRAFT',evidence:'NOT RUN'}))},
+  oaif:{repository:'zarc-labs/OAIF',revision:'1ed6caec127aca21dd067b72f6b59b539bdf06ff',
+   declaration:'edition6/genesis-zonal.json',format:'oaif/6.0.0',blob:'83e8a3d5bf16ad705ac4ff8dd81f36a819704eb9',
+   studioConsumerPin:'docs/oaif-6.0.0-release-pin.json',studioConsumerRevision:'154a7585881b06a0e45547a9b7536eec277e62d3',
+   studioConsumerFormat:'oaif/3.0.0',normativeCutover:'NOT AUTHORIZED'},
+  verifier:{repository:'zarc-labs/OAIF-verification',revision:'97aeb11c7831c779ea85cf0e5fe7920b7a56be6f',
+   historicalCampaign:'verification-runs/oaif-6.0.1-release/1114e5a2ac7ad6d445b9a4d613cb460302673de8/verification-summary.md',
+   scope:'Historical OAIF 6.0.1 run, not the Studio consumer pin or the candidate declaration',execution:'NOT RUN in this synthetic guide'},
+  zarc:{repository:'zarc-labs/ZARC',revision:'3892706850379f6778a637a692e417006647ab05',
+   studioNativeProviderPin:'runtime/native-host-revision.txt',execution:'NOT RUN in this synthetic guide',
+   referenceScenarioRevision:'9ca24174634273b834cedcc80b5ae5afad784e16',referenceScenario:'src/engineering/simulation/genesis_reference_scenario.py',
+   scenarioLink:'Source pointer only; not the native pin or an execution record'},
+  studio:{requirementRegister:'requirements/register.json',trace:'requirements/trace.json',
+   declaredTestCorpus:'evidence/test-manifest.json',referenceTests:['tests/genesis-zonal-reference.test.mjs','tests/ecu-replacement.test.mjs'],
+   execution:'Synthetic reference observation only; test execution not implied by this report'}
+ };
+}
 
 // SPDX-License-Identifier: Apache-2.0
 // Demonstration-only declarations. All changes pass the native project validator.
