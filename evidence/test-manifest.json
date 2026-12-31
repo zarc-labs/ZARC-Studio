@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 549,
- "testCount": 3924,
+ "suiteCount": 550,
+ "testCount": 3930,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1274,8 +1274,8 @@
   },
   {
    "file": "tests/generated-surface-drift.test.mjs",
-   "bytes": 28275,
-   "sha256": "488a862d78c687eb1930dd0fd395ddf7d9e5df436212d3a209fa095e744bb7f5",
+   "bytes": 28765,
+   "sha256": "971f70697e186dc178a21adfbfb7bdfc70b5a9c3d47f63cc9722a51e86637b91",
    "titles": ["the gate passes on this repository as committed","the pin check reproduces the PR #827 stranding from committed history","the sdk check fails when the mirror no longer matches a rebuild, and writes nothing","the sdk check refuses to grade a directory that is not an SDK mirror","the sdk check normalizes only the revision pointers it names","the coverage guard refuses a generated register nobody explained","a residual row must name a generator that exists, or say that it was retired","a leg that exits 0 while reporting nothing is a measurement failure","a missing generator fails closed rather than skipping","the command line agrees with the imported result and mutates nothing","the leg table is a registry, not a free-text list","the regeneration chain is derived from the leg table, not beside it","the chain refuses a selection that would run a dependent without its dependency","the chain fails closed when a generator is absent, and writes nothing while doing so","the entry point writes the chain it lists and verifies it with the same gate","the reuse-catalog leg refuses an inventory the graph does not support","the chain will not write a publication whose consumer is not going to run","the chain\\'s python writers pin their newline endings","the dependency-licence leg goes red when the table no longer matches the lockfile"]
   },
   {
@@ -1478,14 +1478,14 @@
   },
   {
    "file": "tests/licence-review.test.mjs",
-   "bytes": 1634,
-   "sha256": "8b8625b9a09f80d42c5b301aaf2f97ad1f7327fb1105a54fc5b92580692b513d",
+   "bytes": 2331,
+   "sha256": "7fa2fedbe14c2be11d03c056ff4ce43aaef51018564736d84eced1f6fd34476f",
    "titles": ["the licensing review executes the lockfile scan and records honest findings","a second run with the same inputs reproduces the same bytes","the committed review artefact matches a fresh run"]
   },
   {
    "file": "tests/licence.test.mjs",
-   "bytes": 12870,
-   "sha256": "d847d0ba8ad36cd238e2c7e748ca50c97bbe2887b5af4f52a0455ce289644ad8",
+   "bytes": 14411,
+   "sha256": "4c06474002af0621ccc83ccb4421ee2af132d8f338b4cbe0a1771060fa3c122f",
    "titles": ["committed lockfile admits every dependency under the licence policy","the generated inventory is reproducible and matches the committed document","the report separates direct, transitive, notice and script obligations truthfully","the toolchain and bundled-runtime claims are a function of the tree, not of the prose","the report names the selected branch when a disjunction is admitted","a mixed AND licence is refused and fails the check","unknown, missing and reciprocal licences require review","a review verdict fails the admission check with the offending package named","lockfile entries without a recorded licence are not silently admitted","scope comes from the lockfile root and the installed manifest is only a fallback","installed licence evidence must match the locked version and declared licence","a lockfile without a package map is rejected"]
   },
   {
@@ -1903,6 +1903,12 @@
    "titles": ["uninstallation removes the managed layout and validates no residue","uninstallation refuses unmanaged content and absent roots","a second run with the same inputs reproduces the recorded uninstall result"]
   },
   {
+   "file": "tests/pnpm-lock-inventory.test.mjs",
+   "bytes": 5281,
+   "sha256": "b2b651c146a31a3681aef1b4562fbbfb1a8f0b4a461d8cf7a1708ca28f6dcf32",
+   "titles": ["splitKey decodes the two key shapes a pnpm v9 lockfile uses","the committed lockfile parses to a complete, shape-clean inventory","the inventory is deterministic and duplicate-free","direct scope is derived from the importer declarations, not from a name list","the reader fails closed on a lockfile it does not understand"]
+  },
+  {
    "file": "tests/postmortem-checkpoint.test.mjs",
    "bytes": 9049,
    "sha256": "f3cebd4499f023f5b7550d7de9c6ef3173e2e5be0a391155735d32eeb4ff183b",
@@ -1916,8 +1922,8 @@
   },
   {
    "file": "tests/product-version-authority.test.mjs",
-   "bytes": 11752,
-   "sha256": "86168d38f9137520559096442830739c6243d5e69be7813cd9c025e2d14a81e7",
+   "bytes": 14316,
+   "sha256": "40c999996f5ad13553664a7fbc55aa9c4394a0a045520c84904c8215fcfba4a3",
    "titles": ["the authority is a plain release version, not a candidate suffix","package-lock.json root version fields equal the authority","the generated SDK mirror carries the authority version","the README badge states the authority and nothing older","the changelog declares exactly one product release and it is the authority","no live product-version site states a version other than the authority","the derived SBOM projection matches the authority and the lockfile bytes","the version-agnostic upstream trees are the only cross-repository paths cited"]
   },
   {
@@ -2696,8 +2702,8 @@
   },
   {
    "file": "tests/version-single-source-guard.test.mjs",
-   "bytes": 16862,
-   "sha256": "3b301c3bc8e501bfe61793b6383c2ccf9057c8d88d7093cd46e4da9ed73f7e9c",
+   "bytes": 17263,
+   "sha256": "4ae5845731a52522c06ecc89da08e595050a2c9b23506bde7d61421055bf41d7",
    "titles": ["no tracked path names our own baseline with a version component","the external-upstream allowlist stays scoped to the vendored OAIF revision","the product version is declared in exactly one hand-authored place","every derived artifact reproduces from package.json alone","no live first-party document declares a product version outside the authority"]
   },
   {
@@ -2912,15 +2918,15 @@
   },
   {
    "file": "tests/w3-delivery-sbom-ci.test.mjs",
-   "bytes": 6675,
-   "sha256": "db2d7b9957688363baf5774dbabe6e4097777bb0d5d1b0c6fcc388acafa1d070",
+   "bytes": 6904,
+   "sha256": "827b8526929fc7b0a063024789b6654a9109da2c1c0408d563f97bd1dacbab87",
    "titles": ["the sbom npm script is the generator the CI step invokes","CI regenerates the shipped SBOM from the lockfile","CI rejects any drift between the regenerated SBOM and the committed bytes","CI retains the regenerated SBOM as a release artifact","the SBOM workflow keeps one upload-artifact revision","the reproducibility proof runs before the browser toolchain install","the chosen workflow is reached by the consolidated verification run","the committed SBOM is byte-identical to the generator output for this lockfile"]
   },
   {
    "file": "tests/w3-delivery-sbom.test.mjs",
-   "bytes": 4383,
-   "sha256": "d753c6dcb10b60488ea3a0c8c329e2d81cb3f7c3a03dd782487f6507440cc8da",
-   "titles": ["buildSbom derives sorted components from the lockfile","buildSbom never invents licenses and is deterministic","buildSbom refuses malformed inputs","the repository SBOM covers the admitted dependency","the declared non-npm runtime section rides the document without probing the host"]
+   "bytes": 6365,
+   "sha256": "e7c30493ee7394546b9512bfa4a0970ebb38fb6dbe1f3cb670c9f47b0e5c445b",
+   "titles": ["buildSbom derives sorted components from the lockfile","the committed SBOM carries the application pnpm graph as its own section","buildSbom never invents licenses and is deterministic","buildSbom refuses malformed inputs","the repository SBOM covers the admitted dependency","the declared non-npm runtime section rides the document without probing the host"]
   },
   {
    "file": "tests/w3-demo-a.test.mjs",

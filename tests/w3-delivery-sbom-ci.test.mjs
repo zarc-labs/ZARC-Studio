@@ -117,7 +117,9 @@ test('the committed SBOM is byte-identical to the generator output for this lock
  // S3-017: the shipped document must be the generator's FULL output, including the
  // declared non-npm runtime section the release asset needs; deriving keeps this proof
  // honest if README, the Playwright pin or desktopCandidate moves again.
- const built=sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:deriveNonNpmRuntimes({packageText:read('package.json')})}));
+ // Inputs mirror the CLI exactly, including the second lockfile: a test that re-derived only the npm
+ // graph would have called a document missing its pnpm section "byte-identical".
+ const built=sbomText(buildSbom({lockText:read('package-lock.json'),packageText:read('package.json'),nonNpmRuntimes:deriveNonNpmRuntimes({packageText:read('package.json')}),pnpmText:read('v0-workbench/pnpm-lock.yaml')}));
  assert.equal(read(SBOM),built,
   `${SBOM} is not the generator's own bytes; regenerate with: ${GENERATION}`);
 });

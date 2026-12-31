@@ -11,6 +11,8 @@
   "transitive": 0,
   "requiringReview": 0,
   "installScriptsRecorded": 1,
+  "pnpmEnumerated": 395,
+  "pnpmLicencesMeasured": false,
   "publishedDocumentCurrent": true
  },
  "entries": [
@@ -31,6 +33,7 @@
   "docs/licences.md matches a fresh inventory run.",
   "Install scripts recorded for babylonjs; the npm ci --ignore-scripts policy means none runs.",
   "Native and binary packages are not recorded in the lockfile; the inventory is a scope qualification, not an approval.",
+  "395 packages under v0-workbench/pnpm-lock.yaml are enumerated in docs/licences.md with the licence UNRECORDED; this mechanical scan covers the npm inventory only and reaches no verdict on them.",
   "This review is a mechanical licence-expression check executed by repository tooling. It is not a legal determination and no legal owner has reviewed the inventory."
  ]
 }

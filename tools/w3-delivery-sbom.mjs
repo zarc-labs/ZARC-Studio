@@ -24,10 +24,11 @@
 //   node tools/w3-delivery-sbom.mjs            print the SBOM to stdout
 //   node tools/w3-delivery-sbom.mjs --out FILE write the SBOM to FILE
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
+import {parsePnpmLock} from './pnpm-lock.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const sha256=text=>createHash('sha256').update(text).digest('hex');
@@ -52,7 +53,7 @@ export function deriveNonNpmRuntimes({root=ROOT,packageText=undefined}={}){
  };
 }
 
-export function buildSbom({lockText,packageText,nonNpmRuntimes}){
+export function buildSbom({lockText,packageText,nonNpmRuntimes,pnpmText}){
  let lock,root;
  try{lock=JSON.parse(lockText);}catch{throw Error('package-lock.json is not valid JSON');}
  try{root=JSON.parse(packageText);}catch{throw Error('package.json is not valid JSON');}
@@ -80,9 +81,40 @@ export function buildSbom({lockText,packageText,nonNpmRuntimes}){
   lockfileSha256:lockSha,
   componentCount:components.length,
   generatedBy:'tools/w3-delivery-sbom.mjs',
-  note:'Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. No release or qualification claim.',
+  note:'Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. This component list is the npm install set only: the application under `v0-workbench/` resolves from its own pnpm lockfile and is reported in the separate `pnpm` section, because those entries carry no `resolved` or `integrity` field and must not read as npm components at npm fidelity. No release or qualification claim.',
   components,
+  ...(pnpmText!==undefined?{pnpm:buildPnpm({pnpmText})}:{}),
   ...(nonNpmRuntimes?{nonNpmRuntimes}:{}),
+ };
+}
+
+/* The second package manager, published as its own section. Merging these into `components` would
+   change the meaning of the pinned `componentCount` (the npm install set, asserted that way in
+   tests/w3-delivery-sbom.test.mjs) and would attach npm's implied fidelity — a resolved URL and an
+   integrity digest — to entries that have neither. A pnpm v9 lockfile records no licence field and no
+   registry lookup happens here, so every value is `UNDECLARED_IN_LOCKFILE`. */
+export function buildPnpm({pnpmText,source='v0-workbench/pnpm-lock.yaml'}){
+ const parsed=parsePnpmLock(pnpmText,{source}); // a lockfile shape this reader refuses must fail the build
+ const components=parsed.entries.map(entry=>({
+  name:entry.name,
+  version:entry.version,
+  scope:entry.scope,
+  ...(entry.scope==='direct'?{declared:entry.dev?'development':'runtime'}:{}),
+  license:'UNDECLARED_IN_LOCKFILE',
+ }));
+ return {
+  schema:1,
+  source,
+  packageManager:'pnpm',
+  lockfileVersion:parsed.lockfileVersion,
+  lockfileSha256:sha256(pnpmText),
+  componentCount:components.length,
+  directCount:components.filter(component=>component.scope==='direct').length,
+  peerSuffixedKeys:parsed.peerSuffixed,
+  generatedBy:'tools/w3-delivery-sbom.mjs',
+  derivedFrom:'tools/pnpm-lock.mjs',
+  note:'Derived from '+source+', a manifest package-lock.json cannot express. A pnpm v9 lockfile carries no license field and no registry lookup runs here, so every license value is undeclared rather than permissive, and the absence of an integrity field is recorded rather than filled in. This section supports supply-chain and licence review; it admits nothing, installs nothing, and is not a security attestation or a qualification claim.',
+  components,
  };
 }
 
@@ -91,13 +123,20 @@ export function sbomText(sbom){return JSON.stringify(sbom,null,2)+'\n';}
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const {values:options}=parseArgs({options:{out:{type:'string'}},strict:true});
  try{
+  // The application tree is a second graph. Its absence is a rendered decision, not a silent skip: a
+  // directory that exists without a lockfile fails generation here, exactly as a missing README floor
+  // fails deriveNonNpmRuntimes above.
+  const pnpmPath=resolve(ROOT,'v0-workbench','pnpm-lock.yaml');
+  if(!existsSync(pnpmPath)&&!existsSync(resolve(ROOT,'v0-workbench')))throw Error('no v0-workbench/ tree and no pnpm lockfile; this document would claim a single dependency graph — check the reader before shipping it');
   const sbom=buildSbom({
    lockText:readFileSync(resolve(ROOT,'package-lock.json'),'utf8'),
    packageText:readFileSync(resolve(ROOT,'package.json'),'utf8'),
    nonNpmRuntimes:deriveNonNpmRuntimes(),
+   pnpmText:existsSync(pnpmPath)?readFileSync(pnpmPath,'utf8'):undefined,
   });
   const text=sbomText(sbom);
-  if(options.out){writeFileSync(resolve(options.out),text);console.log(`wrote ${options.out} (${sbom.componentCount} components)`);}
+  const pnpmCount=sbom.pnpm?.componentCount;
+  if(options.out){writeFileSync(resolve(options.out),text);console.log(`wrote ${options.out} (${sbom.componentCount} npm components${pnpmCount?`, ${pnpmCount} pnpm components`:''})`);}
   else process.stdout.write(text);
  }catch(error){
   console.error(`w3-delivery-sbom: ${error.message}`);

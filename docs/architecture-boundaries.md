@@ -15,9 +15,9 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | cli | 12 | core, domain, services, runtime | permitted | Command-line entry points that reuse services and contracts rather than reimplementing them. Main and workspace are separate local entry points; workspace takes an explicitly operator-selected directory. |
 | desktop | 12 | core, domain, services, ui, runtime | permitted | Trusted desktop host, runtime IPC, presentation-only layout and optional native shell; isolated native main with explicit one-shot document, local storage-only and revision-scoped presentation docking grants. CommonJS preloads have dedicated tests outside the ES-module graph. Structural checks do not qualify native process isolation. |
 | runtime | 2 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
-| tooling | 145 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
+| tooling | 146 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 548 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 549 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -477,7 +477,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/licence-compatibility.mjs` imports: tools/licence-policy.mjs, tools/licence.mjs
 - `tools/licence-policy.mjs` imports: none
 - `tools/licence-review.mjs` imports: tools/licence.mjs
-- `tools/licence.mjs` imports: tools/licence-policy.mjs
+- `tools/licence.mjs` imports: tools/licence-policy.mjs, tools/pnpm-lock.mjs
 - `tools/make-asset.mjs` imports: none
 - `tools/make-reference-assets.mjs` imports: lab/gltf.mjs, lab/vehicle-geometry.mjs
 - `tools/make-twin-examples.mjs` imports: lab/twin-components.mjs, lab/twin-functions.mjs, lab/twin-persistence.mjs, lab/twin-vehicle-classes.mjs, lab/twin-vehicle-parameters.mjs
@@ -493,6 +493,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/oaif5-pin.mjs` imports: core/oaif-revision.mjs
 - `tools/observation-handoff.mjs` imports: none
 - `tools/performance-harness.mjs` imports: none
+- `tools/pnpm-lock.mjs` imports: none
 - `tools/project-migration.mjs` imports: core/schema.mjs, lab/project.mjs
 - `tools/project-sharing-package.mjs` imports: lab/project.mjs
 - `tools/qa-browser-controls.mjs` imports: none
@@ -532,7 +533,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/w3-debug-tools.mjs` imports: lab/w3-debug-adapters.mjs
 - `tools/w3-delivery-package.mjs` imports: none
 - `tools/w3-delivery-platform-support.mjs` imports: none
-- `tools/w3-delivery-sbom.mjs` imports: none
+- `tools/w3-delivery-sbom.mjs` imports: tools/pnpm-lock.mjs
 - `tools/w3-demo-a.mjs` imports: contracts/contract-package.mjs, lab/architecture-model.mjs, lab/dbc-profile.mjs, lab/digital-twin.mjs, lab/domain.mjs, lab/measurement-analysis.mjs, lab/measurement.mjs, lab/network-observations.mjs, lab/physics-powertrain.mjs, lab/physics-vehicle.mjs, lab/project.mjs, lab/simulation-engine.mjs, lab/vehicle-geometry.mjs, lab/virtual-hardware.mjs
 - `tools/w3-demo-e.mjs` imports: lab/domain.mjs, lab/electronic-assembly.mjs, lab/environment-models.mjs, lab/gltf.mjs, lab/measurement.mjs, lab/project.mjs, lab/renderer.mjs, lab/si-motion.mjs, lab/simulation-reference.mjs, lab/vehicle-geometry.mjs, lab/viewport-cameras.mjs, studio/analysis.mjs
 - `tools/w3-evidence-collect.mjs` imports: lab/w3-data-platform.mjs
@@ -813,7 +814,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/licence-compatibility.test.mjs` imports: tools/licence-compatibility.mjs, tools/licence-policy.mjs
 - `tests/licence-policy.test.mjs` imports: tools/licence-policy.mjs
 - `tests/licence-review.test.mjs` imports: tools/licence-review.mjs
-- `tests/licence.test.mjs` imports: tools/licence.mjs
+- `tests/licence.test.mjs` imports: tools/licence.mjs, tools/pnpm-lock.mjs
 - `tests/live-topology.test.mjs` imports: studio/live-topology.mjs
 - `tests/maturity-ladder.test.mjs` imports: none
 - `tests/measurement-advanced.test.mjs` imports: lab/measurement-advanced.mjs, lab/measurement.mjs
@@ -886,6 +887,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/pkg-024-rollback.test.mjs` imports: tests/pkg-update-fixture.mjs, tools/update-management.mjs
 - `tests/pkg-025-uninstall.test.mjs` imports: tests/pkg-update-fixture.mjs, tools/update-management.mjs
 - `tests/pkg-update-fixture.mjs` imports: tools/release-candidate-signing.mjs, tools/update-management.mjs
+- `tests/pnpm-lock-inventory.test.mjs` imports: tools/pnpm-lock.mjs
 - `tests/postmortem-checkpoint.test.mjs` imports: diagnostics/lifecycle.mjs, lab/debug-checkpoints.mjs
 - `tests/pre-region-focus.test.mjs` imports: none
 - `tests/product-version-authority.test.mjs` imports: none

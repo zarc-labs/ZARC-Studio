@@ -9,3 +9,18 @@ Commands run:
 - node --test tests/licence-review.test.mjs -- all tests passed
 Findings (honest): single direct dependency @babylonjs/core under Apache-2.0; transitive inventory Apache-2.0 only; no GPL/AGPL/unknown licences detected by the mechanical scan. No legal owner was assigned and no legal determination was made; the review is mechanical and labelled INTERNAL-MECHANICAL.
 Limitations: mechanical scan only; not a legal review; no external counsel engaged.
+Addendum, 2026-12-31T04:00Z (measured at the working tree of genesis/studio-pnpm-transparency-2026-12-31, not a release):
+The Findings line above is preserved as recorded. Its scope was narrower than the published licence
+document had already become: the mechanical scan reads package-lock.json only, while the application
+under v0-workbench/ resolves from v0-workbench/pnpm-lock.yaml, a second graph of 395 locked package
+versions that no inventory in this repository enumerated. tools/licence.mjs now reads that lockfile
+through tools/pnpm-lock.mjs and publishes it as its own section with the licence recorded as
+UNRECORDED, and runLicensingReview states the same limit in summary.pnpmEnumerated,
+summary.pnpmLicencesMeasured and a dedicated finding. Nothing in this addendum changes the 2026-12-17
+verdict: QA-008 remains IMPLEMENTED internal mechanical review tooling, no legal owner is assigned, no
+legal determination is made, and enumerating the pnpm graph is a transparency act that admits no
+package and rejects none.
+Commands run for this addendum:
+- node tools/licence.mjs --check -- exit 0, "1 npm dependencies admitted, 395 pnpm packages enumerated with licence unmeasured"
+- node tools/licence-review.mjs --write then --check -- exit 0, artefact matches a fresh run
+- node --test tests/licence-review.test.mjs -- 3 tests, 3 pass, 0 fail

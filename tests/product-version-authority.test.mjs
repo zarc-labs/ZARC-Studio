@@ -127,19 +127,59 @@ test('the changelog declares exactly one product release and it is the authority
  assert.match(changelog,/Product acceptance: NOT RUN/,'the release entry must state that product acceptance is NOT RUN');
 });
 
+/* The SBOM used to be text-scanned like the other sites, which was sound only while it enumerated one
+   dependency. It now carries the application's 395 locked pnpm versions, and `gensync@1.0.0-beta.2` is
+   real third-party data that a blanket ban would have suppressed by deleting it from the inventory —
+   the opposite of why the section exists. So the guard is scoped to where a PRODUCT identity can live:
+   every string leaf of the document is examined, and a prerelease-shaped token is refused anywhere
+   except the `version` field of an enumerated component. */
+const PRERELEASE=/\d+\.\d+\.\d+-(?:rc|candidate|draft|alpha|beta|pre\d*)[\w.]*/;
+const COMPONENT_VERSION=/^(?:pnpm\.)?components\[\d+\]\.version$/;
+function stringLeaves(value,prefix,out){
+ if(typeof value==='string')out.push([prefix,value]);
+ else if(Array.isArray(value))value.forEach((item,index)=>stringLeaves(item,`${prefix}[${index}]`,out));
+ else if(value&&typeof value==='object'){
+  for(const[key,child]of Object.entries(value))stringLeaves(child,prefix?`${prefix}.${key}`:key,out);
+ }
+ return out;
+}
+function prereleaseSites(sbom){
+ return stringLeaves(sbom,'',[]).filter(([path,value])=>PRERELEASE.test(value)&&!COMPONENT_VERSION.test(path))
+  .map(([path,value])=>`${path}: ${value.match(PRERELEASE)[0]}`);
+}
+
 test('no live product-version site states a version other than the authority',()=>{
- const live=['package.json','package-lock.json','README.md',join('sdk','sdk-manifest.json'),
-  join('docs','software-bill-of-materials.json')];
+ const live=['package.json','package-lock.json','README.md',join('sdk','sdk-manifest.json')];
  // Only VERSION-SHAPED prerelease tokens are refused. Words such as
  // "candidate-only" or the script name "start:desktop-candidate" are posture
  // and tooling identifiers, not product versions, and are not touched here.
- const prerelease=/\d+\.\d+\.\d+-(?:rc|candidate|draft|alpha|beta|pre\d*)[\w.]*/g;
+ const prerelease=new RegExp(PRERELEASE.source,'g');
  for(const path of live){
   const text=read(path);
   const found=text.match(prerelease)??[];
   assert.deepEqual(found,[],
    `${path} still names a prerelease-suffixed product identity: ${found.join(', ')}`);
  }
+ const sbom=readJson(join('docs','software-bill-of-materials.json'));
+ assert.deepEqual(prereleaseSites(sbom),[],
+  'the SBOM may carry a prerelease only as an enumerated dependency version, never as product identity');
+ // The dependency-version half of that permission must be real, not a blanket pass: prove the one
+ // token the document actually carries is enumerated, and that the same predicate still refuses it
+ // anywhere else.
+ const enumerated=sbom.components.concat(sbom.pnpm?.components??[]).filter(component=>PRERELEASE.test(component.version));
+ assert.ok(enumerated.length>=1,'positive control: the committed inventory contains a prerelease dependency version');
+ const mutant=structuredClone(sbom);
+ mutant.version=`${authority}-beta.1`;
+ assert.deepEqual(prereleaseSites(mutant),[`version: ${authority}-beta.1`],
+  'a prerelease in the product version field must be refused');
+ mutant.version=authority;
+ mutant.note='released as 9.9.9-rc.1';
+ assert.deepEqual(prereleaseSites(mutant),['note: 9.9.9-rc.1'],
+  'a prerelease in SBOM prose must be refused, not treated as inert metadata');
+ mutant.note=sbom.note;
+ mutant.nonNpmRuntimes.runtimes[0].declaredVersion='1.2.3-beta.4';
+ assert.equal(prereleaseSites(mutant).length,1,
+  'a declared runtime version is not a component row, so a new field cannot borrow the permission');
  // The lockfile's dependency namespace keeps its own pins; only the two root
  // sites are product-version sites, and both are asserted above.
  const lock=readJson('package-lock.json');

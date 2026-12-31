@@ -436,9 +436,15 @@ test('the dependency-licence leg goes red when the table no longer matches the l
  const root=tempRoot();
  mkdirSync(join(root,'tools'),{recursive:true});
  mkdirSync(join(root,'docs'),{recursive:true});
- for(const file of ['tools/licence.mjs','tools/licence-policy.mjs','package-lock.json']){
+ // Derived from the generator's own relative imports, not a hand-kept list: a fixture missing a module
+ // the generator imports reports ERR_MODULE_NOT_FOUND, which proves the harness, not the leg.
+ const imports=['tools/licence.mjs',...readFileSync(join(ROOT,'tools','licence.mjs'),'utf8')
+  .matchAll(/from '\.\/([^']+)'/g)].map(match=>typeof match==='string'?match:'tools/'+match[1]);
+ const files=[...new Set(imports),'package-lock.json'];
+ for(const file of files){
   cpSync(join(ROOT,file),join(root,file));
  }
+ assert.ok(files.length>=2,'the fixture must carry every module the generator imports: '+files.join(', '));
  place(root,'docs/licences.md','# Dependency licences\n\nNot what the lockfile says.\n');
  const stale=runGate({root,only:['dependency-licences']});
  assert.equal(stale.ok,false,'a table that contradicts its lockfile must fail the leg');

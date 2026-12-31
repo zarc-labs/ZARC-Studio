@@ -16,7 +16,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inventory,render,measureTree,output as licencesDocument} from './licence.mjs';
+import {inventory,renderDocument,measurePnpm,output as licencesDocument} from './licence.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const REVIEW_SCHEMA = 'zarc-studio.licence-review/1';
@@ -25,13 +25,11 @@ export const REVIEW_ARTEFACT = path.join(root, 'evidence', 'licensing-review-202
 export function runLicensingReview() {
   const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const entries = inventory(lock);
-  // The toolchain lines in docs/licences.md are measured from the tree (see
-  // measureTree in tools/licence.mjs); a render that omitted them would disagree
-  // with the committed document on a clean tree and report it stale.
-  const markdown = render(entries, {
-    lockfileVersion: lock.lockfileVersion,
-    toolchain: measureTree({lockPackages: lock.packages ?? {}})
-  });
+  // The published document's measurements are assembled in one place (renderDocument in
+  // tools/licence.mjs). This caller must not re-derive them: when the pnpm inventory became part of
+  // docs/licences.md, a second hand-written argument list silently reported a current document stale.
+  const pnpm = measurePnpm();
+  const markdown = renderDocument(entries, {lock, pnpm});
   const documentCurrent = existsSync(licencesDocument) && readFileSync(licencesDocument, 'utf8') === markdown;
   const review = entries.filter(entry => entry.verdict !== 'permitted');
   const scripts = entries.filter(entry => entry.installScript);
@@ -44,6 +42,12 @@ export function runLicensingReview() {
       ? `Install scripts recorded for ${scripts.map(entry => entry.name).join(', ')}; the npm ci --ignore-scripts policy means none runs.`
       : 'No install scripts are recorded in the lockfile.',
     'Native and binary packages are not recorded in the lockfile; the inventory is a scope qualification, not an approval.',
+    // The published document now enumerates the application's pnpm graph too. A reader of this artefact
+    // must not carry "1 package scanned" across that surface: the scan does not reach it, and the
+    // count comes from the measurement so it cannot go stale beside the document it describes.
+    pnpm.measured
+      ? `${pnpm.entries.length} packages under ${pnpm.source} are enumerated in docs/licences.md with the licence UNRECORDED; this mechanical scan covers the npm inventory only and reaches no verdict on them.`
+      : `The pnpm inventory under v0-workbench/ was NOT MEASURED (${pnpm.reason}); docs/licences.md states that refusal and no licence verdict is implied for those packages.`,
     'This review is a mechanical licence-expression check executed by repository tooling. It is not a legal determination and no legal owner has reviewed the inventory.'
   ];
   return {
@@ -59,6 +63,10 @@ export function runLicensingReview() {
       transitive: entries.filter(entry => entry.scope === 'transitive').length,
       requiringReview: review.length,
       installScriptsRecorded: scripts.length,
+      // `packages` is the npm scan scope, stated next to the surface the scan does not reach so the
+      // two numbers cannot be read as one inventory.
+      pnpmEnumerated: pnpm.measured ? pnpm.entries.length : null,
+      pnpmLicencesMeasured: false,
       publishedDocumentCurrent: documentCurrent
     },
     entries: entries.map(entry => ({

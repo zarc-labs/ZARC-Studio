@@ -7,7 +7,7 @@
   "lockfileSha256": "5319b5ea0da22e5eeebcc4d41b631837d206024bbe335547eb8d00ea71ac4976",
   "componentCount": 1,
   "generatedBy": "tools/w3-delivery-sbom.mjs",
-  "note": "Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. No release or qualification claim.",
+  "note": "Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. This component list is the npm install set only: the application under `v0-workbench/` resolves from its own pnpm lockfile and is reported in the separate `pnpm` section, because those entries carry no `resolved` or `integrity` field and must not read as npm components at npm fidelity. No release or qualification claim.",
   "components": [
     {
       "name": "babylonjs",
@@ -17,6 +17,2409 @@
       "integrity": "sha512-DFkTQhOavmr9sgnXnzHlxknUH6qhHqnDnWhjGnD87w9oqTP6Z/gOlC5anpReDgdi0CPFmXaKqhqQ1cA9GXJlug=="
     }
   ],
+  "pnpm": {
+    "schema": 1,
+    "source": "v0-workbench/pnpm-lock.yaml",
+    "packageManager": "pnpm",
+    "lockfileVersion": "9.0",
+    "lockfileSha256": "0447a578731943399a7fc6db4f30358faabff2fcadf26d5d3b0c20bdfb748349",
+    "componentCount": 395,
+    "directCount": 18,
+    "peerSuffixedKeys": 28,
+    "generatedBy": "tools/w3-delivery-sbom.mjs",
+    "derivedFrom": "tools/pnpm-lock.mjs",
+    "note": "Derived from v0-workbench/pnpm-lock.yaml, a manifest package-lock.json cannot express. A pnpm v9 lockfile carries no license field and no registry lookup runs here, so every license value is undeclared rather than permissive, and the absence of an integrity field is recorded rather than filled in. This section supports supply-chain and licence review; it admits nothing, installs nothing, and is not a security attestation or a qualification claim.",
+    "components": [
+      {
+        "name": "@alloc/quick-lru",
+        "version": "5.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/code-frame",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/compat-data",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/core",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/generator",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-annotate-as-pure",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-compilation-targets",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-create-class-features-plugin",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-globals",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-member-expression-to-functions",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-module-imports",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-module-transforms",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-optimise-call-expression",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-plugin-utils",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-replace-supers",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-skip-transparent-expression-wrappers",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-string-parser",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-validator-identifier",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helper-validator-option",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/helpers",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/parser",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/plugin-syntax-jsx",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/plugin-syntax-typescript",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/plugin-transform-modules-commonjs",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/plugin-transform-typescript",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/preset-typescript",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/runtime",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/template",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/traverse",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@babel/types",
+        "version": "7.29.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@base-ui/react",
+        "version": "1.5.0",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@base-ui/utils",
+        "version": "0.2.9",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@date-fns/tz",
+        "version": "1.4.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@dotenvx/dotenvx",
+        "version": "1.70.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@ecies/ciphers",
+        "version": "0.2.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@emnapi/runtime",
+        "version": "1.11.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@floating-ui/core",
+        "version": "1.7.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@floating-ui/dom",
+        "version": "1.7.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@floating-ui/react-dom",
+        "version": "2.1.8",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@floating-ui/utils",
+        "version": "0.2.11",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@hono/node-server",
+        "version": "1.19.14",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/colour",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-darwin-arm64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-darwin-x64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-freebsd-wasm32",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-darwin-arm64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-darwin-x64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-arm",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-arm64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-ppc64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-riscv64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-s390x",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linux-x64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linuxmusl-arm64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-libvips-linuxmusl-x64",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-arm",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-arm64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-ppc64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-riscv64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-s390x",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linux-x64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linuxmusl-arm64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-linuxmusl-x64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-wasm32",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-webcontainers-wasm32",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-win32-arm64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-win32-ia32",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@img/sharp-win32-x64",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@jridgewell/gen-mapping",
+        "version": "0.3.13",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@jridgewell/remapping",
+        "version": "2.3.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@jridgewell/resolve-uri",
+        "version": "3.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@jridgewell/sourcemap-codec",
+        "version": "1.5.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@jridgewell/trace-mapping",
+        "version": "0.3.31",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@modelcontextprotocol/sdk",
+        "version": "1.32.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/env",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-darwin-arm64",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-darwin-x64",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-linux-arm64-gnu",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-linux-arm64-musl",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-linux-x64-gnu",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-linux-x64-musl",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-win32-arm64-msvc",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@next/swc-win32-x64-msvc",
+        "version": "16.4.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@noble/ciphers",
+        "version": "1.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@noble/curves",
+        "version": "1.9.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@noble/hashes",
+        "version": "1.8.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@nodelib/fs.scandir",
+        "version": "2.1.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@nodelib/fs.stat",
+        "version": "2.0.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@nodelib/fs.walk",
+        "version": "1.2.8",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@sec-ant/readable-stream",
+        "version": "0.4.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@sindresorhus/merge-streams",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@swc/helpers",
+        "version": "0.5.23",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/node",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-android-arm64",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-darwin-arm64",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-darwin-x64",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-freebsd-x64",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-linux-arm-gnueabihf",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-linux-arm64-gnu",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-linux-arm64-musl",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-linux-x64-gnu",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-linux-x64-musl",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-wasm32-wasi",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-win32-arm64-msvc",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/oxide-win32-x64-msvc",
+        "version": "4.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@tailwindcss/postcss",
+        "version": "4.3.3",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@ts-morph/common",
+        "version": "0.27.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@types/node",
+        "version": "24.10.4",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@types/react",
+        "version": "19.2.14",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@types/react-dom",
+        "version": "19.2.3",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@types/validate-npm-package-name",
+        "version": "4.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "@vercel/analytics",
+        "version": "1.6.1",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "accepts",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ajv",
+        "version": "8.20.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ajv-formats",
+        "version": "3.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ansi-colors",
+        "version": "4.1.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ansi-regex",
+        "version": "5.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ansi-regex",
+        "version": "6.2.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "argparse",
+        "version": "2.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ast-types",
+        "version": "0.16.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "balanced-match",
+        "version": "4.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "baseline-browser-mapping",
+        "version": "2.11.34",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "body-parser",
+        "version": "2.2.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "brace-expansion",
+        "version": "5.0.12",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "braces",
+        "version": "3.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "browserslist",
+        "version": "4.29.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "bundle-name",
+        "version": "4.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "bytes",
+        "version": "3.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "call-bind-apply-helpers",
+        "version": "1.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "call-bound",
+        "version": "1.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "callsites",
+        "version": "3.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "caniuse-lite",
+        "version": "1.0.30001820",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "chalk",
+        "version": "5.6.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cli-cursor",
+        "version": "5.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cli-spinners",
+        "version": "2.9.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "client-only",
+        "version": "0.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "clsx",
+        "version": "2.1.1",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "code-block-writer",
+        "version": "13.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "commander",
+        "version": "11.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "commander",
+        "version": "14.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "content-disposition",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "content-type",
+        "version": "1.0.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "content-type",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "convert-source-map",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cookie",
+        "version": "0.7.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cookie-signature",
+        "version": "1.2.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cors",
+        "version": "2.8.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cosmiconfig",
+        "version": "9.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cross-spawn",
+        "version": "7.0.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "cssesc",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "csstype",
+        "version": "3.2.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "date-fns",
+        "version": "4.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "debug",
+        "version": "4.4.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "dedent",
+        "version": "1.7.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "deepmerge",
+        "version": "4.3.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "default-browser",
+        "version": "5.5.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "default-browser-id",
+        "version": "5.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "define-lazy-prop",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "depd",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "detect-libc",
+        "version": "2.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "diff",
+        "version": "8.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "dotenv",
+        "version": "17.4.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "dunder-proto",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "eciesjs",
+        "version": "0.4.18",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ee-first",
+        "version": "1.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "electron-to-chromium",
+        "version": "1.5.467",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "emoji-regex",
+        "version": "10.6.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "encodeurl",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "enhanced-resolve",
+        "version": "5.24.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "enquirer",
+        "version": "2.4.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "env-paths",
+        "version": "2.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "error-ex",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "es-define-property",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "es-errors",
+        "version": "1.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "es-object-atoms",
+        "version": "1.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "escalade",
+        "version": "3.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "escape-html",
+        "version": "1.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "esprima",
+        "version": "4.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "etag",
+        "version": "1.8.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "eventsource",
+        "version": "3.0.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "eventsource-parser",
+        "version": "3.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "execa",
+        "version": "5.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "execa",
+        "version": "9.6.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "express",
+        "version": "5.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "express-rate-limit",
+        "version": "8.5.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fast-deep-equal",
+        "version": "3.1.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fast-glob",
+        "version": "3.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fast-uri",
+        "version": "3.1.9",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fastq",
+        "version": "1.20.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fdir",
+        "version": "6.5.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "figures",
+        "version": "6.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fill-range",
+        "version": "7.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "finalhandler",
+        "version": "2.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "forwarded",
+        "version": "0.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fresh",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fs-extra",
+        "version": "11.3.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "function-bind",
+        "version": "1.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "fuzzysort",
+        "version": "3.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "gensync",
+        "version": "1.0.0-beta.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-east-asian-width",
+        "version": "1.6.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-intrinsic",
+        "version": "1.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-own-enumerable-keys",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-proto",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-stream",
+        "version": "6.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "get-stream",
+        "version": "9.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "glob-parent",
+        "version": "5.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "gopd",
+        "version": "1.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "graceful-fs",
+        "version": "4.2.11",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "has-symbols",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "hasown",
+        "version": "2.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "hono",
+        "version": "4.12.25",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "http-errors",
+        "version": "2.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "human-signals",
+        "version": "2.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "human-signals",
+        "version": "8.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "iconv-lite",
+        "version": "0.7.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ignore",
+        "version": "5.3.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "import-fresh",
+        "version": "3.3.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "inherits",
+        "version": "2.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ip-address",
+        "version": "10.7.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ipaddr.js",
+        "version": "1.9.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-arrayish",
+        "version": "0.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-docker",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-extglob",
+        "version": "2.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-glob",
+        "version": "4.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-in-ssh",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-inside-container",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-interactive",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-number",
+        "version": "7.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-obj",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-plain-obj",
+        "version": "4.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-promise",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-regexp",
+        "version": "3.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-stream",
+        "version": "2.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-stream",
+        "version": "4.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-unicode-supported",
+        "version": "1.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-unicode-supported",
+        "version": "2.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "is-wsl",
+        "version": "3.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "isexe",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "isexe",
+        "version": "3.1.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "jiti",
+        "version": "2.7.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "jose",
+        "version": "6.2.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "js-tokens",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "js-yaml",
+        "version": "4.3.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "jsesc",
+        "version": "3.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "json-parse-even-better-errors",
+        "version": "2.3.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "json-schema-traverse",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "json-schema-typed",
+        "version": "8.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "json5",
+        "version": "2.2.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "jsonfile",
+        "version": "6.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "kleur",
+        "version": "3.0.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "kleur",
+        "version": "4.1.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-android-arm64",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-darwin-arm64",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-darwin-x64",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-freebsd-x64",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-linux-arm-gnueabihf",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-linux-arm64-gnu",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-linux-arm64-musl",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-linux-x64-gnu",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-linux-x64-musl",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-win32-arm64-msvc",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lightningcss-win32-x64-msvc",
+        "version": "1.32.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lines-and-columns",
+        "version": "1.2.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "log-symbols",
+        "version": "6.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lru-cache",
+        "version": "5.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "lucide-react",
+        "version": "1.17.0",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "magic-string",
+        "version": "0.30.21",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "math-intrinsics",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "media-typer",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "merge-descriptors",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "merge-stream",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "merge2",
+        "version": "1.4.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "micromatch",
+        "version": "4.0.8",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "mime-db",
+        "version": "1.54.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "mime-types",
+        "version": "3.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "mimic-fn",
+        "version": "2.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "mimic-function",
+        "version": "5.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "minimatch",
+        "version": "10.2.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "minimist",
+        "version": "1.2.8",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ms",
+        "version": "2.1.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "nanoid",
+        "version": "3.3.20",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "negotiator",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "next",
+        "version": "16.4.6",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "node-releases",
+        "version": "2.0.61",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "npm-run-path",
+        "version": "4.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "npm-run-path",
+        "version": "6.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "object-assign",
+        "version": "4.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "object-inspect",
+        "version": "1.13.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "object-treeify",
+        "version": "1.1.33",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "on-finished",
+        "version": "2.4.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "once",
+        "version": "1.4.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "onetime",
+        "version": "5.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "onetime",
+        "version": "7.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "open",
+        "version": "11.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ora",
+        "version": "8.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "parent-module",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "parse-json",
+        "version": "5.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "parse-ms",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "parseurl",
+        "version": "1.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "path-browserify",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "path-key",
+        "version": "3.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "path-key",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "path-to-regexp",
+        "version": "8.4.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "picocolors",
+        "version": "1.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "picomatch",
+        "version": "2.3.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "picomatch",
+        "version": "4.0.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "pkce-challenge",
+        "version": "5.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "postcss",
+        "version": "8.5.23",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "postcss",
+        "version": "8.5.32",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "postcss-selector-parser",
+        "version": "7.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "powershell-utils",
+        "version": "0.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "pretty-ms",
+        "version": "9.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "prompts",
+        "version": "2.4.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "proxy-addr",
+        "version": "2.0.8",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "qs",
+        "version": "6.15.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "queue-microtask",
+        "version": "1.2.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "range-parser",
+        "version": "1.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "raw-body",
+        "version": "3.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "react",
+        "version": "19.2.4",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "react-dom",
+        "version": "19.2.4",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "recast",
+        "version": "0.23.11",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "require-from-string",
+        "version": "2.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "reselect",
+        "version": "5.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "resolve-from",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "restore-cursor",
+        "version": "5.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "reusify",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "router",
+        "version": "2.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "run-applescript",
+        "version": "7.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "run-parallel",
+        "version": "1.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "safer-buffer",
+        "version": "2.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "scheduler",
+        "version": "0.27.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "semver",
+        "version": "6.3.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "semver",
+        "version": "7.8.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "send",
+        "version": "1.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "serve-static",
+        "version": "2.2.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "setprototypeof",
+        "version": "1.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "shadcn",
+        "version": "4.19.0",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "sharp",
+        "version": "0.35.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "shebang-command",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "shebang-regex",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "side-channel",
+        "version": "1.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "side-channel-list",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "side-channel-map",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "side-channel-weakmap",
+        "version": "1.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "signal-exit",
+        "version": "3.0.7",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "signal-exit",
+        "version": "4.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "sisteransi",
+        "version": "1.0.5",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "smart-buffer",
+        "version": "4.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "socks",
+        "version": "2.8.9",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "source-map",
+        "version": "0.6.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "source-map-js",
+        "version": "1.2.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "statuses",
+        "version": "2.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "stdin-discarder",
+        "version": "0.2.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "string-width",
+        "version": "7.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "stringify-object",
+        "version": "5.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "strip-ansi",
+        "version": "6.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "strip-ansi",
+        "version": "7.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "strip-bom",
+        "version": "3.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "strip-final-newline",
+        "version": "2.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "strip-final-newline",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "styled-jsx",
+        "version": "5.1.6",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tailwind-merge",
+        "version": "3.4.0",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tailwindcss",
+        "version": "4.3.3",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tapable",
+        "version": "2.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tiny-invariant",
+        "version": "1.3.3",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "to-regex-range",
+        "version": "5.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "toidentifier",
+        "version": "1.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "ts-morph",
+        "version": "26.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tsconfig-paths",
+        "version": "4.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tslib",
+        "version": "2.8.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "tw-animate-css",
+        "version": "1.4.0",
+        "scope": "direct",
+        "declared": "runtime",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "type-is",
+        "version": "2.1.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "typescript",
+        "version": "5.7.3",
+        "scope": "direct",
+        "declared": "development",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "undici",
+        "version": "7.30.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "undici-types",
+        "version": "7.16.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "unicorn-magic",
+        "version": "0.3.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "universalify",
+        "version": "2.0.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "unpipe",
+        "version": "1.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "update-browserslist-db",
+        "version": "1.3.4",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "use-sync-external-store",
+        "version": "1.6.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "util-deprecate",
+        "version": "1.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "validate-npm-package-name",
+        "version": "7.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "vary",
+        "version": "1.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "which",
+        "version": "2.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "which",
+        "version": "4.0.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "wrappy",
+        "version": "1.0.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "wsl-utils",
+        "version": "0.3.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "yallist",
+        "version": "3.1.1",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "yocto-spinner",
+        "version": "1.2.0",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "yoctocolors",
+        "version": "2.1.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "zod",
+        "version": "3.25.76",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      },
+      {
+        "name": "zod-to-json-schema",
+        "version": "3.25.2",
+        "scope": "transitive",
+        "license": "UNDECLARED_IN_LOCKFILE"
+      }
+    ]
+  },
   "nonNpmRuntimes": {
     "note": "These are dependencies the npm lockfile cannot express; none is installed by npm ci. The versions are declarations re-derived from the cited files at generation time, not host probes, and the status values are the repository’s own. This section supports supply-chain and licence review; it is not a security attestation or a qualification claim.",
     "runtimes": [
