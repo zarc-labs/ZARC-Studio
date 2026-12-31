@@ -1,0 +1,60 @@
+# Source disposition and cutover inventory
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2026-12-31
+
+## Measured scope
+
+Read-only local retained-source inventory at snapshot `b7b40c345c79df1d551914f4f7da98b6f9f77e61`: 3,194 tracked paths, 1,371 files matched the programming/source-extension census, 259,267 newline-delimited lines (including final empty lines), zero read failures. This is a complete mechanical read of the matched source files at that snapshot, not an exhaustive semantic audit, deletion authorization or verified inventory of the current remote head.
+
+The static text scan observed 166 non-`studio/` and non-`ui/` source files containing legacy path references. This is a conservative candidate count, including tests, documentation generators and mirrors; it is not an import-graph proof.
+
+| Source group | Files | Lines | Legacy-reference candidates |
+|---|---:|---:|---:|
+| studio | 68 | 34,811 | — |
+| ui | 3 | 370 | — |
+| lab | 207 | 47,733 | 10 |
+| core | 21 | 3,632 | 1 |
+| requirements | 6 | 575 | 0 |
+| contracts | 2 | 508 | 0 |
+| runtime | 6 | 1,604 | 0 |
+| services | 19 | 3,895 | 0 |
+| desktop | 14 | 1,764 | 2 |
+| collaboration | 4 | 533 | 0 |
+| diagnostics | 11 | 1,132 | 0 |
+| tests | 565 | 78,133 | 108 |
+| tools | 178 | 31,653 | 26 |
+| sdk | 230 | 50,121 | 14 |
+| cli | 11 | 1,013 | 1 |
+| examples | 24 | 1,635 | 2 |
+| public-site | 1 | 113 | 1 |
+| root | 1 | 42 | 1 |
+
+## Disposition by presentation family
+
+The following lists every observed file in `studio/` and `ui/`. Files are candidates for the separately verified cutover, not yet-deleted files. Preserve only actual retained functionality and authored data; do not assume modules with DOM references contain no business logic.
+
+| Family | Files | Disposition required |
+|---|---|---|
+| Root application | `studio/app.mjs`, `studio/style.css`, `studio/icons.mjs`, root `index.html` | Replace with one validated React entry point and stylesheet; update the product entrypoint, hosts, packaging and tests before removal. |
+| Layout and interaction | `studio/analysis.mjs`, `studio/layout-recovery.mjs`, `studio/scratch-recovery.mjs`, `studio/nested-docking.mjs`, `studio/nested-docking.css`, `studio/workspace-presets.mjs`, `studio/virtual-window.mjs`, `studio/w2-ux-completion.mjs`, `studio/w3-ux-cockpit.mjs`, `studio/w4-loading-states.mjs` | Port remaining layout, recovery, preferences, loading and cockpit behaviors; remove superseded presentation only after browser journey parity. |
+| Authoring locale assets | `studio/i18n-ar.mjs`, `studio/i18n-de.mjs`, `studio/i18n-en.mjs`, `studio/i18n-es.mjs`, `studio/i18n-fr.mjs`, `studio/i18n-hi.mjs`, `studio/i18n-it.mjs`, `studio/i18n-ja.mjs`, `studio/i18n-ko.mjs`, `studio/i18n-ml.mjs`, `studio/i18n-pt.mjs`, `studio/i18n-zh-Hans.mjs`, `studio/i18n-zh-Hant.mjs`, `studio/i18n-catalogs.mjs`, `studio/i18n-registry.mjs`, `studio/i18n-locales.mjs`, `studio/i18n.mjs` | Preserve authored locale data and necessary pure lookup semantics. Replace DOM binding, preserve lazy delivery and parity gates. |
+| Architecture and modeling | `studio/digital-twin.mjs`, `studio/ecu-replacement.mjs`, `studio/scene-editor.mjs`, `studio/service-allocation.mjs`, `studio/vehicle-composer-ui.mjs`, `studio/vehicle-live.mjs`, `studio/vehicle-live.css`, `studio/w4-render-surfaces.mjs` | Keep model contracts in headless domain, migrate remaining composition and renderer UX. New scene and architecture transaction surfaces exist; exact original journeys remain unverified. |
+| Simulation and recording | `studio/scenario-editor.mjs`, `studio/scenario-regression.mjs`, `studio/scenario-worker.mjs`, `studio/virtual-simulation.mjs`, `studio/measurement-tools.mjs`, `studio/synthetic-observability.mjs`, `studio/genesis-native-capture.mjs`, `studio/runtime-observation.mjs`, `studio/runtime.mjs` | Retain pure workers and admitted data contracts where required. Complete native observation parity and remaining replay/visualization workflows before deleting wrappers. |
+| Software and workflows | `studio/development.mjs`, `studio/engineering.mjs`, `studio/mission.mjs`, `studio/mission-board.mjs`, `studio/mission-workbench.mjs`, `studio/project-services.mjs`, `studio/requirements.mjs`, `studio/assistant-workspace.mjs` | Separate headless logic and user-visible workflows, preserve real records and replace DOM bindings. |
+| Demonstration | `studio/android-central-demo.mjs`, `studio/android-central-model.mjs`, `studio/demo-cockpit-views.mjs`, `studio/demo-shell.mjs` | Distinguish educational fixture models from obsolete demonstration presentation; verify all required use cases in the new shell. |
+| Controlled interface and provider boundaries | `studio/bus-campaign.mjs`, `studio/collaboration-launch.mjs`, `studio/oaif-review-panel.mjs`, `studio/oaif5-admission-pair.mjs`, `studio/oaif5-authority.mjs`, `studio/oaif5-conformance.mjs`, `studio/oaif5-contract.mjs`, `studio/oaif5-zonal-lab.mjs`, `studio/oaif5-zonal.mjs` | Do not delete controlled data, authority vocabulary, versioned contract or existing verification paths as though they were presentation. Classify and migrate permitted display surfaces independently. |
+| Client contracts | `ui/native-workspace-client.mjs`, `ui/response-text.mjs`, `ui/runtime-client.mjs` | Preserve necessary shared client contracts and bounded transport semantics. Retire only obsolete UI-specific consumers after verification. |
+
+## M4–M8 architecture
+
+- M4: use the same validated `Project`, topology and portable configuration contracts for all views; transactions and undo/redo are centralized. Workspace panes render one instance per view, not cloned projects.
+- M5: preserve the existing fixed-step reference engine and scenario batch runner as replaceable domain providers, not React component state. Separate nominal Genesis fixtures from canonical project and recording data. Native and co-simulation parity remains open.
+- M6: preserve scene and vehicle data, localized authored assets and educational demonstration workflows, while keeping presentation in React components.
+- M7: retain declared extension lifecycle and explicitly staged project application; do not introduce new executable or external-provider capability by UI migration.
+- M8: use retained controlled trace/release records and real measured probes; no candidate result constitutes qualification. Maintain consolidated verification, dependency and host admission decisions.
+
+## Removal gate
+
+Do not claim cutover completion: the product root still starts the existing UI, 166 static legacy-reference candidates remain, and the candidate dependency install and browser build were blocked by npm registry resolution. Under the repository's existing instructions, do not remove required verification or change controlled dependency and entrypoint records without the actual owner review record and verified replacement. No backup folders or copied legacy presentation modules were added to the branch in this continuation.
+
+The next deletion pass must be based on the exact branch import/host/test closure after executable feature parity, otherwise removal would break the only currently admitted launch surface.
