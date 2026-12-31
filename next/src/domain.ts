@@ -23,12 +23,13 @@ export class Workbench {
  selectedProject(){return this.workspace.selected()}
  newProject(name:string,kind:VehicleType,architecture:Architecture){this.workspace.replace(this.export());const next=this.workspace.add(serializeProject(createProject({name,kind,architecture})));this.project=new Project(next)}
  switchProject(index:number){this.workspace.replace(this.export());this.project=new Project(this.workspace.select(index))}
+ closeProject(){if(this.workspace.list().length<=1)throw Error("Keep at least one project open");this.workspace.replace(this.export());const next=this.workspace.close();if(!next)throw Error("No active project");this.project=new Project(next)}
  exportWorkspace(){this.workspace.replace(this.export());return this.workspace.exportText()}
  importWorkspace(text:string){const next=createProjectWorkspace();const active=next.restore(text);if(!active)throw Error("Workspace contains no active configuration");this.workspace=next;this.project=new Project(active)}
  snapshot():Snapshot{return this.project.snapshot() as Snapshot}
  metrics(){return this.project.compare()}
  availability():Record<string,boolean>{return availability(this.project.snapshot())}
- load(kind:VehicleType,architecture:Architecture){this.project.load(template(kind,architecture))}
+ load(kind:VehicleType,architecture:Architecture){const next=template(kind,architecture);next.name=this.snapshot().name;this.project.load(next)}
  createSession(){return createReferenceSimulation(this.project)}
  editLink(action:"add"|"remove",from:string,to:string,kind:"network"|"power"){return editConnection(this.project,{action,from,to,kind})}
  scene(){return this.project.sceneState()}
@@ -45,7 +46,7 @@ export class Workbench {
  packages():{id:string;version:string}[]{return this.project.snapshot().packages}
  assign(service:string,host:string){this.project.assign(service,host)}
  validate(){return validate(this.project.snapshot())}
- open(text:string){this.project.load(parseProject(text))}
+ open(text:string){const next=parseProject(text);if(this.workspace.list().some(p=>p.index!==this.workspace.selected()&&p.name.toLowerCase()===next.name.toLowerCase()))throw Error("Duplicate project name");this.project.load(next)}
  export(){return serializeProject(this.project.snapshot())}
  runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;source:string;unit:string;value:number|null;timestampMs:number;quality:string;clockDomain:string;sourceKind:string}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
  undo(){return this.project.undo()}
