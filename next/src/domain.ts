@@ -4,6 +4,10 @@
 import { Project, template, validate, availability, scenario } from "../../lab/domain.mjs";
 import { parseProject, serializeProject } from "../../lab/project.mjs";
 import { generateEnvironment, validateEnvironmentDocument } from "../../lab/environment-generator.mjs";
+import {createReferenceSimulation} from "../../lab/simulation-reference.mjs";
+import {editConnection} from "../../lab/architecture-model.mjs";
+import {addEntity,deleteEntities,setEntityTransform} from "../../lab/scene-model.mjs";
+import {importVendorCapture} from "../../lab/vendor.mjs";
 export type ECU={id:string;name:string;cpu:number;cost:number;enabled:boolean;xyz:number[]};
 export type Service={id:string;name:string;signal:string;unit:string;cpu:number;ecu:string;version:string;requires:string[]};
 export type Snapshot={version:number;name:string;kind:string;architecture:string;ecus:ECU[];services:Service[];environment?:ReturnType<typeof generateEnvironment>|null;links:{from:string;to:string;kind:string}[]};
@@ -17,6 +21,13 @@ export class Workbench {
  metrics(){return this.project.compare()}
  availability():Record<string,boolean>{return availability(this.project.snapshot())}
  load(kind:VehicleType,architecture:Architecture){this.project.load(template(kind,architecture))}
+ createSession(){return createReferenceSimulation(this.project)}
+ editLink(action:"add"|"remove",from:string,to:string,kind:"network"|"power"){return editConnection(this.project,{action,from,to,kind})}
+ scene(){return this.project.sceneState()}
+ addSceneEntity(kind:string,name:string){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>addEntity(scene,{kind,name}).scene)}
+ deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>deleteEntities(scene,[id]).scene??deleteEntities(scene,[id]))}
+ moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<Project["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
+ importVendor(text:string){return importVendorCapture(this.project.snapshot().packages,JSON.parse(text)).export()}
  setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
  clearEnvironment(){this.project.edit((p:{environment:unknown})=>{p.environment=null})}
  disable(id:string){return this.project.remove(id)}
