@@ -6,7 +6,7 @@ import { parseProject, serializeProject, createProject, createProjectWorkspace }
 import { generateEnvironment, validateEnvironmentDocument } from "../../lab/environment-generator.mjs";
 import {createReferenceSimulation} from "../../lab/simulation-reference.mjs";
 import {editConnection} from "../../lab/architecture-model.mjs";
-import {addEntity,deleteEntities,setEntityTransform} from "../../lab/scene-model.mjs";
+import {addEntity} from "../../lab/scene-model.mjs";
 import {importVendorCapture} from "../../lab/vendor.mjs";
 export type ECU={id:string;name:string;cpu:number;cost:number;enabled:boolean;xyz:number[]};
 export type Service={id:string;name:string;signal:string;unit:string;cpu:number;ecu:string;version:string;requires:string[]};
@@ -35,15 +35,13 @@ export class Workbench {
  scene(){return this.project.sceneState()}
  editScene(action:(scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>ReturnType<InstanceType<typeof Project>["sceneState"]>){this.project.editScene(action)}
  addSceneEntity(kind:string,name:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>addEntity(scene,{kind,name}).scene)}
- deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>deleteEntities(scene,[id]).scene)}
- moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
+
  importVendor(text:string){return importVendorCapture(this.project.snapshot().packages,JSON.parse(text)).export()}
  setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed} as Parameters<typeof generateEnvironment>[0] & {kind:string}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
  clearEnvironment(){this.project.edit((p:{environment:unknown})=>{p.environment=null})}
  disable(id:string){return this.project.remove(id)}
  enable(id:string){return this.project.restore(id)}
- install(manifest:unknown){return this.project.install(manifest)}
- uninstall(id:string){return this.project.uninstall(id)}
+
  packages():{id:string;version:string}[]{return this.project.snapshot().packages}
  packageManifests(){return structuredClone(this.project.snapshot().packages)}
  applyPackagePlan(expected:string,manifests:ReturnType<Workbench["packageManifests"]>){if(this.export()!==expected)throw Error("Project changed; re-stage the package lifecycle plan");this.project.edit((p:{packages:ReturnType<Workbench["packageManifests"]>})=>{p.packages=structuredClone(manifests)})}
