@@ -38,7 +38,7 @@ export class Workbench {
  deleteSceneEntity(id:string){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>deleteEntities(scene,[id]).scene)}
  moveSceneEntity(id:string,position:number[]){this.project.editScene((scene:ReturnType<InstanceType<typeof Project>["sceneState"]>)=>setEntityTransform(scene,id,{position}))}
  importVendor(text:string){return importVendorCapture(this.project.snapshot().packages,JSON.parse(text)).export()}
- setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
+ setEnvironment(kind:string,seed:number){const environment=validateEnvironmentDocument(generateEnvironment({kind,seed} as Parameters<typeof generateEnvironment>[0] & {kind:string}));this.project.edit((p:{environment:unknown})=>{p.environment=environment})}
  clearEnvironment(){this.project.edit((p:{environment:unknown})=>{p.environment=null})}
  disable(id:string){return this.project.remove(id)}
  enable(id:string){return this.project.restore(id)}
@@ -46,10 +46,10 @@ export class Workbench {
  uninstall(id:string){return this.project.uninstall(id)}
  packages():{id:string;version:string}[]{return this.project.snapshot().packages}
  packageManifests(){return structuredClone(this.project.snapshot().packages)}
- applyPackagePlan(expected:string,manifests:ReturnType<Workbench["packageManifests"]>){if(this.export()!==expected)throw Error("Project changed; re-stage the package lifecycle plan");this.project.edit(p=>{p.packages=structuredClone(manifests)})}
+ applyPackagePlan(expected:string,manifests:ReturnType<Workbench["packageManifests"]>){if(this.export()!==expected)throw Error("Project changed; re-stage the package lifecycle plan");this.project.edit((p:{packages:ReturnType<Workbench["packageManifests"]>})=>{p.packages=structuredClone(manifests)})}
  assign(service:string,host:string){this.project.assign(service,host)}
  validate(){return validate(this.project.snapshot())}
- open(text:string){const next=parseProject(text);if(this.workspace.list().some(p=>p.index!==this.workspace.selected()&&p.name.toLowerCase()===next.name.toLowerCase()))throw Error("Duplicate project name");this.project.load(next)}
+ open(text:string){const next=parseProject(text) as Snapshot;if(this.workspace.list().some(p=>p.index!==this.workspace.selected()&&p.name.toLowerCase()===next.name.toLowerCase()))throw Error("Duplicate project name");this.project.load(next)}
  export(){return serializeProject(this.project.snapshot())}
  runReference(throttle:number,brake:number,steering:number,steps:number){return scenario(this.project,Array.from({length:steps},()=>({throttle,brake,steering,friction:1}))) as {record:{version:number;frames:Array<Array<{id:string;source:string;unit:string;value:number|null;timestampMs:number;quality:string;clockDomain:string;sourceKind:string}>>;dropped:number};final:{speed:number;position:number;timeMs:number};provider:string}}
  undo(){return this.project.undo()}
