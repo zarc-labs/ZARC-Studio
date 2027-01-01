@@ -410,8 +410,11 @@ try{
    const download=await downloadPromise,reportFile=await download.path();
    const result=JSON.parse(readFileSync(reportFile,'utf8'));
    assert.equal(result.demo,'05');assert.equal(result.records.find(r=>r.step===15)?.outcome.match,true);
-   const exportPath=join(output,'zarc-demo-05.json'),exportBytes=readFileSync(reportFile);writeFileSync(exportPath,exportBytes);
-   (report.demoArtifacts??=[]).push({filename:'zarc-demo-05.json',kind:'download',caption:'Demo Center flagship export, byte-identical to the browser download',byteLength:exportBytes.length,sha256:createHash('sha256').update(exportBytes).digest('hex'),records:result.records.length,classification:result.classification,acceptance:result.acceptance??'NOT RUN'});
+   // The download bytes are retained with a final newline appended, because tests/source-hygiene.test.mjs:69
+   // refuses a tracked text file that lacks one. Both digests are recorded so the appended byte is
+   // disclosed rather than hidden: `sha256` is what the product emitted, `storedSha256` the file on disk.
+   const exportPath=join(output,'zarc-demo-05.json'),exportBytes=readFileSync(reportFile);writeFileSync(exportPath,exportBytes.toString('utf8')+'\n');
+   (report.demoArtifacts??=[]).push({filename:'zarc-demo-05.json',kind:'download',caption:'Demo Center flagship export: the browser download bytes plus one trailing newline for the hygiene gate',byteLength:exportBytes.length,sha256:createHash('sha256').update(exportBytes).digest('hex'),storedByteLength:exportBytes.length+1,storedSha256:createHash('sha256').update(exportBytes.toString('utf8')+'\n').digest('hex'),records:result.records.length,classification:result.classification,acceptance:result.acceptance??'NOT RUN'});
    await retainArtifact('demo-flagship-export.png','Demo Center after the flagship report export download');
   }else await demoButton('Execute step').click();
   dialogs.verify();
@@ -439,4 +442,4 @@ try{
  }
  await demoButton('Close').click();check('all-guided-demo-browser-routes');
  await page.setViewportSize({width:390,height:844});await go('vehicle');await page.screenshot({path:join(output,'mobile.png'),fullPage:true});dialogs.verify();check('explicit-dialog-decisions');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);check('no-page-errors-or-external-requests');const {runAndroidCentralJourney}=await import('./android-central-browser.mjs');const androidPage=await context.newPage();try{await runAndroidCentralJourney(androidPage);}finally{await androidPage.close();}check('android-central-reference-journey');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);report.status='passed';await context.close();
-}catch(error){report.status='failed';report.error=String(error.stack??error);throw error;}finally{report.finishedAt=new Date().toISOString();writeFileSync(join(output,'run.json'),JSON.stringify(report,null,2));await browser?.close();console.log(join(output,'run.json'));}
+}catch(error){report.status='failed';report.error=String(error.stack??error);throw error;}finally{report.finishedAt=new Date().toISOString();writeFileSync(join(output,'run.json'),JSON.stringify(report,null,2)+'\n');await browser?.close();console.log(join(output,'run.json'));}
