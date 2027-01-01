@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
-  convertQuantity, interpretFixed, encodeFixed, reencodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
+  convertQuantity, convertMeasurement, interpretFixed, encodeFixed, reencodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
 } from "../core/oaif-values.mjs";
 
 const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
@@ -101,7 +101,7 @@ test("bounded text counts UTF-8 bytes and bounded octets preserve exact values",
   assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 3 }), "ADMIT");
 });
 
-import { convertQuantity as sdkConvertQuantity, OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
+import { convertQuantity as sdkConvertQuantity, convertMeasurement as sdkConvertMeasurement, OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
 test("absent frame representation agrees with JSON null and omitted options", () => {
   for (const [convert, ErrorType] of [[convertQuantity, OAIFValueError], [sdkConvertQuantity, SDKValueError]]) {
     const hasCode = code => error => error instanceof ErrorType && error.code === code;
@@ -113,5 +113,28 @@ test("absent frame representation agrees with JSON null and omitted options", ()
     assert.throws(() => run({ fromFrame: null, toFrame: "referenceA" }), hasCode("VALUE_DIMENSION"));
     assert.throws(() => run({ fromFrame: "referenceA", toFrame: null }), hasCode("VALUE_DIMENSION"));
     assert.throws(() => run({ fromFrame: "missing", toFrame: "missing" }), hasCode("VALUE_TYPE"));
+  }
+});
+
+test("measurement conversion applies affine offsets only to values, not absolute uncertainty", () => {
+  for (const [convert, ErrorType] of [[convertMeasurement, OAIFValueError], [sdkConvertMeasurement, SDKValueError]]) {
+    const hasCode = code => error => error instanceof ErrorType && error.code === code;
+    const cases = [
+      [ratio("0"), ratio("1", "5"), "cabinTemperature", "celsius", "kelvin", ratio("5463", "20"), ratio("1", "5")],
+      [ratio("90"), ratio("9", "5"), "longitudinalSpeed", "kilometresPerHour", "metresPerSecond", ratio("25"), ratio("1", "2")],
+      [ratio("25"), ratio("1", "2"), "longitudinalSpeed", "metresPerSecond", "kilometresPerHour", ratio("90"), ratio("9", "5")],
+      [ratio("0"), ratio("0"), "cabinTemperature", "celsius", "kelvin", ratio("5463", "20"), ratio("0")],
+      [ratio("0"), ratio("18446744073709551615"), "longitudinalSpeed", "metresPerSecond", "kilometresPerHour", ratio("0"), ratio("66408278665354385814")],
+    ];
+    for (const [value, uncertainty, quantity, source, target, expected, expectedUncertainty] of cases) {
+      assert.deepEqual(convert(value, uncertainty, library, quantity, source, target),
+        { value: expected, absoluteUncertainty: expectedUncertainty });
+    }
+    for (const bad of [ratio("-1"), ratio("0", "2"), ratio("18446744073709551616"), ratio("1", "0")]) {
+      assert.throws(() => convert(ratio("0"), bad, library, "cabinTemperature", "celsius", "kelvin"), hasCode("VALUE_RATIONAL"));
+    }
+    assert.throws(() => convert(ratio("90"), ratio("1"), library, "longitudinalSpeed", "kilometresPerHour", "kelvin"), hasCode("VALUE_DIMENSION"));
+    assert.throws(() => convert(ratio("90"), ratio("1"), library, "longitudinalSpeed", "kilometresPerHour", "metresPerSecond",
+      { fromFrame: "referenceA", toFrame: "referenceB" }), hasCode("VALUE_DIMENSION"));
   }
 });
