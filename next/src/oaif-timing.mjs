@@ -88,12 +88,12 @@ export function evaluateTimingValueCase(document, testCase) {
 }
 
 
-// Structural subset used by the frozen timing schema. Unknown keywords are
+// Structural subset used by the frozen timing and semantic-library schemas. Unknown keywords are
 // configuration failures, not silently ignored validation rules.
 const timingSchemaKeywords = new Set([
   "$schema", "$id", "title", "$defs", "$ref", "type", "const", "enum",
   "pattern", "properties", "required", "additionalProperties",
-  "items", "minItems", "maxItems",
+  "items", "minItems", "maxItems", "oneOf", "minimum", "maximum", "minLength", "maxLength",
 ]);
 const own = (value, key) => Object.hasOwn(value, key);
 const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -113,8 +113,20 @@ function timingStructure(value, rule, root) {
       case "object": if (!objectValue(value)) return false; break;
       case "array": if (!Array.isArray(value)) return false; break;
       case "string": if (typeof value !== "string") return false; break;
+      case "integer": if (!Number.isInteger(value)) return false; break;
+      case "boolean": if (typeof value !== "boolean") return false; break;
       default: throw new TypeError("Unsupported timing schema type");
     }
+  }
+  if (own(rule,"oneOf") && rule.oneOf.filter(choice => timingStructure(value,choice,root)).length !== 1) return false;
+  if (typeof value === "number") {
+    if (own(rule,"minimum") && value < rule.minimum) return false;
+    if (own(rule,"maximum") && value > rule.maximum) return false;
+  }
+  if (typeof value === "string") {
+    const length = Array.from(value).length;
+    if (own(rule,"minLength") && length < rule.minLength) return false;
+    if (own(rule,"maxLength") && length > rule.maxLength) return false;
   }
   if (own(rule,"const") && value !== rule.const) return false;
   if (own(rule,"enum") && !rule.enum.includes(value)) return false;
@@ -136,6 +148,10 @@ function timingStructure(value, rule, root) {
   return true;
 }
 
+export function matchOaifDeclarationStructure(document,schema) {
+  return timingStructure(document,schema,schema);
+}
+
 function unique(items) {
   const ids = new Set(items.map(item => item.id));
   if (ids.size !== items.length) fail("TIME_DUPLICATE","Repeated identifier within a declaration table");
@@ -146,7 +162,7 @@ function unique(items) {
  * The caller supplies the pinned release schema; original-byte admission is separate.
  */
 export function admitTimingDocument(document,schema) {
-  if (!timingStructure(document,schema,schema)) return "SCHEMA";
+  if (!matchOaifDeclarationStructure(document,schema)) return "SCHEMA";
   try {
     const clocks = unique(document.clocks);
     unique(document.observations);
