@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitValueDocument, parseValueDocumentInput } from "../../core/oaif-value-document.mjs";
+import { admitValueDocument, parseValueDocumentInput } from "../core/oaif-value-document.mjs";
 
 test("typed values retain original numeric token distinctions", () => {
   const shape=(name,required)=>({$id:"urn:test:"+name,type:"object",required});

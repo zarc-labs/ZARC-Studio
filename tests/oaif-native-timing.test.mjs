@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitTimingDocument, evaluateTimingValueCase } from "../../core/oaif-timing.mjs";
+import { admitTimingDocument, evaluateTimingValueCase } from "../core/oaif-timing.mjs";
 
 const ratio = (n,d=1) => ({ numerator:String(n), denominator:String(d) });
 

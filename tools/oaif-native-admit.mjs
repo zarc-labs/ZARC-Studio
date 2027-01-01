@@ -9,9 +9,9 @@ try {
     "contract-directory":{type:"string"},library:{type:"string"},timing:{type:"string"},help:{type:"boolean"}
   }});
   if (values.help) {
-    console.log("Usage: node tools/oaif-native-admit.mjs DOCUMENT --contract-directory PATH [--library PATH] [--timing PATH]");
+    console.log("Usage: node tools/oaif-native-admit.mjs DOCUMENT [--contract-directory PATH] [--library PATH] [--timing PATH]");
   } else {
-    if (positionals.length!==1||!values["contract-directory"]) throw new Error("Expected one document and --contract-directory");
+    if (positionals.length!==1) throw new Error("Expected one document");
     const bytes=readFileSync(positionals[0]);
     const outcome=admitBytes(bytes,values["contract-directory"],{
       libraryBytes:values.library?readFileSync(values.library):undefined,

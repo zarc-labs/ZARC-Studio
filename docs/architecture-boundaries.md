@@ -17,7 +17,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 | runtime | 2 | core | permitted | Trusted host-only native execution adapters. Supervises fixed upstream providers and consumes core contracts; no renderer or direct hardware authority. |
 | tooling | 147 | core, domain, view, studio | permitted | Repository tools and validators. May read the code they check, and may use Node built-ins. Trusted presentation benchmarks may import presentation modules; no reverse edge is admitted. |
 | diagnostics | 10 | nothing | refused | Offline read-only diagnostic inspection, synthetic model and review presentation. No transport, device I/O, host authority or Node built-ins. |
-| test | 548 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
+| test | 560 | core, domain, view, services, ui, cli, desktop, tooling, runtime, diagnostics, studio, collaboration, contracts | permitted | Node tests for the active engineering modules, new application, trusted services and host. |
 | collaboration | 2 | core, domain | refused | Browser-side collaboration page modules served from the static origin. They reach admitted engineering modules through browser-origin specifiers only and hold no transport, device, host or native authority. |
 | contracts | 2 | nothing | refused | Mechanical consumers of the vendored ZARC interfaces schema package. The layer validates records against the published contract definitions and holds no transport, device, host or native authority; it is pure ES module code with no import outside itself. |
 
@@ -503,7 +503,7 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tools/measurement-review.mjs` imports: lab/measurement-analysis.mjs, tools/measurement-archive.mjs
 - `tools/module-usage.mjs` imports: none
 - `tools/native-release.mjs` imports: requirements/artifact-signature.mjs
-- `tools/oaif-admission.mjs` imports: core/oaif-admission-core.mjs, core/oaif-encoding.mjs
+- `tools/oaif-admission.mjs` imports: core/oaif-admission-core.mjs, core/oaif-encoding.mjs, core/oaif-schema-bundle.mjs
 - `tools/oaif-conformance-hook.mjs` imports: core/oaif-revision.mjs
 - `tools/oaif-native-admit.mjs` imports: tools/oaif-admission.mjs
 - `tools/oaif200-stale-reference-scan.mjs` imports: none
@@ -872,6 +872,18 @@ Published by `tools/architecture.py` from `architecture/boundaries.json` and the
 - `tests/oaif-canonical-order.test.mjs` imports: core/canonical-order.mjs, core/oaif-canonical.mjs
 - `tests/oaif-compatibility.test.mjs` imports: services/oaif-compatibility.mjs
 - `tests/oaif-conformance-hook.test.mjs` imports: tools/oaif-conformance-hook.mjs
+- `tests/oaif-native-admission.test.mjs` imports: core/oaif-browser-admission.mjs, studio/oaif-review-panel.mjs, tools/oaif-admission.mjs
+- `tests/oaif-native-composition.test.mjs` imports: core/oaif-composition.mjs
+- `tests/oaif-native-domain-catalog.test.mjs` imports: core/oaif-artifact-identity.mjs, core/oaif-domain-catalog.mjs
+- `tests/oaif-native-encoding.test.mjs` imports: core/oaif-encoding.mjs
+- `tests/oaif-native-interactions.test.mjs` imports: core/oaif-interactions.mjs
+- `tests/oaif-native-measurement-document.test.mjs` imports: core/oaif-measurement-document.mjs
+- `tests/oaif-native-module-package.test.mjs` imports: core/oaif-artifact-identity.mjs, core/oaif-engineering-package.mjs, core/oaif-module-set.mjs, core/oaif-timing.mjs
+- `tests/oaif-native-representations.test.mjs` imports: core/oaif-representations.mjs
+- `tests/oaif-native-semantics.test.mjs` imports: core/oaif-semantics.mjs
+- `tests/oaif-native-timing.test.mjs` imports: core/oaif-timing.mjs
+- `tests/oaif-native-value-document.test.mjs` imports: core/oaif-value-document.mjs
+- `tests/oaif-native-values.test.mjs` imports: core/oaif-values.mjs
 - `tests/oaif-review-inspection.test.mjs` imports: lab/oaif-review-inspection.mjs
 - `tests/oaif-review-panel.test.mjs` imports: lab/oaif-review-inspection.mjs, studio/oaif-review-panel.mjs
 - `tests/oaif-single-authority.test.mjs` imports: core/oaif-revision.mjs

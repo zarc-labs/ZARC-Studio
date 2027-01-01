@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitInteractions } from "../../core/oaif-interactions.mjs";
+import { admitInteractions } from "../core/oaif-interactions.mjs";
 
 test("recorded query completion and exact named payload admission",()=>{
   const library={library:"sample",version:"1.0.0",units:[],quantities:[],frames:[],

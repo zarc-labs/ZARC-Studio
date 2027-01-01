@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 549,
- "testCount": 3924,
+ "suiteCount": 561,
+ "testCount": 3944,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1709,6 +1709,78 @@
    "bytes": 27065,
    "sha256": "8d3b32c59b1b285921af6e980f9efafd7e74627c9280fcb4f0bff7035fda5e5c",
    "titles": ["root resolution mirrors the documented OAIF_STUDIO_ROOT contract","conformance checks are enumerated from the checkout itself","the hook executes selected checks and reports honest REVIEW_ONLY results","the hook refuses unknown checks, missing scripts and bad bounds","runner errors and signals surface as error and timeout results","this hook records its sibling-checkout dependency instead of leaving it implied","an absent sibling checkout is an explicit UNRESOLVED state naming the fix","a published corpus with no executable script is CORPUS_ONLY, not an invisible block","a corpus with no manifest is still enumerated and reports itself unmanifested","an unreadable conformance directory reports ABSENT and refuses to infer upstream layout","a checkout that does publish scripts stays RESOLVED so the corpus limb is not a replacement","sibling discovery is a recorded fallback and never overrides an explicit root","ambiguous sibling discovery is refused rather than guessed","the measured upstream facts are revision-pinned and carry their own commands","automatic discovery refuses named impostors and its ancestor walk is bounded","the candidate authority reports the gates the shipped pin document actually states","a present sibling reports its revision without claiming it was verified","an absent conformance directory is distinguished from a local read fault","a blocked report never reads as a pass","the candidate authority resolves the PR #813 pin absence as a state, not an import error","a resolved candidate authority is still not an approval","the executed report records where its bytes came from"]
+  },
+  {
+   "file": "tests/oaif-native-admission.test.mjs",
+   "bytes": 3575,
+   "sha256": "d5bf9a9d4a604eb5ecf715aee89de9f8d3b25661ec445b1cf21c27fc1e7e3b90",
+   "titles": ["substituted OAIF schema refused","production browser panel admits native frozen declarations and refuses a changed source"]
+  },
+  {
+   "file": "tests/oaif-native-composition.test.mjs",
+   "bytes": 1174,
+   "sha256": "13ac540057a58d941d914d0ba68160a44612e1223437837e2eb6076370b42a57",
+   "titles": ["static configuration must preserve selected port cardinality"]
+  },
+  {
+   "file": "tests/oaif-native-domain-catalog.test.mjs",
+   "bytes": 1221,
+   "sha256": "c6ca176f4eb57947a3a8a9b2aa1885781612f7ded4cd7ec0c82d441e99c9c052",
+   "titles": ["explicit semantic library identity and local member selection"]
+  },
+  {
+   "file": "tests/oaif-native-encoding.test.mjs",
+   "bytes": 707,
+   "sha256": "e1c060985809ac8b2d9736f2fed96ca6fa0ff4853a60eb5a86ddfd95d99585bb",
+   "titles": ["exact JSON object text and decoded member identity"]
+  },
+  {
+   "file": "tests/oaif-native-interactions.test.mjs",
+   "bytes": 1318,
+   "sha256": "0ca1ea1d34363a9bad82046660f42e2db39e744f2f4259e16d1ca474941881ef",
+   "titles": ["recorded query completion and exact named payload admission"]
+  },
+  {
+   "file": "tests/oaif-native-measurement-document.test.mjs",
+   "bytes": 1516,
+   "sha256": "b7f0416892387ecd3142c93e0c2c1e8467ca59568811bed3debb4a83c94d804a",
+   "titles": ["exact measurement affine offset applies only to value"]
+  },
+  {
+   "file": "tests/oaif-native-module-package.test.mjs",
+   "bytes": 1889,
+   "sha256": "a6a6ac581537580ec983eaf4ae17371eb5c5a0a4f278614a58d8cd26dffca812",
+   "titles": ["module and package identity and dependency cycles","schema pointers and selected profiles are enforced"]
+  },
+  {
+   "file": "tests/oaif-native-representations.test.mjs",
+   "bytes": 985,
+   "sha256": "6016fb7bcc42e145cf30c461cdcc0b393f58c1e06f5a6505e333b260e6e05dc2",
+   "titles": ["explicit prefix preserves complete Unicode scalars and reports loss"]
+  },
+  {
+   "file": "tests/oaif-native-semantics.test.mjs",
+   "bytes": 1248,
+   "sha256": "f4cd430361fad2c4cea60f780081768acebc93b8ea5926e71d0e6025e342bc34",
+   "titles": ["exact canonical units and composite dependency cycles"]
+  },
+  {
+   "file": "tests/oaif-native-timing.test.mjs",
+   "bytes": 2722,
+   "sha256": "f18a5aedd45c5b36dc8ac01512820b8743e4d3abbef51158ee605946f62d3584",
+   "titles": ["exact elapsed, freshness and explicitly directed timing mapping","timing declaration semantics after structural validation"]
+  },
+  {
+   "file": "tests/oaif-native-value-document.test.mjs",
+   "bytes": 1321,
+   "sha256": "96b19d03e45727cacc55ea9f19f80d46f81093cbbfbc9aeb25dbd80e2c3212f1",
+   "titles": ["typed values retain original numeric token distinctions"]
+  },
+  {
+   "file": "tests/oaif-native-values.test.mjs",
+   "bytes": 6007,
+   "sha256": "ccab4c4e910d176e1df6ee379cd0070b409daa50ad8dff274dbecb8484db0262",
+   "titles": ["OAIF exact-value authority is pinned and independent of declaration format","integer and rational inputs preserve signed and unsigned 64-bit precision","unit conversion uses exact affine arithmetic and refuses mismatched dimensions or frames","fixed-point arithmetic rounds at the boundary, including negative ties and overflow","portable adapter computes results without consulting expected outcomes or changing declarations","bounded text counts UTF-8 bytes and bounded octets preserve exact values"]
   },
   {
    "file": "tests/oaif-review-inspection.test.mjs",
