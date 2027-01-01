@@ -392,6 +392,11 @@ try{
  await page.locator('#demoCenterOpen').click();
  const demo=page.locator('dialog.demo-center');
  const demoButton=name=>demo.getByRole('button',{name,exact:true});
+ // The Demo Center journey was asserted and then thrown away: the exported report was read from the
+ // Playwright download path (deleted with the browser context) and the open dialog was never captured.
+ // Retain both in the run directory so a reader can inspect what the shipped journey actually produced.
+ const retainArtifact=async(filename,caption)=>{const path=join(output,filename);await page.screenshot({path,scale:'css'});const bytes=readFileSync(path);return (report.demoArtifacts??=[]).push({filename,kind:'screenshot',caption,byteLength:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),review:'NOT REVIEWED; captured from the running product'});};
+ await retainArtifact('demo-center.png','Demo Center open on the shipped product, guide list before the flagship run');
  dialogs.expect({type:'confirm',contains:'Create a separate Genesis demonstration project',decision:'accept'});
  await demoButton('Start demonstration').click();dialogs.verify();
  await demoButton('Open workspace').click();assert.equal(await demo.isVisible(),false);
@@ -405,6 +410,9 @@ try{
    const download=await downloadPromise,reportFile=await download.path();
    const result=JSON.parse(readFileSync(reportFile,'utf8'));
    assert.equal(result.demo,'05');assert.equal(result.records.find(r=>r.step===15)?.outcome.match,true);
+   const exportPath=join(output,'zarc-demo-05.json'),exportBytes=readFileSync(reportFile);writeFileSync(exportPath,exportBytes);
+   (report.demoArtifacts??=[]).push({filename:'zarc-demo-05.json',kind:'download',caption:'Demo Center flagship export, byte-identical to the browser download',byteLength:exportBytes.length,sha256:createHash('sha256').update(exportBytes).digest('hex'),records:result.records.length,classification:result.classification,acceptance:result.acceptance??'NOT RUN'});
+   await retainArtifact('demo-flagship-export.png','Demo Center after the flagship report export download');
   }else await demoButton('Execute step').click();
   dialogs.verify();
   assert.equal(await demo.locator('.dc-error').count(),0,'flagship step '+step);
@@ -413,6 +421,10 @@ try{
   if(step<19)await demoButton('Next step').click();
  }
  check('genesis-flagship-contract-replacement-regression-export-restore');
+ // A retained artifact that never landed would otherwise be invisible in run.json.
+ for(const [filename,minBytes] of [['demo-center.png',20000],['demo-flagship-export.png',20000],['zarc-demo-05.json',1000]])assert.ok(readFileSync(join(output,filename)).length>=minBytes,'the demo journey did not retain a real '+filename);
+ assert.equal(report.demoArtifacts?.length,3,'the demo journey artifact register must hold exactly the three retained artifacts');
+ check('demo-journey-artifacts-retained');
  for(let id=1;id<=25;id++){
   if(id===5)continue;
   await demo.locator('.dc-list button').filter({hasText:new RegExp('^'+String(id).padStart(2,'0')+'  ')}).click();
