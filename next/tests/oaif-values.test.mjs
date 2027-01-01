@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
-  convertQuantity, interpretFixed, encodeFixed, evaluateSemanticValueCase,
+  convertQuantity, interpretFixed, encodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
 } from "../src/oaif-values.mjs";
 
 const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
@@ -23,7 +23,7 @@ const library = {
     { id: "celsius", dimension: temperature, scale: ratio("1"), offset: ratio("5463", "20") },
   ],
   frames: [{ id: "referenceA" }, { id: "referenceB" }],
-  types: [fixed],
+  types: [fixed, { id: "Label", kind: "boundedText", maxUtf8Bytes: 16 }, { id: "OpaqueSample", kind: "boundedBytes", maxBytes: 16 }],
 };
 const codeIs = code => error => error instanceof OAIFValueError && error.code === code;
 
@@ -69,5 +69,19 @@ test("portable adapter computes results without consulting expected outcomes or 
   assert.equal(evaluateSemanticValueCase(library, { kind: "fixed-encode", type: "TemperatureFixed", input: ratio("1", "20"), rounding: "reject" }), "VALUE_FRACTION");
   assert.equal(evaluateSemanticValueCase(library, { kind: "fixed-encode", type: "TemperatureFixed", input: ratio("4000"), rounding: "nearest-even" }), "VALUE_OVERFLOW");
   assert.deepEqual(library, before);
-  assert.throws(() => evaluateSemanticValueCase(library, { kind: "boundedBytes" }), codeIs("UNSUPPORTED_VALUE_KIND"));
+  assert.throws(() => evaluateSemanticValueCase(library, { kind: "unsupported" }), codeIs("UNSUPPORTED_VALUE_KIND"));
+});
+
+test("bounded text counts UTF-8 bytes and bounded octets preserve exact values", () => {
+  assert.equal(boundedText("é", 2), "é");
+  assert.equal(boundedText("😀", 4), "😀");
+  assert.throws(() => boundedText("é", 1), codeIs("VALUE_LENGTH"));
+  assert.throws(() => boundedText("\ud800", 4), codeIs("VALUE_TYPE"));
+  assert.deepEqual(boundedBytes([0, 1, 255], 3), Uint8Array.of(0, 1, 255));
+  assert.throws(() => boundedBytes([0, 1, 255], 2), codeIs("VALUE_LENGTH"));
+  assert.throws(() => boundedBytes([256], 1), codeIs("VALUE_TYPE"));
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedText", type: "Label", input: "é", maxUtf8Bytes: 1 }), "VALUE_LENGTH");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedText", type: "Label", input: "é", maxUtf8Bytes: 2 }), "ADMIT");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 2 }), "VALUE_LENGTH");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 3 }), "ADMIT");
 });

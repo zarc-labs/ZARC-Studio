@@ -16,15 +16,15 @@ frame IDs. It does not infer a frame transformation. Internal intermediate
 rational arithmetic is unbounded so exact results may exceed a document's
 storage limits; document admission is separate.
 
-The adapter evaluateSemanticValueCase(library, testCase) supports the twelve
-portable semantic-library value cases of kinds unit, fixed-decode and fixed-encode.
+The adapter evaluateSemanticValueCase(library, testCase) supports the sixteen
+portable semantic-library value cases of kinds unit, fixed-decode, fixed-encode,
+boundedText and boundedBytes.
 It derives outcomes from declarations and inputs, not expected outcomes; it
 returns exact rational strings, raw decimal strings, or actual refusal codes.
 Unsupported case kinds throw UNSUPPORTED_VALUE_KIND.
 
 Not implemented here: complete structural and semantic declaration admission,
-encoding or canonical-byte handling, typed value documents, bounded text and
-bytes, timing and clocks, module-set/domain integration, representation mappings,
+encoding or canonical-byte handling, typed value documents, timing and clocks, module-set/domain integration, representation mappings,
 engineering packages, interactions, or production UI integration. Parsed
 objects are not evidence of admitted original bytes. The controlled baseline's
 existing OAIF authority and consumers are unchanged: this is a candidate

@@ -156,6 +156,34 @@ export function encodeFixed(value, declaration) {
   return result.toString();
 }
 
+// SL-R08 and VD-R06: preserve Unicode scalar and octet value semantics.
+export function boundedText(value, maxUtf8Bytes) {
+  if (typeof value !== "string" || !Number.isSafeInteger(maxUtf8Bytes) || maxUtf8Bytes < 1) {
+    refuse("VALUE_TYPE", "Expected a text value and a positive declared byte bound");
+  }
+  let bytes = 0;
+  for (const scalar of value) {
+    const point = scalar.codePointAt(0);
+    if (point >= 0xd800 && point <= 0xdfff) refuse("VALUE_TYPE", "Expected Unicode scalar values");
+    bytes += point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4;
+  }
+  if (bytes > maxUtf8Bytes) refuse("VALUE_LENGTH", "UTF-8 byte limit exceeded");
+  return value;
+}
+
+export function boundedBytes(value, maxBytes) {
+  if (!Array.isArray(value) || !Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    refuse("VALUE_TYPE", "Expected an octet array and a positive declared byte bound");
+  }
+  for (const octet of value) {
+    if (!Number.isInteger(octet) || octet < 0 || octet > 255) {
+      refuse("VALUE_TYPE", "Expected integer octets");
+    }
+  }
+  if (value.length > maxBytes) refuse("VALUE_LENGTH", "Octet limit exceeded");
+  return Uint8Array.from(value);
+}
+
 // Portable exact-value adapter. This evaluates only the supported case kinds;
 // it never consults the expected outcome or amends the library.
 export function evaluateSemanticValueCase(library, testCase) {
@@ -163,6 +191,8 @@ export function evaluateSemanticValueCase(library, testCase) {
     case "unit":
     case "fixed-decode":
     case "fixed-encode":
+    case "boundedText":
+    case "boundedBytes":
       break;
     default:
       refuse("UNSUPPORTED_VALUE_KIND", "No native exact arithmetic for case kind: " + testCase.kind);
@@ -172,6 +202,12 @@ export function evaluateSemanticValueCase(library, testCase) {
       return convertQuantity(testCase.input, library, testCase.quantity, testCase.from, testCase.to);
     }
     const declaration = findUnique(library.types, testCase.type);
+    if (testCase.kind === "boundedText" || testCase.kind === "boundedBytes") {
+      if (declaration.kind !== testCase.kind) refuse("VALUE_TYPE", "Case kind differs from declaration");
+      if (testCase.kind === "boundedText") boundedText(testCase.input, testCase.maxUtf8Bytes ?? declaration.maxUtf8Bytes);
+      else boundedBytes(testCase.octets, testCase.maxBytes ?? declaration.maxBytes);
+      return "ADMIT";
+    }
     if (testCase.kind === "fixed-decode") return interpretFixed(testCase.raw, declaration);
     return encodeFixed(testCase.input, { ...declaration, rounding: testCase.rounding ?? declaration.rounding });
   } catch (error) {
