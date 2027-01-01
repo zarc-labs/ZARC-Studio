@@ -1,0 +1,70 @@
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+Browser demo execution ledger — lane studio-browser-demo — 2027-01-01
+Token: DELEGATED_AGENT_INVENTORY_2027-01-01
+Repository: ZARC-Studio, branch release/7.0.0-rc.
+Inventory read at bbc3cb05292408fb5edc1107a902b36073ceea06; the retained runs below report
+revision 63bf7648 because two identity commits (f6c92bfc, 63bf7648) landed from another lane
+between the read and the runs. Neither touched the product path.
+
+Host facts measured before running:
+  node --version                     -> v22.22.1
+  ls ~/.cache/ms-playwright          -> chromium-1208, chromium_headless_shell-1208 (bundled chromium present)
+  which google-chrome chromium      -> absent, so no channel:'chrome' was used anywhere
+  which python                      -> absent (host has no python binary)
+  playwright                        -> 1.58.2 in node_modules, deliberately not a declared dependency
+
+1) Entrypoint host (documented invocation, not `npm start`)
+   node tools/serve.mjs 8760 --bind 127.0.0.1 --quiet
+   -> started in the background and kept alive for every browser leg; curl probe on
+      http://127.0.0.1:8760/index.html returned 200.
+
+2) Pre-change harness baseline
+   npm run smoke
+   -> exit 0; build/browser/studio-ZQsX68/run.json; status "passed"; 48 checks;
+      renderer WebGL2; dialogFailures []; errors []; external requests [];
+      startedAt 2027-01-01T12:51:05.190Z, finishedAt 2027-01-01T12:52:35.423Z.
+      This run already passed, so the "nothing admits / the panel refuses" claim did not reproduce.
+
+3) Post-change harness run (the artifacts retained in this directory)
+   npm run smoke
+   -> exit 0; build/browser/studio-C1DJpY/run.json; status "passed"; 49 checks
+      (48 + demo-journey-artifacts-retained); 3 demo artifacts registered with digests;
+      revision 63bf7648. Copied here: run.json, demo-center.png, demo-flagship-export.png,
+      zarc-demo-05.json, vehicle.png, mobile.png, command-search-filtered.png.
+
+4) Exact lab-browser leg browser commands from .github/workflows/lab-browser.yml
+   node tools/qa-browser-controls.mjs --inventory
+   -> exit 0 (INVENTORY_EXIT=0). Static control census then the smoke spawn:
+      ids 1008, controls 676, missing [].
+   ZARC_VISUAL_MATRIX=1 node tools/qa-browser-controls.mjs
+   -> exit 0 (MATRIX_EXIT=0); build/browser/studio-81oc9d/run.json (retained here as
+      visual-matrix-run.json); status "passed"; 51 checks (49 + visual-matrix-manifest-complete
+      + visual-artifact-byte-identity); 66 visual rows over 6 review viewports x 11 workspaces,
+      each row carrying review "NOT REVIEWED; captured for inspection".
+
+5) Root suite before the python shim
+   npm test
+   -> exit 1; 34 "not ok"; all traced to spawnSync python ENOENT and the assertions that consume
+      its result ('NOT-RUN' !== 'PASS' / 'NOT-RUN' !== 'PARTIAL'). Host-only: the repo shells out
+      to `python`, which this host does not provide. Product code was not implicated.
+
+6) Root suite with the shim (baseline and after the change)
+   PATH=/tmp/zarc-700/pyshim:$PATH npm test
+   -> baseline exit 0; batch1 2223 tests / 2218 pass / 0 fail / 5 skipped;
+      batch2 1825 tests / 1802 pass / 0 fail / 23 skipped; whole run 4048 / 4020 / 0 fail / 28 skipped.
+      (tools/run-tests.mjs spawns node --test in length-limited batches, hence two TAP summaries;
+      the "1825 / 1802 / 0 / 23" figure quoted in the mandate is the second batch only.)
+   -> after the change: recorded in npm-test-rerun.txt alongside this ledger.
+
+7) Pinning suites re-run directly after editing tools/browser-smoke.mjs
+   PATH=/tmp/zarc-700/pyshim:$PATH node --test tests/dev-server-compression.test.mjs \
+     tests/graphics-runtime-engine.test.mjs tests/oaif5-zonal-lab.test.mjs tests/w3-test-harness.test.mjs
+   -> exit 0; 74 tests / 74 pass / 0 fail / 0 skipped.
+   PATH=/tmp/zarc-700/pyshim:$PATH node --test tests/source-hygiene.test.mjs
+   -> exit 0; 4 tests / 4 pass (no CRLF, final newline, UTF-8).
+
+Limits of this ledger: every run above is on one Linux host, one CPU, software rasterization,
+no GPU, no real ECU, no vcan, no ZARC native runtime host, no ZARC estate checkout at the default
+sibling path, and no human visual review. Nothing here is an acceptance result: acceptance stays
+NOT RUN and the harness report itself says acceptance "NOT RUN".

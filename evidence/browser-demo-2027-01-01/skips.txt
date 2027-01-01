@@ -1,0 +1,77 @@
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+Skip accounting for PATH=/tmp/zarc-700/pyshim:$PATH npm test — 28 skipped, 0 failed — 2027-01-01
+Lane studio-browser-demo, token DELEGATED_AGENT_INVENTORY_2027-01-01.
+Guard expressions are read from the named test file and line. None of these skips is a browser
+capability skip: the chromium legs (tests/next-studio.test.mjs, tests/i18n-browser.test.mjs,
+tests/dev-server-compression.test.mjs, tests/de-measurement-views.test.mjs,
+tests/diag-session-start.test.mjs, tests/oaif-native-admission.test.mjs,
+tests/android-central-browser-admission.test.mjs, tests/w2-ux-completion.test.mjs and the
+requirements/runtime-workspace browser legs that are not listed here) all ran and passed.
+
+12 x tests/runtime-bridge.test.mjs
+  revision discovery and actual native runtime session          (:35  skip:!enabled)
+  Demo C live runner executes pinned native-service             (:79  skip:!enabled)
+  actual upstream host-guest-pair  |  host-guests  |  host-socket  |  host-vehicle  |  native-core
+                                                              (:106 skip:!enabled, one per profile)
+  recorded Renode capture import and tamper rejection …       (:127 skip:!enabled)
+  actual configurable core request and event queue (two distinct stimuli) (:206 skip:!enabled)
+  actual QEMU ARM and RV32 target vector execution            (:154 skip:!enabled || ZARC_QEMU_VECTORS!=='1')
+  actual Renode four-role native firmware and recorded capture roundtrip (:173 skip:!firmware)
+  actual Zephyr QEMU firmware batch                           (:193 skip:!firmware)
+    reason: :17 const enabled = process.platform==='linux' && !!config.source && !!config.commit —
+    $ZARC_SOURCE / $ZARC_COMMIT (a pinned ZARC runtime-evidence checkout) are unset on this host, so
+    `enabled` is false; `firmware` additionally needs $ZARC_NATIVE_FIRMWARE=1 (:171).
+
+5 x tests/runtime-workspace.test.mjs
+  actual native-service through workspace browser with retained evidence  (:108 skip on ZARC_SOURCE/ZARC_COMMIT)
+  actual native-core timestamped measurement through workspace browser    (:153 same guard)
+  actual firmware through workspace browser renode-native                 (:200 skip:!actualFirmware)
+  actual firmware through workspace browser qemu-zephyr-native            (:200 skip:!actualFirmware)
+  actual P01 provisional grants through modern 3D viewport                (:392 skip: ZARC_NATIVE_P01!=='1')
+    reason: :198 actualFirmware needs $ZARC_NATIVE_FIRMWARE=1 plus the pinned checkout; :392 needs
+    $ZARC_NATIVE_P01=1. The two fixture-level browser legs in this file (ok 332, ok 338) ran for real
+    because browserGate resolved to false — the bundled chromium is installed.
+
+3 x tests/runtime-host-routing.test.mjs
+  actual native-service via authorized host router   (:83  skip on ZARC_SOURCE/ZARC_COMMIT/platform)
+  actual authorized firmware routing renode-native   (:100 skip:!nativeFirmware)
+  actual authorized firmware routing qemu-zephyr-native (:100 skip:!nativeFirmware)
+    reason: :98 nativeFirmware needs $ZARC_NATIVE_FIRMWARE=1 + the pinned checkout + linux.
+
+2 x tests/native-grant.test.mjs
+  actual ARM QEMU grant campaign and two independent emulated guests   (:23 skip:!enable||!ZARC_GRANT_CONFIG)
+  actual synchronized Renode SIL Kit QEMU runtime campaign             (:47 skip:!enable||!ZARC_LOCKSTEP_CONFIG)
+    reason: :12 enable needs linux + the pinned checkout; the grant/lockstep config files are not provided.
+
+1 x tests/runtime-native-measurement.test.mjs
+  actual native queue measurement preserves logical timestamp and evidence identity
+    reason: :14 skip on missing $ZARC_SOURCE / $ZARC_COMMIT (pinned ZARC checkout).
+
+1 x tests/runtime-bridge-transport.test.mjs
+  manager+bridge discover-configure-deploy-start lifecycle on the trusted Linux host
+    reason: :105 skip:!enabled — no trusted pinned ZARC checkout authorized on this host.
+
+1 x tests/native-development.test.mjs
+  actual saved-project native build retains exact evidence and refuses concurrent execution
+    reason: :57 skip on missing $ZARC_PROJECT_BUILD_SOURCE / $ZARC_PROJECT_BUILD_COMMIT.
+
+1 x tests/measurement.test.mjs
+  actual retained authorized Renode evidence converts without timestamp or signal invention
+    reason: :186 skip:!process.env.ZARC_RENODE_MEASUREMENT_EVIDENCE — no retained Renode evidence
+    was authorized for this run.
+
+1 x tests/source-workbench.test.mjs
+  explicit opt-in actual GDB test on a local fixed fixture
+    reason: :159 skip unless $ZARC_TEST_LOCAL_GDB=1 — "Explicit local GDB authorization not enabled".
+
+1 x tests/demo-runtime-interop.test.mjs
+  a real ZARC peer exchange is attempted when the checkout exists and stays honest either way
+    reason (inline in TAP): "ZARC estate not present:
+    /run/media/sharp/white/projects/ZARC/src/engineering/simulation/service_bridge.py does not exist
+    (root resolved from default-sibling) … Set ZARC_REQUIRE_ZARC_ESTATE=1 to turn this skip into a
+    failure." The default sibling path (lab/demo-runtime-interop.mjs:42 resolve(REPO_ROOT,'../../ZARC'))
+    does not exist on this host; the actual checkout lives under .../projects/zarc/ZARC.
+
+Every skip above is disclosed in docs/governance/test-skip-disclosure-2026-12-19.json and gated against
+regression by tests/test-skip-disclosure.test.mjs; none was added, widened or silenced by this lane.

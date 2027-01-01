@@ -1,0 +1,81 @@
+{
+  "token": "DELEGATED_AGENT_INVENTORY_2027-01-01",
+  "lane": "studio-browser-demo",
+  "recorded": "2027-01-01",
+  "producer": "node tools/browser-smoke.mjs (npm run smoke) driving Playwright bundled chromium, headless, ANGLE/SwiftShader software rasterization",
+  "runDir": "build/browser/studio-C1DJpY",
+  "runStatus": "passed",
+  "runChecks": 49,
+  "acceptance": "NOT RUN",
+  "review": "agent-authored record; not an independent human review",
+  "files": [
+    {
+      "name": "command-search-filtered.png",
+      "bytes": 245778,
+      "sha256": "2003a9a9be280c8e9f7a5d1c8285e34673d4985beb30059d1385998fb747a7fe"
+    },
+    {
+      "name": "commands.txt",
+      "bytes": 4377,
+      "sha256": "88df9cf9bbaf6bbc09940532144d0beec6333773e76d112df61f1434908eb9e6"
+    },
+    {
+      "name": "demo-center.png",
+      "bytes": 244147,
+      "sha256": "284b5a18b355b35f013b7ed352a614a785b2d42274deb7d32d78fcd7a6d57f4a"
+    },
+    {
+      "name": "demo-flagship-export.png",
+      "bytes": 252181,
+      "sha256": "e065d08101b74b14def897c72872c72e4e2a1dc41e15eca6eca9adc1adbf01da"
+    },
+    {
+      "name": "mobile.png",
+      "bytes": 881672,
+      "sha256": "7a6b3057503a1565a458c63660c6b6f024dc569abfffa5d611362ca20f2e9996"
+    },
+    {
+      "name": "npm-test-rerun.txt",
+      "bytes": 2782,
+      "sha256": "6fec5794fdf096402b65c1025e67046626fc75daa4a5d43b68c34016f6cf1cc4"
+    },
+    {
+      "name": "run.json",
+      "bytes": 23578,
+      "sha256": "6567d58614060b18ebd555809aa1a8137a44b7757b52ec0d1dc932110caab584"
+    },
+    {
+      "name": "skips.txt",
+      "bytes": 5439,
+      "sha256": "4d3d85058e886c4c56ebcdcb53055aa7d6c88eee413bec8bd3316e2c56e5d709"
+    },
+    {
+      "name": "vehicle.png",
+      "bytes": 956459,
+      "sha256": "01ec01819ee71fcbb0b544ac9969eb5ea93981ce10b8f7f7b0f492ac7674a538"
+    },
+    {
+      "name": "visual-matrix-run.json",
+      "bytes": 83153,
+      "sha256": "318cf26dd657d0eb40a42df7f463ab2ad9b4c6312b85068a21906e9160979676"
+    },
+    {
+      "name": "zarc-demo-05.json",
+      "bytes": 555434,
+      "sha256": "0f5b1b9d5ebc8c524ad77e863d30105652e68dcd966cc9f7b75a95908f846236"
+    }
+  ],
+  "notRetained": [
+    {
+      "name": "split.png",
+      "bytes": 2231018,
+      "sha256": "bd316479ec04844e502b2a883cd256821a62047247b6876009ad908c08736b86",
+      "reason": "a second 3D-viewport capture of the same procedural vehicle already shown by vehicle.png; excluded to keep the committed evidence set small while its digest stays recorded here"
+    }
+  ],
+  "honesty": [
+    "Screenshots are captures of the running product under software rasterization: not GPU qualification, not render qualification, not an accessibility audit, and NOT REVIEWED by a human.",
+    "The retained export declares classification \"Synthetic demonstration candidate\" and acceptance \"NOT RUN\"; it demonstrates the shipped Demo Center path, not vehicle behaviour.",
+    "run.json is the harness report at revision 63bf7648, whose OAIF section asserts the Edition-6 carrier refusal and the OAIF 7 native admission separately; a SCHEMA refusal inside it is the expected outcome, not a failure."
+  ]
+}

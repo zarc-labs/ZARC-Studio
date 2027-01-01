@@ -1,0 +1,43 @@
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+Root suite rerun after the tools/browser-smoke.mjs change — 2027-01-01
+Lane studio-browser-demo, token DELEGATED_AGENT_INVENTORY_2027-01-01.
+
+Command: PATH=/tmp/zarc-700/pyshim:$PATH npm test   (log: /tmp/npmtest-3.log)
+Exit: 1
+
+  batch1  # tests 2223   # pass 2211   # fail 7   # skipped 5
+  batch2  # tests 1825   # pass 1802   # fail 0   # skipped 23
+  whole   # tests 4048   # pass 4013   # fail 7   # skipped 28
+
+Baseline before this lane's change (same command, same host, /tmp/npmtest-2.log):
+  batch1 2223 / 2218 / 0 / 5   batch2 1825 / 1802 / 0 / 23   whole 4048 / 4020 / 0 / 28, exit 0.
+
+The 7 new failures are NOT from this lane. Every one traces to a single untracked file another lane
+added while this task ran: .github/workflows/next-surface.yml.
+
+  $ ls .github/workflows/*.yml | wc -l   -> 32
+  $ git ls-files .github/workflows | wc -l -> 31
+  $ grep -n "workflow files under" docs/licences.md
+    44:Toolchain metadata: 31 workflow files under `.github/workflows/` declare the literal Node pin [22]; …
+
+  not ok 283  tests/ci-main-consolidation.test.mjs:24  "exactly one automatic main workflow reaches
+              every existing standalone verification workflow" — the diff is exactly the line
+              'next-surface.yml' (the test enumerates readdirSync of the workflow directory).
+  not ok 1429 tests/generated-surface-drift.test.mjs:53 — the only failing check in its own summary is
+              "dependency-licences=docs/licences.md is stale; run node tools/licence.mjs".
+  not ok 1438 tests/generated-surface-drift.test.mjs:239 and not ok 1447 :435 — same stale licence leg.
+  not ok 1735 tests/licence-review.test.mjs:8   "docs/licences.md must be current for the review to pass".
+  not ok 1737 tests/licence-review.test.mjs:31  "the committed review artefact matches a fresh run".
+  not ok 1739 tests/licence.test.mjs:25         generated inventory 31 vs 32 workflow files.
+
+Generated surfaces this lane did touch, and their status in the same run:
+  test-manifest=test manifest matches the discovered corpus (561 suites, 3944 tests)  -> PASS, so no
+    evidence/test-manifest.json regeneration was required: this lane added no suite and renamed none.
+  sdk-mirror, completion-dashboard, maturity-publication, architecture-publication,
+  oaif200-stale-reference-register, reuse-catalog, oaif5-authority-carrier, register-pin-digests,
+  generated-register-coverage -> all PASS.
+
+Handoff to the lane that owns .github/workflows/**: either commit next-surface.yml together with
+`node tools/licence.mjs` (and the verify.yml byte-lock / consolidation enumeration it requires), or
+remove it; until then these 7 legs stay red for every lane on this working tree.

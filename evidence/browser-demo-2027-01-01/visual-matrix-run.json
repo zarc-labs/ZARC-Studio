@@ -1,0 +1,2538 @@
+{
+  "schema": "zarc-studio.browser-smoke/2",
+  "origin": "http://127.0.0.1:8760",
+  "revision": "63bf76481ae6998f86fe985d0f2c0bea6f45e5bf",
+  "acceptance": "NOT RUN",
+  "classification": "synthetic browser verification candidate",
+  "checks": [
+    {
+      "id": "served-source-byte-match",
+      "status": "passed"
+    },
+    {
+      "id": "compression-state-recorded",
+      "status": "passed"
+    },
+    {
+      "id": "workspace-inventory-reconciled",
+      "status": "passed"
+    },
+    {
+      "id": "first-load-transfer-recorded",
+      "status": "passed"
+    },
+    {
+      "id": "vehicle-entry",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-selection",
+      "status": "passed"
+    },
+    {
+      "id": "selected-component-network-electrical-software-graphs",
+      "status": "passed"
+    },
+    {
+      "id": "oaif5-zonal-vocabulary-placement-and-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "oaif5-canonicalisation-corpus-in-browser",
+      "status": "passed"
+    },
+    {
+      "id": "ecu-removal-preview-refusal-preserves-selection",
+      "status": "passed"
+    },
+    {
+      "id": "virtual-ecu-replacement-refusal-apply-undo",
+      "status": "passed"
+    },
+    {
+      "id": "validated-service-allocation-preview-refusal-apply-undo",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-snapshot-review-refusal-restore-undo-redo",
+      "status": "passed"
+    },
+    {
+      "id": "five-reference-architecture-semantic-comparison",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-tradeoff-bom-and-unknown-assumptions",
+      "status": "passed"
+    },
+    {
+      "id": "reference-capture-and-analysis",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-local-import-pagination-and-zero-absence",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-digest-refusal-clears-stale-output",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-retired-declaration-refused-in-browser",
+      "status": "passed"
+    },
+    {
+      "id": "oaif7-native-declaration-context-refusal-and-inspection",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-diagnostic-quality-clear-and-workspace-isolation",
+      "status": "passed"
+    },
+    {
+      "id": "retained-event-replay",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview-invalidated-on-edit",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview-refusal-preserves-text",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview",
+      "status": "passed"
+    },
+    {
+      "id": "requirements-exchange",
+      "status": "passed"
+    },
+    {
+      "id": "draft-reset-refusal-preserves-record",
+      "status": "passed"
+    },
+    {
+      "id": "project-create-cancel-preserves-selection",
+      "status": "passed"
+    },
+    {
+      "id": "project-isolation",
+      "status": "passed"
+    },
+    {
+      "id": "layout-and-theme",
+      "status": "passed"
+    },
+    {
+      "id": "all-workspaces-reachable",
+      "status": "passed"
+    },
+    {
+      "id": "worker-synthetic-scenario",
+      "status": "passed"
+    },
+    {
+      "id": "reference-parameter-sweep",
+      "status": "passed"
+    },
+    {
+      "id": "local-safety-review",
+      "status": "passed"
+    },
+    {
+      "id": "recording-replacement-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "triggered-capture",
+      "status": "passed"
+    },
+    {
+      "id": "synchronized-tracks-and-annotations",
+      "status": "passed"
+    },
+    {
+      "id": "measurement-track-layout-export-import",
+      "status": "passed"
+    },
+    {
+      "id": "engineering-search",
+      "status": "passed"
+    },
+    {
+      "id": "categorized-command-search-and-keyboard-navigation",
+      "status": "passed"
+    },
+    {
+      "id": "layout-removal-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "named-layout",
+      "status": "passed"
+    },
+    {
+      "id": "six-role-presets-preserve-project-scratch",
+      "status": "passed"
+    },
+    {
+      "id": "visual-matrix-manifest-complete",
+      "status": "passed"
+    },
+    {
+      "id": "visual-artifact-byte-identity",
+      "status": "passed"
+    },
+    {
+      "id": "genesis-flagship-contract-replacement-regression-export-restore",
+      "status": "passed"
+    },
+    {
+      "id": "demo-journey-artifacts-retained",
+      "status": "passed"
+    },
+    {
+      "id": "all-guided-demo-browser-routes",
+      "status": "passed"
+    },
+    {
+      "id": "explicit-dialog-decisions",
+      "status": "passed"
+    },
+    {
+      "id": "no-page-errors-or-external-requests",
+      "status": "passed"
+    },
+    {
+      "id": "android-central-reference-journey",
+      "status": "passed"
+    }
+  ],
+  "sources": {
+    "index.html": "c941a63d635f6e7540a277259b74a5873f521eaa4fa279e275c865b46dde8fe1",
+    "studio/app.mjs": "410510357f9acdcd83094e29755b0f00054bd498cbdbc2c0af111dda94311c0a",
+    "studio/style.css": "9c5a07c17cf8c262305d71cf11c9e895cb838042bd14d0792b1c143f10668236",
+    "studio/runtime.mjs": "6e99c22778daff45f8a01a736f6ea91ff9ea8872b24b2e17aabf179ef919a2ac",
+    "studio/requirements.mjs": "c88dd2af45b843e6f60d9452840e61591fede0cd460db552092fb5fc78be4318",
+    "studio/project-services.mjs": "994ba7cadee77198b69b1d49e000087db20c6c0ce011d530e944a1401e8c38d7",
+    "studio/development.mjs": "377a447ecc763ed69b1a245f4d6737847ffd1e07c8b1857d99a2f7e38ecfc389",
+    "studio/analysis.mjs": "689688d990f71613e143b135ee794be5d009964190f46423dbb7c8d5b2983209",
+    "studio/scenario-worker.mjs": "1717baeeb87140451f0d4b6ae51cc50a08352493f9614d92ed52c4428df8a50f",
+    "studio/engineering.mjs": "2e76ccb5555e2262e4df078cf50bf3aa9428f681ad6e9f78864b6d54a3929f4f",
+    "studio/measurement-tools.mjs": "d9d8f1679a58cc70c4cb0bbe56d85c53a432fef8c0f9bfafde98421ec8081065",
+    "studio/oaif-review-panel.mjs": "074f3c2b95e4226c442bf945eb6dc89e39c5a960c08cebef1b72fdefa9bb4e70",
+    "studio/oaif5-authority.mjs": "5e24e81899473e45341c0cca43bfdbbc8e217f90404dbbecafe29f3b842c7baf",
+    "studio/oaif5-contract.mjs": "7bdc228980fe057161060b0828d222279ec7c25fa22d32de9fc24dbd783b0253",
+    "studio/oaif5-zonal.mjs": "0b196262fe4e55037af266b3448de960486614288c820388e6b60d7cc0fc343d",
+    "studio/oaif5-zonal-lab.mjs": "d21a7875a32c838acc073ee4874e84b4f71005d03b29631c1f124523795fdab8",
+    "studio/oaif5-conformance.mjs": "363ee2f87fd179b5ceb70a8d01a8c21a6a6ab33cf8021075e161e1afcd09ce7e",
+    "lab/oaif-review-inspection.mjs": "494bdd9b354ff6e52029fdc68bf2f699628685692e9abb8400a249a011e6f0a1",
+    "studio/assistant-workspace.mjs": "90b8c4ca558188cb8637076de5b66108763e7d3794841e12eb92720d2c5dcbc7",
+    "studio/workspace-presets.mjs": "9e2825d4c0b8defcf2fdfaded8064e8c626c725f06ab9a0334337d4e11e9f6d9",
+    "studio/ecu-replacement.mjs": "c46fd15ccdc07b68397a32e25ee3ee981d716683fa8129d624f58706a0ab6edb",
+    "studio/service-allocation.mjs": "73ada44705011b3588c1e3406c4e44d64a06cba4538baa9e7f07bcf60861aeff",
+    "core/assistant-policy.mjs": "0608267c9d8c0c89fc6439414ef4cdd284181ef978ab7af25abcd264570bd8cc",
+    "core/semantic-rename.mjs": "2c1f5edecc8949048f4e0ba9d75b0ee2bf30fd7f937f61a4d9fa4f5c510bf655",
+    "lab/simulation-sweep.mjs": "6354457dc8cb0ee0bcfb6724614d80276a88b0d64ebf7b70b32265e5422d292e",
+    "lab/safety-project.mjs": "ba497b3f7ac0bccd58238da743d4a61b5317c9c2cb83d3b33b4b9f0df72f1085",
+    "lab/dbc-profile.mjs": "e9aedc8896de2c2637b9f2b4406b6c31d52d5406fc7014358a6ff57ae0fd634c",
+    "lab/network-observations.mjs": "2cc676d0672881909e11c314410f90da5fa6d133f6bbb3e459aa235225d202a1",
+    "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
+    "lab/project.mjs": "532ea391f2816651cd6daa4ca48f015b5a18019627e921146e0b7b4d2545ab77",
+    "lab/renderer.mjs": "a7d1bc592418eb2956267362328eb76b4d3ad44bb58801e1a1f8dd075e5b8ba9",
+    "lab/vehicle-geometry.mjs": "14188594165fa171c9a4ac803eb7b9d6a35dfc8522329762927dbb5925d1fe35",
+    "lab/measurement.mjs": "4289d9da95218b10d1c22ec6ce34be437b71ea2aab8d46ec059ae357bf66eb33"
+  },
+  "compression": {
+    "sources": {
+      "index.html": {
+        "path": "index.html",
+        "diskBytes": 164723,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 36206,
+        "devCompression": "br"
+      },
+      "studio/app.mjs": {
+        "path": "studio/app.mjs",
+        "diskBytes": 340413,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 91028,
+        "devCompression": "br"
+      },
+      "studio/style.css": {
+        "path": "studio/style.css",
+        "diskBytes": 70823,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 18067,
+        "devCompression": "br"
+      },
+      "studio/runtime.mjs": {
+        "path": "studio/runtime.mjs",
+        "diskBytes": 66893,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 15582,
+        "devCompression": "br"
+      },
+      "studio/requirements.mjs": {
+        "path": "studio/requirements.mjs",
+        "diskBytes": 29143,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7700,
+        "devCompression": "br"
+      },
+      "studio/project-services.mjs": {
+        "path": "studio/project-services.mjs",
+        "diskBytes": 35250,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 8058,
+        "devCompression": "br"
+      },
+      "studio/development.mjs": {
+        "path": "studio/development.mjs",
+        "diskBytes": 14703,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4435,
+        "devCompression": "br"
+      },
+      "studio/analysis.mjs": {
+        "path": "studio/analysis.mjs",
+        "diskBytes": 30303,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 10367,
+        "devCompression": "br"
+      },
+      "studio/scenario-worker.mjs": {
+        "path": "studio/scenario-worker.mjs",
+        "diskBytes": 1533,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 691,
+        "devCompression": "br"
+      },
+      "studio/engineering.mjs": {
+        "path": "studio/engineering.mjs",
+        "diskBytes": 13034,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4216,
+        "devCompression": "br"
+      },
+      "studio/measurement-tools.mjs": {
+        "path": "studio/measurement-tools.mjs",
+        "diskBytes": 12303,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3993,
+        "devCompression": "br"
+      },
+      "studio/oaif-review-panel.mjs": {
+        "path": "studio/oaif-review-panel.mjs",
+        "diskBytes": 11096,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3987,
+        "devCompression": "br"
+      },
+      "studio/oaif5-authority.mjs": {
+        "path": "studio/oaif5-authority.mjs",
+        "diskBytes": 154365,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 27767,
+        "devCompression": "br"
+      },
+      "studio/oaif5-contract.mjs": {
+        "path": "studio/oaif5-contract.mjs",
+        "diskBytes": 35265,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 10568,
+        "devCompression": "br"
+      },
+      "studio/oaif5-zonal.mjs": {
+        "path": "studio/oaif5-zonal.mjs",
+        "diskBytes": 22095,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 6736,
+        "devCompression": "br"
+      },
+      "studio/oaif5-zonal-lab.mjs": {
+        "path": "studio/oaif5-zonal-lab.mjs",
+        "diskBytes": 226637,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 38524,
+        "devCompression": "br"
+      },
+      "studio/oaif5-conformance.mjs": {
+        "path": "studio/oaif5-conformance.mjs",
+        "diskBytes": 10485,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3360,
+        "devCompression": "br"
+      },
+      "lab/oaif-review-inspection.mjs": {
+        "path": "lab/oaif-review-inspection.mjs",
+        "diskBytes": 6861,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 2875,
+        "devCompression": "br"
+      },
+      "studio/assistant-workspace.mjs": {
+        "path": "studio/assistant-workspace.mjs",
+        "diskBytes": 19808,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 5663,
+        "devCompression": "br"
+      },
+      "studio/workspace-presets.mjs": {
+        "path": "studio/workspace-presets.mjs",
+        "diskBytes": 1466,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 567,
+        "devCompression": "br"
+      },
+      "studio/ecu-replacement.mjs": {
+        "path": "studio/ecu-replacement.mjs",
+        "diskBytes": 21927,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 6392,
+        "devCompression": "br"
+      },
+      "studio/service-allocation.mjs": {
+        "path": "studio/service-allocation.mjs",
+        "diskBytes": 3062,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1138,
+        "devCompression": "br"
+      },
+      "core/assistant-policy.mjs": {
+        "path": "core/assistant-policy.mjs",
+        "diskBytes": 13733,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4530,
+        "devCompression": "br"
+      },
+      "core/semantic-rename.mjs": {
+        "path": "core/semantic-rename.mjs",
+        "diskBytes": 3144,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1240,
+        "devCompression": "br"
+      },
+      "lab/simulation-sweep.mjs": {
+        "path": "lab/simulation-sweep.mjs",
+        "diskBytes": 3158,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1337,
+        "devCompression": "br"
+      },
+      "lab/safety-project.mjs": {
+        "path": "lab/safety-project.mjs",
+        "diskBytes": 17916,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 5598,
+        "devCompression": "br"
+      },
+      "lab/dbc-profile.mjs": {
+        "path": "lab/dbc-profile.mjs",
+        "diskBytes": 28170,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 8127,
+        "devCompression": "br"
+      },
+      "lab/network-observations.mjs": {
+        "path": "lab/network-observations.mjs",
+        "diskBytes": 24007,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7519,
+        "devCompression": "br"
+      },
+      "lab/domain.mjs": {
+        "path": "lab/domain.mjs",
+        "diskBytes": 12905,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4626,
+        "devCompression": "br"
+      },
+      "lab/project.mjs": {
+        "path": "lab/project.mjs",
+        "diskBytes": 25678,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7842,
+        "devCompression": "br"
+      },
+      "lab/renderer.mjs": {
+        "path": "lab/renderer.mjs",
+        "diskBytes": 142852,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 42254,
+        "devCompression": "br"
+      },
+      "lab/vehicle-geometry.mjs": {
+        "path": "lab/vehicle-geometry.mjs",
+        "diskBytes": 41201,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 13122,
+        "devCompression": "br"
+      },
+      "lab/measurement.mjs": {
+        "path": "lab/measurement.mjs",
+        "diskBytes": 60146,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 16822,
+        "devCompression": "br"
+      }
+    },
+    "stateCounts": {
+      "br": 33
+    },
+    "identityBytes": 1665098,
+    "transferBytes": 420937,
+    "server": "tools/serve.mjs",
+    "advertisesCompression": true,
+    "offered": "gzip, deflate, br",
+    "firstLoad": {
+      "requests": 155,
+      "transferSize": 2171710,
+      "encodedBodySize": 2125210,
+      "decodedBodySize": 10085706,
+      "compressedResponses": 154,
+      "engines": 154,
+      "scope": "Resource Timing for this navigation; header bytes included in transferSize, lazy workspace imports arrive on demand afterwards"
+    },
+    "state": "compressed"
+  },
+  "transfer": {
+    "requests": 155,
+    "transferSize": 2171710,
+    "encodedBodySize": 2125210,
+    "decodedBodySize": 10085706,
+    "compressedResponses": 154,
+    "engines": 154,
+    "scope": "Resource Timing for this navigation; header bytes included in transferSize, lazy workspace imports arrive on demand afterwards"
+  },
+  "status": "passed",
+  "startedAt": "2027-01-01T13:09:39.961Z",
+  "dialogDecisions": [
+    {
+      "type": "confirm",
+      "message": "Disable zonal controller 1? Newly unavailable services: motion, drive, steer, brake, energy, pose; newly unavailable signals: speed, acceleration, steering, brake, energy, position. Declared virtual dependencies only.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace virtual ECU ecu-0 with Reference virtual controller (built-in reference)? CPU budget 20 → 20; allocated 4. Illustrative cost 120 → 120. Retain identity, position, enabled state, services and links. Services: motion, energy, pose. Signals: speed, energy, position.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace virtual ECU ecu-0 with Reference virtual controller (built-in reference)? CPU budget 20 → 20; allocated 4. Illustrative cost 120 → 120. Retain identity, position, enabled state, services and links. Services: motion, energy, pose. Signals: speed, energy, position.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply virtual service allocation? drive : ecu-1 → ecu-2. Declared CPU allocation 7 / 20; remaining 13. Dependencies: motion → drive (declared-path). Newly available: none. Declared virtual topology only; safety qualification NOT RUN.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply virtual service allocation? drive : ecu-1 → ecu-2. Declared CPU allocation 7 / 20; remaining 13. Dependencies: motion → drive (declared-path). Newly available: none. Declared virtual topology only; safety qualification NOT RUN.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the reviewed virtual configuration? Existing configuration will be replaced; undo is available. Reference simulation resets; scratch remains separate.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the reviewed virtual configuration? Existing configuration will be replaced; undo is available. Reference simulation resets; scratch remains separate.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply 1 replacements to this local copy?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply 1 replacements to this local copy?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace unsaved local draft?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace the previous unexported reference capture?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace the previous unexported reference capture?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Remove saved display layout ⁨Smoke layout⁩?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Remove saved display layout ⁨Smoke layout⁩?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Create a separate Genesis demonstration project in this workspace? Existing projects are retained.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply the validated virtual controller replacement to this demonstration project?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the original demonstration configuration? This replaces subsequent edits in this project.",
+      "decision": "accept",
+      "explicit": true
+    }
+  ],
+  "dialogFailures": [],
+  "workspaceIds": [
+    "vehicle",
+    "architecture",
+    "hardware",
+    "software",
+    "simulation",
+    "measurement",
+    "diagnostics",
+    "requirements",
+    "verification",
+    "project",
+    "assistant"
+  ],
+  "renderer": "WebGL2",
+  "rendererState": "idle",
+  "rendererStatusLine": "3D preview ready; no GPU frames drawn yet",
+  "engineMissing": false,
+  "telemetryLine": "WebGL2 · 2 · software-minimum · authored reference geometry · low",
+  "performance": {
+    "interactiveReadyMs": 714.5,
+    "rendererReadyMs": 1700.7000000029802,
+    "hardwareConcurrency": 40,
+    "deviceMemoryGiB": 8,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36",
+    "scope": "Browser navigation-relative marks; not reference hardware qualification",
+    "navigationToSecondAnimationFrame": {
+      "samples": 22,
+      "p50Ms": 31,
+      "p95Ms": 90.79999999701977,
+      "maxMs": 125.20000000298023,
+      "scope": "Local DOM activation to two animation-frame callbacks; not input-to-photon"
+    },
+    "longTasks": {
+      "count": 194,
+      "durationsMs": [
+        101,
+        286,
+        194,
+        524,
+        334,
+        895,
+        63,
+        926,
+        86,
+        74,
+        54,
+        65,
+        61,
+        50,
+        51,
+        71,
+        89,
+        59,
+        74,
+        72,
+        54,
+        53,
+        56,
+        119,
+        160,
+        58,
+        120,
+        54,
+        81,
+        56,
+        51,
+        76,
+        99,
+        78,
+        74,
+        70,
+        52,
+        175,
+        154,
+        191,
+        69,
+        75,
+        62,
+        60,
+        53,
+        53,
+        156,
+        54,
+        83,
+        54,
+        57,
+        60,
+        51,
+        58,
+        64,
+        51,
+        66,
+        51,
+        51,
+        50,
+        53,
+        50,
+        245,
+        124,
+        50,
+        67,
+        50,
+        52,
+        52,
+        107,
+        71,
+        76,
+        499,
+        135,
+        499,
+        66,
+        444,
+        440,
+        407,
+        88,
+        429,
+        449,
+        434,
+        433,
+        428,
+        434,
+        96,
+        82,
+        75,
+        67,
+        59,
+        54,
+        58,
+        56,
+        55,
+        54,
+        54,
+        404,
+        107,
+        464,
+        62,
+        449,
+        444,
+        439,
+        86,
+        444,
+        468,
+        454,
+        435,
+        425,
+        404,
+        143,
+        117,
+        96,
+        100,
+        84,
+        78,
+        89,
+        95,
+        88,
+        78,
+        479,
+        138,
+        428,
+        69,
+        426,
+        415,
+        395,
+        92,
+        484,
+        425,
+        412,
+        428,
+        415,
+        451,
+        162,
+        123,
+        104,
+        118,
+        115,
+        117,
+        110,
+        410,
+        91,
+        456,
+        454,
+        395,
+        422,
+        84,
+        413,
+        391,
+        414,
+        439,
+        423,
+        432,
+        147,
+        115,
+        109,
+        114,
+        98,
+        109,
+        112,
+        108,
+        412,
+        104,
+        435,
+        64,
+        429,
+        409,
+        417,
+        86,
+        414,
+        415,
+        416,
+        419,
+        413,
+        432,
+        55,
+        386,
+        146,
+        481,
+        74,
+        449,
+        450,
+        430,
+        83,
+        407,
+        455,
+        472,
+        50,
+        466,
+        56,
+        446,
+        430
+      ],
+      "supported": true
+    }
+  },
+  "graphics": "renderer initialized; hardware qualification not asserted",
+  "visualReview": [
+    {
+      "workspace": "vehicle",
+      "width": 1280,
+      "height": 720,
+      "filename": "vehicle-1280x720.png",
+      "inventoryFile": "vehicle-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "92d815d8ae7f6e3fe18cb74b52bb1f65277744ba8c1606c57ea5fe596b4a1469",
+          "bytes": 147888,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "3f19ef37e85db8aed3f3b0d3f693d60bd637c74d038b8937343e4f3f41d96fa2",
+          "bytes": 823607,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 522,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 1280,
+      "height": 720,
+      "filename": "architecture-1280x720.png",
+      "inventoryFile": "architecture-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "079df6dcc40565951fe7bfe24b474ba5921e17b1af11a708b9182b86d4a71a15",
+          "bytes": 170163,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "7b3da2207ced987c9a94472c4ee1657cfece58f30a587f9371bd63ebfbebd8f4",
+          "bytes": 829413,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 532,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 1280,
+      "height": 720,
+      "filename": "hardware-1280x720.png",
+      "inventoryFile": "hardware-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "388431f6b1de75559e584388cb3aff25009582b6a563c3decf02af01662ad3af",
+          "bytes": 136303,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "2b5f7ac8e6bc988a72822329dd4b321f79efdf0aab0156a0f3eafea4dc81ee23",
+          "bytes": 815325,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 1280,
+      "height": 720,
+      "filename": "software-1280x720.png",
+      "inventoryFile": "software-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "39923b6ae0bb2b323a23b1f796733e8ad66971de31a22bc8faea49f19ef4badb",
+          "bytes": 137832,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "574e962e2f69531d1809a117727badf2d359c9431c98cf770cfe865725d84bf1",
+          "bytes": 816420,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 429,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 1280,
+      "height": 720,
+      "filename": "simulation-1280x720.png",
+      "inventoryFile": "simulation-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "ef860033143ad842b845893af960427dc2cedd48654327810d68cb438a8cda4e",
+          "bytes": 151465,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "37210b5b685690c7004f19f18420a3798346819ca7824b986f4010c82d9468c7",
+          "bytes": 824818,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 466,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 1280,
+      "height": 720,
+      "filename": "measurement-1280x720.png",
+      "inventoryFile": "measurement-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "9e4c838185d1e622ec30f317e25ee758c2087dff4f437fb8496ef5ccd946335b",
+          "bytes": 146094,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "e53143f544c35d2b4d4c7d48cc422730763a80b8ec7843cee8e17871f57c6b7b",
+          "bytes": 824153,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 558,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1280,
+      "height": 720,
+      "filename": "diagnostics-1280x720.png",
+      "inventoryFile": "diagnostics-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "fd2fe7078c69332d5ebcbafca98fccfb7c0896cf2d98f5e3d8bfceffc32ca23e",
+          "bytes": 139389,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "1daa7c70068b81ee7b0fe56fb9601216469c608e658f7cce344983c60adfa221",
+          "bytes": 815817,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 396,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 1280,
+      "height": 720,
+      "filename": "requirements-1280x720.png",
+      "inventoryFile": "requirements-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "dc531882545d3ce350af4f025bcd02be794176f241ffcf7db37579729b5bb647",
+          "bytes": 137254,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "21c22ef0bca6020c0f77bf24f8cbc4f301dc62e5cf752b9868b99e1ba10fa3fd",
+          "bytes": 817916,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 437,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 1280,
+      "height": 720,
+      "filename": "verification-1280x720.png",
+      "inventoryFile": "verification-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "761609034a818d80c03a889ade13fdd907fe4bc110067c3b3686fa5acf160abe",
+          "bytes": 138112,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "5a7bd2645424b98851118c8c57400087837534e3cf94f8ac3188c26f582aa54d",
+          "bytes": 818802,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 1280,
+      "height": 720,
+      "filename": "project-1280x720.png",
+      "inventoryFile": "project-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "128a8d7ba0ca0b645a05ba34fd4ec5d42d4089589908d0244aba761823190691",
+          "bytes": 140630,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "9b85afbd7727c17870a1799242ca5cf5245986d8bc1b97f1b309dc3999a4cfb7",
+          "bytes": 820866,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 1280,
+      "height": 720,
+      "filename": "assistant-1280x720.png",
+      "inventoryFile": "assistant-1280x720-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "3675d11d0b785797b180ba3c065108fa825c5cdf120f5d46820b7dfbe66daf26",
+          "bytes": 143812,
+          "width": 1280,
+          "height": 720
+        },
+        "inventory": {
+          "sha256": "ea46161f20dd5103dee929ece87351e6262f4b8d37338c60eb38b62d707b06f6",
+          "bytes": 817260,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 408,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "vehicle",
+      "width": 1920,
+      "height": 1080,
+      "filename": "vehicle-1920x1080.png",
+      "inventoryFile": "vehicle-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "6cdc93819fd11f8254b4894bde54658a3883bbbb9d390d14596b101c6048de4d",
+          "bytes": 357419,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "f977c1b88c0ab9456957bd3f76ad47d7c0c5272cb80e5e92f960e62b0be9db91",
+          "bytes": 823660,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 522,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 1920,
+      "height": 1080,
+      "filename": "architecture-1920x1080.png",
+      "inventoryFile": "architecture-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "345ad47798a2d6482954dee34ee5f335bd6834df5739cf962a106e3770180779",
+          "bytes": 254273,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "34956d45ed1b85f95809ea664c8ec8061b65d2006cde833fe89e44c2a81e35e9",
+          "bytes": 829493,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 532,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 1920,
+      "height": 1080,
+      "filename": "hardware-1920x1080.png",
+      "inventoryFile": "hardware-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "ba7cb83f2ee6804e33e86b2ff066b751a17feb284b02b2a7b945142080a5a171",
+          "bytes": 189617,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "ffd4e240a820f702313c0912901cfcf45ac1882807b18c02d2a9717b83b09cef",
+          "bytes": 815359,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 1920,
+      "height": 1080,
+      "filename": "software-1920x1080.png",
+      "inventoryFile": "software-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "514ed1825a5e2dfcabc7397943becf39b09711f6bbd1b7f8e69333a4a86d378b",
+          "bytes": 188550,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "022dbdee06f573184d6361448a7dc3afe1b2322f28f06c1732777ba6a8d4427c",
+          "bytes": 816454,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 429,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 1920,
+      "height": 1080,
+      "filename": "simulation-1920x1080.png",
+      "inventoryFile": "simulation-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "57648987d9ab44bb231836b22aa1dd503a008ff606f61b7777ada4edbbe1a943",
+          "bytes": 212823,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "abc96164eb1c22e52e58d73b21ca9d625d99df8f964bdbc4797763fceb195057",
+          "bytes": 824852,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 466,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 1920,
+      "height": 1080,
+      "filename": "measurement-1920x1080.png",
+      "inventoryFile": "measurement-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "e69c03866b6652e33476b8abafedc952d5e6d09e5fb44894a8ff00aae23394fb",
+          "bytes": 205960,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "fa578d71d60bd201e0b30762a64bc44e1229feb5ab4402daf7b5385ee3cecf28",
+          "bytes": 824209,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 558,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1920,
+      "height": 1080,
+      "filename": "diagnostics-1920x1080.png",
+      "inventoryFile": "diagnostics-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "2941a2f8f8bbc4c66e96ec12ed15200582b136611e06da2e63d27f52c26b7863",
+          "bytes": 192733,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "98762e2c22a93a4fcb4c7125bc277740167d0148deee5a3a121bffcf427d4813",
+          "bytes": 815845,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 396,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 1920,
+      "height": 1080,
+      "filename": "requirements-1920x1080.png",
+      "inventoryFile": "requirements-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "2e1e20c9d657750d1b93d9e57aaa95c1ffaaf9b571c17340013d98bd19b455e0",
+          "bytes": 208215,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "c0939fba96f49377ac0631b38cb847ec5a8c701f7cd92d994ab98b3ffa9ae45f",
+          "bytes": 817950,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 437,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 1920,
+      "height": 1080,
+      "filename": "verification-1920x1080.png",
+      "inventoryFile": "verification-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "1e09c87b46c07b607829b296ac10c644f8ced690254d051a6f91f785d2da2259",
+          "bytes": 204933,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "21c8cac04b5522a022e45c000d87c6c66b7b02d528776dda68dbc976ada55275",
+          "bytes": 818838,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 1920,
+      "height": 1080,
+      "filename": "project-1920x1080.png",
+      "inventoryFile": "project-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "47a72c303ed20378a029d3b68a60aa543446199c4280a68fda13dc18624622e6",
+          "bytes": 197885,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "ce6fb70d184b371dae0c8d093bd0a8051d024a625f0ca67eba2ba9e18eaac99f",
+          "bytes": 820904,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 1920,
+      "height": 1080,
+      "filename": "assistant-1920x1080.png",
+      "inventoryFile": "assistant-1920x1080-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "0bd1a0547c60586fa29e46768054c49df0f37eb81e0ea663ffb7320c0bebcbc2",
+          "bytes": 218103,
+          "width": 1920,
+          "height": 1080
+        },
+        "inventory": {
+          "sha256": "e0b1d05b8562730023329fc7031b036f0d774f8f2055c17eeedf043f9c9a5d1a",
+          "bytes": 817290,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 408,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "vehicle",
+      "width": 2560,
+      "height": 1440,
+      "filename": "vehicle-2560x1440.png",
+      "inventoryFile": "vehicle-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "64552451051312cdf404fa360b22ea50696161bc69b4c627f2e88e162c42b9de",
+          "bytes": 731009,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "e737e6aa85e9f841fe9670ef3767cec95eba8bb563be9dccb2fc9cde7a639105",
+          "bytes": 823674,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 522,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 2560,
+      "height": 1440,
+      "filename": "architecture-2560x1440.png",
+      "inventoryFile": "architecture-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "f7f205893c8e9a3d7a833fe5be8fb027a8472f883137e4692e614b53a709c759",
+          "bytes": 473237,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "28f37a150b9168ce695d177a531042a005ad490c31342845071ba45561e179d6",
+          "bytes": 829496,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 532,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 2560,
+      "height": 1440,
+      "filename": "hardware-2560x1440.png",
+      "inventoryFile": "hardware-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "f87cbe4152e8dd3a68dc7bae27e929734676d3563d3d30c51a8ec028a8b77c90",
+          "bytes": 235927,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "dd12adb303f9bd0f4213f5b24b9aa50d8e295dbb7b793fa6698bb412a82378e9",
+          "bytes": 815365,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 2560,
+      "height": 1440,
+      "filename": "software-2560x1440.png",
+      "inventoryFile": "software-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "5b777f9b15a5a598dee8ada986e038c0ebad32fcfb4a8b584c6038e9a09ccf4e",
+          "bytes": 223158,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "bc4a9c7efe3cfd75da00c1d45313bb369c88a9246da10f4f9ae4fd1a95e04cd1",
+          "bytes": 816459,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 429,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 2560,
+      "height": 1440,
+      "filename": "simulation-2560x1440.png",
+      "inventoryFile": "simulation-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "1b49d26eabfcb32e14f6ef34e39b7e83b28cdf5f9e92bd699fc7aa9e01404f9e",
+          "bytes": 263247,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "0c467bd796441a0ecbb564b5a36be9ff0b09c7811b05b4ea876b5edf32dc4896",
+          "bytes": 824856,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 466,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 2560,
+      "height": 1440,
+      "filename": "measurement-2560x1440.png",
+      "inventoryFile": "measurement-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "0edabf2f6aee93f293e7222f9ae82640a52d53c39f82773a42ae527e07877874",
+          "bytes": 241085,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "f5ce2f47abb92e2cf91be921e256a430138f3cca176c7c4bad95f957355181e6",
+          "bytes": 824220,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 558,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 2560,
+      "height": 1440,
+      "filename": "diagnostics-2560x1440.png",
+      "inventoryFile": "diagnostics-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "e161062dd40e24b72f6ac650d399c9d96275360fbfa4652b7191e7e269e8cb34",
+          "bytes": 232747,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "a17c6d0fab6f236d802e4a33166063098d4f5b333d536129160b9998449588da",
+          "bytes": 815846,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 396,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 2560,
+      "height": 1440,
+      "filename": "requirements-2560x1440.png",
+      "inventoryFile": "requirements-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "dfd0f6f25e4c497fb4d0ace3a2e0d1b506decc8d8ac4909a1b5211f486c34a04",
+          "bytes": 240907,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "da3d1c8f66546535dfc5d00bf1d01600a661f1af352d1b9ad0b63d196c76f512",
+          "bytes": 817957,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 437,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 2560,
+      "height": 1440,
+      "filename": "verification-2560x1440.png",
+      "inventoryFile": "verification-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "87aea8b0b7b57b15dc8e5b8d009cdab14abae8867537c91de1c2f4e0074db23e",
+          "bytes": 251249,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "4e90dca6d64cb3083266b13f87b68f5eceb60589243a6a6c1a1f3c140a34f72f",
+          "bytes": 818844,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 2560,
+      "height": 1440,
+      "filename": "project-2560x1440.png",
+      "inventoryFile": "project-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "160e94ba1c800b5c56060e366126dc9a7822527cb566d2ddd6109917ad6aa953",
+          "bytes": 261702,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "f60531a07c1acf3e24c4598a060898a881d44de57507b9b0b2d7886d5ff2c0dc",
+          "bytes": 820912,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 2560,
+      "height": 1440,
+      "filename": "assistant-2560x1440.png",
+      "inventoryFile": "assistant-2560x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "39e39a1807a6d02f7de400c7d2b84e08a7dc2066992ee9ec9c7d962faf7d7780",
+          "bytes": 255924,
+          "width": 2560,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "9dd191774242d153a0c923f92b47b4488eb949a02783ba6082249df5711b8bd9",
+          "bytes": 817298,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 408,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "vehicle",
+      "width": 3840,
+      "height": 2160,
+      "filename": "vehicle-3840x2160.png",
+      "inventoryFile": "vehicle-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "9c850f1f2e94ae02cb83e3059d31011f66269c839aad0f4fa6a24b6b2a864e38",
+          "bytes": 1095477,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "1fee797cddc7a596d9649a3b1d6f78fc8f91db94edee2118f815354658014f35",
+          "bytes": 823661,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 519,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 3840,
+      "height": 2160,
+      "filename": "architecture-3840x2160.png",
+      "inventoryFile": "architecture-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "567d27c2e140c07e939f3bb071ced9a41b965a1a6784584e06dc88e09c73ab52",
+          "bytes": 673167,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "bdf83b3f11774a6fa8a1f056bca0e24453145e997f512b74d9b846628edb5b94",
+          "bytes": 829521,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 529,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 3840,
+      "height": 2160,
+      "filename": "hardware-3840x2160.png",
+      "inventoryFile": "hardware-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "455bd783a4062a4085434ece57df189c13506710c4c3e5e668b56d398e39d7b6",
+          "bytes": 321418,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "0b02d4251d9324de48789598dddeb36e437cc4ddcc9072f277182b2f9d29f46d",
+          "bytes": 815350,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 390,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 3840,
+      "height": 2160,
+      "filename": "software-3840x2160.png",
+      "inventoryFile": "software-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "e982bce7cd8dc1e6110199bea1676ac175c5c88627bdabe668b8d7a5688eb83c",
+          "bytes": 309407,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "a68d7d10b6d9f86c04404b2293093b3de2f033eda44b4b53237a1916b4ebdf1a",
+          "bytes": 816441,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 426,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 3840,
+      "height": 2160,
+      "filename": "simulation-3840x2160.png",
+      "inventoryFile": "simulation-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "81f758746523d73dc213a44933ab9ac3a7cfd93faec85cf1f7695a90f784652b",
+          "bytes": 360624,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "172535bcac8e29c0aea5943b0bff6c33a98f551c40fde7b2fc22d8b6390f096b",
+          "bytes": 824838,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 463,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 3840,
+      "height": 2160,
+      "filename": "measurement-3840x2160.png",
+      "inventoryFile": "measurement-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "90512980743d1549f8a68f63c97d0626d732c0c7f93449534718a5c80ffed164",
+          "bytes": 445231,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "702d897e56890577531c55dd1d58d4b873f4f55481f8115f3949dc2174569fc7",
+          "bytes": 824220,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 555,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 3840,
+      "height": 2160,
+      "filename": "diagnostics-3840x2160.png",
+      "inventoryFile": "diagnostics-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "ff1649131d2c43dc3c25f4b9a717f3dc59252feefebb6f50032ff456874b7017",
+          "bytes": 251455,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "196196760c6c0e5b0756a02e3582d28f198bbac87a15248bf43719ccba5a1185",
+          "bytes": 815829,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 3840,
+      "height": 2160,
+      "filename": "requirements-3840x2160.png",
+      "inventoryFile": "requirements-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "ca3455bfade3c7d4e47cd0e66b7154f43b9ac70ded7e48c399c0f8cfa631b415",
+          "bytes": 338584,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "03a79c22ca6047eb9fae520591d44870f839915c7f15c9de81f21a06c7f53308",
+          "bytes": 817941,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 3840,
+      "height": 2160,
+      "filename": "verification-3840x2160.png",
+      "inventoryFile": "verification-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "88dd741919e372ce4a4567fd26c51976a39e16dbd60b7a32736ad414cb7d858b",
+          "bytes": 336953,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "2f8bf3c6a08f3c1a762ce2d7c053e9de3d0485010c1922c76d1e3ea001dffd98",
+          "bytes": 818831,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 431,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 3840,
+      "height": 2160,
+      "filename": "project-3840x2160.png",
+      "inventoryFile": "project-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "01a5b0f4c90347fdf8390ba5d0a353ec40bb388c2fd336f70e20e7a5daf1f2f8",
+          "bytes": 327261,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "7823ce88580a58f435eae436e72f2365ea83f27c165dd7793598d249d4fc2553",
+          "bytes": 820900,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 431,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 3840,
+      "height": 2160,
+      "filename": "assistant-3840x2160.png",
+      "inventoryFile": "assistant-3840x2160-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "d40cfdc28cc2371d9267f46a9de178aad725a9af7550bf95fa46afbfa8d1bf7f",
+          "bytes": 319865,
+          "width": 3840,
+          "height": 2160
+        },
+        "inventory": {
+          "sha256": "02324a6346b0dd47e3f884d6fd0152c616fc71e9ccebadebeb90f8539b7c3401",
+          "bytes": 817279,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 405,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "vehicle",
+      "width": 3440,
+      "height": 1440,
+      "filename": "vehicle-3440x1440.png",
+      "inventoryFile": "vehicle-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "122bc9d1a55720947f403f297c2b431f6aca0996272df88d55c0de78404be276",
+          "bytes": 818383,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "3d528a8ccc3b54fec9ed15e706cd99e120b162458e1a008db443d20ee4e73c85",
+          "bytes": 823658,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 519,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 3440,
+      "height": 1440,
+      "filename": "architecture-3440x1440.png",
+      "inventoryFile": "architecture-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "55a8aa8f5bef3af6c740310c06154b8a185ac3b5ac3c31ca521b516e8af3fe5c",
+          "bytes": 543811,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "5c23ececbb766f98551c61e0aae23a37b51653748db69456cdc6bccc387ae2bc",
+          "bytes": 829512,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 529,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 3440,
+      "height": 1440,
+      "filename": "hardware-3440x1440.png",
+      "inventoryFile": "hardware-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "b66c561cdc96650c3c1e2fd3d984982d5bf7a3449a4fb66012ed35dc0c30b1d9",
+          "bytes": 241264,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "1de0f48d9de42021f35eb0886a2f62f1e858cb197c7392bcdefb18f8fe834f94",
+          "bytes": 815349,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 390,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 3440,
+      "height": 1440,
+      "filename": "software-3440x1440.png",
+      "inventoryFile": "software-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "f6038dd72887fddc127eef21472232c6084fd411f61cd57929dc33fd338936fd",
+          "bytes": 229495,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "4362cb291b4c80d13177b0c1eeaa773f1d1f4bdc8fb868e973eb308262a25d4d",
+          "bytes": 816441,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 426,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 3440,
+      "height": 1440,
+      "filename": "simulation-3440x1440.png",
+      "inventoryFile": "simulation-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "fc26c0a2ec63077cab4543a60a1761d1d48b17adb35daf70f9e8cce835d39146",
+          "bytes": 269485,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "26bdf718fe504860cdd89aca79a08163dcda80b606e95bebae97e171c3445915",
+          "bytes": 824838,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 463,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 3440,
+      "height": 1440,
+      "filename": "measurement-3440x1440.png",
+      "inventoryFile": "measurement-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "0fd81c2662e1926d4b4a5db5c94e039987fc6de30aa197a2bee175d112e21b9a",
+          "bytes": 248148,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "c0554baa1a95761de64d4e177774e6200bc2af89f01e5bfcea1cf66254e80157",
+          "bytes": 824211,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 555,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 3440,
+      "height": 1440,
+      "filename": "diagnostics-3440x1440.png",
+      "inventoryFile": "diagnostics-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "8665ac42639f63d27cb1da706b8363f82e73af6df74975bc66056ef296700e46",
+          "bytes": 238365,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "3b711bc26e30f6af2502d9cab31c6d22007fc63f84f15d4ca0280386a68a5480",
+          "bytes": 815828,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 3440,
+      "height": 1440,
+      "filename": "requirements-3440x1440.png",
+      "inventoryFile": "requirements-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "1377da55da530c051a061b2a1f97d7e6990e7dc14b98c4f2a22b6b8653f0a9fa",
+          "bytes": 245918,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "a78788d8af2ce41ec57d50004475fd380ab7cf31d88ea7305c5baaa6324f4337",
+          "bytes": 817941,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 3440,
+      "height": 1440,
+      "filename": "verification-3440x1440.png",
+      "inventoryFile": "verification-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "41b2462e448b326004586689b0c5464c64670635d24f1e21855563226e7a7c61",
+          "bytes": 260385,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "f1c4858219274a07e545dd6c447bffb8c4b817701f81210d6fc18d3017f497f3",
+          "bytes": 818830,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 431,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 3440,
+      "height": 1440,
+      "filename": "project-3440x1440.png",
+      "inventoryFile": "project-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "62d81627fd7c798c100c27af59a877f53f3933a060fe3552c39eb2b557d5fbb6",
+          "bytes": 266741,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "eeddf54f48713d81e3fa7d95124d92ff722f1f7a11a7b43efec306573030d30c",
+          "bytes": 820899,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 431,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 3440,
+      "height": 1440,
+      "filename": "assistant-3440x1440.png",
+      "inventoryFile": "assistant-3440x1440-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "70d9f74a98812298bfb77e3c5b9a7532b005891812b98cbca25fb820750e262b",
+          "bytes": 261994,
+          "width": 3440,
+          "height": 1440
+        },
+        "inventory": {
+          "sha256": "a2349f344b5330e83d28a3fa2e918a668ee894468953d6d31fec705509d91e64",
+          "bytes": 817279,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 405,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "vehicle",
+      "width": 390,
+      "height": 844,
+      "filename": "vehicle-390x844.png",
+      "inventoryFile": "vehicle-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "732b0be283188874c2f24d23ab7de2396c7a5f97ee6188fd80df7a3974840627",
+          "bytes": 65123,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "f51f6ae8c600932af2864e1788d2a6a55355e536f14861d228378c637a92b2bf",
+          "bytes": 823085,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 522,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "architecture",
+      "width": 390,
+      "height": 844,
+      "filename": "architecture-390x844.png",
+      "inventoryFile": "architecture-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "0d1dac60b7349d212a599956b3fd24b02069e9c5a32337d3a74e001ee2e42e43",
+          "bytes": 59469,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "615775c77910b17a896f960f15dc9c0b9f3fef887521f120dcd0a88e563ba81e",
+          "bytes": 828838,
+          "controls": 1899
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 532,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "hardware",
+      "width": 390,
+      "height": 844,
+      "filename": "hardware-390x844.png",
+      "inventoryFile": "hardware-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "45169e10dffe7201abb48e9b7daa15c1053208c0db86adcce78af60284d5c9c3",
+          "bytes": 58596,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "803cfce1023d7a5b446e22e1b7e2669308545449200240977335fadd5058ebfc",
+          "bytes": 814922,
+          "controls": 1871
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 393,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "software",
+      "width": 390,
+      "height": 844,
+      "filename": "software-390x844.png",
+      "inventoryFile": "software-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "a9420509722c7882592837c2c058115e9a3776c2299dfb5791aa15b51a899cef",
+          "bytes": 58768,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "deffc143a2eda6b32574e13f37204b751af67b575f22bee6baf54b2e9719bc2c",
+          "bytes": 816005,
+          "controls": 1873
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 429,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "simulation",
+      "width": 390,
+      "height": 844,
+      "filename": "simulation-390x844.png",
+      "inventoryFile": "simulation-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "11e74bb77e1a149691fb09fb28e671481b95040c857d3752d63d6d687704c522",
+          "bytes": 58603,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "1debe8838b3210f66f006a5a564f3eefb60dc940dec1a0070e22997b4660c664",
+          "bytes": 824307,
+          "controls": 1891
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 466,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "measurement",
+      "width": 390,
+      "height": 844,
+      "filename": "measurement-390x844.png",
+      "inventoryFile": "measurement-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "1f3ca36288fdb299fe385acc8478983888ef6003f077bd9195e04b627386282b",
+          "bytes": 59333,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "43fbd633f82d46385a3f8bae28ea5f075341e9b220093af32f1bd26e4b01554d",
+          "bytes": 823554,
+          "controls": 1888
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 558,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 390,
+      "height": 844,
+      "filename": "diagnostics-390x844.png",
+      "inventoryFile": "diagnostics-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "662aabc04bc46366567e2a52dfbf66e3d1a4eb8e15fed1f05114109b4c5c3038",
+          "bytes": 60011,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "6a6ac42a4be994af540df858d04cf69887e762df1452024ba808f72a76603bbd",
+          "bytes": 815427,
+          "controls": 1872
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 396,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "requirements",
+      "width": 390,
+      "height": 844,
+      "filename": "requirements-390x844.png",
+      "inventoryFile": "requirements-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "97bd771810347199ce92bc6082d98a4c34b81af5e0f2c127242b6e471f1297fc",
+          "bytes": 59856,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "523f1d957fafe8a1a299194293e02929f45af27abbbdd9b4ec15f2c23edbec51",
+          "bytes": 817467,
+          "controls": 1876
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 437,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "verification",
+      "width": 390,
+      "height": 844,
+      "filename": "verification-390x844.png",
+      "inventoryFile": "verification-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "1f6c13c81967d12d496ae985bdd0e817ff7bcb22136c44daed13f595a8558f63",
+          "bytes": 60432,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "ea8875c2e18e15b74fa98986fc09e1189715a3f30b385c77ee609563b868d115",
+          "bytes": 818350,
+          "controls": 1878
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "project",
+      "width": 390,
+      "height": 844,
+      "filename": "project-390x844.png",
+      "inventoryFile": "project-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "107abee9be54b52559d83ec13520385a69331aefd14e55a93ede88b0aa5419f1",
+          "bytes": 59703,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "e67f2425b1bdbe07a6438d7e17e3a8de5d6b6dd6da2aab97230cafb0c3a435d2",
+          "bytes": 820411,
+          "controls": 1883
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 434,
+      "review": "NOT REVIEWED; captured for inspection"
+    },
+    {
+      "workspace": "assistant",
+      "width": 390,
+      "height": 844,
+      "filename": "assistant-390x844.png",
+      "inventoryFile": "assistant-390x844-controls.json",
+      "artifactIdentity": {
+        "screenshot": {
+          "sha256": "6782ecc6e90e1f06a6347c73b6b34700d5d7e1b46a884b15f58ba49e0b9afd3b",
+          "bytes": 63010,
+          "width": 390,
+          "height": 844
+        },
+        "inventory": {
+          "sha256": "772d5d6bc20a8de2c169cab04d66c3988b06adc4a57c46a149c22e74b718be4a",
+          "bytes": 816841,
+          "controls": 1875
+        },
+        "acceptance": "NOT_RUN",
+        "scope": "byte identity and PNG header dimensions only; pixels and provenance not independently reviewed"
+      },
+      "horizontalOverflow": 0,
+      "visibleNativeControls": 408,
+      "review": "NOT REVIEWED; captured for inspection"
+    }
+  ],
+  "visualMatrix": {
+    "expected": 66,
+    "recorded": 66,
+    "acceptance": "NOT_RUN",
+    "scope": "manifest completeness only; screenshots and artifact bytes not reviewed"
+  },
+  "demoArtifacts": [
+    {
+      "filename": "demo-center.png",
+      "kind": "screenshot",
+      "caption": "Demo Center open on the shipped product, guide list before the flagship run",
+      "byteLength": 81900,
+      "sha256": "fcd8077e67618f4b0a21c94d774566bfdc5eae5216df77456aaf85e5d9ab3e51",
+      "review": "NOT REVIEWED; captured from the running product"
+    },
+    {
+      "filename": "zarc-demo-05.json",
+      "kind": "download",
+      "caption": "Demo Center flagship export, byte-identical to the browser download",
+      "byteLength": 555434,
+      "sha256": "0dc83fbd0a98692959a09ffb1c2db624e2d5df9a151f9bc85d4d89cce6a068b1",
+      "records": 19,
+      "classification": "Synthetic demonstration candidate",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "filename": "demo-flagship-export.png",
+      "kind": "screenshot",
+      "caption": "Demo Center after the flagship report export download",
+      "byteLength": 89680,
+      "sha256": "eaddfd8c150b3a96297a1916422cfefede508f80bffe28d213848406ad6b6671",
+      "review": "NOT REVIEWED; captured from the running product"
+    }
+  ],
+  "finishedAt": "2027-01-01T13:12:15.541Z"
+}
