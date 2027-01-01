@@ -94,6 +94,7 @@ const timingSchemaKeywords = new Set([
   "$schema", "$id", "title", "$defs", "$ref", "type", "const", "enum",
   "pattern", "properties", "required", "additionalProperties",
   "items", "minItems", "maxItems", "oneOf", "minimum", "maximum", "minLength", "maxLength",
+  "allOf", "anyOf", "if", "then", "else", "not",
 ]);
 const own = (value, key) => Object.hasOwn(value, key);
 const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -122,10 +123,18 @@ function timingStructure(value, rule, root, schemas) {
       case "string": if (typeof value !== "string") return false; break;
       case "integer": if (!Number.isInteger(value)) return false; break;
       case "boolean": if (typeof value !== "boolean") return false; break;
+      case "null": if (value !== null) return false; break;
       default: throw new TypeError("Unsupported timing schema type");
     }
   }
   if (own(rule,"oneOf") && rule.oneOf.filter(choice => timingStructure(value,choice,root,schemas)).length !== 1) return false;
+  if (own(rule,"allOf") && !rule.allOf.every(choice => timingStructure(value,choice,root,schemas))) return false;
+  if (own(rule,"anyOf") && !rule.anyOf.some(choice => timingStructure(value,choice,root,schemas))) return false;
+  if (own(rule,"not") && timingStructure(value,rule.not,root,schemas)) return false;
+  if (own(rule,"if")) {
+    const branch = timingStructure(value,rule.if,root,schemas) ? rule.then : rule.else;
+    if (branch && !timingStructure(value,branch,root,schemas)) return false;
+  }
   if (typeof value === "number") {
     if (own(rule,"minimum") && value < rule.minimum) return false;
     if (own(rule,"maximum") && value > rule.maximum) return false;
