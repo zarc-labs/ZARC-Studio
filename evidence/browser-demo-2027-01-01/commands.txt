@@ -29,12 +29,29 @@ Host facts measured before running:
 
 3) Post-change harness run (the artifacts retained in this directory)
    npm run smoke
-   -> exit 0; build/browser/studio-C1DJpY/run.json; status "passed"; 49 checks
+   -> exit 0; build/browser/studio-gGA9T5/run.json; status "passed"; 49 checks
       (48 + demo-journey-artifacts-retained); 3 demo artifacts registered with digests;
-      revision 63bf7648. Copied here: run.json, demo-center.png, demo-flagship-export.png,
-      zarc-demo-05.json, vehicle.png, mobile.png, command-search-filtered.png.
+      revision 6fcfc766 (the harness stamps `git rev-parse HEAD` at run time, so this reports
+      this lane's own inventory commit). Copied here: run.json, demo-center.png,
+      demo-flagship-export.png, zarc-demo-05.json, vehicle.png, mobile.png,
+      command-search-filtered.png.
+      demo-center.png and demo-flagship-export.png came out byte-identical to run 3's predecessors
+      (sha256 284b5a18… and e065d081…), so the captures are reproducible; the export report differs
+      (ece4eea7…) because it carries run timestamps.
+      Retention detail: run.json is now written with a trailing newline, and zarc-demo-05.json is the
+      download bytes plus one trailing newline, because tests/source-hygiene.test.mjs:69 refuses a
+      tracked text file without one. Both digests of the export are recorded in run.json — sha256 for
+      the bytes the product emitted, storedSha256 for the file on disk — so the appended byte is
+      disclosed rather than hidden.
 
 4) Exact lab-browser leg browser commands from .github/workflows/lab-browser.yml
+   One attempt is disclosed as lost: the first re-run of the matrix leg after the report-writer fix
+   was started while the static server was still a task-scoped background process; that process hit
+   its own time limit and was killed mid-run, so the run directory (build/browser/studio-IXaQVU, 91
+   partial frames, no run.json) recorded a failed attempt and nothing was taken from it — it was then
+   deleted as scratch, so this line is the only remaining record of it. The server was
+   restarted detached (nohup node tools/serve.mjs 8760 --bind 127.0.0.1 --quiet, probed with curl ->
+   200) and the leg re-run to completion, reported below.
    node tools/qa-browser-controls.mjs --inventory
    -> exit 0 (INVENTORY_EXIT=0). Static control census then the smoke spawn:
       ids 1008, controls 676, missing [].
@@ -69,3 +86,36 @@ Limits of this ledger: every run above is on one Linux host, one CPU, software r
 no GPU, no real ECU, no vcan, no ZARC native runtime host, no ZARC estate checkout at the default
 sibling path, and no human visual review. Nothing here is an acceptance result: acceptance stays
 NOT RUN and the harness report itself says acceptance "NOT RUN".
+
+8) Dated correction 2027-01-01 — regeneration of visual-matrix-run.json
+   Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01 (an agent record; not a human review).
+   Section 4 above stays as written; this block corrects only which bytes the directory carries.
+   Measured before the change: evidence/browser-demo-2027-01-01/visual-matrix-run.json was
+   83153 bytes whose last byte is 0x7d, i.e. no final newline, and tests/source-hygiene.test.mjs:69
+   refused it. The harness itself writes a newline (tools/browser-smoke.mjs:445, and the fix landed
+   in a1c9ee7b after the 63bf7648 run that produced the committed copy), so that byte pattern also
+   showed the retained copy predated the harness that now ships. Its demoArtifacts entry carried no
+   storedByteLength/storedSha256/schema/demo/reportLimitations/reportAcceptanceField, all of which
+   9474692c adds. Appending a byte would have hidden that, so the file was regenerated instead.
+   Command: ZARC_VISUAL_MATRIX=1 ZARC_STUDIO_PORT=8760 node tools/browser-smoke.mjs
+   (the same harness spawn tools/qa-browser-controls.mjs performs for the lab-browser leg)
+   -> build/browser/studio-2rfJPc/run.json; status "passed"; 51 checks (49 +
+      visual-matrix-manifest-complete + visual-artifact-byte-identity); 66 visual rows over the 6
+      REVIEW_VIEWPORTS x 11 workspaces, each row review "NOT REVIEWED; captured for inspection";
+      revision 25829709e6b1995131368347d327e48cad0aa78a; startedAt 2027-01-01T14:01:42.448Z,
+      finishedAt 2027-01-01T14:04:20.385Z; 83687 bytes, last byte 0x0a; sha256
+      0eda3b6acbb42be5bd6b1821ded85a659dc34dd0f5f90b6979fd344c47dbb406. The harness log holds only
+      the report path — no stack trace — and the report says status "passed"; the shell's exit code
+      for that detached run was not captured, so it is not claimed here.
+   Copied unchanged over evidence/browser-demo-2027-01-01/visual-matrix-run.json. Its 66 frames and
+   66 control inventories stay in build/browser/studio-2rfJPc/ uncommitted; every one of their
+   byte counts and sha256 digests is inside the report at visualReview[].artifactIdentity.
+   Diff against the corrected section-4 copy (216 differing leaf paths): .revision, .startedAt,
+   .finishedAt, 196 .performance.* timings/long-task samples, 8 .visualReview.* artifact identity
+   fields (4 frames' screenshot sha256+bytes), and .demoArtifacts[1] (the export carries run
+   timestamps, plus the disclosure fields the newer harness adds). Identical: all 51 check ids, all
+   served-source sha256 digests, the compression and transfer record shape, workspaceIds, renderer.
+   Not changed by this correction: run.json, zarc-demo-05.json, mobile.png, vehicle.png,
+   demo-center.png, demo-flagship-export.png and command-search-filtered.png remain section 3's
+   studio-gGA9T5 artifacts at revision 6fcfc766. manifest.json was re-derived from the bytes on disk
+   and now names each file's producing run instead of presenting one run.

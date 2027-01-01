@@ -8,6 +8,9 @@ tests/dev-server-compression.test.mjs, tests/de-measurement-views.test.mjs,
 tests/diag-session-start.test.mjs, tests/oaif-native-admission.test.mjs,
 tests/android-central-browser-admission.test.mjs, tests/w2-ux-completion.test.mjs and the
 requirements/runtime-workspace browser legs that are not listed here) all ran and passed.
+The same 28-name set appeared in the post-change run, whose 7 failures (tests/ci-main-consolidation,
+tests/generated-surface-drift x3, tests/licence-review x2, tests/licence) are failures of other lanes'
+suites caused by an untracked .github/workflows/next-surface.yml, not skips; see npm-test-rerun.txt.
 
 12 x tests/runtime-bridge.test.mjs
   revision discovery and actual native runtime session          (:35  skip:!enabled)

@@ -4,7 +4,7 @@
   "demo": "05",
   "title": "Multi-vendor ECU replacement",
   "scope": "Guided synthetic replacement",
-  "projectId": "33577f7f-8497-4e56-a115-e5c8f58532b6",
+  "projectId": "0d89efde-b18b-431e-8967-bde1ed4e78fd",
   "before": {
     "provider": "educational longitudinal + kinematic yaw",
     "steps": 50,
