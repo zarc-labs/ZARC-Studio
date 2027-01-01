@@ -30,11 +30,11 @@ export function admitModuleSet(document, schemas, isIntegerToken) {
   const context={semanticLibrary:library};
   if (timing!==undefined) context.timing=timing;
   if (Object.hasOwn(document,"values")) {
-    outcome=admitValueDocument({format:"oaif.value-document/1",...context,entries:document.values},schemas,isIntegerToken);
+    outcome=admitValueDocument({format:schemas["value-document"].properties.format.const,...context,entries:document.values},schemas,isIntegerToken);
     if (outcome!=="ADMIT") return outcome;
   }
   if (Object.hasOwn(document,"measurements")) {
-    outcome=admitMeasurementDocument({format:"oaif.measurement-document/1",...context,measurements:document.measurements},schemas);
+    outcome=admitMeasurementDocument({format:schemas["measurement-document"].properties.format.const,...context,measurements:document.measurements},schemas);
     if (outcome!=="ADMIT") return outcome;
   }
   if (Object.hasOwn(document,"domainCatalog")) {
