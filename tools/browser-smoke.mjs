@@ -265,58 +265,76 @@ try{
  assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
  assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
  {
- // OAIF2-079: the same panel must route a 6.0.0 normative DECLARATION to the carrier and never fall
- // through to the review-record path — the silent misroute the single-contract era exists to close.
- const bytes=Buffer.from(payload('source:examples/temperature.json'));
+ // The active declaration path uses native OAIF 7 grammar. Keep the historical
+ // carrier's declaration as a negative vector instead of admitting it as a product contract.
+ const legacyBytes=Buffer.from(payload('source:examples/temperature.json'));
+ const legacyPin=createHash('sha256').update(legacyBytes).digest('hex');
+ await page.locator('#oaifReviewFile').setInputFiles({name:'retired-temperature.json',mimeType:'application/json',buffer:legacyBytes});
+ await page.locator('#oaifReviewPin').fill(legacyPin);await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('OAIF declaration refused: SCHEMA'));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ assert.equal(await page.locator('#oaifReviewFilter').isDisabled(),true);
+ check('oaif-retired-declaration-refused-in-browser');
+ // Native typed composition with a real, separately selected semantic context.
+ // Document format and declaration version are independent of the product release version.
+ const library={format:'oaif.semantic-library/1',library:'org.example.browserSmoke',version:'1.0.0',units:[],quantities:[],frames:[],types:[]};
+ const composition={format:'oaif.typed-composition/1',id:'org.example.browserComposition',version:'1.0.0',library:{id:library.library,version:library.version},groups:[{id:'vehicle'}],components:[{id:'Sensor',version:'1.0.0',ports:[{id:'reading',direction:'out',type:'float64'}]}],instances:[{id:'sensor',component:'Sensor',version:'1.0.0',group:'vehicle'}],links:[]};
+ const bytes=Buffer.from(JSON.stringify(composition)),libraryBytes=Buffer.from(JSON.stringify(library));
  const pin=createHash('sha256').update(bytes).digest('hex');
- const model=await inspectPinnedInput(new Uint8Array(bytes),pin);
- assert.equal(model.kind,'NORMATIVE_CONTRACT','the carried example is not what this checkout thinks it admits');
+ const model=await inspectPinnedInput(bytes,pin,{libraryBytes});
+ assert.equal(model.kind,'NORMATIVE_CONTRACT');
+ assert.deepEqual(model.document,composition);
+ assert.equal(model.release,'7.0.0');
  const lines=[
-  'OAIF declaration · '+model.identity+' · revision '+model.revision,
-  'Normative format '+model.format+' · release '+model.release+' · upstream '+model.oaif_commit,
-  'Admitted against the carried grammar '+model.grammar_origin_path+' · '+model.grammar_sha256,
-  'Exact source SHA-256: '+model.source_sha256+' (matched the supplied pin)',
-  'Canonical declaration SHA-256: '+model.declaration_sha256,
+  'Normative format '+composition.format+' · release '+model.release+' · upstream '+model.oaif_commit,
+  'Exact source SHA-256: '+pin+' (matched the supplied pin)',
+  'Offline declaration admission only; no runtime binding, physical accuracy, product acceptance or qualification is established.',
  ];
- const view=contractView(model);
- await page.locator('#oaifReviewFile').setInputFiles({name:'temperature.json',mimeType:'application/json',buffer:bytes});
+ await page.locator('#oaifReviewFile').setInputFiles({name:'composition.json',mimeType:'application/json',buffer:bytes});
  await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('OAIF declaration refused: CONTEXT_REQUIRED'));
+ assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
+ assert.equal(await page.locator('#oaifReviewFilter').isDisabled(),true);
+ const contextInput=page.locator('#oaifReviewLibrary');
+ await contextInput.setInputFiles({name:'library.json',mimeType:'application/json',buffer:libraryBytes});
+ await page.locator('#oaifReviewLoad').click();
  await page.waitForFunction(()=>{const st=document.querySelector('#oaifReviewStatus'),f=document.querySelector('#oaifReviewFilter');return f.disabled===false&&st.textContent.includes('verified against supplied digest');});
  const shown=await page.locator('#oaifReviewResult').textContent();
  for(const line of lines)assert.ok(shown.includes(line),'the declaration panel never renders: '+line);
- const refusals=model.refusals;
- const refusalLine='Offline declaration admission only · consumer cutover '+refusals.consumer_cutover
-  +' · normative admission '+refusals.normative_admission+' · release authorisation '+refusals.release_authorization
-  +' · rights clearance '+refusals.rights_clearance+' · independent review '+refusals.independent_review
-  +' · qualification '+refusals.qualification;
- assert.ok(shown.includes(refusalLine),'the six recorded refusals are not stated together in the carrier\'s own words');
- // The review record's own copy must not appear for a declaration, or the paths have merged.
  for(const retired of ['Review identity matched','Cross-domain time ordering NOT ESTABLISHED','Enforced review identity']){
   assert.ok(!shown.includes(retired),'the declaration path rendered review-record copy: '+retired);
  }
  const contractRows=page.locator('#oaifReviewResult table').last().locator('tbody tr');
- assert.equal(await contractRows.count(),view.rows.length,'the declared interaction count on screen disagrees with the carrier');
- for(const [index,row] of view.rows.entries())for(const [cell,value] of row.entries()){
-  assert.equal(await contractRows.nth(index).locator('td').nth(cell).textContent(),value,'rendered interaction cell '+index+','+cell);
+ const expectedRows=Object.entries(composition).flatMap(([key,value])=>Array.isArray(value)?value.map((item,i)=>[key+'['+i+']',JSON.stringify(item)]):[[key,JSON.stringify(value)]]);
+ const view=contractView(model);
+ assert.deepEqual(view.rows,expectedRows,'the offline projection disagrees with the declared fields');
+ assert.equal(await contractRows.count(),expectedRows.length);
+ for(const [index,row] of expectedRows.entries())for(const [cell,value] of row.entries()){
+  assert.equal(await contractRows.nth(index).locator('td').nth(cell).textContent(),value,'rendered declaration field '+index+','+cell);
  }
- assert.ok(shown.includes('Declared interactions — '+view.count+' matching'),'the interaction table is captioned without its count');
+ assert.ok(shown.includes('Declaration fields — '+expectedRows.length+' matching'));
  await page.locator('#oaifReviewFilter').fill('zzz');assert.equal(await contractRows.count(),0);
- await page.locator('#oaifReviewFilter').fill('float');assert.equal(await contractRows.count(),1);
+ await page.locator('#oaifReviewFilter').fill('float64');assert.equal(await contractRows.count(),1);
  await page.locator('#oaifReviewFilter').fill('');
- // A declaration whose pin does not match is refused with no stale output, as the review path is.
- await page.locator('#oaifReviewPin').fill('0'.repeat(64));
+ // Context changes and source digest mismatches must invalidate already shown data.
+ await contextInput.setInputFiles([]);
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
  await page.locator('#oaifReviewLoad').click();
- await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('digest mismatch'));
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('OAIF declaration refused: CONTEXT_REQUIRED'));
+ await contextInput.setInputFiles({name:'library.json',mimeType:'application/json',buffer:libraryBytes});
+ await page.locator('#oaifReviewPin').fill('0'.repeat(64));
+ await page.locator('#oaifReviewLoad').click();
+ await page.waitForFunction(()=>document.querySelector('#oaifReviewStatus').textContent.includes('Source SHA-256 mismatch'));
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'','a refused declaration left its previous rendering on screen');
  await page.locator('#oaifReviewPin').fill(pin);await page.locator('#oaifReviewLoad').click();
- await page.waitForFunction(ident=>document.querySelector('#oaifReviewResult').textContent.includes(ident),model.identity);
+ await page.waitForFunction(format=>document.querySelector('#oaifReviewResult').textContent.includes(format),model.format);
  await page.locator('#oaifReviewClear').click();
  assert.equal(await page.locator('#oaifReviewResult').textContent(),'');
  assert.equal(await page.locator('#oaifReviewPin').inputValue(),'');
+ assert.equal(await contextInput.inputValue(),'');
  assert.equal(await page.locator('#recordingInfo').textContent(),priorRecording);
  assert.equal(await page.locator('#projectTitle').textContent(),priorProject);
- check('oaif5-normative-declaration-panel-path');
+ check('oaif7-native-declaration-context-refusal-and-inspection');
  }
  await page.locator('#oaifReviewPanel > summary').click();
  check('oaif-review-diagnostic-quality-clear-and-workspace-isolation');

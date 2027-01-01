@@ -1112,8 +1112,8 @@ test('the compressing server is a drop-in for the documented start path over the
   assert.ok(preds.length>=10,'the scan found only '+preds.length+' zero-parameter page predicates, so it is vacuous -- the harness call shape changed');
   const leak=/\bmodel\.[a-zA-Z_$]/;
   for(const p of preds)assert.ok(!leak.test(p),'a predicate evaluated in the page reads the Node-side contract object: '+p.slice(0,90));
-  assert.match(smoke,/waitForFunction\(\s*ident\s*=>[^;]*includes\(ident\)\s*,\s*model\.identity\s*\)/,
-   'the review-result wait must hand the expected identity in as an argument instead of closing over it');
+  assert.match(smoke,/waitForFunction\(\s*format\s*=>[^;]*includes\(format\)\s*,\s*model\.format\s*\)/,
+   'the review-result wait must hand the expected declaration format in as an argument instead of closing over it');
   assert.ok(leak.test('(()=>document.querySelector("#x").textContent.includes(model.identity))'),
    'control: this scan must detect the exact shape that failed the pilot');
  });
