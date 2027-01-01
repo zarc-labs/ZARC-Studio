@@ -81,7 +81,9 @@ function values(token,value,types,clocks,integerToken) {
       switch(t.kind) {
         case "enum": case "flags": symbolValue(value,t); break;
         case "fixed": interpretInteger(t.storage,value); break;
-        case "boundedText": boundedText(value,t.maxUtf8Bytes); break;
+        case "boundedText":
+          if (typeof value !== "string") fail("VALUE_LENGTH");
+          boundedText(value,t.maxUtf8Bytes); break;
         case "boundedBytes": octets(value,integerToken,t.maxBytes); break;
         case "rational": readExactRational(value); break;
         case "record": {
