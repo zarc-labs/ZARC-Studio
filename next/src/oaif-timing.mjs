@@ -94,7 +94,7 @@ const timingSchemaKeywords = new Set([
   "$schema", "$id", "title", "$defs", "$ref", "type", "const", "enum",
   "pattern", "properties", "required", "additionalProperties",
   "items", "minItems", "maxItems", "oneOf", "minimum", "maximum", "minLength", "maxLength",
-  "allOf", "anyOf", "if", "then", "else", "not", "uniqueItems",
+  "allOf", "anyOf", "if", "then", "else", "not", "uniqueItems", "contains",
 ]);
 const own = (value, key) => Object.hasOwn(value, key);
 const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -108,11 +108,12 @@ function timingStructure(value, rule, root, schemas) {
     if (!targetRoot) throw new TypeError("Unresolved declared schema reference");
     let targetRule = targetRoot;
     if (fragment) {
-      const prefix = "/$defs/";
-      if (!fragment.startsWith(prefix) || !own(targetRoot.$defs ?? {},fragment.slice(prefix.length))) {
-        throw new TypeError("Unresolved declared schema definition");
+      if (!fragment.startsWith("/")) throw new TypeError("Expected schema JSON pointer");
+      for (const part of fragment.slice(1).split("/")) {
+        const key=part.replace(/~1/g,"/").replace(/~0/g,"~");
+        if (!targetRule || !own(targetRule,key)) throw new TypeError("Unresolved declared schema pointer");
+        targetRule=targetRule[key];
       }
-      targetRule = targetRoot.$defs[fragment.slice(prefix.length)];
     }
     if (!timingStructure(value,targetRule,targetRoot,schemas)) return false;
   }
@@ -161,6 +162,7 @@ function timingStructure(value, rule, root, schemas) {
     if (own(rule,"maxItems") && value.length > rule.maxItems) return false;
     if (rule.uniqueItems === true && new Set(value.map(item => JSON.stringify(item))).size !== value.length) return false;
     if (rule.items && !value.every(item => timingStructure(item,rule.items,root,schemas))) return false;
+    if (rule.contains && !value.some(item => timingStructure(item,rule.contains,root,schemas))) return false;
   }
   return true;
 }
