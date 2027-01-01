@@ -8,7 +8,7 @@ This is the continuing implementation of the independent React/TypeScript workbe
 
 ## Candidate development
 
-From this directory, install the candidate dependencies, run `npm run dev`, and open the URL printed by Vite. Run `npm test` for focused domain tests and `npm run build` for TypeScript and bundling. `npm test` runs `node --import tsx --test tests/*.test.mjs`: six of these suites import `src/*.ts`, and the Node 22 build this repository targets has no type-stripping compiled in (`node --experimental-strip-types` answers `ERR_NO_TYPESCRIPT`), so `tsx` is declared in `devDependencies` rather than assumed. Install it with the rest of the candidate dependencies before running. Dependencies are proposed exact versions; a generated lockfile, resolved dependency inventory, build verification and formal selection are still outstanding, which is why `next/package-lock.json` is ignored rather than committed. Do not copy this manifest over the controlled baseline.
+From this directory, install the candidate dependencies, run `npm run dev`, and open the URL printed by Vite. Run `npm test` for focused domain tests and `npm run build` for TypeScript and bundling. `npm test` runs `node --import tsx --test tests/*.test.mjs`: six of these suites import `src/*.ts`, and the Node 22 build this repository targets has no type-stripping compiled in (`node --experimental-strip-types` answers `ERR_NO_TYPESCRIPT`; measured 2027-01-01 that clause is true of the system `node` on this estate host, v22.22.1, and false of the estate's own v22.24.0 — see "Which Node 22 the loader was justified against"), so `tsx` is declared in `devDependencies` rather than assumed. Install it with the rest of the candidate dependencies before running. Dependencies are proposed exact versions; a generated lockfile, resolved dependency inventory, build verification and formal selection are still outstanding, which is why `next/package-lock.json` is ignored rather than committed. Do not copy this manifest over the controlled baseline.
 
 ## Candidate workbench surfaces in source
 
@@ -58,6 +58,38 @@ script as `node --import tsx --test tests/*.test.mjs`, so the manifest states wh
 needs instead of relying on an unrecorded manual install. Measured after the repair on the same tree:
 `npm test` in this directory exits 0 with `# tests 49`, `# pass 49`, `# fail 0`, `# skipped 0`. The
 18-test figure above was a smaller suite at a different baseline; 49 is the count for this one.
+
+### Which Node 22 the loader was justified against — 2027-01-01
+
+Provenance: `DELEGATED_AGENT_REMEDIATION_2027-01-01`. The paragraph above stands as the record of what was
+observed and of what changed; its *causal* clause does not survive re-measurement, and the "seventeen
+top-level suites" figure is a mislabel. Re-measured on a clean copy of this tree at `817971f5` with the
+pre-repair command `node --test tests/*.test.mjs`, nothing installed, `next/node_modules` reused as found:
+
+- **Estate Node v22.24.0 — the build this repository actually targets:** exit **0**,
+  `# tests 49`, `# pass 49`, `# fail 0`, `# skipped 0`. `process.features.typescript` is `"strip"`, so the
+  build has type-stripping compiled in and enabled by default, and each module the paragraph names —
+  `src/domain.ts`, `src/environment-edit.ts`, `src/genesis/contracts.ts`, `src/native-build.ts`,
+  `src/webgpu-probe.ts` — imports natively with no loader. No `ERR_UNKNOWN_FILE_EXTENSION` occurs.
+- **System `node` v22.22.1 on the same host:** exit **1**, `# tests 17`, `# pass 11`, `# fail 6`, with 18
+  `ERR_UNKNOWN_FILE_EXTENSION` records across exactly six files (`environment-editor`, `genesis-fixture`,
+  `native-build`, `webgpu-probe`, `workbench-lifecycle`, `workbench-project-integration`).
+  `process.features.typescript` is `false`, and `--experimental-strip-types` on a `.ts` import answers
+  `ERR_NO_TYPESCRIPT` — the failure the paragraph describes is real, and it is real **on this build only**.
+
+So "the Node 22 build this repository targets has no type-stripping compiled in" was a reading taken on the
+wrong interpreter for its own claim, and "six of the seventeen top-level suites" conflates two different
+things: `# tests 17` is the TAP count of *test cases* the run reported, not a count of suites, and
+`next/tests/` holds **nine** top-level `*.test.mjs` files, of which six died. Six of nine, on v22.22.1.
+
+What this does not license is removing the loader. `tsx` in `devDependencies` and
+`node --import tsx --test` make the entrypoint independent of which 22.x build a contributor happens to
+have on `PATH` — v22.22.1 is a live build on this estate, and `main-verification-pilot.yml` resolves the
+leg through `setup-node` rather than an absolute interpreter — so the repair stays, the justification is
+corrected, and the dependency-selection decision for `tsx` remains the owner's, exactly as the next
+paragraph states it. Re-measure both readings with `~/.local/opt/node/bin/node --version &&
+~/.local/opt/node/bin/node -p process.features.typescript` against `node -p process.features.typescript`,
+then run the pre-repair command in this directory on each.
 
 This adds a **development-only** dependency to the candidate manifest. Nothing under `dependencies`,
 no root `package.json`, no root lockfile and no launch entrypoint changed, so `tools/licence.mjs`, the

@@ -387,17 +387,37 @@ re-point them.
   `.github/workflows/standalone-python-regressions.yml:91-92`, on `ubuntu-24.04`.
 - Pilot admission, moved together with the pins so the inventory check and the aggregation cannot
   disagree: the `uses:` call and the `needs:` entry in `main-verification-pilot.yml`, the count guard
-  at `main-verification-pilot.yml:193` and its regex at `tests/ci-main-consolidation.test.mjs:126`, and
-  `assert.equal(admitted.length,29,…)` at `tests/ci-main-consolidation.test.mjs:408` — all four read 28
+  at `main-verification-pilot.yml:196` and its regex at `tests/ci-main-consolidation.test.mjs:126`, and
+  `assert.equal(admitted.length,29,…)` at `tests/ci-main-consolidation.test.mjs:443` — all four read 28
   at the base revision (`git show HEAD:` of each, before this change). The verdict job also gained a
   scope row so the summary says what the leg proves (`NEXT_SURFACE_PASS`) and what it does not.
-- `npm ci` is not available on this surface: `.gitignore:16-23` keeps `next/package-lock.json`
+  Citation re-measurement, 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): two of the three line
+  pointers in this bullet had drifted as lines accumulated around them, and the bullet originally read
+  `main-verification-pilot.yml:193` and `tests/ci-main-consolidation.test.mjs:408`. Measured at this
+  revision: `grep -n 'if len(results)' .github/workflows/main-verification-pilot.yml` answers 196, and
+  `grep -n 'admitted.length' tests/ci-main-consolidation.test.mjs` answers 443, so those two pointers are
+  corrected above rather than restated. The third holds: `grep -n 'if len\\(results\\)'
+  tests/ci-main-consolidation.test.mjs` answers 126, which is the regex that asserts the pilot still
+  carries that guard. The same two stale numbers are still printed at `AGENTS.md:50` and `AGENTS.md:52`;
+  that file is outside what this change may edit, so they are named here for an owner to correct.
+- `npm ci` is not available on this surface: `.gitignore:14-21` keeps `next/package-lock.json`
   untracked until an owner record selects the candidate dependency surface, so the resolved tree comes
   from the registry at the exact direct versions `next/package.json` declares. For the same reason
   `next/tools/verify_release.py --candidate-only` is not the hosted route — its
   `candidate-dependency-inventory` check reads that lockfile and can never pass on the required path
   while the owner decision is outstanding. The leg therefore executes the functional surface and prints
   the inventory as `EVIDENCE_ONLY`, so it cannot be read as dependency admission.
+  Range re-measurement, 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): this bullet and the hosted
+  record further below both cited `.gitignore:16-23`, and `wc -l .gitignore` answers **21 lines** — the
+  cited range named two lines that do not exist. The `next/package-lock.json` entry and the comment that
+  justifies it occupy lines 14-21 (`grep -n .gitignore` / `cat -n .gitignore`), so both pointers here now
+  read `:14-21`. Five further sites still print the impossible range and are outside what this change may
+  edit, so they are named rather than touched: `.github/workflows/next-surface.yml:12`, `:49` and `:123`,
+  `.github/workflows/main-verification-pilot.yml:188` (inside the `NEXT_SURFACE_PASS` scope string the
+  required verdict prints) and the assertion message at `tests/ci-main-consolidation.test.mjs:168`. None
+  of the five is asserted as a byte-locked string by any suite — the file is not pinned by
+  `tests/source-trace.test.mjs`, which pins `.github/workflows/verify.yml` alone among workflows — but they
+  are CI-visible text on a release candidate, so correcting them is an owner call rather than a drive-by.
 - One host-side finding that the leg's shape depends on: `next/` is not self-contained. Its
   `src/*.tsx` and `src/*.ts` import `../../lab/*.mjs` and `../../requirements/*.json`. Copying only
   `next/` out of the checkout reproduces this as `TS2307 Cannot find module '../../requirements/evidence.json'`
@@ -418,6 +438,20 @@ re-point them.
   (`node tools/licence.mjs`; the toolchain sentence counts 31 → 32 workflow files declaring the literal
   Node pin, because `tools/licence.mjs:75` enumerates `.github/workflows/` at render time and the new
   leg declares `node-version: '22'`).
+  Generator defect found and fixed 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): that sentence was
+  counting the wrong thing. `tools/licence.mjs` fed `workflowFiles` — every file the scan *opened* — into a
+  sentence about files that *declare* the pin, so the published line asserted "32 workflow files … declare
+  the literal Node pin [22]" while `grep -c` over `.github/workflows/` measures **24** files declaring a
+  literal `node-version:` and 8 declaring none (`linked-unit-campaign.yml`, `main-verification-pilot.yml`,
+  `native-gateway-campaign.yml`, `native-ipc.yml`, `shared-free-quality-review.yml`, `task-queue.yml`,
+  `upstream-candidate-plan.yml`, `upstream-obligations.yml`). The generator now measures a separate
+  `nodePinFiles` count and renders "24 of the 32 workflow files under `.github/workflows/` declare the
+  literal Node pin [22]", regenerated by the documented command `node tools/licence.mjs` and confirmed
+  idempotent by `node tools/licence.mjs --check`. The `tools/licence.mjs:75` pointer above still lands:
+  the fix inserts after that line rather than moving it. `tests/licence.test.mjs:59` could not catch this
+  and still cannot — it asserts `measured.workflowFiles > 20`, a floor on the scan, never an equality on the
+  published count — so it was left as it is rather than re-pinned here; tightening it to compare the
+  rendered count against an independent `grep` is a test-strengthening change this pass does not make.
 - Not established by this leg: dependency admission (`ownerDecision` stays `NOT_SUPPLIED`), physical
   WebGPU, native provider qualification, legacy cutover authorization, WCAG conformance, independent
   human review. Product acceptance: NOT RUN.
@@ -442,7 +476,7 @@ record. It has one now, so it is written here rather than left to be inferred.
 - The dependency inventory step printed
   `EVIDENCE_ONLY dependency inventory {"packages":96,"findings":0,"mechanicalIntegrity":"DECLARATIONS_PRESENT","ownerDecision":"NOT_SUPPLIED","lockSha256":"9da668f191e1165ddd7027a6e77043cd787c11acef9fba8156e2539e98bb80eb"}`.
   `ownerDecision` is still `NOT_SUPPLIED`: this run resolves from the registry because
-  `.gitignore:16-23` keeps `next/package-lock.json` untracked, and the `lockSha256` above is the digest
+  `.gitignore:14-21` keeps `next/package-lock.json` untracked, and the `lockSha256` above is the digest
   of the lockfile npm generated **on that runner**, which is a description of one resolution and not an
   admitted dependency surface.
 - One defect the first dispatch exposed, recorded because the leg now pins its absence: declaring

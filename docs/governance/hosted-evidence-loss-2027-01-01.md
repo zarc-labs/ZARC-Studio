@@ -88,3 +88,33 @@ execution.
   actions artifact endpoint and uploaded to the Release unchanged" detail in `builtByRunDetail`
   cannot be re-derived from the remote. The published Release, its tag object, its target commit and
   its asset digests remain live and are what the reproduction leg compares against.
+
+## Correction — the `v6.0.1` byte identity has since been observed hosted (2027-01-01)
+
+Token: `DELEGATED_AGENT_REMEDIATION_2027-01-01`. Appended the same day this record was published; it
+corrects one observation in the section above and rewrites nothing. The bullet at line 85 carries the
+register's statement that byte identity for `v6.0.1` was *not yet observed hosted* — accurate when this
+file landed, and falsified by two later executions of the leg itself.
+
+Measured on the hosted logs on 2027-01-01:
+
+| Job | Run | Revision | Started | Job conclusion | Output |
+|---|---|---|---|---|---|
+| `164596204397` | `53152997253` | `b3e95e08` | 2027-01-01T14:38:35Z | `success` | line 320: `byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from tag v6.0.1 at cf276dbdf77e384fe56d0b38301a620aad84d10b` |
+| `164607053807` | `53156458161` | `817971f5` | 2027-01-01T15:08:58Z | `success` | line 320: the identical line |
+
+Both jobs are named `release-distribution / build`, i.e. the retargeted step of
+`.github/workflows/release-distribution.yml` ran inside the required verdict and matched the published
+asset digest (`sha256:8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6`, 19318530 bytes)
+recorded in `correction_2027-01-01.reproductionLegNowTargets`. Re-measure with
+`gh api repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397` for the metadata and then
+`curl -sL -H "Authorization: Bearer $(gh auth token)" <logs url> | grep -n byte-identical`; the
+`gh api .../logs` form writes zero bytes on this host, which is why the fetch is a bearer-token curl.
+
+What this does **not** change in this record: the sweep is still deleting hosted objects, measurement 4's
+`builtByRun 52893921838` is still a 404 (re-confirmed the same day, and cited as live evidence at
+`docs/feature-status.md:26` and `public-site/index.html:85`, now annotated), and both of the runs above
+still conclude `failure` overall — `dependency-change-gate / gate`,
+`actual-renode-measurement / retained-native` and the `Required consolidated verification verdict` are
+non-green and `public-information-site / publish` is skipped — so a green reproduction leg is not a green
+pilot and is not acceptance. Product acceptance: NOT RUN.

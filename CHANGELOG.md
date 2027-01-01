@@ -71,7 +71,16 @@ was edited. The release basis is Consolidated main verification run `52893921838
 exactly that commit: `completed`/`success`, 35 jobs, conclusions
 `{"success": 35}`, 0 skipped. Re-measure with
 `gh api repos/zarc-labs/ZARC-Studio/actions/runs/52893921838 --jq '"\(.status)/\(.conclusion)"'`. That run
-has no skipped `release-distribution / build` leg, unlike the 2026-12-18 basis above: the distribution was
+**Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): the re-measurement command just given no
+longer answers, because the run it cites is a deleted hosted record.** Re-measured on 2027-01-01,
+`gh api repos/zarc-labs/ZARC-Studio/actions/runs/52893921838` returns **HTTP 404 Not Found** — the same
+owner-authorized stale sweep that deleted the `v1.0.0` Release deleted this run record, as measurement 4 of
+`docs/governance/hosted-evidence-loss-2027-01-01.md` records. The job count and conclusions above stand as
+what was read from the remote when the release was cut; they can no longer be re-derived from GitHub, so the
+identifier stays visible rather than being struck. What remains live and re-measurable is the publication,
+not the run: release id 504873349 with nine assets at tag object
+`42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3` and target commit `cf276dbdf77e384fe56d0b38301a620aad84d10b`.
+That run has no skipped `release-distribution / build` leg, unlike the 2026-12-18 basis above: the distribution was
 built, re-verified and the published `v1.0.0` archive reproduced inside the required verdict — and building a
 distribution publishes nothing, because `.github/workflows/release-distribution.yml` declares
 `permissions: contents: read` and uploads run-scoped artifacts only. The GitHub Release
@@ -117,6 +126,18 @@ identity is at the revision this correction lands at, re-derived rather than tra
   accompanies it. The two published Releases recorded in `publishedReleases` of
   `evidence/release-publication-register-2026-12-24.json` stand unchanged; the register, not this
   prose, remains the authority for publication facts.
+  **Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): "stand unchanged" is wrong as a
+  present-tense statement of the remote.** Re-measured on 2027-01-01, `gh api
+  repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0` answers **HTTP 404 Not Found** and `gh api
+  repos/zarc-labs/ZARC-Studio/releases` answers exactly one row, `504873349` / `v6.0.1` with nine assets,
+  so `publishedReleases` still *records* two publication events but the remote publishes only one of them:
+  the owner-authorized stale sweep of the same date deleted the `v1.0.0` Release, its tag ref and all eight
+  of its assets. Those entries remain valid as dated records of what was published, which is why they are
+  kept rather than struck — the register's own `correction_2027-01-01` carries the 404s with their
+  re-measurement commands, and `docs/governance/hosted-evidence-loss-2027-01-01.md` records the sweep. What
+  this bullet continues to establish stands: `7.0.0` is untagged and unpublished, and the local
+  `git tag --list 'v*'` reading of `v1.0.0`, `v6.0.0` and `v6.0.1` is a property of this clone, not of
+  `origin`.
 - One owner-gated step is **outstanding, and is recorded as outstanding rather than back-filled**:
   `node tools/dependency-change-gate.mjs` measures `APPROVAL_RECORD_MISSING` for `package.json` and
   for `package-lock.json` over the range containing `3691a060`. No record under
@@ -233,6 +254,28 @@ rebuilt `v6.0.1` from its tag and byte-compared it with the published archive, a
 7.0.0 has no tag, no GitHub Release and no published artifact of any kind — that is an open owner item, not
 a shipped release. *(Corrected 2027-01-01, `DELEGATED_AGENT_REMEDIATION_2027-01-01`.)*
 
+**Correction — the hosted `v6.0.1` reproduction had in fact run (2027-01-01).** Provenance
+`DELEGATED_AGENT_REMEDIATION_2027-01-01`. This adds to the paragraph above and does not rewrite it; the
+sentence "no hosted run has yet rebuilt `v6.0.1` from its tag and byte-compared it with the published
+archive" is what was true when that paragraph landed, and it is now false. Measured on the hosted logs:
+two consolidated pilot runs each executed the `Reproduce the published release distribution from its tag`
+step of `.github/workflows/release-distribution.yml` inside the required verdict and printed
+`byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from tag v6.0.1 at
+cf276dbdf77e384fe56d0b38301a620aad84d10b` — job `164596204397` in run `53152997253` at revision
+`b3e95e08` (started 2027-01-01T14:38:35Z, job conclusion `success`) and job `164607053807` in run
+`53156458161` at this branch's then-tip `817971f5` (started 2027-01-01T15:08:58Z, job conclusion
+`success`); the line is line 320 of each job log in both cases. Re-measure with
+`gh api repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397` and then
+`curl -sL -H "Authorization: Bearer $(gh auth token)" <logs url> | grep byte-identical` —
+`gh api .../logs` writes zero bytes on this host, so the fetch needs the bearer token. Scope of what this
+establishes: the runner-side byte match for the surviving published archive, nothing more. Both runs'
+overall pilot conclusion is `failure`, with `dependency-change-gate / gate`,
+`actual-renode-measurement / retained-native` and the `Required consolidated verification verdict`
+non-green and `public-information-site / publish` skipped, so this is not a green pilot and not
+acceptance; the 7.0.0 authority remains untagged and unpublished, and the outstanding owner approval
+record for `package.json` and `package-lock.json` is unchanged by it. Product acceptance: NOT RUN.
+*(Corrected 2027-01-01, `DELEGATED_AGENT_REMEDIATION_2027-01-01`.)*
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
@@ -325,6 +368,16 @@ number, which would rot on the next landing.
   else-branch of the leg's "Summarise the release posture" step. Evidence: the retarget is unrun on a
   hosted runner — no action for `v6.0.1` is claimed here, only that the tag, revision and asset name the
   step pins exist on the remote and answer to the digests in the register.
+  **Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): that "unrun on a hosted runner"
+  evidence limit no longer holds, and the sentences above it stand as the measurement they recorded.** Two
+  hosted executions of the retargeted step reproduced the published archive byte-for-byte — job
+  `164596204397` in run `53152997253` at `b3e95e08` and job `164607053807` in run `53156458161` at
+  `817971f5`, each printing `byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from
+  tag v6.0.1` at log line 320, both with job conclusion `success`. The claim this bullet made about the
+  tag, revision and asset name answering to the recorded digests is therefore now hosted-observed rather
+  than pending; the pilot verdicts of those two runs remain non-green for three other legs, so nothing
+  here becomes acceptance. Full measurement, re-measurement commands and scope in the dated correction
+  under the 2026-12-31 publication block above.
 - `evidence/browser-demo-2027-01-01/visual-matrix-run.json` was regenerated by
   `ZARC_VISUAL_MATRIX=1 node tools/browser-smoke.mjs` at revision `25829709` rather than repaired by hand:
   the committed report had no final newline (the sole offender in `tests/source-hygiene.test.mjs`) **and**

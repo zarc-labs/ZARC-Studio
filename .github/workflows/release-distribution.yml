@@ -118,6 +118,18 @@ jobs:
           # archiveSha256 and archiveBytes, which tools/w3-delivery-package.mjs:20-27 documents as
           # the zlib-build residual risk of deflate. Building and reproducing a distribution
           # publishes nothing, and 7.0.0 remains untagged and unpublished.
+          # Correction 2027-01-01 (DELEGATED_AGENT_REMEDIATION_2027-01-01), appended without touching the
+          # text above: the sentence "no hosted run has yet reproduced v6.0.1 ... and the next consolidated
+          # push run decides it" was true when written and has since decided. Two runs of this leg printed
+          # "byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from tag v6.0.1" -- job
+          # 164596204397 in run 53152997253 at b3e95e08, and job 164607053807 in run 53156458161 at 817971f5,
+          # both at line 320 of the job log, both with job conclusion success. Measurement:
+          # gh api repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397, then curl -sL with the bearer
+          # token on its logs url (gh api .../logs writes zero bytes here). Evidence:
+          # docs/governance/hosted-evidence-loss-2027-01-01.md and
+          # evidence/release-publication-register-2026-12-24.json -> correction_2027-01-01.measurements.
+          # Scope: the runner-side byte match only; both pilots still conclude failure on three other legs,
+          # so this step proves no acceptance, and building a distribution still publishes nothing.
           REPRODUCE_TAG: v6.0.1
           REPRODUCE_REVISION: cf276dbdf77e384fe56d0b38301a620aad84d10b
           REPRODUCE_ASSET: zarc-studio-6.0.1-cf276dbdf77e-source.zip
