@@ -136,6 +136,19 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/next-surface:\n    uses: \.\/\.github\/workflows\/next-surface\.yml/);
  assert.match(caller,/^ {6}- next-surface$/m,'the next-surface leg must stay an admitted call');
  const next=read('next-surface.yml');
+ // Measured on 2027-01-01: the first version of this leg declared EVIDENCE from `${{ runner.temp }}`
+ // in the job `env:` map and GitHub refused to parse it — workflow_dispatch returned HTTP 422
+ // "Unrecognized named-value: 'runner'. Located at position 1 within expression: runner.temp", and
+ // the push that carried it recorded a failing run for the unparseable file. The `runner` context is
+ // not available to a job-level env map, so the path comes from the RUNNER_TEMP shell variable inside
+ // a step, which is the form every other leg in this repository uses. Both directions of that pin
+ // were measured against the job's real 4/6-space indentation: it matches the `${{ runner.temp }}`
+ // declaration and does not match the committed step form (an earlier draft written at 6/8 spaces
+ // matched neither and was therefore not a control).
+ assert.doesNotMatch(next,/^ {4}env:\n(?: {6}[\w-]+: .*\n)* {6}EVIDENCE: \$\{\{ runner\./m,
+  'GitHub cannot parse a job-level env map that references the runner context; the leg must not regress into it');
+ assert.match(next,/mkdir -p "\$RUNNER_TEMP\/next-surface"\n {10}echo "EVIDENCE=\$RUNNER_TEMP\/next-surface" >> "\$GITHUB_ENV"/,
+  'the evidence root must stay derived from RUNNER_TEMP so the steps and the artifact upload agree on it');
  assert.match(next,/- uses: actions\/checkout@[0-9a-f]{40} # v[0-9.]+\n {8}with:\n {10}persist-credentials: false/,
   'the next leg must not leave a write-scoped credential in the checkout it audits');
  assert.match(next,/working-directory: next\n[\s\S]{0,400}?npm install --ignore-scripts --no-audit --no-fund/,
