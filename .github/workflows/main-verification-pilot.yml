@@ -86,9 +86,12 @@ jobs:
       publish: ${{ github.event_name == 'push' }}
   # Executed on every push, not reachability-only. The leg builds the deterministic
   # distribution at the promoted revision, re-verifies the produced artifacts and
-  # reproduces the published v1.0.0 distribution byte-for-byte from its tag, so a
+  # reproduces the published v6.0.1 distribution byte-for-byte from its tag, so a
   # main-branch change that breaks the package turns the verdict red instead of
-  # waiting for a human to dispatch the workflow. Nothing here publishes: the build
+  # waiting for a human to dispatch the workflow. It named v1.0.0 until the owner-authorized
+  # stale sweep of 2027-01-01 deleted that tag, its Release and all eight assets, which left the
+  # reproduction with nothing published to compare against; the constants and the reason live in
+  # evidence/release-publication-register-2026-12-24.json. Nothing here publishes: the build
   # uploads run-scoped artifacts only; release publication stays owner-gated.
   release-distribution:
     uses: ./.github/workflows/release-distribution.yml

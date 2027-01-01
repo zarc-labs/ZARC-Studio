@@ -186,12 +186,34 @@ test('consolidation retains manual linked execution and scopes deployment to mai
   assert.match(source,/if: inputs\.execute/,name);
  }
  assert.match(dist,/- name: Reproduce the distribution from the published tag\n {8}if: inputs\.tag != ''/);
- // X2-013: the published-release reproduction is now unconditional inside the executed leg,
- // pinned to the tag and revision recorded in evidence/release-publication-register-2026-12-24.json.
- // Deleting the step or drifting the constants fails here, not silently in CI.
- assert.match(dist,/- name: Reproduce the published release distribution from its tag/);
- assert.match(dist,/REPRODUCE_REVISION: ff791807d560bf997780f740a1fa5927b6fa16d4/);
- assert.match(dist,/REPRODUCE_ASSET: zarc-studio-1\.0\.0-ff791807d560-source\.zip/);
+ // X2-013: the published-release reproduction is unconditional inside the executed leg. Its three
+ // constants used to be literals here, which pinned a date rather than a rule: the owner-authorized
+ // stale sweep of 2027-01-01 deleted the tag v1.0.0, its Release and its eight assets, so the
+ // literals named a publication with no published bytes and the leg died at its own clone
+ // ("fatal: Remote branch v1.0.0 not found in upstream origin", run 53145754360 job 164573451521).
+ // They are now read from the publication register, which is the record that says which Release
+ // still has assets on the remote to compare against. Deleting the step, drifting a constant, or
+ // pointing the leg at an identity the register does not record as published each fail here.
+ const publicationRegister=JSON.parse(readFileSync(join(REPO_ROOT,'evidence/release-publication-register-2026-12-24.json'),'utf8'));
+ const reproTarget=publicationRegister['correction_2027-01-01']?.reproductionLegNowTargets;
+ assert.ok(reproTarget,'the publication register must record which release the reproduction leg targets');
+ const literal=(value)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ // The correction may retarget the leg, it may not invent a publication: every field must agree with
+ // the register's own publishedReleases entry, which is what tests/release-publication-narrative
+ // reconciles against the live remote.
+ const reproRelease=publicationRegister.publishedReleases.find((each)=>each.tag===reproTarget.tag);
+ assert.ok(reproRelease,'the reproduction target '+reproTarget.tag+' is not a release this register records as published');
+ const reproAsset=reproRelease.assets.find((asset)=>asset.name===reproTarget.asset);
+ assert.ok(reproAsset,'the reproduction asset '+reproTarget.asset+' is not an asset of the recorded '+reproRelease.tag+' publication');
+ assert.equal(reproRelease.tagTargetCommit,reproTarget.revision,'the reproduction revision disagrees with the commit '+reproRelease.tag+' tags');
+ assert.equal(reproRelease.releaseId,reproTarget.releaseId,'the reproduction release id disagrees with the register');
+ assert.equal(reproRelease.builtByRun,reproTarget.builtByRun,'the reproduction build run disagrees with the register');
+ assert.equal(reproAsset.sha256,reproTarget.assetSha256,'the reproduction asset digest disagrees with the register');
+ assert.equal(reproAsset.size,reproTarget.assetSize,'the reproduction asset size disagrees with the register');
+ assert.match(dist,new RegExp('- name: '+literal(reproTarget.step)));
+ assert.match(dist,new RegExp('REPRODUCE_TAG: '+literal(reproTarget.tag)+'\\n'));
+ assert.match(dist,new RegExp('REPRODUCE_REVISION: '+literal(reproTarget.revision)+'\\n'));
+ assert.match(dist,new RegExp('REPRODUCE_ASSET: '+literal(reproTarget.asset)+'\\n'));
  assert.match(dist,/REPRODUCTION MISMATCH/);
  assert.match(dist,/REPRODUCTION REFUSED/);
  assert.match(dist,/Signatures: NOT RUN/);

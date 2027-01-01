@@ -97,15 +97,30 @@ jobs:
           echo "byte-identical reproduction from tag $TAG"
       - name: Reproduce the published release distribution from its tag
         env:
-          # X2-013: the published v1.0.0 source distribution is rebuilt from its tag on every
-          # executed run and compared byte-for-byte with the published asset, so the reproduction
-          # evidence re-attests itself instead of aging out of the artifact retention. Both values
-          # are constants of this repository's own publication record (evidence/
-          # release-publication-register-2026-12-24.json), not inputs; a moved tag or a divergent
-          # rebuild fails the job and is never repaired by re-pinning a digest.
-          REPRODUCE_TAG: v1.0.0
-          REPRODUCE_REVISION: ff791807d560bf997780f740a1fa5927b6fa16d4
-          REPRODUCE_ASSET: zarc-studio-1.0.0-ff791807d560-source.zip
+          # X2-013: the published source distribution is rebuilt from its tag on every executed run
+          # and compared byte-for-byte with the published asset, so the reproduction evidence
+          # re-attests itself instead of aging out of the artifact retention. All three values are
+          # constants of this repository's own publication record, not inputs
+          # (evidence/release-publication-register-2026-12-24.json, whose correction_2027-01-01
+          # block carries the re-measurement commands and the asset digest); a moved tag or a
+          # divergent rebuild fails the job and is never repaired by re-pinning a digest.
+          # Measured 2027-01-01: this step named v1.0.0 until the owner-authorized stale sweep
+          # deleted that tag ref, its Release and all eight of its assets, which made the clone die
+          # with "fatal: Remote branch v1.0.0 not found in upstream origin" (run 53145754360, job
+          # 164573451521) where it had passed at 07:27Z the same day at 3772242d. It now names
+          # v6.0.1, the only published Release whose asset bytes are still on the remote. Recreating
+          # v1.0.0 was refused: this lane uploading the bytes it then claims to reproduce would make
+          # the byte-identity control tautological, and publication is owner-gated. What is NOT
+          # established here: no hosted run has yet reproduced v6.0.1, so the runner-side byte match
+          # is expected from the toolchain stability the v1.0.0 reproduction showed between
+          # 2026-12-18 and 2027-01-01, and the next consolidated push run decides it. A local
+          # rebuild at cf276dbd reproduces the published manifest on every field except
+          # archiveSha256 and archiveBytes, which tools/w3-delivery-package.mjs:20-27 documents as
+          # the zlib-build residual risk of deflate. Building and reproducing a distribution
+          # publishes nothing, and 7.0.0 remains untagged and unpublished.
+          REPRODUCE_TAG: v6.0.1
+          REPRODUCE_REVISION: cf276dbdf77e384fe56d0b38301a620aad84d10b
+          REPRODUCE_ASSET: zarc-studio-6.0.1-cf276dbdf77e-source.zip
         run: |
           set -euo pipefail
           git clone --depth 1 --branch "$REPRODUCE_TAG" \
@@ -160,7 +175,7 @@ jobs:
               echo "- Reproduction: tag $TAG rebuilt in this job and compared byte-for-byte."
               echo "- A mismatch fails this job; it is never repaired by re-pinning a digest."
             else
-              echo "- Reproduction: the published v1.0.0 distribution was rebuilt from its tag in this job and byte-compared with the published asset; no extra tag input was supplied."
+              echo "- Reproduction: the published v6.0.1 distribution was rebuilt from its tag in this job and byte-compared with the published asset; no extra tag input was supplied."
             fi
             echo "- Signatures: NOT RUN. No signing key is enrolled and no artifact is signed."
             echo "- Product acceptance: NOT RUN. This build is not a qualification, certification or owner acceptance."
