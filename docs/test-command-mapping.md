@@ -421,3 +421,32 @@ re-point them.
 - Not established by this leg: dependency admission (`ownerDecision` stays `NOT_SUPPLIED`), physical
   WebGPU, native provider qualification, legacy cutover authorization, WCAG conformance, independent
   human review. Product acceptance: NOT RUN.
+
+## Addendum, 2027-01-01 (second entry): the hosted duration of the `next-surface` leg, measured
+
+Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2027-01-01`. No reviewer, review date or approval is
+recorded here; none was supplied. The entry above withheld the hosted duration and said the run is the
+record. It has one now, so it is written here rather than left to be inferred.
+
+- Run `53145416893`, `workflow_dispatch` on `fix/oaif7-browser-release-candidate` at
+  `72d3f3f1c9b5890973929502859c1842dd708b3c`, job `next-surface` on `ubuntu-24.04`: **conclusion
+  `success`**, job wall **107 s** (13:31:17Z → 13:33:04Z), run **1 min 52 s** including queue and
+  teardown. Every one of the twelve substantive steps reported success and the artifact upload ran.
+- From the job log, not from a local rehearsal: `npm install` → `added 21 packages in 5s`;
+  `npm test` → `# tests 49`, `# pass 49`, `# fail 0`; `npm run build` → `✓ built in 10.58s`;
+  `PyPI Playwright: 1.58.0`; and the seven journeys individually —
+  accessibility PASS 6s, advanced PASS 9s, environment PASS 9s, genesis PASS 4s,
+  native-build PASS 2s, parity PASS 3s, recovery PASS 8s (41 s of journey time).
+  So the leg costs under two hosted minutes against its 20-minute ceiling, and the pilot's critical
+  path is unaffected by admitting it.
+- The dependency inventory step printed
+  `EVIDENCE_ONLY dependency inventory {"packages":96,"findings":0,"mechanicalIntegrity":"DECLARATIONS_PRESENT","ownerDecision":"NOT_SUPPLIED","lockSha256":"9da668f191e1165ddd7027a6e77043cd787c11acef9fba8156e2539e98bb80eb"}`.
+  `ownerDecision` is still `NOT_SUPPLIED`: this run resolves from the registry because
+  `.gitignore:16-23` keeps `next/package-lock.json` untracked, and the `lockSha256` above is the digest
+  of the lockfile npm generated **on that runner**, which is a description of one resolution and not an
+  admitted dependency surface.
+- One defect the first dispatch exposed, recorded because the leg now pins its absence: declaring
+  `EVIDENCE: ${{ runner.temp }}/next-surface` in the job `env:` map is not parseable — GitHub returned
+  HTTP 422 `Unrecognized named-value: 'runner'` and the push that carried the file logged a failing run
+  (`53145049861`) for the unparseable workflow. `runner` is not in the contexts GitHub allows at job
+  level; the leg takes the path from `RUNNER_TEMP` inside a step instead.
