@@ -71,7 +71,16 @@ was edited. The release basis is Consolidated main verification run `52893921838
 exactly that commit: `completed`/`success`, 35 jobs, conclusions
 `{"success": 35}`, 0 skipped. Re-measure with
 `gh api repos/zarc-labs/ZARC-Studio/actions/runs/52893921838 --jq '"\(.status)/\(.conclusion)"'`. That run
-has no skipped `release-distribution / build` leg, unlike the 2026-12-18 basis above: the distribution was
+**Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): the re-measurement command just given no
+longer answers, because the run it cites is a deleted hosted record.** Re-measured on 2027-01-01,
+`gh api repos/zarc-labs/ZARC-Studio/actions/runs/52893921838` returns **HTTP 404 Not Found** — the same
+owner-authorized stale sweep that deleted the `v1.0.0` Release deleted this run record, as measurement 4 of
+`docs/governance/hosted-evidence-loss-2027-01-01.md` records. The job count and conclusions above stand as
+what was read from the remote when the release was cut; they can no longer be re-derived from GitHub, so the
+identifier stays visible rather than being struck. What remains live and re-measurable is the publication,
+not the run: release id 504873349 with nine assets at tag object
+`42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3` and target commit `cf276dbdf77e384fe56d0b38301a620aad84d10b`.
+That run has no skipped `release-distribution / build` leg, unlike the 2026-12-18 basis above: the distribution was
 built, re-verified and the published `v1.0.0` archive reproduced inside the required verdict — and building a
 distribution publishes nothing, because `.github/workflows/release-distribution.yml` declares
 `permissions: contents: read` and uploads run-scoped artifacts only. The GitHub Release
@@ -90,6 +99,59 @@ host identity it was created with and was not rewritten. `4.0.0`, `3.0.1` and `3
 unpublished. The machine-readable rows are `publishedReleases[1]`, `productVersionLine`,
 `tag_namespace_2026_12_31` and `verificationRuns` in
 `evidence/release-publication-register-2026-12-24.json`.
+
+**Dated correction — 2027-01-01 (`DELEGATED_AGENT_RELEASE_IDENTITY_2027-01-01`).** The opening
+paragraph of this file reads "4.0.0 (2026-12-23) is the product release" and states the declaration
+that was live on that date. It is superseded, not false at its revision, and nothing below rewrites
+it: the 2026-12-24, 2026-12-29 and 2026-12-31 blocks likewise keep what each measured. What the
+identity is at the revision this correction lands at, re-derived rather than transcribed:
+
+- The product-version authority — the single top-level `version` field of `package.json` — declares
+  `7.0.0`. It moved `6.0.1` -> `7.0.0` on 2027-01-01 in commit `3691a060`, whose message records the
+  owner answer transcribed for that version-only change. The supersession chain is `3.0.0`, `3.0.1`,
+  `4.0.0`, `6.0.0`, `6.0.1`, `7.0.0`; all six name the same frozen engineering baseline and `7.0.0`
+  adds no feature, no dependency, no wire-format relaxation and no qualification.
+- Every derived surface reproduces from that authority and agrees with it: `package-lock.json` (both
+  root version fields), `sdk/sdk-manifest.json`, `docs/software-bill-of-materials.json`,
+  `docs/maturity-ladder.json` and `evidence/completion-dashboard.json`, plus the README badge and the
+  single release heading `## [7.0.0]` below. Those surfaces were re-derived from the authority by the
+  declared generators in commit `d622ebaa` (`node tools/de-generate-all.mjs`), not hand-edited; this
+  correction does not re-run them, it re-measures them read-only and records that they still agree:
+  `node tools/de-generated-surface-drift.mjs` reports every committed publication consistent with its
+  generator, and `tests/product-version-authority.test.mjs` with
+  `tests/version-single-source-guard.test.mjs` assert the agreement.
+- `7.0.0` is a release-candidate identity on the `release/7.0.0-rc` branch: **not tagged and not
+  published.** `git tag --list 'v*'` in this checkout answers `v1.0.0`, `v6.0.0`, `v6.0.1` — no ref
+  names 7.0.0 — and no GitHub Release, installer, package-registry entry, update channel or signature
+  accompanies it. The two published Releases recorded in `publishedReleases` of
+  `evidence/release-publication-register-2026-12-24.json` stand unchanged; the register, not this
+  prose, remains the authority for publication facts.
+  **Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): "stand unchanged" is wrong as a
+  present-tense statement of the remote.** Re-measured on 2027-01-01, `gh api
+  repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0` answers **HTTP 404 Not Found** and `gh api
+  repos/zarc-labs/ZARC-Studio/releases` answers exactly one row, `504873349` / `v6.0.1` with nine assets,
+  so `publishedReleases` still *records* two publication events but the remote publishes only one of them:
+  the owner-authorized stale sweep of the same date deleted the `v1.0.0` Release, its tag ref and all eight
+  of its assets. Those entries remain valid as dated records of what was published, which is why they are
+  kept rather than struck — the register's own `correction_2027-01-01` carries the 404s with their
+  re-measurement commands, and `docs/governance/hosted-evidence-loss-2027-01-01.md` records the sweep. What
+  this bullet continues to establish stands: `7.0.0` is untagged and unpublished, and the local
+  `git tag --list 'v*'` reading of `v1.0.0`, `v6.0.0` and `v6.0.1` is a property of this clone, not of
+  `origin`.
+- One owner-gated step is **outstanding, and is recorded as outstanding rather than back-filled**:
+  `node tools/dependency-change-gate.mjs` measures `APPROVAL_RECORD_MISSING` for `package.json` and
+  for `package-lock.json` over the range containing `3691a060`. No record under
+  `evidence/dependency-approvals/` covers the `7.0.0` move, and an agent-authored record cannot
+  satisfy that gate. Authorising it is the owner's act, not this correction's.
+- Two other version namespaces are deliberately **not** swept with the product identity, because they
+  are not the product version: dependency and upstream pins (`babylonjs` `7.54.3` and the rest of
+  `package-lock.json`), and the OAIF axes — the vendored Edition 6 release identity held by
+  `core/oaif-revision.mjs` and pinned by `docs/oaif-6.0.0-release-pin.json`, the format tokens such as
+  `oaif/typed-composition/1`, and the contract `$id` versions in `contracts/`.
+
+Independent review of this identity: NOT RUN. Product acceptance: NOT RUN. Signing: NOT RUN. Hardware
+and target qualification: NOT_QUALIFIED. No reviewer, approver or review date is recorded here because
+none was supplied, and this correction states measurements; it approves nothing and certifies nothing.
 
 The product version authority is the single top-level `version` field of
 `package.json`. Every other product-version site either derives from it —
@@ -170,6 +232,50 @@ was ever there, and the tag identity fields readers rely on are read out of that
 `productVersionLine.tagMessageDefect` block in `evidence/release-publication-register-2026-12-24.json`
 is the correction. Nothing in this paragraph publishes, attaches or authorises anything.)*
 
+**The published estate moved on 2027-01-01, and it is corrected here rather than rewritten.** Every
+paragraph above records the date it measured and is left exactly as written: `v1.0.0` **was** published
+on 2026-12-18T19:50:15Z (release id 488400521, tag object `cd41a66e719867bf0ab287bfec2d82cb34292615` at
+commit `ff791807d560bf997780f740a1fa5927b6fa16d4`, the eight assets named above), and `v6.0.0` **was**
+tagged on 2026-12-29. What no longer reads true is the present tense of "one GitHub Release is published"
+with `v1.0.0` as its answer. Measured on 2027-01-01 with `gh release list -R zarc-labs/ZARC-Studio`, which
+answers one row, `v6.0.1`, and with `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0`, which
+answers 404: an owner-authorized stale sweep on that date deleted the `v1.0.0` tag ref, its GitHub Release
+and all eight of its assets, the `v6.0.0` tag ref, and the archive tags. The remote now carries exactly one
+Release, `v6.0.1` (release id 504873349, tag object `42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3` at commit
+`cf276dbdf77e384fe56d0b38301a620aad84d10b`, nine assets, built by run 52893921838), and the deletion is what
+made the required `release-distribution` leg red at the pilot tip. Two consequences were recorded in
+`evidence/release-publication-register-2026-12-24.json` under `correction_2027-01-01` rather than absorbed
+silently: the byte-identity reproduction step of `.github/workflows/release-distribution.yml` retargeted to
+that surviving Release, with `tests/ci-main-consolidation.test.mjs` now reading the target out of the
+register instead of restating literals so the pin cannot go stale unobserved; and recreating `v1.0.0` was
+refused, because the published asset bytes that step compares against no longer exist, so a rebuilt tag
+would make that control tautological. What is **not** established by any of this: no hosted run has yet
+rebuilt `v6.0.1` from its tag and byte-compared it with the published archive, and the declared authority
+7.0.0 has no tag, no GitHub Release and no published artifact of any kind — that is an open owner item, not
+a shipped release. *(Corrected 2027-01-01, `DELEGATED_AGENT_REMEDIATION_2027-01-01`.)*
+
+**Correction — the hosted `v6.0.1` reproduction had in fact run (2027-01-01).** Provenance
+`DELEGATED_AGENT_REMEDIATION_2027-01-01`. This adds to the paragraph above and does not rewrite it; the
+sentence "no hosted run has yet rebuilt `v6.0.1` from its tag and byte-compared it with the published
+archive" is what was true when that paragraph landed, and it is now false. Measured on the hosted logs:
+two consolidated pilot runs each executed the `Reproduce the published release distribution from its tag`
+step of `.github/workflows/release-distribution.yml` inside the required verdict and printed
+`byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from tag v6.0.1 at
+cf276dbdf77e384fe56d0b38301a620aad84d10b` — job `164596204397` in run `53152997253` at revision
+`b3e95e08` (started 2027-01-01T14:38:35Z, job conclusion `success`) and job `164607053807` in run
+`53156458161` at this branch's then-tip `817971f5` (started 2027-01-01T15:08:58Z, job conclusion
+`success`); the line is line 320 of each job log in both cases. Re-measure with
+`gh api repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397` and then
+`curl -sL -H "Authorization: Bearer $(gh auth token)" <logs url> | grep byte-identical` —
+`gh api .../logs` writes zero bytes on this host, so the fetch needs the bearer token. Scope of what this
+establishes: the runner-side byte match for the surviving published archive, nothing more. Both runs'
+overall pilot conclusion is `failure`, with `dependency-change-gate / gate`,
+`actual-renode-measurement / retained-native` and the `Required consolidated verification verdict`
+non-green and `public-information-site / publish` skipped, so this is not a green pilot and not
+acceptance; the 7.0.0 authority remains untagged and unpublished, and the outstanding owner approval
+record for `package.json` and `package-lock.json` is unchanged by it. Product acceptance: NOT RUN.
+*(Corrected 2027-01-01, `DELEGATED_AGENT_REMEDIATION_2027-01-01`.)*
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
@@ -246,6 +352,40 @@ number, which would rot on the next landing.
 
 ### Changed
 
+- The release-reproduction target of `.github/workflows/release-distribution.yml` moved from `v1.0.0` to
+  `v6.0.1` (`REPRODUCE_TAG`, `REPRODUCE_REVISION` `cf276dbdf77e384fe56d0b38301a620aad84d10b`,
+  `REPRODUCE_ASSET` `zarc-studio-6.0.1-cf276dbdf77e-source.zip`) because the owner-authorized stale sweep of
+  2027-01-01 deleted the `v1.0.0` tag, Release and assets, which turned the required
+  `release-distribution / build` leg red on the pilot (it had been green at 07:27Z at `3772242d`). The leg
+  was retargeted, not the history: recreating `v1.0.0` would compare a rebuilt archive against nothing, so
+  the byte-identity control would only look true. `tests/ci-main-consolidation.test.mjs` no longer restates
+  those constants as literals — it reads `correction_2027-01-01.reproductionLegNowTargets` from
+  `evidence/release-publication-register-2026-12-24.json` and cross-checks the recorded asset digest, size,
+  release id, tag object and builder run against the same register, so the workflow, the gate and the
+  register move together or the gate says so. The prose that repeated the deleted publication as a current
+  fact carries dated corrections: `CHANGELOG.md`, `public-site/index.html`, `docs/feature-status.md`,
+  `docs/status-and-claims.md`, the comment at `.github/workflows/main-verification-pilot.yml:87` and the
+  else-branch of the leg's "Summarise the release posture" step. Evidence: the retarget is unrun on a
+  hosted runner — no action for `v6.0.1` is claimed here, only that the tag, revision and asset name the
+  step pins exist on the remote and answer to the digests in the register.
+  **Corrected 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): that "unrun on a hosted runner"
+  evidence limit no longer holds, and the sentences above it stand as the measurement they recorded.** Two
+  hosted executions of the retargeted step reproduced the published archive byte-for-byte — job
+  `164596204397` in run `53152997253` at `b3e95e08` and job `164607053807` in run `53156458161` at
+  `817971f5`, each printing `byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from
+  tag v6.0.1` at log line 320, both with job conclusion `success`. The claim this bullet made about the
+  tag, revision and asset name answering to the recorded digests is therefore now hosted-observed rather
+  than pending; the pilot verdicts of those two runs remain non-green for three other legs, so nothing
+  here becomes acceptance. Full measurement, re-measurement commands and scope in the dated correction
+  under the 2026-12-31 publication block above.
+- `evidence/browser-demo-2027-01-01/visual-matrix-run.json` was regenerated by
+  `ZARC_VISUAL_MATRIX=1 node tools/browser-smoke.mjs` at revision `25829709` rather than repaired by hand:
+  the committed report had no final newline (the sole offender in `tests/source-hygiene.test.mjs`) **and**
+  predated the harness commits `a1c9ee7b` and `9474692c`, so appending a byte would have shipped a newline
+  over a stale report. `evidence/browser-demo-2027-01-01/manifest.json` was re-derived from the bytes on
+  disk and now states per artifact which run directory and revision produced it, because the retained split
+  image and the matrix report come from different runs; `commands.txt` gained its own dated correction
+  section. Recorded as commit `ee424404`.
 - `tools/w3-delivery-package.mjs` now writes the source distribution with **deflate**
   (ZIP method 8) at a fixed level instead of storing every entry. Store-only made the
   published archive larger than the tree it carries: measured 37260180 bytes for the
@@ -359,7 +499,40 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [6.0.1] - 2026-12-31
+## [7.0.0] - 2027-01-01
+
+The product declaration of ZARC Studio on the release candidate branch, moved from `6.0.1` by the
+owner decision of 2027-01-01 transcribed on commit 3691a060 ("Yes, I am the owner and approve this
+version-only change"). 7.0.0 aligns the Studio product identity with the frozen OAIF 7.0.0 interface
+baseline. It adds no runtime dependency and no wire-format relaxation: the change set is the version
+authority plus the browser-smoke declaration fixtures that the frozen admission core actually admits.
+
+`package.json` `version` is the single authority and moved 6.0.1 -> 7.0.0; `package-lock.json` follows
+mechanically in its two root fields, and the README badge, `sdk/sdk-manifest.json`,
+`docs/software-bill-of-materials.json`, `docs/maturity-ladder.json`, this heading and the release
+publication register are the derived or restated sites `tests/product-version-authority.test.mjs` and
+`tests/version-single-source-guard.test.mjs` require to agree with it. The candidate commit set bumped
+the authority without re-deriving those surfaces, which left both gates red; this entry records the
+regeneration, performed with the declared generators (`node tools/de-generate-all.mjs`) rather than by
+hand-editing the derived files. Measured with `node --test tests/product-version-authority.test.mjs
+tests/version-single-source-guard.test.mjs tests/generated-surface-drift.test.mjs`. The authority diff
+changes no dependency entry, no version range, no integrity hash and no resolved URL.
+
+Publication state of this identity: **not tagged and not published.** `git tag --list 'v*'` in this
+checkout answers v1.0.0, v6.0.0 and v6.0.1 — no ref names 7.0.0, and no GitHub Release, installer,
+package-registry entry, update channel or signature accompanies it. The date on this heading is the
+date the version authority moved, not a publication date. Tagging and Release publication are separate
+owner-gated steps that follow a green consolidated verdict at the revision being named. The previously
+published baseline 6.0.1 keeps its tag object, target commit and Release id in
+`evidence/release-publication-register-2026-12-24.json`, which remains the authority for publication
+facts rather than this sentence; nothing in this entry re-points, moves or supersedes that act.
+
+Independent review of this release: NOT RUN. No reviewer, approver or review date is recorded here;
+none was supplied. Hardware and target qualification: NOT_QUALIFIED. No ZARC conformity, certification
+or standards-compliance claim is made. Product acceptance: NOT RUN. Continuous integration is
+Linux-only, so nothing in this entry qualifies a non-Linux host.
+
+### Superseded declaration: 6.0.1 (2026-12-31)
 
 The product declaration of ZARC Studio, moved from `6.0.0` by the owner decision of 2026-12-31 to
 publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips. 6.0.1 adds

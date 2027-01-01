@@ -103,7 +103,7 @@ def main():
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
             try:
                 for name in BROWSER:
-                    record("browser-"+name,[sys.executable,f"tests/browser-{name}-smoke.py"],NEXT,180)
+                    record("browser-"+name,[sys.executable,f"tests/browser_{name.replace('-', '_')}_smoke.py"],NEXT,180)
             finally:
                 server.shutdown();server.server_close();thread.join()
     else:

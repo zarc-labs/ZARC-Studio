@@ -1,0 +1,330 @@
+{
+  "token": "DELEGATED_AGENT_INVENTORY_2027-01-01",
+  "lane": "studio-browser-demo",
+  "recorded": "2027-01-01",
+  "producer": "node tools/browser-smoke.mjs (npm run smoke) driving Playwright bundled chromium, headless, ANGLE/SwiftShader software rasterization; the 66-frame matrix report came from the same harness with ZARC_VISUAL_MATRIX=1, which is the spawn the lab-browser leg performs through tools/qa-browser-controls.mjs",
+  "runDir": "build/browser/studio-gGA9T5",
+  "runStatus": "passed",
+  "runChecks": 49,
+  "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+  "matrixRunDir": "build/browser/studio-2rfJPc",
+  "matrixRunStatus": "passed",
+  "matrixRunChecks": 51,
+  "matrixRevision": "25829709e6b1995131368347d327e48cad0aa78a",
+  "matrixFrames": 66,
+  "acceptance": "NOT RUN",
+  "review": "agent-authored record; not an independent human review",
+  "files": [
+    {
+      "name": "command-search-filtered.png",
+      "bytes": 245778,
+      "sha256": "2003a9a9be280c8e9f7a5d1c8285e34673d4985beb30059d1385998fb747a7fe"
+    },
+    {
+      "name": "commands.txt",
+      "bytes": 8937,
+      "sha256": "c5a96519df10f9d11d8142ee31afe1bd8130b0b26a4251a44b0f08f09d4e611f"
+    },
+    {
+      "name": "demo-center.png",
+      "bytes": 244147,
+      "sha256": "284b5a18b355b35f013b7ed352a614a785b2d42274deb7d32d78fcd7a6d57f4a"
+    },
+    {
+      "name": "demo-flagship-export.png",
+      "bytes": 252181,
+      "sha256": "e065d08101b74b14def897c72872c72e4e2a1dc41e15eca6eca9adc1adbf01da"
+    },
+    {
+      "name": "mobile.png",
+      "bytes": 881685,
+      "sha256": "aafa8cff7b1bfebe5ed691e70b79177bc0aea8c380f01a7f272f7f401c746dfa"
+    },
+    {
+      "name": "npm-test-rerun.txt",
+      "bytes": 2782,
+      "sha256": "6fec5794fdf096402b65c1025e67046626fc75daa4a5d43b68c34016f6cf1cc4"
+    },
+    {
+      "name": "run.json",
+      "bytes": 23929,
+      "sha256": "1365938385871cc45e7d9bc71235db01f28a7ab793e21f43f43d916c20f5cb23"
+    },
+    {
+      "name": "skips.txt",
+      "bytes": 5744,
+      "sha256": "5faa53ccd7a9a4fbaf2ed5052ea692869371b8c6b04b51bdb7327856112a47ac"
+    },
+    {
+      "name": "vehicle.png",
+      "bytes": 956459,
+      "sha256": "01ec01819ee71fcbb0b544ac9969eb5ea93981ce10b8f7f7b0f492ac7674a538"
+    },
+    {
+      "name": "visual-matrix-run.json",
+      "bytes": 83687,
+      "sha256": "0eda3b6acbb42be5bd6b1821ded85a659dc34dd0f5f90b6979fd344c47dbb406"
+    },
+    {
+      "name": "zarc-demo-05.json",
+      "bytes": 555435,
+      "sha256": "d6b8c6d15db395960407677878d8edd740d20cfe8004a55386905b5aca5c856e"
+    }
+  ],
+  "provenance": [
+    {
+      "name": "command-search-filtered.png",
+      "producedBy": "build/browser/studio-gGA9T5",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "byte-identical in 8 run directories including build/browser/studio-2rfJPc"
+    },
+    {
+      "name": "commands.txt",
+      "producedBy": "authored lane ledger, not a harness output",
+      "runDir": null,
+      "revision": null,
+      "note": "the command ledger for this directory; now carries the dated 2027-01-01 correction as its section 8"
+    },
+    {
+      "name": "demo-center.png",
+      "producedBy": "build/browser/studio-gGA9T5",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "the capture registered as run.json demoArtifacts[0]"
+    },
+    {
+      "name": "demo-flagship-export.png",
+      "producedBy": "build/browser/studio-gGA9T5",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "the capture registered as run.json demoArtifacts[2]"
+    },
+    {
+      "name": "mobile.png",
+      "producedBy": "build/browser/studio-gGA9T5",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "390x844 full-page vehicle capture; this byte pattern occurs only in build/browser/studio-gGA9T5"
+    },
+    {
+      "name": "npm-test-rerun.txt",
+      "producedBy": "captured npm test console output, not a harness output",
+      "runDir": null,
+      "revision": null,
+      "note": "the suite run whose counts skips.txt accounts for"
+    },
+    {
+      "name": "run.json",
+      "producedBy": "ZARC_STUDIO_PORT=8760 node tools/browser-smoke.mjs (npm run smoke)",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "status \"passed\", 49 checks; byte-identical to build/browser/studio-gGA9T5/run.json, the first retained report written by the harness that appends the final newline (a1c9ee7b)"
+    },
+    {
+      "name": "skips.txt",
+      "producedBy": "authored skip accounting, not a harness output",
+      "runDir": null,
+      "revision": null,
+      "note": "per-file accounting of the 28 skips in the npm test run captured in npm-test-rerun.txt"
+    },
+    {
+      "name": "vehicle.png",
+      "producedBy": "build/browser/studio-gGA9T5",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "byte-identical in 8 run directories including build/browser/studio-2rfJPc, so the capture is reproducible"
+    },
+    {
+      "name": "visual-matrix-run.json",
+      "producedBy": "ZARC_VISUAL_MATRIX=1 ZARC_STUDIO_PORT=8760 node tools/browser-smoke.mjs",
+      "runDir": "build/browser/studio-2rfJPc",
+      "revision": "25829709e6b1995131368347d327e48cad0aa78a",
+      "note": "status \"passed\", 51 checks, 66 visual rows over the 6 REVIEW_VIEWPORTS x 11 workspaces; regenerated on 2027-01-01 under DELEGATED_AGENT_REMEDIATION_2027-01-01, recorded in commands.txt section 8"
+    },
+    {
+      "name": "zarc-demo-05.json",
+      "producedBy": "the Demo Center flagship export of that same run",
+      "runDir": "build/browser/studio-gGA9T5",
+      "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+      "note": "the browser download bytes plus one trailing newline for the hygiene gate; equals run.json demoArtifacts[1] storedByteLength 555435 and storedSha256 d6b8c6d15db395960407677878d8edd740d20cfe8004a55386905b5aca5c856e"
+    }
+  ],
+  "notRetained": [
+    {
+      "name": "split.png",
+      "bytes": 2230788,
+      "sha256": "6148a1015f866ea1a35d693e79fba67a423e6ca08698085de07edfd5db0fa32e",
+      "reason": "from build/browser/studio-gGA9T5, the run whose run.json is retained. A second 3D-viewport capture of the same procedural vehicle already shown by vehicle.png; excluded to keep the committed evidence set small while its digest stays recorded here"
+    },
+    {
+      "name": "split.png",
+      "bytes": 2214405,
+      "sha256": "0df0fa1d870d4fd4298036a1571a7fe8622e19b7147c184b59d8017e020855fe",
+      "reason": "from build/browser/studio-2rfJPc, the visual-matrix regeneration. The same kind of second capture, excluded on the same grounds; it is not the same image bytes as the studio-gGA9T5 capture above"
+    }
+  ],
+  "honesty": [
+    "Screenshots are captures of the running product under software rasterization: not GPU qualification, not render qualification, not an accessibility audit, and NOT REVIEWED by a human.",
+    "The retained export declares classification \"Synthetic demonstration candidate\" and acceptance \"NOT RUN\"; it demonstrates the shipped Demo Center path, not vehicle behaviour.",
+    "This directory is two runs, not one: run.json is the harness report at revision 6fcfc766 (49 checks, no visual matrix) and visual-matrix-run.json is a later report at revision 25829709 (51 checks, 66 frames). Each harness stamps git rev-parse HEAD at run time.",
+    "Neither run was a clean checkout. Both carried uncommitted changes in this lane, so report.sources records the bytes that server actually served at that moment, which is exactly what tools/browser-smoke.mjs asserts, and neither revision field should be read as \"the tree that was committed then\".",
+    "visual-matrix-run.json registers its own export and frame digests under demoArtifacts and visualReview; those describe build/browser/studio-2rfJPc, not the zarc-demo-05.json retained here, which is the studio-gGA9T5 export. A run reports its own bytes only.",
+    "The OAIF checks assert the Edition-6 carrier refusal and the OAIF 7 native admission separately, so a SCHEMA refusal inside either report is the expected outcome of the deliberate negative vector, not a failure."
+  ],
+  "inventory_correction_2027-01-01": {
+    "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01",
+    "what_this_is": "Append-only correction of this manifest own inventory; nothing it replaces is deleted, and the values it recorded are kept below so a reader can still see what was claimed.",
+    "reason": "Every recorded byte count and digest had gone stale against the files in this directory: run.json, zarc-demo-05.json, mobile.png, commands.txt and skips.txt were rewritten by the lane after this manifest was committed, and visual-matrix-run.json was regenerated from a fresh run rather than having a byte appended to it. Each number above is re-derived from the file on disk, and the producing run is now named per file instead of one runDir standing in for eleven files.",
+    "previously_recorded": [
+      {
+        "name": "command-search-filtered.png",
+        "bytes": 245778,
+        "sha256": "2003a9a9be280c8e9f7a5d1c8285e34673d4985beb30059d1385998fb747a7fe"
+      },
+      {
+        "name": "commands.txt",
+        "bytes": 4495,
+        "sha256": "2a624e2ca907eda5b27b8efe9db06e5bbe9e6e3ae0831da4594a864c5d70a795"
+      },
+      {
+        "name": "demo-center.png",
+        "bytes": 244147,
+        "sha256": "284b5a18b355b35f013b7ed352a614a785b2d42274deb7d32d78fcd7a6d57f4a"
+      },
+      {
+        "name": "demo-flagship-export.png",
+        "bytes": 252181,
+        "sha256": "e065d08101b74b14def897c72872c72e4e2a1dc41e15eca6eca9adc1adbf01da"
+      },
+      {
+        "name": "mobile.png",
+        "bytes": 881672,
+        "sha256": "7a6b3057503a1565a458c63660c6b6f024dc569abfffa5d611362ca20f2e9996"
+      },
+      {
+        "name": "npm-test-rerun.txt",
+        "bytes": 2782,
+        "sha256": "6fec5794fdf096402b65c1025e67046626fc75daa4a5d43b68c34016f6cf1cc4"
+      },
+      {
+        "name": "run.json",
+        "bytes": 23578,
+        "sha256": "6567d58614060b18ebd555809aa1a8137a44b7757b52ec0d1dc932110caab584"
+      },
+      {
+        "name": "skips.txt",
+        "bytes": 5439,
+        "sha256": "4d3d85058e886c4c56ebcdcb53055aa7d6c88eee413bec8bd3316e2c56e5d709"
+      },
+      {
+        "name": "vehicle.png",
+        "bytes": 956459,
+        "sha256": "01ec01819ee71fcbb0b544ac9969eb5ea93981ce10b8f7f7b0f492ac7674a538"
+      },
+      {
+        "name": "visual-matrix-run.json",
+        "bytes": 83153,
+        "sha256": "318cf26dd657d0eb40a42df7f463ab2ad9b4c6312b85068a21906e9160979676"
+      },
+      {
+        "name": "zarc-demo-05.json",
+        "bytes": 555434,
+        "sha256": "0f5b1b9d5ebc8c524ad77e863d30105652e68dcd966cc9f7b75a95908f846236"
+      },
+      {
+        "name": "split.png",
+        "bytes": 2231018,
+        "sha256": "bd316479ec04844e502b2a883cd256821a62047247b6876009ad908c08736b86"
+      }
+    ],
+    "changed": [
+      {
+        "name": "commands.txt",
+        "was": [
+          4495,
+          "2a624e2ca907eda5b27b8efe9db06e5bbe9e6e3ae0831da4594a864c5d70a795"
+        ],
+        "now": {
+          "name": "commands.txt",
+          "bytes": 8937,
+          "sha256": "c5a96519df10f9d11d8142ee31afe1bd8130b0b26a4251a44b0f08f09d4e611f"
+        }
+      },
+      {
+        "name": "mobile.png",
+        "was": [
+          881672,
+          "7a6b3057503a1565a458c63660c6b6f024dc569abfffa5d611362ca20f2e9996"
+        ],
+        "now": {
+          "name": "mobile.png",
+          "bytes": 881685,
+          "sha256": "aafa8cff7b1bfebe5ed691e70b79177bc0aea8c380f01a7f272f7f401c746dfa"
+        }
+      },
+      {
+        "name": "run.json",
+        "was": [
+          23578,
+          "6567d58614060b18ebd555809aa1a8137a44b7757b52ec0d1dc932110caab584"
+        ],
+        "now": {
+          "name": "run.json",
+          "bytes": 23929,
+          "sha256": "1365938385871cc45e7d9bc71235db01f28a7ab793e21f43f43d916c20f5cb23"
+        }
+      },
+      {
+        "name": "skips.txt",
+        "was": [
+          5439,
+          "4d3d85058e886c4c56ebcdcb53055aa7d6c88eee413bec8bd3316e2c56e5d709"
+        ],
+        "now": {
+          "name": "skips.txt",
+          "bytes": 5744,
+          "sha256": "5faa53ccd7a9a4fbaf2ed5052ea692869371b8c6b04b51bdb7327856112a47ac"
+        }
+      },
+      {
+        "name": "visual-matrix-run.json",
+        "was": [
+          83153,
+          "318cf26dd657d0eb40a42df7f463ab2ad9b4c6312b85068a21906e9160979676"
+        ],
+        "now": {
+          "name": "visual-matrix-run.json",
+          "bytes": 83687,
+          "sha256": "0eda3b6acbb42be5bd6b1821ded85a659dc34dd0f5f90b6979fd344c47dbb406"
+        }
+      },
+      {
+        "name": "zarc-demo-05.json",
+        "was": [
+          555434,
+          "0f5b1b9d5ebc8c524ad77e863d30105652e68dcd966cc9f7b75a95908f846236"
+        ],
+        "now": {
+          "name": "zarc-demo-05.json",
+          "bytes": 555435,
+          "sha256": "d6b8c6d15db395960407677878d8edd740d20cfe8004a55386905b5aca5c856e"
+        }
+      }
+    ],
+    "split_png_now": [
+      {
+        "bytes": 2230788,
+        "sha256": "6148a1015f866ea1a35d693e79fba67a423e6ca08698085de07edfd5db0fa32e",
+        "runDir": "build/browser/studio-gGA9T5"
+      },
+      {
+        "bytes": 2214405,
+        "sha256": "0df0fa1d870d4fd4298036a1571a7fe8622e19b7147c184b59d8017e020855fe",
+        "runDir": "build/browser/studio-2rfJPc"
+      }
+    ],
+    "verification": "python3 -c \"import hashlib,os,glob;[print(f,os.path.getsize(f),hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in sorted(glob.glob('evidence/browser-demo-2027-01-01/*'))]\"",
+    "harness_reference": "tools/browser-smoke.mjs:445 writes the report with a trailing newline as of a1c9ee7b; tools/browser-smoke.mjs:416 appends the newline to the retained export and records both digests"
+  }
+}

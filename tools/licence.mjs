@@ -73,13 +73,21 @@ export function measureTree({lockPackages={}}={}){
  const directory=path.join(root,'.github','workflows');
  let files=[];
  try{files=readdirSync(directory).filter(name=>/\.ya?ml$/.test(name)).sort()}catch{/* reported as unmeasured below */}
+ // Measured 2027-01-01: the published sentence rendered `files.length` — every file this loop SCANNED —
+ // as the number of files that DECLARE the pin. Eight of the 32 workflows declare no `node-version:` at
+ // all, so the sentence over-counted by 8 while still naming the right pin. `pinFiles` is the set that
+ // actually declares a literal pin, and `render` now prints it as a fraction of the scanned count so a
+ // future conflation of the two reads wrong on its face instead of merely being high.
+ const pinFiles=new Set();
  for(const file of files){
   let text='';
+  let declaresLiteralPin=false;
   try{text=readFileSync(path.join(directory,file),'utf8')}catch{continue}
   for(const match of text.matchAll(/^\s*(?:-\s+)?node-version:\s*(.+?)\s*(?:#.*)?$/gm)){
    const value=match[1].replace(/^['"]|['"]$/g,'').trim();
-   if(/^\d+(\.\d+)*$/.test(value))nodePins.add(value);else expressions.add(value);
+   if(/^\d+(\.\d+)*$/.test(value)){nodePins.add(value);declaresLiteralPin=true}else expressions.add(value);
   }
+  if(declaresLiteralPin)pinFiles.add(file);
  }
  let enginesNode=null,enginesReadable=false;
  try{
@@ -97,6 +105,7 @@ export function measureTree({lockPackages={}}={}){
  return {
   measured:files.length>0&&enginesReadable,
   workflowFiles:files.length,
+  nodePinFiles:pinFiles.size,
   nodePins:[...nodePins].sort(),
   nodeVersionExpressions:[...expressions].sort(),
   enginesNode,
@@ -109,15 +118,21 @@ export function render(entries,meta={}){
  const direct=entries.filter(entry=>entry.scope==='direct');
  const transitive=entries.filter(entry=>entry.scope==='transitive');
  const scripts=entries.filter(entry=>entry.installScript);
- const toolchain=meta.toolchain??{measured:false,workflowFiles:0,nodePins:[],nodeVersionExpressions:[],
+ const toolchain=meta.toolchain??{measured:false,workflowFiles:0,nodePinFiles:0,nodePins:[],nodeVersionExpressions:[],
   enginesNode:null,plannedBinaryCount:plannedBinaries.length,plannedBinariesPresent:[]};
  const binaryLine=toolchain.measured
   ? (toolchain.plannedBinariesPresent.length
    ? `- Binary or bundled runtimes: ${toolchain.plannedBinariesPresent.length} of the ${toolchain.plannedBinaryCount} planned candidates are present in this tree (${toolchain.plannedBinariesPresent.join(', ')}); they are named here, not admitted, and the notice set for each is an open obligation.`
    : `- Binary or bundled runtimes: 0 of the ${toolchain.plannedBinaryCount} planned candidates below appear in the locked package map, measured by name at render time. No Chromium, Electron or other bundled runtime is recorded as installed in this repository, so no notice set is asserted for one; a runtime outside that candidate list is outside this measurement.`)
   : '- Binary or bundled runtimes: NOT MEASURED — this render received no `meta.toolchain`, so it makes no claim about an installed runtime.';
+ // The subject of the sentence is the files that DECLARE a literal pin, not the files the scan opened.
+ // `workflowFiles` alone kept rendering "32 workflow files … declare the literal Node pin" while only 24
+ // do; a caller that supplies no `nodePinFiles` gets the plain scanned count rather than a guess.
+ const pinSubject=toolchain.nodePinFiles==null
+  ? `${toolchain.workflowFiles} workflow files`
+  : `${toolchain.nodePinFiles} of the ${toolchain.workflowFiles} workflow files`;
  const toolchainLine=toolchain.measured
-  ? `Toolchain metadata: ${toolchain.workflowFiles} workflow files under \`.github/workflows/\` declare the literal Node pin${toolchain.nodePins.length===1?' ':':s '}[${toolchain.nodePins.join(', ')||'none'}]${toolchain.nodeVersionExpressions.length?`, plus ${toolchain.nodeVersionExpressions.length} non-literal expression(s): ${toolchain.nodeVersionExpressions.join(', ')}`:''}; \`package.json\` ${toolchain.enginesNode?`declares engines.node "${toolchain.enginesNode}"`:'declares no Node range'}.`
+  ? `Toolchain metadata: ${pinSubject} under \`.github/workflows/\` declare the literal Node pin${toolchain.nodePins.length===1?' ':':s '}[${toolchain.nodePins.join(', ')||'none'}]${toolchain.nodeVersionExpressions.length?`, plus ${toolchain.nodeVersionExpressions.length} non-literal expression(s): ${toolchain.nodeVersionExpressions.join(', ')}`:''}; \`package.json\` ${toolchain.enginesNode?`declares engines.node "${toolchain.enginesNode}"`:'declares no Node range'}.`
   : 'Toolchain metadata: NOT MEASURED — this render received no `meta.toolchain`, so it states no Node pin and no `package.json` engines claim.';
  const lines=[
   '# Dependency licences',

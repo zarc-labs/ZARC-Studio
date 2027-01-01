@@ -123,11 +123,53 @@ test('consolidation retains manual linked execution and scopes deployment to mai
  assert.match(caller,/linked-unit-campaign:\n    uses: .*linked-unit-campaign\.yml\n    with:\n      execute: false/);
  assert.match(caller,/STRUCTURAL_PASS; upstream selectors NOT_RUN \(execute:false\)/);
  assert.match(caller,/GITHUB_STEP_SUMMARY/);
- assert.match(caller,/if len\(results\) != 28/);
+ assert.match(caller,/if len\(results\) != 29/);
  assert.match(caller,/result\.get\("result"\) != "success"/);
  // The drift leg is admitted, not merely reachable: a called workflow that the verdict does not
  // need can be deleted from the graph without any count moving. 23 -> 24 here tracks that reality.
  assert.match(caller,/generated-surface-drift:\n    uses: \.\/\.github\/workflows\/generated-surface-drift\.yml/);
+ // The next-surface leg is admitted on the same terms, 28 -> 29 on 2027-01-01. Both halves are
+ // pinned because the inventory count alone cannot see a leg removed from `needs:` (the verdict
+ // would then simply expect 28 again), and the `needs:` entry alone cannot see the call deleted.
+ // Nothing in the estate executed `next/` before this: tools/run-tests.mjs:119 discovers suites
+ // under tests/ only, so these suites and journeys were verified locally and never on a runner.
+ assert.match(caller,/next-surface:\n    uses: \.\/\.github\/workflows\/next-surface\.yml/);
+ assert.match(caller,/^ {6}- next-surface$/m,'the next-surface leg must stay an admitted call');
+ const next=read('next-surface.yml');
+ // Measured on 2027-01-01: the first version of this leg declared EVIDENCE from `${{ runner.temp }}`
+ // in the job `env:` map and GitHub refused to parse it — workflow_dispatch returned HTTP 422
+ // "Unrecognized named-value: 'runner'. Located at position 1 within expression: runner.temp", and
+ // the push that carried it recorded a failing run for the unparseable file. The `runner` context is
+ // not available to a job-level env map, so the path comes from the RUNNER_TEMP shell variable inside
+ // a step, which is the form every other leg in this repository uses. Both directions of that pin
+ // were measured against the job's real 4/6-space indentation: it matches the `${{ runner.temp }}`
+ // declaration and does not match the committed step form (an earlier draft written at 6/8 spaces
+ // matched neither and was therefore not a control).
+ assert.doesNotMatch(next,/^ {4}env:\n(?: {6}[\w-]+: .*\n)* {6}EVIDENCE: \$\{\{ runner\./m,
+  'GitHub cannot parse a job-level env map that references the runner context; the leg must not regress into it');
+ assert.match(next,/mkdir -p "\$RUNNER_TEMP\/next-surface"\n {10}echo "EVIDENCE=\$RUNNER_TEMP\/next-surface" >> "\$GITHUB_ENV"/,
+  'the evidence root must stay derived from RUNNER_TEMP so the steps and the artifact upload agree on it');
+ assert.match(next,/- uses: actions\/checkout@[0-9a-f]{40} # v[0-9.]+\n {8}with:\n {10}persist-credentials: false/,
+  'the next leg must not leave a write-scoped credential in the checkout it audits');
+ assert.match(next,/working-directory: next\n[\s\S]{0,400}?npm install --ignore-scripts --no-audit --no-fund/,
+  'the candidate dependencies must be installed from next/package.json with scripts disabled');
+ assert.match(next,/working-directory: next\n {8}run: \|\n {10}set -euo pipefail\n {10}npm test 2>&1 \| tee/,
+  'the next/ suites must run through the surface own test entrypoint, not an invented command');
+ assert.match(next,/working-directory: next\n[\s\S]{0,300}?npm run build 2>&1 \| tee/,
+  'the TypeScript and bundling build must be executed; the journeys below drive its output');
+ assert.match(next,/JOURNEYS: accessibility advanced environment genesis native-build parity recovery/,
+  'the leg must enumerate every browser journey under next/tests, none dropped');
+ assert.match(next,/browser_\$\{name\/\/-\/_\}_smoke\.py/,'the leg must invoke the committed journey scripts by path');
+ assert.match(next,/http\.server 4173 --bind 127\.0\.0\.1 --directory next\/dist/,
+  'the journeys must drive the built preview, not a dev server or a fixture page');
+ assert.match(next,/python3 -m pip install --disable-pip-version-check --only-binary=:all: 'playwright==1\.58\.0'/,
+  'the Python Playwright fixture toolchain must stay pinned, as in standalone-python-regressions.yml');
+ assert.match(next,/- name: Record the candidate supply-path inventory as evidence\n {8}if: always\(\)/,
+  'the dependency inventory must stay reported evidence; committing it needs an owner record (.gitignore:16-23)');
+ assert.match(next,/if-no-files-found: error/,'a leg that produced no evidence must fail, not pass quietly');
+ assert.match(next,/Product acceptance: NOT RUN/,'the leg must state its own limit in the run summary');
+ assert.doesNotMatch(next,/\b(secrets\.|contents: write|id-token: write|pull-requests: write|git push|deploy|release)\b/,
+  'the next leg grants nothing and publishes nothing');
  assert.match(linked,/workflow_dispatch:\n[\s\S]*?execute:\n[\s\S]*?default: true/);
  // The owner-record gate executes inside the consolidated run so the promoted range is
  // checked; the release leg executes too (X2-013): the pilot admits it with execute:true so
@@ -144,12 +186,34 @@ test('consolidation retains manual linked execution and scopes deployment to mai
   assert.match(source,/if: inputs\.execute/,name);
  }
  assert.match(dist,/- name: Reproduce the distribution from the published tag\n {8}if: inputs\.tag != ''/);
- // X2-013: the published-release reproduction is now unconditional inside the executed leg,
- // pinned to the tag and revision recorded in evidence/release-publication-register-2026-12-24.json.
- // Deleting the step or drifting the constants fails here, not silently in CI.
- assert.match(dist,/- name: Reproduce the published release distribution from its tag/);
- assert.match(dist,/REPRODUCE_REVISION: ff791807d560bf997780f740a1fa5927b6fa16d4/);
- assert.match(dist,/REPRODUCE_ASSET: zarc-studio-1\.0\.0-ff791807d560-source\.zip/);
+ // X2-013: the published-release reproduction is unconditional inside the executed leg. Its three
+ // constants used to be literals here, which pinned a date rather than a rule: the owner-authorized
+ // stale sweep of 2027-01-01 deleted the tag v1.0.0, its Release and its eight assets, so the
+ // literals named a publication with no published bytes and the leg died at its own clone
+ // ("fatal: Remote branch v1.0.0 not found in upstream origin", run 53145754360 job 164573451521).
+ // They are now read from the publication register, which is the record that says which Release
+ // still has assets on the remote to compare against. Deleting the step, drifting a constant, or
+ // pointing the leg at an identity the register does not record as published each fail here.
+ const publicationRegister=JSON.parse(readFileSync(join(REPO_ROOT,'evidence/release-publication-register-2026-12-24.json'),'utf8'));
+ const reproTarget=publicationRegister['correction_2027-01-01']?.reproductionLegNowTargets;
+ assert.ok(reproTarget,'the publication register must record which release the reproduction leg targets');
+ const literal=(value)=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ // The correction may retarget the leg, it may not invent a publication: every field must agree with
+ // the register's own publishedReleases entry, which is what tests/release-publication-narrative
+ // reconciles against the live remote.
+ const reproRelease=publicationRegister.publishedReleases.find((each)=>each.tag===reproTarget.tag);
+ assert.ok(reproRelease,'the reproduction target '+reproTarget.tag+' is not a release this register records as published');
+ const reproAsset=reproRelease.assets.find((asset)=>asset.name===reproTarget.asset);
+ assert.ok(reproAsset,'the reproduction asset '+reproTarget.asset+' is not an asset of the recorded '+reproRelease.tag+' publication');
+ assert.equal(reproRelease.tagTargetCommit,reproTarget.revision,'the reproduction revision disagrees with the commit '+reproRelease.tag+' tags');
+ assert.equal(reproRelease.releaseId,reproTarget.releaseId,'the reproduction release id disagrees with the register');
+ assert.equal(reproRelease.builtByRun,reproTarget.builtByRun,'the reproduction build run disagrees with the register');
+ assert.equal(reproAsset.sha256,reproTarget.assetSha256,'the reproduction asset digest disagrees with the register');
+ assert.equal(reproAsset.size,reproTarget.assetSize,'the reproduction asset size disagrees with the register');
+ assert.match(dist,new RegExp('- name: '+literal(reproTarget.step)));
+ assert.match(dist,new RegExp('REPRODUCE_TAG: '+literal(reproTarget.tag)+'\\n'));
+ assert.match(dist,new RegExp('REPRODUCE_REVISION: '+literal(reproTarget.revision)+'\\n'));
+ assert.match(dist,new RegExp('REPRODUCE_ASSET: '+literal(reproTarget.asset)+'\\n'));
  assert.match(dist,/REPRODUCTION MISMATCH/);
  assert.match(dist,/REPRODUCTION REFUSED/);
  assert.match(dist,/Signatures: NOT RUN/);
@@ -376,7 +440,7 @@ test('the consolidated verdict requires the release leg to execute and refuses a
   if(!match)break;
   admitted.push(match[1]);
  }
- assert.equal(admitted.length,28,'the verdict job and its inventory check must agree');
+ assert.equal(admitted.length,29,'the verdict job and its inventory check must agree');
  assert.ok(admitted.includes('release-distribution'),'the release leg must stay admitted');
  const python=process.platform==='win32'?'python':'python3';
  const summary=join(mkdtempSync(join(tmpdir(),'studio-verdict-')),'summary.md');

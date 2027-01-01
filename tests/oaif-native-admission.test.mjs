@@ -25,4 +25,19 @@ test("production browser panel admits native frozen declarations and refuses a c
   assert.equal(model.format,example.format);
   assert.ok(contractView(model).count>0);
   await assert.rejects(inspectPinnedInput(raw,"0".repeat(64)),/SHA-256 mismatch/);
+  const composition = {format:"oaif.typed-composition/1",id:"org.example.observationComposition",version:"1.0.0",
+    library:{id:example.library,version:example.version},groups:[{id:"vehicle"}],
+    components:[{id:"Sensor",version:"1.0.0",ports:[{id:"speed",direction:"out",type:"float64",quantity:"longitudinalSpeed",unit:"metresPerSecond",frame:"vehicleBody"}]}],
+    instances:[{id:"sensor",component:"Sensor",version:"1.0.0",group:"vehicle"}],links:[]};
+  const compositionBytes = new TextEncoder().encode(JSON.stringify(composition));
+  const compositionPin = await digestBytes(compositionBytes);
+  await assert.rejects(inspectPinnedInput(compositionBytes,compositionPin),/CONTEXT_REQUIRED/);
+  const admitted = await inspectPinnedInput(compositionBytes,compositionPin,{libraryBytes:raw});
+  assert.equal(admitted.release,"7.0.0");
+  assert.deepEqual(admitted.document,composition);
+  const fields = contractView(admitted,"float64");
+  assert.deepEqual(fields.rows,[["components[0]",JSON.stringify(composition.components[0])]]);
+  const wrongLibrary = new TextEncoder().encode(JSON.stringify({...example,library:"org.example.otherLibrary"}));
+  await assert.rejects(inspectPinnedInput(compositionBytes,compositionPin,{libraryBytes:wrongLibrary}),/CMP_LIBRARY/);
+  await assert.rejects(inspectPinnedInput(compositionBytes,"0".repeat(64),{libraryBytes:raw}),/SHA-256 mismatch/);
 });

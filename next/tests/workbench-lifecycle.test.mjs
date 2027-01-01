@@ -70,7 +70,7 @@ test("named workspace layouts persist only admitted display state; malformed and
  const store=createLayoutStore(storage);assert.deepEqual(store.save("Inspection",layout),[{name:"Inspection",layout}]);
  assert.deepEqual(createLayoutStore(storage).list(),[{name:"Inspection",layout}]);assert.deepEqual(parseLayout(exportLayout(layout)),layout);
  assert.throws(()=>store.save(" inspection ",layout),/already exists/);
- for(const invalid of [{...layout,secondary:"Measurement"},{...layout,split:71},{...layout,role:"unknown"},{...layout,project:"private"},{...layout,textScale:999}])assert.throws(()=>validateLayout(invalid));
+ for(const invalid of [{...layout,secondary:"Measurement"},{...layout,direction:["vertical"]},{...layout,direction:null},{...layout,split:71},{...layout,role:"unknown"},{...layout,project:"private"},{...layout,textScale:999}])assert.throws(()=>validateLayout(invalid));
  assert.deepEqual(store.remove("Inspection"),[]);
  const unavailable=createLayoutStore({getItem:()=>null,setItem:()=>{throw Error("storage denied")}});
  assert.throws(()=>unavailable.save("Unavailable",layout),/denied/);

@@ -1,0 +1,780 @@
+{
+  "schema": "zarc-studio.browser-smoke/2",
+  "origin": "http://127.0.0.1:8760",
+  "revision": "6fcfc766e265bffe926e40aebdd4554a941746e8",
+  "acceptance": "NOT RUN",
+  "classification": "synthetic browser verification candidate",
+  "checks": [
+    {
+      "id": "served-source-byte-match",
+      "status": "passed"
+    },
+    {
+      "id": "compression-state-recorded",
+      "status": "passed"
+    },
+    {
+      "id": "workspace-inventory-reconciled",
+      "status": "passed"
+    },
+    {
+      "id": "first-load-transfer-recorded",
+      "status": "passed"
+    },
+    {
+      "id": "vehicle-entry",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-selection",
+      "status": "passed"
+    },
+    {
+      "id": "selected-component-network-electrical-software-graphs",
+      "status": "passed"
+    },
+    {
+      "id": "oaif5-zonal-vocabulary-placement-and-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "oaif5-canonicalisation-corpus-in-browser",
+      "status": "passed"
+    },
+    {
+      "id": "ecu-removal-preview-refusal-preserves-selection",
+      "status": "passed"
+    },
+    {
+      "id": "virtual-ecu-replacement-refusal-apply-undo",
+      "status": "passed"
+    },
+    {
+      "id": "validated-service-allocation-preview-refusal-apply-undo",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-snapshot-review-refusal-restore-undo-redo",
+      "status": "passed"
+    },
+    {
+      "id": "five-reference-architecture-semantic-comparison",
+      "status": "passed"
+    },
+    {
+      "id": "architecture-tradeoff-bom-and-unknown-assumptions",
+      "status": "passed"
+    },
+    {
+      "id": "reference-capture-and-analysis",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-local-import-pagination-and-zero-absence",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-digest-refusal-clears-stale-output",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-retired-declaration-refused-in-browser",
+      "status": "passed"
+    },
+    {
+      "id": "oaif7-native-declaration-context-refusal-and-inspection",
+      "status": "passed"
+    },
+    {
+      "id": "oaif-review-diagnostic-quality-clear-and-workspace-isolation",
+      "status": "passed"
+    },
+    {
+      "id": "retained-event-replay",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview-invalidated-on-edit",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview-refusal-preserves-text",
+      "status": "passed"
+    },
+    {
+      "id": "source-preview",
+      "status": "passed"
+    },
+    {
+      "id": "requirements-exchange",
+      "status": "passed"
+    },
+    {
+      "id": "draft-reset-refusal-preserves-record",
+      "status": "passed"
+    },
+    {
+      "id": "project-create-cancel-preserves-selection",
+      "status": "passed"
+    },
+    {
+      "id": "project-isolation",
+      "status": "passed"
+    },
+    {
+      "id": "layout-and-theme",
+      "status": "passed"
+    },
+    {
+      "id": "all-workspaces-reachable",
+      "status": "passed"
+    },
+    {
+      "id": "worker-synthetic-scenario",
+      "status": "passed"
+    },
+    {
+      "id": "reference-parameter-sweep",
+      "status": "passed"
+    },
+    {
+      "id": "local-safety-review",
+      "status": "passed"
+    },
+    {
+      "id": "recording-replacement-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "triggered-capture",
+      "status": "passed"
+    },
+    {
+      "id": "synchronized-tracks-and-annotations",
+      "status": "passed"
+    },
+    {
+      "id": "measurement-track-layout-export-import",
+      "status": "passed"
+    },
+    {
+      "id": "engineering-search",
+      "status": "passed"
+    },
+    {
+      "id": "categorized-command-search-and-keyboard-navigation",
+      "status": "passed"
+    },
+    {
+      "id": "layout-removal-refusal",
+      "status": "passed"
+    },
+    {
+      "id": "named-layout",
+      "status": "passed"
+    },
+    {
+      "id": "six-role-presets-preserve-project-scratch",
+      "status": "passed"
+    },
+    {
+      "id": "genesis-flagship-contract-replacement-regression-export-restore",
+      "status": "passed"
+    },
+    {
+      "id": "demo-journey-artifacts-retained",
+      "status": "passed"
+    },
+    {
+      "id": "all-guided-demo-browser-routes",
+      "status": "passed"
+    },
+    {
+      "id": "explicit-dialog-decisions",
+      "status": "passed"
+    },
+    {
+      "id": "no-page-errors-or-external-requests",
+      "status": "passed"
+    },
+    {
+      "id": "android-central-reference-journey",
+      "status": "passed"
+    }
+  ],
+  "sources": {
+    "index.html": "c941a63d635f6e7540a277259b74a5873f521eaa4fa279e275c865b46dde8fe1",
+    "studio/app.mjs": "410510357f9acdcd83094e29755b0f00054bd498cbdbc2c0af111dda94311c0a",
+    "studio/style.css": "9c5a07c17cf8c262305d71cf11c9e895cb838042bd14d0792b1c143f10668236",
+    "studio/runtime.mjs": "6e99c22778daff45f8a01a736f6ea91ff9ea8872b24b2e17aabf179ef919a2ac",
+    "studio/requirements.mjs": "c88dd2af45b843e6f60d9452840e61591fede0cd460db552092fb5fc78be4318",
+    "studio/project-services.mjs": "994ba7cadee77198b69b1d49e000087db20c6c0ce011d530e944a1401e8c38d7",
+    "studio/development.mjs": "377a447ecc763ed69b1a245f4d6737847ffd1e07c8b1857d99a2f7e38ecfc389",
+    "studio/analysis.mjs": "689688d990f71613e143b135ee794be5d009964190f46423dbb7c8d5b2983209",
+    "studio/scenario-worker.mjs": "1717baeeb87140451f0d4b6ae51cc50a08352493f9614d92ed52c4428df8a50f",
+    "studio/engineering.mjs": "2e76ccb5555e2262e4df078cf50bf3aa9428f681ad6e9f78864b6d54a3929f4f",
+    "studio/measurement-tools.mjs": "d9d8f1679a58cc70c4cb0bbe56d85c53a432fef8c0f9bfafde98421ec8081065",
+    "studio/oaif-review-panel.mjs": "074f3c2b95e4226c442bf945eb6dc89e39c5a960c08cebef1b72fdefa9bb4e70",
+    "studio/oaif5-authority.mjs": "5e24e81899473e45341c0cca43bfdbbc8e217f90404dbbecafe29f3b842c7baf",
+    "studio/oaif5-contract.mjs": "7bdc228980fe057161060b0828d222279ec7c25fa22d32de9fc24dbd783b0253",
+    "studio/oaif5-zonal.mjs": "0b196262fe4e55037af266b3448de960486614288c820388e6b60d7cc0fc343d",
+    "studio/oaif5-zonal-lab.mjs": "d21a7875a32c838acc073ee4874e84b4f71005d03b29631c1f124523795fdab8",
+    "studio/oaif5-conformance.mjs": "363ee2f87fd179b5ceb70a8d01a8c21a6a6ab33cf8021075e161e1afcd09ce7e",
+    "lab/oaif-review-inspection.mjs": "494bdd9b354ff6e52029fdc68bf2f699628685692e9abb8400a249a011e6f0a1",
+    "studio/assistant-workspace.mjs": "90b8c4ca558188cb8637076de5b66108763e7d3794841e12eb92720d2c5dcbc7",
+    "studio/workspace-presets.mjs": "9e2825d4c0b8defcf2fdfaded8064e8c626c725f06ab9a0334337d4e11e9f6d9",
+    "studio/ecu-replacement.mjs": "c46fd15ccdc07b68397a32e25ee3ee981d716683fa8129d624f58706a0ab6edb",
+    "studio/service-allocation.mjs": "73ada44705011b3588c1e3406c4e44d64a06cba4538baa9e7f07bcf60861aeff",
+    "core/assistant-policy.mjs": "0608267c9d8c0c89fc6439414ef4cdd284181ef978ab7af25abcd264570bd8cc",
+    "core/semantic-rename.mjs": "2c1f5edecc8949048f4e0ba9d75b0ee2bf30fd7f937f61a4d9fa4f5c510bf655",
+    "lab/simulation-sweep.mjs": "6354457dc8cb0ee0bcfb6724614d80276a88b0d64ebf7b70b32265e5422d292e",
+    "lab/safety-project.mjs": "ba497b3f7ac0bccd58238da743d4a61b5317c9c2cb83d3b33b4b9f0df72f1085",
+    "lab/dbc-profile.mjs": "e9aedc8896de2c2637b9f2b4406b6c31d52d5406fc7014358a6ff57ae0fd634c",
+    "lab/network-observations.mjs": "2cc676d0672881909e11c314410f90da5fa6d133f6bbb3e459aa235225d202a1",
+    "lab/domain.mjs": "65d93a2a8efbdfeb3a30a57c6658fab968d9ad00d4deac33266d045d995dd164",
+    "lab/project.mjs": "532ea391f2816651cd6daa4ca48f015b5a18019627e921146e0b7b4d2545ab77",
+    "lab/renderer.mjs": "a7d1bc592418eb2956267362328eb76b4d3ad44bb58801e1a1f8dd075e5b8ba9",
+    "lab/vehicle-geometry.mjs": "14188594165fa171c9a4ac803eb7b9d6a35dfc8522329762927dbb5925d1fe35",
+    "lab/measurement.mjs": "4289d9da95218b10d1c22ec6ce34be437b71ea2aab8d46ec059ae357bf66eb33"
+  },
+  "compression": {
+    "sources": {
+      "index.html": {
+        "path": "index.html",
+        "diskBytes": 164723,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 36206,
+        "devCompression": "br"
+      },
+      "studio/app.mjs": {
+        "path": "studio/app.mjs",
+        "diskBytes": 340413,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 91028,
+        "devCompression": "br"
+      },
+      "studio/style.css": {
+        "path": "studio/style.css",
+        "diskBytes": 70823,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 18067,
+        "devCompression": "br"
+      },
+      "studio/runtime.mjs": {
+        "path": "studio/runtime.mjs",
+        "diskBytes": 66893,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 15582,
+        "devCompression": "br"
+      },
+      "studio/requirements.mjs": {
+        "path": "studio/requirements.mjs",
+        "diskBytes": 29143,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7700,
+        "devCompression": "br"
+      },
+      "studio/project-services.mjs": {
+        "path": "studio/project-services.mjs",
+        "diskBytes": 35250,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 8058,
+        "devCompression": "br"
+      },
+      "studio/development.mjs": {
+        "path": "studio/development.mjs",
+        "diskBytes": 14703,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4435,
+        "devCompression": "br"
+      },
+      "studio/analysis.mjs": {
+        "path": "studio/analysis.mjs",
+        "diskBytes": 30303,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 10367,
+        "devCompression": "br"
+      },
+      "studio/scenario-worker.mjs": {
+        "path": "studio/scenario-worker.mjs",
+        "diskBytes": 1533,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 691,
+        "devCompression": "br"
+      },
+      "studio/engineering.mjs": {
+        "path": "studio/engineering.mjs",
+        "diskBytes": 13034,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4216,
+        "devCompression": "br"
+      },
+      "studio/measurement-tools.mjs": {
+        "path": "studio/measurement-tools.mjs",
+        "diskBytes": 12303,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3993,
+        "devCompression": "br"
+      },
+      "studio/oaif-review-panel.mjs": {
+        "path": "studio/oaif-review-panel.mjs",
+        "diskBytes": 11096,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3987,
+        "devCompression": "br"
+      },
+      "studio/oaif5-authority.mjs": {
+        "path": "studio/oaif5-authority.mjs",
+        "diskBytes": 154365,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 27767,
+        "devCompression": "br"
+      },
+      "studio/oaif5-contract.mjs": {
+        "path": "studio/oaif5-contract.mjs",
+        "diskBytes": 35265,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 10568,
+        "devCompression": "br"
+      },
+      "studio/oaif5-zonal.mjs": {
+        "path": "studio/oaif5-zonal.mjs",
+        "diskBytes": 22095,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 6736,
+        "devCompression": "br"
+      },
+      "studio/oaif5-zonal-lab.mjs": {
+        "path": "studio/oaif5-zonal-lab.mjs",
+        "diskBytes": 226637,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 38524,
+        "devCompression": "br"
+      },
+      "studio/oaif5-conformance.mjs": {
+        "path": "studio/oaif5-conformance.mjs",
+        "diskBytes": 10485,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 3360,
+        "devCompression": "br"
+      },
+      "lab/oaif-review-inspection.mjs": {
+        "path": "lab/oaif-review-inspection.mjs",
+        "diskBytes": 6861,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 2875,
+        "devCompression": "br"
+      },
+      "studio/assistant-workspace.mjs": {
+        "path": "studio/assistant-workspace.mjs",
+        "diskBytes": 19808,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 5663,
+        "devCompression": "br"
+      },
+      "studio/workspace-presets.mjs": {
+        "path": "studio/workspace-presets.mjs",
+        "diskBytes": 1466,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 567,
+        "devCompression": "br"
+      },
+      "studio/ecu-replacement.mjs": {
+        "path": "studio/ecu-replacement.mjs",
+        "diskBytes": 21927,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 6392,
+        "devCompression": "br"
+      },
+      "studio/service-allocation.mjs": {
+        "path": "studio/service-allocation.mjs",
+        "diskBytes": 3062,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1138,
+        "devCompression": "br"
+      },
+      "core/assistant-policy.mjs": {
+        "path": "core/assistant-policy.mjs",
+        "diskBytes": 13733,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4530,
+        "devCompression": "br"
+      },
+      "core/semantic-rename.mjs": {
+        "path": "core/semantic-rename.mjs",
+        "diskBytes": 3144,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1240,
+        "devCompression": "br"
+      },
+      "lab/simulation-sweep.mjs": {
+        "path": "lab/simulation-sweep.mjs",
+        "diskBytes": 3158,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 1337,
+        "devCompression": "br"
+      },
+      "lab/safety-project.mjs": {
+        "path": "lab/safety-project.mjs",
+        "diskBytes": 17916,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 5598,
+        "devCompression": "br"
+      },
+      "lab/dbc-profile.mjs": {
+        "path": "lab/dbc-profile.mjs",
+        "diskBytes": 28170,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 8127,
+        "devCompression": "br"
+      },
+      "lab/network-observations.mjs": {
+        "path": "lab/network-observations.mjs",
+        "diskBytes": 24007,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7519,
+        "devCompression": "br"
+      },
+      "lab/domain.mjs": {
+        "path": "lab/domain.mjs",
+        "diskBytes": 12905,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 4626,
+        "devCompression": "br"
+      },
+      "lab/project.mjs": {
+        "path": "lab/project.mjs",
+        "diskBytes": 25678,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 7842,
+        "devCompression": "br"
+      },
+      "lab/renderer.mjs": {
+        "path": "lab/renderer.mjs",
+        "diskBytes": 142852,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 42254,
+        "devCompression": "br"
+      },
+      "lab/vehicle-geometry.mjs": {
+        "path": "lab/vehicle-geometry.mjs",
+        "diskBytes": 41201,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 13122,
+        "devCompression": "br"
+      },
+      "lab/measurement.mjs": {
+        "path": "lab/measurement.mjs",
+        "diskBytes": 60146,
+        "contentEncoding": "br",
+        "reportedTransferBytes": 16822,
+        "devCompression": "br"
+      }
+    },
+    "stateCounts": {
+      "br": 33
+    },
+    "identityBytes": 1665098,
+    "transferBytes": 420937,
+    "server": "tools/serve.mjs",
+    "advertisesCompression": true,
+    "offered": "gzip, deflate, br",
+    "firstLoad": {
+      "requests": 155,
+      "transferSize": 2171710,
+      "encodedBodySize": 2125210,
+      "decodedBodySize": 10085706,
+      "compressedResponses": 154,
+      "engines": 154,
+      "scope": "Resource Timing for this navigation; header bytes included in transferSize, lazy workspace imports arrive on demand afterwards"
+    },
+    "state": "compressed"
+  },
+  "transfer": {
+    "requests": 155,
+    "transferSize": 2171710,
+    "encodedBodySize": 2125210,
+    "decodedBodySize": 10085706,
+    "compressedResponses": 154,
+    "engines": 154,
+    "scope": "Resource Timing for this navigation; header bytes included in transferSize, lazy workspace imports arrive on demand afterwards"
+  },
+  "status": "passed",
+  "startedAt": "2027-01-01T13:17:47.404Z",
+  "dialogDecisions": [
+    {
+      "type": "confirm",
+      "message": "Disable zonal controller 1? Newly unavailable services: motion, drive, steer, brake, energy, pose; newly unavailable signals: speed, acceleration, steering, brake, energy, position. Declared virtual dependencies only.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace virtual ECU ecu-0 with Reference virtual controller (built-in reference)? CPU budget 20 → 20; allocated 4. Illustrative cost 120 → 120. Retain identity, position, enabled state, services and links. Services: motion, energy, pose. Signals: speed, energy, position.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace virtual ECU ecu-0 with Reference virtual controller (built-in reference)? CPU budget 20 → 20; allocated 4. Illustrative cost 120 → 120. Retain identity, position, enabled state, services and links. Services: motion, energy, pose. Signals: speed, energy, position.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply virtual service allocation? drive : ecu-1 → ecu-2. Declared CPU allocation 7 / 20; remaining 13. Dependencies: motion → drive (declared-path). Newly available: none. Declared virtual topology only; safety qualification NOT RUN.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply virtual service allocation? drive : ecu-1 → ecu-2. Declared CPU allocation 7 / 20; remaining 13. Dependencies: motion → drive (declared-path). Newly available: none. Declared virtual topology only; safety qualification NOT RUN.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the reviewed virtual configuration? Existing configuration will be replaced; undo is available. Reference simulation resets; scratch remains separate.",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the reviewed virtual configuration? Existing configuration will be replaced; undo is available. Reference simulation resets; scratch remains separate.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply 1 replacements to this local copy?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply 1 replacements to this local copy?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace unsaved local draft?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace the previous unexported reference capture?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Replace the previous unexported reference capture?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Remove saved display layout ⁨Smoke layout⁩?",
+      "decision": "dismiss",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Remove saved display layout ⁨Smoke layout⁩?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Create a separate Genesis demonstration project in this workspace? Existing projects are retained.",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Apply the validated virtual controller replacement to this demonstration project?",
+      "decision": "accept",
+      "explicit": true
+    },
+    {
+      "type": "confirm",
+      "message": "Restore the original demonstration configuration? This replaces subsequent edits in this project.",
+      "decision": "accept",
+      "explicit": true
+    }
+  ],
+  "dialogFailures": [],
+  "workspaceIds": [
+    "vehicle",
+    "architecture",
+    "hardware",
+    "software",
+    "simulation",
+    "measurement",
+    "diagnostics",
+    "requirements",
+    "verification",
+    "project",
+    "assistant"
+  ],
+  "renderer": "WebGL2",
+  "rendererState": "idle",
+  "rendererStatusLine": "3D preview ready; no GPU frames drawn yet",
+  "engineMissing": false,
+  "telemetryLine": "WebGL2 · 2 · software-minimum · authored reference geometry · low",
+  "performance": {
+    "interactiveReadyMs": 692.7000000029802,
+    "rendererReadyMs": 1687.5999999940395,
+    "hardwareConcurrency": 40,
+    "deviceMemoryGiB": 8,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36",
+    "scope": "Browser navigation-relative marks; not reference hardware qualification",
+    "navigationToSecondAnimationFrame": {
+      "samples": 22,
+      "p50Ms": 29.80000001192093,
+      "p95Ms": 86,
+      "maxMs": 87.79999999701977,
+      "scope": "Local DOM activation to two animation-frame callbacks; not input-to-photon"
+    },
+    "longTasks": {
+      "count": 99,
+      "durationsMs": [
+        116,
+        286,
+        202,
+        511,
+        345,
+        953,
+        71,
+        936,
+        89,
+        66,
+        53,
+        56,
+        51,
+        72,
+        53,
+        50,
+        54,
+        89,
+        91,
+        110,
+        54,
+        54,
+        50,
+        117,
+        128,
+        53,
+        114,
+        55,
+        88,
+        59,
+        52,
+        53,
+        52,
+        73,
+        51,
+        82,
+        78,
+        51,
+        63,
+        65,
+        167,
+        107,
+        98,
+        178,
+        62,
+        60,
+        59,
+        53,
+        155,
+        53,
+        50,
+        111,
+        58,
+        57,
+        64,
+        63,
+        59,
+        61,
+        51,
+        51,
+        51,
+        51,
+        60,
+        65,
+        55,
+        53,
+        53,
+        50,
+        54,
+        64,
+        54,
+        50,
+        53,
+        50,
+        52,
+        56,
+        53,
+        51,
+        52,
+        161,
+        121,
+        55,
+        76,
+        58,
+        59,
+        52,
+        62,
+        50,
+        50,
+        53,
+        54,
+        54,
+        57,
+        56,
+        54,
+        50,
+        71,
+        60,
+        66
+      ],
+      "supported": true
+    }
+  },
+  "graphics": "renderer initialized; hardware qualification not asserted",
+  "visualReview": [],
+  "demoArtifacts": [
+    {
+      "filename": "demo-center.png",
+      "kind": "screenshot",
+      "caption": "Demo Center open on the shipped product, guide list before the flagship run",
+      "byteLength": 244147,
+      "sha256": "284b5a18b355b35f013b7ed352a614a785b2d42274deb7d32d78fcd7a6d57f4a",
+      "review": "NOT REVIEWED; captured from the running product"
+    },
+    {
+      "filename": "zarc-demo-05.json",
+      "kind": "download",
+      "caption": "Demo Center flagship export: the browser download bytes plus one trailing newline for the hygiene gate",
+      "byteLength": 555434,
+      "sha256": "ece4eea7a70967a29947f33e34102cdc652c443ea180d57532dfad4faf25e86e",
+      "storedByteLength": 555435,
+      "storedSha256": "d6b8c6d15db395960407677878d8edd740d20cfe8004a55386905b5aca5c856e",
+      "records": 19,
+      "classification": "Synthetic demonstration candidate",
+      "acceptance": "NOT RUN"
+    },
+    {
+      "filename": "demo-flagship-export.png",
+      "kind": "screenshot",
+      "caption": "Demo Center after the flagship report export download",
+      "byteLength": 252181,
+      "sha256": "e065d08101b74b14def897c72872c72e4e2a1dc41e15eca6eca9adc1adbf01da",
+      "review": "NOT REVIEWED; captured from the running product"
+    }
+  ],
+  "finishedAt": "2027-01-01T13:19:18.763Z"
+}

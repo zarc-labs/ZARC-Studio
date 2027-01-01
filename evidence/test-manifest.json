@@ -296,8 +296,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 28077,
-   "sha256": "6f601bd1595a8ea784e384075d156611fb424555db4651e18e93b87e3edfea59",
+   "bytes": 34466,
+   "sha256": "938fe8444e43be7dc73531749f869251a76691a00ef0cb96ac802562d8699915",
    "titles": ["exactly one automatic main workflow reaches every existing standalone verification workflow","consolidation retains manual linked execution and scopes deployment to main","every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk","the admitted drift leg carries the committed-metadata freshness checks the release leg cannot","every checkout step in every workflow drops the job credential","the consolidated verdict requires the release leg to execute and refuses any gap in it"]
   },
   {
@@ -1688,8 +1688,8 @@
   },
   {
    "file": "tests/next-studio.test.mjs",
-   "bytes": 105182,
-   "sha256": "1465a645cb013ca1fa4aa227a23ee4f2b4c865de66c03e6d32291cf20456217a",
+   "bytes": 105192,
+   "sha256": "12fea1ed6e17a4701cbcc4fffb1b04e5d9559bb45a5bf1b2e4dd8e1c32fee205",
    "titles": ["new shell has unique controls, required perspectives and no embedded legacy UI","the workspace rail button rules stay scoped away from the menu bar","the tab strip keeps a flex basis and declares scroll affordances","guard() failures reach a viewport-anchored feedback region","one canonical workspace term across heading, eyebrow and document title","the renderer status line is human copy with a labelled telemetry disclosure","generated data tables carry an accessible name and keyboard sort","the table sort labels exist in all thirteen locales","new entrypoint and module assets are served by trusted host without old foundation renderer","new shell browser journey: graph, simulation, recording, drafts and display preferences","presentation calculations preserve declared provenance and bounded plot extrema","scenario segments are bounded and non-executable","layout exchange validates tab identity, panel ranges and strips unrelated data","communication channel inventory does not merge independent clock domains","declared twin overlay uses configured allocation and actual service availability","all role presets satisfy the actual Studio layout validator","the shell puts main before the rails and gives every landmark region its own heading","every audited acronym in a button, label, heading or option has an expansion on that element","index.html keeps one page-level polite live region","the explorer rail heading declares its cross-workspace scope","the vehicle workspace puts the 3D viewport before its secondary actions","each long workspace exposes an anchored, keyboard-reachable, catalog-bound section index","shell boot order: the module evaluates, the interactive-ready mark lands and the render state paints","the app.mjs citation beside the sort comparator points at the comparator pins","no frontend module reads through a DOM method that returns undefined","first-screen geometry: the rail, the tab strip and a guard notice land where the viewport can show them","every view states its provenance class as text in the served page","the compressing server is a drop-in for the documented start path over the shipped graph","page-context predicates in the browser harness receive their values as arguments"]
   },
   {
@@ -1712,8 +1712,8 @@
   },
   {
    "file": "tests/oaif-native-admission.test.mjs",
-   "bytes": 3575,
-   "sha256": "d5bf9a9d4a604eb5ecf715aee89de9f8d3b25661ec445b1cf21c27fc1e7e3b90",
+   "bytes": 4959,
+   "sha256": "2ce5fe13b92ce99e3808960481034e5106497604d39af6fa8376d8511644ea23",
    "titles": ["substituted OAIF schema refused","production browser panel admits native frozen declarations and refuses a changed source"]
   },
   {

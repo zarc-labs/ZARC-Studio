@@ -21,27 +21,67 @@
         "what_changed": "measured 2026-12-18 (claim: exactly one GitHub Release is published); on 2026-12-31 the owner directive published a second Release, so the count is 2 and a Release does exist for the declared authority. Read the dated entry above for the live state; the text of this row is left as published.",
         "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length'",
         "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31"
+      },
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "the release count is one again but it names a different release",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases --jq 'length' && gh api repos/zarc-labs/ZARC-Studio/releases --jq '.[]|\"\\(.id) \\(.tag_name)\"'",
+        "observed": "1, then '504873349 v6.0.1'. The 2026-12-18 row above is left as published: it was measured when v1.0.0 was the only Release. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
       }
     },
     {
       "claim": "the tag v1.0.0 exists as a git ref",
       "command": "gh api repos/zarc-labs/ZARC-Studio/tags --jq '.[].name'",
-      "observed": "first entry v1.0.0, followed by the archive/2026-12-18/studio-2026-12-18/* snapshot tags"
+      "observed": "first entry v1.0.0, followed by the archive/2026-12-18/studio-2026-12-18/* snapshot tags",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "the ref is gone",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v1.0.0",
+        "observed": "404 Not Found. `gh api --paginate repos/zarc-labs/ZARC-Studio/tags --jq '[].[].name'` answers one name, v6.0.1, and `git ls-remote --tags origin` answers refs/tags/v6.0.1 plus its peeled object only. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "the tag ref is an annotated tag object",
       "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v1.0.0 --jq .object",
-      "observed": "{\"sha\":\"cd41a66e719867bf0ab287bfec2d82cb34292615\",\"type\":\"tag\"}"
+      "observed": "{\"sha\":\"cd41a66e719867bf0ab287bfec2d82cb34292615\",\"type\":\"tag\"}",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "there is no remote tag object to read",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v1.0.0",
+        "observed": "404 Not Found, so the annotated object cd41a66e719867bf0ab287bfec2d82cb34292615 is no longer reachable by a remote ref. It remains readable in clones made before the deletion: `git cat-file -t cd41a66e719867bf0ab287bfec2d82cb34292615` in this checkout answers tag. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "the annotated tag object resolves to the release commit",
       "command": "gh api repos/zarc-labs/ZARC-Studio/git/tags/cd41a66e719867bf0ab287bfec2d82cb34292615",
-      "observed": "object = {\"sha\":\"ff791807d560bf997780f740a1fa5927b6fa16d4\",\"type\":\"commit\"}; tagger date 2026-12-18T19:47:56Z"
+      "observed": "object = {\"sha\":\"ff791807d560bf997780f740a1fa5927b6fa16d4\",\"type\":\"commit\"}; tagger date 2026-12-18T19:47:56Z",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "the peel cannot be re-run remotely",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/tags/cd41a66e719867bf0ab287bfec2d82cb34292615",
+        "observed": "the tag object is still resolvable locally and still names ff791807d560bf997780f740a1fa5927b6fa16d4 (`git rev-parse v1.0.0^{commit}`), but no origin ref points at it, so the remote-side claim is no longer checkable. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "the release carries eight assets",
       "command": "gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0 --jq '{id,prerelease,draft,published_at,assets:[.assets[]|{name,size}]}'",
-      "observed": "id 488400521, draft false, prerelease false, published_at 2026-12-18T19:50:15Z, 8 assets named below"
+      "observed": "id 488400521, draft false, prerelease false, published_at 2026-12-18T19:50:15Z, 8 assets named below",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "the eight assets are gone with the Release",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0",
+        "observed": "404 Not Found, and the download path /releases/download/v1.0.0/zarc-studio-1.0.0-ff791807d560-source.zip is unreachable. The asset names, sizes and digests recorded in publishedReleases for v1.0.0 stay as the historical inventory; they can no longer be re-measured against the remote, which is exactly why the CI reproduction step cannot compare against them any more. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "the release commit is an ancestor of the current branch tip and trails it",
@@ -51,12 +91,28 @@
     {
       "claim": "the product baseline is now tagged on origin",
       "command": "git ls-remote --tags origin && gh api repos/zarc-labs/ZARC-Studio/tags --jq '[.[].name] | join(\",\")'",
-      "observed": "2026-12-29: four tag refs — refs/tags/v1.0.0 with its peeled object and refs/tags/v6.0.0 with its peeled object; the API lists v6.0.0,v1.0.0. v6.0.0 = 27d87466614a4f05a9cd1508ecac236d81cb6052 peels to 7df5df3ff32f1af3686f7fb5072967a674da0cf2, the main tip whose Consolidated main verification run 52426083922 completed with 29 jobs successful and 1 skipped."
+      "observed": "2026-12-29: four tag refs — refs/tags/v1.0.0 with its peeled object and refs/tags/v6.0.0 with its peeled object; the API lists v6.0.0,v1.0.0. v6.0.0 = 27d87466614a4f05a9cd1508ecac236d81cb6052 peels to 7df5df3ff32f1af3686f7fb5072967a674da0cf2, the main tip whose Consolidated main verification run 52426083922 completed with 29 jobs successful and 1 skipped.",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "two of the four refs in that reading are gone",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/tags --jq '[].[].name' && git ls-remote --tags origin",
+        "observed": "['v6.0.1'] and one peeled pair, so refs/tags/v1.0.0 and refs/tags/v6.0.0 no longer exist on origin. The product baseline tag this row measured was 6.0.0; the declared authority is 7.0.0 and it was never tagged. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "that tag is an annotated object naming the released commit, tagged by the host identity rather than by a delegated one",
       "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v6.0.0 --jq .object && gh api repos/zarc-labs/ZARC-Studio/git/tags/27d87466614a4f05a9cd1508ecac236d81cb6052",
-      "observed": "type=tag, object 27d87466614a4f05a9cd1508ecac236d81cb6052; the object's tag target is 7df5df3ff32f1af3686f7fb5072967a674da0cf2 of type commit, tagger name Susmith, tagger date 2026-12-29T02:26:14Z. The tagger is the host git-config identity: an agent cannot mint a separate signing identity, so the delegation token DELEGATED_AGENT_REL6_2026-12-29 is carried in the tag MESSAGE, and the tag is not republished to re-target it."
+      "observed": "type=tag, object 27d87466614a4f05a9cd1508ecac236d81cb6052; the object's tag target is 7df5df3ff32f1af3686f7fb5072967a674da0cf2 of type commit, tagger name Susmith, tagger date 2026-12-29T02:26:14Z. The tagger is the host git-config identity: an agent cannot mint a separate signing identity, so the delegation token DELEGATED_AGENT_REL6_2026-12-29 is carried in the tag MESSAGE, and the tag is not republished to re-target it.",
+      "superseded_on_2027-01-01": {
+        "still_true_at_its_own_measurement": true,
+        "measured": "2027-01-01",
+        "what_changed": "the v6.0.0 tag object is no longer reachable by a remote ref",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v6.0.0",
+        "observed": "404 Not Found. The tagger identity detail (Susmith, 2026-12-29T02:26:14Z) stands as a record of the act, which happened; only the ref is gone. see correction_2027-01-01 below, which carries the 2027-01-01 re-measurement commands and their output.",
+        "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01"
+      }
     },
     {
       "claim": "no GitHub Release object exists for the tagged baseline",
@@ -311,33 +367,44 @@
   },
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
-    "authority": "6.0.1",
+    "authority": "7.0.0",
     "identities": [
       "3.0.0",
       "3.0.1",
       "4.0.0",
       "6.0.0",
-      "6.0.1"
+      "6.0.1",
+      "7.0.0"
     ],
     "authority_history": {
+      "moved_on": "2027-01-01",
+      "from": "6.0.1",
+      "to": "7.0.0",
+      "decision": "owner decision of 2027-01-01, transcribed from the in-channel answer on commit 3691a060: \"Yes, I am the owner and approve this version-only change\". The move declares 7.0.0 as the Studio product identity aligned to the frozen OAIF 7.0.0 interface baseline.",
+      "provenance": "DELEGATED_AGENT_VERSION_IDENTITY_2027-01-01",
+      "measured": "Measured on release/7.0.0-rc at the revision this record was written: package.json version is 7.0.0 and package-lock.json carries the same value in both root fields. `git tag --list 'v*'` in this checkout answers v1.0.0, v6.0.0, v6.0.1; no ref names 7.0.0, and no tag or GitHub Release was created or pushed for it. Remote tag state was not re-measured against origin in this change and is not asserted here.",
+      "previous_authority_state": "6.0.1 was the authority from 2026-12-31 and remains the published release recorded in publishedReleases: annotated tag v6.0.1 (object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3) at cf276dbdf77e384fe56d0b38301a620aad84d10b, GitHub Release id 504873349. That act is unchanged by this move; only which identity the authority names moves."
+    },
+    "authority_history_2026_12_31": {
       "moved_on": "2026-12-31",
       "from": "6.0.0",
       "to": "6.0.1",
       "decision": "owner decision of 2026-12-31: publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips",
       "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
       "measured": "git ls-remote --tags origin 'refs/tags/v*' on 2026-12-31 answers refs/tags/v1.0.0 and refs/tags/v6.0.0 only, so no tag names 6.0.1; gh release list -R zarc-labs/ZARC-Studio still answers exactly one release, v1.0.0",
-      "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority."
+      "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority.",
+      "retained_because": "Append-only history: the live authority_history above moved to 7.0.0 on 2027-01-01, and this block keeps the 6.0.0 to 6.0.1 move readable instead of overwriting it."
     },
-    "currentAuthorityTagged": true,
-    "tagged": true,
-    "published": true,
-    "tag": "v6.0.1",
-    "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
-    "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
-    "taggedOn": "2026-12-31",
-    "githubReleaseForThisTag": true,
-    "taggingProvenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
-    "note": "Measured 2026-12-31: `git ls-remote --tags origin 'refs/tags/v*'` answers ['v1.0.0', 'v6.0.0', 'v6.0.1']; the annotated tag object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peels to cf276dbdf77e384fe56d0b38301a620aad84d10b, the tip of main, whose tree is b4911d02e230ece743d440990556d581e0650436 - the tree certified by Consolidated main verification run 52893921838 (completed/success, 35 jobs, conclusions {\"success\": 35}). `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1` answers release id 504873349 with 9 assets, draft=False, prerelease=False. `v1.0.0` and `v6.0.0` were not moved or re-pointed, and no value describing the v1.0.0 cut was edited. Product acceptance, independent review and signing remain NOT RUN and hardware/target qualification NOT_QUALIFIED; no reviewer, approver or review date is recorded because none exists.",
+    "currentAuthorityTagged": false,
+    "tagged": false,
+    "published": false,
+    "tag": null,
+    "tagObject": null,
+    "tagTargetCommit": null,
+    "taggedOn": null,
+    "githubReleaseForThisTag": false,
+    "taggingProvenance": null,
+    "note": "The declared authority 7.0.0 is a release-candidate identity on the release/7.0.0-rc branch, not a published release: no tag names it and no GitHub Release exists for it. The previously published product baseline 6.0.1 keeps its full record in publishedReleases and in authority_history_2026_12_31 above; nothing about that act was undone or re-pointed. The 2026-12-31 measurement that established v6.0.1 as tagged and published - `git ls-remote --tags origin 'refs/tags/v*'` answering ['v1.0.0', 'v6.0.0', 'v6.0.1'], the annotated tag object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peeling to cf276dbdf77e384fe56d0b38301a620aad84d10b, and `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1` answering release id 504873349 with 9 assets, draft=False, prerelease=False - stands as recorded in tag_namespace_2026_12_31. Product acceptance, independent review and signing remain NOT RUN and hardware/target qualification NOT_QUALIFIED for every identity in this line; no reviewer, approver or review date is recorded because none exists.",
     "tagMessageDefect": {
       "found_on": "2026-12-29",
       "found_while": "correcting the distribution-leg record in this same register, after the tag had already been pushed",
@@ -399,6 +466,20 @@
         "githubReleaseForThisTag": false,
         "note": "Preserved unchanged: these four fields described the 6.0.0 baseline through 2026-12-30, when no GitHub Release named the declared authority and the `v6.0.0` ref was a tag without a Release. The owner directive of 2026-12-31 moved the publication state, so the live fields below move with it and this block keeps the earlier reading readable instead of overwriting it."
       }
+    },
+    "publication_prior_state_2026_12_31_to_2027_01_01": {
+      "asRecorded2026-12-31_through_2027-01-01": {
+        "authority": "6.0.1",
+        "published": true,
+        "currentAuthorityTagged": true,
+        "tag": "v6.0.1",
+        "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+        "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+        "taggedOn": "2026-12-31",
+        "githubReleaseForThisTag": true,
+        "githubReleaseId": 504873349,
+        "note": "Preserved unchanged: these fields were the live reading from 2026-12-31 until the authority moved to 7.0.0 on 2027-01-01. The 6.0.1 tag and GitHub Release still exist and still name cf276dbdf77e; what moved is which identity the package.json authority declares. Re-measure against the remote with the commands in tag_namespace_2026_12_31 before citing this block as current remote state."
+      }
     }
   },
   "supersededDraftIdentities": {
@@ -459,5 +540,81 @@
       "published 9e97bd53795e43d93f4eeea652a00cca8dad45237204dd813dbd7ed8a41704db"
     ],
     "does_not_change": "Nothing in the v1.0.0 Release, its assets or its register entry was modified, re-uploaded or re-pointed by this act; its eight assets stay immutable."
+  },
+  "correction_2027-01-01": {
+    "kind": "dated correction; append-only, nothing above is rewritten",
+    "date": "2027-01-01",
+    "provenance": "DELEGATED_AGENT_REMEDIATION_2027-01-01",
+    "authority_for_publication_facts": "this register; the readings below were taken against the live remote on the date above with gh authenticated as the repository owner account",
+    "what_happened": "An owner-authorized stale sweep on 2027-01-01 deleted, on the remote, the annotated tag ref v1.0.0, the tag ref v6.0.0, the archive snapshot tags, the GitHub Release v1.0.0 and all eight of its assets. Only the tag v6.0.1 and its Release survive. The deletion removed the published BYTES that .github/workflows/release-distribution.yml compared its rebuild against, so the required release-distribution leg now dies at its own clone with 'fatal: Remote branch v1.0.0 not found in upstream origin' instead of reproducing anything: measured in the Consolidated main verification run 53145754360 at 25829709e6b1995131368347d327e48cad0aa78a, job 164573451521, step log line 'fatal: Remote branch v1.0.0 not found in upstream origin'. The same step passed at 07:27Z the same day at 3772242d, before the sweep.",
+    "measurements": [
+      {
+        "claim": "the tag ref v1.0.0 no longer exists on origin",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v1.0.0",
+        "observed": "HTTP 404 Not Found"
+      },
+      {
+        "claim": "the only remote tag is v6.0.1",
+        "command": "gh api --paginate repos/zarc-labs/ZARC-Studio/tags --jq '.[].name' ; git ls-remote --tags origin",
+        "observed": "one name, v6.0.1; ls-remote answers refs/tags/v6.0.1 = 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 and refs/tags/v6.0.1^{} = cf276dbdf77e384fe56d0b38301a620aad84d10b"
+      },
+      {
+        "claim": "the v1.0.0 GitHub Release no longer exists and exactly one Release remains",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases/tags/v1.0.0 ; gh api repos/zarc-labs/ZARC-Studio/releases --jq '.[]|\"\\(.id) \\(.tag_name) assets=\\(.assets|length) draft=\\(.draft) prerelease=\\(.prerelease)\"'",
+        "observed": "404 Not Found for v1.0.0; one release: 504873349 v6.0.1 assets=9 draft=false prerelease=false"
+      },
+      {
+        "claim": "the tag v6.0.0 ref is also gone",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/git/refs/tags/v6.0.0",
+        "observed": "HTTP 404 Not Found"
+      },
+      {
+        "claim": "the v6.0.1 published source archive is intact and its digest is readable",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1 --jq '.assets[]|select(.name|endswith(\"-source.zip\"))|{name,size,digest}'",
+        "observed": "name zarc-studio-6.0.1-cf276dbdf77e-source.zip, size 19318530, digest sha256:8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6"
+      },
+      {
+        "claim": "the released commit is still an ancestor of this branch",
+        "command": "git merge-base --is-ancestor cf276dbdf77e384fe56d0b38301a620aad84d10b HEAD ; git rev-list --count cf276dbdf77e384fe56d0b38301a620aad84d10b..HEAD",
+        "observed": "ancestor: yes; 226 commits trail it at 25829709. For the deleted cut: ff791807d560bf997780f740a1fa5927b6fa16d4 is still an ancestor too, 1381 commits behind, and its local tag object still resolves"
+      },
+      {
+        "claim": "a rebuild of the v6.0.1 tree reproduces the published content, and on this host not the published archive bytes",
+        "command": "git clone this-checkout /tmp/repro-v601 && git checkout cf276dbd && node tools/w3-delivery-package.mjs --out dist, then diff dist/*.manifest.json against the published asset zarc-studio-6.0.1-cf276dbdf77e-source.manifest.json",
+        "observed": "identical on every manifest field except archiveSha256 and archiveBytes: treeSha256 4761245c9bafdae8a9215299ac76aeb5c322e2eaaef06b9ae7c7ed77cdde98f3, fileCount 3308 and totalBytes 42194673 all equal, while this host emits 0eb7cb0435d41dd42bb1cec26c5370a4b4d302fa54b1a975f812492504e2f06e / 19315083 bytes against the published 8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6 / 19318530 bytes. tools/w3-delivery-package.mjs:20-27 documents this exact residual risk: deflate output is a property of the zlib build. So content reproducibility is measured, and CI-side BYTE identity for v6.0.1 is not yet observed, because no hosted run ever reproduced v6.0.1: the step has only ever reproduced v1.0.0."
+      },
+      {
+        "claim": "Correction 2027-01-01 (DELEGATED_AGENT_REMEDIATION_2027-01-01), appended beside the entry above and superseding nothing in it: hosted byte identity for the v6.0.1 archive IS now observed, so the clause 'no hosted run ever reproduced v6.0.1: the step has only ever reproduced v1.0.0' no longer describes the remote",
+        "command": "gh api repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397 --jq '{id,run_id,head_sha,name,status,conclusion}' ; curl -sL -H \"Authorization: Bearer $(gh auth token)\" https://api.github.com/repos/zarc-labs/ZARC-Studio/actions/jobs/164596204397/logs | grep -n byte-identical ; the same pair for job 164607053807",
+        "observed": "Both jobs are named 'release-distribution / build', both completed with conclusion success, and each log carries at line 320: byte-identical reproduction of zarc-studio-6.0.1-cf276dbdf77e-source.zip from tag v6.0.1 at cf276dbdf77e384fe56d0b38301a620aad84d10b. Run 53152997253 at head_sha b3e95e0854e8d19ef1b84597dc74e1d4563dfc11, job started 2027-01-01T14:38:35Z; run 53156458161 at head_sha 817971f573071f3d52e5a99d4449fab70a8dcea3, job started 2027-01-01T15:08:58Z. gh api .../logs returns zero bytes on this host, so the log fetch is a curl with the bearer token, not a gh api call. The reproduced asset identity equals reproductionLegNowTargets: sha256 8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6, 19318530 bytes. Scope: the runner-side byte match only. The local-host residual in the entry above stands unchanged, and neither run's overall pilot verdict is green - dependency-change-gate / gate, actual-renode-measurement / retained-native and the Required consolidated verification verdict are failure and public-information-site / publish is skipped in both. This records no acceptance, qualification, review or publication."
+      }
+    ],
+    "reproductionLegNowTargets": {
+      "file": ".github/workflows/release-distribution.yml",
+      "step": "Reproduce the published release distribution from its tag",
+      "tag": "v6.0.1",
+      "revision": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+      "asset": "zarc-studio-6.0.1-cf276dbdf77e-source.zip",
+      "assetSha256": "8f4289020dbf17fde1a078bfd6cafd660a183e2ae90a5f454ebb0af51f7e68e6",
+      "assetSize": 19318530,
+      "releaseId": 504873349,
+      "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+      "builtByRun": 52893921838,
+      "retargeted_from": {
+        "tag": "v1.0.0",
+        "revision": "ff791807d560bf997780f740a1fa5927b6fa16d4",
+        "asset": "zarc-studio-1.0.0-ff791807d560-source.zip",
+        "why": "the Release, its assets and its tag ref were deleted on 2027-01-01, so the clone and the download cannot resolve; the control cannot run against bytes that are no longer published"
+      },
+      "why_this_one": "it is the only remaining published Release whose source archive bytes are intact, digest-readable and attributable to a green consolidated run at exactly the commit its tag names (publishedReleases below and verificationRuns)",
+      "pinned_by": "tests/ci-main-consolidation.test.mjs reads these fields instead of restating them, so moving this record moves the pin and drifting the workflow without moving the record fails loudly",
+      "not_established": "byte-for-byte equality of a GitHub-runner rebuild against 8f428902... has not been observed in any hosted run; it is expected from the runner-image stability the v1.0.0 reproduction demonstrated between 2026-12-18 and 2027-01-01, and the next consolidated push run decides it"
+    },
+    "deliberately_not_done": [
+      "the v1.0.0 tag, Release or assets were not recreated. Recreating them from this working tree would have the same lane upload the bytes it then claims to reproduce, which makes the byte-identity control tautological; publication is owner-gated and no owner decision to republish 1.0.0 is recorded anywhere in this estate",
+      "no publishedReleases entry was deleted or re-pointed; both remain as the record of what was published when it was published, and the narrative gate reads that set as the admissible tag identities",
+      "tag_namespace_2026_12_31 is left exactly as measured on 2026-12-31, including the two refs the 2027-01-01 sweep removed; the reading above is what moved",
+      "nothing was published, tagged, released or signed by this correction, and no 7.0.0 artifact is claimed: ZARC 7.0.0 remains an untagged, unpublished release-candidate identity, which is an open owner item, not a completed one"
+    ]
   }
 }

@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: © 2024-2026 ZARC Labs
+# Verification of the `next/` workbench surface: its node:test suites, its TypeScript
+# and bundling build, and the seven Chromium journeys that drive the built preview.
+#
+# Why this leg exists as its own file. `tools/run-tests.mjs` discovers suites under
+# `tests/` only (`tools/run-tests.mjs:119`), so the nine suites under `next/tests/` and
+# the seven journeys under `next/tests/browser_*.py` reached no hosted gate before this
+# workflow; the consolidation test records the count of admitted legs, and `next/` was
+# absent from it. `next/tools/verify_release.py --candidate-only` is the local route over
+# the same checks and is not used here because its `candidate-dependency-inventory`
+# check reads `next/package-lock.json`, which `.gitignore:16-23` keeps untracked until an
+# owner record selects the candidate dependency surface. Gating on that check would fail
+# on an owner decision this leg does not take, so the leg executes the functional surface
+# and reports the dependency inventory as evidence without claiming admission for it.
+name: Next workbench surface verification
+on: [workflow_call, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  next-surface:
+    name: Build the next workbench and execute its journeys in Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JOURNEYS: accessibility advanced environment genesis native-build parity recovery
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Establish the evidence directory
+        # `EVIDENCE` is exported here rather than declared in the job `env:` map: GitHub rejects
+        # the `runner` context at job level (measured: dispatch of this file failed with
+        # "Unrecognized named-value: 'runner'"), while `RUNNER_TEMP` is a documented shell variable
+        # in every step, which is the form the rest of the estate uses.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/next-surface"
+          echo "EVIDENCE=$RUNNER_TEMP/next-surface" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install the declared candidate dependencies
+        working-directory: next
+        # `npm ci` is not available on this surface: no lockfile is committed
+        # (.gitignore:16-23), so the resolved tree comes from the registry at the exact
+        # direct versions `next/package.json` declares. Recorded as a limitation below
+        # rather than presented as a clean-clone reproduction.
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          npm install --ignore-scripts --no-audit --no-fund 2>&1 | tee "$EVIDENCE/install.log"
+      - name: Run the discovered next-surface suites
+        working-directory: next
+        run: |
+          set -euo pipefail
+          npm test 2>&1 | tee "$EVIDENCE/unit.log"
+      - name: Build the candidate for production preview
+        working-directory: next
+        # `npm run build` is `tsc --noEmit && vite build`; the journeys below drive the
+        # bytes this produces, so a type or bundling regression fails before a journey can
+        # mask it.
+        run: |
+          set -euo pipefail
+          npm run build 2>&1 | tee "$EVIDENCE/build.log"
+          test -s dist/index.html
+      - name: Provision the Chromium fixture toolchain
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: 'playwright==1.58.0'
+          python3 -m playwright install --with-deps chromium
+          python3 -c 'import importlib.metadata as m; print("PyPI Playwright:", m.version("playwright"))'
+      - name: Execute the seven journeys against the built preview
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory next/dist \
+            > "$EVIDENCE/preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for attempt in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          echo '| Journey | Command | Result | Seconds |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | --- | --- | --- |' >> "$GITHUB_STEP_SUMMARY"
+          failures=0
+          for name in $JOURNEYS; do
+            script="next/tests/browser_${name//-/_}_smoke.py"
+            started=$(date -u +%s)
+            if python3 -B "$script" > "$EVIDENCE/browser-$name.log" 2>&1; then
+              result=PASS
+            else
+              result=FAIL
+              failures=$((failures + 1))
+            fi
+            elapsed=$(( $(date -u +%s) - started ))
+            echo "| $name | $script | $result | $elapsed |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$name $result ${elapsed}s"
+          done
+          if [ "$failures" -ne 0 ]; then
+            for name in $JOURNEYS; do
+              if ! grep -q '^PASS' "$EVIDENCE/browser-$name.log"; then
+                echo "::error::journey $name failed; last lines of its log:"
+                tail -n 25 "$EVIDENCE/browser-$name.log"
+              fi
+            done
+            exit 1
+          fi
+      - name: Report what this leg does and does not establish
+        if: always()
+        run: |
+          set -euo pipefail
+          {
+            echo "## Next workbench surface: evidence scope"
+            echo ""
+            echo "- Executed here: \`next\` node:test suites, \`tsc --noEmit\` + \`vite build\`, and seven"
+            echo "  Chromium journeys over the built preview on 127.0.0.1:4173."
+            echo "- Not executed here: the candidate dependency inventory as an admitted surface. No"
+            echo "  \`next/package-lock.json\` is committed, and \`.gitignore:16-23\` reserves that"
+            echo "  selection to an owner record; \`ownerDecision\` stays \`NOT_SUPPLIED\`."
+            echo "- Not established: native provider qualification, physical WebGPU, legacy cutover"
+            echo "  authorization, WCAG conformance, independent review."
+            echo "- Product acceptance: NOT RUN."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record the candidate supply-path inventory as evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          # Evidence only, deliberately not a gate: the inventory describes the resolution
+          # npm produced on this runner from the exact declared versions. Admitting it as a
+          # pass would claim a dependency decision the owner record has not supplied.
+          node next/tools/dependency-review.mjs next > "$EVIDENCE/dependency-review.json" || true
+          node -e '
+            const fs=require("node:fs");
+            const text=process.env.EVIDENCE+"/dependency-review.json";
+            let row;
+            try{const d=JSON.parse(fs.readFileSync(text,"utf8"));
+              row={packages:d.packages.length,findings:d.findings.length,
+                   mechanicalIntegrity:d.mechanicalIntegrity,ownerDecision:d.ownerDecision,
+                   lockSha256:d.lockSha256};
+            }catch(e){row={status:"UNREADABLE",error:String(e).slice(0,120)}}
+            console.log("EVIDENCE_ONLY dependency inventory "+JSON.stringify(row));
+          ' || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: next-surface-evidence
+          path: ${{ runner.temp }}/next-surface
+          if-no-files-found: error
+          retention-days: 14

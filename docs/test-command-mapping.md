@@ -357,3 +357,130 @@ revision they were written against; nothing above was re-pointed retroactively.
   Nothing here advances a status: `core/oaif-revision.mjs` still states `normativeAdmission:false`,
   `consumerCutover:'NOT_AUTHORIZED'`, and the pin still records `qualification: NOT_RUN` and
   `independent_review: NOT_RUN`. Vendoring a normative-adjacent document is not admission of it.
+
+## Addendum, 2027-01-01: `next/` gets its first hosted leg and the pilot count moves 28 → 29
+
+Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2027-01-01`. No reviewer, review date or approval is
+recorded here; none was supplied. The tables above keep their own counts as measurements at the
+revisions they were written against, including the 24 legs recorded at `89488aa1`; this entry does not
+re-point them.
+
+- Before this change **nothing in the estate executed `next/` on a hosted runner**, and that gap was
+  total rather than narrow: `tools/run-tests.mjs:119` discovers suites under `../tests/` only, and the
+  string `next` does not occur anywhere in that file (measured: `grep -c next tools/run-tests.mjs` → 0).
+  So the nine suites in `next/tests/*.test.mjs` and the seven journeys in `next/tests/browser_*.py`
+  were verified only through `next/tools/verify_release.py` runs on a developer machine. No workflow
+  file, and therefore no `uses:` call and no admitted leg, named them.
+- `.github/workflows/next-surface.yml` (job `next-surface`, `workflow_call` + `workflow_dispatch`, no
+  `push`/`pull_request`) is that leg. Its invocations:
+
+| Surface | Exact command | Workflow (job) |
+|---|---|---|
+| `next/tests/*.test.mjs` (9 files) | `cd next && npm test` → `node --import tsx --test tests/*.test.mjs` | `next-surface.yml` (`next-surface`) |
+| TypeScript + bundle | `cd next && npm run build` → `tsc --noEmit && vite build`, then `test -s dist/index.html` | `next-surface.yml` (`next-surface`) |
+| 7 Chromium journeys | `python3 -B next/tests/browser_<name>_smoke.py` over `python3 -m http.server 4173 --bind 127.0.0.1 --directory next/dist` | `next-surface.yml` (`next-surface`) |
+| Candidate supply path | `node next/tools/dependency-review.mjs next` | `next-surface.yml` (`next-surface`) — **evidence only, not a gate** |
+
+  The journey names come from `next/tools/verify_release.py:18` (`BROWSER`): accessibility, advanced,
+  environment, genesis, native-build, parity, recovery. Chromium comes from `playwright==1.58.0` with
+  `python3 -m playwright install --with-deps chromium`, the same provisioning pattern as
+  `.github/workflows/standalone-python-regressions.yml:91-92`, on `ubuntu-24.04`.
+- Pilot admission, moved together with the pins so the inventory check and the aggregation cannot
+  disagree: the `uses:` call and the `needs:` entry in `main-verification-pilot.yml`, the count guard
+  at `main-verification-pilot.yml:196` and its regex at `tests/ci-main-consolidation.test.mjs:126`, and
+  `assert.equal(admitted.length,29,…)` at `tests/ci-main-consolidation.test.mjs:443` — all four read 28
+  at the base revision (`git show HEAD:` of each, before this change). The verdict job also gained a
+  scope row so the summary says what the leg proves (`NEXT_SURFACE_PASS`) and what it does not.
+  Citation re-measurement, 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): two of the three line
+  pointers in this bullet had drifted as lines accumulated around them, and the bullet originally read
+  `main-verification-pilot.yml:193` and `tests/ci-main-consolidation.test.mjs:408`. Measured at this
+  revision: `grep -n 'if len(results)' .github/workflows/main-verification-pilot.yml` answers 196, and
+  `grep -n 'admitted.length' tests/ci-main-consolidation.test.mjs` answers 443, so those two pointers are
+  corrected above rather than restated. The third holds: `grep -n 'if len\\(results\\)'
+  tests/ci-main-consolidation.test.mjs` answers 126, which is the regex that asserts the pilot still
+  carries that guard. The same two stale numbers are still printed at `AGENTS.md:50` and `AGENTS.md:52`;
+  that file is outside what this change may edit, so they are named here for an owner to correct.
+- `npm ci` is not available on this surface: `.gitignore:14-21` keeps `next/package-lock.json`
+  untracked until an owner record selects the candidate dependency surface, so the resolved tree comes
+  from the registry at the exact direct versions `next/package.json` declares. For the same reason
+  `next/tools/verify_release.py --candidate-only` is not the hosted route — its
+  `candidate-dependency-inventory` check reads that lockfile and can never pass on the required path
+  while the owner decision is outstanding. The leg therefore executes the functional surface and prints
+  the inventory as `EVIDENCE_ONLY`, so it cannot be read as dependency admission.
+  Range re-measurement, 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): this bullet and the hosted
+  record further below both cited `.gitignore:16-23`, and `wc -l .gitignore` answers **21 lines** — the
+  cited range named two lines that do not exist. The `next/package-lock.json` entry and the comment that
+  justifies it occupy lines 14-21 (`grep -n .gitignore` / `cat -n .gitignore`), so both pointers here now
+  read `:14-21`. Five further sites still print the impossible range and are outside what this change may
+  edit, so they are named rather than touched: `.github/workflows/next-surface.yml:12`, `:49` and `:123`,
+  `.github/workflows/main-verification-pilot.yml:188` (inside the `NEXT_SURFACE_PASS` scope string the
+  required verdict prints) and the assertion message at `tests/ci-main-consolidation.test.mjs:168`. None
+  of the five is asserted as a byte-locked string by any suite — the file is not pinned by
+  `tests/source-trace.test.mjs`, which pins `.github/workflows/verify.yml` alone among workflows — but they
+  are CI-visible text on a release candidate, so correcting them is an owner call rather than a drive-by.
+- One host-side finding that the leg's shape depends on: `next/` is not self-contained. Its
+  `src/*.tsx` and `src/*.ts` import `../../lab/*.mjs` and `../../requirements/*.json`. Copying only
+  `next/` out of the checkout reproduces this as `TS2307 Cannot find module '../../requirements/evidence.json'`
+  plus 5 suite failures and cascading 4173 connection errors; a full-tree copy builds clean. A hosted
+  job on a full checkout is unaffected, but any future local harness that trims the tree must keep
+  `lab/` and `requirements/`.
+- Measured locally at this tree (host, not the hosted runner; Chromium from the bundled Playwright
+  revision because 1.58.0 refuses `ubuntu26.04-x64`): `npm install` 3.23 s, `npm test` **49 tests, 49
+  pass, 0 fail** in 11.67 s, `npm run build` 33.62 s, and **7 of 7 journeys PASS** in 60.94 s — about
+  1m49s of work, inside the leg's 20-minute ceiling. The dependency inventory returned
+  `{"packages":96,"findings":0,"mechanicalIntegrity":"DECLARATIONS_PRESENT","ownerDecision":"NOT_SUPPLIED"}`.
+  The hosted duration for this leg is the run at the revision it lands on, not a number asserted here;
+  `AGENTS.md`'s stale "24 / `tests/ci-main-consolidation.test.mjs:217`" citation was corrected in the
+  same change.
+- Generated surfaces this moved, each by re-derivation rather than hand edit:
+  `evidence/test-manifest.json` (`node tools/de-test-manifest.mjs`; the edited suite's `bytes` 28,077 →
+  30,893 and its `sha256` both change, `acceptance` stays `NOT RUN`) and `docs/licences.md`
+  (`node tools/licence.mjs`; the toolchain sentence counts 31 → 32 workflow files declaring the literal
+  Node pin, because `tools/licence.mjs:75` enumerates `.github/workflows/` at render time and the new
+  leg declares `node-version: '22'`).
+  Generator defect found and fixed 2027-01-01 (`DELEGATED_AGENT_REMEDIATION_2027-01-01`): that sentence was
+  counting the wrong thing. `tools/licence.mjs` fed `workflowFiles` — every file the scan *opened* — into a
+  sentence about files that *declare* the pin, so the published line asserted "32 workflow files … declare
+  the literal Node pin [22]" while `grep -c` over `.github/workflows/` measures **24** files declaring a
+  literal `node-version:` and 8 declaring none (`linked-unit-campaign.yml`, `main-verification-pilot.yml`,
+  `native-gateway-campaign.yml`, `native-ipc.yml`, `shared-free-quality-review.yml`, `task-queue.yml`,
+  `upstream-candidate-plan.yml`, `upstream-obligations.yml`). The generator now measures a separate
+  `nodePinFiles` count and renders "24 of the 32 workflow files under `.github/workflows/` declare the
+  literal Node pin [22]", regenerated by the documented command `node tools/licence.mjs` and confirmed
+  idempotent by `node tools/licence.mjs --check`. The `tools/licence.mjs:75` pointer above still lands:
+  the fix inserts after that line rather than moving it. `tests/licence.test.mjs:59` could not catch this
+  and still cannot — it asserts `measured.workflowFiles > 20`, a floor on the scan, never an equality on the
+  published count — so it was left as it is rather than re-pinned here; tightening it to compare the
+  rendered count against an independent `grep` is a test-strengthening change this pass does not make.
+- Not established by this leg: dependency admission (`ownerDecision` stays `NOT_SUPPLIED`), physical
+  WebGPU, native provider qualification, legacy cutover authorization, WCAG conformance, independent
+  human review. Product acceptance: NOT RUN.
+
+## Addendum, 2027-01-01 (second entry): the hosted duration of the `next-surface` leg, measured
+
+Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2027-01-01`. No reviewer, review date or approval is
+recorded here; none was supplied. The entry above withheld the hosted duration and said the run is the
+record. It has one now, so it is written here rather than left to be inferred.
+
+- Run `53145416893`, `workflow_dispatch` on `fix/oaif7-browser-release-candidate` at
+  `72d3f3f1c9b5890973929502859c1842dd708b3c`, job `next-surface` on `ubuntu-24.04`: **conclusion
+  `success`**, job wall **107 s** (13:31:17Z → 13:33:04Z), run **1 min 52 s** including queue and
+  teardown. Every one of the twelve substantive steps reported success and the artifact upload ran.
+- From the job log, not from a local rehearsal: `npm install` → `added 21 packages in 5s`;
+  `npm test` → `# tests 49`, `# pass 49`, `# fail 0`; `npm run build` → `✓ built in 10.58s`;
+  `PyPI Playwright: 1.58.0`; and the seven journeys individually —
+  accessibility PASS 6s, advanced PASS 9s, environment PASS 9s, genesis PASS 4s,
+  native-build PASS 2s, parity PASS 3s, recovery PASS 8s (41 s of journey time).
+  So the leg costs under two hosted minutes against its 20-minute ceiling, and the pilot's critical
+  path is unaffected by admitting it.
+- The dependency inventory step printed
+  `EVIDENCE_ONLY dependency inventory {"packages":96,"findings":0,"mechanicalIntegrity":"DECLARATIONS_PRESENT","ownerDecision":"NOT_SUPPLIED","lockSha256":"9da668f191e1165ddd7027a6e77043cd787c11acef9fba8156e2539e98bb80eb"}`.
+  `ownerDecision` is still `NOT_SUPPLIED`: this run resolves from the registry because
+  `.gitignore:14-21` keeps `next/package-lock.json` untracked, and the `lockSha256` above is the digest
+  of the lockfile npm generated **on that runner**, which is a description of one resolution and not an
+  admitted dependency surface.
+- One defect the first dispatch exposed, recorded because the leg now pins its absence: declaring
+  `EVIDENCE: ${{ runner.temp }}/next-surface` in the job `env:` map is not parseable — GitHub returned
+  HTTP 422 `Unrecognized named-value: 'runner'` and the push that carried the file logged a failing run
+  (`53145049861`) for the unparseable workflow. `runner` is not in the contexts GitHub allows at job
+  level; the leg takes the path from `RUNNER_TEMP` inside a step instead.
