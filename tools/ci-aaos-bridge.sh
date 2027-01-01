@@ -50,7 +50,26 @@ emulator_pid=$!
 timeout 480 adb -s emulator-5554 wait-for-device
 timeout 480 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
 # AOSP VHAL debug commands require root on a disposable reference emulator.
-adb -s emulator-5554 root
+# Measured 2027-01-01: a bare `adb root` here died with an adb transport close after
+# boot_completed had already reported 1, while the three consolidated runs before it passed
+# from the same image — an adb transport race, not a product failure. Retry it a bounded
+# number of times with short sleeps. The failure stays loud: each failed attempt prints its
+# number and adb's own output, and the last failure exits non-zero so the leg turns red
+# instead of continuing without root. Nothing here swallows an error (`set -e` stays on,
+# no `|| true`), and a root that never answers cannot produce telemetry.
+adb_root_attempts=4
+for attempt in $(seq 1 "$adb_root_attempts"); do
+  if adb_root_output=$(adb -s emulator-5554 root 2>&1); then
+    echo "adb root answered on attempt $attempt/$adb_root_attempts: ${adb_root_output:-no output}"
+    break
+  fi
+  echo "adb root FAILED on attempt $attempt/$adb_root_attempts: ${adb_root_output:-no output}" >&2
+  if [ "$attempt" -eq "$adb_root_attempts" ]; then
+    echo "AAOS REFERENCE BRIDGE REFUSED: adb -s emulator-5554 root failed on all $adb_root_attempts attempts; the emulator booted but adbd never accepted root." >&2
+    exit 1
+  fi
+  sleep 5
+done
 timeout 120 adb -s emulator-5554 wait-for-device
 node examples/aaos-central/bridge.mjs --serial emulator-5554 --dir "$bridge_dir" >"$RUNNER_TEMP/sdv-aaos-bridge.log" 2>&1 &
 bridge_pid=$!
