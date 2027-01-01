@@ -2,12 +2,13 @@
 
 Token: `DELEGATED_AGENT_INVENTORY_2027-01-01`
 Lane: `studio-browser-demo`. Measured on `release/7.0.0-rc`: the markup and module inventory was read
-at `bbc3cb05292408fb5edc1107a902b36073ceea06`; the retained browser run in
-`evidence/browser-demo-2027-01-01/run.json` carries `revision: 63bf7648…` because two identity commits
-(`f6c92bfc`, `63bf7648`) landed from another lane mid-task. Neither changed the product path these
-rows describe (changelog, narrative sites, version-identity records). Working tree additionally dirty
-in `next/**` and `.github/workflows/next-surface.yml` — files this lane does not own and did not
-modify.
+at `bbc3cb05292408fb5edc1107a902b36073ceea06`. The retained harness report carries
+`revision: 6fcfc766…` because the branch moved under this task — two identity commits (`f6c92bfc`,
+`63bf7648`) landed from another lane mid-run and then this lane's own commits were recorded — and
+`tools/browser-smoke.mjs` stamps `git rev-parse HEAD` at run time. The product path these rows describe
+was not changed by any of them (changelog, narrative sites, version-identity records). Working tree
+additionally dirty in `next/**`, `.github/workflows/*` and `evidence/test-manifest.json` — files this
+lane does not own and did not modify.
 
 ## Honesty limits of this record
 
@@ -186,6 +187,11 @@ Zero browser-capability skips were recorded: the chromium legs in the root suite
    `tests/licence`) because `docs/licences.md:44` pins "31 workflow files" while the directory now
    holds 32. None of those legs touch this lane's files; the fix belongs to the lane that added the
    workflow (`node tools/licence.mjs` plus the consolidation enumeration).
+8. The harness wrote its own report without a final newline, so any `run.json` copied into `evidence/`
+   reopens `tests/source-hygiene.test.mjs:69` — which is what happened to the first drop of this lane's
+   evidence directory. Fixed at the writer rather than by adding `EVIDENCE-ARTIFACT` rows to
+   `docs/governance/source-hygiene-2026-12-18.json`, which already carries 214 evidence-file offenders as
+   recorded debt and is outside this lane's ownership.
 
 ## Assessment claims, re-measured
 
