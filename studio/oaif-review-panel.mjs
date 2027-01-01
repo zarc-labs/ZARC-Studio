@@ -138,7 +138,8 @@ export function mountReviewPanel(root){
  }
  function reset(message){session.clear();page=0;filter.value='';render();status.textContent=message;}
  file.addEventListener('change',()=>reset('File selected. Verify its separately supplied pin before inspection.'));
- pin.addEventListener('input',()=>reset('Pin changed. Inspect again to verify.'));
+ const selectionChanged='Verification input changed. Inspect again to verify.';
+ pin.addEventListener('input',()=>reset(selectionChanged));
  clear.addEventListener('click',()=>{file.value='';pin.value='';if(library)library.value='';if(timing)timing.value='';reset('No review loaded.');});
  filter.addEventListener('input',()=>{page=0;render();});
  previous.addEventListener('click',()=>{page--;render();});
@@ -146,7 +147,7 @@ export function mountReviewPanel(root){
  let request=0;
  // Track UI request identity separately from validation cancellation.
  for(const node of [file,pin,clear])node.addEventListener(node===file?'change':node===pin?'input':'click',()=>{request++;});
- for(const node of [library,timing])if(node)node.addEventListener('change',()=>{request++;reset('Context changed. Inspect again to verify.');});
+ for(const node of [library,timing])if(node)node.addEventListener('change',()=>{request++;reset(selectionChanged);});
  load.addEventListener('click',async()=>{
   const ticket=++request;reset('Verifying local bytes and review identity…');
   try{const accepted=await session.load(file.files?.[0],pin.value,{libraryBytes:library?.files?.[0],timingBytes:timing?.files?.[0]});
