@@ -91,6 +91,47 @@ unpublished. The machine-readable rows are `publishedReleases[1]`, `productVersi
 `tag_namespace_2026_12_31` and `verificationRuns` in
 `evidence/release-publication-register-2026-12-24.json`.
 
+**Dated correction — 2027-01-01 (`DELEGATED_AGENT_RELEASE_IDENTITY_2027-01-01`).** The opening
+paragraph of this file reads "4.0.0 (2026-12-23) is the product release" and states the declaration
+that was live on that date. It is superseded, not false at its revision, and nothing below rewrites
+it: the 2026-12-24, 2026-12-29 and 2026-12-31 blocks likewise keep what each measured. What the
+identity is at the revision this correction lands at, re-derived rather than transcribed:
+
+- The product-version authority — the single top-level `version` field of `package.json` — declares
+  `7.0.0`. It moved `6.0.1` -> `7.0.0` on 2027-01-01 in commit `3691a060`, whose message records the
+  owner answer transcribed for that version-only change. The supersession chain is `3.0.0`, `3.0.1`,
+  `4.0.0`, `6.0.0`, `6.0.1`, `7.0.0`; all six name the same frozen engineering baseline and `7.0.0`
+  adds no feature, no dependency, no wire-format relaxation and no qualification.
+- Every derived surface reproduces from that authority and agrees with it: `package-lock.json` (both
+  root version fields), `sdk/sdk-manifest.json`, `docs/software-bill-of-materials.json`,
+  `docs/maturity-ladder.json` and `evidence/completion-dashboard.json`, plus the README badge and the
+  single release heading `## [7.0.0]` below. Those surfaces were re-derived from the authority by the
+  declared generators in commit `d622ebaa` (`node tools/de-generate-all.mjs`), not hand-edited; this
+  correction does not re-run them, it re-measures them read-only and records that they still agree:
+  `node tools/de-generated-surface-drift.mjs` reports every committed publication consistent with its
+  generator, and `tests/product-version-authority.test.mjs` with
+  `tests/version-single-source-guard.test.mjs` assert the agreement.
+- `7.0.0` is a release-candidate identity on the `release/7.0.0-rc` branch: **not tagged and not
+  published.** `git tag --list 'v*'` in this checkout answers `v1.0.0`, `v6.0.0`, `v6.0.1` — no ref
+  names 7.0.0 — and no GitHub Release, installer, package-registry entry, update channel or signature
+  accompanies it. The two published Releases recorded in `publishedReleases` of
+  `evidence/release-publication-register-2026-12-24.json` stand unchanged; the register, not this
+  prose, remains the authority for publication facts.
+- One owner-gated step is **outstanding, and is recorded as outstanding rather than back-filled**:
+  `node tools/dependency-change-gate.mjs` measures `APPROVAL_RECORD_MISSING` for `package.json` and
+  for `package-lock.json` over the range containing `3691a060`. No record under
+  `evidence/dependency-approvals/` covers the `7.0.0` move, and an agent-authored record cannot
+  satisfy that gate. Authorising it is the owner's act, not this correction's.
+- Two other version namespaces are deliberately **not** swept with the product identity, because they
+  are not the product version: dependency and upstream pins (`babylonjs` `7.54.3` and the rest of
+  `package-lock.json`), and the OAIF axes — the vendored Edition 6 release identity held by
+  `core/oaif-revision.mjs` and pinned by `docs/oaif-6.0.0-release-pin.json`, the format tokens such as
+  `oaif/typed-composition/1`, and the contract `$id` versions in `contracts/`.
+
+Independent review of this identity: NOT RUN. Product acceptance: NOT RUN. Signing: NOT RUN. Hardware
+and target qualification: NOT_QUALIFIED. No reviewer, approver or review date is recorded here because
+none was supplied, and this correction states measurements; it approves nothing and certifies nothing.
+
 The product version authority is the single top-level `version` field of
 `package.json`. Every other product-version site either derives from it —
 `package-lock.json` (written by `npm install --package-lock-only`),
