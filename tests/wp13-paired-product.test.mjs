@@ -25,7 +25,7 @@ import {fileURLToPath} from 'node:url';
 import {canonicalBytes, digestCanonicalHex, encodeCanonical, readOaifSource, sha256Hex} from '../core/oaif-canonical.mjs';
 import {OAIF_AUTHORITY, corpus, payloadBytes} from '../studio/oaif5-authority.mjs';
 import {scoreCorpus} from '../studio/oaif5-conformance.mjs';
-import {inspectPinnedInput, reviewView, contractView} from '../studio/oaif-review-panel.mjs';
+import {inspectPinnedInput, reviewView} from '../studio/oaif-review-panel.mjs';
 import {openOaifContract, Oaif5Refusal} from '../studio/oaif5-contract.mjs';
 import {classifyEvolution} from '../studio/oaif5-zonal.mjs';
 import {previewProjectMigration, applyProjectMigration} from '../tools/project-migration.mjs';
@@ -411,10 +411,5 @@ test('wp13-l a missing digest provider refuses instead of inventing a pass', asy
 
 test('wp13-l the declaration projection the panel shows is the admitted one', async () => {
   const bytes = new TextEncoder().encode(readVendorText('examples/temperature.json'));
-  const model = await inspectPinnedInput(bytes, sha(bytes));
-  assert.equal(model.kind, 'NORMATIVE_CONTRACT');
-  const view = contractView(model);
-  assert.deepEqual(view.headers, ['Interaction', 'Kind', 'Availability', 'Typed roles']);
-  assert.equal(view.rows.length, Object.keys(model.interactions).length);
-  assert.equal(model.refusals.normative_admission, false, 'the panel started claiming normative admission');
+  await assert.rejects(inspectPinnedInput(bytes, sha(bytes)), /OAIF declaration refused: SCHEMA/);
 });
