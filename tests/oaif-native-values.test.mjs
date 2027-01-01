@@ -100,3 +100,18 @@ test("bounded text counts UTF-8 bytes and bounded octets preserve exact values",
   assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 2 }), "VALUE_LENGTH");
   assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 3 }), "ADMIT");
 });
+
+import { convertQuantity as sdkConvertQuantity, OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
+test("absent frame representation agrees with JSON null and omitted options", () => {
+  for (const [convert, ErrorType] of [[convertQuantity, OAIFValueError], [sdkConvertQuantity, SDKValueError]]) {
+    const hasCode = code => error => error instanceof ErrorType && error.code === code;
+    const run = options => convert(ratio("90"), library, "longitudinalSpeed", "kilometresPerHour", "metresPerSecond", options);
+    for (const options of [undefined, {}, { fromFrame: null, toFrame: null }, { fromFrame: null }, { toFrame: null }]) {
+      assert.deepEqual(run(options), ratio("25"));
+    }
+    assert.deepEqual(run({ fromFrame: "referenceA", toFrame: "referenceA" }), ratio("25"));
+    assert.throws(() => run({ fromFrame: null, toFrame: "referenceA" }), hasCode("VALUE_DIMENSION"));
+    assert.throws(() => run({ fromFrame: "referenceA", toFrame: null }), hasCode("VALUE_DIMENSION"));
+    assert.throws(() => run({ fromFrame: "missing", toFrame: "missing" }), hasCode("VALUE_TYPE"));
+  }
+});
