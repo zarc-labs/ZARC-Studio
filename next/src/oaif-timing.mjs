@@ -97,16 +97,23 @@ const timingSchemaKeywords = new Set([
 ]);
 const own = (value, key) => Object.hasOwn(value, key);
 const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
-function timingStructure(value, rule, root) {
+function timingStructure(value, rule, root, schemas) {
   for (const key of Object.keys(rule)) {
     if (!timingSchemaKeywords.has(key)) throw new TypeError("Unsupported timing schema keyword: " + key);
   }
   if (own(rule,"$ref")) {
-    const prefix = "#/$defs/";
-    if (!rule.$ref.startsWith(prefix) || !own(root.$defs ?? {}, rule.$ref.slice(prefix.length))) {
-      throw new TypeError("Unresolved timing schema reference");
+    const [identifier,fragment] = rule.$ref.split("#",2);
+    const targetRoot = identifier ? schemas.get(identifier) : root;
+    if (!targetRoot) throw new TypeError("Unresolved declared schema reference");
+    let targetRule = targetRoot;
+    if (fragment) {
+      const prefix = "/$defs/";
+      if (!fragment.startsWith(prefix) || !own(targetRoot.$defs ?? {},fragment.slice(prefix.length))) {
+        throw new TypeError("Unresolved declared schema definition");
+      }
+      targetRule = targetRoot.$defs[fragment.slice(prefix.length)];
     }
-    if (!timingStructure(value,root.$defs[rule.$ref.slice(prefix.length)],root)) return false;
+    if (!timingStructure(value,targetRule,targetRoot,schemas)) return false;
   }
   if (own(rule,"type")) {
     switch (rule.type) {
@@ -118,7 +125,7 @@ function timingStructure(value, rule, root) {
       default: throw new TypeError("Unsupported timing schema type");
     }
   }
-  if (own(rule,"oneOf") && rule.oneOf.filter(choice => timingStructure(value,choice,root)).length !== 1) return false;
+  if (own(rule,"oneOf") && rule.oneOf.filter(choice => timingStructure(value,choice,root,schemas)).length !== 1) return false;
   if (typeof value === "number") {
     if (own(rule,"minimum") && value < rule.minimum) return false;
     if (own(rule,"maximum") && value > rule.maximum) return false;
@@ -136,20 +143,21 @@ function timingStructure(value, rule, root) {
     if ((rule.required ?? []).some(key => !own(value,key))) return false;
     for (const key of Object.keys(value)) {
       if (own(properties,key)) {
-        if (!timingStructure(value[key],properties[key],root)) return false;
+        if (!timingStructure(value[key],properties[key],root,schemas)) return false;
       } else if (rule.additionalProperties === false) return false;
     }
   }
   if (Array.isArray(value)) {
     if (own(rule,"minItems") && value.length < rule.minItems) return false;
     if (own(rule,"maxItems") && value.length > rule.maxItems) return false;
-    if (rule.items && !value.every(item => timingStructure(item,rule.items,root))) return false;
+    if (rule.items && !value.every(item => timingStructure(item,rule.items,root,schemas))) return false;
   }
   return true;
 }
 
-export function matchOaifDeclarationStructure(document,schema) {
-  return timingStructure(document,schema,schema);
+export function matchOaifDeclarationStructure(document,schema,dependencies=[]) {
+  const schemas = new Map(dependencies.map(item => [item.$id,item]));
+  return timingStructure(document,schema,schema,schemas);
 }
 
 function unique(items) {
