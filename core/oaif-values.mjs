@@ -125,10 +125,14 @@ export function convertQuantity(value, library, quantityId, fromId, toId, { from
 }
 
 // SL-R09: exact value = raw * scale + offset.
-export function interpretFixed(raw, declaration) {
+function interpretFixedRatio(raw, declaration) {
   if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
-  return wire(plus(times([interpretInteger(declaration.storage, raw), 1n],
-    readRatio(declaration.scale, true)), readRatio(declaration.offset)));
+  return plus(times([interpretInteger(declaration.storage, raw), 1n],
+    readRatio(declaration.scale, true)), readRatio(declaration.offset));
+}
+
+export function interpretFixed(raw, declaration) {
+  return wire(interpretFixedRatio(raw, declaration));
 }
 
 // Apply the declared rounding only at the storage boundary.
@@ -146,14 +150,27 @@ function round([n, d], mode) {
   return quotient + (remainder < 0n ? -1n : 1n);
 }
 
-export function encodeFixed(value, declaration) {
+function encodeFixedRatio(value, declaration) {
   if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
-  const raw = divide(minus(readRatio(value), readRatio(declaration.offset)),
+  const raw = divide(minus(value, readRatio(declaration.offset)),
     readRatio(declaration.scale, true));
   const result = round(raw, declaration.rounding);
   const [lo, hi] = bounds(declaration.storage);
   if (result < lo || result > hi) refuse("VALUE_OVERFLOW", "Rounded raw value exceeds storage bounds");
   return result.toString();
+}
+
+export function encodeFixed(value, declaration) {
+  if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
+  return encodeFixedRatio(readRatio(value), declaration);
+}
+
+/** Re-express raw fixed storage without a bounded wire-rational intermediate.
+ * Both declarations must already be admitted for the same numerical quantity
+ * and frame. No unit or frame transformation is inferred. SL-R09.
+ */
+export function reencodeFixed(raw, source, target) {
+  return encodeFixedRatio(interpretFixedRatio(raw, source), target);
 }
 
 // SL-R08 and VD-R06: preserve Unicode scalar and octet value semantics.

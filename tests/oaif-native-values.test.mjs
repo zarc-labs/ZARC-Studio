@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
-  convertQuantity, interpretFixed, encodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
+  convertQuantity, interpretFixed, encodeFixed, reencodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
 } from "../core/oaif-values.mjs";
 
 const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
@@ -61,6 +61,21 @@ test("fixed-point arithmetic rounds at the boundary, including negative ties and
   assert.equal(encodeFixed(ratio("-11", "20"), { ...fixed, rounding: "floor" }), "-1");
   assert.throws(() => encodeFixed(ratio("1", "20"), { ...fixed, rounding: "reject" }), codeIs("VALUE_FRACTION"));
   assert.throws(() => encodeFixed(ratio("4000"), fixed), codeIs("VALUE_OVERFLOW"));
+});
+
+test("fixed storage reencoding keeps exact intermediate results and rounds only at target", () => {
+  const wide = {...fixed, storage:"uint64", scale:ratio("1"), offset:ratio("0")};
+  const half = {...wide, scale:ratio("1","2")};
+  const maximum = "18446744073709551615";
+  assert.equal(reencodeFixed(maximum,wide,wide),maximum);
+  assert.equal(reencodeFixed(maximum,half,wide),"9223372036854775808");
+  const signed = {...half,storage:"int64"}, target = {...wide,storage:"int64"};
+  assert.equal(reencodeFixed("-3",signed,target),"-2");
+  assert.equal(reencodeFixed("-1",signed,target),"0");
+  assert.equal(reencodeFixed("-1",signed,{...target,rounding:"floor"}),"-1");
+  assert.throws(()=>reencodeFixed("1",half,{...wide,rounding:"reject"}),codeIs("VALUE_FRACTION"));
+  assert.throws(()=>reencodeFixed(maximum,wide,target),codeIs("VALUE_OVERFLOW"));
+  assert.throws(()=>reencodeFixed("18446744073709551616",wide,wide),codeIs("VALUE_INTEGER"));
 });
 
 test("portable adapter computes results without consulting expected outcomes or changing declarations", () => {
