@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Numerical declaration admission, not physical measurement or calibration.
-import { OAIFValueError } from "./oaif-values.mjs";
+import { OAIFValueError, convertMeasurementWire } from "./oaif-values.mjs";
 import { admitSemanticLibrary } from "./oaif-semantics.mjs";
 import { admitTimingDocument, matchOaifDeclarationStructure } from "./oaif-timing.mjs";
 
@@ -50,4 +50,33 @@ export function admitMeasurementDocument(document,schemas) {
     if (error instanceof OAIFValueError) return error.code;
     throw error;
   }
+}
+
+
+/** Return a new admitted parsed document with one measurement unit edited.
+ * Both input and result are validated. Canonical values, quality, source,
+ * frame, time and unavailable reason are preserved. No unavailable sample
+ * or frame transformation is inferred. MEAS_EDIT_ID is an edit-selection error.
+ */
+export function convertMeasurementDocumentUnit(document, measurementId, targetUnit, schemas) {
+  let outcome = admitMeasurementDocument(document, schemas);
+  if (outcome !== "ADMIT") fail(outcome);
+  const library = document.semanticLibrary;
+  const item = lookup(table(document.measurements), measurementId, "MEAS_EDIT_ID");
+  const unit = lookup(table(library.units), targetUnit, "MEAS_UNIT");
+  const quantity = lookup(table(library.quantities), item.quantity, "MEAS_QUANTITY");
+  if (quantity.dimension.length !== unit.dimension.length ||
+      quantity.dimension.some((value, index) => value !== unit.dimension[index])) fail("MEAS_DIMENSION");
+
+  const result = structuredClone(document);
+  const edited = result.measurements.find(row => row.id === measurementId);
+  if (item.quality !== "unavailable") {
+    Object.assign(edited, convertMeasurementWire(item.value, item.absoluteUncertainty,
+      library, item.quantity, item.unit, targetUnit,
+      { fromFrame: item.referenceFrame, toFrame: item.referenceFrame }));
+  }
+  edited.unit = targetUnit;
+  outcome = admitMeasurementDocument(result, schemas);
+  if (outcome !== "ADMIT") fail(outcome);
+  return result;
 }
