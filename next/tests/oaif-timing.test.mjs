@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateTimingValueCase } from "../src/oaif-timing.mjs";
+import { admitTimingDocument, evaluateTimingValueCase } from "../src/oaif-timing.mjs";
 
 const ratio = (n,d=1) => ({ numerator:String(n), denominator:String(d) });
 
@@ -28,4 +28,26 @@ test("exact elapsed, freshness and explicitly directed timing mapping", () => {
   assert.deepEqual(evaluate("correspondence",{observation:"s",correspondence:"map"}),
     {targetTicks:ratio(5),uncertaintyNs:ratio(5)});
   assert.equal(evaluate("correspondence",{observation:"f",correspondence:"map"}),"TIME_INTERVAL");
+});
+
+
+test("timing declaration semantics after structural validation", () => {
+  // Minimal fixture isolates semantic behavior; paired runner uses released schema.
+  const schema = {type:"object",required:["clocks","observations","budgets"]};
+  const document = {
+    clocks:[{id:"a",tickNs:ratio(3,2)}],
+    observations:[{id:"s",clock:"a",ticks:"-1",uncertaintyNs:"1"}],
+    budgets:[{id:"b",clock:"a",freshnessNs:"1",deadlineNs:"4",
+      uncertaintyNs:"1",stages:[{id:"stage",durationNs:"3"}]}],
+  };
+  assert.equal(admitTimingDocument(document,schema),"ADMIT");
+  assert.equal(admitTimingDocument({},schema),"SCHEMA");
+  document.budgets[0].deadlineNs = "3";
+  assert.equal(admitTimingDocument(document,schema),"TIME_DEADLINE");
+  document.budgets[0].deadlineNs = "4";
+  document.observations[0].clock = "unknown";
+  assert.equal(admitTimingDocument(document,schema),"TIME_CLOCK");
+  document.observations[0].clock = "a";
+  document.clocks.push({...document.clocks[0]});
+  assert.equal(admitTimingDocument(document,schema),"TIME_DUPLICATE");
 });

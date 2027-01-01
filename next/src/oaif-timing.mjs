@@ -86,3 +86,103 @@ export function evaluateTimingValueCase(document, testCase) {
     throw error;
   }
 }
+
+
+// Structural subset used by the frozen timing schema. Unknown keywords are
+// configuration failures, not silently ignored validation rules.
+const timingSchemaKeywords = new Set([
+  "$schema", "$id", "title", "$defs", "$ref", "type", "const", "enum",
+  "pattern", "properties", "required", "additionalProperties",
+  "items", "minItems", "maxItems",
+]);
+const own = (value, key) => Object.hasOwn(value, key);
+const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
+function timingStructure(value, rule, root) {
+  for (const key of Object.keys(rule)) {
+    if (!timingSchemaKeywords.has(key)) throw new TypeError("Unsupported timing schema keyword: " + key);
+  }
+  if (own(rule,"$ref")) {
+    const prefix = "#/$defs/";
+    if (!rule.$ref.startsWith(prefix) || !own(root.$defs ?? {}, rule.$ref.slice(prefix.length))) {
+      throw new TypeError("Unresolved timing schema reference");
+    }
+    if (!timingStructure(value,root.$defs[rule.$ref.slice(prefix.length)],root)) return false;
+  }
+  if (own(rule,"type")) {
+    switch (rule.type) {
+      case "object": if (!objectValue(value)) return false; break;
+      case "array": if (!Array.isArray(value)) return false; break;
+      case "string": if (typeof value !== "string") return false; break;
+      default: throw new TypeError("Unsupported timing schema type");
+    }
+  }
+  if (own(rule,"const") && value !== rule.const) return false;
+  if (own(rule,"enum") && !rule.enum.includes(value)) return false;
+  if (own(rule,"pattern") && (typeof value !== "string" || !new RegExp(rule.pattern,"u").test(value))) return false;
+  if (objectValue(value)) {
+    const properties = rule.properties ?? {};
+    if ((rule.required ?? []).some(key => !own(value,key))) return false;
+    for (const key of Object.keys(value)) {
+      if (own(properties,key)) {
+        if (!timingStructure(value[key],properties[key],root)) return false;
+      } else if (rule.additionalProperties === false) return false;
+    }
+  }
+  if (Array.isArray(value)) {
+    if (own(rule,"minItems") && value.length < rule.minItems) return false;
+    if (own(rule,"maxItems") && value.length > rule.maxItems) return false;
+    if (rule.items && !value.every(item => timingStructure(item,rule.items,root))) return false;
+  }
+  return true;
+}
+
+function unique(items) {
+  const ids = new Set(items.map(item => item.id));
+  if (ids.size !== items.length) fail("TIME_DUPLICATE","Repeated identifier within a declaration table");
+  return ids;
+}
+
+/** Interpret the frozen timing schema subset before semantic declaration checks.
+ * The caller supplies the pinned release schema; original-byte admission is separate.
+ */
+export function admitTimingDocument(document,schema) {
+  if (!timingStructure(document,schema,schema)) return "SCHEMA";
+  try {
+    const clocks = unique(document.clocks);
+    unique(document.observations);
+    unique(document.budgets);
+    unique(document.correspondences ?? []);
+    const clockExists = id => {
+      if (!clocks.has(id)) fail("TIME_CLOCK","Unresolved declared clock");
+    };
+    for (const clock of document.clocks) readRatio(clock.tickNs);
+    for (const observation of document.observations) {
+      clockExists(observation.clock);
+      number(observation.ticks,true);
+      number(observation.uncertaintyNs);
+    }
+    for (const budget of document.budgets) {
+      clockExists(budget.clock);
+      unique(budget.stages);
+      const deadline = number(budget.deadlineNs,false,true);
+      number(budget.freshnessNs,false,true);
+      const total = budget.stages.reduce((sum,stage) => sum + number(stage.durationNs),number(budget.uncertaintyNs));
+      if (total > deadline) fail("TIME_DEADLINE","Exact budget duration exceeds deadline");
+    }
+    for (const correspondence of document.correspondences ?? []) {
+      clockExists(correspondence.sourceClock);
+      clockExists(correspondence.targetClock);
+      if (correspondence.sourceClock === correspondence.targetClock) fail("TIME_CORRESPONDENCE","Source and target clocks must differ");
+      readRatio(correspondence.rate);
+      readRatio(correspondence.offsetNs,true);
+      const first = number(correspondence.minimumSourceTick,true);
+      const last = number(correspondence.maximumSourceTick,true);
+      number(correspondence.uncertaintyNs);
+      if (first > last) fail("TIME_INTERVAL","Inverted correspondence interval");
+    }
+    return "ADMIT";
+  } catch (error) {
+    if (error instanceof OAIFValueError) return error.code;
+    throw error;
+  }
+}
