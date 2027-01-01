@@ -81,7 +81,9 @@ function values(token,value,types,clocks,integerToken) {
       switch(t.kind) {
         case "enum": case "flags": symbolValue(value,t); break;
         case "fixed": interpretInteger(t.storage,value); break;
-        case "boundedText": boundedText(value,t.maxUtf8Bytes); break;
+        case "boundedText":
+          if (typeof value !== "string") fail("VALUE_LENGTH");
+          boundedText(value,t.maxUtf8Bytes); break;
         case "boundedBytes": octets(value,integerToken,t.maxBytes); break;
         case "rational": readExactRational(value); break;
         case "record": {
@@ -144,10 +146,10 @@ export function admitValueDocument(document,schemas,isIntegerToken) {
 }
 
 
-/** Admit one named value in an already-admitted library, with no clock context. */
-export function admitNamedValue(library,type,value,isIntegerToken) {
+/** Admit one named value in an already-admitted library, with optional explicitly admitted timing context. */
+export function admitNamedValue(library,type,value,isIntegerToken,timing=null) {
   try {
-    values("@"+type,value,new Map(library.types.map(t=>[t.id,t])),new Set(),isIntegerToken);
+    values("@"+type,value,new Map(library.types.map(t=>[t.id,t])),new Set((timing?.clocks??[]).map(c=>c.id)),isIntegerToken);
     return "ADMIT";
   } catch(error) {
     if (error instanceof OAIFValueError) return error.code;
