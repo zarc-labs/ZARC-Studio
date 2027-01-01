@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: © 2027 ZARC Labs
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
+  convertQuantity, interpretFixed, encodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
+} from "../src/oaif-values.mjs";
+
+const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
+const speed = [1, 0, -1, 0, 0, 0, 0];
+const temperature = [0, 0, 0, 0, 1, 0, 0];
+const fixed = { id: "TemperatureFixed", kind: "fixed", storage: "int16", scale: ratio("1", "10"), offset: ratio("-1", "2"), rounding: "nearest-even" };
+const library = {
+  quantities: [
+    { id: "longitudinalSpeed", dimension: speed, unit: "metresPerSecond" },
+    { id: "cabinTemperature", dimension: temperature, unit: "kelvin" },
+  ],
+  units: [
+    { id: "metresPerSecond", dimension: speed, scale: ratio("1"), offset: ratio("0") },
+    { id: "kilometresPerHour", dimension: speed, scale: ratio("5", "18"), offset: ratio("0") },
+    { id: "kelvin", dimension: temperature, scale: ratio("1"), offset: ratio("0") },
+    { id: "celsius", dimension: temperature, scale: ratio("1"), offset: ratio("5463", "20") },
+  ],
+  frames: [{ id: "referenceA" }, { id: "referenceB" }],
+  types: [fixed, { id: "Label", kind: "boundedText", maxUtf8Bytes: 16 }, { id: "OpaqueSample", kind: "boundedBytes", maxBytes: 16 }],
+};
+const codeIs = code => error => error instanceof OAIFValueError && error.code === code;
+
+test("OAIF exact-value authority is pinned and independent of declaration format", () => {
+  assert.equal(OAIF_RELEASE.repository, "zarc-labs/OAIF");
+  assert.equal(OAIF_RELEASE.tag, "v" + OAIF_RELEASE.version);
+  assert.match(OAIF_RELEASE.commit, /^[a-f0-9]{40}$/);
+  assert.match(OAIF_RELEASE.tree, /^[a-f0-9]{40}$/);
+  assert.equal(Object.isFrozen(OAIF_RELEASE), true);
+});
+
+test("integer and rational inputs preserve signed and unsigned 64-bit precision", () => {
+  assert.equal(interpretInteger("uint64", "18446744073709551615"), (1n << 64n) - 1n);
+  assert.equal(interpretInteger("int64", "-9223372036854775808"), -(1n << 63n));
+  assert.deepEqual(readExactRational(ratio("-9223372036854775808", "18446744073709551615")),
+    ratio("-9223372036854775808", "18446744073709551615"));
+  assert.throws(() => interpretInteger("int16", "32768"), codeIs("VALUE_INTEGER"));
+  assert.throws(() => readExactRational(ratio("2", "4")), codeIs("VALUE_RATIONAL"));
+});
+
+test("unit conversion uses exact affine arithmetic and refuses mismatched dimensions or frames", () => {
+  assert.deepEqual(convertQuantity(ratio("90"), library, "longitudinalSpeed", "kilometresPerHour", "metresPerSecond"), ratio("25"));
+  assert.deepEqual(convertQuantity(ratio("0"), library, "cabinTemperature", "celsius", "kelvin"), ratio("5463", "20"));
+  assert.deepEqual(convertQuantity(ratio("5463", "20"), library, "cabinTemperature", "kelvin", "celsius"), ratio("0"));
+  assert.throws(() => convertQuantity(ratio("90"), library, "longitudinalSpeed", "kilometresPerHour", "kelvin"), codeIs("VALUE_DIMENSION"));
+  assert.throws(() => convertQuantity(ratio("90"), library, "longitudinalSpeed", "kilometresPerHour", "metresPerSecond", { fromFrame: "referenceA", toFrame: "referenceB" }), codeIs("VALUE_DIMENSION"));
+});
+
+test("fixed-point arithmetic rounds at the boundary, including negative ties and overflow", () => {
+  assert.deepEqual(interpretFixed("15", fixed), ratio("1"));
+  assert.equal(encodeFixed(ratio("1", "20"), fixed), "6");
+  assert.equal(encodeFixed(ratio("-13", "20"), fixed), "-2");
+  assert.equal(encodeFixed(ratio("-13", "20"), { ...fixed, rounding: "floor" }), "-2");
+  assert.equal(encodeFixed(ratio("-11", "20"), fixed), "0");
+  assert.equal(encodeFixed(ratio("-11", "20"), { ...fixed, rounding: "floor" }), "-1");
+  assert.throws(() => encodeFixed(ratio("1", "20"), { ...fixed, rounding: "reject" }), codeIs("VALUE_FRACTION"));
+  assert.throws(() => encodeFixed(ratio("4000"), fixed), codeIs("VALUE_OVERFLOW"));
+});
+
+test("portable adapter computes results without consulting expected outcomes or changing declarations", () => {
+  const before = structuredClone(library);
+  assert.deepEqual(evaluateSemanticValueCase(library, { kind: "unit", quantity: "longitudinalSpeed", from: "kilometresPerHour", to: "metresPerSecond", input: ratio("90"), expect: "unused" }), ratio("25"));
+  assert.equal(evaluateSemanticValueCase(library, { kind: "fixed-encode", type: "TemperatureFixed", input: ratio("1", "20"), rounding: "reject" }), "VALUE_FRACTION");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "fixed-encode", type: "TemperatureFixed", input: ratio("4000"), rounding: "nearest-even" }), "VALUE_OVERFLOW");
+  assert.deepEqual(library, before);
+  assert.throws(() => evaluateSemanticValueCase(library, { kind: "unsupported" }), codeIs("UNSUPPORTED_VALUE_KIND"));
+});
+
+test("bounded text counts UTF-8 bytes and bounded octets preserve exact values", () => {
+  assert.equal(boundedText("é", 2), "é");
+  assert.equal(boundedText("😀", 4), "😀");
+  assert.throws(() => boundedText("é", 1), codeIs("VALUE_LENGTH"));
+  assert.throws(() => boundedText("\ud800", 4), codeIs("VALUE_TYPE"));
+  assert.deepEqual(boundedBytes([0, 1, 255], 3), Uint8Array.of(0, 1, 255));
+  assert.throws(() => boundedBytes([0, 1, 255], 2), codeIs("VALUE_LENGTH"));
+  assert.throws(() => boundedBytes([256], 1), codeIs("VALUE_TYPE"));
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedText", type: "Label", input: "é", maxUtf8Bytes: 1 }), "VALUE_LENGTH");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedText", type: "Label", input: "é", maxUtf8Bytes: 2 }), "ADMIT");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 2 }), "VALUE_LENGTH");
+  assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 3 }), "ADMIT");
+});
