@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitRepresentations } from "../src/oaif-representations.mjs";
+import { admitRepresentations } from "../core/oaif-representations.mjs";
 
 test("explicit prefix preserves complete Unicode scalars and reports loss",()=>{
   const library={library:"sample",version:"1.0.0",units:[],quantities:[],frames:[],

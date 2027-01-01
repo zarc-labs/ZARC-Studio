@@ -111,7 +111,24 @@ const CLOSE_DRAIN_TIMEOUT_MS=30000;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
- ...['app','synthetic-observability','android-central-model','android-central-demo','bus-campaign','vehicle-live','aaos-bridge-session','mission-workbench','mission','mission-board','vehicle-composer-ui','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-regression','scenario-worker','engineering','measurement-tools','i18n','i18n-registry','i18n-locales','i18n-en','i18n-de','i18n-fr','i18n-es','i18n-it','i18n-pt','i18n-zh-Hans','i18n-zh-Hant','i18n-ja','i18n-ko','i18n-hi','i18n-ml','i18n-ar','icons','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery','layout-recovery','oaif-review-panel','oaif5-contract','oaif5-authority','oaif5-conformance','oaif5-zonal','oaif5-zonal-lab','genesis-native-capture','scene-editor','w3-ux-cockpit','w4-render-surfaces','w4-loading-states','demo-cockpit-views','w2-ux-completion','scenario-editor','virtual-simulation','vendor-contract-ui','vendor-contract-campaign','incident-assistance-ui','fleet-rollout-ui','demonstration-mode','provenance-policy','provenance-panel','causal-inspector','causal-timeline','criticality-panel','feature-runtime-ui','feature-runtime','live-topology','recovery-workbench'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/vehicle-live.css','studio/vehicle-live.css'],['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],['/lab/design-tokens.css','lab/design-tokens.css'],
+ ['/core/oaif-admission-core.mjs','core/oaif-admission-core.mjs'],
+ ['/core/oaif-artifact-identity.mjs','core/oaif-artifact-identity.mjs'],
+ ['/core/oaif-browser-admission.mjs','core/oaif-browser-admission.mjs'],
+ ['/core/oaif-composition.mjs','core/oaif-composition.mjs'],
+ ['/core/oaif-domain-catalog.mjs','core/oaif-domain-catalog.mjs'],
+ ['/core/oaif-encoding.mjs','core/oaif-encoding.mjs'],
+ ['/core/oaif-engineering-package.mjs','core/oaif-engineering-package.mjs'],
+ ['/core/oaif-interactions.mjs','core/oaif-interactions.mjs'],
+ ['/core/oaif-measurement-document.mjs','core/oaif-measurement-document.mjs'],
+ ['/core/oaif-module-set.mjs','core/oaif-module-set.mjs'],
+ ['/core/oaif-representations.mjs','core/oaif-representations.mjs'],
+ ['/core/oaif-schema-bundle.mjs','core/oaif-schema-bundle.mjs'],
+ ['/core/oaif-semantics.mjs','core/oaif-semantics.mjs'],
+ ['/core/oaif-timing.mjs','core/oaif-timing.mjs'],
+ ['/core/oaif-value-document.mjs','core/oaif-value-document.mjs'],
+ ['/core/oaif-values.mjs','core/oaif-values.mjs'],
+ ['/core/sha256.mjs','core/sha256.mjs'],
+ ...['app','synthetic-observability','android-central-model','android-central-demo','bus-campaign','vehicle-live','aaos-bridge-session','mission-workbench','mission','mission-board','vehicle-composer-ui','digital-twin','runtime','runtime-observation','project-services','requirements','development','analysis','scenario-regression','scenario-worker','engineering','measurement-tools','i18n','i18n-registry','i18n-locales','i18n-en','i18n-de','i18n-fr','i18n-es','i18n-it','i18n-pt','i18n-zh-Hans','i18n-zh-Hant','i18n-ja','i18n-ko','i18n-hi','i18n-ml','i18n-ar','icons','assistant-workspace','collaboration-launch','nested-docking','workspace-presets','virtual-window','ecu-replacement','service-allocation','scratch-recovery','layout-recovery','oaif-review-panel','oaif5-authority','oaif5-conformance','oaif5-zonal','oaif5-zonal-lab','genesis-native-capture','scene-editor','w3-ux-cockpit','w4-render-surfaces','w4-loading-states','demo-cockpit-views','w2-ux-completion','scenario-editor','virtual-simulation','vendor-contract-ui','vendor-contract-campaign','incident-assistance-ui','fleet-rollout-ui','demonstration-mode','provenance-policy','provenance-panel','causal-inspector','causal-timeline','criticality-panel','feature-runtime-ui','feature-runtime','live-topology','recovery-workbench'].map(n=>['/studio/'+n+'.mjs','studio/'+n+'.mjs']),['/studio/vehicle-live.css','studio/vehicle-live.css'],['/studio/style.css','studio/style.css'],['/studio/nested-docking.css','studio/nested-docking.css'],['/lab/design-tokens.css','lab/design-tokens.css'],
  // The lazy catalog loader (studio/i18n.mjs) statically imports only the source locale and fetches
  // the selected one through studio/i18n-locales.mjs, whose specifier is built at call time. A static
  // walk from the page entries therefore sees i18n-en.mjs, i18n-registry.mjs and i18n-locales.mjs and

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
   convertQuantity, interpretFixed, encodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
-} from "../src/oaif-values.mjs";
+} from "../core/oaif-values.mjs";
 
 const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
 const speed = [1, 0, -1, 0, 0, 0, 0];

@@ -2312,6 +2312,57 @@
         "tests/feature-runtime.test.mjs"
       ],
       "rationale": "Compose demonstration controls, provenance, causal inspection and explicitly scoped virtual vehicle views."
+    },
+    {
+      "id": "native-portable-contract-admission",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/oaif-admission-core.mjs",
+        "core/oaif-artifact-identity.mjs",
+        "core/oaif-browser-admission.mjs",
+        "core/oaif-composition.mjs",
+        "core/oaif-domain-catalog.mjs",
+        "core/oaif-encoding.mjs",
+        "core/oaif-engineering-package.mjs",
+        "core/oaif-interactions.mjs",
+        "core/oaif-measurement-document.mjs",
+        "core/oaif-module-set.mjs",
+        "core/oaif-representations.mjs",
+        "core/oaif-schema-bundle.mjs",
+        "core/oaif-semantics.mjs",
+        "core/oaif-timing.mjs",
+        "core/oaif-value-document.mjs",
+        "core/oaif-values.mjs"
+      ],
+      "tests": [
+        "tests/oaif-native-admission.test.mjs",
+        "tests/oaif-native-composition.test.mjs",
+        "tests/oaif-native-domain-catalog.test.mjs",
+        "tests/oaif-native-encoding.test.mjs",
+        "tests/oaif-native-interactions.test.mjs",
+        "tests/oaif-native-measurement-document.test.mjs",
+        "tests/oaif-native-module-package.test.mjs",
+        "tests/oaif-native-representations.test.mjs",
+        "tests/oaif-native-semantics.test.mjs",
+        "tests/oaif-native-timing.test.mjs",
+        "tests/oaif-native-value-document.test.mjs",
+        "tests/oaif-native-values.test.mjs"
+      ],
+      "rationale": "DELEGATED_AGENT_IMPLEMENTATION_2027-01-01. Exact frozen schema bytes and independent native portable declaration, value and encoding algorithms are shared by the browser and the Node host. Hosted corpus evidence checks the portable contract only; no runtime, hardware or product qualification is claimed."
+    },
+    {
+      "id": "headless-content-digest",
+      "decision": "reuse",
+      "layer": "core",
+      "paths": [
+        "core/sha256.mjs"
+      ],
+      "tests": [
+        "tests/demo-b.test.mjs",
+        "tests/oaif-native-module-package.test.mjs"
+      ],
+      "rationale": "DELEGATED_AGENT_IMPLEMENTATION_2027-01-01. Share deterministic content digest across ADAS and native engineering artifact identity. No authentication or security-boundary claim."
     }
   ]
 }

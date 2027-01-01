@@ -43,21 +43,21 @@ The baseline UI is still present in the branch while these gates are open. This 
 
 On source baseline `05077577ddcc516cd1e7cef4363b38a6c98085fa`, the previously blocked candidate registry installation and real `npm run build` succeeded. The focused `npm test` suite passes 18 tests. A locally generated candidate lock allowed an `npm ci --ignore-scripts` rehearsal; it is not committed pending the repository's controlled dependency decision. No product dependency or root launch entrypoint has changed.
 
-For the focused candidate browser journey, build the candidate, then start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` from `next/`. In another terminal run `python next/tests/browser-recovery-smoke.py` from the repository root using an independently installed Playwright/Chromium environment (optional `ZARC_TEST_CHROMIUM` executable override). The test origin must be disposable: the journey explicitly changes candidate local-storage contents in its isolated browser context. This is a focused candidate check, not complete M4 feature parity or release approval.
+For the focused candidate browser journey, build the candidate, then start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` from `next/`. In another terminal run `python next/tests/browser_recovery_smoke.py` from the repository root using an independently installed Playwright/Chromium environment (optional `ZARC_TEST_CHROMIUM` executable override). The test origin must be disposable: the journey explicitly changes candidate local-storage contents in its isolated browser context. This is a focused candidate check, not complete M4 feature parity or release approval.
 
 See [MIGRATION.md](MIGRATION.md) for precise executed results, evidence scope and remaining limitations.
 
-The separate Genesis fixture browser journey is available as `python next/tests/browser-genesis-smoke.py` from the repository root against the same production preview and disposable Playwright/Chromium context. It executes all 20 guided actions and verifies the exported synthetic evidence, fault event replay and declaration-basis guards. Both browser scripts are focused candidate checks; see the v0 inventory for scope and known incomplete declarations.
+The separate Genesis fixture browser journey is available as `python next/tests/browser_genesis_smoke.py` from the repository root against the same production preview and disposable Playwright/Chromium context. It executes all 20 guided actions and verifies the exported synthetic evidence, fault event replay and declaration-basis guards. Both browser scripts are focused candidate checks; see the v0 inventory for scope and known incomplete declarations.
 
-The Vehicle environment plan provides staged schematic 2D authoring of road waypoints and properties, seven object collections and individual terrain elevations, with validated JSON exchange and a single undoable project apply. Run `python next/tests/browser-environment-smoke.py` against the same built preview to verify the focused graphical-authoring journey. Structure-linked road geometry requires explicit document review; full 3D manipulation and physical fidelity remain outside this candidate check.
+The Vehicle environment plan provides staged schematic 2D authoring of road waypoints and properties, seven object collections and individual terrain elevations, with validated JSON exchange and a single undoable project apply. Run `python next/tests/browser_environment_smoke.py` against the same built preview to verify the focused graphical-authoring journey. Structure-linked road geometry requires explicit document review; full 3D manipulation and physical fidelity remain outside this candidate check.
 
-The focused advanced browser journey is available as `python next/tests/browser-advanced-smoke.py`. It checks actual 3D gizmo translation and staged transform/export/undo, observed graphics diagnostics, a subset of localized controls and the retained native storage contract using a test-only mock bridge. Real native host and hardware WebGPU qualification remain separate gates. The Project page does not attempt native storage if the authorized preload bridge is unavailable.
+The focused advanced browser journey is available as `python next/tests/browser_advanced_smoke.py`. It checks actual 3D gizmo translation and staged transform/export/undo, observed graphics diagnostics, a subset of localized controls and the retained native storage contract using a test-only mock bridge. Real native host and hardware WebGPU qualification remain separate gates. The Project page does not attempt native storage if the authorized preload bridge is unavailable.
 
 Genesis also includes offline Native capture inspection: import a bounded raw UART capture together with an independently obtained SHA-256, inspect discrete sequence observations and export parsed evidence without associating it with synthetic simulation or a live provider. The Genesis smoke script uses explicitly fictional grammar-test bytes; actual native capture authenticity and physical acceptance remain unverified.
 
 The Simulation workspace now exposes explicit authenticated fixed-batch native execution through the retained same-origin loopback runtime client. A connected authorized host, operator token and admitted profile are required; interrupted observation can be retried or reattached without issuing another run. Native observations and canonical admitted recordings are separate from synthetic simulation. Disconnecting does not cancel a running host operation. The token remains in memory only. Browser route fixtures exercise this contract without hardware access.
 
-The Verification workspace contains a bounded WebGPU compute/readback probe with JSON export. It reports API/adapter availability, reported fallback status (if exposed), exact readback values and functional result; it never declares physical hardware qualification. Run on a supported physical device and retain separately reviewed hardware, driver, browser and benchmark evidence before release. The accessibility browser journey is `python next/tests/browser-accessibility-smoke.py`; it checks keyboard focus, locale attributes and exportable probe results, not full WCAG compliance.
+The Verification workspace contains a bounded WebGPU compute/readback probe with JSON export. It reports API/adapter availability, reported fallback status (if exposed), exact readback values and functional result; it never declares physical hardware qualification. Run on a supported physical device and retain separately reviewed hardware, driver, browser and benchmark evidence before release. The accessibility browser journey is `python next/tests/browser_accessibility_smoke.py`; it checks keyboard focus, locale attributes and exportable probe results, not full WCAG compliance.
 
 ### Release-blocker checks
 
@@ -66,7 +66,7 @@ The Project workspace includes **Exact stored project build**. Connect to the au
 From a complete clean checkout with installed, reviewed dependencies and the existing Python Playwright/Chromium fixture tooling, run:
 
 ```sh
-python next/tools/verify-release.py --output /path/outside/repository/studio-verification
+python next/tools/verify_release.py --output /path/outside/repository/studio-verification
 ```
 
 The runner invokes the root JS, Python, register and dependency-record checks plus the candidate inventory, unit tests, production build and all six browser journeys. It records individual exit codes and logs; it is not the consolidated CI pilot or an approval. `--candidate-only` permits a focused run on an unbound source closure. No existing server is reused if the local preview port is occupied.
@@ -76,7 +76,7 @@ A mechanical candidate dependency inventory can be generated with `node next/too
 For separate physical device evidence, serve the built candidate on loopback port 4173 and run the headed Chromium observation tool on a supported physical workstation:
 
 ```sh
-python next/tools/observe-physical-webgpu.py --device "GPU model" --driver "driver version" --revision FULL_40_HEX_SOURCE_REVISION --output webgpu-device-observation.json
+python next/tools/observe_physical_webgpu.py --device "GPU model" --driver "driver version" --revision FULL_40_HEX_SOURCE_REVISION --output webgpu-device-observation.json
 ```
 
 It requires a reported WebGPU backend with at least 60 completed frames, three matching numerical compute/readbacks and an explicit adapter-reported non-fallback state. It records operator-declared device/driver/revision and leaves qualification NOT_RUN; evidence must be independently reviewed. A missing adapter, fallback or unreadable fallback flag does not pass.
@@ -89,4 +89,4 @@ Named workspace layouts can be saved explicitly in browser storage, restored, re
 
 The canonical measurement workspace now has editable read-only SDV cockpit bindings, gauge/readout cards, explicit quality, timestamp and clock-domain labels, and validated cockpit layout exchange. Imported layouts must match the complete admitted signal definition catalog; the old declaration-only export is still available. A later missing/invalid sample never falls back to an older valid value. No output or native actuation is invoked; no clocks are inferred.
 
-The seventh focused candidate browser journey is `python next/tests/browser-parity-smoke.py`. The localization inventory `node next/tools/locale-inventory.mjs` reports static translation references and literal-text review candidates. It cannot certify translation completeness or linguistic quality. The existing accessibility journey also checks narrow viewport/enlarged-text reflow on selected workspaces.
+The seventh focused candidate browser journey is `python next/tests/browser_parity_smoke.py`. The localization inventory `node next/tools/locale-inventory.mjs` reports static translation references and literal-text review candidates. It cannot certify translation completeness or linguistic quality. The existing accessibility journey also checks narrow viewport/enlarged-text reflow on selected workspaces.

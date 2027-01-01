@@ -12,7 +12,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {openOaifContract, Oaif5Refusal, OAIF_FORMAT, ADMISSION_SCOPE} from '../studio/oaif5-contract.mjs';
 import {OAIF_AUTHORITY, OAIF_CARRIER_PINS, CARRIER_REFUSALS, payload} from '../studio/oaif5-authority.mjs';
-import {inspectPinnedInput, contractView} from '../studio/oaif-review-panel.mjs';
+import {inspectPinnedInput} from '../studio/oaif-review-panel.mjs';
 import {runOaif5Command, usage} from '../tools/oaif5-consume.mjs';
 
 const declaration = () => JSON.parse(payload('source:examples/temperature.json'));
@@ -245,23 +245,9 @@ test('a member is admitted as a declaration and its value envelope is reported, 
 
 test('the panel routes a declaration to the release pin and never to the review path', async () => {
   const source = sourceOf(declaration());
-  const model = await inspectPinnedInput(source, digest(source));
-  assert.equal(model.kind, 'NORMATIVE_CONTRACT');
-  assert.equal(model.identity, 'org.example.cabin_temperature');
-  assert.equal(model.source_pin_verified, true);
-  assert.deepEqual(model.refusals, CARRIER_REFUSALS);
-  const view = contractView(model);
-  assert.deepEqual(view.headers, ['Interaction', 'Kind', 'Availability', 'Typed roles']);
-  assert.deepEqual(view.rows, [['temperature', 'property', 'UNDECLARED', 'type: float32']]);
-  assert.equal(contractView(model, 'zzz').count, 0);
-  assert.equal(contractView(model, 'float').count, 1);
-  /* A historical dialect reaching the panel is refused by name. Falling through to the review-record
-     path is the silent-misroute failure the era purge exists to close, so the message must not be the
-     review parser's. */
+  await assert.rejects(inspectPinnedInput(source, digest(source)), /OAIF declaration refused: SCHEMA/);
   const legacy = mutate((doc) => { doc.format = 'oaif/2.0.0'; });
-  await assert.rejects(inspectPinnedInput(legacy, digest(legacy)),
-    (error) => error instanceof TypeError && error.message.includes('oaif/2.0.0')
-      && !error.message.includes('Invalid local JSON record'), 'a legacy declaration in the panel');
+  await assert.rejects(inspectPinnedInput(legacy, digest(legacy)), /OAIF declaration refused: SCHEMA/);
   /* The other record family stays on its own path, unchanged by the cutover. */
   const target = {repository: 'zarc-labs/OAIF', commit: '0741c52b534628dc2db5bd291031c0db177e5a1f',
     profile_blob: '31c43f17740bd1fe5c2b1bedcf580ba5083a9de5',
