@@ -22,7 +22,8 @@ Host facts measured before running:
 2) Pre-change harness baseline
    npm run smoke
    -> exit 0; build/browser/studio-ZQsX68/run.json; status "passed"; 48 checks;
-      renderer WebGL2; dialogFailures []; errors []; external requests [];
+      renderer WebGL2; telemetryLine "WebGL2 · 2 · software-minimum · authored reference geometry ·
+      low"; 17 dialog decisions with dialogFailures []; errors []; external requests [];
       startedAt 2027-01-01T12:51:05.190Z, finishedAt 2027-01-01T12:52:35.423Z.
       This run already passed, so the "nothing admits / the panel refuses" claim did not reproduce.
 
