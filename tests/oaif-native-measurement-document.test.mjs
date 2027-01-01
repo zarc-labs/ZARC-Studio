@@ -2,8 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { admitMeasurementDocument, convertMeasurementDocumentUnit } from "../core/oaif-measurement-document.mjs";
-import { admitMeasurementDocument as sdkAdmit, convertMeasurementDocumentUnit as sdkEdit } from "../sdk/core/oaif-measurement-document.mjs";
+import { admitMeasurementDocument, convertMeasurementDocumentUnit, createMeasurementDocument, importMeasurementDocument, exportMeasurementDocument } from "../core/oaif-measurement-document.mjs";
+import { admitMeasurementDocument as sdkAdmit, convertMeasurementDocumentUnit as sdkEdit, createMeasurementDocument as sdkCreate, importMeasurementDocument as sdkImport, exportMeasurementDocument as sdkExport } from "../sdk/core/oaif-measurement-document.mjs";
 import { OAIFValueError } from "../core/oaif-values.mjs";
 import { OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
 import { SCHEMA_TEXT } from "../core/oaif-schema-bundle.mjs";
@@ -89,5 +89,54 @@ test("invalid and unrepresentable edits refuse without mutating input", () => {
       assert.throws(() => edit(document, identifier, unit, schemas), e => e instanceof ErrorType && e.code === code);
       assert.deepEqual(document, before);
     }
+  }
+});
+
+const documentIO = [[createMeasurementDocument, importMeasurementDocument, exportMeasurementDocument, OAIFValueError],
+  [sdkCreate, sdkImport, sdkExport, SDKValueError]];
+
+test("create a measurement document deriving missing canonical fields only", () => {
+  for (const [create, , , ErrorType] of documentIO) {
+    const original = example(), records = structuredClone(original.measurements);
+    for (const row of records) { delete row.canonicalValue; delete row.canonicalUncertainty; }
+    const before = structuredClone(records);
+    assert.deepEqual(create(original.semanticLibrary, original.timing, records, schemas), original);
+    assert.deepEqual(records, before);
+    let invalid = structuredClone(records);
+    invalid[0].canonicalValue = r("0");
+    assert.throws(() => create(original.semanticLibrary, original.timing, invalid, schemas),
+      e => e instanceof ErrorType && e.code === "MEAS_CANONICAL_VALUE");
+    invalid = structuredClone(records);
+    invalid[2].value = r("0");
+    assert.throws(() => create(original.semanticLibrary, original.timing, invalid, schemas),
+      e => e instanceof ErrorType && e.code === "SCHEMA");
+  }
+});
+
+test("raw measurement artifacts round trip and preserve exact integral declaration tokens", () => {
+  for (const [, load, save, ErrorType] of documentIO) {
+    const original = example();
+    original.measurements[0].source = "Fictional µ measurement";
+    const payload = save(original, schemas);
+    assert.ok(payload instanceof Uint8Array);
+    assert.deepEqual(load(payload, schemas), original);
+    assert.deepEqual(load(new TextDecoder().decode(payload), schemas), original);
+    const compact = JSON.stringify(original);
+    assert.ok(compact.includes('"dimension":[1,'));
+    for (const token of ["1.0", "1e0", "100e-2"]) {
+      assert.deepEqual(load(compact.replace('"dimension":[1,', `"dimension":[${token},`), schemas), original);
+    }
+    for (const token of ["1.0000000000000000001", "1e-1", "1e100", "9007199254740993"]) {
+      assert.throws(() => load(compact.replace('"dimension":[1,', `"dimension":[${token},`), schemas),
+        e => e instanceof ErrorType && e.code === "SCHEMA");
+    }
+    const invalid = structuredClone(original);
+    invalid.format = "oaif.measurement-document/99";
+    assert.throws(() => load(JSON.stringify(invalid), schemas), e => e instanceof ErrorType && e.code === "SCHEMA");
+    assert.throws(() => save(invalid, schemas), e => e instanceof ErrorType && e.code === "SCHEMA");
+    const nonfinite = structuredClone(original);
+    nonfinite.semanticLibrary.units[0].dimension[0] = Infinity;
+    assert.throws(() => save(nonfinite, schemas), e => e instanceof ErrorType && e.code === "SCHEMA");
+    assert.throws(() => load("[]", schemas), e => e instanceof ErrorType && e.code === "PARSE_REFUSE");
   }
 });
