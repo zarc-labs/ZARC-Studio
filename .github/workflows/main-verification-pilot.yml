@@ -60,6 +60,12 @@ jobs:
     uses: ./.github/workflows/native-gateway-campaign.yml
   native-ipc:
     uses: ./.github/workflows/native-ipc.yml
+  # The `next/` workbench surface: suites, production build and seven Chromium journeys.
+  # Before this call existed, nothing in the estate executed `next/` on a hosted runner:
+  # `tools/run-tests.mjs:119` discovers suites under `tests/` only, so the nine suites and
+  # seven journeys under `next/tests/` were verified locally and never on the required path.
+  next-surface:
+    uses: ./.github/workflows/next-surface.yml
   sdv-browser:
     uses: ./.github/workflows/sdv-browser.yml
     with:
@@ -125,6 +131,7 @@ jobs:
       - native-gateway-campaign
       - native-grant
       - native-ipc
+      - next-surface
       - paired-native
       - public-information-site
       - release-distribution
@@ -174,6 +181,8 @@ jobs:
                   scope = "WORKFLOW_SUCCESS; the distribution was built, re-verified and the published release reproduced inside this run" if state == "success" else "INCOMPLETE; the distribution leg neither built nor reproduced; product acceptance NOT RUN"
               elif name == "dependency-change-gate":
                   scope = "OWNER_RECORD_PRESENCE; promoted sensitive-surface range checked; not a dependency, licence or security review" if state == "success" else "INCOMPLETE; owner-record presence not established"
+              elif name == "next-surface":
+                  scope = "NEXT_SURFACE_PASS; next/ suites, tsc+vite build and seven Chromium journeys executed; candidate dependency admission OWNER_PENDING (.gitignore:16-23)" if state == "success" else "INCOMPLETE; the next/ workbench surface was not executed on this revision"
               else:
                   scope = "WORKFLOW_SUCCESS; execution scope/counts are in the child artifacts" if state == "success" else "INCOMPLETE; no execution PASS inferred"
               lines.append(f"| {name} | {state} | {scope} |")
@@ -181,7 +190,7 @@ jobs:
           lines.extend(["", "Admitted non-success states (machine-readable): " + json.dumps(designed, sort_keys=True)])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(lines) + "\n")
-          if len(results) != 28:
+          if len(results) != 29:
               raise SystemExit("Incomplete consolidated verification inventory")
           incomplete = {name: result.get("result") for name, result in results.items()
                         if result.get("result") != "success" and result.get("result") not in designed.get(name, ())}

@@ -357,3 +357,67 @@ revision they were written against; nothing above was re-pointed retroactively.
   Nothing here advances a status: `core/oaif-revision.mjs` still states `normativeAdmission:false`,
   `consumerCutover:'NOT_AUTHORIZED'`, and the pin still records `qualification: NOT_RUN` and
   `independent_review: NOT_RUN`. Vendoring a normative-adjacent document is not admission of it.
+
+## Addendum, 2027-01-01: `next/` gets its first hosted leg and the pilot count moves 28 → 29
+
+Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2027-01-01`. No reviewer, review date or approval is
+recorded here; none was supplied. The tables above keep their own counts as measurements at the
+revisions they were written against, including the 24 legs recorded at `89488aa1`; this entry does not
+re-point them.
+
+- Before this change **nothing in the estate executed `next/` on a hosted runner**, and that gap was
+  total rather than narrow: `tools/run-tests.mjs:119` discovers suites under `../tests/` only, and the
+  string `next` does not occur anywhere in that file (measured: `grep -c next tools/run-tests.mjs` → 0).
+  So the nine suites in `next/tests/*.test.mjs` and the seven journeys in `next/tests/browser_*.py`
+  were verified only through `next/tools/verify_release.py` runs on a developer machine. No workflow
+  file, and therefore no `uses:` call and no admitted leg, named them.
+- `.github/workflows/next-surface.yml` (job `next-surface`, `workflow_call` + `workflow_dispatch`, no
+  `push`/`pull_request`) is that leg. Its invocations:
+
+| Surface | Exact command | Workflow (job) |
+|---|---|---|
+| `next/tests/*.test.mjs` (9 files) | `cd next && npm test` → `node --import tsx --test tests/*.test.mjs` | `next-surface.yml` (`next-surface`) |
+| TypeScript + bundle | `cd next && npm run build` → `tsc --noEmit && vite build`, then `test -s dist/index.html` | `next-surface.yml` (`next-surface`) |
+| 7 Chromium journeys | `python3 -B next/tests/browser_<name>_smoke.py` over `python3 -m http.server 4173 --bind 127.0.0.1 --directory next/dist` | `next-surface.yml` (`next-surface`) |
+| Candidate supply path | `node next/tools/dependency-review.mjs next` | `next-surface.yml` (`next-surface`) — **evidence only, not a gate** |
+
+  The journey names come from `next/tools/verify_release.py:18` (`BROWSER`): accessibility, advanced,
+  environment, genesis, native-build, parity, recovery. Chromium comes from `playwright==1.58.0` with
+  `python3 -m playwright install --with-deps chromium`, the same provisioning pattern as
+  `.github/workflows/standalone-python-regressions.yml:91-92`, on `ubuntu-24.04`.
+- Pilot admission, moved together with the pins so the inventory check and the aggregation cannot
+  disagree: the `uses:` call and the `needs:` entry in `main-verification-pilot.yml`, the count guard
+  at `main-verification-pilot.yml:193` and its regex at `tests/ci-main-consolidation.test.mjs:126`, and
+  `assert.equal(admitted.length,29,…)` at `tests/ci-main-consolidation.test.mjs:408` — all four read 28
+  at the base revision (`git show HEAD:` of each, before this change). The verdict job also gained a
+  scope row so the summary says what the leg proves (`NEXT_SURFACE_PASS`) and what it does not.
+- `npm ci` is not available on this surface: `.gitignore:16-23` keeps `next/package-lock.json`
+  untracked until an owner record selects the candidate dependency surface, so the resolved tree comes
+  from the registry at the exact direct versions `next/package.json` declares. For the same reason
+  `next/tools/verify_release.py --candidate-only` is not the hosted route — its
+  `candidate-dependency-inventory` check reads that lockfile and can never pass on the required path
+  while the owner decision is outstanding. The leg therefore executes the functional surface and prints
+  the inventory as `EVIDENCE_ONLY`, so it cannot be read as dependency admission.
+- One host-side finding that the leg's shape depends on: `next/` is not self-contained. Its
+  `src/*.tsx` and `src/*.ts` import `../../lab/*.mjs` and `../../requirements/*.json`. Copying only
+  `next/` out of the checkout reproduces this as `TS2307 Cannot find module '../../requirements/evidence.json'`
+  plus 5 suite failures and cascading 4173 connection errors; a full-tree copy builds clean. A hosted
+  job on a full checkout is unaffected, but any future local harness that trims the tree must keep
+  `lab/` and `requirements/`.
+- Measured locally at this tree (host, not the hosted runner; Chromium from the bundled Playwright
+  revision because 1.58.0 refuses `ubuntu26.04-x64`): `npm install` 3.23 s, `npm test` **49 tests, 49
+  pass, 0 fail** in 11.67 s, `npm run build` 33.62 s, and **7 of 7 journeys PASS** in 60.94 s — about
+  1m49s of work, inside the leg's 20-minute ceiling. The dependency inventory returned
+  `{"packages":96,"findings":0,"mechanicalIntegrity":"DECLARATIONS_PRESENT","ownerDecision":"NOT_SUPPLIED"}`.
+  The hosted duration for this leg is the run at the revision it lands on, not a number asserted here;
+  `AGENTS.md`'s stale "24 / `tests/ci-main-consolidation.test.mjs:217`" citation was corrected in the
+  same change.
+- Generated surfaces this moved, each by re-derivation rather than hand edit:
+  `evidence/test-manifest.json` (`node tools/de-test-manifest.mjs`; the edited suite's `bytes` 28,077 →
+  30,893 and its `sha256` both change, `acceptance` stays `NOT RUN`) and `docs/licences.md`
+  (`node tools/licence.mjs`; the toolchain sentence counts 31 → 32 workflow files declaring the literal
+  Node pin, because `tools/licence.mjs:75` enumerates `.github/workflows/` at render time and the new
+  leg declares `node-version: '22'`).
+- Not established by this leg: dependency admission (`ownerDecision` stays `NOT_SUPPLIED`), physical
+  WebGPU, native provider qualification, legacy cutover authorization, WCAG conformance, independent
+  human review. Product acceptance: NOT RUN.

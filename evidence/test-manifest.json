@@ -296,8 +296,8 @@
   },
   {
    "file": "tests/ci-main-consolidation.test.mjs",
-   "bytes": 28077,
-   "sha256": "6f601bd1595a8ea784e384075d156611fb424555db4651e18e93b87e3edfea59",
+   "bytes": 30893,
+   "sha256": "5870dea5fcb95585b9c29638ddbe50bc426196bb8d35fae18a56d4c445581df5",
    "titles": ["exactly one automatic main workflow reaches every existing standalone verification workflow","consolidation retains manual linked execution and scopes deployment to main","every ZARC_REQUIRE_* force-open gate is recorded as enforced or as declared residual risk","the admitted drift leg carries the committed-metadata freshness checks the release leg cannot","every checkout step in every workflow drops the job credential","the consolidated verdict requires the release leg to execute and refuses any gap in it"]
   },
   {
