@@ -10,3 +10,12 @@ signing-keys/
 
 # Local diagnostic captures written by tooling runs; never a product artifact.
 tmp/
+
+# The next/ workbench is a candidate surface whose dependency selection is still
+# outstanding (next/README.md: "a generated lockfile, resolved dependency inventory,
+# build verification and formal selection are still outstanding"). `npm install` in
+# that directory therefore writes a resolved inventory that nobody has admitted, and
+# leaving it untracked makes every candidate run dirty the tree. Ignored until an
+# owner record selects it; the root package-lock.json remains the only committed
+# dependency inventory and the only one tools/licence.mjs and the SBOM read.
+next/package-lock.json

@@ -8,7 +8,7 @@ This is the continuing implementation of the independent React/TypeScript workbe
 
 ## Candidate development
 
-From this directory, install the candidate dependencies, run `npm run dev`, and open the URL printed by Vite. Run `npm test` for focused domain tests and `npm run build` for TypeScript and bundling. Dependencies are proposed exact versions; a generated lockfile, resolved dependency inventory, build verification and formal selection are still outstanding. Do not copy this manifest over the controlled baseline.
+From this directory, install the candidate dependencies, run `npm run dev`, and open the URL printed by Vite. Run `npm test` for focused domain tests and `npm run build` for TypeScript and bundling. `npm test` runs `node --import tsx --test tests/*.test.mjs`: six of these suites import `src/*.ts`, and the Node 22 build this repository targets has no type-stripping compiled in (`node --experimental-strip-types` answers `ERR_NO_TYPESCRIPT`), so `tsx` is declared in `devDependencies` rather than assumed. Install it with the rest of the candidate dependencies before running. Dependencies are proposed exact versions; a generated lockfile, resolved dependency inventory, build verification and formal selection are still outstanding, which is why `next/package-lock.json` is ignored rather than committed. Do not copy this manifest over the controlled baseline.
 
 ## Candidate workbench surfaces in source
 
@@ -42,6 +42,28 @@ The baseline UI is still present in the branch while these gates are open. This 
 ## Executable validation continuation — 2026-12-31
 
 On source baseline `05077577ddcc516cd1e7cef4363b38a6c98085fa`, the previously blocked candidate registry installation and real `npm run build` succeeded. The focused `npm test` suite passes 18 tests. A locally generated candidate lock allowed an `npm ci --ignore-scripts` rehearsal; it is not committed pending the repository's controlled dependency decision. No product dependency or root launch entrypoint has changed.
+
+## Test entrypoint repair — 2027-01-01
+
+Dated correction to the paragraph above; that paragraph stands as the measurement it recorded.
+
+The declared `npm test` entrypoint was broken as shipped, not the tests. It read
+`node --test tests/*.test.mjs` with no TypeScript loader while `src/` is TypeScript, and the Node 22
+build this repository targets has no type-stripping compiled in, so six of the seventeen top-level
+suites died at import with `ERR_UNKNOWN_FILE_EXTENSION` on `src/domain.ts`,
+`src/environment-edit.ts`, `src/genesis/contracts.ts`, `src/native-build.ts`, `src/webgpu-probe.ts`
+and the module they pull in. Measured on `release/7.0.0-rc` before the repair: exit 1, 6 failing
+suites. The loader is now declared in `devDependencies` (`tsx` at an exact version) and wired into the
+script as `node --import tsx --test tests/*.test.mjs`, so the manifest states what the entrypoint
+needs instead of relying on an unrecorded manual install. Measured after the repair on the same tree:
+`npm test` in this directory exits 0 with `# tests 49`, `# pass 49`, `# fail 0`, `# skipped 0`. The
+18-test figure above was a smaller suite at a different baseline; 49 is the count for this one.
+
+This adds a **development-only** dependency to the candidate manifest. Nothing under `dependencies`,
+no root `package.json`, no root lockfile and no launch entrypoint changed, so `tools/licence.mjs`, the
+shipped SBOM and the dependency-change gate — which read the root inventory only — are unaffected.
+Selecting `tsx` into the estate's admitted inventory is still an owner decision; `next/package-lock.json`
+is ignored rather than committed for exactly that reason.
 
 For the focused candidate browser journey, build the candidate, then start `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort` from `next/`. In another terminal run `python next/tests/browser_recovery_smoke.py` from the repository root using an independently installed Playwright/Chromium environment (optional `ZARC_TEST_CHROMIUM` executable override). The test origin must be disposable: the journey explicitly changes candidate local-storage contents in its isolated browser context. This is a focused candidate check, not complete M4 feature parity or release approval.
 
