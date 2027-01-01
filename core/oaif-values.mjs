@@ -115,8 +115,11 @@ export function convertQuantity(value, library, quantityId, fromId, toId, { from
   if (![from, to, canonical].every(unit => sameDimension(quantity.dimension, unit.dimension))) {
     refuse("VALUE_DIMENSION", "Unit dimension must match the identified quantity");
   }
-  if (fromFrame !== toFrame) refuse("VALUE_DIMENSION", "A conversion cannot infer a frame transformation");
-  if (fromFrame !== undefined) findUnique(library.frames, fromFrame);
+  // JSON null and omitted frame options both represent no reference frame.
+  const sourceFrame = fromFrame ?? null;
+  const targetFrame = toFrame ?? null;
+  if (sourceFrame !== targetFrame) refuse("VALUE_DIMENSION", "A conversion cannot infer a frame transformation");
+  if (sourceFrame !== null) findUnique(library.frames, sourceFrame);
   const [csn, csd] = readRatio(canonical.scale, true);
   const [con] = readRatio(canonical.offset);
   if (csn !== csd || con !== 0n) refuse("VALUE_DIMENSION", "Canonical unit must have scale one and offset zero");
