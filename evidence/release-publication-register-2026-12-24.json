@@ -311,33 +311,44 @@
   },
   "productVersionLine": {
     "authoritySource": "package.json top-level version field",
-    "authority": "6.0.1",
+    "authority": "7.0.0",
     "identities": [
       "3.0.0",
       "3.0.1",
       "4.0.0",
       "6.0.0",
-      "6.0.1"
+      "6.0.1",
+      "7.0.0"
     ],
     "authority_history": {
+      "moved_on": "2027-01-01",
+      "from": "6.0.1",
+      "to": "7.0.0",
+      "decision": "owner decision of 2027-01-01, transcribed from the in-channel answer on commit 3691a060: \"Yes, I am the owner and approve this version-only change\". The move declares 7.0.0 as the Studio product identity aligned to the frozen OAIF 7.0.0 interface baseline.",
+      "provenance": "DELEGATED_AGENT_VERSION_IDENTITY_2027-01-01",
+      "measured": "Measured on release/7.0.0-rc at the revision this record was written: package.json version is 7.0.0 and package-lock.json carries the same value in both root fields. `git tag --list 'v*'` in this checkout answers v1.0.0, v6.0.0, v6.0.1; no ref names 7.0.0, and no tag or GitHub Release was created or pushed for it. Remote tag state was not re-measured against origin in this change and is not asserted here.",
+      "previous_authority_state": "6.0.1 was the authority from 2026-12-31 and remains the published release recorded in publishedReleases: annotated tag v6.0.1 (object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3) at cf276dbdf77e384fe56d0b38301a620aad84d10b, GitHub Release id 504873349. That act is unchanged by this move; only which identity the authority names moves."
+    },
+    "authority_history_2026_12_31": {
       "moved_on": "2026-12-31",
       "from": "6.0.0",
       "to": "6.0.1",
       "decision": "owner decision of 2026-12-31: publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips",
       "provenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
       "measured": "git ls-remote --tags origin 'refs/tags/v*' on 2026-12-31 answers refs/tags/v1.0.0 and refs/tags/v6.0.0 only, so no tag names 6.0.1; gh release list -R zarc-labs/ZARC-Studio still answers exactly one release, v1.0.0",
-      "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority."
+      "previous_authority_state": "6.0.0 remains an annotated tag on main (tag object 27d87466614a4f05a9cd1508ecac236d81cb6052, target 7df5df3ff32f1af3686f7fb5072967a674da0cf2). It is not re-pointed by this move; it names the superseded declaration, not the present authority.",
+      "retained_because": "Append-only history: the live authority_history above moved to 7.0.0 on 2027-01-01, and this block keeps the 6.0.0 to 6.0.1 move readable instead of overwriting it."
     },
-    "currentAuthorityTagged": true,
-    "tagged": true,
-    "published": true,
-    "tag": "v6.0.1",
-    "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
-    "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
-    "taggedOn": "2026-12-31",
-    "githubReleaseForThisTag": true,
-    "taggingProvenance": "DELEGATED_AGENT_GENESIS_RELEASE_PREP_2026-12-31",
-    "note": "Measured 2026-12-31: `git ls-remote --tags origin 'refs/tags/v*'` answers ['v1.0.0', 'v6.0.0', 'v6.0.1']; the annotated tag object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peels to cf276dbdf77e384fe56d0b38301a620aad84d10b, the tip of main, whose tree is b4911d02e230ece743d440990556d581e0650436 - the tree certified by Consolidated main verification run 52893921838 (completed/success, 35 jobs, conclusions {\"success\": 35}). `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1` answers release id 504873349 with 9 assets, draft=False, prerelease=False. `v1.0.0` and `v6.0.0` were not moved or re-pointed, and no value describing the v1.0.0 cut was edited. Product acceptance, independent review and signing remain NOT RUN and hardware/target qualification NOT_QUALIFIED; no reviewer, approver or review date is recorded because none exists.",
+    "currentAuthorityTagged": false,
+    "tagged": false,
+    "published": false,
+    "tag": null,
+    "tagObject": null,
+    "tagTargetCommit": null,
+    "taggedOn": null,
+    "githubReleaseForThisTag": false,
+    "taggingProvenance": null,
+    "note": "The declared authority 7.0.0 is a release-candidate identity on the release/7.0.0-rc branch, not a published release: no tag names it and no GitHub Release exists for it. The previously published product baseline 6.0.1 keeps its full record in publishedReleases and in authority_history_2026_12_31 above; nothing about that act was undone or re-pointed. The 2026-12-31 measurement that established v6.0.1 as tagged and published - `git ls-remote --tags origin 'refs/tags/v*'` answering ['v1.0.0', 'v6.0.0', 'v6.0.1'], the annotated tag object 42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3 peeling to cf276dbdf77e384fe56d0b38301a620aad84d10b, and `gh api repos/zarc-labs/ZARC-Studio/releases/tags/v6.0.1` answering release id 504873349 with 9 assets, draft=False, prerelease=False - stands as recorded in tag_namespace_2026_12_31. Product acceptance, independent review and signing remain NOT RUN and hardware/target qualification NOT_QUALIFIED for every identity in this line; no reviewer, approver or review date is recorded because none exists.",
     "tagMessageDefect": {
       "found_on": "2026-12-29",
       "found_while": "correcting the distribution-leg record in this same register, after the tag had already been pushed",
@@ -398,6 +409,20 @@
         "tag": "v6.0.0",
         "githubReleaseForThisTag": false,
         "note": "Preserved unchanged: these four fields described the 6.0.0 baseline through 2026-12-30, when no GitHub Release named the declared authority and the `v6.0.0` ref was a tag without a Release. The owner directive of 2026-12-31 moved the publication state, so the live fields below move with it and this block keeps the earlier reading readable instead of overwriting it."
+      }
+    },
+    "publication_prior_state_2026_12_31_to_2027_01_01": {
+      "asRecorded2026-12-31_through_2027-01-01": {
+        "authority": "6.0.1",
+        "published": true,
+        "currentAuthorityTagged": true,
+        "tag": "v6.0.1",
+        "tagObject": "42ddff0cd371856e8a700d5e8a6c1c72c4cbb3f3",
+        "tagTargetCommit": "cf276dbdf77e384fe56d0b38301a620aad84d10b",
+        "taggedOn": "2026-12-31",
+        "githubReleaseForThisTag": true,
+        "githubReleaseId": 504873349,
+        "note": "Preserved unchanged: these fields were the live reading from 2026-12-31 until the authority moved to 7.0.0 on 2027-01-01. The 6.0.1 tag and GitHub Release still exist and still name cf276dbdf77e; what moved is which identity the package.json authority declares. Re-measure against the remote with the commands in tag_namespace_2026_12_31 before citing this block as current remote state."
       }
     }
   },

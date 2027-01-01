@@ -359,7 +359,40 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [6.0.1] - 2026-12-31
+## [7.0.0] - 2027-01-01
+
+The product declaration of ZARC Studio on the release candidate branch, moved from `6.0.1` by the
+owner decision of 2027-01-01 transcribed on commit 3691a060 ("Yes, I am the owner and approve this
+version-only change"). 7.0.0 aligns the Studio product identity with the frozen OAIF 7.0.0 interface
+baseline. It adds no runtime dependency and no wire-format relaxation: the change set is the version
+authority plus the browser-smoke declaration fixtures that the frozen admission core actually admits.
+
+`package.json` `version` is the single authority and moved 6.0.1 -> 7.0.0; `package-lock.json` follows
+mechanically in its two root fields, and the README badge, `sdk/sdk-manifest.json`,
+`docs/software-bill-of-materials.json`, `docs/maturity-ladder.json`, this heading and the release
+publication register are the derived or restated sites `tests/product-version-authority.test.mjs` and
+`tests/version-single-source-guard.test.mjs` require to agree with it. The candidate commit set bumped
+the authority without re-deriving those surfaces, which left both gates red; this entry records the
+regeneration, performed with the declared generators (`node tools/de-generate-all.mjs`) rather than by
+hand-editing the derived files. Measured with `node --test tests/product-version-authority.test.mjs
+tests/version-single-source-guard.test.mjs tests/generated-surface-drift.test.mjs`. The authority diff
+changes no dependency entry, no version range, no integrity hash and no resolved URL.
+
+Publication state of this identity: **not tagged and not published.** `git tag --list 'v*'` in this
+checkout answers v1.0.0, v6.0.0 and v6.0.1 — no ref names 7.0.0, and no GitHub Release, installer,
+package-registry entry, update channel or signature accompanies it. The date on this heading is the
+date the version authority moved, not a publication date. Tagging and Release publication are separate
+owner-gated steps that follow a green consolidated verdict at the revision being named. The previously
+published baseline 6.0.1 keeps its tag object, target commit and Release id in
+`evidence/release-publication-register-2026-12-24.json`, which remains the authority for publication
+facts rather than this sentence; nothing in this entry re-points, moves or supersedes that act.
+
+Independent review of this release: NOT RUN. No reviewer, approver or review date is recorded here;
+none was supplied. Hardware and target qualification: NOT_QUALIFIED. No ZARC conformity, certification
+or standards-compliance claim is made. Product acceptance: NOT RUN. Continuous integration is
+Linux-only, so nothing in this entry qualifies a non-Linux host.
+
+### Superseded declaration: 6.0.1 (2026-12-31)
 
 The product declaration of ZARC Studio, moved from `6.0.0` by the owner decision of 2026-12-31 to
 publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips. 6.0.1 adds
