@@ -69,7 +69,7 @@ From a complete clean checkout with installed, reviewed dependencies and the exi
 python next/tools/verify_release.py --output /path/outside/repository/studio-verification
 ```
 
-The runner invokes the root JS, Python, register and dependency-record checks plus the candidate inventory, unit tests, production build and all six browser journeys. It records individual exit codes and logs; it is not the consolidated CI pilot or an approval. `--candidate-only` permits a focused run on an unbound source closure. No existing server is reused if the local preview port is occupied.
+The runner invokes the root JS, Python, register and dependency-record checks plus the candidate inventory, unit tests, production build and all seven browser journeys. It records individual exit codes and logs; it is not the consolidated CI pilot or an approval. `--candidate-only` permits a focused run on an unbound source closure. No existing server is reused if the local preview port is occupied.
 
 A mechanical candidate dependency inventory can be generated with `node next/tools/dependency-review.mjs` after obtaining a proposed npm v3 lock. Missing tarball or SHA-512 declarations fail the inventory; its output does not approve packages or verify tarball bytes, licenses or vulnerabilities. The proposed lock and declarations still require exact owner-authored admission.
 

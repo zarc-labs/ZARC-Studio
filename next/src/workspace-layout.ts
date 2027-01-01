@@ -15,7 +15,7 @@ const fields=(v:unknown,keys:string[]):v is Record<string,unknown>=>v!==null&&ty
 const hasView=(v:unknown):v is LayoutView=>typeof v==="string"&&(LAYOUT_VIEWS as readonly string[]).includes(v);
 export function validateLayout(raw:unknown):Layout{
  if(!fields(raw,FIELDS)||raw.schema!=="zarc.studio.next.layout/1"||!hasView(raw.view)||(raw.secondary!==null&&(!hasView(raw.secondary)||raw.secondary===raw.view))||
- !["horizontal","vertical"].includes(String(raw.direction))||typeof raw.split!=="number"||!Number.isInteger(raw.split)||raw.split<30||raw.split>70||
+ (raw.direction!=="horizontal"&&raw.direction!=="vertical")||typeof raw.split!=="number"||!Number.isInteger(raw.split)||raw.split<30||raw.split>70||
  !["explorer","inspector","metrics","reduced","contrast"].every(k=>typeof raw[k]==="boolean")||typeof raw.role!=="string"||!roles.includes(raw.role)||
  typeof raw.preset!=="string"||(raw.preset!==""&&!perspectiveIds.includes(raw.preset))||typeof raw.textScale!=="number"||!TEXT_SCALE_STEPS.includes(raw.textScale))throw Error("Invalid candidate workspace layout");
  return structuredClone(raw) as Layout;
