@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "product": "zarc-studio",
-  "version": "6.0.1",
+  "version": "7.0.0",
   "rootLicense": "Apache-2.0",
   "lockfileVersion": 3,
-  "lockfileSha256": "5319b5ea0da22e5eeebcc4d41b631837d206024bbe335547eb8d00ea71ac4976",
+  "lockfileSha256": "a2c815310eb6bd0961ba58919be1e53ff70de8e511d424b2e925ff4507be861c",
   "componentCount": 1,
   "generatedBy": "tools/w3-delivery-sbom.mjs",
   "note": "Derived from the admitted package-lock.json inventory. The lockfile carries no license metadata, so dependency licenses are reported as undeclared, not assumed. No release or qualification claim.",
