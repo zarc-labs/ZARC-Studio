@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Node-host admission boundary for original bytes; exact local schemas, no external resolution.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { createHash } from "node:crypto";
+// Host-independent native admission. Hosts authenticate the frozen schema bytes.
 import { OAIF_RELEASE } from "./oaif-values.mjs";
 import { decodeOaifDocument } from "./oaif-encoding.mjs";
 import { admitSemanticLibrary } from "./oaif-semantics.mjs";
@@ -17,7 +14,7 @@ import { admitModuleSet } from "./oaif-module-set.mjs";
 import { admitEngineeringPackage } from "./oaif-engineering-package.mjs";
 
 export { OAIF_RELEASE };
-const SCHEMA_DIGESTS=Object.freeze({
+export const SCHEMA_DIGESTS=Object.freeze({
   "semantic-library": "47315c4fdf6b216a9538387b1f13c8c4a1a108fff4016a121d90f83016fb61cf",
   "timing": "13d6901fc6481dc136df235bf3c891ada88806f57a46c37b04a117cc96d56b71",
   "composition": "2daeb941293387b88c3e7ed9b63449ce3ee177ee77e919ffcb09c8fc03118770",
@@ -29,16 +26,7 @@ const SCHEMA_DIGESTS=Object.freeze({
   "module-set": "07a8e369a94123c3ad93488154b19d543c14583f5d16373d9c839373ad1aad11",
   "engineering-package": "889a8145354e0bf27c77a1cb94bc2141c678e7b3b8fa3b503fe06c9e750a963a"
 });
-export function loadPinnedSchemas(contractDirectory) {
-  return Object.fromEntries(Object.entries(SCHEMA_DIGESTS).map(([name,digest])=>{
-    const bytes=readFileSync(join(contractDirectory,name+".schema.json"));
-    if (createHash("sha256").update(bytes).digest("hex")!==digest) throw new Error("Frozen schema bytes differ: "+name);
-    return [name,decodeOaifDocument(bytes).document];
-  }));
-}
-
-export function admitBytes(raw,contractDirectory,{libraryBytes,timingBytes}={}) {
-  const schemas=loadPinnedSchemas(contractDirectory);
+export function admitWithSchemas(raw,schemas,{libraryBytes,timingBytes}={}) {
   let parsed;
   try { parsed=decodeOaifDocument(raw); } catch(error) {
     if (error instanceof SyntaxError||error instanceof TypeError) return "PARSE_REFUSE";

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitDomainCatalog } from "../src/oaif-domain-catalog.mjs";
-import { canonicalArtifactText,artifactDocumentDigest } from "../src/oaif-artifact-identity.mjs";
+import { admitDomainCatalog } from "../core/oaif-domain-catalog.mjs";
+import { canonicalArtifactText,artifactDocumentDigest } from "../core/oaif-artifact-identity.mjs";
 
 test("explicit semantic library identity and local member selection",()=>{
   const library={library:"sample",version:"1.0.0",units:[],quantities:[],frames:[],

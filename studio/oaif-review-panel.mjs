@@ -1,46 +1,35 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* SPDX-FileCopyrightText: © 2024-2026 ZARC Labs Apache-2.0 */
 import {inspectPinnedReview,ENFORCED_TARGET,OAIF_2_0_0_DISPOSITION} from '../lab/oaif-review-inspection.mjs';
-import {openOaifContract} from './oaif5-contract.mjs';
+
 
 export const MAX_REVIEW_BYTES=2*1024*1024;
 const PAGE_SIZE=50;
 
-// SIBLING-CHECKOUT DEPENDENCY: NONE (measured 2026-12-19). This panel is a
-// browser presentation of bytes the user selects locally plus a pin they supply
-// separately. It resolves no repository path and reads no OAIF checkout, so it
-// has no silent-degradation path to close; what it must not do is leave a reader
-// to infer that a verified 1.0.0 review identity says anything about 2.0.0, or that
-// an admitted release declaration says anything about consumption or admission.
-// render() therefore states the enforced epoch and the recorded candidate
-// dispositions on every successful load, and the refusal set from the release pin
-// on every admitted declaration.
-
-// Different record families must not be reinterpreted as a new dialect. The preview
-// parse is only a dispatcher: WHICH dialect the release admits is decided by
-// studio/oaif5-contract.mjs against the carried grammar bytes, never by a dialect
-// constant restated here. Restating one is exactly what made this panel refuse
-// `oaif/3.0.0`, the only declaration format the OAIF 6.0.0 release writes.
-export async function inspectPinnedInput(bytes,pin){
+// Declarations use the native release boundary; historical review records are
+// a separate read-only record family and never count as OAIF admission.
+export async function inspectPinnedInput(bytes,pin,context={}){
+ const {admitBrowserBytes,digestBytes,OAIF_RELEASE}=await import('../core/oaif-browser-admission.mjs');
  let preview;
  try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
  catch{throw new TypeError('Invalid local JSON record.');}
  if(preview&&Object.hasOwn(preview,'format')){
-  try{
-   const contract=await openOaifContract(bytes,{sourceSha256:pin});
-   return {kind:'NORMATIVE_CONTRACT',...contract.inspect()};
-  }catch(error){throw new TypeError(error.message);}
+  if(await digestBytes(bytes)!==pin)throw new TypeError('Source SHA-256 mismatch.');
+  const status=await admitBrowserBytes(bytes,context);
+  if(status!=='ADMIT')throw new TypeError('OAIF declaration refused: '+status);
+  return {kind:'NORMATIVE_CONTRACT',document:preview,format:preview.format,release:OAIF_RELEASE.version,
+    oaif_commit:OAIF_RELEASE.commit,source_sha256:pin,source_pin_verified:true};
  }
  return inspectPinnedReview(bytes,pin);
 }
 export function contractView(model,filter='',page=0){
  const query=String(filter).slice(0,128).toLowerCase();
- const all=Object.entries(model.interactions).map(([name,member])=>
-  [name,member.kind,member.availability,Object.entries(member.roles).map(([role,typ])=>role+': '+typ).join(' · ')]);
+ const all=Object.entries(model.document).flatMap(([key,value])=>
+  Array.isArray(value)?value.map((item,i)=>[key+'['+i+']',JSON.stringify(item)]):[[key,JSON.stringify(value)]]);
  const filtered=all.filter(row=>row.some(value=>value.toLowerCase().includes(query)));
  const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
  const current=Math.min(pages-1,Math.max(0,Number.isSafeInteger(page)?page:0));
- return {headers:['Interaction','Kind','Availability','Typed roles'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),count:filtered.length,page:current,pages};
+ return {headers:['Declaration field','Declared value'],rows:filtered.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE),count:filtered.length,page:current,pages};
 }
 
 // Only validated projections reach this presentation model. Groups never
@@ -74,7 +63,7 @@ export function createReviewSession(inspect=inspectPinnedInput){
  return Object.freeze({
   clear(){generation++;model=null;},
   get model(){return model;},
-  async load(file,pin){
+  async load(file,pin,contexts={}){
    const ticket=++generation;model=null;
    if(!file||!Number.isSafeInteger(file.size)||file.size<1||file.size>MAX_REVIEW_BYTES)throw new TypeError('Choose a nonempty local JSON contract or review record of at most 2 MiB.');
    if(typeof pin!=='string'||!/^[a-f0-9]{64}$/.test(pin))throw new TypeError('Enter the separately supplied lowercase SHA-256 pin.');
@@ -82,7 +71,15 @@ export function createReviewSession(inspect=inspectPinnedInput){
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(ticket!==generation)return false;
     if(bytes.length!==file.size||bytes.length>MAX_REVIEW_BYTES)throw new TypeError('Selected record size changed.');
-    const next=await inspect(bytes,pin);
+    const context={};
+    for(const [key,selected] of Object.entries(contexts)){
+     if(!selected)continue;
+     if(!Number.isSafeInteger(selected.size)||selected.size<1||selected.size>MAX_REVIEW_BYTES)throw new TypeError('Invalid context file size.');
+     const raw=new Uint8Array(await selected.arrayBuffer());
+     if(raw.length!==selected.size)throw new TypeError('Selected record size changed.');
+     context[key]=raw;
+    }
+    const next=await inspect(bytes,pin,context);
     if(ticket!==generation)return false;
     model=next;return true;
    }catch(error){if(ticket!==generation)return false;throw error;}
@@ -94,6 +91,7 @@ export function mountReviewPanel(root){
  const get=id=>root.querySelector('#'+id);
  const file=get('oaifReviewFile'),pin=get('oaifReviewPin'),load=get('oaifReviewLoad'),clear=get('oaifReviewClear'),
   status=get('oaifReviewStatus'),result=get('oaifReviewResult'),filter=get('oaifReviewFilter'),previous=get('oaifReviewPrev'),next=get('oaifReviewNext');
+ const library=get('oaifReviewLibrary'),timing=get('oaifReviewTiming');
  const session=createReviewSession();let page=0;
  const el=(tag,value)=>{const n=root.ownerDocument.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
  const table=(headers,rows,caption)=>{
@@ -109,18 +107,10 @@ export function mountReviewPanel(root){
   if(!m)return;
   if(m.kind==='NORMATIVE_CONTRACT'){
    const v=contractView(m,filter.value,page);page=v.page;
-   result.append(el('p','OAIF declaration · '+m.identity+' · revision '+m.revision));
    result.append(el('p','Normative format '+m.format+' · release '+m.release+' · upstream '+m.oaif_commit));
-   result.append(el('p','Admitted against the carried grammar '+m.grammar_origin_path+' · '+m.grammar_sha256));
-   result.append(el('p','Exact source SHA-256: '+m.source_sha256+(m.source_pin_verified?' (matched the supplied pin)':' (no pin supplied)')));
-   result.append(el('p','Canonical declaration SHA-256: '+m.declaration_sha256));
-   // Every refusal below is the release pin's own recorded word, imported through the carrier.
-   const r=m.refusals??{};
-   result.append(el('p','Offline declaration admission only · consumer cutover '+r.consumer_cutover
-    +' · normative admission '+r.normative_admission+' · release authorisation '+r.release_authorization
-    +' · rights clearance '+r.rights_clearance+' · independent review '+r.independent_review
-    +' · qualification '+r.qualification));
-   result.append(table(v.headers,v.rows,'Declared interactions — '+v.count+' matching, page '+(page+1)+' of '+v.pages));
+   result.append(el('p','Exact source SHA-256: '+m.source_sha256+' (matched the supplied pin)'));
+   result.append(el('p','Offline declaration admission only; no runtime binding, physical accuracy, product acceptance or qualification is established.'));
+   result.append(table(v.headers,v.rows,'Declaration fields — '+v.count+' matching, page '+(page+1)+' of '+v.pages));
    previous.disabled=page===0;next.disabled=page+1>=v.pages;
    return;
   }
@@ -148,17 +138,19 @@ export function mountReviewPanel(root){
  }
  function reset(message){session.clear();page=0;filter.value='';render();status.textContent=message;}
  file.addEventListener('change',()=>reset('File selected. Verify its separately supplied pin before inspection.'));
- pin.addEventListener('input',()=>reset('Pin changed. Inspect again to verify.'));
- clear.addEventListener('click',()=>{file.value='';pin.value='';reset('No review loaded.');});
+ const selectionChanged='Verification input changed. Inspect again to verify.';
+ pin.addEventListener('input',()=>reset(selectionChanged));
+ clear.addEventListener('click',()=>{file.value='';pin.value='';if(library)library.value='';if(timing)timing.value='';reset('No review loaded.');});
  filter.addEventListener('input',()=>{page=0;render();});
  previous.addEventListener('click',()=>{page--;render();});
  next.addEventListener('click',()=>{page++;render();});
  let request=0;
  // Track UI request identity separately from validation cancellation.
  for(const node of [file,pin,clear])node.addEventListener(node===file?'change':node===pin?'input':'click',()=>{request++;});
+ for(const node of [library,timing])if(node)node.addEventListener('change',()=>{request++;reset(selectionChanged);});
  load.addEventListener('click',async()=>{
   const ticket=++request;reset('Verifying local bytes and review identity…');
-  try{const accepted=await session.load(file.files?.[0],pin.value);
+  try{const accepted=await session.load(file.files?.[0],pin.value,{libraryBytes:library?.files?.[0],timingBytes:timing?.files?.[0]});
    if(ticket!==request||!accepted)return;
    render();status.textContent='Local input verified against supplied digest. Source authenticity and product acceptance are not established.';
   }catch(error){if(ticket===request){render();status.textContent=error instanceof TypeError?error.message:'Review inspection failed.';}}

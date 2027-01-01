@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.1",
-  "revision": "3c5e8f9d61991e421b9b759ce7f79e852bf80c63",
-  "generated": "2026-12-31",
-  "generatedFrom": "commit date of revision 3c5e8f9d61991e421b9b759ce7f79e852bf80c63; reproducible, not a build timestamp",
+  "revision": "d6bd97e708d31b5c8c1693563e63159853814f6f",
+  "generated": "2027-01-01",
+  "generatedFrom": "commit date of revision d6bd97e708d31b5c8c1693563e63159853814f6f; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -245,6 +245,29 @@
       ]
     },
     {
+      "path": "core/oaif-admission-core.mjs",
+      "exports": [
+        "OAIF_RELEASE",
+        "SCHEMA_DIGESTS",
+        "admitWithSchemas"
+      ]
+    },
+    {
+      "path": "core/oaif-artifact-identity.mjs",
+      "exports": [
+        "artifactDocumentDigest",
+        "canonicalArtifactText"
+      ]
+    },
+    {
+      "path": "core/oaif-browser-admission.mjs",
+      "exports": [
+        "OAIF_RELEASE",
+        "admitBrowserBytes",
+        "digestBytes"
+      ]
+    },
+    {
       "path": "core/oaif-canonical.mjs",
       "exports": [
         "OAIF_CANONICAL_PROFILE",
@@ -271,6 +294,55 @@
       ]
     },
     {
+      "path": "core/oaif-composition.mjs",
+      "exports": [
+        "admitComposition"
+      ]
+    },
+    {
+      "path": "core/oaif-domain-catalog.mjs",
+      "exports": [
+        "admitDomainCatalog"
+      ]
+    },
+    {
+      "path": "core/oaif-encoding.mjs",
+      "exports": [
+        "decodeOaifDocument",
+        "encodingOutcome"
+      ]
+    },
+    {
+      "path": "core/oaif-engineering-package.mjs",
+      "exports": [
+        "admitEngineeringPackage"
+      ]
+    },
+    {
+      "path": "core/oaif-interactions.mjs",
+      "exports": [
+        "admitInteractions"
+      ]
+    },
+    {
+      "path": "core/oaif-measurement-document.mjs",
+      "exports": [
+        "admitMeasurementDocument"
+      ]
+    },
+    {
+      "path": "core/oaif-module-set.mjs",
+      "exports": [
+        "admitModuleSet"
+      ]
+    },
+    {
+      "path": "core/oaif-representations.mjs",
+      "exports": [
+        "admitRepresentations"
+      ]
+    },
+    {
       "path": "core/oaif-revision.mjs",
       "exports": [
         "OAIF_CANONICAL_PROFILE",
@@ -281,6 +353,49 @@
         "OAIF_UPSTREAM_REPOSITORY",
         "PINNED_OAIF_REVISION",
         "PINNED_OAIF_TREE"
+      ]
+    },
+    {
+      "path": "core/oaif-schema-bundle.mjs",
+      "exports": [
+        "SCHEMA_TEXT"
+      ]
+    },
+    {
+      "path": "core/oaif-semantics.mjs",
+      "exports": [
+        "admitSemanticLibrary"
+      ]
+    },
+    {
+      "path": "core/oaif-timing.mjs",
+      "exports": [
+        "admitTimingDocument",
+        "evaluateTimingValueCase",
+        "matchOaifDeclarationStructure"
+      ]
+    },
+    {
+      "path": "core/oaif-value-document.mjs",
+      "exports": [
+        "admitNamedValue",
+        "admitValueDocument",
+        "parseValueDocumentInput"
+      ]
+    },
+    {
+      "path": "core/oaif-values.mjs",
+      "exports": [
+        "OAIFValueError",
+        "OAIF_RELEASE",
+        "boundedBytes",
+        "boundedText",
+        "convertQuantity",
+        "encodeFixed",
+        "evaluateSemanticValueCase",
+        "interpretFixed",
+        "interpretInteger",
+        "readExactRational"
       ]
     },
     {
@@ -329,6 +444,12 @@
       "path": "core/semantic-rename.mjs",
       "exports": [
         "applySemanticRename"
+      ]
+    },
+    {
+      "path": "core/sha256.mjs",
+      "exports": [
+        "sha256Hex"
       ]
     },
     {
@@ -3086,12 +3207,76 @@
       "sha256": "dbd4db84e8a51b8916a1a12712455e20e1faec34611b688326ba4b8690f63aa7"
     },
     {
+      "path": "core/oaif-admission-core.mjs",
+      "sha256": "7c181dae035f15aa153678e922b4e65f46fd998b98c4e71ac1bb7842e165c308"
+    },
+    {
+      "path": "core/oaif-artifact-identity.mjs",
+      "sha256": "c747c0d65b70114da6bfd84d83b468ce1749c2c55bb1f5a12c976dcbaf8b467e"
+    },
+    {
+      "path": "core/oaif-browser-admission.mjs",
+      "sha256": "991e1324bd390b54eac5f715086abd037615c0e3ee12b03278c22699f20acb79"
+    },
+    {
       "path": "core/oaif-canonical.mjs",
       "sha256": "a4ce84a1c63abeba720dfa9c861825d23feaab4b37190a54fa2e52e15c24ac54"
     },
     {
+      "path": "core/oaif-composition.mjs",
+      "sha256": "53e7bec2b56386e133e1e23f5fb41358672f78f19d66b71eae030069e2ee01d9"
+    },
+    {
+      "path": "core/oaif-domain-catalog.mjs",
+      "sha256": "22e8a4c311d0737e11109ad612e571baa6b6c402e845855e8029b7b286104654"
+    },
+    {
+      "path": "core/oaif-encoding.mjs",
+      "sha256": "60df0f68454516304e33a13db3ad8e660a375904af6fd6b6f562426488f1b5e5"
+    },
+    {
+      "path": "core/oaif-engineering-package.mjs",
+      "sha256": "446e8d473be4d84347b3e0909f33ef246aa34f364f4dbd573a77f9d3d086832d"
+    },
+    {
+      "path": "core/oaif-interactions.mjs",
+      "sha256": "e1ce3328506e6a3f3f74aff2673647ac33bd33f9696bc963a264ebc555788cf0"
+    },
+    {
+      "path": "core/oaif-measurement-document.mjs",
+      "sha256": "9fc16c4993e4fbd2ec3745edafb5675280d9306b6c69bd9c877cdafc9d97269d"
+    },
+    {
+      "path": "core/oaif-module-set.mjs",
+      "sha256": "00c59a2d348d0ed7440db7d13bea6c5a780fb0ddab4d7677a3f88021e5745775"
+    },
+    {
+      "path": "core/oaif-representations.mjs",
+      "sha256": "bca5255a6dc89f79d87bc00c6d74246c35dbe4a5aafe296ca03b9aaab5a092a6"
+    },
+    {
       "path": "core/oaif-revision.mjs",
       "sha256": "6562442fbf41a49e2ecb6336f127cca774bd9921ca6db9584148aa9f32136f21"
+    },
+    {
+      "path": "core/oaif-schema-bundle.mjs",
+      "sha256": "f898104ded7802b1ff3d57de8aa45da7945d837a680840b2ddc724262d8be14e"
+    },
+    {
+      "path": "core/oaif-semantics.mjs",
+      "sha256": "cd60f267b3d28c413dd425ed8c189dacf92712d230e3d1d9113dcf25dceb02d0"
+    },
+    {
+      "path": "core/oaif-timing.mjs",
+      "sha256": "a5cb93cb9a56c5b58b74a07436513e014d6c01dab85a69178f488567785c15c2"
+    },
+    {
+      "path": "core/oaif-value-document.mjs",
+      "sha256": "031e2d9a3f57f5598390ba5de53f9fa06cac498742e06acd5e5a7300da3622c8"
+    },
+    {
+      "path": "core/oaif-values.mjs",
+      "sha256": "1219283d7a34e5f5bc9ee9a27361c4fc2696295c7410b0345c4924b991d0e8d5"
     },
     {
       "path": "core/oaif-yaml.mjs",
@@ -3116,6 +3301,10 @@
     {
       "path": "core/semantic-rename.mjs",
       "sha256": "2c1f5edecc8949048f4e0ba9d75b0ee2bf30fd7f937f61a4d9fa4f5c510bf655"
+    },
+    {
+      "path": "core/sha256.mjs",
+      "sha256": "9faa705034f40940e0b01ad66f6e1d39a2a5d34378c60c05fcea9e4a69b7bda4"
     },
     {
       "path": "core/source-workbench.mjs",
@@ -3155,7 +3344,7 @@
     },
     {
       "path": "lab/adas-sha256.mjs",
-      "sha256": "d023fb484f890f8515d817e36996e77f6a2ed66231530d8ad1d033653a18bee2"
+      "sha256": "8bd72e267f2b493b51da3f6e9d7255daf847ec67ef21d28c64d224718c773faa"
     },
     {
       "path": "lab/architecture-control-flow.mjs",

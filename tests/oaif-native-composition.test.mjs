@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitComposition } from "../src/oaif-composition.mjs";
+import { admitComposition } from "../core/oaif-composition.mjs";
 
 test("static configuration must preserve selected port cardinality",()=>{
   const library={library:"sample",version:"1.0.0",units:[],quantities:[],frames:[],types:[]};
