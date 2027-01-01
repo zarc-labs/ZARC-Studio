@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   OAIF_RELEASE, OAIFValueError, readExactRational, interpretInteger,
-  convertQuantity, convertMeasurement, interpretFixed, encodeFixed, reencodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
+  convertQuantity, convertMeasurement, convertMeasurementWire, interpretFixed, encodeFixed, reencodeFixed, boundedText, boundedBytes, evaluateSemanticValueCase,
 } from "../core/oaif-values.mjs";
 
 const ratio = (numerator, denominator = "1") => ({ numerator, denominator });
@@ -101,7 +101,7 @@ test("bounded text counts UTF-8 bytes and bounded octets preserve exact values",
   assert.equal(evaluateSemanticValueCase(library, { kind: "boundedBytes", type: "OpaqueSample", octets: [0, 1, 255], maxBytes: 3 }), "ADMIT");
 });
 
-import { convertQuantity as sdkConvertQuantity, convertMeasurement as sdkConvertMeasurement, OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
+import { convertQuantity as sdkConvertQuantity, convertMeasurement as sdkConvertMeasurement, convertMeasurementWire as sdkConvertMeasurementWire, OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
 test("absent frame representation agrees with JSON null and omitted options", () => {
   for (const [convert, ErrorType] of [[convertQuantity, OAIFValueError], [sdkConvertQuantity, SDKValueError]]) {
     const hasCode = code => error => error instanceof ErrorType && error.code === code;
@@ -136,5 +136,34 @@ test("measurement conversion applies affine offsets only to values, not absolute
     assert.throws(() => convert(ratio("90"), ratio("1"), library, "longitudinalSpeed", "kilometresPerHour", "kelvin"), hasCode("VALUE_DIMENSION"));
     assert.throws(() => convert(ratio("90"), ratio("1"), library, "longitudinalSpeed", "kilometresPerHour", "metresPerSecond",
       { fromFrame: "referenceA", toFrame: "referenceB" }), hasCode("VALUE_DIMENSION"));
+  }
+});
+
+test("measurement wire bounds reject unrepresentable exact results without rounding", () => {
+  for (const [exact, convert, ErrorType] of [[convertMeasurement, convertMeasurementWire, OAIFValueError],
+    [sdkConvertMeasurement, sdkConvertMeasurementWire, SDKValueError]]) {
+    const hasCode = code => error => error instanceof ErrorType && error.code === code;
+    const maximum = "18446744073709551615";
+    for (const [value, uncertainty] of [[ratio("-9223372036854775808"), ratio(maximum)],
+      [ratio("9223372036854775807", maximum), ratio("1", maximum)], [ratio("0"), ratio("0")]]) {
+      assert.deepEqual(convert(value, uncertainty, library, "longitudinalSpeed", "metresPerSecond", "metresPerSecond"),
+        { value, absoluteUncertainty: uncertainty });
+    }
+    assert.deepEqual(convert(ratio("0"), ratio("1", "5"), library, "cabinTemperature", "celsius", "kelvin"),
+      { value: ratio("5463", "20"), absoluteUncertainty: ratio("1", "5") });
+    for (const [value, uncertainty, source, target] of [
+      [ratio("9223372036854775807"), ratio("0"), "metresPerSecond", "kilometresPerHour"],
+      [ratio("-9223372036854775808"), ratio("0"), "metresPerSecond", "kilometresPerHour"],
+      [ratio("0"), ratio(maximum), "metresPerSecond", "kilometresPerHour"],
+      [ratio("1", maximum), ratio("0"), "kilometresPerHour", "metresPerSecond"],
+      [ratio("0"), ratio("1", maximum), "kilometresPerHour", "metresPerSecond"],
+    ]) {
+      assert.equal(typeof exact(value, uncertainty, library, "longitudinalSpeed", source, target), "object");
+      assert.throws(() => convert(value, uncertainty, library, "longitudinalSpeed", source, target), hasCode("VALUE_OVERFLOW"));
+    }
+    assert.throws(() => convert(ratio("9223372036854775808"), ratio("0"), library,
+      "longitudinalSpeed", "metresPerSecond", "kilometresPerHour"), hasCode("VALUE_RATIONAL"));
+    assert.throws(() => convert(ratio("1"), ratio("0"), library,
+      "longitudinalSpeed", "metresPerSecond", "kelvin"), hasCode("VALUE_DIMENSION"));
   }
 });
