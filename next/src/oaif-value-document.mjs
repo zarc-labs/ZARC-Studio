@@ -142,3 +142,15 @@ export function admitValueDocument(document,schemas,isIntegerToken) {
     throw error;
   }
 }
+
+
+/** Admit one named value in an already-admitted library, with no clock context. */
+export function admitNamedValue(library,type,value,isIntegerToken) {
+  try {
+    values("@"+type,value,new Map(library.types.map(t=>[t.id,t])),new Set(),isIntegerToken);
+    return "ADMIT";
+  } catch(error) {
+    if (error instanceof OAIFValueError) return error.code;
+    throw error;
+  }
+}
