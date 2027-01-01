@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
-import { admitBytes, OAIF_RELEASE } from "../next/src/oaif-admission.mjs";
+import { admitBytes, OAIF_RELEASE } from "./oaif-admission.mjs";
 try {
   const {values,positionals}=parseArgs({allowPositionals:true,options:{
     "contract-directory":{type:"string"},library:{type:"string"},timing:{type:"string"},help:{type:"boolean"}

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitModuleSet } from "../src/oaif-module-set.mjs";
-import { admitEngineeringPackage } from "../src/oaif-engineering-package.mjs";
-import { artifactDocumentDigest } from "../src/oaif-artifact-identity.mjs";
-import { matchOaifDeclarationStructure } from "../src/oaif-timing.mjs";
+import { admitModuleSet } from "../../core/oaif-module-set.mjs";
+import { admitEngineeringPackage } from "../../core/oaif-engineering-package.mjs";
+import { artifactDocumentDigest } from "../../core/oaif-artifact-identity.mjs";
+import { matchOaifDeclarationStructure } from "../../core/oaif-timing.mjs";
 
 test("module and package identity and dependency cycles",()=>{
   const schemas=Object.fromEntries(["module-set","semantic-library","engineering-package"].map(name=>[name,{$id:"urn:test:"+name,type:"object"}]));

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { admitSemanticLibrary } from "../src/oaif-semantics.mjs";
+import { admitSemanticLibrary } from "../../core/oaif-semantics.mjs";
 
 test("exact canonical units and composite dependency cycles", () => {
   // Minimal structural fixture isolates semantic behavior.

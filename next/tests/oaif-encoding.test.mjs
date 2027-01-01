@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from "node:test";
 import assert from "node:assert/strict";
-import { encodingOutcome,decodeOaifDocument } from "../src/oaif-encoding.mjs";
+import { encodingOutcome,decodeOaifDocument } from "../../core/oaif-encoding.mjs";
 
 test("exact JSON object text and decoded member identity",()=>{
   assert.equal(encodingOutcome('{"x":"\\ud83d\\ude00"}'),"PARSE_ADMIT");

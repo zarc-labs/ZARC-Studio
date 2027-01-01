@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Canonical document identity for OAIF's restricted engineering value domain.
 // This is content identity only, not provenance or authentication.
-import { sha256Hex } from "../../lab/adas-sha256.mjs";
+import { sha256Hex } from "./sha256.mjs";
 import { OAIFValueError } from "./oaif-values.mjs";
 
 function refuse() { throw new OAIFValueError("EP_CANONICAL_DOMAIN","Outside canonical artifact domain"); }

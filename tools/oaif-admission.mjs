@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { OAIF_RELEASE, SCHEMA_DIGESTS, admitWithSchemas } from "./oaif-admission-core.mjs";
-import { decodeOaifDocument } from "./oaif-encoding.mjs";
+import { OAIF_RELEASE, SCHEMA_DIGESTS, admitWithSchemas } from "../core/oaif-admission-core.mjs";
+import { decodeOaifDocument } from "../core/oaif-encoding.mjs";
 export { OAIF_RELEASE };
 export function loadPinnedSchemas(contractDirectory) {
   return Object.fromEntries(Object.entries(SCHEMA_DIGESTS).map(([name,digest])=>{

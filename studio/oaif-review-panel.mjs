@@ -9,7 +9,7 @@ const PAGE_SIZE=50;
 // Declarations use the native release boundary; historical review records are
 // a separate read-only record family and never count as OAIF admission.
 export async function inspectPinnedInput(bytes,pin,context={}){
- const {admitBrowserBytes,digestBytes,OAIF_RELEASE}=await import('../next/src/oaif-browser-admission.mjs');
+ const {admitBrowserBytes,digestBytes,OAIF_RELEASE}=await import('../core/oaif-browser-admission.mjs');
  let preview;
  try{preview=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
  catch{throw new TypeError('Invalid local JSON record.');}
