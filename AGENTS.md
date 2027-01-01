@@ -47,14 +47,17 @@ versions.
   measurement and the reason it was not wired into the pilot's admitted legs. The number of admitted
   legs is pinned in three sites that must move together, so cite the pins rather than restating the
   count here: the inventory guard `if len(results) != <n>` in `required-verdict`
-  (`.github/workflows/main-verification-pilot.yml:193`), the assertion that the pilot still carries
+  (`.github/workflows/main-verification-pilot.yml:196`), the assertion that the pilot still carries
   that exact guard (``/if len\(results\) != <n>/`` at `tests/ci-main-consolidation.test.mjs:126`), and
-  `assert.equal(admitted.length,<n>,…)` (`tests/ci-main-consolidation.test.mjs:408`). The third site is
+  `assert.equal(admitted.length,<n>,…)` (`tests/ci-main-consolidation.test.mjs:443`). The third site is
   the count of `uses:` calls the test finds; the second exists because a guard edited out of the pilot
   would otherwise leave the count assertion agreeing with an aggregation that no longer checks it.
   Measured 2027-01-01: the earlier text in this file said two sites and `24` at
   `tests/ci-main-consolidation.test.mjs:217`; the tree held three sites reading `28`, and the
-  `next-surface` leg moved all three to `29`.
+  `next-surface` leg moved all three to `29`. Re-pointed 2027-01-01
+  (`Provenance: DELEGATED_AGENT_REMEDIATION_2027-01-01`): that leg left the two numbers above at
+  `:193` and `:408`; the tree now holds the guard at pilot `:196` and the length assertion at `:443`.
+  The numbers are pointers, the rule is unchanged.
 - Keep verification consolidated; do not remove required checks before their replacement paths and
   branch rules are reviewed — `CONTRIBUTING.md:49`.
 
