@@ -94,7 +94,7 @@ const timingSchemaKeywords = new Set([
   "$schema", "$id", "title", "$defs", "$ref", "type", "const", "enum",
   "pattern", "properties", "required", "additionalProperties",
   "items", "minItems", "maxItems", "oneOf", "minimum", "maximum", "minLength", "maxLength",
-  "allOf", "anyOf", "if", "then", "else", "not",
+  "allOf", "anyOf", "if", "then", "else", "not", "uniqueItems",
 ]);
 const own = (value, key) => Object.hasOwn(value, key);
 const objectValue = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -159,6 +159,7 @@ function timingStructure(value, rule, root, schemas) {
   if (Array.isArray(value)) {
     if (own(rule,"minItems") && value.length < rule.minItems) return false;
     if (own(rule,"maxItems") && value.length > rule.maxItems) return false;
+    if (rule.uniqueItems === true && new Set(value.map(item => JSON.stringify(item))).size !== value.length) return false;
     if (rule.items && !value.every(item => timingStructure(item,rule.items,root,schemas))) return false;
   }
   return true;
