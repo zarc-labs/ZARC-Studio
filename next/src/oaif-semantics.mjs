@@ -68,6 +68,7 @@ export function admitSemanticLibrary(document,schema) {
     }
     acyclic(frameGraph,"SEM_FRAME_CYCLE");
     const graph = new Map([...types.keys()].map(id => [id,new Set()]));
+    let fieldTypeFailure = false;
     function reference(owner,token) {
       if (token.startsWith("@")) {
         const target = token.slice(1);
@@ -103,7 +104,7 @@ export function admitSemanticLibrary(document,schema) {
               const q = lookup(quantities,f.quantity,"SEM_UNRESOLVED_QUANTITY");
               const u = lookup(units,f.unit,"SEM_UNRESOLVED_UNIT");
               if (!sameDimension(q.dimension,u.dimension)) fail("SEM_FIELD_DIMENSION");
-              if (!numeric(f.type)) fail("SEM_FIELD_TYPE");
+              if (!numeric(f.type)) fieldTypeFailure = true;
             }
             if (Object.hasOwn(f,"frame")) lookup(frames,f.frame,"SEM_UNRESOLVED_FRAME");
           }
@@ -123,6 +124,7 @@ export function admitSemanticLibrary(document,schema) {
       }
     }
     acyclic(graph,"SEM_TYPE_CYCLE");
+    if (fieldTypeFailure) fail("SEM_FIELD_TYPE");
     return "ADMIT";
   } catch (error) {
     if (error instanceof OAIFValueError) return error.code;
