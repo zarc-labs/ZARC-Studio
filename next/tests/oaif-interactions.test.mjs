@@ -17,4 +17,7 @@ test("recorded query completion and exact named payload admission",()=>{
   document.queryHistories[0].complete=true;
   document.queryHistories[0].payload="ééé";
   assert.equal(admitInteractions(document,library,schemas),"VALUE_LENGTH");
+  document.queryHistories[0].payload="x";
+  document.queryHistories[0].request=12;
+  assert.equal(admitInteractions(document,library,schemas),"VALUE_LENGTH");
 });
