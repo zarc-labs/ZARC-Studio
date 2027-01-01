@@ -153,6 +153,22 @@ export function convertMeasurement(value, absoluteUncertainty, library, quantity
   };
 }
 
+/** Convert exactly and require both result fields to fit OAIF rational bounds.
+ * No rounding or saturation. This pair is not admission of a complete
+ * measurement document.
+ */
+export function convertMeasurementWire(value, absoluteUncertainty, library, quantityId, fromId, toId, options = {}) {
+  const result = convertMeasurement(value, absoluteUncertainty, library, quantityId, fromId, toId, options);
+  try {
+    readRatio(result.value);
+    readRatio(result.absoluteUncertainty, false, true);
+  } catch (error) {
+    if (!(error instanceof OAIFValueError) || error.code !== "VALUE_RATIONAL") throw error;
+    refuse("VALUE_OVERFLOW", "Exact measurement result exceeds wire rational bounds");
+  }
+  return result;
+}
+
 // SL-R09: exact value = raw * scale + offset.
 function interpretFixedRatio(raw, declaration) {
   if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
