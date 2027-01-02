@@ -66,15 +66,15 @@ function reduce(n, d) {
   return [n / divisor, d / divisor];
 }
 
-function readRatio(value, positive = false) {
+function readRatio(value, positive = false, unsigned = false) {
   if (!value || typeof value !== "object" || Object.keys(value).length !== 2 ||
       !Object.hasOwn(value, "numerator") || !Object.hasOwn(value, "denominator")) {
     refuse("VALUE_RATIONAL", "Expected numerator and denominator");
   }
   const n = decimal(value.numerator, "VALUE_RATIONAL");
   const d = decimal(value.denominator, "VALUE_RATIONAL");
-  const lo = positive ? 1n : I64_MIN;
-  const hi = positive ? U64_MAX : I64_MAX;
+  const lo = positive ? 1n : unsigned ? 0n : I64_MIN;
+  const hi = positive || unsigned ? U64_MAX : I64_MAX;
   if (n < lo || n > hi || d < 1n || d > U64_MAX || gcd(n, d) !== 1n) {
     refuse("VALUE_RATIONAL", "Expected a reduced rational within the declared integer bounds");
   }
@@ -107,7 +107,7 @@ function findUnique(items, id) {
 
 // SL-R09. One local library and explicit quantity identity; no inference
 // across libraries, frames, or quantities. The caller must admit the library.
-export function convertQuantity(value, library, quantityId, fromId, toId, { fromFrame, toFrame } = {}) {
+function quantityUnits(library, quantityId, fromId, toId, { fromFrame, toFrame } = {}) {
   const quantity = findUnique(library.quantities, quantityId);
   const from = findUnique(library.units, fromId);
   const to = findUnique(library.units, toId);
@@ -115,20 +115,69 @@ export function convertQuantity(value, library, quantityId, fromId, toId, { from
   if (![from, to, canonical].every(unit => sameDimension(quantity.dimension, unit.dimension))) {
     refuse("VALUE_DIMENSION", "Unit dimension must match the identified quantity");
   }
-  if (fromFrame !== toFrame) refuse("VALUE_DIMENSION", "A conversion cannot infer a frame transformation");
-  if (fromFrame !== undefined) findUnique(library.frames, fromFrame);
+  // JSON null and omitted frame options both represent no reference frame.
+  const sourceFrame = fromFrame ?? null;
+  const targetFrame = toFrame ?? null;
+  if (sourceFrame !== targetFrame) refuse("VALUE_DIMENSION", "A conversion cannot infer a frame transformation");
+  if (sourceFrame !== null) findUnique(library.frames, sourceFrame);
   const [csn, csd] = readRatio(canonical.scale, true);
   const [con] = readRatio(canonical.offset);
   if (csn !== csd || con !== 0n) refuse("VALUE_DIMENSION", "Canonical unit must have scale one and offset zero");
-  const canonicalValue = plus(times(readRatio(value), readRatio(from.scale, true)), readRatio(from.offset));
-  return wire(divide(minus(canonicalValue, readRatio(to.offset)), readRatio(to.scale, true)));
+  return { sourceScale: readRatio(from.scale, true), sourceOffset: readRatio(from.offset),
+    targetScale: readRatio(to.scale, true), targetOffset: readRatio(to.offset) };
+}
+
+function convertedValue(value, units) {
+  return divide(minus(plus(times(value, units.sourceScale), units.sourceOffset),
+    units.targetOffset), units.targetScale);
+}
+
+export function convertQuantity(value, library, quantityId, fromId, toId, options = {}) {
+  const units = quantityUnits(library, quantityId, fromId, toId, options);
+  return wire(convertedValue(readRatio(value), units));
+}
+
+/** Convert the declared exact measurement and its absolute uncertainty.
+ * Inputs are reduced signed and unsigned 64-bit rational objects respectively.
+ * Offsets affect only the value. Uncertainty scales by the positive ratio of
+ * unit scales. Results are unbounded exact rational objects for offline
+ * computation, not necessarily admissible wire measurements.
+ * No frame transformation, calibration or missing observation is inferred.
+ */
+export function convertMeasurement(value, absoluteUncertainty, library, quantityId, fromId, toId, options = {}) {
+  const units = quantityUnits(library, quantityId, fromId, toId, options);
+  return {
+    value: wire(convertedValue(readRatio(value), units)),
+    absoluteUncertainty: wire(divide(times(readRatio(absoluteUncertainty, false, true),
+      units.sourceScale), units.targetScale)),
+  };
+}
+
+/** Convert exactly and require both result fields to fit OAIF rational bounds.
+ * No rounding or saturation. This pair is not admission of a complete
+ * measurement document.
+ */
+export function convertMeasurementWire(value, absoluteUncertainty, library, quantityId, fromId, toId, options = {}) {
+  const result = convertMeasurement(value, absoluteUncertainty, library, quantityId, fromId, toId, options);
+  try {
+    readRatio(result.value);
+    readRatio(result.absoluteUncertainty, false, true);
+  } catch (error) {
+    if (!(error instanceof OAIFValueError) || error.code !== "VALUE_RATIONAL") throw error;
+    refuse("VALUE_OVERFLOW", "Exact measurement result exceeds wire rational bounds");
+  }
+  return result;
 }
 
 // SL-R09: exact value = raw * scale + offset.
-export function interpretFixed(raw, declaration) {
+function interpretFixedRatio(raw, declaration) {
   if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
-  return wire(plus(times([interpretInteger(declaration.storage, raw), 1n],
-    readRatio(declaration.scale, true)), readRatio(declaration.offset)));
+  return plus(times([interpretInteger(declaration.storage, raw), 1n],
+    readRatio(declaration.scale, true)), readRatio(declaration.offset));
+}
+
+export function interpretFixed(raw, declaration) {
+  return wire(interpretFixedRatio(raw, declaration));
 }
 
 // Apply the declared rounding only at the storage boundary.
@@ -146,14 +195,27 @@ function round([n, d], mode) {
   return quotient + (remainder < 0n ? -1n : 1n);
 }
 
-export function encodeFixed(value, declaration) {
+function encodeFixedRatio(value, declaration) {
   if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
-  const raw = divide(minus(readRatio(value), readRatio(declaration.offset)),
+  const raw = divide(minus(value, readRatio(declaration.offset)),
     readRatio(declaration.scale, true));
   const result = round(raw, declaration.rounding);
   const [lo, hi] = bounds(declaration.storage);
   if (result < lo || result > hi) refuse("VALUE_OVERFLOW", "Rounded raw value exceeds storage bounds");
   return result.toString();
+}
+
+export function encodeFixed(value, declaration) {
+  if (declaration.kind !== "fixed") refuse("VALUE_TYPE", "Expected a fixed-point declaration");
+  return encodeFixedRatio(readRatio(value), declaration);
+}
+
+/** Re-express raw fixed storage without a bounded wire-rational intermediate.
+ * Both declarations must already be admitted for the same numerical quantity
+ * and frame. No unit or frame transformation is inferred. SL-R09.
+ */
+export function reencodeFixed(raw, source, target) {
+  return encodeFixedRatio(interpretFixedRatio(raw, source), target);
 }
 
 // SL-R08 and VD-R06: preserve Unicode scalar and octet value semantics.
