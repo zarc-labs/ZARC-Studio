@@ -2,8 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compareCrossDocumentSeries } from "../core/oaif-measurement-comparison.mjs";
-import { compareCrossDocumentSeries as sdkCompare } from "../sdk/core/oaif-measurement-comparison.mjs";
+import { compareCrossDocumentSeries, compareCrossDocumentSeriesWithTolerance } from "../core/oaif-measurement-comparison.mjs";
+import { compareCrossDocumentSeries as sdkCompare, compareCrossDocumentSeriesWithTolerance as sdkTolerance } from "../sdk/core/oaif-measurement-comparison.mjs";
 import { OAIFValueError } from "../core/oaif-values.mjs";
 import { OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
 import { admitMeasurementDocument } from "../core/oaif-measurement-document.mjs";
@@ -99,5 +99,21 @@ test("explicit root frame pair and axis mismatch", () => {
     data.candidateDocument.semanticLibrary.frames.at(-1).axes = ["different"];
     assert.equal(admitMeasurementDocument(data.candidateDocument, schemas), "ADMIT");
     assert.throws(() => run(compare, data), e => e instanceof ErrorType && e.code === "SERIES_CONTEXT");
+  }
+});
+
+test("cross-document tolerance uses reference units after explicit affine mapping", () => {
+  for (const compare of [compareCrossDocumentSeriesWithTolerance, sdkTolerance]) {
+    const data = fixture();
+    const result = compare(data.referenceDocument, data.candidateDocument, data.referenceIds,
+      data.candidateIds, data.mapping, ratio("1", "10"), schemas);
+    assert.equal(result.toleranceEvaluation.canonicalUnit, "metre");
+    assert.deepEqual(result.toleranceEvaluation.counts, { within: 1, outside: 1, notComparable: 4 });
+    assert.equal(result.rows[1].toleranceOutcome, "WITHIN");
+    data.mapping.candidateToReferenceTime.offsetNs = ratio("31", "10");
+    const noMatches = compare(data.referenceDocument, data.candidateDocument, data.referenceIds,
+      data.candidateIds, data.mapping, ratio("1"), schemas);
+    assert.equal(noMatches.toleranceEvaluation.verdict, "INCOMPLETE");
+    assert.equal(noMatches.toleranceEvaluation.counts.notComparable, 9);
   }
 });

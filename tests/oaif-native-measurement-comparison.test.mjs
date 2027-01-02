@@ -2,8 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { compareMeasurementSeries } from "../core/oaif-measurement-comparison.mjs";
-import { compareMeasurementSeries as sdkCompare } from "../sdk/core/oaif-measurement-comparison.mjs";
+import { compareMeasurementSeries, compareMeasurementSeriesWithTolerance } from "../core/oaif-measurement-comparison.mjs";
+import { compareMeasurementSeries as sdkCompare, compareMeasurementSeriesWithTolerance as sdkTolerance } from "../sdk/core/oaif-measurement-comparison.mjs";
 import { OAIFValueError } from "../core/oaif-values.mjs";
 import { OAIFValueError as SDKValueError } from "../sdk/core/oaif-values.mjs";
 import { admitMeasurementDocument } from "../core/oaif-measurement-document.mjs";
@@ -99,5 +99,27 @@ test("signed delta, inclusive interval overlap and two unavailable samples", () 
     assert.equal(both.counts.candidateUnavailable, 1);
     assert.equal(both.counts.compared, 0);
     assert.equal(both.rows[0].intervalsOverlap, null);
+  }
+});
+
+test("explicit tolerance preserves signed exact deltas and incomplete samples", () => {
+  for (const compare of [compareMeasurementSeriesWithTolerance, sdkTolerance]) {
+    const { document, referenceIds, candidateIds } = fixture();
+    const before = structuredClone(document);
+    const report = compare(document, referenceIds, candidateIds, ratio("1", "10"), schemas);
+    assert.deepEqual(report.toleranceEvaluation, {
+      absoluteTolerance: ratio("1", "10"), canonicalUnit: "metre",
+      counts: { within: 1, outside: 1, notComparable: 4 },
+      complete: false, verdict: "OUTSIDE_TOLERANCE"
+    });
+    assert.equal(report.rows[1].toleranceOutcome, "WITHIN");
+    assert.equal(report.rows[2].toleranceOutcome, "NOT_COMPARED");
+    assert.equal(compare(document, ["c0"], ["r0"], ratio("1", "10"), schemas).toleranceEvaluation.verdict, "WITHIN_TOLERANCE");
+    assert.equal(compare(document, [], ["c0"], ratio("0"), schemas).toleranceEvaluation.verdict, "INCOMPLETE");
+    assert.equal(compare(document, referenceIds, candidateIds, ratio("1"), schemas).toleranceEvaluation.verdict, "INCOMPLETE");
+    for (const tolerance of [ratio("-1"), ratio("1", "0"), ratio("2", "2")]) {
+      assert.throws(() => compare(document, ["r0"], ["c0"], tolerance, schemas), e => e.code === "SERIES_TOLERANCE");
+    }
+    assert.deepEqual(document, before);
   }
 });

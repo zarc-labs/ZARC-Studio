@@ -199,3 +199,41 @@ export function compareCrossDocumentSeries(referenceDocument, candidateDocument,
     alignment: "caller-declared-affine-nominal-time", mapping: structuredClone(mapping),
     referenceCanonicalUnit: rq.unit, candidateCanonicalUnit: cq.unit, rows, counts };
 }
+
+/** Evaluate nominal absolute error against an explicit nonnegative tolerance in
+ * the reference canonical unit. Missing/unavailable pairs are not compared.
+ * This is a derived offline experiment verdict, not a normative OAIF document,
+ * statistical confidence statement, or production/physical acceptance.
+ */
+function withAbsoluteTolerance(report, tolerance) {
+  let limit;
+  try { limit = pair(readExactRational(tolerance)); }
+  catch (error) { if (error instanceof OAIFValueError) fail("SERIES_TOLERANCE"); throw error; }
+  if (limit[0] < 0n) fail("SERIES_TOLERANCE");
+  const counts = { within: 0, outside: 0, notComparable: 0 };
+  const rows = report.rows.map(row => {
+    const delta = row.delta === null ? null : pair(row.delta);
+    const toleranceOutcome = delta === null ? "NOT_COMPARED"
+      : abs(delta[0]) * limit[1] <= limit[0] * delta[1] ? "WITHIN" : "OUTSIDE";
+    counts[toleranceOutcome === "WITHIN" ? "within"
+      : toleranceOutcome === "OUTSIDE" ? "outside" : "notComparable"]++;
+    return { ...row, toleranceOutcome };
+  });
+  return { ...report, rows, toleranceEvaluation: {
+    absoluteTolerance: wire(limit),
+    canonicalUnit: report.canonicalUnit ?? report.referenceCanonicalUnit,
+    counts, complete: counts.notComparable === 0,
+    verdict: counts.outside ? "OUTSIDE_TOLERANCE"
+      : counts.notComparable ? "INCOMPLETE" : "WITHIN_TOLERANCE"
+  }};
+}
+
+export function compareMeasurementSeriesWithTolerance(document, referenceIds, candidateIds, tolerance, schemas) {
+  return withAbsoluteTolerance(compareMeasurementSeries(document, referenceIds, candidateIds, schemas), tolerance);
+}
+
+export function compareCrossDocumentSeriesWithTolerance(referenceDocument, candidateDocument,
+    referenceIds, candidateIds, mapping, tolerance, schemas) {
+  return withAbsoluteTolerance(compareCrossDocumentSeries(referenceDocument, candidateDocument,
+    referenceIds, candidateIds, mapping, schemas), tolerance);
+}
