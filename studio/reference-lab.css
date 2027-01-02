@@ -16,3 +16,9 @@ label{display:flex;flex-direction:column;gap:6px;min-width:0}header label{flex-d
 .guide{background:var(--surface);padding:16px;border:1px solid var(--line);margin-top:24px}.guide label{max-width:320px}.guide .actions{margin-bottom:4px}.guide p{margin-bottom:0}
 .plot-frame{background:var(--surface);border:1px solid var(--line);padding:8px}.plot-frame canvas{display:block;width:100%;min-width:520px;max-width:800px;height:auto}.sample-selected{outline:2px solid var(--accent);outline-offset:-2px}
 @media(min-width:851px){aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
+
+.twin{margin-top:16px;padding:12px;background:var(--surface);border:1px solid var(--line)}.twin canvas{width:100%;height:auto;max-width:720px;display:block;margin-inline:auto}.camera-controls{display:flex;flex-wrap:wrap;gap:12px}.camera-controls label{flex:1 1 120px}.camera-controls input{padding:0;accent-color:var(--accent)}#plan-view,#exchange-view{height:16rem}#structured{margin:16px 0;padding:12px;border:1px solid var(--line)}#field-list{width:100%}summary{cursor:pointer}#field-status,#exchange-status,#plan-status{overflow-wrap:anywhere}
+
+nav a[aria-current=location]{font-weight:600;color:var(--text);text-decoration:none;border-left:3px solid var(--accent);padding-left:8px}.focus-choice{flex-direction:row;align-items:center;margin-top:12px}section[hidden],nav a[hidden]{display:none}#nav-status:empty{display:none}
+
+[role=status]{overflow-wrap:anywhere}.actions>*,.fields>*{min-width:0}table{max-width:100%}

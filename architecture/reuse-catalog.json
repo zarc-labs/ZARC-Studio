@@ -880,7 +880,8 @@
       "paths": [
         "studio/contract-session.mjs",
         "studio/reference-temperature.mjs",
-        "studio/reference-lab.mjs"
+        "studio/reference-lab.mjs",
+        "studio/reference-workspace.mjs"
       ],
       "tests": [
         "tests/reference-lab.test.mjs"

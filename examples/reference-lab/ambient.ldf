@@ -1,0 +1,7 @@
+LIN_description_file;
+LIN_protocol_version = "2.1";
+LIN_language_version = "2.1";
+LIN_speed = 19.2 kbps;
+Nodes { Master: Controller, 5 ms, 0.1 ms; Slaves: Sensor; }
+Signals { Sample: 8, 0, Sensor, Controller; }
+Frames { Ambient: 0x10, Sensor, 1 { Sample, 0; } }

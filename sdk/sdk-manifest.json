@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.1",
-  "revision": "6d5dfdd820f5d74844e61f4e9dd403c409b3bfd5",
-  "generated": "2027-01-01",
-  "generatedFrom": "commit date of revision 6d5dfdd820f5d74844e61f4e9dd403c409b3bfd5; reproducible, not a build timestamp",
+  "revision": "4f176ff8bd5cf6254d14fcf6708295c1a2f937df",
+  "generated": "2027-01-02",
+  "generatedFrom": "commit date of revision 4f176ff8bd5cf6254d14fcf6708295c1a2f937df; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {

@@ -111,6 +111,20 @@ const CLOSE_DRAIN_TIMEOUT_MS=30000;
 const TOKEN=/^[a-f0-9]{64}$/;
 const assets=new Map([
  ['/','index.html'],['/index.html','index.html'],
+ // Reference lab: exact static file paths only. No additional operational routes.
+ ['/studio/reference-lab.html','studio/reference-lab.html'],
+ ['/studio/reference-lab.css','studio/reference-lab.css'],
+ ['/studio/reference-lab.en.json','studio/reference-lab.en.json'],
+ ['/studio/reference-lab.mjs','studio/reference-lab.mjs'],
+ ['/studio/reference-workspace.mjs','studio/reference-workspace.mjs'],
+ ['/studio/reference-temperature.mjs','studio/reference-temperature.mjs'],
+ ['/studio/contract-session.mjs','studio/contract-session.mjs'],
+ ['/lab/legacy-format-metadata.mjs','lab/legacy-format-metadata.mjs'],
+ ['/examples/reference-lab/ambient.dbc','examples/reference-lab/ambient.dbc'],
+ ['/examples/reference-lab/ambient.ldf','examples/reference-lab/ambient.ldf'],
+ ['/examples/reference-lab/ambient.arxml','examples/reference-lab/ambient.arxml'],
+ ['/examples/reference-lab/zarc-plan.json','examples/reference-lab/zarc-plan.json'],
+ ['/examples/reference-lab/oaif-templates.json','examples/reference-lab/oaif-templates.json'],
  ['/core/oaif-admission-core.mjs','core/oaif-admission-core.mjs'],
  ['/core/oaif-artifact-identity.mjs','core/oaif-artifact-identity.mjs'],
  ['/core/oaif-browser-admission.mjs','core/oaif-browser-admission.mjs'],
@@ -199,7 +213,7 @@ export const DELIBERATELY_UNSERVED_SURFACES=Object.freeze({
  'collaboration/credentials.example.json':'python-host-only: template copied by the operator next to the collaboration page on the default host; the trusted host serves no /collaboration/* path, and an example credential file is not something to admit by accident.',
  'collaboration/operator-config.example.json':'python-host-only: template the collaboration page reads its origin and room settings from on the default host; no trusted-host route is admitted for it.',
 });
-const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':path.endsWith('.md')?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
+const mime=path=>path.endsWith('.hdr')?'application/octet-stream':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css; charset=utf-8':path.endsWith('.json')?'application/json; charset=utf-8':(/\.(?:md|dbc|ldf|arxml)$/.test(path))?'text/plain; charset=utf-8':'text/javascript; charset=utf-8';
 const headers={
  'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
  'Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()',

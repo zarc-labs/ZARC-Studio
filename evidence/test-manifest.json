@@ -4,7 +4,7 @@
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
  "suiteCount": 562,
- "testCount": 3949,
+ "testCount": 3957,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1034,9 +1034,9 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 13647,
-   "sha256": "0dfaddc467ee541b9f748b2ea1aeaa2234095bc341720d99913172f35fd6ca57",
-   "titles": ["every module in the browser import graph is on the workspace-server allowlist","the computed locale fetch family is served and exhausts the studio/i18n-* family","every served module route is graph-reachable or carries its own recorded reason","the unreachable served surface is a ceiling, and its reasons stay corroborated","every collaboration asset carries a stated host status"]
+   "bytes": 14225,
+   "sha256": "7447b55cbef3465985b1b852d8047c4a72677e30bb4d81a58e67801012f3ca7a",
+   "titles": ["every module in the browser import graph is on the workspace-server allowlist","the computed locale fetch family is served and exhausts the studio/i18n-* family","every served module route is graph-reachable or carries its own recorded reason","the unreachable served surface is a ceiling, and its reasons stay corroborated","every collaboration asset carries a stated host status","reference-lab navigation and every explicit example fetch are served by exact asset paths"]
   },
   {
    "file": "tests/desktop-static-transfer.test.mjs",
@@ -2120,9 +2120,9 @@
   },
   {
    "file": "tests/reference-lab.test.mjs",
-   "bytes": 4675,
-   "sha256": "ff571e4eba9530c7557a7afc1628d6dc923a25bdbce62637753d3a5645d5caab",
-   "titles": ["real frozen admission agrees in browser and CLI and preserves exact export bytes","editing or canceling while validation is pending invalidates the completion","file read refuses a size change and context snapshot cannot be mutated","synthetic reference produces valid documents, distinct outcomes, exact missingness and no fake observations","candidate text lookup resolves every literal and scenario outcome in its explicit English resource"]
+   "bytes": 10391,
+   "sha256": "6bba02033525a7754e0d2d4bcea90fa953d0a151f7c9e6a2551e8f79eb684f17",
+   "titles": ["real frozen admission agrees in browser and CLI and preserves exact export bytes","editing or canceling while validation is pending invalidates the completion","file read refuses a size change and context snapshot cannot be mutated","synthetic reference produces valid documents, distinct outcomes, exact missingness and no fake observations","candidate text lookup resolves every literal and scenario outcome in its explicit English resource","structured field editor preserves every unrelated lexical token and refuses malformed replacements","three specialist fixtures reimport their tracked projections and preserve original source bytes","real pinned ZARC sealed plan is inspected as not run; altered record and old grammar refused","both architecture variants have selectable fictional spatial component instances with camera-dependent faces","local project session restores committed exact artifacts atomically and refuses tampering or dirty drafts","all 12 informative frozen templates and declared contexts round trip browser and CLI exact bytes","imported OAIF measurement compares exact canonical differences only with matching context"]
   },
   {
    "file": "tests/reference-performance.test.mjs",

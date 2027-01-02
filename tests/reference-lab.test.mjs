@@ -76,3 +76,66 @@ test('candidate text lookup resolves every literal and scenario outcome in its e
  for(const key of ['DOCUMENT_SIZE','DOCUMENT_SIZE_CHANGED','NO_DRAFT','DRAFT_NOT_VALIDATED','changed','identical','draftCanceled','noDocument'])
   assert.ok(Object.hasOwn(catalog,key),key);
 });
+
+import {exactFields,replaceExactField,inspectEngineeringArtifact,inspectZarcPlan,architectureGeometry,projectedBox,exportReferenceSession,restoreReferenceSession,inspectOaifTemplate,compareReferenceMeasurement} from '../studio/reference-workspace.mjs';
+import {variants} from '../studio/reference-temperature.mjs';
+const fixture=name=>new Uint8Array(readFileSync(new URL('../examples/reference-lab/'+name,import.meta.url)));
+test('structured field editor preserves every unrelated lexical token and refuses malformed replacements',()=>{
+ const raw='{"a/b": [9223372036854775807, 1.00, {"~key": "before"}], "null": null}';
+ assert.deepEqual(exactFields(raw).map(f=>[f.path,f.token]),[['/a~1b/0','9223372036854775807'],['/a~1b/1','1.00'],['/a~1b/2/~0key','"before"'],['/null','null']]);
+ assert.equal(replaceExactField(raw,'/a~1b/2/~0key','"after"'),raw.replace('before','after'));
+ assert.throws(()=>replaceExactField(raw,'/a~1b/1','1, 2'));
+ assert.throws(()=>exactFields('{"x":1,"x":2}'));
+ assert.throws(()=>exactFields(raw,{limit:1}));
+});
+test('three specialist fixtures reimport their tracked projections and preserve original source bytes',async()=>{
+ for(const kind of ['dbc','ldf','arxml']){
+  const bytes=fixture('ambient.'+kind),expected=bytes.slice(),result=await inspectEngineeringArtifact(kind,bytes);
+  bytes.fill(0);assert.deepEqual(result.original,expected);assert.equal(result.sha256,await digestBytes(expected));
+  assert.equal(result.projectionEquivalent,true,kind);assert.ok(result.reconstructed);assert.match(result.classification,/no OAIF mapping/);
+  await assert.rejects(inspectEngineeringArtifact(kind,encode.encode('unsupported')));
+ }
+ await assert.rejects(inspectEngineeringArtifact('fmu',fixture('ambient.dbc')));
+});
+test('real pinned ZARC sealed plan is inspected as not run; altered record and old grammar refused',async()=>{
+ const bytes=fixture('zarc-plan.json'),plan=await inspectZarcPlan(bytes);assert.equal(plan.record.native_execution,'NOT RUN');
+ assert.deepEqual(plan.record.project.cases,['vehicle-baseline','vehicle-revised']);assert.equal(plan.sourceAuthentication,'NOT VERIFIED');
+ const value=JSON.parse(new TextDecoder().decode(bytes));value.record.project.name='Changed';
+ await assert.rejects(inspectZarcPlan(encode.encode(JSON.stringify(value))),/digest mismatch/);
+ await assert.rejects(inspectZarcPlan(encode.encode('{"schema":"old"}')));
+ await assert.rejects(inspectZarcPlan(encode.encode(new TextDecoder().decode(bytes).replace('"timeout":300','"timeout":300.0'))));
+});
+test('both architecture variants have selectable fictional spatial component instances with camera-dependent faces',()=>{
+ for(const allocation of Object.values(variants)){
+  const geometry=architectureGeometry(allocation);
+  assert.deepEqual(geometry.map(g=>g.name),Object.keys(allocation));
+  for(const item of geometry){const faces=projectedBox(item.position,item.size,35,35,65);assert.equal(faces.length,6);assert.ok(faces.flatMap(f=>f.points).every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.depth)));assert.notDeepEqual(faces,projectedBox(item.position,item.size,75,35,65));}
+ }
+});
+
+test('local project session restores committed exact artifacts atomically and refuses tampering or dirty drafts',async()=>{
+ const s=createContractSession();s.stage(documentBytes('nominal'));await s.validate();s.apply();
+ const other=createContractSession();other.stage(documentBytes('discrepancy'));await other.validate();other.apply();
+ const bundle=exportReferenceSession([s,other],'Zonal','discrepancy','Front zone',1),restored=await restoreReferenceSession(bundle);
+ assert.equal(restored.active,1);assert.equal(restored.component,'Front zone');assert.deepEqual(restored.sessions[0].committed.bytes,s.committed.bytes);assert.deepEqual(restored.sessions[1].committed.bytes,other.committed.bytes);
+ const bad=JSON.parse(new TextDecoder().decode(bundle));bad.records[1].sha256='0'.repeat(64);await assert.rejects(restoreReferenceSession(encode.encode(JSON.stringify(bad))),/digest failed/);
+ s.stage(encode.encode('{}'));assert.throws(()=>exportReferenceSession([s],'Central','nominal','Ambient sensor',0));
+});
+
+test('all 12 informative frozen templates and declared contexts round trip browser and CLI exact bytes',async()=>{
+ const catalog=JSON.parse(new TextDecoder().decode(fixture('oaif-templates.json')));assert.equal(Object.keys(catalog.templates).length,12);
+ for(const name of Object.keys(catalog.templates)){
+  const template=await inspectOaifTemplate(catalog,name),session=createContractSession();session.stage(template.bytes,template.context,name);
+  assert.equal((await session.validate()).status,'ADMIT',name);assert.equal(admitBytes(template.bytes,undefined,template.context),'ADMIT',name);assert.deepEqual(session.apply().bytes,template.bytes);
+ }
+ catalog.templates['timing.example.json'].text+=' ';await assert.rejects(inspectOaifTemplate(catalog,'timing.example.json'),/digest mismatch/);
+});
+
+test('imported OAIF measurement compares exact canonical differences only with matching context',async()=>{
+ for(const [kind,status,outside] of [['nominal','passed',0],['discrepancy','failed',1],['different-clock','blocked',0]]){
+  const result=await compareReferenceMeasurement(documentBytes(kind));assert.equal(result.verification,status);assert.equal(result.totals['outside tolerance'],outside);assert.match(result.origin,/NOT VERIFIED/);
+  if(kind==='discrepancy'){assert.deepEqual(result.rows[4].delta,{numerator:'4',denominator:'5'});assert.equal(result.rows[2].outcome,'missing');}
+  if(kind==='different-clock')assert.ok(result.rows.every(r=>r.delta===null));
+ }
+ await assert.rejects(compareReferenceMeasurement(encode.encode('{"format":"old"}')));
+});
