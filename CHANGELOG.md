@@ -361,7 +361,11 @@ No entry above records a review, an approval, a qualification or an acceptance. 
 profile repository is maintained under the same identity as this one, so the delegation is
 first-party trust and not independent assessment.
 
-## [6.0.1] - 2026-12-31
+## [7.0.0] - 2027-01-02
+
+Product version declaration staged for the OAIF 7 virtual SDV lab development candidate. This heading records the version declaration, not a tagged or published distribution. Full repository and browser verification, independent acceptance, and the legacy frontend retirement remain pending. No new qualification or certification is claimed.
+
+### Historical product declaration 6.0.1 — 2026-12-31
 
 The product declaration of ZARC Studio, moved from `6.0.0` by the owner decision of 2026-12-31 to
 publish v6.0.1 GitHub Releases for ZARC and ZARC-Studio at their post-Genesis green tips. 6.0.1 adds
