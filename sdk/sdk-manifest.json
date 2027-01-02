@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.1",
-  "revision": "d6bd97e708d31b5c8c1693563e63159853814f6f",
-  "generated": "2027-01-01",
-  "generatedFrom": "commit date of revision d6bd97e708d31b5c8c1693563e63159853814f6f; reproducible, not a build timestamp",
+  "revision": "d43a266c33ef982d057a0de60c4e184f32dfe471",
+  "generated": "2027-01-02",
+  "generatedFrom": "commit date of revision d43a266c33ef982d057a0de60c4e184f32dfe471; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -325,9 +325,20 @@
       ]
     },
     {
+      "path": "core/oaif-measurement-comparison.mjs",
+      "exports": [
+        "compareCrossDocumentSeries",
+        "compareMeasurementSeries"
+      ]
+    },
+    {
       "path": "core/oaif-measurement-document.mjs",
       "exports": [
-        "admitMeasurementDocument"
+        "admitMeasurementDocument",
+        "convertMeasurementDocumentUnit",
+        "createMeasurementDocument",
+        "exportMeasurementDocument",
+        "importMeasurementDocument"
       ]
     },
     {
@@ -390,12 +401,15 @@
         "OAIF_RELEASE",
         "boundedBytes",
         "boundedText",
+        "convertMeasurement",
+        "convertMeasurementWire",
         "convertQuantity",
         "encodeFixed",
         "evaluateSemanticValueCase",
         "interpretFixed",
         "interpretInteger",
-        "readExactRational"
+        "readExactRational",
+        "reencodeFixed"
       ]
     },
     {
@@ -3243,8 +3257,12 @@
       "sha256": "e1ce3328506e6a3f3f74aff2673647ac33bd33f9696bc963a264ebc555788cf0"
     },
     {
+      "path": "core/oaif-measurement-comparison.mjs",
+      "sha256": "30edf4d48e5f646a73997c4545ff69433e529d22ab6dc41ea1350f6b4f4df4da"
+    },
+    {
       "path": "core/oaif-measurement-document.mjs",
-      "sha256": "9fc16c4993e4fbd2ec3745edafb5675280d9306b6c69bd9c877cdafc9d97269d"
+      "sha256": "260db80a7ad0f538b6c41a9ebfac0c12fcc1752d4686a632e69325c5f8614b77"
     },
     {
       "path": "core/oaif-module-set.mjs",
@@ -3276,7 +3294,7 @@
     },
     {
       "path": "core/oaif-values.mjs",
-      "sha256": "1219283d7a34e5f5bc9ee9a27361c4fc2696295c7410b0345c4924b991d0e8d5"
+      "sha256": "978db90e3ee5692b4a562bf6f8e2d6370cb83d27a9438783742fd52b780ab962"
     },
     {
       "path": "core/oaif-yaml.mjs",
