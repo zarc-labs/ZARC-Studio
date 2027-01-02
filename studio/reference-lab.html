@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ZARC Studio — Virtual SDV Lab</title><link rel="stylesheet" href="../lab/design-tokens.css"><link rel="stylesheet" href="reference-lab.css"></head>
+<body><a class="skip" href="#workspace">Skip to workspace</a>
+<header><a href="../index.html" class="brand">ZARC <strong>STUDIO</strong></a><span>Virtual SDV Lab / offline candidate · English</span><label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option></select></label></header>
+<div class="layout"><aside><nav aria-label="Reference workspaces"><a href="#architecture">Architecture</a><a href="#platforms">Platforms</a><a href="#experiment">Experiment</a><a href="#contract">Contract workbench</a><a href="#evidence">Evidence &amp; export</a></nav><p>Fictional, non-actuating reference. No external provider or runtime connected.</p><div class="guide"><label>Walkthrough <select id="guide"><option value="expert">Expert — unrestricted</option><option value="executive">Executive overview</option><option value="technical">Technical walkthrough</option></select></label><div class="actions"><button id="guide-prev" disabled>Previous step</button><button id="guide-next" disabled>Next step</button></div><p id="guide-status" role="status">Unrestricted workbench navigation.</p></div></aside>
+<main id="workspace">
+<div class="intro"><p class="overline">REFERENCE PROJECT</p><h1>Virtual SDV Engineering Lab</h1><p>Inspect a declared software architecture, compare a deterministic temperature experiment, and stage and export native OAIF documents.</p><p class="scope">Studio-local reference projection · ZARC shared project interface not integrated · OAIF 7.0.0 admission</p></div>
+<section id="architecture"><h2>Architecture</h2><label>Variant <select id="variant"><option>Central</option><option>Zonal</option></select></label>
+<div class="split"><div><h3>Declared component allocation</h3><div id="components" class="component-list"></div></div><div class="inspector"><h3>Component inspector</h3><p id="component-detail" role="status">Select a component.</p></div></div>
+<p id="variant-delta" role="status"></p><p class="muted">Illustrative allocation only, not a deployment topology or observed execution.</p></section>
+<section id="platforms"><h2>Platforms</h2><p>Four declared perspectives. No software or emulator records are included.</p><div class="scroll"><table><caption>Availability and evidence</caption><thead><tr><th>Perspective</th><th>Declared role</th><th>Availability</th><th>Verification</th></tr></thead><tbody id="platform-rows"></tbody></table></div></section>
+<section id="experiment"><h2>Ambient temperature experiment</h2><p>Six model samples, one logical tick per second. Reference: 20.0 °C + 0.5 °C per tick. Model uncertainty ±0.1 °C. Difference tolerance ±0.2 °C.</p>
+<label>Experiment <select id="case"><option value="nominal">Nominal model</option><option value="discrepancy">Missing sample and discrepancy</option><option value="different-clock">Unaligned clock</option></select></label>
+<div id="summary" class="summary" role="status"></div>
+<div class="plot-frame scroll"><canvas id="temperature-plot" width="800" height="250" role="img" aria-label="Reference and synthetic temperature series. The exact table below provides all values and selection controls."></canvas></div>
+<p id="sample-detail" role="status"></p><div class="scroll"><table><caption>Exact comparison (values in °C, no implicit clock alignment)</caption><thead><tr><th>Tick</th><th>Expected</th><th>Model</th><th>Difference</th><th>Outcome</th></tr></thead><tbody id="samples"></tbody></table></div>
+<button id="stage-reference">Stage OAIF measurement document</button>
+</section>
+<section id="contract"><h2>Contract workbench</h2><p>Native frozen document admission. Editing is staged; only an explicit apply changes the current committed document. Original imported bytes are retained when not edited. Nothing is written to your files automatically.</p>
+<div class="fields"><label>Local OAIF document <input id="source" type="file" accept=".json,application/json"></label><label>Explicit semantic library (if required) <input id="library" type="file" accept=".json,application/json"></label><label>Explicit timing context (if required) <input id="timing" type="file" accept=".json,application/json"></label></div>
+<div class="actions"><button id="open">Stage selected files</button><button id="cancel">Cancel draft</button><button id="validate">Validate draft</button><button id="apply" disabled>Apply validated draft</button></div>
+<p id="status" role="status" aria-live="polite">No document committed.</p>
+<div class="split"><label>Draft — exact JSON text<textarea id="draft" rows="16" spellcheck="false" disabled></textarea></label><div><h3>Committed source (read-only)</h3><pre id="committed" tabindex="0">No committed document.</pre></div></div>
+<p id="identity" class="muted"></p><div class="actions"><button id="export" disabled>Export committed document</button><button id="export-library" disabled>Export committed library context</button><button id="export-timing" disabled>Export committed timing context</button></div>
+</section>
+<section id="evidence"><h2>Evidence &amp; export</h2><p>The local report references the selected experiment's admitted OAIF measurement bytes by SHA-256. It is not normative OAIF, independent evidence, or product acceptance.</p>
+<div class="actions"><button id="export-measurement">Export experiment OAIF</button><button id="export-report">Export local review JSON</button></div><p id="report-status" role="status"></p></section>
+</main></div>
+<footer>Local session only · Export before leaving · No hardware qualification</footer>
+<script type="module" src="reference-lab.mjs"></script></body></html>

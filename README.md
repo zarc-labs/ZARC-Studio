@@ -220,3 +220,6 @@ dependencies and applicable notices retain their original terms; see
 [Feature status](docs/feature-status.md) · [Internal verification
 evidence](evidence/README.md) · [Trace register](requirements/trace.json) ·
 [Status and claims](docs/status-and-claims.md)
+### Offline reference lab candidate
+
+See [offline reference lab](docs/reference-lab-candidate.md) for the local synthetic temperature workflow, native OAIF document admission, verification commands and outstanding integration limits. This is not a Studio 7.0.0 release.

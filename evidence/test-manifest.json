@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 561,
- "testCount": 3944,
+ "suiteCount": 562,
+ "testCount": 3949,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -2117,6 +2117,12 @@
    "bytes": 2898,
    "sha256": "0340bcbd7fb3eded356b2dd879c5af26954cd138c8096b5c4586d3cd60b3d3db",
    "titles": ["timeout requests recovery and requires fresh distinct samples","wrong identity, future, stale and out-of-order observations cannot recover","denial and retries terminate at bounded attempt limit","accepted request without fresh data eventually fails","vehicle adapter recovers only when permitted","retention is bounded and exported data is detached"]
+  },
+  {
+   "file": "tests/reference-lab.test.mjs",
+   "bytes": 4675,
+   "sha256": "ff571e4eba9530c7557a7afc1628d6dc923a25bdbce62637753d3a5645d5caab",
+   "titles": ["real frozen admission agrees in browser and CLI and preserves exact export bytes","editing or canceling while validation is pending invalidates the completion","file read refuses a size change and context snapshot cannot be mutated","synthetic reference produces valid documents, distinct outcomes, exact missingness and no fake observations","candidate text lookup resolves every literal and scenario outcome in its explicit English resource"]
   },
   {
    "file": "tests/reference-performance.test.mjs",
