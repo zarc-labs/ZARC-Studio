@@ -2,9 +2,9 @@
   "schema": 1,
   "product": "zarc-studio-sdk",
   "version": "6.0.1",
-  "revision": "d43a266c33ef982d057a0de60c4e184f32dfe471",
+  "revision": "4f755cb208009c2116c2b6b688d31202381b010f",
   "generated": "2027-01-02",
-  "generatedFrom": "commit date of revision d43a266c33ef982d057a0de60c4e184f32dfe471; reproducible, not a build timestamp",
+  "generatedFrom": "commit date of revision 4f755cb208009c2116c2b6b688d31202381b010f; reproducible, not a build timestamp",
   "runtime": "node >=20",
   "publicModules": [
     {
@@ -328,7 +328,9 @@
       "path": "core/oaif-measurement-comparison.mjs",
       "exports": [
         "compareCrossDocumentSeries",
-        "compareMeasurementSeries"
+        "compareCrossDocumentSeriesWithTolerance",
+        "compareMeasurementSeries",
+        "compareMeasurementSeriesWithTolerance"
       ]
     },
     {
@@ -3258,7 +3260,7 @@
     },
     {
       "path": "core/oaif-measurement-comparison.mjs",
-      "sha256": "30edf4d48e5f646a73997c4545ff69433e529d22ab6dc41ea1350f6b4f4df4da"
+      "sha256": "51f3c9e4529ae72f8d5c6e29b7e9be6390fd0605ff19b2a091c75d0e3c9ac2c9"
     },
     {
       "path": "core/oaif-measurement-document.mjs",
