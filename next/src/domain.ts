@@ -33,6 +33,19 @@ export class Workbench {
  closeProject(){if(this.workspace.list().length<=1)throw Error("Keep at least one project open");this.workspace.replace(this.export());const index=this.workspace.selected();const next=this.workspace.close();if(!next||index===null)throw Error("No active project");this.project=new Project(next);this.assetsByProject.splice(index,1)}
  exportWorkspace(){this.workspace.replace(this.export());return this.workspace.exportText()}
  importWorkspace(text:string){const next=createProjectWorkspace();const active=next.restore(text);if(!active)throw Error("Workspace contains no active configuration");this.workspace=next;this.project=new Project(active);this.assetsByProject=next.list().map(()=>[])}
+ // Candidate portable session extension: retain declared asset identities with each configuration.
+ // Validate every project/manifest before changing any live state or active selection.
+ exportWorkspaceWithAssets(){return {workspace:this.exportWorkspace(),assets:structuredClone(this.assetsByProject)}}
+ importWorkspaceWithAssets(text:string,assets:unknown){
+  const next=createProjectWorkspace();const active=next.restore(text);
+  if(!active||!Array.isArray(assets)||assets.length!==next.list().length)throw Error("Session assets do not match workspace projects");
+  const selected=next.selected()!;
+  const validated=next.list().map(({index})=>{if(!Array.isArray(assets[index]))throw Error("Invalid per-project asset declarations");return structuredClone(createProjectManifest(next.select(index),assets[index]).assets) as AssetReference[]});
+  next.select(selected);
+  const project=new Project(active);
+  this.workspace=next;this.project=project;this.assetsByProject=validated;
+ }
+
  assetReferences(){return structuredClone(this.assetsByProject[this.workspace.selected()??0]??[])}
  setAssetReferences(assets:readonly AssetReference[]){const manifest=createProjectManifest(this.snapshot(),[...assets]);this.assetsByProject[this.workspace.selected()??0]=structuredClone(manifest.assets) as AssetReference[]}
  replacePortable(text:string,assets:readonly AssetReference[]=[]){const manifest=createProjectManifest(parseProject(text),[...assets]);this.open(serializeProject(manifest.project));this.assetsByProject[this.workspace.selected()??0]=structuredClone(manifest.assets) as AssetReference[]}

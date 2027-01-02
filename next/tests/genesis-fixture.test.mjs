@@ -175,3 +175,24 @@ test("private candidate exports have a resolved consumer outside their declaring
   assert.ok(checked>0);assert.deepEqual(unused,[],"Remove unused exports or make internally used declarations private");
  }finally{service.dispose();}
 });
+
+test("customer evaluation keeps known refusal and matching campaign basis visible",async()=>{
+ const {evaluateFixture,customerFixtureReport}=await import("../src/genesis/model/evaluation.ts");
+ const ref=createCampaign(DEFAULT_INSTALLED,INITIAL_CONTRACTS,1,1),changed=createCampaign(replacement,INITIAL_CONTRACTS,2,2);
+ const empty=evaluateFixture(DEFAULT_INSTALLED,INITIAL_CONTRACTS,[ref],[]);
+ assert.equal(empty.scope,"SYNTHETIC_FIXTURE_ONLY");
+ assert.equal(empty.campaigns.comparable,false);
+ assert.equal(empty.nativeExecution,"NOT RUN");
+ assert.ok(empty.slots.find(row=>row.id==="hpc").refusals.length>0);
+ const report=customerFixtureReport(replacement,INITIAL_CONTRACTS,[ref,changed],Array.from({length:20},(_,i)=>i),[],[]);
+ assert.equal(report.guide.complete,true);
+ assert.equal(report.campaigns.comparable,true);
+ assert.equal(report.campaigns.regressionPass,19);
+ assert.equal(report.campaigns.regressionTotal,20);
+ assert.equal(report.acceptance,"NOT RUN");
+ assert.equal(report.physicalQualification,"NOT RUN");
+ assert.equal(report.comparison.find(row=>row.test==="TC-ESC-LAT").delta,-.5);
+ const stale=structuredClone(INITIAL_CONTRACTS);stale[0].signals[0].unit="m/s";
+ assert.equal(evaluateFixture(replacement,stale,[ref,changed],[0,0,20]).campaigns.comparable,false);
+ assert.equal(evaluateFixture(replacement,stale,[ref,changed],[0,0,20]).guide.actionsVisited,1);
+});
