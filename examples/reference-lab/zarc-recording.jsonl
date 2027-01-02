@@ -1,0 +1,10 @@
+{"acceptance":"NOT RUN","cross_clock_order":"NOT ASSERTED","reverse_authority":false,"schema":"zarc.studio-recording/2","source_commit":"e958fe66aa407bda2f9157cc48615257f89bee61","source_revision_state":"MEASURED"}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":0,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":0,"unit":"0.1 degC","value":200}
+{"clock":"DEVICE_UPTIME_MS","domain":"independent-uptime","ordinal":1,"provider":"UART_REPLAY","quality":"UNVERIFIED_OBSERVATION","signal":"counter","source":"synthetic-replay","tick":9223372036854775806,"unit":"count","value":9223372036854775806}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":2,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":1,"unit":"0.1 degC","value":205}
+{"clock":"DEVICE_UPTIME_MS","domain":"independent-uptime","ordinal":3,"provider":"UART_REPLAY","quality":"UNVERIFIED_OBSERVATION","signal":"counter","source":"synthetic-replay","tick":9223372036854775807,"unit":"count","value":9223372036854775807}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":4,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":2,"unit":"0.1 degC","value":210}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":5,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":3,"unit":"0.1 degC","value":215}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":6,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":4,"unit":"0.1 degC","value":220}
+{"clock":"LOGICAL_TICK","domain":"reference-ticks","ordinal":7,"provider":"FUNCTIONAL_MODEL","quality":"FUNCTIONAL_MODEL","signal":"ambient-tenths","source":"synthetic-reference","tick":5,"unit":"0.1 degC","value":225}
+{"rows":8,"sha256":"c0d260f155d9d0eee06d56b52587d9421cf41b8614cf2d5a9dc2a5cfe452caa8"}

@@ -1,0 +1,6 @@
+VERSION "Reference declaration"
+NS_ :
+BS_:
+BU_: Sensor Controller
+BO_ 100 Ambient: 2 Sensor
+ SG_ Temperature : 0|16@1- (0.1,0) [-40|85] "degC" Controller

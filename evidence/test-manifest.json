@@ -3,8 +3,8 @@
  "generatedBy": "tools/de-test-manifest.mjs",
  "discovery": "tools/run-tests.mjs discoverTests",
  "titleExtraction": "static-declaration",
- "suiteCount": 561,
- "testCount": 3944,
+ "suiteCount": 562,
+ "testCount": 3960,
  "suites": [
   {
    "file": "tests/aaos-bridge-session.test.mjs",
@@ -1034,9 +1034,9 @@
   },
   {
    "file": "tests/desktop-static-allowlist.test.mjs",
-   "bytes": 13647,
-   "sha256": "0dfaddc467ee541b9f748b2ea1aeaa2234095bc341720d99913172f35fd6ca57",
-   "titles": ["every module in the browser import graph is on the workspace-server allowlist","the computed locale fetch family is served and exhausts the studio/i18n-* family","every served module route is graph-reachable or carries its own recorded reason","the unreachable served surface is a ceiling, and its reasons stay corroborated","every collaboration asset carries a stated host status"]
+   "bytes": 14271,
+   "sha256": "8f72df26bf4c2187256a741285bfd4f5b5c425dbb6a9ab3b6e425166cf685155",
+   "titles": ["every module in the browser import graph is on the workspace-server allowlist","the computed locale fetch family is served and exhausts the studio/i18n-* family","every served module route is graph-reachable or carries its own recorded reason","the unreachable served surface is a ceiling, and its reasons stay corroborated","every collaboration asset carries a stated host status","reference-lab navigation and every explicit example fetch are served by exact asset paths"]
   },
   {
    "file": "tests/desktop-static-transfer.test.mjs",
@@ -2117,6 +2117,12 @@
    "bytes": 2898,
    "sha256": "0340bcbd7fb3eded356b2dd879c5af26954cd138c8096b5c4586d3cd60b3d3db",
    "titles": ["timeout requests recovery and requires fresh distinct samples","wrong identity, future, stale and out-of-order observations cannot recover","denial and retries terminate at bounded attempt limit","accepted request without fresh data eventually fails","vehicle adapter recovers only when permitted","retention is bounded and exported data is detached"]
+  },
+  {
+   "file": "tests/reference-lab.test.mjs",
+   "bytes": 12797,
+   "sha256": "e81f885f10d9bc983eeb7790dfb273b69a956c5c9b54b8dc8d13866ea0f6cdab",
+   "titles": ["real frozen admission agrees in browser and CLI and preserves exact export bytes","editing or canceling while validation is pending invalidates the completion","file read refuses a size change and context snapshot cannot be mutated","synthetic reference produces valid documents, distinct outcomes, exact missingness and no fake observations","candidate text lookup resolves every literal and scenario outcome in its explicit English resource","structured field editor preserves every unrelated lexical token and refuses malformed replacements","three specialist fixtures reimport their tracked projections and preserve original source bytes","real pinned ZARC sealed plan is inspected as not run; altered record and old grammar refused","both architecture variants have selectable fictional spatial component instances with camera-dependent faces","local project session restores committed exact artifacts atomically and refuses tampering or dirty drafts","all 12 informative frozen templates and declared contexts round trip browser and CLI exact bytes","imported OAIF measurement compares exact canonical differences only with matching context","sealed upstream recording retains exact int64 tokens, separate clocks and original bytes","recording refuses truncation, duplicate keys, noncanonical tokens and resealed invalid metadata","fictional topology includes only declared allocation endpoints and distinct variant relationships"]
   },
   {
    "file": "tests/reference-performance.test.mjs",

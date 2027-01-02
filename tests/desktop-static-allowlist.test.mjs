@@ -29,7 +29,7 @@ function servedPaths(){
 
 /* Browser entries: the script modules of index.html plus the served studio
    modules that boot their own browser graphs. */
-const entries=['studio/bus-campaign.mjs','studio/vehicle-live.mjs','studio/app.mjs','studio/collaboration-launch.mjs','studio/oaif-review-panel.mjs','studio/runtime.mjs','studio/demo-cockpit-views.mjs'];
+const entries=['studio/reference-lab.mjs','studio/bus-campaign.mjs','studio/vehicle-live.mjs','studio/app.mjs','studio/collaboration-launch.mjs','studio/oaif-review-panel.mjs','studio/runtime.mjs','studio/demo-cockpit-views.mjs'];
 const importRe=/(?:from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\))/g;
 
 /* One fetch family the literal walk cannot see, declared by the product rather than copied here:
@@ -190,5 +190,12 @@ test('every collaboration asset carries a stated host status',async()=>{
  for(const path of tracked){
   assert.ok(!served.has(path),path+' stays off the trusted-host allowlist while its status is python-host-only');
   assert.ok(DELIBERATELY_UNSERVED_SURFACES[path].includes('python-host-only'),path+' names the host that serves it');
+ }
+});
+
+test('reference-lab navigation and every explicit example fetch are served by exact asset paths',()=>{
+ const served=servedPaths();
+ for(const path of ['studio/reference-lab.html','studio/reference-lab.css','studio/reference-lab.en.json','examples/reference-lab/ambient.dbc','examples/reference-lab/ambient.ldf','examples/reference-lab/ambient.arxml','examples/reference-lab/zarc-plan.json','examples/reference-lab/zarc-recording.jsonl','examples/reference-lab/oaif-templates.json']){
+  assert.ok(existsSync(resolve(repo,path)),path+' exists');assert.ok(served.has(path),path+' served');
  }
 });

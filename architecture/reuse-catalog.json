@@ -874,6 +874,21 @@
       "rationale": "Display verified historical review records and release-pinned normative declarations in transient independent presentation state; no live signal or project mutation. Agent-authored implementation, not a product acceptance or qualification."
     },
     {
+      "id": "reference-lab-session",
+      "decision": "adapter",
+      "layer": "studio",
+      "paths": [
+        "studio/contract-session.mjs",
+        "studio/reference-temperature.mjs",
+        "studio/reference-lab.mjs",
+        "studio/reference-workspace.mjs"
+      ],
+      "tests": [
+        "tests/reference-lab.test.mjs"
+      ],
+      "rationale": "Use frozen browser admission for session-local exact document drafts and an explicitly fictional synthetic temperature reference candidate. This is agent-authored implementation, not product acceptance or qualification."
+    },
+    {
       "id": "project-watch",
       "decision": "adapter",
       "layer": "cli",
