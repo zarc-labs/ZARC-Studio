@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import {useRef,useState} from 'react';
-import {measurementRelease,loadMeasurements,exportMeasurements,changeMeasurementUnit,compareMeasurements,compatibleMeasurementUnits,measurementPage} from './oaif7-measurements.mjs';
+import {useEffect,useRef,useState} from 'react';
+import {measurementRelease,loadMeasurements,exportMeasurements,changeMeasurementUnit,compareMeasurements,compatibleMeasurementUnits,measurementPage,selectionContext,compareMappedMeasurements,exactDisplay} from './oaif7-measurements.mjs';
 
 type MeasurementDocument = ReturnType<typeof loadMeasurements>;
 type MeasurementIdentity = {id:string};
@@ -10,6 +10,59 @@ function save(name:string,content:BlobPart){
   const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));
   const link=document.createElement('a'); link.href=url; link.download=name; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function contextLabel(document:MeasurementDocument,ids:string[]){
+  try{const context=selectionContext(document,ids);return context?`${context.quantity} · ${context.referenceFrame??'no frame'} · ${context.clock}`:'No samples selected';}
+  catch(e){return String(e);}
+}
+
+function CrossDocumentComparison({referenceDocument}:{referenceDocument:MeasurementDocument}){
+  const [candidateDocument,setCandidateDocument]=useState<MeasurementDocument|null>(null),[candidateName,setCandidateName]=useState('');
+  const [referenceIds,setReferenceIds]=useState<string[]>([]),[candidateIds,setCandidateIds]=useState<string[]>([]);
+  const [timeScale,setTimeScale]=useState(''),[timeOffset,setTimeOffset]=useState(''),[valueScale,setValueScale]=useState(''),[valueOffset,setValueOffset]=useState('');
+  const [error,setError]=useState(''),[report,setReport]=useState<ReturnType<typeof compareMappedMeasurements>|null>(null);
+  const input=useRef<HTMLInputElement>(null),generation=useRef(0);
+  useEffect(()=>{setReport(null);},[referenceDocument]);
+  async function importCandidate(file:File){
+    const ticket=++generation.current;
+    setCandidateDocument(null);setCandidateName('');setCandidateIds([]);setReport(null);setError('');
+    try{const next=loadMeasurements(new Uint8Array(await file.arrayBuffer()));if(ticket!==generation.current)return;setCandidateDocument(next);setCandidateName(file.name);}
+    catch(e){if(ticket===generation.current)setError(String(e));}
+  }
+  const referenceRows:MeasurementIdentity[]=referenceDocument.measurements;
+  const candidateRows:MeasurementIdentity[]=candidateDocument?.measurements??[];
+  function run(){
+    if(!candidateDocument)return;
+    setReport(null);setError('');
+    try{setReport(compareMappedMeasurements(referenceDocument,candidateDocument,referenceIds,candidateIds,{timeScale,timeOffset,valueScale,valueOffset}));}
+    catch(e){setError(String(e));}
+  }
+  return <section aria-label="Cross-document OAIF measurements">
+    <h3>Compare two OAIF documents</h3>
+    <p className="note">The current document is the reference. Explicitly supply the candidate-to-reference mapping; this describes an offline comparison assumption, not clock synchronization or calibration.</p>
+    <input hidden ref={input} type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void importCandidate(f)}}/>
+    <button onClick={()=>input.current?.click()}>Import comparison document</button>
+    {candidateName&&<p role="status">Candidate: {candidateName}</p>}
+    {candidateDocument&&<>
+      <div className="panel-actions"><label>Reference series<select multiple size={5} value={referenceIds} onChange={e=>{setReferenceIds(Array.from(e.target.selectedOptions,option=>option.value));setReport(null)}}>{referenceRows.map(row=><option key={row.id} value={row.id}>{row.id}</option>)}</select></label>
+      <label>Candidate series<select multiple size={5} value={candidateIds} onChange={e=>{setCandidateIds(Array.from(e.target.selectedOptions,option=>option.value));setReport(null)}}>{candidateRows.map(row=><option key={row.id} value={row.id}>{row.id}</option>)}</select></label></div>
+      <p>Reference: {contextLabel(referenceDocument,referenceIds)}</p><p>Candidate: {contextLabel(candidateDocument,candidateIds)}</p>
+      <p>Mapped time = candidate time × time scale + offset (ns). Mapped value = candidate canonical value × value scale + offset. Enter exact integers or fractions.</p>
+      <div className="sim-controls">
+        <label>Time scale<input value={timeScale} placeholder="1" onChange={e=>{setTimeScale(e.target.value);setReport(null)}}/></label>
+        <label>Time offset (ns)<input value={timeOffset} placeholder="0" onChange={e=>{setTimeOffset(e.target.value);setReport(null)}}/></label>
+        <label>Value scale<input value={valueScale} placeholder="1" onChange={e=>{setValueScale(e.target.value);setReport(null)}}/></label>
+        <label>Value offset<input value={valueOffset} placeholder="0" onChange={e=>{setValueOffset(e.target.value);setReport(null)}}/></label>
+      </div>
+      <button disabled={!referenceIds.length||!candidateIds.length||![timeScale,timeOffset,valueScale,valueOffset].every(value=>value.trim())} onClick={run}>Compare mapped exact values</button>
+    </>}
+    {error&&<p role="alert">{error}</p>}
+    {report&&<><p role="status">{report.counts.compared} compared · {report.counts.referenceAbsent} reference missing · {report.counts.candidateAbsent} candidate missing</p>
+      <div style={{overflowX:'auto'}}><table><thead><tr><th>Exact time (ns)</th><th>Reference</th><th>Candidate</th><th>Delta</th></tr></thead><tbody>{report.rows.slice(0,50).map(row=><tr key={exactDisplay(row.timeNs)}><td>{exactDisplay(row.timeNs)}</td><td>{row.reference.state}</td><td>{row.candidate.state}</td><td>{exactDisplay(row.delta)}</td></tr>)}</tbody></table></div>
+      {report.rows.length>50&&<p>Showing the first 50 results; export includes every row.</p>}
+      <button onClick={()=>save('oaif-cross-document-comparison.json',JSON.stringify(report,null,2))}>Export complete comparison</button></>}
+  </section>;
 }
 
 export function OAIF7MeasurementPanel(){
@@ -60,6 +113,7 @@ export function OAIF7MeasurementPanel(){
         <button disabled={!reference.length||!candidate.length} onClick={()=>{setReport(null);perform(()=>setReport(compareMeasurements(document,reference,candidate)))}}>Compare exact ticks</button>
       </div>
       {report&&<><p role="status">{report.counts.compared} compared · {report.counts.referenceAbsent} reference missing · {report.counts.candidateAbsent} candidate missing</p><button onClick={()=>save('oaif-measurement-comparison.json',JSON.stringify(report,null,2))}>Export comparison</button><pre className="wrap-pre">{JSON.stringify(report.counts,null,2)}</pre></>}
+      <CrossDocumentComparison referenceDocument={document}/>
     </>}
   </section>;
 }

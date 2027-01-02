@@ -3,7 +3,7 @@
 import { OAIF_RELEASE } from '../../core/oaif-values.mjs';
 import { SCHEMA_TEXT } from '../../core/oaif-schema-bundle.mjs';
 import { importMeasurementDocument, exportMeasurementDocument, convertMeasurementDocumentUnit } from '../../core/oaif-measurement-document.mjs';
-import { compareMeasurementSeries } from '../../core/oaif-measurement-comparison.mjs';
+import { compareMeasurementSeries, compareCrossDocumentSeries } from '../../core/oaif-measurement-comparison.mjs';
 
 const schemas = Object.fromEntries(Object.entries(SCHEMA_TEXT).map(([key, text]) => [key, JSON.parse(text)]));
 export const measurementRelease = OAIF_RELEASE.version;
@@ -13,6 +13,36 @@ export function loadMeasurements(input) { return importMeasurementDocument(input
 export function exportMeasurements(document) { return exportMeasurementDocument(document, schemas); }
 export function changeMeasurementUnit(document, id, unit) { return convertMeasurementDocumentUnit(document, id, unit, schemas); }
 export function compareMeasurements(document, referenceIds, candidateIds) { return compareMeasurementSeries(document, referenceIds, candidateIds, schemas); }
+
+export function selectionContext(document, ids) {
+  if (!ids.length) return null;
+  const rows = new Map(document.measurements.map(row => [row.id, row]));
+  const observations = new Map(document.timing.observations.map(row => [row.id, row]));
+  let context = null;
+  for (const id of ids) {
+    const row = rows.get(id), clock = row && observations.get(row.observation)?.clock;
+    if (!row || !clock) throw new Error('Select existing measurement samples.');
+    const current = { quantity: row.quantity, referenceFrame: row.referenceFrame, clock };
+    if (context && (context.quantity !== current.quantity || context.referenceFrame !== current.referenceFrame || context.clock !== current.clock)) throw new Error('Each series must have a single declared quantity, frame and clock.');
+    context = current;
+  }
+  return context;
+}
+
+export function exactRatio(text) {
+  const match = /^(-?(?:0|[1-9][0-9]*))(?:\/([1-9][0-9]*))?$/.exec(String(text).trim());
+  if (!match) throw new Error('Enter an exact integer or fraction such as -3/2.');
+  return { numerator: match[1], denominator: match[2] ?? '1' };
+}
+
+export function compareMappedMeasurements(referenceDocument, candidateDocument, referenceIds, candidateIds, offsets) {
+  const reference = selectionContext(referenceDocument, referenceIds), candidate = selectionContext(candidateDocument, candidateIds);
+  if (!reference || !candidate) throw new Error('Select samples in both documents.');
+  const mapping = { reference, candidate,
+    candidateToReferenceTime: { scale: exactRatio(offsets.timeScale), offsetNs: exactRatio(offsets.timeOffset) },
+    candidateToReferenceValue: { scale: exactRatio(offsets.valueScale), offset: exactRatio(offsets.valueOffset) } };
+  return compareCrossDocumentSeries(referenceDocument, candidateDocument, referenceIds, candidateIds, mapping, schemas);
+}
 
 export function exactDisplay(value) {
   if (!value) return '—';
