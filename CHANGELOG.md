@@ -1,5 +1,7 @@
 # Changelog
 
+**Version 7.0.0 candidate (2027-01-02; not published).** Stage the new version declaration following the OAIF 7 offline numerical integration. Further integrated application work, derived publication regeneration and full acceptance remain pending. No installer, qualification, tag or GitHub Release is claimed.
+
 All deterministic, versioned artifacts of this repository are documented here.
 
 `4.0.0` (2026-12-23) is the product release of the frozen engineering baseline

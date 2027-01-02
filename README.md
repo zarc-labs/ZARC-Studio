@@ -2,7 +2,7 @@
 
 [![Consolidated main verification](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml/badge.svg)](https://github.com/zarc-labs/ZARC-Studio/actions/workflows/main-verification-pilot.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-![Version: 6.0.1](https://img.shields.io/badge/version-6.0.1-green)
+![Version: 7.0.0](https://img.shields.io/badge/version-7.0.0-orange)
 
 ![ZARC Studio — visual digital twin for vehicle engineering](public-site/zarc-studio-hero.webp)
 
@@ -123,6 +123,8 @@ admission is not runtime execution, hardware qualification or product acceptance
   (`desktop/`); see [ADR-002](docs/adr/ADR-002-browser-node-loopback.md).
 
 ## Status, scope and claims
+
+This branch stages the 7.0.0 product-version declaration for the next virtual SDV lab release. It does not publish, tag, qualify or accept 7.0.0. Full verification and regeneration of the derived release metadata are pending. The historical 6.0.1 publication record below remains unchanged.
 
 ZARC Studio 6.0.1 is the product declaration of the frozen engineering baseline
 recorded in this repository. It supersedes the `3.0.0`, `3.0.1`, `4.0.0` and
