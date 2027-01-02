@@ -178,6 +178,23 @@ def run():
         assert inspection["capture_sha256"]==pin and inspection["clock_order"]=="SEQUENCE_ONLY"
         assert inspection["acceptance"]=="NOT RUN" and inspection["trailing_round_incomplete"]
         print("PASS: offline test capture pin refusal, admitted sequence, unavailable/NO_ACK, native inspection export")
+        pane.get_by_role("button", name="Evaluation", exact=True).click()
+        expect(pane.get_by_role("heading",name="Customer evaluation and fixture preflight")).to_be_visible()
+        with page.expect_download() as downloaded:
+            pane.get_by_role("button",name="Export customer evaluation").click()
+        evaluation=json.loads(downloaded.value.path().read_text())
+        assert evaluation["scope"]=="SYNTHETIC_FIXTURE_ONLY"
+        assert evaluation["guide"]["actionsVisited"]==20
+        assert evaluation["campaigns"]["comparable"] is False
+        assert evaluation["acceptance"]=="NOT RUN"
+        pane.get_by_role("button",name="Reset demonstration session").click()
+        expect(guide.locator("progress")).to_have_attribute("value","0")
+        pane.get_by_role("button",name="Evaluation",exact=True).click()
+        with page.expect_download() as downloaded:
+            pane.get_by_role("button",name="Export customer evaluation").click()
+        reset=json.loads(downloaded.value.path().read_text())
+        assert reset["guide"]["actionsVisited"]==0 and reset["campaigns"]["current"] is None
+        print("PASS: synthetic customer evaluation export, stale campaign refusal and confirmed session reset")
         assert not errors, errors
         browser.close()
 

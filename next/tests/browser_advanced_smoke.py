@@ -38,6 +38,34 @@ def run():
         nav=page.locator(".nav")
         nav.get_by_role("button",name="Vehicle",exact=True).click()
         expect(page.locator("canvas.viewport")).to_be_visible(timeout=30000)
+        def export_project():
+            with page.expect_download() as download:
+                page.locator("header").get_by_role("button",name="Export",exact=True).click()
+            return json.loads(download.value.path().read_text())
+        declared=export_project()
+        page.get_by_text("Vehicle inspection overlays",exact=True).click()
+        page.get_by_label("X-ray body").check()
+        page.get_by_label("Exploded body offset (m)").press("End")
+        page.get_by_label("Body part isolation").select_option(index=1)
+        page.get_by_label("Declared link overlay").select_option("network")
+        page.get_by_label("Body section plane").select_option("z")
+        page.get_by_label("Section offset (m)").fill("0.5")
+        inspection=page.get_by_role("region",name="Controller inspection")
+        first,second=declared["ecus"][:2]
+        inspection.get_by_label("Selected controller").select_option(second["id"])
+        expect(nav.locator(".selected")).to_have_text(second["name"])
+        inspection.get_by_text("Declared controller distance",exact=True).click()
+        inspection.get_by_label("From controller").select_option(first["id"])
+        inspection.get_by_label("To controller").select_option(second["id"])
+        import math
+        expected=math.dist(first["xyz"],second["xyz"])
+        expect(inspection.get_by_role("status")).to_have_text(f"{expected:.3f} m (declared coordinate separation)")
+        assert export_project()==declared
+        page.get_by_role("button",name="Reset inspection overlays").click()
+        expect(page.get_by_label("X-ray body")).not_to_be_checked()
+        expect(page.get_by_label("Body section plane")).to_have_value("off")
+        page.get_by_text("Vehicle inspection overlays",exact=True).click()
+        print("PASS: body overlays, section, controller identity and declared distance; exported configuration unchanged")
         page.get_by_role("button",name="Hide body geometry").click()
         page.get_by_label("Object name",exact=True).fill("Viewport proof")
         page.get_by_role("button",name="Add object",exact=True).click()
@@ -59,10 +87,6 @@ def run():
         expect(scene.get_by_label("Position X",exact=True)).not_to_have_value("0")
         scene.get_by_label("Position X",exact=True).fill("3")
         scene.get_by_label("Position Y",exact=True).fill("1")
-        def export_project():
-            with page.expect_download() as download:
-                page.locator("header").get_by_role("button",name="Export",exact=True).click()
-            return json.loads(download.value.path().read_text())
         def entity(project):
             return next(e for e in project["scene"]["entities"] if e["name"]=="Viewport proof")
         before=entity(export_project())

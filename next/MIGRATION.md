@@ -191,3 +191,59 @@ Provenance: `DELEGATED_AGENT_IMPLEMENTATION_2026-12-31`; candidate baseline `9e2
 - Candidate unit tests: 46 passed; production build succeeded with pre-existing oversized Babylon viewport chunk warning. Seven focused browser journeys passed in the available headless environment; the accessibility rerun after final CSS changes passed the structural control-label screen on 13 workspaces, keyboard/focus checks, all 13 locale/direction switches, and 320px/200% text reflow on Software, Measurement and Project. WebGPU remained UNAVAILABLE; these screens are not a full WCAG/assistive-technology audit.
 
 Full 39-feature parity, complete reviewed translation and accessibility conformance, advanced/native execution and physical GPU evidence, admitted dependencies and revision-bound repository-wide verification remain separate release gates. Local tests used the available partial source checkout; no dependency, controlled contract or legacy launcher change is made by this increment.
+
+## 2027-01-02 — Parallel React-only migration continuation
+
+Provenance: DELEGATED_AGENT_IMPLEMENTATION_2027-01-02. Source baseline: main
+`3772242dfe64e4b25af311cae9cb759e0022cbdc`, whose tree equals integration
+base pre-main `6d5dfdd820f5d74844e61f4e9dd403c409b3bfd5`.
+Three work packages were implemented and integrated with the shell/host work:
+
+- OAIF 7 author/admit all ten declaration families using frozen core authority,
+  separate pin/draft and historic review; exact bytes, context, paged inspection
+  and project association with snapshot digest. Associations are local records,
+  not verified runtime mapping.
+- Native runtime provisional/retained report inspection, synthetic session
+  publication safeguards, recording timeline, domain-local cursor, quality and
+  event review. Actual authorized native execution not qualified.
+- Vehicle x-ray, exploded overlays, isolation, clipping, controller selection
+  and declared distance; DPR scaling and preserved inspection state; protected
+  environment staging; synthetic Genesis preflight, report export and reset.
+- Authorized native semantic source actions, guarded rename and undo, debugger
+  and frame controls, requirements CSV and trace impact/revision views, offline
+  diagnostic dataset comparison and scoped virtual fault/session controls.
+- Portable session containing all open configurations, per-project asset
+  declarations, workspace layout and selected active ECU, validate-before-apply.
+  Excludes live operations, recordings, scratch, requirements, credentials and
+  asset bytes. Native hash startup and selection integration, consistent project
+  session cleanup, and shared Vehicle/Architecture/Diagnostics ECU selection.
+- A secure React-only trusted loopback launch path and optional existing native
+  host selection; no legacy route, repository source or unrecognized asset is
+  served by the React-only launch. Default product entrypoint remains unchanged.
+
+Validation on exact remote text source closure plus staged modifications:
+Node 24.24.0, installed genuine React/TypeScript/Vite candidate packages,
+70/70 candidate unit tests, real TypeScript 5.7.3 and Vite 6.1.0 production
+build (199 transformed modules); eight focused Chromium 158 browser journeys
+passed on the hardened host (accessibility, advanced, environment, Genesis,
+native-build fixture, parity, recovery, React-only cutover).
+Tests included old OAIF format refusal, exact positive local OAIF review,
+project association, session roundtrip, legacy-source route 404, unauthenticated
+API 401, all 13 locales selections, 13 view entrypoints, 20 perspective presets,
+synthetic Genesis and mocked native protocol interactions. Hardware observation:
+WebGL fallback, WebGPU unavailable. Full Git clone remained unavailable
+(certificate verification failure); root suite, generated publication drift,
+physical hardware, real native providers and independent acceptance NOT RUN.
+Bundle warning remains (initial JS 1,379.53 kB and lazy viewport 6,872.93 kB).
+The locally generated npm lock SHA-256 was
+`233d7c7d22ba1c57c16ad2df4bd9817e3072a816de9c957fc592c9580b7e45da`;
+mechanical inventory had no findings, not owner admission or licence/security
+review, and the proposed lock is not committed here.
+
+No OWNER decision or controlled release was supplied to this integration
+at the time of this record. No change to root package version, dependency
+declaration, default entrypoint, or controlled baseline is made. The sole
+target is React, but destructive source removal remains conditional on complete
+comparative parity and host/package/verification closure, including all
+retained domain and authored catalog references. Existing verification
+has not been weakened. Historical evidence and public domain APIs are retained.

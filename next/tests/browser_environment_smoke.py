@@ -69,6 +69,8 @@ def run():
             active.click()
         assert json.loads(download.value.path().read_text()) == staged
         page.get_by_role("button", name="Undo", exact=True).click()
+        expect(page.get_by_role("button", name="Apply environment")).to_be_disabled()
+        expect(page.get_by_text("Project changed since staging.",exact=False)).to_be_visible()
         if initial_active:
             with page.expect_download() as download:
                 active.click()
@@ -76,6 +78,7 @@ def run():
         else:
             expect(active).to_be_disabled()
         page.get_by_role("button", name="Redo", exact=True).click()
+        expect(page.get_by_role("button", name="Apply environment")).to_be_enabled()
         expect(active).to_be_enabled()
         with page.expect_download() as download:
             active.click()

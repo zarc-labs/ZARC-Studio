@@ -16,6 +16,7 @@ import {classifyBuildProjectBinding} from '../core/project-context.mjs';
 import {openWorkspaceStore} from '../services/storage.mjs';
 import {configuredAssistant} from '../services/assistant-broker.mjs';
 import {MAX_WORKSPACE_BYTES} from '../lab/project.mjs';
+import {nextBuildAssets} from './next-assets.mjs';
 
 const MAX_BODY=65536,MAX_STATIC=32*1024*1024;
 /* First-load transfer encoding. Negotiated per response from Accept-Encoding,
@@ -232,9 +233,11 @@ function workspaceResult(record){
  if(!['VALID','MISSING','CORRUPT'].includes(state)||!workspaceRevision(sha256))throw Error('Invalid store result');
  return {version:1,state,sha256,workspace,changed:record.changed??null,durability:record.durability??null};
 }
-export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null,log=null,closeDrainTimeoutMs=CLOSE_DRAIN_TIMEOUT_MS}){
+export async function createWorkspaceServer({router,scope,token,port=0,workspaceStore=null,development=null,assistantBroker=null,sourceRevision=development?.sourceRevision??null,log=null,closeDrainTimeoutMs=CLOSE_DRAIN_TIMEOUT_MS,frontend="current"}){
  if(!TOKEN.test(token)||!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid local workspace configuration');
  if(!Number.isSafeInteger(closeDrainTimeoutMs)||closeDrainTimeoutMs<0||closeDrainTimeoutMs>3600000)throw Error('Invalid shutdown drain timeout');
+ if(frontend!=='current'&&frontend!=='next')throw Error('Unsupported frontend selection');
+ const routes=frontend==='next'?await nextBuildAssets(fileURLToPath(new URL('../next/dist/',import.meta.url))):assets;
  validateBoundedJson(scope);
  const hostLog=log??(line=>console.error(line));
  // One helper for every refusal that swallows a caught error: classify the real
@@ -369,8 +372,8 @@ export async function createWorkspaceServer({router,scope,token,port=0,workspace
      validateBoundedJson(result);return send(res,200,result);
     }catch(error){return refuse(res,400,'Local request refused',error)}
    }
-   if(req.method!=='GET'||!assets.has(req.url))return reject(res,404,'Unknown local resource');
-   const path=assets.get(req.url),absolute=fileURLToPath(new URL('../'+path,import.meta.url));
+   if(req.method!=='GET'||!routes.has(req.url))return reject(res,404,'Unknown local resource');
+   const path=routes.get(req.url),absolute=frontend==='next'?path:fileURLToPath(new URL('../'+path,import.meta.url));
    const info=await stat(absolute);if(!info.isFile()||info.size>MAX_STATIC)return reject(res,404,'Resource unavailable');
    const bytes=await readFile(absolute);if(bytes.length>MAX_STATIC)return reject(res,404,'Resource unavailable');
    // Vary is stated on every static path, including 304s and the identity path:
@@ -462,6 +465,7 @@ async function main(){
   'p01-project':{type:'string'},'p01-project-sha256':{type:'string'},
   'workspace-directory':{type:'string'},'allow-project-switch':{type:'boolean',default:false},
   'authorize-ai-local':{type:'boolean',default:false},'authorize-ai-cloud':{type:'boolean',default:false},
+  'next-frontend':{type:'boolean',default:false},
   'authorize-runtime':{type:'boolean',default:false},'authorize-development':{type:'boolean',default:false},'authorize-local-debug':{type:'boolean',default:false},'authorize-project-target-emulation':{type:'boolean',default:false}
  }});
  if(!values['authorize-runtime']||!values.source||!values.commit||!values['output-root']||!values.profile?.length)throw Error('Explicit --authorize-runtime, --source, --commit, --output-root and --profile required');
@@ -473,7 +477,7 @@ async function main(){
  const router=await createRuntimeRouter({configuration:{source:values.source,commit:values.commit,timeout:Number(values.timeout),...(values.python?{python:values.python}:{})},profiles,outputRoot:values['output-root'],activeSession:()=>scope,authorize:()=>grant,allowProjectSwitch:values['allow-project-switch']});
  const workspaceStore=values['workspace-directory']?await openWorkspaceStore(values['workspace-directory']):null;
  const development=values['authorize-development']?createDevelopmentService({source:values.source,commit:values.commit,python:values.python??'python3',authorizeDebug:values['authorize-local-debug'],projectOutputRoot:values['workspace-directory']?values['output-root']:null,targetBuild:values['authorize-project-target-emulation']?{workspace:values['firmware-workspace'],sdk:values['firmware-sdk'],renodeSha256:values['renode-sha256']}:null}):null;
- let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit})}catch(error){assistantBroker?.close();await workspaceStore?.close();throw error}
+ let host;try{host=await createWorkspaceServer({router,scope,token,port:Number(values.port),workspaceStore,development,assistantBroker,sourceRevision:values.commit,frontend:values['next-frontend']?'next':'current'})}catch(error){assistantBroker?.close();await workspaceStore?.close();throw error}
  console.log('ZARC Studio: '+host.origin+'/');console.log('Operator token (enter in Runtime perspective): '+token);
  console.log(scope.projectId.startsWith('p01-')?'Runtime session bound to exact P01 input SHA-256: '+scope.projectId.slice(4):'Fixed reference scenarios are not the editable synthetic project.');
  console.log('No physical network is connected.');

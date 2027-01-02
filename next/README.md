@@ -90,3 +90,30 @@ Named workspace layouts can be saved explicitly in browser storage, restored, re
 The canonical measurement workspace now has editable read-only SDV cockpit bindings, gauge/readout cards, explicit quality, timestamp and clock-domain labels, and validated cockpit layout exchange. Imported layouts must match the complete admitted signal definition catalog; the old declaration-only export is still available. A later missing/invalid sample never falls back to an older valid value. No output or native actuation is invoked; no clocks are inferred.
 
 The seventh focused candidate browser journey is `python next/tests/browser_parity_smoke.py`. The localization inventory `node next/tools/locale-inventory.mjs` reports static translation references and literal-text review candidates. It cannot certify translation completeness or linguistic quality. The existing accessibility journey also checks narrow viewport/enlarged-text reflow on selected workspaces.
+
+## 2027-01-02 React-only launch candidate
+
+The target frontend is the React/TypeScript workbench. Its production-build-only
+loopback host has been integrated without changing the existing admitted default:
+
+```sh
+cd next
+npm install --ignore-scripts
+npm run build
+node tools/serve.mjs --port 4173
+```
+
+Open http://127.0.0.1:4173/. This host admits only the built React entry document
+and hashed build JS/CSS assets, denies legacy UI/source routes, preserves the
+trusted host's CSP and access checks, and provides no native provider or
+filesystem authority by default. The operator-authorized native workspace CLI
+may select the React build with `--next-frontend`; its other authorization
+requirements are unchanged. This is a staged option, not default product admission.
+
+The eight focused browser journeys, including the React-only cutover checks,
+run via `next/tools/verify_release.py` or directly using the trusted host and
+`next/tests/browser_cutover_smoke.py`. The runner now uses the correct
+underscore-named browser scripts, and refuses pre-existing preview servers.
+
+See the dated continuation in MIGRATION.md for measured evidence and still-open
+dependency, parity, hardware, packaging and production acceptance gates.

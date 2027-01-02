@@ -3,19 +3,19 @@
 """Reproduce candidate and retained repository checks. Not a release decision."""
 import argparse
 import hashlib
-import http.server
+import socket
+import urllib.request
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
-import threading
 import time
 
 ROOT=Path(__file__).resolve().parents[2]
 NEXT=ROOT/"next"
-BROWSER=("accessibility","advanced","environment","genesis","native-build","parity","recovery")
+BROWSER=("accessibility","advanced","environment","genesis","native-build","parity","recovery","cutover")
 LIMITATIONS=("Exit codes and source identity only; test skips remain visible in local logs. "
              "Not the consolidated CI pilot, independent review, dependency admission, physical hardware "
              "qualification, native provider acceptance, WCAG conformance or legacy cutover authorization.")
@@ -90,22 +90,40 @@ def main():
     record("candidate-unit",[npm,"test"],NEXT)
     built=record("candidate-build",[npm,"run","build"],NEXT)
     if built:
-        class Handler(http.server.SimpleHTTPRequestHandler):
-            def __init__(self,*a,**kw):
-                super().__init__(*a,directory=str(NEXT/"dist"),**kw)
-            def log_message(self,*_):
-                pass
+        # Do not silently use a pre-existing server or an unrestricted source host.
+        # All journeys run on the same hardened React build entrypoint used by the cutover smoke.
+        local=("127.0.0.1",4173)
         try:
-            server=http.server.ThreadingHTTPServer(("127.0.0.1",4173),Handler)
+            with socket.socket() as check:
+                check.bind(local)
         except OSError:
-            omitted("candidate-browser","Cannot bind private preview port 4173; no existing server was reused")
+            omitted("candidate-browser","Cannot bind private trusted host port 4173; no existing server was reused")
         else:
-            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-            try:
-                for name in BROWSER:
-                    record("browser-"+name,[sys.executable,f"tests/browser-{name}-smoke.py"],NEXT,180)
-            finally:
-                server.shutdown();server.server_close();thread.join()
+            with (output/"candidate-host.log").open("wb") as host_log:
+                host=subprocess.Popen(["node","tools/serve.mjs","--port","4173"],cwd=NEXT,stdout=host_log,stderr=subprocess.STDOUT)
+                try:
+                    ready=False
+                    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                    for _ in range(50):
+                        if host.poll() is not None: break
+                        try:
+                            with opener.open("http://127.0.0.1:4173/",timeout=1) as response:
+                                ready=response.status==200 and bool(response.headers.get("Content-Security-Policy")) and b"data-next-workbench" in response.read(65536)
+                        except OSError:
+                            pass
+                        if ready: break
+                        time.sleep(.2)
+                    if not ready or host.poll() is not None:
+                        omitted("candidate-browser","Hardened React host failed to launch")
+                    else:
+                        for name in BROWSER:
+                            path="tests/browser_"+name.replace("-","_")+"_smoke.py"
+                            record("browser-"+name,[sys.executable,path],NEXT,180)
+                finally:
+                    if host.poll() is None:
+                        host.terminate()
+                        try: host.wait(timeout=15)
+                        except subprocess.TimeoutExpired: host.kill();host.wait()
     else:
         omitted("candidate-browser","Candidate production build did not complete successfully")
     omitted("physical-webgpu","Requires a separately observed supported physical device")
