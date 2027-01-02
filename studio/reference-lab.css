@@ -22,3 +22,5 @@ label{display:flex;flex-direction:column;gap:6px;min-width:0}header label{flex-d
 nav a[aria-current=location]{font-weight:600;color:var(--text);text-decoration:none;border-left:3px solid var(--accent);padding-left:8px}.focus-choice{flex-direction:row;align-items:center;margin-top:12px}section[hidden],nav a[hidden]{display:none}#nav-status:empty{display:none}
 
 [role=status]{overflow-wrap:anywhere}.actions>*,.fields>*{min-width:0}table{max-width:100%}
+
+.architecture-visuals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}.architecture-visuals>[hidden]{display:none}.topology-edges{display:grid;gap:12px}.topology-edge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px}.topology-edge button{overflow-wrap:anywhere;min-width:0}.relationship{font-size:.8rem;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;overflow-wrap:anywhere}

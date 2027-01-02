@@ -52,5 +52,10 @@
   "compareRefused": "Comparison refused; previous inspection unchanged. {error}",
   "noComparison": "No imported measurement.",
   "workspaceMatches": "{count} workspaces match.",
-  "workspaceMatchOne": "1 workspace matches."
+  "workspaceMatchOne": "1 workspace matches.",
+  "recordingMatches": "Showing {shown} of {matched} matching rows ({total} sealed rows).",
+  "recordingInspected": "Seal verified: {seal} · Source revision {commit} ({state}) · Source authentication NOT VERIFIED · Cross-clock alignment NOT ASSERTED · Acceptance NOT RUN.",
+  "recordingRefused": "Recording refused; previous inspection unchanged. {error}",
+  "noRecording": "No recording selected.",
+  "linkedComponents": "Linked components: {names}."
 }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: © 2027 ZARC Labs
 import {createContractSession,readLocalDocument} from './contract-session.mjs';
-import {runTemperature,referenceReport,variants,platforms} from './reference-temperature.mjs';
-import {exactFields,replaceExactField,inspectEngineeringArtifact,inspectZarcPlan,architectureGeometry,projectedBox,exportReferenceSession,restoreReferenceSession,inspectOaifTemplate,compareReferenceMeasurement} from './reference-workspace.mjs';
+import {runTemperature,referenceReport,variants,platforms,relationships} from './reference-temperature.mjs';
+import {exactFields,replaceExactField,inspectEngineeringArtifact,inspectZarcPlan,architectureGeometry,projectedBox,exportReferenceSession,restoreReferenceSession,inspectOaifTemplate,compareReferenceMeasurement,inspectZarcRecording} from './reference-workspace.mjs';
 import {admitBrowserBytes,digestBytes} from '../core/oaif-browser-admission.mjs';
 
 const $=id=>document.getElementById(id);
@@ -20,6 +20,7 @@ const bytesOf=object=>encoder.encode(JSON.stringify(object,null,2)+'\n');
 let session=createContractSession();
 const documents=new Map([[0,session]]);let tabId=0,nextTabId=1;
 let inspectedPlan=null,planBytes=null,exchange=null,exchangeName=null,exchangeRequest=0,planRequest=0,comparison=null,comparisonRequest=0;
+let recording=null,recordingRequest=0;
 let request=0,context={},name='document.json',selectedComponent=null,sampleIndex=0,guideIndex=0;
 const guideRoutes={executive:['architecture','experiment','evidence'],technical:['architecture','platforms','project-plan','experiment','contract','interoperability','evidence'],expert:[]};
 const status=message=>{$('status').textContent=message;};
@@ -54,24 +55,28 @@ function cancel(){
 }
 $('theme').addEventListener('change',()=>{document.documentElement.dataset.theme=$('theme').value;paintPlot(runTemperature($('case').value));drawTwin();});
 function architecture(){
- const allocation=variants[$('variant').value];
+ const variant=$('variant').value,allocation=variants[variant],filter=$('component-filter').value.trim().toLowerCase();
  if(!Object.hasOwn(allocation,selectedComponent))selectedComponent=Object.keys(allocation)[0];
- $('components').replaceChildren(...Object.entries(allocation).map(([component,platform])=>{
-  const button=make('button',component+' — '+platform);
-  button.type='button';button.setAttribute('aria-pressed',String(component===selectedComponent));
-  button.onclick=()=>{++request;selectedComponent=component;for(const peer of $('components').children)peer.setAttribute('aria-pressed',String(peer===button));inspect();drawTwin();};
-  return button;
+ const buttonFor=(component,caption)=>{const button=make('button',caption);button.type='button';button.dataset.component=component;button.setAttribute('aria-pressed',String(component===selectedComponent));button.onclick=()=>{++request;selectedComponent=component;inspect();drawTwin();};return button;};
+ const matches=component=>(component+' '+allocation[component]).toLowerCase().includes(filter);
+ $('components').replaceChildren(...Object.entries(allocation).filter(([component])=>matches(component)).map(([component,platform])=>buttonFor(component,component+' — '+platform)));
+ $('topology-edges').replaceChildren(...relationships[variant].filter(([a,b])=>matches(a)||matches(b)).map(([a,b,relation])=>{
+  const node=make('div','');node.className='topology-edge';const connector=make('span',relation);connector.className='relationship';node.append(buttonFor(a,a),connector,buttonFor(b,b));return node;
  }));
- const other=variants[$('variant').value==='Central'?'Zonal':'Central'];
+ const other=variants[variant==='Central'?'Zonal':'Central'];
  const added=Object.keys(allocation).filter(key=>!Object.hasOwn(other,key));
  const absent=Object.keys(other).filter(key=>!Object.hasOwn(allocation,key));
  $('variant-delta').textContent=referenceText('variantDelta',{added:added.join(', ')||'—',absent:absent.join(', ')||'—'});
  inspect();drawTwin();
  function inspect(){
+  for(const node of document.querySelectorAll('[data-component]'))node.setAttribute('aria-pressed',String(node.dataset.component===selectedComponent));
   const platform=platforms.find(p=>p.name===allocation[selectedComponent]);
-  $('component-detail').textContent=selectedComponent+' · '+platform.name+' · '+platform.role+'. '+platform.missing+'.';
+  const linked=relationships[variant].filter(([a,b])=>a===selectedComponent||b===selectedComponent).map(([a,b])=>a===selectedComponent?b:a);
+  $('component-detail').textContent=selectedComponent+' · '+platform.name+' · '+platform.role+'. '+platform.missing+'. '+referenceText('linkedComponents',{names:linked.join(', ')||'—'});
  }
 }
+$('component-filter').oninput=architecture;
+$('architecture-mode').onchange=()=>{const mode=$('architecture-mode').value;$('topology').hidden=mode==='3d';$('twin-panel').hidden=mode==='topology';};
 let hitFaces=[];
 function drawTwin(){
  const canvas=$('twin'),ctx=canvas.getContext('2d');if(!ctx)return;
@@ -229,6 +234,7 @@ async function exportExperiment(report){
   if(exchange){review.limitations=review.limitations.filter(text=>text!=='No specialist format subset verified here');review.limitations.push(referenceText('specialistLimit'));review.specialistArtifact={kind:exchange.kind,sha256:exchange.sha256,projectionEquivalent:exchange.projectionEquivalent,scope:exchange.scope,classification:exchange.classification};}
   review.architecture.selectedComponent=selectedComponent;
   if(comparison){const {original,...summary}=comparison;review.importedComparison=summary;}
+  if(recording){const {original,...summary}=recording;review.importedRecording=summary;}
   download(report?bytesOf(review):bytes,result.id+(report?'-review':'')+'.json');
   $('report-status').textContent=referenceText('exported',{id:result.id,sha:digest});
  }catch(error){$('report-status').textContent=referenceText('exportRefused',{error:explain(error)});}
@@ -275,6 +281,16 @@ $('compare-open').onclick=async()=>{++request;const ticket=++comparisonRequest;t
  $('compare-rows').replaceChildren(...result.rows.map(r=>row([r.tick,fraction(r.expected),fraction(r.actual),fraction(r.delta),fraction(r.uncertainty),r.quality??'—',referenceText(r.outcome),r.source??'—'])));$('compare-export').disabled=false;
  }catch(error){if(ticket===comparisonRequest)$('compare-status').textContent=referenceText('compareRefused',{error:error.message});}};
 $('compare-export').onclick=()=>{if(comparison)download(comparison.original,'imported-measurement.json');};
+function renderRecording(){
+ const query=$('recording-filter').value.trim().toLowerCase(),matched=recording?.observations.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(query)))??[];
+ $('recording-count').textContent=recording?referenceText('recordingMatches',{shown:Math.min(200,matched.length),matched:matched.length,total:recording.observations.length}):'';
+ $('recording-rows').replaceChildren(...matched.slice(0,200).map(r=>row([r.source,r.provider,r.domain+' / '+r.clock,r.tick,r.signal,r.value,r.unit,r.quality])));
+}
+async function showRecording(load){const ticket=++recordingRequest;try{const result=await inspectZarcRecording(await load());if(ticket!==recordingRequest)return;recording=result;$('recording-status').textContent=referenceText('recordingInspected',{seal:result.seal,commit:result.header.source_commit,state:result.header.source_revision_state});$('recording-export').disabled=false;renderRecording();}catch(error){if(ticket===recordingRequest)$('recording-status').textContent=referenceText('recordingRefused',{error:error.message});}}
+$('recording-example').onclick=()=>showRecording(()=>bundled('zarc-recording.jsonl'));
+$('recording-open').onclick=()=>showRecording(()=>readLocalDocument($('recording-file').files[0]));
+$('recording-file').onchange=()=>{++recordingRequest;};$('recording-filter').oninput=renderRecording;
+$('recording-export').onclick=()=>{if(recording)download(recording.original,'zarc-recording.jsonl','application/octet-stream');};
 $('session-save').onclick=()=>{try{download(exportReferenceSession([...documents.values()],$('variant').value,$('case').value,selectedComponent,[...documents.keys()].indexOf(tabId)),'reference-session.json');$('session-status').textContent=referenceText('sessionExported');}catch(error){$('session-status').textContent=error.message;}};
 $('session-source').onchange=()=>{++request;};
 $('session-restore').onclick=async()=>{
@@ -285,6 +301,7 @@ $('session-restore').onclick=async()=>{
   documents.clear();$('document-tabs').replaceChildren();nextTabId=result.sessions.length;
   result.sessions.forEach((value,id)=>{documents.set(id,value);const option=make('option',value.committed?.name??referenceText('documentLabel',{number:id+1}));option.value=String(id);$('document-tabs').append(option);});
   changeTab(result.active);$('variant').value=result.variant;selectedComponent=result.component;architecture();$('case').value=result.scenario;experiment();
+  recording=null;++recordingRequest;$('recording-status').textContent=referenceText('noRecording');$('recording-export').disabled=true;renderRecording();
   inspectedPlan=null;planBytes=null;exchange=null;exchangeName=null;comparison=null;++planRequest;++exchangeRequest;++comparisonRequest;$('compare-status').textContent=referenceText('noComparison');$('compare-rows').replaceChildren();$('compare-export').disabled=true;
   for(const [id,message] of [['plan-view',referenceText('noPlan')],['plan-status',referenceText('noPlan')],['exchange-view',referenceText('noSource')],['exchange-status',referenceText('noSource')]])$(id).textContent=message;
   for(const id of ['plan-export','exchange-original','exchange-projection'])$(id).disabled=true;

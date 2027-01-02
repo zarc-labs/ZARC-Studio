@@ -195,7 +195,7 @@ test('every collaboration asset carries a stated host status',async()=>{
 
 test('reference-lab navigation and every explicit example fetch are served by exact asset paths',()=>{
  const served=servedPaths();
- for(const path of ['studio/reference-lab.html','studio/reference-lab.css','studio/reference-lab.en.json','examples/reference-lab/ambient.dbc','examples/reference-lab/ambient.ldf','examples/reference-lab/ambient.arxml','examples/reference-lab/zarc-plan.json','examples/reference-lab/oaif-templates.json']){
+ for(const path of ['studio/reference-lab.html','studio/reference-lab.css','studio/reference-lab.en.json','examples/reference-lab/ambient.dbc','examples/reference-lab/ambient.ldf','examples/reference-lab/ambient.arxml','examples/reference-lab/zarc-plan.json','examples/reference-lab/zarc-recording.jsonl','examples/reference-lab/oaif-templates.json']){
   assert.ok(existsSync(resolve(repo,path)),path+' exists');assert.ok(served.has(path),path+' served');
  }
 });

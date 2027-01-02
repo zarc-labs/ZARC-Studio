@@ -77,8 +77,8 @@ test('candidate text lookup resolves every literal and scenario outcome in its e
   assert.ok(Object.hasOwn(catalog,key),key);
 });
 
-import {exactFields,replaceExactField,inspectEngineeringArtifact,inspectZarcPlan,architectureGeometry,projectedBox,exportReferenceSession,restoreReferenceSession,inspectOaifTemplate,compareReferenceMeasurement} from '../studio/reference-workspace.mjs';
-import {variants} from '../studio/reference-temperature.mjs';
+import {exactFields,replaceExactField,inspectEngineeringArtifact,inspectZarcPlan,architectureGeometry,projectedBox,exportReferenceSession,restoreReferenceSession,inspectOaifTemplate,compareReferenceMeasurement,inspectZarcRecording} from '../studio/reference-workspace.mjs';
+import {variants,relationships} from '../studio/reference-temperature.mjs';
 const fixture=name=>new Uint8Array(readFileSync(new URL('../examples/reference-lab/'+name,import.meta.url)));
 test('structured field editor preserves every unrelated lexical token and refuses malformed replacements',()=>{
  const raw='{"a/b": [9223372036854775807, 1.00, {"~key": "before"}], "null": null}';
@@ -138,4 +138,34 @@ test('imported OAIF measurement compares exact canonical differences only with m
   if(kind==='different-clock')assert.ok(result.rows.every(r=>r.delta===null));
  }
  await assert.rejects(compareReferenceMeasurement(encode.encode('{"format":"old"}')));
+});
+
+
+test('sealed upstream recording retains exact int64 tokens, separate clocks and original bytes',async()=>{
+ const bytes=fixture('zarc-recording.jsonl'),result=await inspectZarcRecording(bytes);
+ assert.deepEqual(result.original,bytes);assert.equal(result.observations.length,8);
+ assert.equal(result.observations[3].tick,'9223372036854775807');assert.equal(result.observations[3].value,'9223372036854775807');
+ assert.equal(result.observations[1].provider,'UART_REPLAY');assert.equal(result.alignment,'NOT ASSERTED');assert.equal(result.acceptance,'NOT RUN');assert.equal(result.sourceAuthentication,'NOT VERIFIED');
+ assert.equal(result.sha256,await digestBytes(bytes));
+});
+test('recording refuses truncation, duplicate keys, noncanonical tokens and resealed invalid metadata',async()=>{
+ const raw=new TextDecoder().decode(fixture('zarc-recording.jsonl'));
+ async function reseal(change){const parts=change(raw).trimEnd().split('\n');parts.pop();const body=parts.join('\n')+'\n';return encode.encode(body+JSON.stringify({rows:parts.length-1,sha256:await digestBytes(encode.encode(body))})+'\n');}
+ for(const source of [encode.encode(raw.slice(0,-1)),encode.encode(raw.replace('"value":200','"value":201')),
+  await reseal(s=>s.replace('"value":200','"value":200,"value":200')),
+  await reseal(s=>s.replace('"value":200','"value":200.0')),
+  await reseal(s=>s.replace('"value":200','"value":9223372036854775808')),
+  await reseal(s=>s.replace('"tick":1,','"tick":0,')),
+  await reseal(s=>s.replace('"quality":"FUNCTIONAL_MODEL"','"quality":"NATIVE_CAPTURE_MATCHED"')),
+  await reseal(s=>s.replace('"source_revision_state":"MEASURED"','"source_revision_state":"PLACEHOLDER"'))])await assert.rejects(inspectZarcRecording(source));
+});
+
+
+test('fictional topology includes only declared allocation endpoints and distinct variant relationships',()=>{
+ for(const [variant,edges] of Object.entries(relationships)){
+  const allocation=variants[variant];assert.ok(edges.every(([a,b,relation])=>a!==b&&Object.hasOwn(allocation,a)&&Object.hasOwn(allocation,b)&&relation.startsWith('declared ')));
+  assert.ok(Object.keys(allocation).every(component=>edges.some(([a,b])=>a===component||b===component)));
+  assert.deepEqual(referenceReport(runTemperature(),variant,'test').architecture.relationships,edges);
+ }
+ assert.notDeepEqual(relationships.Central,relationships.Zonal);
 });

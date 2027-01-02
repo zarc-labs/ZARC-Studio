@@ -22,6 +22,11 @@ export const variants=Object.freeze({
  Central:{'Ambient sensor':'Zephyr','Central compute':'Linux','Cockpit':'AAOS','Guest platform':'Virtualization'},
  Zonal:{'Ambient sensor':'Zephyr','Front zone':'Zephyr','Rear zone':'Zephyr','Central compute':'Linux','Cockpit':'AAOS','Guest platform':'Virtualization'}
 });
+// Studio-local descriptive links only; these are not network, deployment or runtime assertions.
+export const relationships=Object.freeze({
+ Central:Object.freeze([['Ambient sensor','Central compute','declared information association'],['Central compute','Cockpit','declared presentation association'],['Central compute','Guest platform','declared guest association']].map(Object.freeze)),
+ Zonal:Object.freeze([['Ambient sensor','Front zone','declared information association'],['Front zone','Central compute','declared zone association'],['Rear zone','Central compute','declared zone association'],['Central compute','Cockpit','declared presentation association'],['Central compute','Guest platform','declared guest association']].map(Object.freeze))
+});
 export const cases=Object.freeze(['nominal','discrepancy','different-clock']);
 const library=()=>({
  format:'oaif.semantic-library/1',library:'org.zarc.syntheticAmbientTemperature',version:'1.0.0',
@@ -68,7 +73,7 @@ export function referenceReport(result,variant,documentDigest){
  return {format:'zarc.studio-local.reference-review/1',reference:REFERENCE_ID,
   studio:{baseTree:BASE_TREE,candidateRevision:null,revisionReason:'CANDIDATE_COMMIT_NOT_EMBEDDED'},
   zarc:{inspectedCommit:UPSTREAM_COMMIT,sharedInterface:'STUDIO_LOCAL_FIXTURE_NOT_INTEGRATED'},
-  oaif:OAIF_RELEASE,architecture:{variant,allocation:variants[variant]},platforms,
+  oaif:OAIF_RELEASE,architecture:{variant,allocation:variants[variant],relationships:relationships[variant]},platforms,
   evidence,measurement:{format:document.format,sha256:documentDigest},
   limitations:['No independent platform observations supplied','No physical measurements or qualification','No specialist format subset verified here']};
 }

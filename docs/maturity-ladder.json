@@ -7,7 +7,7 @@
     "requirements/features.json": "61e605c3151ade1277886b146cf73b9bf879b011961a6f783712e239f50741e1",
     "requirements/tasks.json": "54e89f42561069059bbab27c73868044994acc1d10283340b4cd5c423ae0ffee",
     "requirements/evidence.json": "1e08d7d02938a1ac71137f9f90f724fc62f9f2078adfcc7d9c3a5073c4271429",
-    "sdk/sdk-manifest.json": "6103297bd304d045fe7998b1f1bc1b9409fb0392233b2dbb26485db7a2e59de1"
+    "sdk/sdk-manifest.json": "083a49f8a8e9b21cb926ce20ec42edada780c5b4df9ca2c06fd347bb4dfc1029"
   },
   "ladder": [
     {

@@ -175,3 +175,58 @@ export async function compareReferenceMeasurement(bytes){
  const totals=Object.fromEntries(['not-comparable','missing','outside tolerance','within tolerance'].map(key=>[key,rows.filter(r=>r.outcome===key).length]));
  return {original,sha256:await digestBytes(original),semanticMatch,clockMatch,rows,totals,unexpectedIds,verification:totals['not-comparable']?'blocked':totals.missing||totals['outside tolerance']||unexpectedIds.length?'failed':'passed',origin:'Imported declared measurement; source authenticity NOT VERIFIED',tolerance:{numerator:'1',denominator:'5'},comparisonUnit:'kelvin',qualification:'Internal comparison only'};
 }
+
+// Read-only bounded subprofile of the pinned ZARC studio_recording format.
+// This validates the entire canonical seal, not source authenticity, platform
+// execution, cross-clock alignment or independent acceptance. Printable ASCII
+// identities are intentionally narrower than the upstream Python reader.
+export async function inspectZarcRecording(bytes){
+ const refuse=()=>{throw new Error('Unsupported or invalid sealed ZARC recording.');};
+ if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>MAX_DOCUMENT_BYTES)refuse();
+ const original=bytes.slice(),raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(original);
+ if(!raw.endsWith('\n')||/[^\x20-\x7e\n]/.test(raw))refuse();
+ const lines=raw.slice(0,-1).split('\n');
+ if(lines.length<3||lines.length>10002||lines.some(line=>line.length+1>4096))refuse();
+ function parse(line,keys,integers=[]){
+  const {document:value}=decodeOaifDocument(line);
+  if(Object.keys(value).sort().join(',')!==keys)refuse();
+  const tokens=new Map(exactFields(line).map(f=>[f.path,f.token]));
+  const canonical=Object.keys(value).sort().map(key=>{
+   let encoded;
+   if(integers.includes(key)){
+    encoded=tokens.get('/'+key);if(!/^(?:0|-?[1-9]\d*)$/.test(encoded??''))refuse();
+    const n=BigInt(encoded);if(n<-(2n**63n)||n>2n**63n-1n)refuse();
+    value[key]=encoded;
+   }else{
+    if(typeof value[key]!=='string'&&typeof value[key]!=='boolean')refuse();
+    if(typeof value[key]==='string'&&!/^[\x20-\x7e]+$/.test(value[key]))refuse();
+    encoded=JSON.stringify(value[key]);
+   }
+   return JSON.stringify(key)+':'+encoded;
+  });
+  if('{'+canonical.join(',')+'}'!==line)refuse();return value;
+ }
+ const header=parse(lines[0],'acceptance,cross_clock_order,reverse_authority,schema,source_commit,source_revision_state');
+ if(header.schema!=='zarc.studio-recording/2'||header.acceptance!=='NOT RUN'||header.cross_clock_order!=='NOT ASSERTED'||header.reverse_authority!==false||
+  !/^[0-9a-f]{40}$/.test(header.source_commit)||!['MEASURED','PLACEHOLDER'].includes(header.source_revision_state)||
+  (header.source_revision_state==='PLACEHOLDER')!==(header.source_commit==='0'.repeat(40)))refuse();
+ const footer=parse(lines.at(-1),'rows,sha256',['rows']);
+ if(footer.rows!==String(lines.length-2)||!/^[0-9a-f]{64}$/.test(footer.sha256)||await digestBytes(new TextEncoder().encode(lines.slice(0,-1).join('\n')+'\n'))!==footer.sha256)refuse();
+ const channels=new Map(),domains=new Map(),observations=[];
+ for(const [index,line] of lines.slice(1,-1).entries()){
+  const primitive=decodeOaifDocument(line).document;
+  const row=parse(line,'clock,domain,ordinal,provider,quality,signal,source,tick,unit,value',['ordinal','tick',...(typeof primitive.value==='boolean'?[]:['value'])]);
+  if(row.ordinal!==String(index)||BigInt(row.tick)<0n||!['source','provider','domain','signal','unit'].every(key=>typeof row[key]==='string'&&row[key].length<=128))refuse();
+  const valid=(['UART_LIVE','UART_REPLAY'].includes(row.provider)&&row.clock==='DEVICE_UPTIME_MS'&&row.quality==='UNVERIFIED_OBSERVATION')||
+   (row.provider==='FUNCTIONAL_MODEL'&&row.clock==='LOGICAL_TICK'&&row.quality==='FUNCTIONAL_MODEL')||
+   (row.provider==='P01_GRANT_CAPTURE'&&row.clock==='APPLICATION_LOGICAL_MS'&&row.quality==='NATIVE_CAPTURE_MATCHED');
+  if(!valid)refuse();
+  const domain=JSON.stringify([row.source,row.domain]),channel=JSON.stringify([row.source,row.domain,row.signal]);
+  const domainSignature=JSON.stringify([row.provider,row.clock,row.quality]);
+  if(domains.has(domain)&&domains.get(domain)!==domainSignature)refuse();domains.set(domain,domainSignature);
+  const signature=JSON.stringify([row.provider,row.clock,row.unit,row.quality,typeof row.value]),previous=channels.get(channel);
+  if(previous&&(previous.signature!==signature||previous.tick>=BigInt(row.tick)))refuse();
+  if(!previous&&channels.size>=4096)refuse();channels.set(channel,{signature,tick:BigInt(row.tick)});observations.push(row);
+ }
+ return {original,sha256:await digestBytes(original),header,seal:footer.sha256,observations,sourceAuthentication:'NOT VERIFIED',alignment:'NOT ASSERTED',acceptance:'NOT RUN',classification:'Imported sealed recording; declared source and quality are not independent observation evidence.'};
+}

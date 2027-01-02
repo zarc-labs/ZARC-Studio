@@ -124,6 +124,7 @@ const assets=new Map([
  ['/examples/reference-lab/ambient.ldf','examples/reference-lab/ambient.ldf'],
  ['/examples/reference-lab/ambient.arxml','examples/reference-lab/ambient.arxml'],
  ['/examples/reference-lab/zarc-plan.json','examples/reference-lab/zarc-plan.json'],
+ ['/examples/reference-lab/zarc-recording.jsonl','examples/reference-lab/zarc-recording.jsonl'],
  ['/examples/reference-lab/oaif-templates.json','examples/reference-lab/oaif-templates.json'],
  ['/core/oaif-admission-core.mjs','core/oaif-admission-core.mjs'],
  ['/core/oaif-artifact-identity.mjs','core/oaif-artifact-identity.mjs'],
