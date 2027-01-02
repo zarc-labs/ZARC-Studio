@@ -22,3 +22,7 @@ For a standalone composition, interaction or representation declaration, supply
 `--library path/to/library.json`; interaction may additionally use `--timing`.
 The command returns exit 0 for ADMIT, 1 for refusal, and 2 for unavailable input
 or schema authority. The browser measurement panel uses the same native admission core.
+
+## OAIF 7 numerical engineering
+
+The main branch includes exact fixed-storage reencoding, measurement unit and uncertainty conversion, measurement-document creation/import/export, and intra- and cross-document offline comparison (PR #1130). The core and SDK numerical implementations use the pinned OAIF 7.0.0 release identity exported by `core/oaif-values.mjs`. These are offline numerical operations; no physical observation, calibration or qualification is inferred. See [the migration inventory](../docs/oaif-7-migration-status.md) for the remaining application work.
