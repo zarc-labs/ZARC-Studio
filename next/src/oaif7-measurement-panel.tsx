@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import {useEffect,useRef,useState} from 'react';
+import {saveOAIFJson as save} from './oaif7-download';
 import {measurementRelease,loadMeasurements,exportMeasurements,changeMeasurementUnit,compareMeasurements,compatibleMeasurementUnits,measurementPage,selectionContext,compareMappedMeasurements,exactDisplay} from './oaif7-measurements.mjs';
 
 type MeasurementDocument = ReturnType<typeof loadMeasurements>;
 type MeasurementIdentity = {id:string};
 type Unit = {id:string;symbol:string};
 type MeasurementRow = {id:string;quantity:string;quality:string;clock?:string;ticks?:string;value:string;unit:string;uncertainty:string};
-function save(name:string,content:BlobPart){
-  const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));
-  const link=document.createElement('a'); link.href=url; link.download=name; link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 
 function contextLabel(document:MeasurementDocument,ids:string[]){
   try{const context=selectionContext(document,ids);return context?`${context.quantity} · ${context.referenceFrame??'no frame'} · ${context.clock}`:'No samples selected';}

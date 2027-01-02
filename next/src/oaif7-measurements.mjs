@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Offline OAIF 7 measurement presentation adapter. Numerical operations remain in core.
-import { OAIF_RELEASE } from '../../core/oaif-values.mjs';
-import { SCHEMA_TEXT } from '../../core/oaif-schema-bundle.mjs';
+import { OAIF7_RELEASE, OAIF7_SCHEMAS as schemas } from './oaif7-contract.mjs';
 import { importMeasurementDocument, exportMeasurementDocument, convertMeasurementDocumentUnit } from '../../core/oaif-measurement-document.mjs';
 import { compareMeasurementSeries, compareCrossDocumentSeries } from '../../core/oaif-measurement-comparison.mjs';
 
-const schemas = Object.fromEntries(Object.entries(SCHEMA_TEXT).map(([key, text]) => [key, JSON.parse(text)]));
-export const measurementRelease = OAIF_RELEASE.version;
+export const measurementRelease = OAIF7_RELEASE;
 export const PAGE_SIZE = 50;
 
 export function loadMeasurements(input) { return importMeasurementDocument(input, schemas); }

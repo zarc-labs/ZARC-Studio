@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import {useState} from 'react';
+import {saveOAIFJson as save} from './oaif7-download';
 import {declarationRelease,declarationFamilies,declarationFields,declarationDraft,declarationSchemaText} from './oaif7-declaration-catalog.mjs';
 
 type Family={key:string;title:string;format:string;required:readonly string[]};
 type Field={name:string;required:boolean;kind:string|string[]};
 const families:readonly Family[]=declarationFamilies;
-function save(name:string,text:string){
-  const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
-  const link=document.createElement('a');link.href=url;link.download=name;link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
 export function OAIF7DeclarationPanel(){
   const [selected,setSelected]=useState(families[0].key),[drafts,setDrafts]=useState<Record<string,string>>({});
   const [showSchema,setShowSchema]=useState(false);

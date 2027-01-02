@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Schema-derived authoring aids, not document admission or runtime execution.
-import { OAIF_RELEASE } from '../../core/oaif-values.mjs';
-import { SCHEMA_TEXT } from '../../core/oaif-schema-bundle.mjs';
+import { OAIF7_RELEASE, OAIF7_SCHEMAS as schemas, OAIF7_SCHEMA_TEXT as SCHEMA_TEXT } from './oaif7-contract.mjs';
 
-const schemas = Object.fromEntries(Object.entries(SCHEMA_TEXT).map(([name, text]) => [name, JSON.parse(text)]));
-export const declarationRelease = OAIF_RELEASE.version;
+export const declarationRelease = OAIF7_RELEASE;
 export const declarationFamilies = Object.freeze(Object.entries(schemas).map(([key, schema]) => Object.freeze({
   key, title: schema.title, format: schema.properties.format.const, required: Object.freeze([...schema.required]),
 })));
